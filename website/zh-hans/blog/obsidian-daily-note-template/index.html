@@ -337,7 +337,7 @@ tags:
       <p><strong>Templater 插件</strong> 是一个社区插件。其 <code>tp.date.now</code> 接受格式、以天为单位的可选偏移、可选的参考日期（例如笔记标题），以及用于解析该参考日期的格式。生成器的前一天和后一天链接使用这种形式：</p>
       <pre class="guide-code"><code>[[&lt;% tp.date.now("YYYY-MM-DD", -1, tp.file.title, "YYYY-MM-DD") %&gt;]]
 [[&lt;% tp.date.now("YYYY-MM-DD", 1, tp.file.title, "YYYY-MM-DD") %&gt;]]</code></pre>
-      <p>由于它们读取文件名，因此即使你为另一天创建笔记，也会匹配该笔记的日期。最后一个参数中的格式必须与你的文件名格式一致。如果日期格式含有斜杠，生成器会使用最后一个斜杠之后的部分，也就是文件名。请参阅 Templater <a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">date 模块</a>.</p>
+      <p>由于它们读取文件名，因此即使你为另一天创建笔记，也会匹配该笔记的日期。最后一个参数中的格式必须与你的文件名格式一致。如果日期格式含有斜杠，生成器会使用最后一个斜杠之后的部分，也就是文件名。请参阅 Templater <a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">date 模块</a>使用核心模板。有关设置、完整命令列表和更多示例，请阅读 <a href="/zh-hans/blog/obsidian-templater/">Obsidian Templater 速查表</a>.</p>
 
       <h2 id="capture">5. 用 iPhone 或 Mac 添加到今天的笔记</h2>
       <p>模板给笔记定下结构。Vox.md 可以在一天中向其中添加内容：说出或输入一个想法，它就会保存到当天的笔记中。语音在你的设备上转录。在采集预设中，选择 <strong>滚动笔记</strong> 配合 <strong>每日</strong> 周期，路径类似 <code>Journal/{period}.md</code>。在每日周期下， <code>{period}</code> 解析为日期，例如 <code>2026-11-21</code>.</p>

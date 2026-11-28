@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr" data-search-section="섹션" data-search-guide="가이드" data-search-empty="“{query}” 검색 결과 없음">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian Templater 치트시트: 설정, 구문, 복사해 쓰는 예시 | Vox.md</title>
+  <meta name="description" content="Obsidian Templater 플러그인 설정 방법, &lt;% %&gt;와 &lt;%* %&gt;의 의미, 자주 쓰는 명령 치트시트, 출력이 포함된 복사용 템플릿 8개, 그리고 Templater와 코어 Templates 비교.">
+  <link rel="canonical" href="https://vox.isolated.tech/ko/blog/obsidian-templater/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="언어 모델용 Vox.md 문서">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian Templater 치트시트: 설정, 구문, 복사해 쓰는 예시">
+  <meta property="og:description" content="Obsidian Templater 플러그인 설정 방법, &lt;% %&gt;와 &lt;%* %&gt;의 의미, 자주 쓰는 명령 치트시트, 출력이 포함된 복사용 템플릿 8개, 그리고 Templater와 코어 Templates 비교.">
+  <meta property="og:url" content="https://vox.isolated.tech/ko/blog/obsidian-templater/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-11-28">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian Templater 치트시트: 설정, 구문, 복사해 쓰는 예시">
+  <meta name="twitter:description" content="Obsidian Templater 플러그인 설정 방법, &lt;% %&gt;와 &lt;%* %&gt;의 의미, 자주 쓰는 명령 치트시트, 출력이 포함된 복사용 템플릿 8개, 그리고 Templater와 코어 Templates 비교.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidian Templater 치트시트: 설정, 구문, 복사해 쓰는 예시",
+  "description": "Obsidian Templater 플러그인 설정 방법, \u003c% %>와 \u003c%* %>의 의미, 자주 쓰는 명령 치트시트, 출력이 포함된 복사용 템플릿 8개, 그리고 Templater와 코어 Templates 비교.",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-11-28",
+  "dateModified": "2026-11-28",
+  "mainEntityOfPage": "https://vox.isolated.tech/ko/blog/obsidian-templater/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "ko",
+  "name": "Obsidian Templater 치트시트: 설정, 구문, 복사해 쓰는 예시 | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/ko/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "가이드",
+      "item": "https://vox.isolated.tech/ko/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian Templater 치트시트: 설정, 구문, 복사해 쓰는 예시",
+      "item": "https://vox.isolated.tech/ko/blog/obsidian-templater/"
+    }
+  ],
+  "inLanguage": "ko",
+  "name": "Obsidian Templater 치트시트: 설정, 구문, 복사해 쓰는 예시 | Vox.md",
+  "description": "Obsidian Templater 플러그인 설정 방법, \u003c% %>와 \u003c%* %>의 의미, 자주 쓰는 명령 치트시트, 출력이 포함된 복사용 템플릿 8개, 그리고 Templater와 코어 Templates 비교."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-templater/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-templater/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-templater/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-templater/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-templater/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-templater/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-templater/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-templater/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-templater/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-templater/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-templater/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-templater/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-templater/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-templater/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-templater/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-templater/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-templater/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-templater/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">가이드로 건너뛰기</a>
+<nav aria-label="주 탐색">
+  <div class="nav-inner">
+    <a href="/ko/" class="logo" aria-label="Vox.md 홈">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/ko/#how">작동 방식</a></li>
+      <li><a href="/ko/docs/">문서</a></li>
+      <li><a href="/ko/blog/">가이드</a></li>
+      <li><a href="/ko/compare/">비교</a></li>
+      <li><a href="/ko/privacy.html">개인정보 보호</a></li>
+      <li><a href="/ko/terms.html">약관</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_ko_b49036d26c5d">Vox.md 다운로드</a>
+  <details class="language-switcher"><summary>언어</summary><ul><li><a href="/blog/obsidian-templater/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-templater/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-templater/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-templater/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-templater/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-templater/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-templater/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-templater/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-templater/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-templater/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-templater/" lang="ko" hreflang="ko" aria-current="page">한국어</a></li><li><a href="/nl/blog/obsidian-templater/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-templater/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-templater/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-templater/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-templater/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-templater/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-templater/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-templater/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-templater/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-templater/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-templater/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-templater/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · Templater · 가이드</div>
+        <h1 class="hero-title">Obsidian Templater 치트시트: 설정, 구문, 복사해 쓰는 예시</h1>
+        <p class="hero-subtitle">Templater를 설치하고 설정한 뒤 구문을 읽고, 문서로 확인한 데일리, 회의, 주간 등 노트용 템플릿 8개를 복사하세요.</p>
+      </div>
+      <aside class="meta-card" aria-label="이 가이드 소개">
+        <dl>
+          <div><dt>작성자</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>업데이트</dt><dd><time datetime="2026-11-28">2026년 11월 28일</time></dd></div>
+          <div><dt>필요 조건</dt><dd>Templater 커뮤니티 플러그인이 설치된 Obsidian. 선택 사항: 템플릿으로 만든 노트에 캡처를 추가하는 iPhone, iPad, Mac용 Vox.md.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian Templater 치트시트: 설정, 구문, 복사해 쓰는 예시">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">짧은 답변</div>
+        <p><strong>Templater 플러그인</strong> 는 Obsidian용 커뮤니티 플러그인으로 코어 Templates 플러그인과는 별개입니다. 태그는 두 종류가 있습니다: <code>&lt;% %&gt;</code> 는 표현식의 결과를 삽입하고, <code>&lt;%* %&gt;</code> 는 JavaScript를 실행합니다. 문제의 대부분은 다음 세 가지 설정에서 생깁니다: <strong><code>Template folder location</code></strong>, <strong><code>Trigger Templater on new file creation</code></strong>、 폴더 템플릿. 노트에 원시 <code>&lt;% %&gt;</code> 텍스트가 보이면 Templater가 처리하지 않은 것입니다.</p>
+      </div>
+      <p>이 페이지는 공식 <a href="https://silentvoid13.github.io/Templater/introduction.html" target="_blank" rel="noopener">Templater 문서</a>. 아래의 모든 함수, 인수, 설정은 그 문서에 나와 있는 것입니다. 예시의 날짜는 2026-11-28에 만든 노트를 기준으로 합니다.</p>
+      <nav class="toc" aria-label="이 가이드에서"><div class="toc-title">이 가이드에서</div><ol>
+        <li><a href="#install">플러그인 설치 및 설정</a></li>
+        <li><a href="#syntax">태그와 구문</a></li>
+        <li><a href="#cheat-sheet">치트시트</a></li>
+        <li><a href="#examples">복사해 쓰는 예시 8개</a></li>
+        <li><a href="#core-vs-templater">Core Templates와 Templater 비교</a></li>
+        <li><a href="#troubleshooting">문제 해결</a></li>
+        <li><a href="#capture">iPhone 또는 Mac에서 Templater 노트에 캡처 추가</a></li>
+        <li><a href="#faq">자주 묻는 질문</a></li>
+      </ol></nav>
+
+      <h2 id="install">1. 플러그인 설치 및 설정</h2>
+      <p>Obsidian 설정의 커뮤니티 플러그인에서 Templater를 설치하고 켭니다. <a href="https://github.com/SilentVoid13/Templater" target="_blank" rel="noopener">Templater 저장소</a> 는 전체 문서로 연결됩니다. 그런 다음 플러그인 설정을 여세요. <a href="https://silentvoid13.github.io/Templater/settings.html" target="_blank" rel="noopener">설정 페이지</a> 는 각 옵션을 설명합니다.</p>
+      <ol>
+        <li><strong><code>Template folder location</code>.</strong> Templater는 이 폴더에서 템플릿을 가져옵니다. 템플릿 파일을 여기에 두세요. 예를 들어 다음 폴더에: <code>Templates</code>.</li>
+        <li><strong><code>Trigger Templater on new file creation</code>.</strong> 이 옵션을 켜면 Templater가 새 파일의 명령을 처리합니다. 꺼져 있으면 새 노트에 다음이 그대로 남습니다: <code>&lt;% %&gt;</code> 텍스트로 남습니다. 문서는 안전하지 않은 내용에서 위험할 수 있다고 경고하므로 다음을 참고하세요: <a href="#troubleshooting">안전</a>.</li>
+        <li><strong><code>Template matching mode</code>.</strong> 옵션은 없음, 폴더 템플릿, 파일 정규식 템플릿입니다. 다음을 선택하면 <strong><code>Folder templates</code></strong> 에서 폴더를 템플릿 파일에 연결하면 그 폴더의 모든 새 노트에 템플릿이 적용됩니다. 여러 규칙이 일치하면 가장 깊은 폴더가 우선합니다. <strong><code>Only trigger for files matching a template rule</code></strong> 는 규칙 중 하나와 일치하는 새 파일로만 처리를 제한합니다.</li>
+        <li><strong><code>Automatic jump to cursor</code>.</strong> 템플릿을 삽입한 뒤 커서 명령을 실행합니다. 이로 인해 다음이 작동합니다: <code>tp.file.cursor</code> 유용합니다(참고: <a href="#cursor">예시 6</a>).</li>
+      </ol>
+      <p>현재 노트에 템플릿을 삽입하려면 다음 명령을 사용하세요: <code>Templater: Open insert template modal</code> 명령 팔레트에서 실행하세요.</p>
+
+      <h2 id="syntax">2. 태그와 구문</h2>
+      <p>Templater 명령에는 여는 태그와 닫는 태그가 필요합니다 <code>%&gt;</code>. 해당 <a href="https://silentvoid13.github.io/Templater/commands/overview.html" target="_blank" rel="noopener">명령 개요</a> 는 두 종류를 나열하며 여는 태그로 구분합니다:</p>
+      <ul>
+        <li><code>&lt;% %&gt;</code> 는 다음입니다: <strong>보간 명령</strong>. 안의 표현식 결과를 출력합니다. 예: <code>&lt;% tp.date.now() %&gt;</code>.</li>
+        <li><code>&lt;%* %&gt;</code> 는 다음입니다: <strong>JavaScript 실행 명령</strong>. 안의 JavaScript를 실행하며 기본적으로 아무것도 출력하지 않습니다.</li>
+      </ul>
+      <pre class="guide-code"><code>&lt;% tp.date.now("YYYY-MM-DD") %&gt;
+
+&lt;%* const name = await tp.system.prompt("Name"); -%&gt;
+Hello &lt;% name %&gt;</code></pre>
+      <p>실행 명령 안에서 다음을 사용할 수 있습니다: <code>tp</code> 객체, 직접 정의한 변수, 그리고 전역 객체(예: <code>app</code> 및 <code>moment</code>. 일부 함수는 비동기이므로 다음을 붙여 호출하세요: <code>await</code>;  <a href="https://silentvoid13.github.io/Templater/commands/execution-command.html" target="_blank" rel="noopener">실행 명령 페이지</a> 는 다음을 언급합니다: <code>tp.system.prompt()</code> 및 <code>tp.system.suggester()</code> 이 필요합니다 <code>await</code> 로 값을 변수에 저장합니다.</p>
+      <p>실행 명령의 출력은 다음 이름의 변수에 저장됩니다: <code>tR</code>. JavaScript에서 텍스트를 쓰려면 여기에 추가하세요:</p>
+      <pre class="guide-code"><code>&lt;%* tR += "test" -%&gt;</code></pre>
+      <p>그러면 다음이 기록됩니다: <code>test</code> 를 노트에.</p>
+      <p><strong>공백 제어.</strong> 기본적으로 Templater는 줄바꿈을 제거하지 않으므로 실행 명령이 빈 줄을 남길 수 있습니다. 태그에 문자를 붙여 제거하세요: <code>&lt;%-</code> 는 명령 앞의 줄바꿈 하나를 제거하고, <code>-%&gt;</code> 는 뒤의 줄바꿈 하나를 제거하고, 밑줄 (<code>&lt;%_</code> 또는 <code>_%&gt;</code>)는 앞뒤의 모든 공백을 제거합니다. 참고: <a href="https://silentvoid13.github.io/Templater/commands/whitespace-control.html" target="_blank" rel="noopener">공백 제어</a>.</p>
+      <pre class="guide-code"><code>&lt;%* if (tp.file.title.startsWith("Meeting")) { -%&gt;
+This is a meeting.
+&lt;%* } else { -%&gt;
+This is not a meeting.
+&lt;%* } -%&gt;</code></pre>
+      <p>다음을 사용하면 <code>-%&gt;</code> 각 실행 태그에서 제목이 다음인 노트: <code>Meeting notes</code> 는 다음 줄만 가져옵니다: <code>This is a meeting.</code>. 앞뒤에 빈 줄이 없습니다.</p>
+
+      <h2 id="cheat-sheet">3. 치트시트</h2>
+      <p>대부분의 템플릿에서 쓰는 명령입니다. 각 항목은 문서 페이지로 연결됩니다. 형식 문자열은 Moment.js 토큰을 사용합니다.</p>
+      <table class="docs-table">
+        <thead><tr><th>명령</th><th>동작</th><th>문서</th></tr></thead>
+        <tbody>
+          <tr><td><code>tp.date.now(format, offset, reference, reference_format)</code></td><td>오늘 날짜. <code>format</code> 의 기본값은 <code>"YYYY-MM-DD"</code>。 숫자 <code>offset</code> 는 일수를 더합니다. 문자열은 ISO 8601 기간 표기를 사용합니다. 예: <code>"P-1M"</code>. <code>reference</code> 는 오늘 대신 사용할 날짜(예: 노트 제목)이고, <code>reference_format</code> 는 그 날짜의 형식입니다.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">date 모듈</a></td></tr>
+          <tr><td><code>tp.date.tomorrow(format)</code><br><code>tp.date.yesterday(format)</code></td><td>내일 또는 어제 날짜. <code>format</code> 의 기본값은 <code>"YYYY-MM-DD"</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">date 모듈</a></td></tr>
+          <tr><td><code>tp.date.weekday(format, weekday, reference, reference_format)</code></td><td>로케일의 한 주 시작 요일을 기준으로 한 요일입니다. 월요일이 시작이면 <code>0</code> 는 월요일이고, <code>-7</code> 는 지난주 월요일입니다.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">date 모듈</a></td></tr>
+          <tr><td><code>tp.file.title</code></td><td>파일 제목.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">파일 모듈</a></td></tr>
+          <tr><td><code>tp.file.creation_date(format)</code></td><td>파일 생성 날짜. <code>format</code> 의 기본값은 <code>"YYYY-MM-DD HH:mm"</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">파일 모듈</a></td></tr>
+          <tr><td><code>tp.file.cursor(order)</code></td><td>템플릿을 삽입한 뒤 여기에 커서를 둡니다. <code>order</code> 는 이동 순서를 정하며, 같은 순서를 두 번 쓰면 다중 커서가 됩니다.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">파일 모듈</a></td></tr>
+          <tr><td><code>tp.file.rename(new_title)</code></td><td>확장자를 유지하며 파일 이름을 바꿉니다. 다음을 사용하세요: <code>await</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">파일 모듈</a></td></tr>
+          <tr><td><code>tp.file.move(new_path)</code></td><td>파일을 이동합니다. 경로는 볼트 기준 상대 경로이며 폴더와 파일 이름을 포함하고 확장자는 없습니다. 다음을 사용하세요: <code>await</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">파일 모듈</a></td></tr>
+          <tr><td><code>tp.file.include(include_link)</code></td><td>다른 파일의 내용을 포함합니다. 예: <code>"[[MyFile]]"</code>. 포함된 내용 안의 템플릿도 처리됩니다. 섹션 (<code>"[[MyFile#Section1]]"</code>) 및 블록도 작동합니다. 다음을 사용하세요: <code>await</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">파일 모듈</a></td></tr>
+          <tr><td><code>tp.system.prompt(prompt_text, default_value, throw_on_cancel, multiline, select_default_value)</code></td><td>텍스트를 묻습니다. 기본적으로 다음을 반환합니다: <code>null</code> 취소하면 다음을 반환합니다; <code>throw_on_cancel</code> 로 설정하면 대신 오류가 발생합니다. 다음을 사용하세요: <code>await</code> 로 답변을 저장하세요.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/system-module.html" target="_blank" rel="noopener">시스템 모듈</a></td></tr>
+          <tr><td><code>tp.system.suggester(text_items, items, throw_on_cancel, placeholder, limit, default_value)</code></td><td>선택할 목록을 보여 줍니다. <code>text_items</code> 는 표시되는 내용이고, <code>items</code> 는 같은 순서로 값을 담고 있습니다. 다음을 사용하세요: <code>await</code> 로 선택을 저장하세요.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/system-module.html" target="_blank" rel="noopener">시스템 모듈</a></td></tr>
+          <tr><td><code>tp.frontmatter.&lt;key&gt;</code></td><td>파일의 프런트매터 변수 값입니다. 공백이 있는 이름에는 다음을 사용하세요: <code>tp.frontmatter["note type"]</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/frontmatter-module.html" target="_blank" rel="noopener">프런트매터 모듈</a></td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="examples">4. 복사해 쓰는 예시 8개</h2>
+      <p>각 예시는 템플릿과 그 결과를 보여 줍니다. 템플릿은 템플릿 폴더의 파일로 저장하거나 폴더 템플릿으로 사용하세요.</p>
+
+      <h3 id="daily">1. 이전/다음 날 링크가 있는 데일리 노트</h3>
+      <p>노트 이름에 날짜를 사용하세요. 예: <code>2026-11-28</code>。 날짜 명령은 제목을 기준으로 읽으므로 다른 날 만들어도 링크가 노트 자체 날짜와 일치합니다. 마지막 인수는 파일 이름 형식과 일치해야 합니다. 다음 <a href="/ko/blog/obsidian-daily-note-template/">일일 노트 템플릿 생성기</a> 는 더 완성된 버전을 만듭니다.</p>
+      <pre class="guide-code"><code>---
+date: &lt;% tp.file.title %&gt;
+---
+# &lt;% tp.date.now("dddd, MMMM D, YYYY", 0, tp.file.title, "YYYY-MM-DD") %&gt;
+
+[[&lt;% tp.date.now("YYYY-MM-DD", -1, tp.file.title, "YYYY-MM-DD") %&gt;]] | [[&lt;% tp.date.now("YYYY-MM-DD", 1, tp.file.title, "YYYY-MM-DD") %&gt;]]</code></pre>
+      <p>다음 제목의 노트에 대한 출력: <code>2026-11-28</code>:</p>
+      <pre class="guide-code"><code>---
+date: 2026-11-28
+---
+# Saturday, November 28, 2026
+
+[[2026-11-27]] | [[2026-11-29]]</code></pre>
+
+      <h3 id="meeting">2. 참석자를 묻는 회의 노트</h3>
+      <p>템플릿이 실행될 때 Templater가 참석자를 묻고 답을 속성에 씁니다. <a href="/ko/blog/obsidian-meeting-notes-template/">회의 메모 템플릿 생성기</a> 는 안건 및 실행 항목 섹션을 추가합니다.</p>
+      <pre class="guide-code"><code>&lt;%* const attendees = await tp.system.prompt("Attendees, separated by commas"); -%&gt;
+---
+date: &lt;% tp.date.now("YYYY-MM-DD") %&gt;
+attendees: &lt;% attendees %&gt;
+---
+# &lt;% tp.file.title %&gt;
+
+## Notes</code></pre>
+      <p>다음 제목의 노트에 대한 출력: <code>Design review</code>、 답변하면 <code>Ana, Ben</code>:</p>
+      <pre class="guide-code"><code>---
+date: 2026-11-28
+attendees: Ana, Ben
+---
+# Design review
+
+## Notes</code></pre>
+
+      <h3 id="rename-move">3. 프롬프트로 이름을 바꾸고 폴더로 이동하는 노트</h3>
+      <p>경로는 확장자 없이 볼트 기준 상대 경로입니다. 이 예시는 새 노트를 다음으로 옮깁니다: <code>Projects</code>.</p>
+      <pre class="guide-code"><code>&lt;%* const name = await tp.system.prompt("Note name");
+await tp.file.rename(name);
+await tp.file.move("/Projects/" + name); -%&gt;
+# &lt;% name %&gt;</code></pre>
+      <p>답변 <code>Project kickoff</code> 는 다음 위치에 파일을 만듭니다: <code>Projects/Project kickoff.md</code> 다음 내용으로:</p>
+      <pre class="guide-code"><code>Projects/Project kickoff.md
+
+# Project kickoff</code></pre>
+
+      <h3 id="suggester">4. 노트 유형을 고르는 서제스터</h3>
+      <p>첫 번째 목록은 보이는 내용이고 두 번째는 저장되는 값입니다. 값은 나중에 필터링할 수 있는 속성에 들어갑니다.</p>
+      <pre class="guide-code"><code>&lt;%* const type = await tp.system.suggester(["Meeting", "Idea", "Book"], ["meeting", "idea", "book"]); -%&gt;
+---
+type: &lt;% type %&gt;
+---
+# &lt;% tp.file.title %&gt;</code></pre>
+      <p>선택: <strong><code>Idea</code></strong> 새 노트에서:</p>
+      <pre class="guide-code"><code>---
+type: idea
+---
+# Untitled</code></pre>
+
+      <h3 id="properties">5. Templater가 채우는 속성</h3>
+      <p>Templater는 텍스트를 프런트매터에 쓰고, Obsidian은 이를 속성으로 읽습니다. 링크 값은 따옴표로 감싸세요. 예: <code>"[[Name]]"</code>. 참조: <a href="/ko/blog/obsidian-properties-generator/">속성 생성기</a> 로 유효한 YAML인지 확인하세요.</p>
+      <pre class="guide-code"><code>---
+created: &lt;% tp.date.now("YYYY-MM-DD") %&gt;
+title: &lt;% tp.file.title %&gt;
+status: draft
+---</code></pre>
+      <p>다음 제목의 노트에 대한 출력: <code>Reading list</code>:</p>
+      <pre class="guide-code"><code>---
+created: 2026-11-28
+title: Reading list
+status: draft
+---</code></pre>
+      <p>파일에 이미 있는 속성을 읽으려면 다음을 사용하세요: <code>tp.frontmatter</code>:</p>
+      <pre class="guide-code"><code>---
+alias: Ana
+note type: person
+---
+&lt;% tp.frontmatter.alias %&gt; is a &lt;% tp.frontmatter["note type"] %&gt;.</code></pre>
+      <p>결과는 다음과 같습니다:</p>
+      <pre class="guide-code"><code>---
+alias: Ana
+note type: person
+---
+Ana is a person.</code></pre>
+      <p>노트에 이 속성이 들어가면 베이스로 필터링할 수 있습니다: <a href="/ko/blog/obsidian-bases-generator/">Obsidian Bases 생성기</a> 이 필터와 보기를 만듭니다.</p>
+
+      <h3 id="cursor">6. 커서 배치</h3>
+      <p><code>tp.file.cursor</code> 는 텍스트를 쓰지 않습니다. 삽입 후 커서가 놓일 위치를 표시하며, Obsidian 설정에서 지정한 단축키로 표시 사이를 이동합니다. <strong><code>Automatic jump to cursor</code></strong> 이 켜져 있으면 Templater가 템플릿을 삽입한 뒤 커서 명령을 실행합니다.</p>
+      <pre class="guide-code"><code># &lt;% tp.file.title %&gt;
+
+## Summary
+&lt;% tp.file.cursor(1) %&gt;
+
+## Next steps
+&lt;% tp.file.cursor(2) %&gt;</code></pre>
+      <p>다음 제목의 노트에 대한 출력: <code>Weekly review</code>、 커서(여기서는 다음으로 표시) <code>|</code>)를 첫 번째 표시에 둔 예:</p>
+      <pre class="guide-code"><code># Weekly review
+
+## Summary
+|
+
+## Next steps</code></pre>
+
+      <h3 id="include">7. 재사용 가능한 스니펫: <code>tp.file.include</code></h3>
+      <p>스니펫을 별도 노트에 두세요. 여기서는 다음 이름입니다: <code>Footer snippet</code>:</p>
+      <pre class="guide-code"><code>---
+Created on &lt;% tp.date.now("YYYY-MM-DD") %&gt;</code></pre>
+      <p>그런 다음 다른 템플릿에 포함하세요. 포함된 내용 안의 템플릿도 처리됩니다.</p>
+      <pre class="guide-code"><code># &lt;% tp.file.title %&gt;
+
+&lt;% await tp.file.include("[[Footer snippet]]") %&gt;</code></pre>
+      <p>다음 제목의 노트에 대한 출력: <code>Project plan</code>:</p>
+      <pre class="guide-code"><code># Project plan
+
+---
+Created on 2026-11-28</code></pre>
+
+      <h3 id="weekly">8. 주간 노트</h3>
+      <p>노트 이름에는 그 주의 아무 날짜나 사용합니다. 예: <code>2026-11-28</code>。 한 주의 시작이 월요일이면 <code>0</code> 는 그 주의 월요일이고, <code>-7</code> 및 <code>7</code> 는 앞뒤 월요일입니다.</p>
+      <pre class="guide-code"><code>---
+week_start: &lt;% tp.date.weekday("YYYY-MM-DD", 0, tp.file.title, "YYYY-MM-DD") %&gt;
+---
+# Week of &lt;% tp.date.weekday("YYYY-MM-DD", 0, tp.file.title, "YYYY-MM-DD") %&gt;
+
+Previous: [[&lt;% tp.date.weekday("YYYY-MM-DD", -7, tp.file.title, "YYYY-MM-DD") %&gt;]]
+Next: [[&lt;% tp.date.weekday("YYYY-MM-DD", 7, tp.file.title, "YYYY-MM-DD") %&gt;]]</code></pre>
+      <p>다음 제목의 노트에 대한 출력: <code>2026-11-28</code>:</p>
+      <pre class="guide-code"><code>---
+week_start: 2026-11-23
+---
+# Week of 2026-11-23
+
+Previous: [[2026-11-16]]
+Next: [[2026-11-30]]</code></pre>
+      <p>요일 번호는 로케일의 한 주 시작 요일부터 세므로 로케일이 다르면 월요일이 달라질 수 있습니다.</p>
+
+      <h2 id="core-vs-templater">5. Core Templates와 Templater 비교</h2>
+      <p>Core Templates는 Obsidian에 기본 포함된 플러그인입니다. 그 <a href="https://obsidian.md/help/plugins/templates" target="_blank" rel="noopener">도움말 페이지</a> 는 다음 변수를 설명합니다: <code>{{title}}</code>, <code>{{date}}</code> 및 <code>{{time}}</code>. Templater는 더 큰 언어를 갖춘 커뮤니티 플러그인입니다.</p>
+      <table class="docs-table">
+        <thead><tr><th></th><th>코어 Templates</th><th>Templater 플러그인</th></tr></thead>
+        <tbody>
+          <tr><td>날짜 토큰</td><td><code>{{date}}</code> 및 <code>{{time}}</code>로, 콜론 뒤에 Moment.js 형식을 붙입니다. 예: <code>{{date:YYYY-MM-DD}}</code></td><td><code>tp.date.now</code>, <code>tp.date.tomorrow</code>, <code>tp.date.yesterday</code> 및 <code>tp.date.weekday</code>、 Moment.js 형식 포함</td></tr>
+          <tr><td>오프셋</td><td>도움말 페이지에는 아무것도 나와 있지 않습니다</td><td>예: 일수 또는 ISO 8601 기간, 그리고 선택적 기준 날짜</td></tr>
+          <tr><td>프롬프트</td><td>도움말 페이지에는 아무것도 나와 있지 않습니다</td><td><code>tp.system.prompt</code> 및 <code>tp.system.suggester</code></td></tr>
+          <tr><td>스크립팅</td><td>도움말 페이지에는 아무것도 나와 있지 않습니다</td><td>예, 다음을 사용합니다: <code>&lt;%* %&gt;</code></td></tr>
+          <tr><td>모바일 지원</td><td>도움말 페이지에는 언급이 없습니다</td><td>문서에는 다음이 있습니다: <strong><code>Syntax Highlighting on Mobile</code></strong> 설정은 있지만 모바일에서 무엇이 작동하는지에 대한 목록은 없습니다</td></tr>
+          <tr><td>안전</td><td>나열된 변수를 대체합니다</td><td>JavaScript를 실행하므로 신뢰하는 템플릿만 사용하세요</td></tr>
+        </tbody>
+      </table>
+      <p>데일리 노트의 경우 <a href="https://obsidian.md/help/plugins/daily-notes" target="_blank" rel="noopener">일일 노트</a> 는 다음을 통해 코어 템플릿을 사용할 수 있습니다: <strong>템플릿 파일 위치</strong> 설정입니다. 제목에서 전날/다음 날 링크를 읽어야 한다면 Templater가 필요합니다. <a href="/ko/blog/obsidian-daily-note-template/">일일 노트 템플릿 생성기</a> 는 어느 버전이든 기록합니다.</p>
+      <p><strong>안전.</strong> Templater는 임의의 JavaScript를 실행할 수 있고, 저장소는 시스템 명령도 실행할 수 있다고 경고합니다. 이해하고 신뢰하는 템플릿과 스니펫만 사용하고, 다음에 주의하세요: <strong><code>Trigger Templater on new file creation</code></strong>。 새 파일의 명령을 처리하므로, 출처를 알 수 없는 노트에 다음이 들어 있으면 <code>&lt;%* %&gt;</code> 코드가 실행될 수 있습니다. <strong><code>Only trigger for files matching a template rule</code></strong> 옵션으로 범위를 좁힐 수 있습니다.</p>
+
+      <h2 id="troubleshooting">6. 문제 해결</h2>
+      <h3>명령이 원시 텍스트로 남음</h3>
+      <p>Templater가 노트를 처리하지 않았습니다. 플러그인이 켜져 있는지, 다음이 <strong><code>Trigger Templater on new file creation</code></strong> 이 켜져 있는지, 노트가 폴더 템플릿이 있는 폴더에 있는지 확인하세요(또는 다음으로 템플릿을 삽입하세요: <code>Templater: Open insert template modal</code>). 다른 방법으로 만든 노트는 템플릿을 직접 삽입하세요. 또한 템플릿이 다음에 있는지 확인하세요: <strong><code>Template folder location</code></strong>.</p>
+      <h3>데일리 노트의 날짜가 잘못됨</h3>
+      <p><code>tp.date.now()</code> 만 쓰면 오늘 날짜가 됩니다. 노트의 날짜를 얻으려면 제목에서 기준 날짜를 설정하세요: <code>tp.date.now("YYYY-MM-DD", 0, tp.file.title, "YYYY-MM-DD")</code>. 마지막 인수는 파일 이름 형식과 일치해야 합니다.</p>
+      <h3>불필요한 빈 줄</h3>
+      <p>실행 명령은 줄바꿈을 남깁니다. 태그를 다음으로 끝내세요: <code>-%&gt;</code> 로 제거합니다. 참고: <a href="#syntax">공백 제어</a> 및 다음을 <a href="https://silentvoid13.github.io/Templater/commands/whitespace-control.html" target="_blank" rel="noopener">공식 페이지</a>.</p>
+      <h3>모바일의 템플릿</h3>
+      <p>내가 확인한 문서에는 모바일 구문 강조 설정(라이브 미리보기를 깨뜨릴 수 있다고 경고함) 외에 어떤 Templater 기능이 모바일에서 작동하는지 나와 있지 않습니다. 사용하기 전에 본인 기기에서 작은 템플릿을 먼저 시험해 보세요.</p>
+      <h3>프롬프트는 다음을 반환합니다: <code>null</code></h3>
+      <p>취소 <code>tp.system.prompt</code> 는 다음을 반환합니다: <code>null</code> 다음을 설정하지 않으면 <code>throw_on_cancel</code>. 템플릿의 나머지 부분에 값이 필요하면 실행 명령에서 처리하세요.</p>
+
+      <h2 id="capture">7. iPhone 또는 Mac에서 Templater 노트에 캡처 추가</h2>
+      <p>템플릿은 노트의 형태를 정합니다. 그러면 Vox.md가 iPhone, iPad 또는 Mac에서 텍스트나 음성을 추가할 수 있습니다. 음성은 기기에서 받아쓰기되고, 텍스트는 기존 Markdown 노트(계속 이어지는 데일리 노트 또는 선택한 제목 아래)에 추가됩니다. Route는 볼트의 템플릿 파일, Entry Template, 또는 다음과 같은 Vox.md 토큰이 들어간 앞뒤 텍스트도 사용할 수 있습니다: <code>{location}</code>. 해당 <a href="/ko/docs/#presets">루트 참고 자료</a> 에 옵션이 정리되어 있습니다.</p>
+      <p><strong>Vox.md는 일반 Markdown을 씁니다. Templater 명령은 실행하지 않습니다.</strong> Vox.md가 다음이 들어 있는 파일을 만들면: <code>&lt;% %&gt;</code> 명령이 있어도 Vox.md는 이를 실행하지 않으며, 이 페이지도 Templater가 Vox.md가 쓴 파일을 처리한다고 주장하지 않습니다. 안전한 방법은 Obsidian과 Templater가 데일리 노트를 만들게 한 다음, Vox.md Route를 그 기존 노트와 제목으로 지정하는 것입니다. 예: <code>## Inbox</code>.</p>
+      <p>해당 <a href="/ko/blog/append-to-obsidian-daily-note-iphone/">데일리 노트 가이드</a> 는 Route 설정을 다루고, <a href="/ko/blog/obsidian-capture-templates/">캡처 템플릿</a> 는 Vox.md 토큰을 다룹니다. 녹음 및 받아쓰기 기능에는 Vox.md Unlimited가 필요하며, 대상 계정에는 7일 무료 체험이 있습니다.</p>
+      <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ko_b49036d26c5d">iPhone 또는 Mac에서 Templater 데일리 노트에 음성 및 텍스트 캡처를 추가하세요.</a></p>
+
+      <h2 id="faq">8. 질문</h2>
+      <h3>Templater는 안전한가요?</h3>
+      <p>실행하는 템플릿만큼만 안전합니다. Templater는 JavaScript를 실행할 수 있고, 저장소는 시스템 명령도 실행할 수 있다고 경고합니다. 직접 작성했거나 이해하는 템플릿만 사용하고, 새 파일 트리거는 직접 관리하는 폴더 규칙으로 제한하세요.</p>
+      <h3>Templater는 모바일에서 작동하나요?</h3>
+      <p>내가 확인한 문서에는 다음 설정이 있습니다: <strong><code>Syntax Highlighting on Mobile</code></strong> 이 있지만 어떤 기능이 거기서 작동하는지는 나와 있지 않습니다. 사용할 기기에서 템플릿을 테스트하세요.</p>
+      <h3>데일리 노트에는 Templater와 코어 Templates 중 무엇을 쓸까요?</h3>
+      <p>제목, 날짜, 시간만 필요하다면 Core Templates로 충분합니다. 전날/다음 날 링크, 프롬프트, 폴더 템플릿이 필요하면 Templater를 선택하세요. <a href="#core-vs-templater">비교표</a> 는 차이를 보여 주고, <a href="/ko/blog/obsidian-daily-note-template/">일일 노트 템플릿 생성기</a> 는 둘 다 만듭니다.</p>
+      <h3>다음의 차이점은 무엇인가요: <code>&lt;% %&gt;</code> 및 <code>&lt;%* %&gt;</code>?</h3>
+      <p><code>&lt;% %&gt;</code> 는 표현식의 결과를 출력합니다. <code>&lt;%* %&gt;</code> 는 JavaScript를 실행하며 다음에 추가하지 않으면 아무것도 출력하지 않습니다: <code>tR</code>.</p>
+      <nav class="toc" aria-label="관련 가이드" id="related"><div class="toc-title">설정 계속</div><ul>
+        <li><a href="/ko/blog/obsidian-daily-note-template/">일일 노트 템플릿 생성기</a></li>
+        <li><a href="/ko/blog/obsidian-meeting-notes-template/">회의록 템플릿 생성기</a></li>
+        <li><a href="/ko/blog/obsidian-properties-generator/">속성 생성기 및 검사기</a></li>
+        <li><a href="/ko/blog/obsidian-bases-generator/">Obsidian Bases 생성기</a></li>
+        <li><a href="/ko/blog/obsidian-capture-templates/">Vox.md용 캡처 템플릿</a></li>
+        <li><a href="/ko/blog/append-to-obsidian-daily-note-iphone/">Obsidian 일일 노트에 추가</a></li>
+        <li><a href="/ko/docs/#presets">루트 참고 자료</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ko/">홈</a></li>
+        <li><a href="/ko/docs/">문서</a></li>
+        <li><a href="/ko/blog/">가이드</a></li>
+        <li><a href="/ko/compare/">비교</a></li>
+        <li><a href="/ko/privacy.html">개인정보 보호</a></li>
+        <li><a href="/ko/terms.html">약관</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">지원</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ko_b49036d26c5d">App Store</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · 로컬 노트용 빠른 캡처 · 콘텐츠 업로드 없음.</div>
+    </div>
+  <details class="language-switcher"><summary>언어</summary><ul><li><a href="/blog/obsidian-templater/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-templater/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-templater/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-templater/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-templater/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-templater/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-templater/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-templater/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-templater/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-templater/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-templater/" lang="ko" hreflang="ko" aria-current="page">한국어</a></li><li><a href="/nl/blog/obsidian-templater/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-templater/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-templater/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-templater/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-templater/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-templater/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-templater/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-templater/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-templater/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-templater/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-templater/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-templater/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
