@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pt-BR" dir="ltr" data-search-section="Seção" data-search-guide="Guia" data-search-empty="Sem resultados para “{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guia rápido do Obsidian Templater: configuração, sintaxe e exemplos prontos para copiar | Vox.md</title>
+  <meta name="description" content="Como configurar o plugin Obsidian Templater, o que significam &lt;% %&gt; e &lt;%* %&gt;, um guia rápido dos comandos mais usados, oito templates prontos para copiar com seus resultados e Templater vs Core Templates.">
+  <link rel="canonical" href="https://vox.isolated.tech/pt-br/blog/obsidian-templater/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Documentação Vox.md para modelos de linguagem">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Guia rápido do Obsidian Templater: configuração, sintaxe e exemplos prontos para copiar">
+  <meta property="og:description" content="Como configurar o plugin Obsidian Templater, o que significam &lt;% %&gt; e &lt;%* %&gt;, um guia rápido dos comandos mais usados, oito templates prontos para copiar com seus resultados e Templater vs Core Templates.">
+  <meta property="og:url" content="https://vox.isolated.tech/pt-br/blog/obsidian-templater/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-11-28">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Guia rápido do Obsidian Templater: configuração, sintaxe e exemplos prontos para copiar">
+  <meta name="twitter:description" content="Como configurar o plugin Obsidian Templater, o que significam &lt;% %&gt; e &lt;%* %&gt;, um guia rápido dos comandos mais usados, oito templates prontos para copiar com seus resultados e Templater vs Core Templates.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Guia rápido do Obsidian Templater: configuração, sintaxe e exemplos prontos para copiar",
+  "description": "Como configurar o plugin Obsidian Templater, o que significam \u003c% %> e \u003c%* %>, um guia rápido dos comandos mais usados, oito templates prontos para copiar com seus resultados e Templater vs Core Templates.",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-11-28",
+  "dateModified": "2026-11-28",
+  "mainEntityOfPage": "https://vox.isolated.tech/pt-br/blog/obsidian-templater/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "pt-BR",
+  "name": "Guia rápido do Obsidian Templater: configuração, sintaxe e exemplos prontos para copiar | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/pt-br/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guias",
+      "item": "https://vox.isolated.tech/pt-br/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Guia rápido do Obsidian Templater: configuração, sintaxe e exemplos prontos para copiar",
+      "item": "https://vox.isolated.tech/pt-br/blog/obsidian-templater/"
+    }
+  ],
+  "inLanguage": "pt-BR",
+  "name": "Guia rápido do Obsidian Templater: configuração, sintaxe e exemplos prontos para copiar | Vox.md",
+  "description": "Como configurar o plugin Obsidian Templater, o que significam \u003c% %> e \u003c%* %>, um guia rápido dos comandos mais usados, oito templates prontos para copiar com seus resultados e Templater vs Core Templates."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-templater/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-templater/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-templater/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-templater/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-templater/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-templater/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-templater/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-templater/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-templater/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-templater/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-templater/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-templater/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-templater/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-templater/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-templater/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-templater/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-templater/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-templater/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Pule para o guia</a>
+<nav aria-label="Navegação principal">
+  <div class="nav-inner">
+    <a href="/pt-br/" class="logo" aria-label="início Vox.md">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/pt-br/#how">Como funciona</a></li>
+      <li><a href="/pt-br/docs/">Documentação</a></li>
+      <li><a href="/pt-br/blog/">Guias</a></li>
+      <li><a href="/pt-br/compare/">Compare</a></li>
+      <li><a href="/pt-br/privacy.html">Privacidade</a></li>
+      <li><a href="/pt-br/terms.html">Termos</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_pt_br_b49036d26c5d">Baixe Vox.md</a>
+  <details class="language-switcher"><summary>Idioma</summary><ul><li><a href="/blog/obsidian-templater/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-templater/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-templater/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-templater/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-templater/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-templater/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-templater/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-templater/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-templater/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-templater/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-templater/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-templater/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-templater/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-templater/" lang="pt-BR" hreflang="pt-BR" aria-current="page">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-templater/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-templater/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-templater/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-templater/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-templater/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-templater/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-templater/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-templater/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-templater/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · Templater · Guia</div>
+        <h1 class="hero-title">Guia rápido do Obsidian Templater: configuração, sintaxe e exemplos prontos para copiar</h1>
+        <p class="hero-subtitle">Instale e configure o Templater, leia a sintaxe e copie oito templates conferidos com a documentação para notas diárias, de reunião, semanais e outras.</p>
+      </div>
+      <aside class="meta-card" aria-label="Sobre este guia">
+        <dl>
+          <div><dt>Por</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Atualizado</dt><dd><time datetime="2026-11-28">28 de novembro de 2026</time></dd></div>
+          <div><dt>Requer</dt><dd>Obsidian com o plugin da comunidade Templater. Opcional: Vox.md para iPhone, iPad ou Mac para adicionar capturas às notas que seus templates criam.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Guia rápido do Obsidian Templater: configuração, sintaxe e exemplos prontos para copiar">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Resposta curta</div>
+        <p><strong>Plugin Templater</strong> é um plugin da comunidade para o Obsidian, separado do plugin principal Templates. Ele tem dois tipos de tag: <code>&lt;% %&gt;</code> insere o resultado de uma expressão, e <code>&lt;%* %&gt;</code> executa JavaScript. Três configurações causam a maioria dos problemas: <strong><code>Template folder location</code></strong>, <strong><code>Trigger Templater on new file creation</code></strong>, e templates de pasta. Se uma nota ainda mostra <code>&lt;% %&gt;</code> texto, o Templater não o processou.</p>
+      </div>
+      <p>Esta página segue a <a href="https://silentvoid13.github.io/Templater/introduction.html" target="_blank" rel="noopener">documentação do Templater</a>. Toda função, argumento e configuração abaixo é listada nessa documentação. As datas nos exemplos pressupõem uma nota criada em 2026-11-28.</p>
+      <nav class="toc" aria-label="Neste guia"><div class="toc-title">Neste guia</div><ol>
+        <li><a href="#install">Instale e configure o plugin</a></li>
+        <li><a href="#syntax">Tags e sintaxe</a></li>
+        <li><a href="#cheat-sheet">Guia rápido</a></li>
+        <li><a href="#examples">Oito exemplos prontos para copiar</a></li>
+        <li><a href="#core-vs-templater">Templates nativo x Templater</a></li>
+        <li><a href="#troubleshooting">Solução de problemas</a></li>
+        <li><a href="#capture">Adicione capturas a notas do Templater pelo iPhone ou Mac</a></li>
+        <li><a href="#faq">Perguntas</a></li>
+      </ol></nav>
+
+      <h2 id="install">1. Instale e configure o plugin</h2>
+      <p>Instale o Templater em Community plugins nas configurações do Obsidian e ative-o. A <a href="https://github.com/SilentVoid13/Templater" target="_blank" rel="noopener">repositório do Templater</a> aponta para a documentação completa. Depois abra as configurações do plugin; a <a href="https://silentvoid13.github.io/Templater/settings.html" target="_blank" rel="noopener">página de configurações</a> descreve cada opção.</p>
+      <ol>
+        <li><strong><code>Template folder location</code>.</strong> O Templater busca seus templates nesta pasta. Coloque seus arquivos de template ali, por exemplo em uma pasta chamada <code>Templates</code>.</li>
+        <li><strong><code>Trigger Templater on new file creation</code>.</strong> Quando está ativado, o Templater processa os comandos em novos arquivos. Sem isso, uma nova nota mantém o seu <code>&lt;% %&gt;</code> texto bruto até você mesmo inserir um template. A documentação avisa que isso pode ser perigoso com conteúdo não confiável, então veja <a href="#troubleshooting">segurança</a>.</li>
+        <li><strong><code>Template matching mode</code>.</strong> As opções são None, Folder templates e File regex templates. Com <strong><code>Folder templates</code></strong> você associa uma pasta a um arquivo de template, de modo que toda nota nova nessa pasta recebe o template. Quando várias regras correspondem, vence a pasta correspondente mais profunda. <strong><code>Only trigger for files matching a template rule</code></strong> limita o processamento a novos arquivos que correspondam a uma das suas regras.</li>
+        <li><strong><code>Automatic jump to cursor</code>.</strong> Executa o comando de cursor depois que um template é inserido, o que faz <code>tp.file.cursor</code> útil (veja <a href="#cursor">exemplo 6</a>).</li>
+      </ol>
+      <p>Para inserir um template na nota atual, use o comando <code>Templater: Open insert template modal</code> na paleta de comandos.</p>
+
+      <h2 id="syntax">2. Tags e sintaxe</h2>
+      <p>Um comando do Templater precisa de uma tag de abertura e uma de fechamento <code>%&gt;</code>. O <a href="https://silentvoid13.github.io/Templater/commands/overview.html" target="_blank" rel="noopener">visão geral dos comandos</a> lista dois tipos, distinguidos pela tag de abertura:</p>
+      <ul>
+        <li><code>&lt;% %&gt;</code> é um <strong>comando de interpolação</strong>. Ele produz o resultado da expressão dentro dele, como <code>&lt;% tp.date.now() %&gt;</code>.</li>
+        <li><code>&lt;%* %&gt;</code> é um <strong>comando de execução de JavaScript</strong>. Ele executa o JavaScript dentro dele e, por padrão, não produz saída.</li>
+      </ul>
+      <pre class="guide-code"><code>&lt;% tp.date.now("YYYY-MM-DD") %&gt;
+
+&lt;%* const name = await tp.system.prompt("Name"); -%&gt;
+Hello &lt;% name %&gt;</code></pre>
+      <p>Dentro de um comando de execução você pode usar o <code>tp</code> objeto, variáveis que você define e objetos globais como <code>app</code> e <code>moment</code>. Algumas funções são assíncronas, então chame-as com <code>await</code>; o <a href="https://silentvoid13.github.io/Templater/commands/execution-command.html" target="_blank" rel="noopener">página de comandos de execução</a> observa que <code>tp.system.prompt()</code> e <code>tp.system.suggester()</code> precisam <code>await</code> para salvar o valor deles em uma variável.</p>
+      <p>A saída de um comando de execução é armazenada em uma variável chamada <code>tR</code>. Adicione a ele para escrever texto a partir do JavaScript:</p>
+      <pre class="guide-code"><code>&lt;%* tR += "test" -%&gt;</code></pre>
+      <p>Isso escreve <code>test</code> na nota.</p>
+      <p><strong>Controle de espaços em branco.</strong> Por padrão, o Templater não remove nenhuma quebra de linha, então comandos de execução podem deixar linhas em branco. Coloque um caractere na tag para remover: <code>&lt;%-</code> remove uma quebra de linha antes do comando, <code>-%&gt;</code> remove uma quebra de linha depois dele, e um sublinhado (<code>&lt;%_</code> ou <code>_%&gt;</code>) remove todos os espaços em branco antes ou depois. Veja <a href="https://silentvoid13.github.io/Templater/commands/whitespace-control.html" target="_blank" rel="noopener">controle de espaços em branco</a>.</p>
+      <pre class="guide-code"><code>&lt;%* if (tp.file.title.startsWith("Meeting")) { -%&gt;
+This is a meeting.
+&lt;%* } else { -%&gt;
+This is not a meeting.
+&lt;%* } -%&gt;</code></pre>
+      <p>Com <code>-%&gt;</code> em cada tag de execução, uma nota intitulada <code>Meeting notes</code> obtém apenas a linha <code>This is a meeting.</code>, sem linhas em branco ao redor.</p>
+
+      <h2 id="cheat-sheet">3. Guia rápido</h2>
+      <p>Estes são os comandos que a maioria dos templates usa. Cada um leva à sua página de documentação. As strings de formato usam tokens do Moment.js.</p>
+      <table class="docs-table">
+        <thead><tr><th>Comando</th><th>O que faz</th><th>Documentação</th></tr></thead>
+        <tbody>
+          <tr><td><code>tp.date.now(format, offset, reference, reference_format)</code></td><td>Data de hoje. <code>format</code> tem como padrão <code>"YYYY-MM-DD"</code>. Um número <code>offset</code> adiciona dias; uma string usa a notação de duração ISO 8601, como <code>"P-1M"</code>. <code>reference</code> é uma data a usar no lugar de hoje, como o título da nota, e <code>reference_format</code> é o formato dessa data.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">módulo de data</a></td></tr>
+          <tr><td><code>tp.date.tomorrow(format)</code><br><code>tp.date.yesterday(format)</code></td><td>Data de amanhã ou de ontem. <code>format</code> tem como padrão <code>"YYYY-MM-DD"</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">módulo de data</a></td></tr>
+          <tr><td><code>tp.date.weekday(format, weekday, reference, reference_format)</code></td><td>Um dia da semana relativo ao primeiro dia da semana da localidade. Com a segunda-feira primeiro, <code>0</code> é segunda-feira e <code>-7</code> é a segunda-feira da semana anterior.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">módulo de data</a></td></tr>
+          <tr><td><code>tp.file.title</code></td><td>O título do arquivo.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">módulo file</a></td></tr>
+          <tr><td><code>tp.file.creation_date(format)</code></td><td>A data de criação do arquivo. <code>format</code> tem como padrão <code>"YYYY-MM-DD HH:mm"</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">módulo file</a></td></tr>
+          <tr><td><code>tp.file.cursor(order)</code></td><td>Coloca o cursor aqui depois que o template é inserido. <code>order</code> define a ordem dos saltos, e repetir a mesma ordem duas vezes gera vários cursores.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">módulo file</a></td></tr>
+          <tr><td><code>tp.file.rename(new_title)</code></td><td>Renomeia o arquivo e mantém a extensão. Use <code>await</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">módulo file</a></td></tr>
+          <tr><td><code>tp.file.move(new_path)</code></td><td>Move o arquivo. O caminho é relativo ao vault, inclui a pasta e o nome do arquivo, e não tem extensão. Use <code>await</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">módulo file</a></td></tr>
+          <tr><td><code>tp.file.include(include_link)</code></td><td>Inclui o conteúdo de outro arquivo, como <code>"[[MyFile]]"</code>. Os templates no conteúdo incluído são resolvidos. Seções (<code>"[[MyFile#Section1]]"</code>) e blocos também funcionam. Use <code>await</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">módulo file</a></td></tr>
+          <tr><td><code>tp.system.prompt(prompt_text, default_value, throw_on_cancel, multiline, select_default_value)</code></td><td>Pede um texto. Por padrão, retorna <code>null</code> se você cancelar; <code>throw_on_cancel</code> faz com que lance um erro. Use <code>await</code> para salvar a resposta.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/system-module.html" target="_blank" rel="noopener">módulo system</a></td></tr>
+          <tr><td><code>tp.system.suggester(text_items, items, throw_on_cancel, placeholder, limit, default_value)</code></td><td>Mostra uma lista para escolher. <code>text_items</code> é o que você vê e <code>items</code> contém os valores, na mesma ordem. Use <code>await</code> para salvar a escolha.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/system-module.html" target="_blank" rel="noopener">módulo system</a></td></tr>
+          <tr><td><code>tp.frontmatter.&lt;key&gt;</code></td><td>O valor de uma variável de frontmatter no arquivo. Para um nome com espaços, use <code>tp.frontmatter["note type"]</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/frontmatter-module.html" target="_blank" rel="noopener">módulo frontmatter</a></td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="examples">4. Oito exemplos prontos para copiar</h2>
+      <p>Cada exemplo mostra o template e depois o que ele produz. Salve um template como arquivo na sua Template folder ou use-o como template de pasta.</p>
+
+      <h3 id="daily">1. Uma nota diária com links para o dia anterior e o seguinte</h3>
+      <p>Nomeie a nota com a data, por exemplo <code>2026-11-28</code>. Os comandos de data usam o título como referência, então os links correspondem ao dia da própria nota, mesmo que você a crie em outro dia. O último argumento deve corresponder ao formato do nome do seu arquivo. O <a href="/pt-br/blog/obsidian-daily-note-template/">gerador de modelo de nota diária</a> cria uma versão mais completa.</p>
+      <pre class="guide-code"><code>---
+date: &lt;% tp.file.title %&gt;
+---
+# &lt;% tp.date.now("dddd, MMMM D, YYYY", 0, tp.file.title, "YYYY-MM-DD") %&gt;
+
+[[&lt;% tp.date.now("YYYY-MM-DD", -1, tp.file.title, "YYYY-MM-DD") %&gt;]] | [[&lt;% tp.date.now("YYYY-MM-DD", 1, tp.file.title, "YYYY-MM-DD") %&gt;]]</code></pre>
+      <p>Resultado para uma nota intitulada <code>2026-11-28</code>:</p>
+      <pre class="guide-code"><code>---
+date: 2026-11-28
+---
+# Saturday, November 28, 2026
+
+[[2026-11-27]] | [[2026-11-29]]</code></pre>
+
+      <h3 id="meeting">2. Uma nota de reunião que pergunta os participantes</h3>
+      <p>O Templater pergunta os participantes quando o template é executado e escreve a resposta nas propriedades. A <a href="/pt-br/blog/obsidian-meeting-notes-template/">gerador de modelo de notas de reunião</a> adiciona seções de pauta e itens de ação.</p>
+      <pre class="guide-code"><code>&lt;%* const attendees = await tp.system.prompt("Attendees, separated by commas"); -%&gt;
+---
+date: &lt;% tp.date.now("YYYY-MM-DD") %&gt;
+attendees: &lt;% attendees %&gt;
+---
+# &lt;% tp.file.title %&gt;
+
+## Notes</code></pre>
+      <p>Resultado para uma nota intitulada <code>Design review</code>, respondendo <code>Ana, Ben</code>:</p>
+      <pre class="guide-code"><code>---
+date: 2026-11-28
+attendees: Ana, Ben
+---
+# Design review
+
+## Notes</code></pre>
+
+      <h3 id="rename-move">3. Uma nota que se renomeia a partir de um prompt e vai para uma pasta</h3>
+      <p>Os caminhos são relativos ao vault, sem extensão. Este esboço move uma nova nota para <code>Projects</code>.</p>
+      <pre class="guide-code"><code>&lt;%* const name = await tp.system.prompt("Note name");
+await tp.file.rename(name);
+await tp.file.move("/Projects/" + name); -%&gt;
+# &lt;% name %&gt;</code></pre>
+      <p>Responder <code>Project kickoff</code> gera um arquivo em <code>Projects/Project kickoff.md</code> com este conteúdo:</p>
+      <pre class="guide-code"><code>Projects/Project kickoff.md
+
+# Project kickoff</code></pre>
+
+      <h3 id="suggester">4. Um suggester para escolher o tipo de nota</h3>
+      <p>A primeira lista é o que você vê, e a segunda é o valor que é salvo. O valor vai para uma propriedade pela qual você pode filtrar depois.</p>
+      <pre class="guide-code"><code>&lt;%* const type = await tp.system.suggester(["Meeting", "Idea", "Book"], ["meeting", "idea", "book"]); -%&gt;
+---
+type: &lt;% type %&gt;
+---
+# &lt;% tp.file.title %&gt;</code></pre>
+      <p>Escolher <strong><code>Idea</code></strong> em uma nova nota:</p>
+      <pre class="guide-code"><code>---
+type: idea
+---
+# Untitled</code></pre>
+
+      <h3 id="properties">5. Propriedades que o Templater preenche</h3>
+      <p>O Templater escreve o texto no frontmatter, e o Obsidian o lê como propriedades. Coloque entre aspas qualquer valor de link, como em <code>"[[Name]]"</code>. Veja <a href="/pt-br/blog/obsidian-properties-generator/">o gerador de propriedades</a> para YAML válido.</p>
+      <pre class="guide-code"><code>---
+created: &lt;% tp.date.now("YYYY-MM-DD") %&gt;
+title: &lt;% tp.file.title %&gt;
+status: draft
+---</code></pre>
+      <p>Resultado para uma nota intitulada <code>Reading list</code>:</p>
+      <pre class="guide-code"><code>---
+created: 2026-11-28
+title: Reading list
+status: draft
+---</code></pre>
+      <p>Para ler propriedades que já estão em um arquivo, use <code>tp.frontmatter</code>:</p>
+      <pre class="guide-code"><code>---
+alias: Ana
+note type: person
+---
+&lt;% tp.frontmatter.alias %&gt; is a &lt;% tp.frontmatter["note type"] %&gt;.</code></pre>
+      <p>Que resulta em:</p>
+      <pre class="guide-code"><code>---
+alias: Ana
+note type: person
+---
+Ana is a person.</code></pre>
+      <p>Quando suas notas tiverem essas propriedades, filtre por elas com uma base: o <a href="/pt-br/blog/obsidian-bases-generator/">Gerador de Obsidian Bases</a> cria os filtros e as visualizações.</p>
+
+      <h3 id="cursor">6. Posicionamento do cursor</h3>
+      <p><code>tp.file.cursor</code> não escreve texto. Marca onde o cursor vai depois da inserção, e você se move entre as marcas com o atalho que configurar nas configurações do Obsidian. Com <strong><code>Automatic jump to cursor</code></strong> ativado, o Templater executa o comando de cursor depois de inserir o template.</p>
+      <pre class="guide-code"><code># &lt;% tp.file.title %&gt;
+
+## Summary
+&lt;% tp.file.cursor(1) %&gt;
+
+## Next steps
+&lt;% tp.file.cursor(2) %&gt;</code></pre>
+      <p>Resultado para uma nota intitulada <code>Weekly review</code>, com o cursor (mostrado aqui como <code>|</code>) na primeira marca:</p>
+      <pre class="guide-code"><code># Weekly review
+
+## Summary
+|
+
+## Next steps</code></pre>
+
+      <h3 id="include">7. Um trecho reutilizável com <code>tp.file.include</code></h3>
+      <p>Coloque o trecho em uma nota própria, aqui chamada <code>Footer snippet</code>:</p>
+      <pre class="guide-code"><code>---
+Created on &lt;% tp.date.now("YYYY-MM-DD") %&gt;</code></pre>
+      <p>Depois inclua-o em outros templates. Os templates dentro do conteúdo incluído também são resolvidos.</p>
+      <pre class="guide-code"><code># &lt;% tp.file.title %&gt;
+
+&lt;% await tp.file.include("[[Footer snippet]]") %&gt;</code></pre>
+      <p>Resultado para uma nota intitulada <code>Project plan</code>:</p>
+      <pre class="guide-code"><code># Project plan
+
+---
+Created on 2026-11-28</code></pre>
+
+      <h3 id="weekly">8. Uma nota semanal</h3>
+      <p>Nomeie a nota com qualquer data da semana, como <code>2026-11-28</code>. Com a segunda-feira como primeiro dia da semana, <code>0</code> é a segunda-feira daquela semana, e <code>-7</code> e <code>7</code> são as segundas-feiras anterior e seguinte.</p>
+      <pre class="guide-code"><code>---
+week_start: &lt;% tp.date.weekday("YYYY-MM-DD", 0, tp.file.title, "YYYY-MM-DD") %&gt;
+---
+# Week of &lt;% tp.date.weekday("YYYY-MM-DD", 0, tp.file.title, "YYYY-MM-DD") %&gt;
+
+Previous: [[&lt;% tp.date.weekday("YYYY-MM-DD", -7, tp.file.title, "YYYY-MM-DD") %&gt;]]
+Next: [[&lt;% tp.date.weekday("YYYY-MM-DD", 7, tp.file.title, "YYYY-MM-DD") %&gt;]]</code></pre>
+      <p>Resultado para uma nota intitulada <code>2026-11-28</code>:</p>
+      <pre class="guide-code"><code>---
+week_start: 2026-11-23
+---
+# Week of 2026-11-23
+
+Previous: [[2026-11-16]]
+Next: [[2026-11-30]]</code></pre>
+      <p>O número do dia da semana conta a partir do primeiro dia da semana da sua localidade, então outra localidade pode dar uma segunda-feira diferente.</p>
+
+      <h2 id="core-vs-templater">5. Templates principais vs Templater</h2>
+      <p>Core Templates é o plugin que vem com o Obsidian. O seu <a href="https://obsidian.md/help/plugins/templates" target="_blank" rel="noopener">página de ajuda</a> documenta as variáveis <code>{{title}}</code>, <code>{{date}}</code> e <code>{{time}}</code>. O Templater é um plugin da comunidade com uma linguagem mais ampla.</p>
+      <table class="docs-table">
+        <thead><tr><th></th><th>Templates nativo</th><th>Plugin Templater</th></tr></thead>
+        <tbody>
+          <tr><td>Tokens de data</td><td><code>{{date}}</code> e <code>{{time}}</code>, com um formato Moment.js após dois-pontos, como <code>{{date:YYYY-MM-DD}}</code></td><td><code>tp.date.now</code>, <code>tp.date.tomorrow</code>, <code>tp.date.yesterday</code> e <code>tp.date.weekday</code>, com formatos Moment.js</td></tr>
+          <tr><td>Deslocamentos</td><td>A página de ajuda não documenta nenhum</td><td>Sim: um número de dias ou uma duração ISO 8601, mais uma data de referência opcional</td></tr>
+          <tr><td>Solicitações de entrada</td><td>A página de ajuda não documenta nenhum</td><td><code>tp.system.prompt</code> e <code>tp.system.suggester</code></td></tr>
+          <tr><td>Scripts</td><td>A página de ajuda não documenta nenhum</td><td>Sim, com <code>&lt;%* %&gt;</code></td></tr>
+          <tr><td>Suporte para celular</td><td>A página de ajuda não menciona isso</td><td>A documentação tem uma <strong><code>Syntax Highlighting on Mobile</code></strong> configuração, mas sem lista do que funciona no celular</td></tr>
+          <tr><td>Segurança</td><td>Substitui as variáveis que lista</td><td>Executa JavaScript, então use apenas templates em que você confia</td></tr>
+        </tbody>
+      </table>
+      <p>Para uma nota diária, <a href="https://obsidian.md/help/plugins/daily-notes" target="_blank" rel="noopener">Notas diárias</a> pode usar um core template por meio de seu <strong>Local do arquivo de modelo</strong> configuração. Se você precisa de links para o dia anterior e o seguinte lidos a partir do título, precisa do Templater; a <a href="/pt-br/blog/obsidian-daily-note-template/">gerador de modelo de nota diária</a> escreve qualquer uma das versões.</p>
+      <p><strong>Segurança.</strong> O Templater pode executar JavaScript arbitrário, e o repositório avisa que ele também pode executar comandos do sistema. Use apenas templates e trechos que você entende e em que confia, e tenha cuidado com <strong><code>Trigger Templater on new file creation</code></strong>: ele processa comandos em novos arquivos, então uma nota de origem desconhecida que contenha <code>&lt;%* %&gt;</code> código poderia ser executado. A <strong><code>Only trigger for files matching a template rule</code></strong> restringe isso.</p>
+
+      <h2 id="troubleshooting">6. Solução de problemas</h2>
+      <h3>Os comandos permanecem como texto bruto</h3>
+      <p>O Templater não processou a nota. Verifique se o plugin está ativado, se <strong><code>Trigger Templater on new file creation</code></strong> está ativado e que a nota está em uma pasta com template de pasta (ou insira o template com <code>Templater: Open insert template modal</code>). Se a nota foi criada por outra coisa, insira o template manualmente. Verifique também se o template está na sua <strong><code>Template folder location</code></strong>.</p>
+      <h3>Data errada nas notas diárias</h3>
+      <p><code>tp.date.now()</code> sozinho dá a data de hoje. Para obter a data da nota, defina a data de referência a partir do título: <code>tp.date.now("YYYY-MM-DD", 0, tp.file.title, "YYYY-MM-DD")</code>. O último argumento precisa corresponder ao formato dos nomes dos seus arquivos.</p>
+      <h3>Linhas em branco extras</h3>
+      <p>Comandos de execução deixam uma quebra de linha para trás. Termine a tag com <code>-%&gt;</code> para removê-lo. Veja <a href="#syntax">controle de espaços em branco</a> e o <a href="https://silentvoid13.github.io/Templater/commands/whitespace-control.html" target="_blank" rel="noopener">página oficial</a>.</p>
+      <h3>Templates no celular</h3>
+      <p>A documentação que consultei não diz quais recursos do Templater funcionam no celular, além de uma configuração de realce de sintaxe no celular que, segundo ela, pode quebrar a visualização em tempo real. Teste um template pequeno no seu próprio dispositivo antes de depender dele.</p>
+      <h3>Um prompt retorna <code>null</code></h3>
+      <p>Cancelamento <code>tp.system.prompt</code> retorna <code>null</code> a menos que você defina <code>throw_on_cancel</code>. Trate isso em um comando de execução se o restante do template precisar de um valor.</p>
+
+      <h2 id="capture">7. Adicione capturas a notas do Templater pelo iPhone ou Mac</h2>
+      <p>Um template dá forma a uma nota. O Vox.md pode então adicionar texto ou voz a ela pelo iPhone, iPad ou Mac. A voz é transcrita no dispositivo, e o texto é adicionado a uma nota Markdown existente: uma nota diária contínua ou abaixo de um título escolhido. Uma Route também pode usar um arquivo de template do seu vault, um Entry Template, ou texto de prefixo e sufixo com tokens do Vox.md, como <code>{location}</code>. O <a href="/pt-br/docs/#presets">Referência de Rotas</a> lista as opções.</p>
+      <p><strong>O Vox.md escreve Markdown simples. Ele não executa comandos do Templater.</strong> Se o Vox.md criar um arquivo que contenha <code>&lt;% %&gt;</code> comandos, o Vox.md não os executa, e esta página não afirma que o Templater processará arquivos que o Vox.md escreve. Um padrão seguro é deixar o Obsidian e o Templater criarem a nota diária e então apontar a Route do Vox.md para essa nota e título existentes, como <code>## Inbox</code>.</p>
+      <p>O <a href="/pt-br/blog/append-to-obsidian-daily-note-iphone/">guia da nota diária</a> cobre a configuração da Route, e <a href="/pt-br/blog/obsidian-capture-templates/">modelos de captura</a> cobre os tokens do Vox.md. Os recursos de gravação e transcrição exigem o Vox.md Unlimited, que tem 7 dias de teste grátis para contas elegíveis.</p>
+      <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_pt_br_b49036d26c5d">Adicione capturas de voz e texto à sua nota diária do Templater pelo iPhone ou Mac.</a></p>
+
+      <h2 id="faq">8. Perguntas</h2>
+      <h3>O Templater é seguro?</h3>
+      <p>É tão seguro quanto os templates que você executa. O Templater pode executar JavaScript, e seu repositório avisa que ele pode executar comandos do sistema. Use templates que você escreveu ou entende e mantenha o gatilho de novo arquivo restrito a regras de pasta que você controla.</p>
+      <h3>O Templater funciona no celular?</h3>
+      <p>A documentação que consultei tem uma configuração chamada <strong><code>Syntax Highlighting on Mobile</code></strong> mas não lista quais recursos funcionam lá. Teste seu template no dispositivo que você vai usar.</p>
+      <h3>Templater ou Core Templates para notas diárias?</h3>
+      <p>O Core Templates basta para título, data e hora. Escolha o Templater se quiser links para o dia anterior e o seguinte, prompts ou templates de pasta. A <a href="#core-vs-templater">tabela comparativa</a> mostra as diferenças, e o <a href="/pt-br/blog/obsidian-daily-note-template/">gerador de modelo de nota diária</a> cria qualquer um dos dois.</p>
+      <h3>Qual é a diferença entre <code>&lt;% %&gt;</code> e <code>&lt;%* %&gt;</code>?</h3>
+      <p><code>&lt;% %&gt;</code> imprime o resultado de uma expressão. <code>&lt;%* %&gt;</code> executa JavaScript e não imprime nada, a menos que você adicione a <code>tR</code>.</p>
+      <nav class="toc" aria-label="Guias relacionados" id="related"><div class="toc-title">Continue a configuração</div><ul>
+        <li><a href="/pt-br/blog/obsidian-daily-note-template/">Gerador de modelo de nota diária</a></li>
+        <li><a href="/pt-br/blog/obsidian-meeting-notes-template/">Gerador de modelos de notas de reunião</a></li>
+        <li><a href="/pt-br/blog/obsidian-properties-generator/">Gerador e verificador de propriedades</a></li>
+        <li><a href="/pt-br/blog/obsidian-bases-generator/">Gerador de Obsidian Bases</a></li>
+        <li><a href="/pt-br/blog/obsidian-capture-templates/">Templates de captura para o Vox.md</a></li>
+        <li><a href="/pt-br/blog/append-to-obsidian-daily-note-iphone/">Adicionar a uma nota diária do Obsidian</a></li>
+        <li><a href="/pt-br/docs/#presets">Referência de Rotas</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/pt-br/">Início</a></li>
+        <li><a href="/pt-br/docs/">Documentação</a></li>
+        <li><a href="/pt-br/blog/">Guias</a></li>
+        <li><a href="/pt-br/compare/">Compare</a></li>
+        <li><a href="/pt-br/privacy.html">Privacidade</a></li>
+        <li><a href="/pt-br/terms.html">Termos</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Suporte</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_pt_br_b49036d26c5d">App Store</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Captura rápida para notas locais · Sem upload de conteúdo.</div>
+    </div>
+  <details class="language-switcher"><summary>Idioma</summary><ul><li><a href="/blog/obsidian-templater/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-templater/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-templater/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-templater/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-templater/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-templater/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-templater/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-templater/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-templater/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-templater/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-templater/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-templater/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-templater/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-templater/" lang="pt-BR" hreflang="pt-BR" aria-current="page">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-templater/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-templater/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-templater/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-templater/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-templater/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-templater/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-templater/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-templater/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-templater/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

@@ -337,7 +337,7 @@ tags:
       <p><strong>Templater プラグイン</strong> はコミュニティプラグインです。その <code>tp.date.now</code> は、フォーマット、日数でのオフセット（省略可）、ノートのタイトルなどの基準日（省略可）、その基準日を読み取るためのフォーマットを受け取ります。ジェネレーターの前日・翌日リンクは、この形式を使っています:</p>
       <pre class="guide-code"><code>[[&lt;% tp.date.now("YYYY-MM-DD", -1, tp.file.title, "YYYY-MM-DD") %&gt;]]
 [[&lt;% tp.date.now("YYYY-MM-DD", 1, tp.file.title, "YYYY-MM-DD") %&gt;]]</code></pre>
-      <p>ファイル名を読み取るため、別の日のノートを作成しても、そのノートの日付に一致します。最後の引数のフォーマットは、ファイル名のフォーマットと一致している必要があります。日付フォーマットにスラッシュが含まれる場合、ジェネレーターは最後のスラッシュより後ろ、つまりファイル名の部分を使います。詳しくは Templater の <a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">date モジュール</a>.</p>
+      <p>ファイル名を読み取るため、別の日のノートを作成しても、そのノートの日付に一致します。最後の引数のフォーマットは、ファイル名のフォーマットと一致している必要があります。日付フォーマットにスラッシュが含まれる場合、ジェネレーターは最後のスラッシュより後ろ、つまりファイル名の部分を使います。詳しくは Templater の <a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">date モジュール</a>。セットアップ、コマンド一覧、その他の例は次をご覧ください: <a href="/ja/blog/obsidian-templater/">Obsidian Templater チートシート</a>.</p>
 
       <h2 id="capture">5. iPhone または Mac から今日のノートに追記</h2>
       <p>テンプレートはノートの形を決めます。Vox.md は日中にそこへ追記できます。思いついたことを声や文字で入力すると、その日のノートに保存されます。音声の文字起こしはお使いのデバイス上で行われます。キャプチャプリセットで、 <strong>ローリングノート</strong> 次の項目を使って: <strong>毎日</strong> の期間を選び、パスには次のようなものを指定します: <code>Journal/{period}.md</code>。日単位の期間では、 <code>{period}</code> は、次のような日付に置き換わります。 <code>2026-11-21</code>.</p>

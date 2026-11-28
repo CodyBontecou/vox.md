@@ -337,7 +337,7 @@ tags:
       <p><strong>Templater 플러그인</strong> 는 커뮤니티 플러그인입니다. 이 플러그인의 <code>tp.date.now</code> 은(는) 형식, 일 단위 오프셋(선택), 노트 제목 같은 기준 날짜(선택), 그 기준 날짜를 읽는 데 쓰는 형식을 받습니다. 생성기의 이전 날/다음 날 링크는 이 형태를 사용합니다:</p>
       <pre class="guide-code"><code>[[&lt;% tp.date.now("YYYY-MM-DD", -1, tp.file.title, "YYYY-MM-DD") %&gt;]]
 [[&lt;% tp.date.now("YYYY-MM-DD", 1, tp.file.title, "YYYY-MM-DD") %&gt;]]</code></pre>
-      <p>파일 이름을 읽기 때문에 다른 날짜의 노트를 만들어도 그 노트의 날짜와 일치합니다. 마지막 인수의 형식은 파일 이름 형식과 같아야 합니다. 날짜 형식에 슬래시가 있으면 생성기는 마지막 슬래시 뒤의 부분, 즉 파일 이름을 사용합니다. 자세한 내용은 Templater의 <a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">date 모듈</a>.</p>
+      <p>파일 이름을 읽기 때문에 다른 날짜의 노트를 만들어도 그 노트의 날짜와 일치합니다. 마지막 인수의 형식은 파일 이름 형식과 같아야 합니다. 날짜 형식에 슬래시가 있으면 생성기는 마지막 슬래시 뒤의 부분, 즉 파일 이름을 사용합니다. 자세한 내용은 Templater의 <a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">date 모듈</a>. 설정, 전체 명령 목록, 더 많은 예시는 다음을 읽어 보세요: <a href="/ko/blog/obsidian-templater/">Obsidian Templater 치트시트</a>.</p>
 
       <h2 id="capture">5. iPhone 또는 Mac에서 오늘 노트에 추가</h2>
       <p>템플릿은 노트의 틀을 만들어 줍니다. Vox.md는 하루 동안 여기에 내용을 추가할 수 있습니다. 생각을 말하거나 입력하면 그날의 노트에 저장됩니다. 음성은 기기에서 전사됩니다. 캡처 프리셋에서 <strong>롤링 노트</strong> 다음과 함께 <strong>매일</strong> 주기와 다음과 같은 경로를 선택하세요: <code>Journal/{period}.md</code>. 일 단위 주기에서는 <code>{period}</code> 는 다음과 같은 날짜로 해석됩니다: <code>2026-11-21</code>.</p>

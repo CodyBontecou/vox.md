@@ -337,7 +337,7 @@ tags:
       <p><strong>Templater 外掛</strong> 是一個社群外掛。其 <code>tp.date.now</code> 接受格式、以天為單位的可選偏移、可選的參考日期（例如筆記標題），以及用於解析該參考日期的格式。產生器的前一天和後一天連結使用這種形式：</p>
       <pre class="guide-code"><code>[[&lt;% tp.date.now("YYYY-MM-DD", -1, tp.file.title, "YYYY-MM-DD") %&gt;]]
 [[&lt;% tp.date.now("YYYY-MM-DD", 1, tp.file.title, "YYYY-MM-DD") %&gt;]]</code></pre>
-      <p>由於它們讀取檔案名稱，因此即使你為另一天建立筆記，也會相符該筆記的日期。最後一個參數中的格式必須與你的檔案名稱格式一致。如果日期格式含有斜線，產生器會使用最後一個斜線之後的部分，也就是檔案名稱。請參閱 Templater <a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">date 模組</a>.</p>
+      <p>由於它們讀取檔案名稱，因此即使你為另一天建立筆記，也會相符該筆記的日期。最後一個參數中的格式必須與你的檔案名稱格式一致。如果日期格式含有斜線，產生器會使用最後一個斜線之後的部分，也就是檔案名稱。請參閱 Templater <a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">date 模組</a>使用核心範本。有關設定、完整指令列表和更多範例，請閱讀 <a href="/zh-hant/blog/obsidian-templater/">Obsidian Templater 速查表</a>.</p>
 
       <h2 id="capture">5. 用 iPhone 或 Mac 新增到今天的筆記</h2>
       <p>範本給筆記定下結構。Vox.md 可以在一天中向其中新增內容：說出或輸入一個想法，它就會儲存到當天的筆記中。語音在你的裝置上轉錄。在擷取預設中，選擇 <strong>滾動筆記</strong> 搭配 <strong>每日</strong> 週期，路徑類似 <code>Journal/{period}.md</code>。在每日週期下， <code>{period}</code> 解析為日期，例如 <code>2026-11-21</code>.</p>

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" dir="ltr" data-search-section="段落" data-search-guide="指南" data-search-empty="沒有與“{query}”匹配的結果">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian Templater 速查表：設定、語法和可直接複製的範例 | Vox.md</title>
+  <meta name="description" content="如何設定 Obsidian Templater 外掛程式，&lt;% %&gt; 和 &lt;%* %&gt; 的含義，常用指令速查表，八個帶輸出的可直接複製範本，以及 Templater 與核心 Templates 的對比。">
+  <link rel="canonical" href="https://vox.isolated.tech/zh-hant/blog/obsidian-templater/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="供語言模型使用的 Vox.md 文件">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian Templater 速查表：設定、語法和可直接複製的範例">
+  <meta property="og:description" content="如何設定 Obsidian Templater 外掛程式，&lt;% %&gt; 和 &lt;%* %&gt; 的含義，常用指令速查表，八個帶輸出的可直接複製範本，以及 Templater 與核心 Templates 的對比。">
+  <meta property="og:url" content="https://vox.isolated.tech/zh-hant/blog/obsidian-templater/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-11-28">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian Templater 速查表：設定、語法和可直接複製的範例">
+  <meta name="twitter:description" content="如何設定 Obsidian Templater 外掛程式，&lt;% %&gt; 和 &lt;%* %&gt; 的含義，常用指令速查表，八個帶輸出的可直接複製範本，以及 Templater 與核心 Templates 的對比。">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidian Templater 速查表：設定、語法和可直接複製的範例",
+  "description": "如何設定 Obsidian Templater 外掛程式，\u003c% %> 和 \u003c%* %> 的含義，常用指令速查表，八個帶輸出的可直接複製範本，以及 Templater 與核心 Templates 的對比。",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-11-28",
+  "dateModified": "2026-11-28",
+  "mainEntityOfPage": "https://vox.isolated.tech/zh-hant/blog/obsidian-templater/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "zh-Hant",
+  "name": "Obsidian Templater 速查表：設定、語法和可直接複製的範例 | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/zh-hant/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "指南",
+      "item": "https://vox.isolated.tech/zh-hant/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian Templater 速查表：設定、語法和可直接複製的範例",
+      "item": "https://vox.isolated.tech/zh-hant/blog/obsidian-templater/"
+    }
+  ],
+  "inLanguage": "zh-Hant",
+  "name": "Obsidian Templater 速查表：設定、語法和可直接複製的範例 | Vox.md",
+  "description": "如何設定 Obsidian Templater 外掛程式，\u003c% %> 和 \u003c%* %> 的含義，常用指令速查表，八個帶輸出的可直接複製範本，以及 Templater 與核心 Templates 的對比。"
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-templater/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-templater/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-templater/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-templater/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-templater/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-templater/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-templater/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-templater/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-templater/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-templater/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-templater/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-templater/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-templater/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-templater/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-templater/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-templater/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-templater/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-templater/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至指南</a>
+<nav aria-label="主導航">
+  <div class="nav-inner">
+    <a href="/zh-hant/" class="logo" aria-label="Vox.md 首頁">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/zh-hant/#how">工作原理</a></li>
+      <li><a href="/zh-hant/docs/">文件</a></li>
+      <li><a href="/zh-hant/blog/">指南</a></li>
+      <li><a href="/zh-hant/compare/">比較</a></li>
+      <li><a href="/zh-hant/privacy.html">隱私</a></li>
+      <li><a href="/zh-hant/terms.html">條款</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_zh_hant_b49036d26c5d">下載 Vox.md</a>
+  <details class="language-switcher"><summary>語言</summary><ul><li><a href="/blog/obsidian-templater/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-templater/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-templater/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-templater/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-templater/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-templater/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-templater/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-templater/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-templater/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-templater/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-templater/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-templater/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-templater/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-templater/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-templater/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-templater/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-templater/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-templater/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-templater/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-templater/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-templater/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-templater/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-templater/" lang="zh-Hant" hreflang="zh-Hant" aria-current="page">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · Templater · 指南</div>
+        <h1 class="hero-title">Obsidian Templater 速查表：設定、語法和可直接複製的範例</h1>
+        <p class="hero-subtitle">安裝並配置 Templater，了解其語法，並複製八個對照文件檢查過的範本，用于每日、會議、每週及其他筆記。</p>
+      </div>
+      <aside class="meta-card" aria-label="關於本指南">
+        <dl>
+          <div><dt>作者：</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>更新於</dt><dd><time datetime="2026-11-28">2026年11月28日</time></dd></div>
+          <div><dt>需要</dt><dd>裝有 Templater 社區外掛程式的 Obsidian。可選：適用于 iPhone、iPad 或 Mac 的 Vox.md，用于向範本創建的筆記添加擷取。</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian Templater 速查表：設定、語法和可直接複製的範例">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">簡短回答</div>
+        <p><strong>Templater 外掛</strong> 是 Obsidian 的社區外掛程式，獨立于核心 Templates 外掛程式。它有两種標籤： <code>&lt;% %&gt;</code> 插入表達式的結果，而 <code>&lt;%* %&gt;</code> 執行 JavaScript。三個設定導致了大多數問題： <strong><code>Template folder location</code></strong>, <strong><code>Trigger Templater on new file creation</code></strong>以及資料夾範本。如果筆記仍顯示原始的 <code>&lt;% %&gt;</code> 文本，說明 Templater 沒有處理它。</p>
+      </div>
+      <p>本頁遵循官方 <a href="https://silentvoid13.github.io/Templater/introduction.html" target="_blank" rel="noopener">Templater 文件</a>。下面的每個函式、參數和設定都是該文件列出的。範例中的日期假定筆記創建于 2026-11-28。</p>
+      <nav class="toc" aria-label="本指南中"><div class="toc-title">本指南中</div><ol>
+        <li><a href="#install">安裝並設定外掛程式</a></li>
+        <li><a href="#syntax">標籤和語法</a></li>
+        <li><a href="#cheat-sheet">速查表</a></li>
+        <li><a href="#examples">八個可直接複製的範例</a></li>
+        <li><a href="#core-vs-templater">核心 Templates 與 Templater</a></li>
+        <li><a href="#troubleshooting">故障排查</a></li>
+        <li><a href="#capture">從 iPhone 或 Mac 向 Templater 筆記添加擷取</a></li>
+        <li><a href="#faq">常見問題</a></li>
+      </ol></nav>
+
+      <h2 id="install">1. 安裝並設定外掛程式</h2>
+      <p>在 Obsidian 設定的 Community plugins 中安裝 Templater 並啟用。 <a href="https://github.com/SilentVoid13/Templater" target="_blank" rel="noopener">Templater 程式碼儲存庫</a> 連結到完整文件。然後打開外掛程式設定； <a href="https://silentvoid13.github.io/Templater/settings.html" target="_blank" rel="noopener">設定頁面</a> 介紹了每個選項。</p>
+      <ol>
+        <li><strong><code>Template folder location</code>.</strong> Templater 從此資料夾獲取範本。把範本檔案放在那裡，例如放在名為 <code>Templates</code>.</li>
+        <li><strong><code>Trigger Templater on new file creation</code>.</strong> 開啟後，Templater 會處理新檔案中的指令。關閉時，新筆記會保留其 <code>&lt;% %&gt;</code> 文本，直到你自己插入範本。文件警告這對不安全的内容可能很危險，所以請參見 <a href="#troubleshooting">安全</a>.</li>
+        <li><strong><code>Template matching mode</code>.</strong> 選項有 None、Folder templates 和 File regex templates。使用 <strong><code>Folder templates</code></strong> 你把資料夾映射到範本檔案，這樣該資料夾中的每個新筆記都會應用該範本。多個規則匹配時，最深層的匹配資料夾優先。 <strong><code>Only trigger for files matching a template rule</code></strong> 把處理範圍限制在匹配你某條規則的新檔案。</li>
+        <li><strong><code>Automatic jump to cursor</code>.</strong> 在插入範本後執行游標指令，這正是 <code>tp.file.cursor</code> 有用（參見 <a href="#cursor">範例 6</a>).</li>
+      </ol>
+      <p>要把範本插入當前筆記，請使用指令 <code>Templater: Open insert template modal</code> 從指令面板。</p>
+
+      <h2 id="syntax">2. 標籤和語法</h2>
+      <p>Templater 指令需要一個開始標籤和一個結束標籤 <code>%&gt;</code>。該 <a href="https://silentvoid13.github.io/Templater/commands/overview.html" target="_blank" rel="noopener">指令概覽</a> 列出两種類型，通過開始標籤區分：</p>
+      <ul>
+        <li><code>&lt;% %&gt;</code> 是一個 <strong>插值指令</strong>。它輸出其中表達式的結果，例如 <code>&lt;% tp.date.now() %&gt;</code>.</li>
+        <li><code>&lt;%* %&gt;</code> 是一個 <strong>JavaScript 執行指令</strong>。它執行其中的 JavaScript，預設不輸出任何内容。</li>
+      </ul>
+      <pre class="guide-code"><code>&lt;% tp.date.now("YYYY-MM-DD") %&gt;
+
+&lt;%* const name = await tp.system.prompt("Name"); -%&gt;
+Hello &lt;% name %&gt;</code></pre>
+      <p>在執行指令中你可以使用 <code>tp</code> 物件、你定義的變數，以及全局物件，例如 <code>app</code> 和 <code>moment</code>。有些函式是異步的，所以調用時要加 <code>await</code>； <a href="https://silentvoid13.github.io/Templater/commands/execution-command.html" target="_blank" rel="noopener">執行指令頁面</a> 指出 <code>tp.system.prompt()</code> 和 <code>tp.system.suggester()</code> 需要 <code>await</code> 以把它們的值儲存到變數中。</p>
+      <p>執行指令的輸出會存儲在名為 <code>tR</code>。向其中添加内容，即可通過 JavaScript 寫入文本：</p>
+      <pre class="guide-code"><code>&lt;%* tR += "test" -%&gt;</code></pre>
+      <p>這會寫入 <code>test</code> 到筆記中。</p>
+      <p><strong>空白控制。</strong> 預設情況下 Templater 不會刪除任何換行，所以執行指令可能留下空行。在標籤上加一個字符来去除： <code>&lt;%-</code> 去除指令前的一個換行， <code>-%&gt;</code> 去除其後的一個換行，下劃線（<code>&lt;%_</code> 或 <code>_%&gt;</code>)會去除前面或後面的所有空白。參見 <a href="https://silentvoid13.github.io/Templater/commands/whitespace-control.html" target="_blank" rel="noopener">空白控制</a>.</p>
+      <pre class="guide-code"><code>&lt;%* if (tp.file.title.startsWith("Meeting")) { -%&gt;
+This is a meeting.
+&lt;%* } else { -%&gt;
+This is not a meeting.
+&lt;%* } -%&gt;</code></pre>
+      <p>使用 <code>-%&gt;</code> 在每個執行標籤上，標題為 <code>Meeting notes</code> 只獲取這一行 <code>This is a meeting.</code>，其前後沒有空行。</p>
+
+      <h2 id="cheat-sheet">3. 速查表</h2>
+      <p>這些是大多數範本使用的指令。每個指令都連結到其文件頁面。格式字串使用 Moment.js 標記。</p>
+      <table class="docs-table">
+        <thead><tr><th>指令</th><th>作用</th><th>文件</th></tr></thead>
+        <tbody>
+          <tr><td><code>tp.date.now(format, offset, reference, reference_format)</code></td><td>今天的日期。 <code>format</code> 預設為 <code>"YYYY-MM-DD"</code>。一個數字 <code>offset</code> 增加天數；字串使用 ISO 8601 時長表示法，例如 <code>"P-1M"</code>. <code>reference</code> 是用来替代今天的日期，例如筆記標題，而 <code>reference_format</code> 是該日期的格式。</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">date 模組</a></td></tr>
+          <tr><td><code>tp.date.tomorrow(format)</code><br><code>tp.date.yesterday(format)</code></td><td>明天或昨天的日期。 <code>format</code> 預設為 <code>"YYYY-MM-DD"</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">date 模組</a></td></tr>
+          <tr><td><code>tp.date.weekday(format, weekday, reference, reference_format)</code></td><td>相對于所在區域設定每週第一天的星期幾。以週一為第一天時， <code>0</code> 是週一，而 <code>-7</code> 是上一週的週一。</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">date 模組</a></td></tr>
+          <tr><td><code>tp.file.title</code></td><td>檔案的標題。</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">file 模塊</a></td></tr>
+          <tr><td><code>tp.file.creation_date(format)</code></td><td>檔案的創建日期。 <code>format</code> 預設為 <code>"YYYY-MM-DD HH:mm"</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">file 模塊</a></td></tr>
+          <tr><td><code>tp.file.cursor(order)</code></td><td>在插入範本後把游標放在這裡。 <code>order</code> 設定跳轉順序，同樣的順序出現两次就會產生多個游標。</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">file 模塊</a></td></tr>
+          <tr><td><code>tp.file.rename(new_title)</code></td><td>重命名檔案並保留其擴展名。請使用 <code>await</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">file 模塊</a></td></tr>
+          <tr><td><code>tp.file.move(new_path)</code></td><td>移動檔案。路徑相對于儲存庫，包含資料夾和檔案名，不帶擴展名。請使用 <code>await</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">file 模塊</a></td></tr>
+          <tr><td><code>tp.file.include(include_link)</code></td><td>引入另一個檔案的内容，例如 <code>"[[MyFile]]"</code>。被引入内容中的範本會被解析。部分（<code>"[[MyFile#Section1]]"</code>)和程式碼塊同樣適用。請使用 <code>await</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">file 模塊</a></td></tr>
+          <tr><td><code>tp.system.prompt(prompt_text, default_value, throw_on_cancel, multiline, select_default_value)</code></td><td>詢問文本。預設返回 <code>null</code> 如果你取消； <code>throw_on_cancel</code> 會讓它拋出錯誤。請使用 <code>await</code> 以儲存答案。</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/system-module.html" target="_blank" rel="noopener">system 模塊</a></td></tr>
+          <tr><td><code>tp.system.suggester(text_items, items, throw_on_cancel, placeholder, limit, default_value)</code></td><td>顯示一個可供選擇的列表。 <code>text_items</code> 是你看到的内容，而 <code>items</code> 按相同順序儲存這些值。請使用 <code>await</code> 以儲存所選内容。</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/system-module.html" target="_blank" rel="noopener">system 模塊</a></td></tr>
+          <tr><td><code>tp.frontmatter.&lt;key&gt;</code></td><td>檔案中 frontmatter 變數的值。名稱含空格時，請使用 <code>tp.frontmatter["note type"]</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/frontmatter-module.html" target="_blank" rel="noopener">frontmatter 模塊</a></td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="examples">4. 八個可直接複製的範例</h2>
+      <p>每個範例先展示範本，再展示其輸出。把範本儲存為 Template folder 中的檔案，或將其用作資料夾範本。</p>
+
+      <h3 id="daily">1. 帶前一天和後一天連結的每日筆記</h3>
+      <p>用日期命名筆記，例如 <code>2026-11-28</code>。日期指令以標題為基準，所以即使你在另一天創建筆記，連結也會與筆記自己的日期一致。最後一個參數必須與你的檔案名格式一致。 <a href="/zh-hant/blog/obsidian-daily-note-template/">每日筆記範本產生器</a> 構建更完整的版本。</p>
+      <pre class="guide-code"><code>---
+date: &lt;% tp.file.title %&gt;
+---
+# &lt;% tp.date.now("dddd, MMMM D, YYYY", 0, tp.file.title, "YYYY-MM-DD") %&gt;
+
+[[&lt;% tp.date.now("YYYY-MM-DD", -1, tp.file.title, "YYYY-MM-DD") %&gt;]] | [[&lt;% tp.date.now("YYYY-MM-DD", 1, tp.file.title, "YYYY-MM-DD") %&gt;]]</code></pre>
+      <p>標題為以下内容的筆記的輸出 <code>2026-11-28</code>:</p>
+      <pre class="guide-code"><code>---
+date: 2026-11-28
+---
+# Saturday, November 28, 2026
+
+[[2026-11-27]] | [[2026-11-29]]</code></pre>
+
+      <h3 id="meeting">2. 提示輸入參會人員的會議筆記</h3>
+      <p>範本執行時 Templater 會詢問參會人員，並把答案寫入屬性。 <a href="/zh-hant/blog/obsidian-meeting-notes-template/">會議記錄範本產生器</a> 添加議程和待辦事項部分。</p>
+      <pre class="guide-code"><code>&lt;%* const attendees = await tp.system.prompt("Attendees, separated by commas"); -%&gt;
+---
+date: &lt;% tp.date.now("YYYY-MM-DD") %&gt;
+attendees: &lt;% attendees %&gt;
+---
+# &lt;% tp.file.title %&gt;
+
+## Notes</code></pre>
+      <p>標題為以下内容的筆記的輸出 <code>Design review</code>，回答 <code>Ana, Ben</code>:</p>
+      <pre class="guide-code"><code>---
+date: 2026-11-28
+attendees: Ana, Ben
+---
+# Design review
+
+## Notes</code></pre>
+
+      <h3 id="rename-move">3. 根據提示自動重命名並移入資料夾的筆記</h3>
+      <p>路徑相對于儲存庫，不帶擴展名。這個範例會把新筆記移動到 <code>Projects</code>.</p>
+      <pre class="guide-code"><code>&lt;%* const name = await tp.system.prompt("Note name");
+await tp.file.rename(name);
+await tp.file.move("/Projects/" + name); -%&gt;
+# &lt;% name %&gt;</code></pre>
+      <p>回答 <code>Project kickoff</code> 得到位于以下位置的檔案 <code>Projects/Project kickoff.md</code> 内容如下：</p>
+      <pre class="guide-code"><code>Projects/Project kickoff.md
+
+# Project kickoff</code></pre>
+
+      <h3 id="suggester">4. 用于選擇筆記類型的建議器</h3>
+      <p>第一個列表是你看到的内容，第二個是儲存的值。該值會寫入一個以後可以篩選的屬性。</p>
+      <pre class="guide-code"><code>&lt;%* const type = await tp.system.suggester(["Meeting", "Idea", "Book"], ["meeting", "idea", "book"]); -%&gt;
+---
+type: &lt;% type %&gt;
+---
+# &lt;% tp.file.title %&gt;</code></pre>
+      <p>選擇 <strong><code>Idea</code></strong> 在新筆記中：</p>
+      <pre class="guide-code"><code>---
+type: idea
+---
+# Untitled</code></pre>
+
+      <h3 id="properties">5. Templater 填寫的屬性</h3>
+      <p>Templater 把文本寫入 frontmatter，Obsidian 將其讀取為屬性。連結值要加引號，如 <code>"[[Name]]"</code>。參閱 <a href="/zh-hant/blog/obsidian-properties-generator/">屬性產生器</a> 以獲得有效的 YAML。</p>
+      <pre class="guide-code"><code>---
+created: &lt;% tp.date.now("YYYY-MM-DD") %&gt;
+title: &lt;% tp.file.title %&gt;
+status: draft
+---</code></pre>
+      <p>標題為以下内容的筆記的輸出 <code>Reading list</code>:</p>
+      <pre class="guide-code"><code>---
+created: 2026-11-28
+title: Reading list
+status: draft
+---</code></pre>
+      <p>要讀取檔案中已有的屬性，請使用 <code>tp.frontmatter</code>:</p>
+      <pre class="guide-code"><code>---
+alias: Ana
+note type: person
+---
+&lt;% tp.frontmatter.alias %&gt; is a &lt;% tp.frontmatter["note type"] %&gt;.</code></pre>
+      <p>結果如下：</p>
+      <pre class="guide-code"><code>---
+alias: Ana
+note type: person
+---
+Ana is a person.</code></pre>
+      <p>筆記有了這些屬性之後，可以用 base 来篩選： <a href="/zh-hant/blog/obsidian-bases-generator/">Obsidian Bases 產生器</a> 用於建立篩選器和檢視。</p>
+
+      <h3 id="cursor">6. 游標位置</h3>
+      <p><code>tp.file.cursor</code> 不寫入任何文本。它標記插入後游標的位置，你可以用在 Obsidian 設定中配置的快捷鍵在標記之间移動。當 <strong><code>Automatic jump to cursor</code></strong> 開啟時，Templater 會在插入範本後執行游標指令。</p>
+      <pre class="guide-code"><code># &lt;% tp.file.title %&gt;
+
+## Summary
+&lt;% tp.file.cursor(1) %&gt;
+
+## Next steps
+&lt;% tp.file.cursor(2) %&gt;</code></pre>
+      <p>標題為以下内容的筆記的輸出 <code>Weekly review</code>，游標（此處顯示為 <code>|</code>)在第一個標記處：</p>
+      <pre class="guide-code"><code># Weekly review
+
+## Summary
+|
+
+## Next steps</code></pre>
+
+      <h3 id="include">7. 帶有以下内容的可复用片段 <code>tp.file.include</code></h3>
+      <p>把片段放在它自己的筆記中，這裡命名為 <code>Footer snippet</code>:</p>
+      <pre class="guide-code"><code>---
+Created on &lt;% tp.date.now("YYYY-MM-DD") %&gt;</code></pre>
+      <p>然後在其他範本中引入它。被引入内容中的範本同樣會被解析。</p>
+      <pre class="guide-code"><code># &lt;% tp.file.title %&gt;
+
+&lt;% await tp.file.include("[[Footer snippet]]") %&gt;</code></pre>
+      <p>標題為以下内容的筆記的輸出 <code>Project plan</code>:</p>
+      <pre class="guide-code"><code># Project plan
+
+---
+Created on 2026-11-28</code></pre>
+
+      <h3 id="weekly">8. 每週筆記</h3>
+      <p>用本週内的任意日期命名筆記，例如 <code>2026-11-28</code>。以週一為每週第一天時， <code>0</code> 是那一週的週一，而 <code>-7</code> 和 <code>7</code> 是前一個和後一個週一。</p>
+      <pre class="guide-code"><code>---
+week_start: &lt;% tp.date.weekday("YYYY-MM-DD", 0, tp.file.title, "YYYY-MM-DD") %&gt;
+---
+# Week of &lt;% tp.date.weekday("YYYY-MM-DD", 0, tp.file.title, "YYYY-MM-DD") %&gt;
+
+Previous: [[&lt;% tp.date.weekday("YYYY-MM-DD", -7, tp.file.title, "YYYY-MM-DD") %&gt;]]
+Next: [[&lt;% tp.date.weekday("YYYY-MM-DD", 7, tp.file.title, "YYYY-MM-DD") %&gt;]]</code></pre>
+      <p>標題為以下内容的筆記的輸出 <code>2026-11-28</code>:</p>
+      <pre class="guide-code"><code>---
+week_start: 2026-11-23
+---
+# Week of 2026-11-23
+
+Previous: [[2026-11-16]]
+Next: [[2026-11-30]]</code></pre>
+      <p>星期幾的數字從你所在區域設定每週的第一天開始計數，所以不同的區域設定可能得到不同的週一。</p>
+
+      <h2 id="core-vs-templater">5. Core Templates 與 Templater</h2>
+      <p>Core Templates 是 Obsidian 自帶的外掛程式。它的 <a href="https://obsidian.md/help/plugins/templates" target="_blank" rel="noopener">幫助頁面</a> 記錄了這些變數 <code>{{title}}</code>, <code>{{date}}</code> 和 <code>{{time}}</code>。Templater 是一個語言更豐富的社區外掛程式。</p>
+      <table class="docs-table">
+        <thead><tr><th></th><th>核心 Templates</th><th>Templater 外掛</th></tr></thead>
+        <tbody>
+          <tr><td>日期標記</td><td><code>{{date}}</code> 和 <code>{{time}}</code>，冒號後面跟 Moment.js 格式，例如 <code>{{date:YYYY-MM-DD}}</code></td><td><code>tp.date.now</code>, <code>tp.date.tomorrow</code>, <code>tp.date.yesterday</code> 和 <code>tp.date.weekday</code>，使用 Moment.js 格式</td></tr>
+          <tr><td>偏移</td><td>幫助頁面沒有記錄任何一個</td><td>可以：天數或 ISO 8601 時長，外加可選的參考日期</td></tr>
+          <tr><td>提示</td><td>幫助頁面沒有記錄任何一個</td><td><code>tp.system.prompt</code> 和 <code>tp.system.suggester</code></td></tr>
+          <tr><td>腳本</td><td>幫助頁面沒有記錄任何一個</td><td>可以，使用 <code>&lt;%* %&gt;</code></td></tr>
+          <tr><td>移動端支援</td><td>幫助頁面沒有提到它</td><td>文件中有一個 <strong><code>Syntax Highlighting on Mobile</code></strong> 設定，但沒有列出哪些功能可在移動端使用</td></tr>
+          <tr><td>安全</td><td>取代它所列出的變數</td><td>執行 JavaScript，所以只使用你信任的範本</td></tr>
+        </tbody>
+      </table>
+      <p>對于每日筆記， <a href="https://obsidian.md/help/plugins/daily-notes" target="_blank" rel="noopener">每日筆記</a> 可以通過其 <strong>範本檔案位置</strong> 設定。如果你需要從標題讀取前一天和後一天連結，就需要 Templater； <a href="/zh-hant/blog/obsidian-daily-note-template/">每日筆記範本產生器</a> 會寫入任一版本。</p>
+      <p><strong>安全。</strong> Templater 可以執行任意 JavaScript，其程式碼儲存庫警告它還可以執行系統指令。只使用你理解並信任的範本和程式碼片段，並謹慎對待 <strong><code>Trigger Templater on new file creation</code></strong>：它會處理新檔案中的指令，所以来自未知来源且包含 <code>&lt;%* %&gt;</code> 程式碼可能會執行。 <strong><code>Only trigger for files matching a template rule</code></strong> 選項會縮小範圍。</p>
+
+      <h2 id="troubleshooting">6. 故障排除</h2>
+      <h3>指令保持為原始文本</h3>
+      <p>Templater 沒有處理這篇筆記。請檢查外掛程式已開啟， <strong><code>Trigger Templater on new file creation</code></strong> 已開啟，並且筆記位于設有資料夾範本的資料夾中（或使用以下方式插入範本 <code>Templater: Open insert template modal</code>）。如果筆記由其他方式創建，請手動插入範本。還要檢查範本是否在你的 <strong><code>Template folder location</code></strong>.</p>
+      <h3>每日筆記中的日期錯誤</h3>
+      <p><code>tp.date.now()</code> 單獨使用得到今天。要獲取筆記的日期，請從標題設定參考日期： <code>tp.date.now("YYYY-MM-DD", 0, tp.file.title, "YYYY-MM-DD")</code>。最後一個參數必須與你的檔案名格式一致。</p>
+      <h3>多余的空行</h3>
+      <p>執行指令會留下一個換行。請用以下内容結束標籤 <code>-%&gt;</code> 来去除它。參見 <a href="#syntax">空白控制</a> 以及 <a href="https://silentvoid13.github.io/Templater/commands/whitespace-control.html" target="_blank" rel="noopener">官方頁面</a>.</p>
+      <h3>移動端範本</h3>
+      <p>我查閱的文件沒有說明哪些 Templater 功能可在移動端使用，只有一個移動端語法高亮設定，並警告它可能破壞實時預覽。在依賴它之前，請先在自己的設備上試用一個小範本。</p>
+      <h3>提示返回 <code>null</code></h3>
+      <p>取消 <code>tp.system.prompt</code> 返回 <code>null</code> 除非你設定 <code>throw_on_cancel</code>。如果範本的其余部分需要一個值，請在執行指令中處理。</p>
+
+      <h2 id="capture">7. 從 iPhone 或 Mac 向 Templater 筆記添加擷取</h2>
+      <p>範本賦予筆記結構。之後 Vox.md 可以從 iPhone、iPad 或 Mac 向其添加文字或語音。語音在設備上轉錄，文字會添加到現有的 Markdown 筆記中：持續追加的每日筆記，或所選標題之下。Route 還可以使用儲存庫中的範本檔案、Entry Template，或帶有 Vox.md 標記的前綴和後綴文本，例如 <code>{location}</code>。該 <a href="/zh-hant/docs/#presets">路線參考</a> 列出了這些選項。</p>
+      <p><strong>Vox.md 寫入純 Markdown，不會執行 Templater 指令。</strong> 如果 Vox.md 創建的檔案包含 <code>&lt;% %&gt;</code> 指令，Vox.md 不會執行它們，本頁也不聲稱 Templater 會處理 Vox.md 寫入的檔案。一種安全的做法是讓 Obsidian 和 Templater 創建每日筆記，然後把 Vox.md Route 指向那篇現有筆記和標題，例如 <code>## Inbox</code>.</p>
+      <p>該 <a href="/zh-hant/blog/append-to-obsidian-daily-note-iphone/">每日筆記指南</a> 介紹 Route 的設定，而 <a href="/zh-hant/blog/obsidian-capture-templates/">擷取範本</a> 介紹 Vox.md 標記。錄音和轉錄功能需要 Vox.md Unlimited，符合條件的帳戶可享 7 天免費試用。</p>
+      <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_zh_hant_b49036d26c5d">從 iPhone 或 Mac 向你的 Templater 每日筆記添加語音和文字擷取。</a></p>
+
+      <h2 id="faq">8. 常見問題</h2>
+      <h3>Templater 安全嗎？</h3>
+      <p>它的安全程度取決于你執行的範本。Templater 可以執行 JavaScript，其程式碼儲存庫警告它可以執行系統指令。請使用你自己編寫或理解的範本，並把新檔案觸發器限制在你可控的資料夾規則内。</p>
+      <h3>Templater 能在移動設備上使用嗎？</h3>
+      <p>我查閱的文件中有一個設定叫 <strong><code>Syntax Highlighting on Mobile</code></strong> 但沒有列出哪些功能可在那裡使用。請在你將使用的設備上測試範本。</p>
+      <h3>每日筆記用 Templater 還是核心 Templates？</h3>
+      <p>Core Templates 足以處理標題、日期和時间。如果你想要前一天和後一天連結、提示或資料夾範本，請選擇 Templater。 <a href="#core-vs-templater">對比表</a> 顯示差異，而 <a href="/zh-hant/blog/obsidian-daily-note-template/">每日筆記範本產生器</a> 两者都能構建。</p>
+      <h3>二者有什麼區别： <code>&lt;% %&gt;</code> 和 <code>&lt;%* %&gt;</code>?</h3>
+      <p><code>&lt;% %&gt;</code> 輸出表達式的結果。 <code>&lt;%* %&gt;</code> 執行 JavaScript，除非你向 <code>tR</code>.</p>
+      <nav class="toc" aria-label="相關指南" id="related"><div class="toc-title">繼續設定</div><ul>
+        <li><a href="/zh-hant/blog/obsidian-daily-note-template/">每日筆記範本產生器</a></li>
+        <li><a href="/zh-hant/blog/obsidian-meeting-notes-template/">會議記錄範本產生器</a></li>
+        <li><a href="/zh-hant/blog/obsidian-properties-generator/">屬性產生器和檢查器</a></li>
+        <li><a href="/zh-hant/blog/obsidian-bases-generator/">Obsidian Bases 產生器</a></li>
+        <li><a href="/zh-hant/blog/obsidian-capture-templates/">Vox.md 的擷取範本</a></li>
+        <li><a href="/zh-hant/blog/append-to-obsidian-daily-note-iphone/">追加到 Obsidian 每日筆記</a></li>
+        <li><a href="/zh-hant/docs/#presets">路線參考</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/zh-hant/">首頁</a></li>
+        <li><a href="/zh-hant/docs/">文件</a></li>
+        <li><a href="/zh-hant/blog/">指南</a></li>
+        <li><a href="/zh-hant/compare/">比較</a></li>
+        <li><a href="/zh-hant/privacy.html">隱私</a></li>
+        <li><a href="/zh-hant/terms.html">條款</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">支援</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_zh_hant_b49036d26c5d">App Store</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · 本地筆記快速擷取 · 不上傳內容。</div>
+    </div>
+  <details class="language-switcher"><summary>語言</summary><ul><li><a href="/blog/obsidian-templater/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-templater/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-templater/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-templater/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-templater/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-templater/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-templater/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-templater/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-templater/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-templater/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-templater/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-templater/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-templater/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-templater/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-templater/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-templater/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-templater/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-templater/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-templater/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-templater/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-templater/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-templater/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-templater/" lang="zh-Hant" hreflang="zh-Hant" aria-current="page">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

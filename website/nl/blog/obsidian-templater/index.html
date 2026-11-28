@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="nl" dir="ltr" data-search-section="Sectie" data-search-guide="Handleiding" data-search-empty="Geen resultaten voor ‘{query}’">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian Templater-spiekbriefje: installatie, syntaxis en kant-en-klare voorbeelden | Vox.md</title>
+  <meta name="description" content="Hoe je de Obsidian Templater-plugin instelt, wat &lt;% %&gt; en &lt;%* %&gt; betekenen, een spiekbriefje met de opdrachten die mensen gebruiken, acht kant-en-klare sjablonen met hun uitvoer, en Templater vs kernsjablonen.">
+  <link rel="canonical" href="https://vox.isolated.tech/nl/blog/obsidian-templater/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-documentatie voor taalmodellen">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian Templater-spiekbriefje: installatie, syntaxis en kant-en-klare voorbeelden">
+  <meta property="og:description" content="Hoe je de Obsidian Templater-plugin instelt, wat &lt;% %&gt; en &lt;%* %&gt; betekenen, een spiekbriefje met de opdrachten die mensen gebruiken, acht kant-en-klare sjablonen met hun uitvoer, en Templater vs kernsjablonen.">
+  <meta property="og:url" content="https://vox.isolated.tech/nl/blog/obsidian-templater/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-11-28">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian Templater-spiekbriefje: installatie, syntaxis en kant-en-klare voorbeelden">
+  <meta name="twitter:description" content="Hoe je de Obsidian Templater-plugin instelt, wat &lt;% %&gt; en &lt;%* %&gt; betekenen, een spiekbriefje met de opdrachten die mensen gebruiken, acht kant-en-klare sjablonen met hun uitvoer, en Templater vs kernsjablonen.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidian Templater-spiekbriefje: installatie, syntaxis en kant-en-klare voorbeelden",
+  "description": "Hoe je de Obsidian Templater-plugin instelt, wat \u003c% %> en \u003c%* %> betekenen, een spiekbriefje met de opdrachten die mensen gebruiken, acht kant-en-klare sjablonen met hun uitvoer, en Templater vs kernsjablonen.",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-11-28",
+  "dateModified": "2026-11-28",
+  "mainEntityOfPage": "https://vox.isolated.tech/nl/blog/obsidian-templater/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "nl",
+  "name": "Obsidian Templater-spiekbriefje: installatie, syntaxis en kant-en-klare voorbeelden | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/nl/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Handleidingen",
+      "item": "https://vox.isolated.tech/nl/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian Templater-spiekbriefje: installatie, syntaxis en kant-en-klare voorbeelden",
+      "item": "https://vox.isolated.tech/nl/blog/obsidian-templater/"
+    }
+  ],
+  "inLanguage": "nl",
+  "name": "Obsidian Templater-spiekbriefje: installatie, syntaxis en kant-en-klare voorbeelden | Vox.md",
+  "description": "Hoe je de Obsidian Templater-plugin instelt, wat \u003c% %> en \u003c%* %> betekenen, een spiekbriefje met de opdrachten die mensen gebruiken, acht kant-en-klare sjablonen met hun uitvoer, en Templater vs kernsjablonen."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-templater/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-templater/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-templater/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-templater/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-templater/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-templater/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-templater/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-templater/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-templater/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-templater/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-templater/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-templater/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-templater/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-templater/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-templater/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-templater/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-templater/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-templater/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Naar de handleiding</a>
+<nav aria-label="Hoofdnavigatie">
+  <div class="nav-inner">
+    <a href="/nl/" class="logo" aria-label="Vox.md-startpagina">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/nl/#how">Zo werkt het</a></li>
+      <li><a href="/nl/docs/">Documentatie</a></li>
+      <li><a href="/nl/blog/">Handleidingen</a></li>
+      <li><a href="/nl/compare/">Vergelijken</a></li>
+      <li><a href="/nl/privacy.html">Privacy</a></li>
+      <li><a href="/nl/terms.html">Voorwaarden</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_nl_b49036d26c5d">Vox.md downloaden</a>
+  <details class="language-switcher"><summary>Taal</summary><ul><li><a href="/blog/obsidian-templater/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-templater/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-templater/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-templater/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-templater/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-templater/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-templater/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-templater/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-templater/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-templater/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-templater/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-templater/" lang="nl" hreflang="nl" aria-current="page">Nederlands</a></li><li><a href="/pl/blog/obsidian-templater/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-templater/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-templater/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-templater/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-templater/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-templater/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-templater/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-templater/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-templater/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-templater/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-templater/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · Templater · Gids</div>
+        <h1 class="hero-title">Obsidian Templater-spiekbriefje: installatie, syntaxis en kant-en-klare voorbeelden</h1>
+        <p class="hero-subtitle">Installeer en configureer Templater, lees de syntaxis en kopieer acht sjablonen, gecontroleerd aan de documentatie, voor dagelijkse, vergader-, wekelijkse en andere notities.</p>
+      </div>
+      <aside class="meta-card" aria-label="Over deze handleiding">
+        <dl>
+          <div><dt>Door</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Bijgewerkt</dt><dd><time datetime="2026-11-28">28 november 2026</time></dd></div>
+          <div><dt>Vereist</dt><dd>Obsidian met de Templater-communityplugin. Optioneel: Vox.md voor iPhone, iPad of Mac om opnamen toe te voegen aan de notities die je sjablonen maken.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian Templater-spiekbriefje: installatie, syntaxis en kant-en-klare voorbeelden">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Het korte antwoord</div>
+        <p><strong>Templater-plug-in</strong> is een communityplugin voor Obsidian, los van de kernplugin Templates. Het heeft twee soorten tags: <code>&lt;% %&gt;</code> voegt het resultaat van een expressie in, en <code>&lt;%* %&gt;</code> voert JavaScript uit. Drie instellingen veroorzaken de meeste problemen: <strong><code>Template folder location</code></strong>, <strong><code>Trigger Templater on new file creation</code></strong>, en maptemplates. Als een notitie nog steeds ruwe <code>&lt;% %&gt;</code> tekst ziet, heeft Templater het niet verwerkt.</p>
+      </div>
+      <p>Deze pagina volgt de officiële <a href="https://silentvoid13.github.io/Templater/introduction.html" target="_blank" rel="noopener">Templater-documentatie</a>. Elke functie, elk argument en elke instelling hieronder staat in die documentatie. De datums in de voorbeelden gaan uit van een notitie die op 2026-11-28 is gemaakt.</p>
+      <nav class="toc" aria-label="In deze handleiding"><div class="toc-title">In deze handleiding</div><ol>
+        <li><a href="#install">De plugin installeren en instellen</a></li>
+        <li><a href="#syntax">Tags en syntaxis</a></li>
+        <li><a href="#cheat-sheet">Spiekbriefje</a></li>
+        <li><a href="#examples">Acht kant-en-klare voorbeelden</a></li>
+        <li><a href="#core-vs-templater">Kernplugin Sjablonen of Templater</a></li>
+        <li><a href="#troubleshooting">Problemen oplossen</a></li>
+        <li><a href="#capture">Voeg opnamen toe aan Templater-notities vanaf iPhone of Mac</a></li>
+        <li><a href="#faq">Vragen</a></li>
+      </ol></nav>
+
+      <h2 id="install">1. De plugin installeren en instellen</h2>
+      <p>Installeer Templater via Community plugins in de instellingen van Obsidian en zet het aan. De <a href="https://github.com/SilentVoid13/Templater" target="_blank" rel="noopener">Templater-repository</a> verwijst naar de volledige documentatie. Open daarna de instellingen van de plugin; de <a href="https://silentvoid13.github.io/Templater/settings.html" target="_blank" rel="noopener">instellingenpagina</a> beschrijft elke optie.</p>
+      <ol>
+        <li><strong><code>Template folder location</code>.</strong> Templater haalt zijn sjablonen uit deze map. Zet je sjabloonbestanden daar, bijvoorbeeld in een map genaamd <code>Templates</code>.</li>
+        <li><strong><code>Trigger Templater on new file creation</code>.</strong> Als dit aan staat, verwerkt Templater de opdrachten in nieuwe bestanden. Zonder dit behoudt een nieuwe notitie zijn <code>&lt;% %&gt;</code> tekst totdat je zelf een sjabloon invoegt. De documentatie waarschuwt dat dit gevaarlijk kan zijn met onveilige inhoud, dus zie <a href="#troubleshooting">veiligheid</a>.</li>
+        <li><strong><code>Template matching mode</code>.</strong> De opties zijn Geen, Maptemplates en Bestandsregex-templates. Met <strong><code>Folder templates</code></strong> koppel je een map aan een sjabloonbestand, zodat elke nieuwe notitie in die map het sjabloon krijgt. Als meerdere regels overeenkomen, wint de diepste map. <strong><code>Only trigger for files matching a template rule</code></strong> beperkt de verwerking tot nieuwe bestanden die aan een van je regels voldoen.</li>
+        <li><strong><code>Automatic jump to cursor</code>.</strong> Voert de cursoropdracht uit nadat een sjabloon is ingevoegd, waardoor <code>tp.file.cursor</code> handig (zie <a href="#cursor">voorbeeld 6</a>).</li>
+      </ol>
+      <p>Gebruik de opdracht om een sjabloon in te voegen in de huidige notitie: <code>Templater: Open insert template modal</code> vanuit het opdrachtenpalet.</p>
+
+      <h2 id="syntax">2. Tags en syntaxis</h2>
+      <p>Een Templater-opdracht heeft een openingstag en een sluitingstag nodig <code>%&gt;</code>. De <a href="https://silentvoid13.github.io/Templater/commands/overview.html" target="_blank" rel="noopener">opdrachtenoverzicht</a> noemt twee soorten, te onderscheiden aan de openingstag:</p>
+      <ul>
+        <li><code>&lt;% %&gt;</code> is een <strong>interpolatieopdracht</strong>. Het geeft het resultaat van de expressie erin weer, zoals <code>&lt;% tp.date.now() %&gt;</code>.</li>
+        <li><code>&lt;%* %&gt;</code> is een <strong>JavaScript-uitvoeropdracht</strong>. Het voert de JavaScript erin uit en geeft standaard niets weer.</li>
+      </ul>
+      <pre class="guide-code"><code>&lt;% tp.date.now("YYYY-MM-DD") %&gt;
+
+&lt;%* const name = await tp.system.prompt("Name"); -%&gt;
+Hello &lt;% name %&gt;</code></pre>
+      <p>In een uitvoeropdracht kun je de <code>tp</code> object, variabelen die je zelf definieert en globale objecten zoals <code>app</code> en <code>moment</code>. Sommige functies zijn asynchroon, dus roep ze aan met <code>await</code>; de <a href="https://silentvoid13.github.io/Templater/commands/execution-command.html" target="_blank" rel="noopener">pagina over uitvoeropdrachten</a> merkt op dat <code>tp.system.prompt()</code> en <code>tp.system.suggester()</code> hebben nodig <code>await</code> om hun waarde in een variabele op te slaan.</p>
+      <p>De uitvoer van een uitvoeropdracht wordt opgeslagen in een variabele met de naam <code>tR</code>. Voeg eraan toe om tekst vanuit JavaScript te schrijven:</p>
+      <pre class="guide-code"><code>&lt;%* tR += "test" -%&gt;</code></pre>
+      <p>Dat schrijft <code>test</code> in de notitie.</p>
+      <p><strong>Witruimtebeheer.</strong> Standaard verwijdert Templater geen regeleinden, dus uitvoeropdrachten kunnen lege regels achterlaten. Zet een teken op de tag om te trimmen: <code>&lt;%-</code> verwijdert één regeleinde vóór de opdracht, <code>-%&gt;</code> verwijdert één regeleinde erna, en een underscore (<code>&lt;%_</code> of <code>_%&gt;</code>) verwijdert alle witruimte ervoor of erna. Zie <a href="https://silentvoid13.github.io/Templater/commands/whitespace-control.html" target="_blank" rel="noopener">witruimtebeheer</a>.</p>
+      <pre class="guide-code"><code>&lt;%* if (tp.file.title.startsWith("Meeting")) { -%&gt;
+This is a meeting.
+&lt;%* } else { -%&gt;
+This is not a meeting.
+&lt;%* } -%&gt;</code></pre>
+      <p>Met <code>-%&gt;</code> bij elke uitvoertag, een notitie met de titel <code>Meeting notes</code> krijgt alleen de regel <code>This is a meeting.</code>, zonder lege regels eromheen.</p>
+
+      <h2 id="cheat-sheet">3. Spiekbriefje</h2>
+      <p>Dit zijn de opdrachten die de meeste sjablonen gebruiken. Elke verwijst naar de documentatiepagina. Formaatstrings gebruiken Moment.js-tokens.</p>
+      <table class="docs-table">
+        <thead><tr><th>Opdracht</th><th>Wat het doet</th><th>Documentatie</th></tr></thead>
+        <tbody>
+          <tr><td><code>tp.date.now(format, offset, reference, reference_format)</code></td><td>De datum van vandaag. <code>format</code> staat standaard op <code>"YYYY-MM-DD"</code>. Een getal <code>offset</code> telt dagen op; een string gebruikt ISO 8601-duurnotatie, zoals <code>"P-1M"</code>. <code>reference</code> is een datum die je gebruikt in plaats van vandaag, zoals de titel van de notitie, en <code>reference_format</code> is het formaat van die datum.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">datummodule</a></td></tr>
+          <tr><td><code>tp.date.tomorrow(format)</code><br><code>tp.date.yesterday(format)</code></td><td>De datum van morgen of gisteren. <code>format</code> staat standaard op <code>"YYYY-MM-DD"</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">datummodule</a></td></tr>
+          <tr><td><code>tp.date.weekday(format, weekday, reference, reference_format)</code></td><td>Een weekdag ten opzichte van de eerste dag van de week in je locale. Met maandag als eerste dag is <code>0</code> is maandag en <code>-7</code> is de maandag van de vorige week.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">datummodule</a></td></tr>
+          <tr><td><code>tp.file.title</code></td><td>De titel van het bestand.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">bestandsmodule</a></td></tr>
+          <tr><td><code>tp.file.creation_date(format)</code></td><td>De aanmaakdatum van het bestand. <code>format</code> staat standaard op <code>"YYYY-MM-DD HH:mm"</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">bestandsmodule</a></td></tr>
+          <tr><td><code>tp.file.cursor(order)</code></td><td>Plaatst de cursor hier nadat het sjabloon is ingevoegd. <code>order</code> bepaalt de sprongvolgorde, en dezelfde volgorde twee keer geeft meerdere cursors.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">bestandsmodule</a></td></tr>
+          <tr><td><code>tp.file.rename(new_title)</code></td><td>Hernoemt het bestand en behoudt de extensie. Gebruik <code>await</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">bestandsmodule</a></td></tr>
+          <tr><td><code>tp.file.move(new_path)</code></td><td>Verplaatst het bestand. Het pad is relatief aan de vault, bevat de map en de bestandsnaam en heeft geen extensie. Gebruik <code>await</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">bestandsmodule</a></td></tr>
+          <tr><td><code>tp.file.include(include_link)</code></td><td>Voegt de inhoud van een ander bestand in, zoals <code>"[[MyFile]]"</code>. Sjablonen in de ingevoegde inhoud worden opgelost. Secties (<code>"[[MyFile#Section1]]"</code>) en blokken werken ook. Gebruik <code>await</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">bestandsmodule</a></td></tr>
+          <tr><td><code>tp.system.prompt(prompt_text, default_value, throw_on_cancel, multiline, select_default_value)</code></td><td>Vraagt om tekst. Standaard geeft het terug <code>null</code> als je annuleert; <code>throw_on_cancel</code> laat het in plaats daarvan een fout geven. Gebruik <code>await</code> om het antwoord op te slaan.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/system-module.html" target="_blank" rel="noopener">systeemmodule</a></td></tr>
+          <tr><td><code>tp.system.suggester(text_items, items, throw_on_cancel, placeholder, limit, default_value)</code></td><td>Toont een lijst om uit te kiezen. <code>text_items</code> is wat je ziet en <code>items</code> bevat de waarden, in dezelfde volgorde. Gebruik <code>await</code> om de keuze op te slaan.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/system-module.html" target="_blank" rel="noopener">systeemmodule</a></td></tr>
+          <tr><td><code>tp.frontmatter.&lt;key&gt;</code></td><td>De waarde van een frontmattervariabele in het bestand. Gebruik voor een naam met spaties <code>tp.frontmatter["note type"]</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/frontmatter-module.html" target="_blank" rel="noopener">frontmattermodule</a></td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="examples">4. Acht kant-en-klare voorbeelden</h2>
+      <p>Elk voorbeeld toont het sjabloon en wat het oplevert. Sla een sjabloon op als bestand in je sjabloonmap, of gebruik het als maptemplate.</p>
+
+      <h3 id="daily">1. Een dagelijkse notitie met links naar de vorige en volgende dag</h3>
+      <p>Geef de notitie de datum als naam, bijvoorbeeld <code>2026-11-28</code>. De datumopdrachten lezen de titel als referentie, dus de links kloppen met de eigen dag van de notitie, ook als je die op een andere dag maakt. Het laatste argument moet overeenkomen met je bestandsnaamformaat. De <a href="/nl/blog/obsidian-daily-note-template/">generator voor sjablonen van dagnotities</a> bouwt een uitgebreidere versie.</p>
+      <pre class="guide-code"><code>---
+date: &lt;% tp.file.title %&gt;
+---
+# &lt;% tp.date.now("dddd, MMMM D, YYYY", 0, tp.file.title, "YYYY-MM-DD") %&gt;
+
+[[&lt;% tp.date.now("YYYY-MM-DD", -1, tp.file.title, "YYYY-MM-DD") %&gt;]] | [[&lt;% tp.date.now("YYYY-MM-DD", 1, tp.file.title, "YYYY-MM-DD") %&gt;]]</code></pre>
+      <p>Uitvoer voor een notitie met de titel <code>2026-11-28</code>:</p>
+      <pre class="guide-code"><code>---
+date: 2026-11-28
+---
+# Saturday, November 28, 2026
+
+[[2026-11-27]] | [[2026-11-29]]</code></pre>
+
+      <h3 id="meeting">2. Een vergadernotitie die om de deelnemers vraagt</h3>
+      <p>Templater vraagt om de deelnemers wanneer het sjabloon wordt uitgevoerd en schrijft het antwoord in de eigenschappen. De <a href="/nl/blog/obsidian-meeting-notes-template/">generator voor sjablonen voor vergadernotities</a> voegt secties voor agenda en actiepunten toe.</p>
+      <pre class="guide-code"><code>&lt;%* const attendees = await tp.system.prompt("Attendees, separated by commas"); -%&gt;
+---
+date: &lt;% tp.date.now("YYYY-MM-DD") %&gt;
+attendees: &lt;% attendees %&gt;
+---
+# &lt;% tp.file.title %&gt;
+
+## Notes</code></pre>
+      <p>Uitvoer voor een notitie met de titel <code>Design review</code>; als je antwoordt met <code>Ana, Ben</code>:</p>
+      <pre class="guide-code"><code>---
+date: 2026-11-28
+attendees: Ana, Ben
+---
+# Design review
+
+## Notes</code></pre>
+
+      <h3 id="rename-move">3. Een notitie die zichzelf hernoemt via een prompt en naar een map verhuist</h3>
+      <p>De paden zijn relatief aan de vault, zonder extensie. Deze schets verplaatst een nieuwe notitie naar <code>Projects</code>.</p>
+      <pre class="guide-code"><code>&lt;%* const name = await tp.system.prompt("Note name");
+await tp.file.rename(name);
+await tp.file.move("/Projects/" + name); -%&gt;
+# &lt;% name %&gt;</code></pre>
+      <p>Beantwoorden <code>Project kickoff</code> geeft een bestand op <code>Projects/Project kickoff.md</code> met deze inhoud:</p>
+      <pre class="guide-code"><code>Projects/Project kickoff.md
+
+# Project kickoff</code></pre>
+
+      <h3 id="suggester">4. Een suggester om een notitietype te kiezen</h3>
+      <p>De eerste lijst is wat je ziet en de tweede is de waarde die wordt opgeslagen. De waarde komt in een eigenschap waarop je later kunt filteren.</p>
+      <pre class="guide-code"><code>&lt;%* const type = await tp.system.suggester(["Meeting", "Idea", "Book"], ["meeting", "idea", "book"]); -%&gt;
+---
+type: &lt;% type %&gt;
+---
+# &lt;% tp.file.title %&gt;</code></pre>
+      <p>Kiezen van <strong><code>Idea</code></strong> in een nieuwe notitie:</p>
+      <pre class="guide-code"><code>---
+type: idea
+---
+# Untitled</code></pre>
+
+      <h3 id="properties">5. Eigenschappen die Templater invult</h3>
+      <p>Templater schrijft de tekst in de frontmatter en Obsidian leest die als eigenschappen. Zet elke linkwaarde tussen aanhalingstekens, zoals in <code>"[[Name]]"</code>. Zie <a href="/nl/blog/obsidian-properties-generator/">de eigenschappengenerator</a> voor geldige YAML.</p>
+      <pre class="guide-code"><code>---
+created: &lt;% tp.date.now("YYYY-MM-DD") %&gt;
+title: &lt;% tp.file.title %&gt;
+status: draft
+---</code></pre>
+      <p>Uitvoer voor een notitie met de titel <code>Reading list</code>:</p>
+      <pre class="guide-code"><code>---
+created: 2026-11-28
+title: Reading list
+status: draft
+---</code></pre>
+      <p>Gebruik om eigenschappen te lezen die al in een bestand staan <code>tp.frontmatter</code>:</p>
+      <pre class="guide-code"><code>---
+alias: Ana
+note type: person
+---
+&lt;% tp.frontmatter.alias %&gt; is a &lt;% tp.frontmatter["note type"] %&gt;.</code></pre>
+      <p>Dit geeft:</p>
+      <pre class="guide-code"><code>---
+alias: Ana
+note type: person
+---
+Ana is a person.</code></pre>
+      <p>Zodra je notities deze eigenschappen hebben, filter je erop met een base: de <a href="/nl/blog/obsidian-bases-generator/">Obsidian Bases-generator</a> bouwt de filters en weergaven.</p>
+
+      <h3 id="cursor">6. Cursorplaatsing</h3>
+      <p><code>tp.file.cursor</code> schrijft geen tekst. Het markeert waar de cursor na het invoegen komt, en je springt tussen markeringen met de sneltoets die je instelt in de instellingen van Obsidian. Met <strong><code>Automatic jump to cursor</code></strong> aan staat, voert Templater de cursoropdracht uit na het invoegen van het sjabloon.</p>
+      <pre class="guide-code"><code># &lt;% tp.file.title %&gt;
+
+## Summary
+&lt;% tp.file.cursor(1) %&gt;
+
+## Next steps
+&lt;% tp.file.cursor(2) %&gt;</code></pre>
+      <p>Uitvoer voor een notitie met de titel <code>Weekly review</code>, met de cursor (hier weergegeven als <code>|</code>) op de eerste markering:</p>
+      <pre class="guide-code"><code># Weekly review
+
+## Summary
+|
+
+## Next steps</code></pre>
+
+      <h3 id="include">7. Een herbruikbaar fragment met <code>tp.file.include</code></h3>
+      <p>Zet het fragment in een eigen notitie, hier genaamd <code>Footer snippet</code>:</p>
+      <pre class="guide-code"><code>---
+Created on &lt;% tp.date.now("YYYY-MM-DD") %&gt;</code></pre>
+      <p>Voeg het daarna in andere sjablonen in. Sjablonen in de ingevoegde inhoud worden ook opgelost.</p>
+      <pre class="guide-code"><code># &lt;% tp.file.title %&gt;
+
+&lt;% await tp.file.include("[[Footer snippet]]") %&gt;</code></pre>
+      <p>Uitvoer voor een notitie met de titel <code>Project plan</code>:</p>
+      <pre class="guide-code"><code># Project plan
+
+---
+Created on 2026-11-28</code></pre>
+
+      <h3 id="weekly">8. Een wekelijkse notitie</h3>
+      <p>Geef de notitie een naam met een willekeurige datum in de week, zoals <code>2026-11-28</code>. Met maandag als eerste dag van de week is <code>0</code> is de maandag van die week, en <code>-7</code> en <code>7</code> zijn de maandagen ervoor en erna.</p>
+      <pre class="guide-code"><code>---
+week_start: &lt;% tp.date.weekday("YYYY-MM-DD", 0, tp.file.title, "YYYY-MM-DD") %&gt;
+---
+# Week of &lt;% tp.date.weekday("YYYY-MM-DD", 0, tp.file.title, "YYYY-MM-DD") %&gt;
+
+Previous: [[&lt;% tp.date.weekday("YYYY-MM-DD", -7, tp.file.title, "YYYY-MM-DD") %&gt;]]
+Next: [[&lt;% tp.date.weekday("YYYY-MM-DD", 7, tp.file.title, "YYYY-MM-DD") %&gt;]]</code></pre>
+      <p>Uitvoer voor een notitie met de titel <code>2026-11-28</code>:</p>
+      <pre class="guide-code"><code>---
+week_start: 2026-11-23
+---
+# Week of 2026-11-23
+
+Previous: [[2026-11-16]]
+Next: [[2026-11-30]]</code></pre>
+      <p>Het weekdagnummer telt vanaf de eerste dag van de week in je locale, dus een andere locale kan een andere maandag geven.</p>
+
+      <h2 id="core-vs-templater">5. Kernsjablonen vs Templater</h2>
+      <p>Core Templates is de plugin die met Obsidian wordt meegeleverd. De <a href="https://obsidian.md/help/plugins/templates" target="_blank" rel="noopener">helppagina</a> beschrijft de variabelen <code>{{title}}</code>, <code>{{date}}</code> en <code>{{time}}</code>. Templater is een community-plugin met een grotere taal.</p>
+      <table class="docs-table">
+        <thead><tr><th></th><th>Kernplugin Sjablonen</th><th>Templater-plug-in</th></tr></thead>
+        <tbody>
+          <tr><td>Datumtokens</td><td><code>{{date}}</code> en <code>{{time}}</code>, met een Moment.js-formaat na een dubbele punt, zoals <code>{{date:YYYY-MM-DD}}</code></td><td><code>tp.date.now</code>, <code>tp.date.tomorrow</code>, <code>tp.date.yesterday</code> en <code>tp.date.weekday</code>, met Moment.js-formaten</td></tr>
+          <tr><td>Verschuivingen</td><td>De helppagina documenteert geen enkele</td><td>Ja: een aantal dagen, of een ISO 8601-duur, plus een optionele referentiedatum</td></tr>
+          <tr><td>Invoerprompts</td><td>De helppagina documenteert geen enkele</td><td><code>tp.system.prompt</code> en <code>tp.system.suggester</code></td></tr>
+          <tr><td>Scripts</td><td>De helppagina documenteert geen enkele</td><td>Ja, met <code>&lt;%* %&gt;</code></td></tr>
+          <tr><td>Mobiele ondersteuning</td><td>De helppagina vermeldt het niet</td><td>De documentatie heeft een <strong><code>Syntax Highlighting on Mobile</code></strong> instelling maar geen lijst van wat op mobiel werkt</td></tr>
+          <tr><td>Veiligheid</td><td>Vervangt de variabelen die het noemt</td><td>Voert JavaScript uit, dus gebruik alleen sjablonen die je vertrouwt</td></tr>
+        </tbody>
+      </table>
+      <p>Voor een dagelijkse notitie is <a href="https://obsidian.md/help/plugins/daily-notes" target="_blank" rel="noopener">Dagnotities</a> kan een kernsjabloon gebruiken via de <strong>Locatie van sjabloonbestand</strong> instelling. Als je links naar de vorige en volgende dag uit de titel wilt lezen, heb je Templater nodig; de <a href="/nl/blog/obsidian-daily-note-template/">generator voor sjablonen van dagnotities</a> schrijft beide versies.</p>
+      <p><strong>Veiligheid.</strong> Templater kan willekeurige JavaScript uitvoeren en de repository waarschuwt dat het ook systeemopdrachten kan uitvoeren. Gebruik alleen sjablonen en fragmenten die je begrijpt en vertrouwt, en wees voorzichtig met <strong><code>Trigger Templater on new file creation</code></strong>: het verwerkt opdrachten in nieuwe bestanden, dus een notitie van een onbekende bron die <code>&lt;%* %&gt;</code> code kon worden uitgevoerd. <strong><code>Only trigger for files matching a template rule</code></strong> optie beperkt dit.</p>
+
+      <h2 id="troubleshooting">6. Problemen oplossen</h2>
+      <h3>Opdrachten blijven ruwe tekst</h3>
+      <p>Templater heeft de notitie niet verwerkt. Controleer of de plugin aan staat, dat <strong><code>Trigger Templater on new file creation</code></strong> aan staat en dat de notitie in een map met een maptemplate staat (of voeg het sjabloon in met <code>Templater: Open insert template modal</code>). Als een notitie door iets anders is gemaakt, voeg het sjabloon dan handmatig in. Controleer ook of het sjabloon in je <strong><code>Template folder location</code></strong>.</p>
+      <h3>De verkeerde datum in dagelijkse notities</h3>
+      <p><code>tp.date.now()</code> geeft alleen vandaag. Stel voor de datum van de notitie de referentiedatum in vanuit de titel: <code>tp.date.now("YYYY-MM-DD", 0, tp.file.title, "YYYY-MM-DD")</code>. Het laatste argument moet overeenkomen met het formaat van je bestandsnamen.</p>
+      <h3>Extra lege regels</h3>
+      <p>Uitvoeropdrachten laten een regeleinde achter. Eindig de tag met <code>-%&gt;</code> om het weg te halen. Zie <a href="#syntax">witruimtebeheer</a> en de <a href="https://silentvoid13.github.io/Templater/commands/whitespace-control.html" target="_blank" rel="noopener">officiële pagina</a>.</p>
+      <h3>Sjablonen op mobiel</h3>
+      <p>De documentatie die ik heb bekeken zegt niet welke Templater-functies op mobiel werken, behalve een instelling voor syntaxisaccentuering op mobiel waarvoor ze waarschuwt dat die de live preview kan verstoren. Probeer eerst een klein sjabloon op je eigen apparaat voordat je erop vertrouwt.</p>
+      <h3>Een prompt geeft terug <code>null</code></h3>
+      <p>Annuleren <code>tp.system.prompt</code> geeft terug <code>null</code> tenzij je instelt <code>throw_on_cancel</code>. Handel dat af in een uitvoeropdracht als de rest van het sjabloon een waarde nodig heeft.</p>
+
+      <h2 id="capture">7. Voeg opnamen toe aan Templater-notities vanaf iPhone of Mac</h2>
+      <p>Een sjabloon geeft een notitie zijn vorm. Vox.md kan er daarna tekst of spraak aan toevoegen vanaf iPhone, iPad of Mac. Spraak wordt op het apparaat getranscribeerd en de tekst wordt toegevoegd aan een bestaande Markdown-notitie: een doorlopende dagelijkse notitie, of onder een gekozen kop. Een Route kan ook een sjabloonbestand uit je vault gebruiken, een Entry Template, of voor- en achtertekst met Vox.md-tokens zoals <code>{location}</code>. De <a href="/nl/docs/#presets">Naslag voor routes</a> toont de opties.</p>
+      <p><strong>Vox.md schrijft gewone Markdown. Het voert geen Templater-opdrachten uit.</strong> Als Vox.md een bestand maakt dat <code>&lt;% %&gt;</code> opdrachten bevat, voert Vox.md ze niet uit en beweert deze pagina niet dat Templater bestanden verwerkt die Vox.md schrijft. Een veilig patroon is om Obsidian en Templater de dagelijkse notitie te laten maken en de Vox.md Route daarna op die bestaande notitie en kop te richten, zoals <code>## Inbox</code>.</p>
+      <p>De <a href="/nl/blog/append-to-obsidian-daily-note-iphone/">gids voor dagelijkse notities</a> behandelt de Route-instelling en <a href="/nl/blog/obsidian-capture-templates/">capture-sjablonen</a> behandelt de Vox.md-tokens. De opname- en transcriptiefuncties vereisen Vox.md Unlimited, met een gratis proefperiode van 7 dagen voor in aanmerking komende accounts.</p>
+      <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_nl_b49036d26c5d">Voeg spraak- en tekstopnamen toe aan je Templater-dagelijkse notitie vanaf iPhone of Mac.</a></p>
+
+      <h2 id="faq">8. Vragen</h2>
+      <h3>Is Templater veilig?</h3>
+      <p>Het is zo veilig als de sjablonen die je uitvoert. Templater kan JavaScript uitvoeren en de repository waarschuwt dat het ook systeemopdrachten kan uitvoeren. Gebruik sjablonen die je zelf hebt geschreven of begrijpt, en houd de trigger voor nieuwe bestanden beperkt tot mapregels die je zelf beheert.</p>
+      <h3>Werkt Templater op mobiel?</h3>
+      <p>De documentatie die ik heb bekeken heeft een instelling genaamd <strong><code>Syntax Highlighting on Mobile</code></strong> maar vermeldt niet welke functies daar werken. Test je sjabloon op het apparaat dat je gaat gebruiken.</p>
+      <h3>Templater of kernsjablonen voor dagelijkse notities?</h3>
+      <p>Core Templates is genoeg voor een titel, een datum en een tijd. Kies Templater als je links naar de vorige en volgende dag, prompts of maptemplates wilt. De <a href="#core-vs-templater">vergelijkingstabel</a> toont de verschillen en de <a href="/nl/blog/obsidian-daily-note-template/">generator voor sjablonen van dagnotities</a> bouwt beide.</p>
+      <h3>Wat is het verschil tussen <code>&lt;% %&gt;</code> en <code>&lt;%* %&gt;</code>?</h3>
+      <p><code>&lt;% %&gt;</code> drukt het resultaat van een expressie af. <code>&lt;%* %&gt;</code> voert JavaScript uit en drukt niets af tenzij je toevoegt aan <code>tR</code>.</p>
+      <nav class="toc" aria-label="Gerelateerde handleidingen" id="related"><div class="toc-title">Doorgaan met instellen</div><ul>
+        <li><a href="/nl/blog/obsidian-daily-note-template/">Generator voor sjablonen van dagnotities</a></li>
+        <li><a href="/nl/blog/obsidian-meeting-notes-template/">Generator voor sjablonen voor vergadernotities</a></li>
+        <li><a href="/nl/blog/obsidian-properties-generator/">Eigenschappengenerator en -controle</a></li>
+        <li><a href="/nl/blog/obsidian-bases-generator/">Obsidian Bases-generator</a></li>
+        <li><a href="/nl/blog/obsidian-capture-templates/">Capture-sjablonen voor Vox.md</a></li>
+        <li><a href="/nl/blog/append-to-obsidian-daily-note-iphone/">Toevoegen aan een Obsidian-dagnotitie</a></li>
+        <li><a href="/nl/docs/#presets">Naslag voor routes</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/nl/">Startpagina</a></li>
+        <li><a href="/nl/docs/">Documentatie</a></li>
+        <li><a href="/nl/blog/">Handleidingen</a></li>
+        <li><a href="/nl/compare/">Vergelijken</a></li>
+        <li><a href="/nl/privacy.html">Privacy</a></li>
+        <li><a href="/nl/terms.html">Voorwaarden</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Ondersteuning</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_nl_b49036d26c5d">App Store</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Snel vastleggen voor lokale notities · Geen inhoud uploaden.</div>
+    </div>
+  <details class="language-switcher"><summary>Taal</summary><ul><li><a href="/blog/obsidian-templater/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-templater/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-templater/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-templater/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-templater/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-templater/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-templater/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-templater/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-templater/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-templater/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-templater/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-templater/" lang="nl" hreflang="nl" aria-current="page">Nederlands</a></li><li><a href="/pl/blog/obsidian-templater/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-templater/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-templater/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-templater/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-templater/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-templater/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-templater/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-templater/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-templater/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-templater/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-templater/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
