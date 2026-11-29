@@ -8,11 +8,40 @@ plugins {
     alias(libs.plugins.hilt) apply false
 }
 
+fun isOlderVersion(version: String, minimum: String): Boolean {
+    fun parts(value: String) = value.split('.', '-').map { it.toIntOrNull() ?: 0 }
+    val (a, b) = parts(version) to parts(minimum)
+    for (i in 0 until maxOf(a.size, b.size)) {
+        val diff = a.getOrElse(i) { 0 } - b.getOrElse(i) { 0 }
+        if (diff != 0) return diff < 0
+    }
+    return false
+}
+
 allprojects {
     dependencyLocking {
         lockAllConfigurations()
         // ScrawlKit is a debug-only development tool from ~/.m2, present on some machines only.
         ignoredDependencies.add("dev.kitlangton.scrawl:*")
+    }
+
+    // AGP resolves its Unified Test Platform (host-side test runner) from internal
+    // configurations whose transitive pins lag behind security releases. Raise those
+    // libraries to patched versions; nothing here ships in the app.
+    configurations.matching { it.name.startsWith("_internal-unified-test-platform") }.configureEach {
+        resolutionStrategy.eachDependency {
+            val minimum = when {
+                requested.group == "io.netty" && requested.version.orEmpty().startsWith("4.1.") -> "4.1.137.Final"
+                requested.group == "com.google.guava" && requested.name == "guava" -> "33.7.2-jre"
+                requested.group == "org.bouncycastle" && requested.name.endsWith("-jdk18on") -> "1.85"
+                else -> null
+            }
+            val current = requested.version
+            if (minimum != null && current != null && isOlderVersion(current, minimum)) {
+                useVersion(minimum)
+                because("security fixes in the Unified Test Platform's transitive dependencies")
+            }
+        }
     }
 }
 
