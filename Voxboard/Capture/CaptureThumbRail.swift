@@ -23,31 +23,67 @@ struct CaptureThumbRail: View {
     let actions: (_ captioned: Bool) -> CaptureViewSection
     let select: (String) -> Void
 
+    #if DEBUG
+    @State private var layoutProblems: [String]?
+    #endif
+
     var body: some View {
-        // Read from the bottom corner up, the rail keeps every tile whole:
-        // first with captions, then without them (they cost a line per
-        // control, so the Watch retry card or a long route list can push the
-        // column past the room), and only then do the routes scroll (keyboard
-        // up, recording dock showing, small phones). Letting the routes
-        // shrink while the captioned actions kept their size clipped a route
-        // tile under the divider and the caption above it (#239).
+        // Read from the bottom corner up, the rail keeps every tile whole
+        // (#239). In order, the first that fits: every control captioned;
+        // the same without captions (they cost a line per control, so the
+        // Watch retry card or a long route list can push the column past the
+        // room); then the routes scroll in a window of whole tiles, as many
+        // as fit, snapping tile by tile. Letting the routes shrink to any
+        // height cut a tile in half under the divider and the controls above
+        // it, which read as the rail's controls overlapping.
         ViewThatFits(in: .vertical) {
-            column(captioned: showsRouteName, scrollsRoutes: false)
+            column(captioned: showsRouteName, routes: .all)
             if showsRouteName {
-                column(captioned: false, scrollsRoutes: false)
+                column(captioned: false, routes: .all)
             }
-            column(captioned: false, scrollsRoutes: true)
+            ForEach(Self.routeWindowSizes(routeCount: profiles.count), id: \.self) { tiles in
+                column(captioned: false, routes: .window(tiles))
+            }
+            // Not even one route tile fits beside the actions (keyboard up
+            // on a small phone): the routes take what is left.
+            column(captioned: false, routes: .remaining)
         }
         .frame(width: Self.width)
         .frame(maxHeight: .infinity, alignment: .bottom)
+        .modifier(layoutProbe)
     }
+
+    #if DEBUG
+    private var layoutProbe: CaptureThumbRailLayoutProbe {
+        CaptureThumbRailLayoutProbe(problems: $layoutProblems)
+    }
+    #else
+    private var layoutProbe: EmptyModifier { EmptyModifier() }
+    #endif
 
     /// The tallest the routes get: every tile, plus the selected route's name.
     static func routesContentHeight(routeCount: Int, showsRouteName: Bool) -> CGFloat {
         CGFloat(routeCount) * tileHitHeight + (showsRouteName ? selectedNameHeight : 0)
     }
 
-    private func column(captioned: Bool, scrollsRoutes: Bool) -> some View {
+    /// Scrolling windows to try when not every route fits, largest first:
+    /// one tile fewer than all of them, down to a single tile.
+    static func routeWindowSizes(routeCount: Int) -> [Int] {
+        guard routeCount > 1 else { return [] }
+        return Array((1..<routeCount).reversed())
+    }
+
+    /// How much of the route list a rail layout shows.
+    private enum RouteLayout {
+        /// Every tile, no scrolling.
+        case all
+        /// A scrolling window exactly this many whole tiles tall.
+        case window(Int)
+        /// A scrolling list as tall as the room left over.
+        case remaining
+    }
+
+    private func column(captioned: Bool, routes layout: RouteLayout) -> some View {
         VStack(spacing: Geist.Spacing.two) {
             Spacer(minLength: 0)
             actions(captioned)
@@ -57,14 +93,20 @@ struct CaptureThumbRail: View {
                     .fill(Geist.border)
                     .frame(width: 28, height: 1)
                     .accessibilityHidden(true)
-                if scrollsRoutes {
-                    routes(showsName: captioned)
-                        .frame(maxHeight: routesContentHeight(showsName: captioned))
-                        .layoutPriority(1)
-                } else {
+                    .captureThumbRailFrame(.divider, "divider")
+                switch layout {
+                case .all:
                     routeStack(showsName: captioned)
                         .fixedSize(horizontal: false, vertical: true)
+                        .captureThumbRailFrame(.routesViewport, "routes")
                         .routeRailAccessibility(name: selectedName, enabled: routesEnabled)
+                case .window(let tiles):
+                    routes(showsName: false)
+                        .frame(height: CGFloat(tiles) * Self.tileHitHeight)
+                case .remaining:
+                    routes(showsName: false)
+                        .frame(maxHeight: routesContentHeight(showsName: false))
+                        .layoutPriority(1)
                 }
             }
         }
@@ -88,9 +130,15 @@ struct CaptureThumbRail: View {
         ScrollViewReader { scroller in
             ScrollView(.vertical) {
                 routeStack(showsName: showsName)
+                    .scrollTargetLayout()
             }
+            .captureThumbRailFrame(.routesViewport, "routes")
             .defaultScrollAnchor(.bottom)
-            .scrollIndicators(.hidden)
+            // Snaps to whole tiles, so a window never rests on half a tile.
+            .scrollTargetBehavior(.viewAligned)
+            // The window hides routes; the indicator shows there are more.
+            .scrollIndicators(.automatic)
+            .scrollIndicatorsFlash(onAppear: true)
             .scrollDismissesKeyboard(.never)
             .scrollBounceBehavior(.basedOnSize)
             .onChange(of: selectedID) { _, id in
@@ -135,6 +183,7 @@ struct CaptureThumbRail: View {
             }
             .frame(width: Self.width, height: Self.tileHitHeight + (isOn && showsName ? Self.selectedNameHeight : 0))
             .contentShape(Rectangle())
+            .captureThumbRailFrame(.tile, profile.accessibilityName)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: profile.accessibilityName))
@@ -163,10 +212,12 @@ struct CaptureThumbRailItem: View {
     var body: some View {
         VStack(spacing: 2) {
             control
+                .captureThumbRailFrame(.control, caption ?? "control")
             if let caption {
                 CaptureBarCaptionText(title: caption)
                     .frame(width: CaptureThumbRail.width + 12)
                     .transition(.opacity)
+                    .captureThumbRailFrame(.caption, "\(caption) caption")
             }
         }
     }
@@ -195,3 +246,123 @@ struct CaptureSpeakRoundLabel: View {
         .contentShape(Circle())
     }
 }
+
+// MARK: - Layout check (#239)
+
+/// One drawn piece of the rail, in the rail's coordinate space.
+struct CaptureThumbRailFrame: Equatable {
+    enum Kind: Equatable {
+        case control
+        case caption
+        case divider
+        case tile
+        /// The routes' visible area; a tile is drawn only inside it.
+        case routesViewport
+    }
+
+    let kind: Kind
+    let name: String
+    let rect: CGRect
+}
+
+/// What the rail draws must not collide: no control over a caption or the
+/// divider, no route tile cut part-way by the routes' scroll window, and at
+/// least one route tile showing.
+/// The DEBUG build publishes the result for e2e tests
+/// (`capture_thumb_rail_layout_check`), since accessibility frames ignore
+/// scroll clipping.
+enum CaptureThumbRailLayoutCheck {
+    static let coordinateSpace = "captureThumbRail"
+
+    static func problems(in frames: [CaptureThumbRailFrame]) -> [String] {
+        let tolerance: CGFloat = 0.5
+        let viewport = frames.first { $0.kind == .routesViewport }?.rect
+        var drawn: [CaptureThumbRailFrame] = []
+        var problems: [String] = []
+        for frame in frames {
+            switch frame.kind {
+            case .routesViewport:
+                continue
+            case .tile:
+                let visible = viewport.map { frame.rect.intersection($0) } ?? frame.rect
+                // Scrolled fully out of the window: not drawn.
+                guard !visible.isNull, visible.height > tolerance else { continue }
+                if visible.height < frame.rect.height - tolerance {
+                    problems.append("\(frame.name) tile is cut off")
+                }
+                drawn.append(CaptureThumbRailFrame(kind: .tile, name: frame.name, rect: visible))
+            case .control, .caption, .divider:
+                drawn.append(frame)
+            }
+        }
+        // Routes squeezed to nothing: the rail lost its route switcher.
+        if frames.contains(where: { $0.kind == .tile }), !drawn.contains(where: { $0.kind == .tile }) {
+            problems.append("no route tile shows")
+        }
+        for first in drawn.indices {
+            for second in drawn.indices where second > first {
+                let overlap = drawn[first].rect.intersection(drawn[second].rect)
+                if !overlap.isNull, overlap.width > tolerance, overlap.height > tolerance {
+                    problems.append("\(drawn[first].name) overlaps \(drawn[second].name)")
+                }
+            }
+        }
+        return problems
+    }
+}
+
+private struct CaptureThumbRailFramesKey: PreferenceKey {
+    static let defaultValue: [CaptureThumbRailFrame] = []
+
+    static func reduce(value: inout [CaptureThumbRailFrame], nextValue: () -> [CaptureThumbRailFrame]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+extension View {
+    /// DEBUG only: reports this piece's frame to the rail's layout check.
+    /// Outside the rail (Speak, Record new) nothing collects it.
+    @ViewBuilder
+    func captureThumbRailFrame(_ kind: CaptureThumbRailFrame.Kind, _ name: String) -> some View {
+        #if DEBUG
+        background {
+            GeometryReader { proxy in
+                Color.clear.preference(
+                    key: CaptureThumbRailFramesKey.self,
+                    value: [CaptureThumbRailFrame(
+                        kind: kind,
+                        name: name,
+                        rect: proxy.frame(in: .named(CaptureThumbRailLayoutCheck.coordinateSpace))
+                    )]
+                )
+            }
+        }
+        #else
+        self
+        #endif
+    }
+}
+
+#if DEBUG
+/// Publishes the rail's layout check as an accessibility value: "none", or
+/// the problems found, e.g. "Journal tile is cut off".
+private struct CaptureThumbRailLayoutProbe: ViewModifier {
+    @Binding var problems: [String]?
+
+    func body(content: Content) -> some View {
+        content
+            .coordinateSpace(.named(CaptureThumbRailLayoutCheck.coordinateSpace))
+            .onPreferenceChange(CaptureThumbRailFramesKey.self) { frames in
+                problems = CaptureThumbRailLayoutCheck.problems(in: frames)
+            }
+            .overlay(alignment: .top) {
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(verbatim: "Rail layout check"))
+                    .accessibilityValue(Text(verbatim: problems.map { $0.isEmpty ? "none" : $0.joined(separator: "; ") } ?? "pending"))
+                    .accessibilityIdentifier("capture_thumb_rail_layout_check")
+            }
+    }
+}
+#endif
