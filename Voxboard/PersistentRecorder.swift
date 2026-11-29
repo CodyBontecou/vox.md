@@ -440,7 +440,8 @@ final class PersistentRecorder {
     /// started this listening session (nil uses Settings › Recording Quality).
     /// Chosen before listening starts so the session, stereo and pre-roll
     /// match the route; cleared when listening stops.
-    private var listeningRecordingQualityOverride: RecordingQuality?
+    /// Internal (not private) only so tests can seed a session's override.
+    var listeningRecordingQualityOverride: RecordingQuality?
     private var segmentOrigin: RecordingCommand.Origin?
     private var transcribingCompletionMode: RecordingCompletionMode? {
         didSet {
@@ -738,6 +739,13 @@ final class PersistentRecorder {
             if persistPreference {
                 shouldAutoStopListeningAfterCurrentRecording = false
                 AppConstants.sharedDefaults?.set(true, forKey: AppConstants.autoListenEnabledKey)
+                // Keyboard Listening takes over a one-shot route's session:
+                // later takes follow Settings › Recording Quality again. The
+                // take in progress keeps its route's writer.
+                if listeningRecordingQualityOverride != nil {
+                    listeningRecordingQualityOverride = nil
+                    recordingQualityDidChange()
+                }
             }
             return true
         }

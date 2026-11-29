@@ -398,6 +398,39 @@ final class RouteRecordingQualityOverrideTests: XCTestCase {
         ), .high)
     }
 
+    /// A one-shot route's quality must not outlive its take when Keyboard
+    /// Listening takes over the running session.
+    @MainActor
+    func test_turningOnKeyboardListeningDropsTheRouteOverride() throws {
+        let recorder = PersistentRecorder(
+            transcriptStore: TranscriptStore(),
+            usageTracker: UsageTracker(defaults: try XCTUnwrap(UserDefaults(suiteName: "RouteQuality-\(UUID().uuidString)"))),
+            transcriptionService: AppTranscriptionServices.shared,
+            captureDraftEventHandler: { _ in false }
+        )
+        let defaults = AppConstants.sharedDefaults
+        let savedAutoListen = defaults?.object(forKey: AppConstants.autoListenEnabledKey)
+        defer {
+            recorder.isListening = false
+            if let savedAutoListen {
+                defaults?.set(savedAutoListen, forKey: AppConstants.autoListenEnabledKey)
+            } else {
+                defaults?.removeObject(forKey: AppConstants.autoListenEnabledKey)
+            }
+        }
+        // A temporary session opened at a route's Lossless override.
+        recorder.isListening = true
+        recorder.listeningRecordingQualityOverride = .lossless
+
+        // Another one-shot start keeps the session's override...
+        XCTAssertTrue(recorder.startListening(persistPreference: false))
+        XCTAssertEqual(recorder.listeningRecordingQualityOverride, .lossless)
+
+        // ...but turning on Keyboard Listening returns to the app-wide quality.
+        XCTAssertTrue(recorder.startListening(persistPreference: true))
+        XCTAssertNil(recorder.listeningRecordingQualityOverride)
+    }
+
     func test_keyboardDictationHasNoOverride() {
         XCTAssertNil(PersistentRecorder.segmentRecordingQualityOverride(
             completionMode: .keyboardTranscription,
