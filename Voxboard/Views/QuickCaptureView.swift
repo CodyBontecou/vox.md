@@ -205,6 +205,9 @@ struct QuickCaptureView: View {
     @State private var composerController = MarkdownComposerController()
     /// Play in the bar: replays the open note's recordings (#206).
     @State private var noteRecordingPlayer = NoteRecordingPlayer()
+    /// The open note embeds a recording Play can replay (checked off the
+    /// render path: a video embed counts only when its file is audio-only).
+    @State private var noteHasRecording = false
     @State private var locationService = CaptureLocationService()
     @State private var inspirationQuote = InspirationQuote.fallback
     @State private var hasLoadedInspirationQuote = false
@@ -1076,6 +1079,12 @@ struct QuickCaptureView: View {
                     if isActive { noteRecordingPlayer.stop() }
                 }
                 .onDisappear { noteRecordingPlayer.stop() }
+                .task(id: NoteRecordingProbeID(
+                    notePath: viewModel.liveNoteRelativePath,
+                    text: viewModel.draft.text
+                )) {
+                    await refreshNoteHasRecording()
+                }
         }
     }
 
@@ -3134,7 +3143,7 @@ struct QuickCaptureView: View {
         Self.showsNoteRecordingControl(
             liveNotesEnabled: viewModel.liveNotesEnabled,
             hasOpenNote: viewModel.liveNote != nil,
-            noteText: viewModel.draft.text,
+            noteHasRecording: noteHasRecording,
             isRecording: persistentRecorder.isAppRecordingSegmentActive
                 || persistentRecorder.isAppRecordingTranscribing,
             isTyping: composerIsFocused
@@ -3144,12 +3153,34 @@ struct QuickCaptureView: View {
     static func showsNoteRecordingControl(
         liveNotesEnabled: Bool,
         hasOpenNote: Bool,
-        noteText: String,
+        noteHasRecording: Bool,
         isRecording: Bool,
         isTyping: Bool
     ) -> Bool {
-        liveNotesEnabled && hasOpenNote && !isRecording && !isTyping
-            && NoteRecordingPlayer.noteHasRecording(noteText)
+        liveNotesEnabled && hasOpenNote && noteHasRecording && !isRecording && !isTyping
+    }
+
+    /// Re-checked on every edit; a take's file is copied into the vault
+    /// after its embed line is written, so an unreadable video is retried
+    /// for up to 30 s.
+    private func refreshNoteHasRecording() async {
+        guard viewModel.liveNote != nil else {
+            noteHasRecording = false
+            return
+        }
+        let text = viewModel.draft.text
+        for _ in 0..<30 {
+            let answer = NoteRecordingPlayer.noteHasRecording(text) { target in
+                viewModel.liveNoteEmbedURL(target).flatMap { noteRecordingPlayer.isAudioOnly($0) }
+            }
+            if let answer {
+                noteHasRecording = answer
+                return
+            }
+            noteHasRecording = false
+            try? await Task.sleep(for: .seconds(1))
+            if Task.isCancelled { return }
+        }
     }
 
     private var noteRecordingControl: CaptureViewSection {
@@ -3170,9 +3201,15 @@ struct QuickCaptureView: View {
 
     private func toggleNoteRecordingPlayback() {
         let text = viewModel.draft.text
-        let started = noteRecordingPlayer.toggle(urls: NoteRecordingPlayer.recordingURLs(
+        let player = noteRecordingPlayer
+        player.onFailure = { [viewModel] in
+            // A file that is corrupt, or in iCloud and not downloaded yet.
+            viewModel.errorMessage = String(localized: "Vox.md can't play this note's recording.")
+        }
+        let started = player.toggle(urls: NoteRecordingPlayer.recordingURLs(
             in: text,
-            resolve: { viewModel.liveNoteEmbedURL($0) }
+            resolve: { viewModel.liveNoteEmbedURL($0) },
+            isAudioOnly: { player.isAudioOnly($0) == true }
         ))
         if !started {
             viewModel.errorMessage = String(localized: "Vox.md can't find this note's recording in the vault.")
@@ -4970,4 +5007,10 @@ private struct FileExportToastView: View {
         }
         .buttonStyle(.plain)
     }
+}
+
+/// Re-runs the Play availability check when the open note or its text changes.
+private struct NoteRecordingProbeID: Equatable {
+    let notePath: String?
+    let text: String
 }

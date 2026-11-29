@@ -53,9 +53,23 @@ final class NoteRecordingPlaybackTests: XCTestCase {
             NoteRecordingPlayer.recordingTargets(in: text).map(\.target),
             ["first.m4a", "take.mp4", "last.wav"]
         )
-        XCTAssertTrue(NoteRecordingPlayer.noteHasRecording(text))
-        XCTAssertFalse(NoteRecordingPlayer.noteHasRecording("# Plain\n![](photo.jpg)"))
-        XCTAssertFalse(NoteRecordingPlayer.noteHasRecording(""))
+    }
+
+    func testAVideoEmbedCountsAsARecordingOnlyWhenItsFileIsAudioOnly() {
+        func has(_ text: String, _ video: Bool?) -> Bool? {
+            NoteRecordingPlayer.noteHasRecording(text) { _ in video }
+        }
+        // An audio embed is a recording without looking at any file.
+        XCTAssertEqual(NoteRecordingPlayer.noteHasRecording("![[a.m4a]]") { _ in
+            XCTFail("audio embeds need no file check"); return nil
+        }, true)
+        // An ordinary video is not; a Spatial Audio take (no video track) is.
+        XCTAssertEqual(has("![[movie.mp4]]", false), false)
+        XCTAssertEqual(has("![[take.mp4]]", true), true)
+        // Unknown until the file can be read (a take still copying in).
+        XCTAssertNil(has("![[take.mp4]]", nil))
+        XCTAssertEqual(has("# Plain\n![](photo.jpg)", nil), false)
+        XCTAssertEqual(has("", nil), false)
     }
 
     func testRecordingURLsSkipMissingFilesAndVideosWithPictures() {
@@ -70,23 +84,38 @@ final class NoteRecordingPlaybackTests: XCTestCase {
 
     func testPlayShowsOnlyForAnOpenNoteWithARecording() {
         func shows(
-            liveNotes: Bool = true, open: Bool = true, text: String? = nil,
+            liveNotes: Bool = true, open: Bool = true, hasRecording: Bool = true,
             recording: Bool = false, typing: Bool = false
         ) -> Bool {
             QuickCaptureView.showsNoteRecordingControl(
                 liveNotesEnabled: liveNotes,
                 hasOpenNote: open,
-                noteText: text ?? note,
+                noteHasRecording: hasRecording,
                 isRecording: recording,
                 isTyping: typing
             )
         }
         XCTAssertTrue(shows())
         XCTAssertFalse(shows(open: false), "a new, unsaved note has nothing to replay")
-        XCTAssertFalse(shows(text: "# No recording"))
+        XCTAssertFalse(shows(hasRecording: false))
         XCTAssertFalse(shows(liveNotes: false))
         XCTAssertFalse(shows(recording: true))
         XCTAssertFalse(shows(typing: true))
+    }
+
+    func testAnUnplayableRecordingStopsPlaybackAndReportsIt() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("corrupt-\(UUID().uuidString).m4a")
+        try Data("not audio".utf8).write(to: url)
+        addTeardownBlock { try? FileManager.default.removeItem(at: url) }
+
+        let player = NoteRecordingPlayer()
+        let failed = expectation(description: "failure reported")
+        player.onFailure = { failed.fulfill() }
+        XCTAssertTrue(player.play([url]))
+        wait(for: [failed], timeout: 10)
+        XCTAssertFalse(player.isPlaying, "the button must not stay on Pause")
+        XCTAssertTrue(player.queuedURLs.isEmpty)
     }
 
     func testPlayWithNothingToPlayReportsFailure() {

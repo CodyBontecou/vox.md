@@ -15,21 +15,45 @@ final class NoteRecordingPlayer {
     private(set) var queuedURLs: [URL] = []
 
     @ObservationIgnored private var player: AVQueuePlayer?
-    @ObservationIgnored private var endObserver: NSObjectProtocol?
+    @ObservationIgnored private var observers: [NSObjectProtocol] = []
+    @ObservationIgnored private var statusObservations: [NSKeyValueObservation] = []
+    /// Called when a queued recording can't be played (corrupt, or a cloud
+    /// file not downloaded yet). Playback has already stopped.
+    @ObservationIgnored var onFailure: (() -> Void)?
+    /// Whether a `.mp4`/`.mov` file holds only audio, by path and
+    /// modification date (read once; the bar asks on every note change).
+    @ObservationIgnored private var audioOnlyByFile: [String: Bool] = [:]
 
-    /// Embed targets in `text` that are recordings: audio files, plus
-    /// `.mp4`/`.mov` embeds whose file has no video track (Spatial Audio).
-    /// `isAudioOnly` is only asked about video embeds.
+    /// Embed targets in `text` that can be recordings: audio files, plus
+    /// `.mp4`/`.mov` embeds (a recording only when the file has no video
+    /// track, as Spatial Audio takes do).
     static func recordingTargets(in text: String) -> [MarkdownRichBlocks.Embed] {
-        guard !text.isEmpty, text.utf16.count <= 60_000 else { return [] }
+        guard !text.isEmpty, text.contains("!["), text.utf16.count <= 60_000 else { return [] }
         return MarkdownRichBlocks.embeds(in: text as NSString).filter { $0.kind != .image }
     }
 
-    /// Cheap check for the bar: does the note embed anything that can be a
-    /// recording? Files are resolved only when Play is tapped.
-    static func noteHasRecording(_ text: String) -> Bool {
-        guard text.contains("![") else { return false }
-        return !recordingTargets(in: text).isEmpty
+    /// Does the note have a recording to play? `videoIsAudioOnly` answers
+    /// for a video embed's target: true/false, or nil while its file can't
+    /// be found or read yet. Returns nil when only such unknown videos
+    /// could still make it true.
+    static func noteHasRecording(
+        _ text: String,
+        videoIsAudioOnly: (String) -> Bool?
+    ) -> Bool? {
+        var unknown = false
+        for embed in recordingTargets(in: text) {
+            switch embed.kind {
+            case .audio: return true
+            case .video:
+                switch videoIsAudioOnly(embed.target) {
+                case true?: return true
+                case false?: break
+                case nil: unknown = true
+                }
+            case .image: break
+            }
+        }
+        return unknown ? nil : false
     }
 
     /// The files to play: resolved audio embeds, and video embeds whose file
@@ -37,7 +61,7 @@ final class NoteRecordingPlayer {
     static func recordingURLs(
         in text: String,
         resolve: (String) -> URL?,
-        isAudioOnly: (URL) -> Bool = { MediaFileTracks.contents(of: $0) == .audioOnly }
+        isAudioOnly: (URL) -> Bool
     ) -> [URL] {
         recordingTargets(in: text).compactMap { embed in
             guard let url = resolve(embed.target) else { return nil }
@@ -46,6 +70,21 @@ final class NoteRecordingPlayer {
             case .video: return isAudioOnly(url) ? url : nil
             case .image: return nil
             }
+        }
+    }
+
+    /// Whether a video file holds only audio; nil while it can't be read
+    /// (still copying into the vault). Known answers are cached.
+    func isAudioOnly(_ url: URL) -> Bool? {
+        let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
+            .contentModificationDate?.timeIntervalSince1970
+        guard let modified else { return nil }
+        let key = "\(url.path)#\(modified)"
+        if let known = audioOnlyByFile[key] { return known }
+        switch MediaFileTracks.contents(of: url) {
+        case .audioOnly: audioOnlyByFile[key] = true; return true
+        case .video: audioOnlyByFile[key] = false; return false
+        case .unreadable: return nil
         }
     }
 
@@ -75,12 +114,24 @@ final class NoteRecordingPlayer {
         player.actionAtItemEnd = .advance
         self.player = player
         queuedURLs = urls
+        let center = NotificationCenter.default
         if let last = items.last {
-            endObserver = NotificationCenter.default.addObserver(
+            observers.append(center.addObserver(
                 forName: .AVPlayerItemDidPlayToEndTime, object: last, queue: .main
             ) { [weak self] _ in
                 MainActor.assumeIsolated { self?.stop() }
-            }
+            })
+        }
+        for item in items {
+            observers.append(center.addObserver(
+                forName: .AVPlayerItemFailedToPlayToEndTime, object: item, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.fail() }
+            })
+            statusObservations.append(item.observe(\.status, options: [.initial, .new]) { [weak self] item, _ in
+                guard item.status == .failed else { return }
+                Task { @MainActor in self?.fail() }
+            })
         }
         activateSession()
         player.play()
@@ -98,10 +149,18 @@ final class NoteRecordingPlayer {
         player?.pause()
         player?.removeAllItems()
         player = nil
-        if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
-        endObserver = nil
+        observers.forEach(NotificationCenter.default.removeObserver)
+        observers = []
+        statusObservations.forEach { $0.invalidate() }
+        statusObservations = []
         queuedURLs = []
         isPlaying = false
+    }
+
+    private func fail() {
+        guard player != nil else { return }
+        stop()
+        onFailure?()
     }
 
     /// Keyboard Listening keeps a `.playAndRecord` session running, which
