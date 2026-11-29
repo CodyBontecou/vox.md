@@ -1,0 +1,123 @@
+# Issue #207: record → stop → record again without waiting for the previous
+# take to transcribe and save, and both takes land in the note in order.
+# After Stop the take goes to the durable background queue; Speak must be
+# ready again at once (not "Transcribing"), and a second take must start
+# while the first is still processing.
+# `--runtime-queue-synthetic-transcripts` (DEBUG) makes each claimed draft
+# job take 3 s and then deliver "Background take <n>." through the regular
+# draft delivery path, standing in for transcription + a slow iCloud save on
+# a simulator without speech recognition. Numbering restarts each launch.
+#
+# Prerequisites: iOS simulator (iPhone 17 layout) with working audio input and
+#   a DEBUG build of Vox.md (bontecou.Voxboard) installed, with microphone
+#   access already granted (a fresh install asks; the system alert hides the
+#   app's tree). `-VoxAdaptiveSeedDemo` opens the demo vault's Meeting Notes
+#   note (on a fresh install the seed can need a second launch).
+# Side effects: the demo seed appends its "Project sync" entry to today's
+#   Meetings note on every launch; the two takes' synthetic text is appended
+#   to that note. The run ends with nothing queued (checked). Uninstall the
+#   app to reset.
+# Selectors: every check uses an id (`quick_capture_text`,
+#   `capture_voice_recording`, `capture_activity`, `live_note_status`) through
+#   raw `tool: await-ui-element` steps, which read the accessibility tree that
+#   carries them. The runner's directive tree carries none of these SwiftUI
+#   ids (the recorder resolved every Speak / Stop tap to the full-screen
+#   "Toolbar" group), so the two taps stay documented coordinates (frames from
+#   `describe` on an iPhone 17), each followed by a check.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) on the seeded demo note; each queued take takes 3 s
+      and then delivers "Background take <n>."
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - --runtime-queue-synthetic-transcripts
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 20000
+  - echo: Take 1. Tap Speak; expect a recording
+  # Coordinate tap: Speak `capture_voice_recording`, frame
+  # (0.199,0.856,0.598,0.073); its left half, clear of "Record new".
+  - tap:
+      x: 0.42
+      y: 0.892
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_recording_stop_send
+      timeoutMs: 10000
+  # Coordinate tap: Stop `capture_recording_stop_send`, frame
+  # (0.796,0.879,0.129,0.059).
+  - tap:
+      x: 0.86
+      y: 0.908
+  - echo: Take 1 is processing in the background (3 s). Speak must be ready again
+      at once, not "Transcribing"
+  # Speak's label while it can start; it reads "Transcribing voice capture"
+  # while it has to wait. 2 s is below the 3 s the take takes.
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_voice_recording
+      expectedText: Start voice capture
+      timeoutMs: 2000
+  - echo: Take 2. Tap Speak again while take 1 still processes
+  # Coordinate tap: Speak, as above.
+  - tap:
+      x: 0.42
+      y: 0.892
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_recording_stop_send
+      timeoutMs: 5000
+  # Coordinate tap: Stop, as above.
+  - tap:
+      x: 0.86
+      y: 0.908
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_voice_recording
+      expectedText: Start voice capture
+      timeoutMs: 2000
+  - echo: Both takes land in the note, in recording order
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: Background take 1. Background take 2.
+      timeoutMs: 20000
+  - echo: Nothing is left queued, and the note is saved
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_activity
+      expectedText: Activity
+      textMatch: equals
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 20000

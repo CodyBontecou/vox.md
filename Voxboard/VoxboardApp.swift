@@ -133,8 +133,15 @@ struct VoxboardApp: App {
             },
             presetSelectionIsBlocked: { [weak recorder] in
                 recorder?.blocksCapturePresetSelection == true
+            },
+            draftRecordingIsBlocked: { [weak recorder, weak watchPipeline] in
+                recorder?.canStartAppRecording != true || watchPipeline?.isProcessing == true
             }
         )
+        recorder.recordingQueue.onDiscard = { [weak captureViewModel] job in
+            guard let sessionID = job.liveSessionID else { return }
+            captureViewModel?.forgetClosedNoteTake(sessionID: sessionID)
+        }
         WatchRecordingController.shared.configure(
             recorder: recorder,
             usageTracker: usage,

@@ -202,4 +202,75 @@ final class LiveTranscriptDraftPreviewTests: XCTestCase {
 
         XCTAssertEqual(preview.cancel(in: draft), "Kept")
     }
+
+    // MARK: Several recordings in one draft (#207)
+
+    func testShiftKeepsAnUnrenderedAnchorOnItsWords() {
+        // The second recording starts at the end of "Intro."; the first
+        // recording's words then land at that same spot.
+        var second = LiveTranscriptDraftPreview(insertionOffset: 6)
+        var draft = "Intro."
+        let first = LiveTranscriptDraftPreview.inserting("First.", into: draft, atUTF16Offset: 6)
+        let insertedLength = (first.text as NSString).length - (draft as NSString).length
+        second.shiftForEdit(atUTF16Offset: 6, delta: insertedLength)
+        draft = first.text
+
+        draft = second.commit("Second.", in: draft)
+
+        XCTAssertEqual(draft, "Intro. First. Second.", "earlier words come first")
+    }
+
+    func testShiftIgnoresTextInsertedAfterTheSpan() {
+        var preview = LiveTranscriptDraftPreview(insertionOffset: 0)
+        preview.shiftForEdit(atUTF16Offset: 3, delta: 5)
+
+        XCTAssertEqual(preview.insertionOffset, 0)
+    }
+
+    func testShiftPullsAnAnchorBackWhenEarlierLiveWordsShrink() {
+        var preview = LiveTranscriptDraftPreview(insertionOffset: 20)
+        preview.shiftForEdit(atUTF16Offset: 5, delta: -4)
+        XCTAssertEqual(preview.insertionOffset, 16)
+
+        var inside = LiveTranscriptDraftPreview(insertionOffset: 7)
+        inside.shiftForEdit(atUTF16Offset: 5, delta: -4)
+        XCTAssertEqual(inside.insertionOffset, 5, "never before the edit")
+    }
+
+    func testInsertAheadOfSpanKeepsTheRunningRecordingAfterTheEarlierTranscript() {
+        var running = LiveTranscriptDraftPreview()
+        var draft = running.render(finalizedText: "Second thought", volatileText: nil, in: "Intro.")
+        XCTAssertEqual(draft, "Intro. Second thought")
+
+        draft = running.insertAheadOfSpan("First thought.", in: draft)
+        XCTAssertEqual(draft, "Intro. First thought. Second thought")
+
+        draft = running.commit("Second thought.", in: draft)
+        XCTAssertEqual(draft, "Intro. First thought. Second thought.")
+    }
+
+    func testInsertAheadOfASpanWithNoWordsYet() {
+        var running = LiveTranscriptDraftPreview(insertionOffset: 6)
+        var draft = running.insertAheadOfSpan("First.", in: "Intro. Outro")
+        XCTAssertEqual(draft, "Intro. First. Outro")
+
+        draft = running.commit("Second.", in: draft)
+        XCTAssertEqual(draft, "Intro. First. Second. Outro")
+    }
+
+    func testDetachAndReattachMovesTheLiveSpanToTheEndOfNewText() {
+        var preview = LiveTranscriptDraftPreview()
+        let draft = preview.render(finalizedText: "Still talking", volatileText: nil, in: "First entry")
+        XCTAssertEqual(draft, "First entry Still talking")
+
+        let base = preview.detach(from: draft)
+        XCTAssertEqual(base, "First entry")
+
+        let reloaded = "# Note\n\nFirst entry\n"
+        let placed = preview.reattach(to: reloaded)
+        XCTAssertEqual(placed, "# Note\n\nFirst entry\nStill talking")
+
+        let committed = preview.commit("Still talking, done", in: placed)
+        XCTAssertEqual(committed, "# Note\n\nFirst entry\nStill talking, done", "the span replaces itself, no duplicate")
+    }
 }

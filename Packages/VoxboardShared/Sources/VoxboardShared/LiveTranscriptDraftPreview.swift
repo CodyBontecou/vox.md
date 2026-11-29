@@ -94,6 +94,66 @@ public struct LiveTranscriptDraftPreview: Equatable, Sendable {
         return place(in: updated)
     }
 
+    /// Another recording's words changed the draft at `location` (UTF-16)
+    /// by `delta` units (negative when its live words were replaced by a
+    /// shorter transcript). Moves this span's anchor along so its own words
+    /// still land where its recording started. Text inserted exactly at the
+    /// anchor belongs to an earlier recording and goes first.
+    public mutating func shiftForEdit(atUTF16Offset location: Int, delta: Int) {
+        guard delta != 0 else { return }
+        func shifted(_ offset: Int) -> Int {
+            if delta > 0 { return offset >= location ? offset + delta : offset }
+            return offset > location ? max(location, offset + delta) : offset
+        }
+        anchor = anchor.map(shifted)
+        if !renderedBlock.isEmpty { renderedLocation = shifted(renderedLocation) }
+        caretOffset = caretOffset.map(shifted)
+    }
+
+    /// Puts an earlier recording's transcript just ahead of this span (or of
+    /// where this recording's words will go), keeping this span after it.
+    public mutating func insertAheadOfSpan(_ text: String, in currentDraft: String) -> String {
+        let base = removingRenderedBlock(from: currentDraft)
+        let inserted = Self.inserting(text, into: base, atUTF16Offset: anchor)
+        if anchor != nil { anchor = inserted.caretOffset }
+        if transcript.isEmpty {
+            caretOffset = anchor
+            return inserted.text
+        }
+        return place(in: inserted.text)
+    }
+
+    /// Fixes "the end of the draft" to the spot this span holds now, so text
+    /// later added at the end (a newer recording) goes after it.
+    public mutating func pinInsertion(in currentDraft: String) {
+        guard anchor == nil else { return }
+        anchor = renderedBlock.isEmpty ? (currentDraft as NSString).length : renderedLocation
+    }
+
+    /// Re-places the span with its current words, fixing the separators
+    /// around it after text next to it changed.
+    public mutating func refresh(in currentDraft: String) -> String {
+        guard !renderedBlock.isEmpty else { return currentDraft }
+        return place(in: removingRenderedBlock(from: currentDraft))
+    }
+
+    /// Takes the rendered span out of `currentDraft` and forgets where it
+    /// was, keeping its words. `reattach(to:)` places them again at the end.
+    /// Used when the composer swaps its text for the saved note while this
+    /// recording is still transcribing.
+    public mutating func detach(from currentDraft: String) -> String {
+        let base = removingRenderedBlock(from: currentDraft)
+        renderedBlock = ""
+        anchor = nil
+        caretOffset = nil
+        return base
+    }
+
+    /// Renders the words kept by `detach(from:)` at the end of `base`.
+    public mutating func reattach(to base: String) -> String {
+        place(in: base)
+    }
+
     /// One-shot insertion for a transcript that never had a live span (batch
     /// transcription). Returns the new text and the caret offset after it.
     public static func inserting(

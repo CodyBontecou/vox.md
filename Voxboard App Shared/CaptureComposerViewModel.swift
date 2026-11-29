@@ -29,6 +29,7 @@ final class QuickCaptureViewModel {
     private(set) var pendingPresetSwitch: CapturePresetSwitchConfirmation?
     private var routeOperationIDs = Set<UUID>()
     private var hostOwnsCaptureRoute: @MainActor () -> Bool = { false }
+    private var hostBlocksDraftRecording: @MainActor () -> Bool = { false }
     private var hostBlocksCapturePresetSelection: @MainActor () -> Bool = { false }
     /// Queued Capture retries and inbox deliveries require paid access
     /// (docs/launch/hard-paywall). Read once per drain from the shared
@@ -102,6 +103,39 @@ final class QuickCaptureViewModel {
     private var hasLoaded = false
     private var liveRecordedTranscriptPreview: LiveTranscriptDraftPreview?
     private var liveRecordedTranscriptSessionID: UUID?
+    /// Live Notes (#207): recordings that stopped and were still transcribing
+    /// in the background queue when the next recording started in the same
+    /// note. Each keeps the spot its words go to; oldest first.
+    private var parkedRecordedTranscripts: [ParkedRecordedTranscript] = []
+    /// Whether the take in the active slot keeps its audio (staged into the
+    /// draft), and whether it has stopped and is only waiting to transcribe.
+    private var activeRecordingKeepsAudio = false
+    private var activeRecordingStopped = false
+    /// Notes closed (New note, Record new, preset switch) while some of their
+    /// takes were still processing: those takes are written into the file
+    /// when they finish. Persisted, so a relaunch still routes them.
+    private var closedNoteRoutes: [ClosedNoteRoute] = []
+    private var hasLoadedClosedNoteRoutes = false
+    /// Live words of routed takes, by capture session, so the transcript
+    /// replaces them in the file. In memory only.
+    private var closedNoteTakePreviews: [UUID: (draftRequestID: UUID, preview: LiveTranscriptDraftPreview)] = [:]
+    /// Closed-note deliveries already written, kept after their route is
+    /// dropped (all takes landed) so a queue retry, also after a relaunch,
+    /// is recognised as done. Persisted, the latest 100.
+    private var appliedClosedNoteDeliveryIDs: [UUID] = []
+    /// The closing note's last save; routed takes write after it.
+    private var closingNoteFlush: Task<Void, Never>?
+    /// The first save swaps the draft for the saved note (#207 review): the
+    /// submitted draft is completed first. Saves of that draft wait for the
+    /// swap and then save its successor, so a completed draft never comes back.
+    private var replacingDraftID: UUID?
+    /// Tests: runs after the first save completed the submitted draft and
+    /// before the saved note replaces it (the window a slow vault read opens).
+    @ObservationIgnored var duringFirstSaveDraftSwapForTesting: (() async -> Void)?
+    private var draftReplacementWaiters: [CheckedContinuation<Void, Never>] = []
+    /// The Live Notes first save started by itself after a pause, as opposed
+    /// to New note or a Remote-only Send, which replace the draft afterwards.
+    private var isAutoFirstSaveInFlight = false
     /// UTF-16 offset of the writer's cursor when the current recording
     /// started; its transcript is inserted there instead of at the end.
     private var recordedTranscriptInsertionOffset: Int?
@@ -564,10 +598,12 @@ final class QuickCaptureViewModel {
     /// still owning the open composer's preset selection.
     func configureCaptureRouteOwnership(
         _ isOwned: @escaping @MainActor () -> Bool,
-        presetSelectionIsBlocked: (@MainActor () -> Bool)? = nil
+        presetSelectionIsBlocked: (@MainActor () -> Bool)? = nil,
+        draftRecordingIsBlocked: (@MainActor () -> Bool)? = nil
     ) {
         hostOwnsCaptureRoute = isOwned
         hostBlocksCapturePresetSelection = presetSelectionIsBlocked ?? isOwned
+        hostBlocksDraftRecording = draftRecordingIsBlocked ?? isOwned
     }
 
     private var localCaptureRouteIsOwned: Bool {
@@ -590,6 +626,38 @@ final class QuickCaptureViewModel {
         hasLoaded && !localCaptureRouteIsOwned
             && !hostBlocksCapturePresetSelection()
             && pendingPresetSwitch == nil
+    }
+
+    /// Live Notes (#207): Speak can start again as soon as the previous
+    /// recording stops. Earlier recordings keep transcribing in the durable
+    /// queue and the note's first save keeps writing; each transcript still
+    /// lands where its recording started. Without Live Notes this is the
+    /// regular one-capture-at-a-time route check.
+    var canStartDraftRecording: Bool {
+        guard liveNotesEnabled, !selectedRouteIsRemoteOnly else { return canChangeCaptureRoute }
+        // An unnamed live preview can't be told apart from the next one.
+        let previewCanPark = liveRecordedTranscriptPreview == nil || liveRecordedTranscriptSessionID != nil
+        return hasLoaded && previewCanPark && pendingPresetSwitch == nil
+            && (!isSubmitting || isAutoFirstSaveInFlight)
+            && !isLoading && !isDescribingImages && !isResolvingLocation && !isProcessingMedia
+            && locationDecision == nil && routeOperationIDs.isEmpty
+            && !hostBlocksDraftRecording()
+    }
+
+    @discardableResult
+    func requireDraftRecordingAvailable() -> Bool {
+        guard canStartDraftRecording else {
+            errorMessage = QuickCaptureViewModelError.captureRouteBusy.localizedDescription
+            return false
+        }
+        return true
+    }
+
+    /// Whether a recording started in the draft `draftRequestID` (nil: not
+    /// tied to a draft) delivers into the composer's draft now.
+    func acceptsRecordingDelivery(forDraftRequestID draftRequestID: UUID?) -> Bool {
+        guard let draftRequestID else { return true }
+        return draft.acceptsRecordingDelivery(forDraftRequestID: draftRequestID)
     }
 
     @discardableResult
@@ -830,14 +898,15 @@ final class QuickCaptureViewModel {
     }
 
     private func saveDurableDraft(using draftStore: CaptureDraftStore) async throws {
+        while let replacingDraftID, replacingDraftID == draft.id {
+            await withCheckedContinuation { draftReplacementWaiters.append($0) }
+        }
         let savedAt = Date()
         var durableDraft = draft
-        if var preview = liveRecordedTranscriptPreview {
-            // Volatile Speech text is UI-only until the full transcription is
-            // committed. Any route, attachment, window, deep-link, or quit save
-            // must omit it until the final transcript is committed.
-            durableDraft.text = preview.cancel(in: durableDraft.text)
-        }
+        // Volatile Speech text is UI-only until the full transcription is
+        // committed. Any route, attachment, window, deep-link, or quit save
+        // must omit it until the final transcript is committed.
+        durableDraft.text = removingRecordedTranscriptPreviews(from: durableDraft.text)
         durableDraft.updatedAt = savedAt
         durableDraft.beginCaptureIfNeeded(at: savedAt)
         let persistedDraft = try await draftStore.save(durableDraft, now: savedAt)
@@ -847,13 +916,135 @@ final class QuickCaptureViewModel {
 
     var hasLiveRecordedTranscriptPreview: Bool {
         liveRecordedTranscriptPreview != nil
+            || currentParkedRecordedTranscripts.contains { $0.preview.isRendering }
     }
 
-    /// Call when a recording starts: its transcript lands at this UTF-16
-    /// offset (the composer cursor) joined with a space, not a new paragraph.
-    /// `nil` appends to the end of the draft.
+    /// Earlier recordings of this note whose transcripts are still on the way.
+    var pendingRecordedTranscriptCount: Int {
+        currentParkedRecordedTranscripts.count
+    }
+
+    private var currentParkedRecordedTranscripts: [ParkedRecordedTranscript] {
+        parkedRecordedTranscripts.filter {
+            draft.acceptsRecordingDelivery(forDraftRequestID: $0.draftRequestID)
+        }
+    }
+
+    /// Names the recording `beginRecordedTranscriptInsertion` prepared for, so
+    /// a later recording can start before this one's transcript arrives.
+    func bindRecordedTranscriptSession(_ sessionID: UUID?, keepsAudio: Bool = false) {
+        guard let sessionID, liveRecordedTranscriptSessionID == nil else { return }
+        liveRecordedTranscriptSessionID = sessionID
+        activeRecordingKeepsAudio = keepsAudio
+        activeRecordingStopped = false
+    }
+
+    /// The recording in the active slot stopped; its transcript is now on
+    /// its way from the queue, and the note may be closed meanwhile.
+    func recordedTranscriptRecordingDidStop() {
+        guard liveRecordedTranscriptSessionID != nil || liveRecordedTranscriptPreview != nil else { return }
+        activeRecordingStopped = true
+    }
+
+    /// A recording is running into the composer (started, not yet stopped).
+    var isRecordingIntoComposer: Bool {
+        (liveRecordedTranscriptSessionID != nil || liveRecordedTranscriptPreview != nil)
+            && !activeRecordingStopped
+    }
+
+    /// Words that are not only live previews of unfinished takes.
+    var hasDurableCaptureContent: Bool {
+        !draft.additionalPayloads.isEmpty
+            || !durableDraftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// New note and Record new: there is a note to leave, and the takes
+    /// still processing can follow it into its file. A take that keeps its
+    /// audio stages that audio into this draft, so it holds the note open.
+    var canCloseNoteForNewNote: Bool {
+        (liveNote != nil || hasDurableCaptureContent)
+            && (!isSubmitting || isAutoFirstSaveInFlight)
+            && !isRecordingIntoComposer
+            && !(activeRecordingKeepsAudio && liveRecordedTranscriptSessionID != nil)
+            && !currentParkedRecordedTranscripts.contains(where: \.keepsAudio)
+    }
+
+    /// A new recording starts while the previous one is still transcribing:
+    /// keep the previous one's spot (and live words) for its transcript.
+    private func parkStoppedRecordedTranscript() {
+        parkedRecordedTranscripts = currentParkedRecordedTranscripts
+        guard liveNotesEnabled, let sessionID = liveRecordedTranscriptSessionID else { return }
+        var preview = liveRecordedTranscriptPreview
+            ?? LiveTranscriptDraftPreview(insertionOffset: recordedTranscriptInsertionOffset)
+        preview.pinInsertion(in: draft.text)
+        parkedRecordedTranscripts.append(ParkedRecordedTranscript(
+            sessionID: sessionID,
+            draftRequestID: draft.requestID,
+            preview: preview,
+            keepsAudio: activeRecordingKeepsAudio
+        ))
+        clearActiveRecordedTranscriptSlot()
+    }
+
+    private func clearActiveRecordedTranscriptSlot() {
+        liveRecordedTranscriptPreview = nil
+        liveRecordedTranscriptSessionID = nil
+        recordedTranscriptInsertionOffset = nil
+        activeRecordingKeepsAudio = false
+        activeRecordingStopped = false
+    }
+
+    /// Text that is only a live preview of a recording not yet transcribed.
+    private func removingRecordedTranscriptPreviews(from text: String) -> String {
+        var text = text
+        if var preview = liveRecordedTranscriptPreview {
+            text = preview.cancel(in: text)
+        }
+        for parked in currentParkedRecordedTranscripts.reversed() where parked.preview.isRendering {
+            var preview = parked.preview
+            text = preview.cancel(in: text)
+        }
+        return text
+    }
+
+    /// Another recording's words changed the draft at `location`; keep
+    /// every other pending recording pointing at its own words.
+    private func shiftRecordedTranscriptAnchors(atUTF16Offset location: Int, delta: Int, includingRunning: Bool) {
+        guard delta != 0 else { return }
+        for index in parkedRecordedTranscripts.indices {
+            parkedRecordedTranscripts[index].preview.shiftForEdit(atUTF16Offset: location, delta: delta)
+        }
+        guard includingRunning else { return }
+        if var preview = liveRecordedTranscriptPreview {
+            preview.shiftForEdit(atUTF16Offset: location, delta: delta)
+            liveRecordedTranscriptPreview = preview
+            recordedTranscriptCaretOffset = preview.caretOffset
+        } else if let offset = recordedTranscriptInsertionOffset {
+            var anchor = LiveTranscriptDraftPreview(insertionOffset: offset)
+            anchor.shiftForEdit(atUTF16Offset: location, delta: delta)
+            recordedTranscriptInsertionOffset = anchor.insertionOffset
+            if recordedTranscriptCaretOffset == offset {
+                recordedTranscriptCaretOffset = anchor.insertionOffset
+            }
+        }
+    }
+
+    /// Where two texts first differ and how much longer the new one is.
+    private static func edit(from old: String, to new: String) -> (location: Int, delta: Int) {
+        let oldUnits = Array(old.utf16)
+        let newUnits = Array(new.utf16)
+        var prefix = 0
+        while prefix < oldUnits.count, prefix < newUnits.count, oldUnits[prefix] == newUnits[prefix] {
+            prefix += 1
+        }
+        return (prefix, newUnits.count - oldUnits.count)
+    }
+
     func beginRecordedTranscriptInsertion(atUTF16Offset offset: Int?) {
+        parkStoppedRecordedTranscript()
         guard liveRecordedTranscriptPreview == nil else { return }
+        activeRecordingKeepsAudio = false
+        activeRecordingStopped = false
         recordedTranscriptInsertionOffset = offset
         // Seed the caret where the words will land, so a cursor already
         // sitting there rides along to the end of the first spoken words.
@@ -916,6 +1107,100 @@ final class QuickCaptureViewModel {
         liveNoteTextDidChange()
     }
 
+    /// Commits the transcript of a recording that stopped before the current
+    /// one: at its parked spot, or (unknown recording, e.g. resumed after a
+    /// relaunch) just ahead of the running recording's words. The running
+    /// recording and other parked ones keep their own places.
+    private func commitEarlierRecordedTranscript(
+        _ text: String,
+        parkedIndex: Int?,
+        deliveryID: UUID?
+    ) async -> Bool {
+        let operation = holdCaptureRoute()
+        defer { endCaptureRouteOperation(operation) }
+        guard let draftStore else {
+            errorMessage = QuickCaptureViewModelError.storageUnavailable.localizedDescription
+            return false
+        }
+        let normalized = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalized.isEmpty else { return false }
+
+        let previousDraft = draft
+        let previousParked = parkedRecordedTranscripts
+        let previousPreview = liveRecordedTranscriptPreview
+        let previousInsertionOffset = recordedTranscriptInsertionOffset
+        let previousCaretOffset = recordedTranscriptCaretOffset
+
+        let updatedText: String
+        if let parkedIndex {
+            var parked = parkedRecordedTranscripts.remove(at: parkedIndex)
+            let start = parked.preview.insertionOffset
+            var text = parked.preview.commit(normalized, in: draft.text)
+            let change = Self.edit(from: draft.text, to: text)
+            // Anything that was waiting at the same spot started later.
+            shiftRecordedTranscriptAnchors(
+                atUTF16Offset: min(start ?? change.location, change.location),
+                delta: change.delta,
+                includingRunning: true
+            )
+            if var running = liveRecordedTranscriptPreview {
+                text = running.refresh(in: text)
+                liveRecordedTranscriptPreview = running
+                recordedTranscriptCaretOffset = running.caretOffset
+            }
+            updatedText = text
+        } else if var running = liveRecordedTranscriptPreview {
+            updatedText = running.insertAheadOfSpan(normalized, in: draft.text)
+            let change = Self.edit(from: draft.text, to: updatedText)
+            liveRecordedTranscriptPreview = running
+            recordedTranscriptCaretOffset = running.caretOffset
+            shiftRecordedTranscriptAnchors(atUTF16Offset: change.location, delta: change.delta, includingRunning: false)
+        } else {
+            let inserted = LiveTranscriptDraftPreview.inserting(
+                normalized,
+                into: draft.text,
+                atUTF16Offset: recordedTranscriptInsertionOffset
+            )
+            updatedText = inserted.text
+            let change = Self.edit(from: draft.text, to: updatedText)
+            shiftRecordedTranscriptAnchors(atUTF16Offset: change.location, delta: change.delta, includingRunning: true)
+        }
+        guard updatedText.count <= CaptureInputLimits.maximumTextCharacters else {
+            draft = previousDraft
+            parkedRecordedTranscripts = previousParked
+            liveRecordedTranscriptPreview = previousPreview
+            recordedTranscriptInsertionOffset = previousInsertionOffset
+            recordedTranscriptCaretOffset = previousCaretOffset
+            errorMessage = QuickCaptureViewModelError.textTooLarge.localizedDescription
+            return false
+        }
+
+        draft.text = updatedText
+        draft.deliveryKind = .meteredVoiceTranscript
+        let savedAt = Date()
+        draft.updatedAt = savedAt
+        draft.beginCaptureIfNeeded(at: savedAt)
+        if let deliveryID {
+            var appliedIDs = draft.appliedRecordingTranscriptIDs ?? []
+            if !appliedIDs.contains(deliveryID) { appliedIDs.append(deliveryID) }
+            draft.appliedRecordingTranscriptIDs = appliedIDs
+        }
+        // The words stay in the composer even if the durable save fails:
+        // restoring the earlier draft here would also drop whatever the
+        // running recording rendered while the save was suspended. The job
+        // then fails and stays retryable; its retry finds this delivery
+        // already applied and only persists it (see appendRecordedTranscript).
+        liveNoteTextDidChange()
+        do {
+            try await saveDurableDraft(using: draftStore)
+            errorMessage = nil
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
     /// Adds a recording-action line (timestamp marker, empty task) to the
     /// draft. While a live transcript preview is rendering, the line goes just
     /// ahead of the volatile Speech block so the preview can still be replaced.
@@ -951,16 +1236,36 @@ final class QuickCaptureViewModel {
     func cancelLiveRecordedTranscript(sessionID: UUID? = nil) async {
         if let sessionID {
             invalidatedLiveTranscriptSessionIDs.insert(sessionID)
+            if cancelClosedNoteTake(sessionID: sessionID) { return }
+            if let index = parkedRecordedTranscripts.firstIndex(where: { $0.sessionID == sessionID }) {
+                // An earlier recording failed while a newer one runs: take
+                // only its live words back out.
+                var parked = parkedRecordedTranscripts.remove(at: index)
+                if parked.preview.isRendering {
+                    var text = parked.preview.cancel(in: draft.text)
+                    let change = Self.edit(from: draft.text, to: text)
+                    shiftRecordedTranscriptAnchors(
+                        atUTF16Offset: change.location, delta: change.delta, includingRunning: true
+                    )
+                    if var running = liveRecordedTranscriptPreview {
+                        text = running.refresh(in: text)
+                        liveRecordedTranscriptPreview = running
+                        recordedTranscriptCaretOffset = running.caretOffset
+                    }
+                    draft.text = text
+                    liveNoteTextDidChange()
+                    await saveDraftNow()
+                }
+                return
+            }
             guard liveRecordedTranscriptSessionID == sessionID else { return }
         }
         guard var preview = liveRecordedTranscriptPreview else {
-            liveRecordedTranscriptSessionID = nil
+            clearActiveRecordedTranscriptSlot()
             return
         }
         let restoredText = preview.cancel(in: draft.text)
-        liveRecordedTranscriptPreview = nil
-        liveRecordedTranscriptSessionID = nil
-        recordedTranscriptInsertionOffset = nil
+        clearActiveRecordedTranscriptSlot()
         recordedTranscriptCaretOffset = nil
         draft.text = restoredText
         // A cancelled recording takes its words back out of the open file.
@@ -1061,7 +1366,28 @@ final class QuickCaptureViewModel {
         defer { endCaptureRouteOperation(operation) }
         if let deliveryID,
            draft.appliedRecordingTranscriptIDs?.contains(deliveryID) == true {
-            return true
+            guard liveNotesEnabled, let draftStore else { return true }
+            // Applied in memory, maybe without a durable save (#207): make
+            // sure it is on disk before the queue marks the job delivered.
+            do {
+                try await saveDurableDraft(using: draftStore)
+                return true
+            } catch {
+                errorMessage = error.localizedDescription
+                return false
+            }
+        }
+        if liveNotesEnabled,
+           let parkedIndex = sessionID.flatMap({ id in
+               parkedRecordedTranscripts.firstIndex(where: { $0.sessionID == id })
+           }) ?? (liveRecordedTranscriptSessionID != nil && sessionID != liveRecordedTranscriptSessionID ? -1 : nil) {
+            // An earlier recording finished while a newer one is running or
+            // waiting for its own transcript (#207).
+            return await commitEarlierRecordedTranscript(
+                text,
+                parkedIndex: parkedIndex >= 0 ? parkedIndex : nil,
+                deliveryID: deliveryID
+            )
         }
         if let sessionID,
            let activeSessionID = liveRecordedTranscriptSessionID,
@@ -1098,10 +1424,10 @@ final class QuickCaptureViewModel {
             return false
         }
 
-        liveRecordedTranscriptPreview = nil
-        liveRecordedTranscriptSessionID = nil
         let previousInsertionOffset = recordedTranscriptInsertionOffset
-        recordedTranscriptInsertionOffset = nil
+        let previousKeepsAudio = activeRecordingKeepsAudio
+        let previousStopped = activeRecordingStopped
+        clearActiveRecordedTranscriptSlot()
         draft.text = updatedText
         recordedTranscriptCaretOffset = caretOffset
         // The recorder adds transcription seconds only after a successful
@@ -1117,8 +1443,9 @@ final class QuickCaptureViewModel {
             draft.appliedRecordingTranscriptIDs = appliedIDs
         }
         do {
-            let persistedDraft = try await draftStore.save(draft, now: savedAt)
-            draft.preserveCaptureStart(from: persistedDraft)
+            // Leaves out other takes' live words, and waits out a first-save
+            // draft swap instead of writing a completed draft back (#207).
+            try await saveDurableDraft(using: draftStore)
             errorMessage = nil
             return true
         } catch {
@@ -1126,6 +1453,8 @@ final class QuickCaptureViewModel {
             liveRecordedTranscriptPreview = previousPreview
             liveRecordedTranscriptSessionID = previousPreviewSessionID
             recordedTranscriptInsertionOffset = previousInsertionOffset
+            activeRecordingKeepsAudio = previousKeepsAudio
+            activeRecordingStopped = previousStopped
             errorMessage = error.localizedDescription
             return false
         }
@@ -1709,10 +2038,13 @@ final class QuickCaptureViewModel {
         }
     }
 
-    func submit() async {
+    /// - Parameter leavingPendingTakes: New note on an unsaved note (#207):
+    ///   save only its finished words; takes still transcribing follow the
+    ///   note into its file when they finish.
+    func submit(leavingPendingTakes: Bool = false) async {
         // A bound Live Note saves itself; it is never re-sent as a capture.
         guard liveNote == nil else { return }
-        guard liveRecordedTranscriptPreview == nil else {
+        guard leavingPendingTakes ? !isRecordingIntoComposer : !hasLiveRecordedTranscriptPreview else {
             errorMessage = String(localized: "Finish the current recording before sending this Capture.")
             return
         }
@@ -1741,6 +2073,9 @@ final class QuickCaptureViewModel {
         let submittedAt = Date()
         draft.beginCaptureIfNeeded(at: submittedAt)
         var submittedDraft = draft
+        if leavingPendingTakes {
+            submittedDraft.text = durableDraftText
+        }
         // A journaled origin result owns the exact Preset policy that produced
         // it. Do not combine that outcome with later edits to the same Preset.
         let submittedVoxProfile = submittedDraft.voxProfileSnapshot ?? selectedVoxProfile
@@ -3072,11 +3407,7 @@ extension QuickCaptureViewModel {
 
     /// Composer text without volatile live-transcript words.
     private var durableDraftText: String {
-        var text = draft.text
-        if var preview = liveRecordedTranscriptPreview {
-            text = preview.cancel(in: text)
-        }
-        return text
+        removingRecordedTranscriptPreviews(from: draft.text)
     }
 
     /// What the save pill under the preset shows.
@@ -3143,7 +3474,7 @@ extension QuickCaptureViewModel {
     private func performAutoFirstSave() async {
         autoFirstSaveTask = nil
         guard liveNotesEnabled, liveNote == nil, !isSubmitting, !selectedRouteIsRemoteOnly,
-              liveRecordedTranscriptPreview == nil, canSubmit else { return }
+              !hasLiveRecordedTranscriptPreview, canSubmit else { return }
         guard let destination = selectedDestination,
               Self.reachableRootURL(for: destination) != nil else {
             // Keep the words in the durable draft; retry when the app becomes
@@ -3152,6 +3483,8 @@ extension QuickCaptureViewModel {
             return
         }
         liveNoteFirstSaveBlocked = false
+        isAutoFirstSaveInFlight = true
+        defer { isAutoFirstSaveInFlight = false }
         await submit()
     }
 
@@ -3166,14 +3499,44 @@ extension QuickCaptureViewModel {
     ) async throws {
         let relativePath = historyRelativeNotePath(for: receipt, destinationID: destinationID)
             ?? receipt.noteURL.lastPathComponent
-        // Words typed or dictated while the first save was running.
-        let rebased = draft.rebased(afterSubmitting: submittedDraft)
-        let remainder = rebased.hasCaptureContent ? rebased.text : ""
+        // Until the swap below, saves of this draft wait and then save its
+        // successor: a take delivered during the vault read must not write
+        // the completed draft back (a relaunch would save it again).
+        replacingDraftID = submittedDraft.id
+        defer { finishDraftReplacement() }
         try? await draftStore.complete(draftID: submittedDraft.id)
+        await duringFirstSaveDraftSwapForTesting?()
 
         var snapshot: VaultNoteSnapshot?
         if let rootURL = vaultRootURL(destinationID: destinationID) {
             snapshot = await Self.readVaultNote(rootURL: rootURL, relativePath: relativePath)
+        }
+        // From here to the swap nothing suspends, so recordings and typing
+        // can't change the draft in between.
+        // Recordings started while the first save was running (#207): their
+        // live words leave the draft here and follow it to the end of the
+        // saved note below; their transcripts still deliver to this note.
+        var editedDraft = draft
+        var runningPreview = liveRecordedTranscriptPreview
+        if var preview = runningPreview {
+            editedDraft.text = preview.detach(from: editedDraft.text)
+            runningPreview = preview
+        }
+        var parkedPreviews = currentParkedRecordedTranscripts
+        for index in parkedPreviews.indices.reversed() {
+            editedDraft.text = parkedPreviews[index].preview.detach(from: editedDraft.text)
+        }
+        let continuesRecordings = runningPreview != nil || liveRecordedTranscriptSessionID != nil
+            || !parkedPreviews.isEmpty
+        // Words typed or dictated while the first save was running.
+        let rebased = editedDraft.rebased(afterSubmitting: submittedDraft)
+        var remainder = rebased.hasCaptureContent ? rebased.text : ""
+        if continuesRecordings, remainder == editedDraft.text,
+           !submittedDraft.text.isEmpty, editedDraft.text.hasPrefix(submittedDraft.text) {
+            // Dictation joins the saved words with a space, not a new line;
+            // keep only what came after them rather than the whole text again.
+            remainder = String(editedDraft.text.dropFirst(submittedDraft.text.count))
+                .trimmingCharacters(in: .whitespacesAndNewlines)
         }
         let fileText = snapshot?.text ?? receipt.renderedEntry ?? submittedDraft.text
         var editorText = fileText
@@ -3181,8 +3544,32 @@ extension QuickCaptureViewModel {
             editorText += (editorText.hasSuffix("\n") ? "\n" : "\n\n") + remainder
         }
         var next = CaptureDraft(voxID: presetID, destinationSelectionMode: .inherited)
+        // Takes already in the note stay de-duplicated on a queue retry.
+        next.appliedRecordingTranscriptIDs = draft.appliedRecordingTranscriptIDs
+        if continuesRecordings {
+            var continued: [UUID] = []
+            for id in [draft.requestID, submittedDraft.requestID] + (draft.continuedRequestIDs ?? [])
+            where !continued.contains(id) {
+                continued.append(id)
+            }
+            next.continuedRequestIDs = Array(continued.prefix(16))
+            // Their words go after everything else, as typed words do.
+            for index in parkedPreviews.indices {
+                editorText = parkedPreviews[index].preview.reattach(to: editorText)
+            }
+            if var preview = runningPreview {
+                editorText = preview.reattach(to: editorText)
+                runningPreview = preview
+            }
+            parkedRecordedTranscripts = parkedPreviews
+            liveRecordedTranscriptPreview = runningPreview
+            recordedTranscriptInsertionOffset = nil
+            recordedTranscriptCaretOffset = runningPreview?.caretOffset
+        }
         next.text = editorText
         draft = next
+        // The successor is in place; waiting saves now write it.
+        finishDraftReplacement()
         // Same update as the text, so the editor never shows the stale caret.
         liveNoteBoundCaret = LiveNoteBoundCaret(utf16Offset: Self.boundNoteCaretOffset(
             editorText: editorText,
@@ -3260,12 +3647,21 @@ extension QuickCaptureViewModel {
     func startNewNote() async {
         autoFirstSaveTask?.cancel()
         autoFirstSaveTask = nil
-        if liveNote == nil, draft.hasCaptureContent {
-            await submit()
+        // A first save already writing (slow on iCloud) binds the note; then
+        // it is closed like any open note.
+        while isSubmitting, isAutoFirstSaveInFlight {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        if liveNote == nil, hasDurableCaptureContent {
+            await submit(leavingPendingTakes: true)
             guard liveNote != nil else { return }
         }
         guard let session = liveNote else { return }
-        await session.flush()
+        routePendingTakes(toClosingNote: session.binding)
+        let flush = Task { await session.flush() }
+        closingNoteFlush = flush
+        await flush.value
+        if closingNoteFlush == flush { closingNoteFlush = nil }
         lastClosedNote = ClosedLiveNote(
             binding: session.binding,
             presetName: selectedVoxProfile?.name ?? "",
@@ -3286,12 +3682,12 @@ extension QuickCaptureViewModel {
     /// Record new note is offered once there is a note to leave: an open
     /// file, or words that New note would save first. Never on a Remote-only
     /// Route, where closing the note would Send the draft to its URL.
+    /// Takes still transcribing don't hold it back (#207): they follow the
+    /// closed note into its file.
     var canRecordNewNote: Bool {
         liveNotesEnabled
             && !selectedRouteIsRemoteOnly
-            && (liveNote != nil || draft.hasCaptureContent)
-            && !isSubmitting
-            && !hasLiveRecordedTranscriptPreview
+            && canCloseNoteForNewNote
     }
 
     /// Record new note, step one: close the open note exactly like New note
@@ -3301,7 +3697,7 @@ extension QuickCaptureViewModel {
     func prepareNewNoteForRecording() async -> Bool {
         guard canRecordNewNote else { return false }
         await startNewNote()
-        return liveNote == nil && !draft.hasCaptureContent
+        return liveNote == nil && !hasDurableCaptureContent && !hasLiveRecordedTranscriptPreview
     }
 
     /// Switching presets while a file is open closes that file first.
@@ -3312,17 +3708,209 @@ extension QuickCaptureViewModel {
             presetName: selectedVoxProfile?.name ?? "",
             closedAt: Date()
         )
+        routePendingTakes(toClosingNote: session.binding)
         liveNote = nil
         liveNoteHighlightedEntry = nil
         releaseEmbedScope()
         liveNoteBindingStore?.save(nil)
         let closedDraftID = draft.id
         let draftStore = self.draftStore
+        let flush = Task { await session.flush() }
+        closingNoteFlush = flush
         Task {
-            await session.flush()
+            await flush.value
             try? await draftStore?.complete(draftID: closedDraftID)
         }
         draft = CaptureDraft(voxID: draft.voxID, destinationSelectionMode: .inherited)
+    }
+
+    private func finishDraftReplacement() {
+        replacingDraftID = nil
+        let waiters = draftReplacementWaiters
+        draftReplacementWaiters = []
+        waiters.forEach { $0.resume() }
+    }
+
+    private var closedNoteRouteStore: ClosedNoteRouteStore? {
+        captureRootURL.map {
+            ClosedNoteRouteStore(fileURL: $0.appendingPathComponent("closed-note-routes.json"))
+        }
+    }
+
+    private func loadClosedNoteRoutesIfNeeded() {
+        guard !hasLoadedClosedNoteRoutes else { return }
+        hasLoadedClosedNoteRoutes = true
+        closedNoteRoutes = closedNoteRouteStore?.load() ?? []
+        appliedClosedNoteDeliveryIDs = closedNoteRouteStore?.loadAppliedDeliveryIDs() ?? []
+    }
+
+    /// The take's job was discarded from the queue: its note stops waiting
+    /// for it, and the route goes once it waits for nothing.
+    func forgetClosedNoteTake(sessionID: UUID) {
+        loadClosedNoteRoutesIfNeeded()
+        closedNoteTakePreviews[sessionID] = nil
+        guard let index = closedNoteRoutes.firstIndex(where: { $0.pendingSessionIDs.contains(sessionID) }) else {
+            return
+        }
+        closedNoteRoutes[index].pendingSessionIDs.removeAll { $0 == sessionID }
+        if closedNoteRoutes[index].pendingSessionIDs.isEmpty {
+            closedNoteRoutes.remove(at: index)
+        }
+        closedNoteRouteStore?.save(closedNoteRoutes)
+    }
+
+    /// The note is closing while some of its takes are still processing:
+    /// send them to its file instead of the next note's draft. Their live
+    /// words are in the editor text, which is the file's text, so each keeps
+    /// its spot (a take without one goes to the end of the file).
+    private func routePendingTakes(toClosingNote binding: LiveNoteBinding) {
+        var takes = currentParkedRecordedTranscripts.map { ($0.sessionID, $0.preview) }
+        if let sessionID = liveRecordedTranscriptSessionID {
+            takes.append((sessionID, liveRecordedTranscriptPreview
+                ?? LiveTranscriptDraftPreview(insertionOffset: recordedTranscriptInsertionOffset)))
+        }
+        guard !takes.isEmpty else { return }
+        // Take their live words out before the closing save, keeping each
+        // take's spot: the file never holds words that are not final, so a
+        // kill before a take finishes can't leave them behind (its
+        // transcript then lands at the end of the file after the relaunch).
+        var text = draft.text
+        for index in takes.indices {
+            takes[index].1.pinInsertion(in: text)
+        }
+        for index in takes.indices where takes[index].1.isRendering {
+            let before = text
+            text = takes[index].1.cancel(in: text)
+            let change = Self.edit(from: before, to: text)
+            for other in takes.indices where other != index {
+                takes[other].1.shiftForEdit(atUTF16Offset: change.location, delta: change.delta)
+            }
+        }
+        if text != draft.text {
+            draft.text = text
+            liveNote?.textDidChange(text)
+        }
+        loadClosedNoteRoutesIfNeeded()
+        var requestIDs = [draft.requestID]
+        for id in draft.continuedRequestIDs ?? [] where !requestIDs.contains(id) {
+            requestIDs.append(id)
+        }
+        closedNoteRoutes.append(ClosedNoteRoute(
+            destinationID: binding.destinationID,
+            relativePath: binding.relativePath,
+            requestIDs: requestIDs,
+            appliedDeliveryIDs: draft.appliedRecordingTranscriptIDs ?? [],
+            pendingSessionIDs: takes.map(\.0)
+        ))
+        closedNoteRoutes = Array(closedNoteRoutes.suffix(20))
+        closedNoteRouteStore?.save(closedNoteRoutes)
+        for (sessionID, preview) in takes {
+            closedNoteTakePreviews[sessionID] = (draft.requestID, preview)
+        }
+        parkedRecordedTranscripts = []
+        clearActiveRecordedTranscriptSlot()
+        recordedTranscriptCaretOffset = nil
+    }
+
+    /// A take of a closed note finished: write its transcript into that
+    /// note's file. `nil` when `draftRequestID` belongs to no closed note.
+    func deliverRecordedTranscriptToClosedNote(
+        _ text: String,
+        draftRequestID: UUID?,
+        sessionID: UUID?,
+        deliveryID: UUID
+    ) async -> Bool? {
+        loadClosedNoteRoutesIfNeeded()
+        if appliedClosedNoteDeliveryIDs.contains(deliveryID) { return true }
+        guard let draftRequestID,
+              let route = closedNoteRoutes.last(where: { $0.requestIDs.contains(draftRequestID) }) else {
+            return nil
+        }
+        if route.appliedDeliveryIDs.contains(deliveryID) { return true }
+        let normalized = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalized.isEmpty else { return false }
+        let preview = sessionID.flatMap { closedNoteTakePreviews[$0]?.preview } ?? LiveTranscriptDraftPreview()
+        guard let rewrite = await rewriteClosedNote(route, { fileText in
+            var preview = preview
+            return preview.commit(normalized, in: fileText)
+        }) else { return false }
+        if let sessionID { closedNoteTakePreviews[sessionID] = nil }
+        appliedClosedNoteDeliveryIDs.append(deliveryID)
+        appliedClosedNoteDeliveryIDs = Array(appliedClosedNoteDeliveryIDs.suffix(100))
+        // Before the route can be dropped below: a kill in between must not
+        // leave a retry with neither.
+        closedNoteRouteStore?.saveAppliedDeliveryIDs(appliedClosedNoteDeliveryIDs)
+        // Later takes of this note that wait at the same spot go after it.
+        let change = Self.edit(from: rewrite.before, to: rewrite.after)
+        let location = min(preview.insertionOffset ?? change.location, change.location)
+        for (id, take) in closedNoteTakePreviews where route.requestIDs.contains(take.draftRequestID) {
+            var shifted = take.preview
+            shifted.shiftForEdit(atUTF16Offset: location, delta: change.delta)
+            closedNoteTakePreviews[id] = (take.draftRequestID, shifted)
+        }
+        if let index = closedNoteRoutes.lastIndex(where: { $0.requestIDs.contains(draftRequestID) }) {
+            closedNoteRoutes[index].appliedDeliveryIDs.append(deliveryID)
+            if let sessionID {
+                closedNoteRoutes[index].pendingSessionIDs.removeAll { $0 == sessionID }
+            }
+            // Every take it was waiting for has landed: forget the route, so
+            // an old request ID can't reach this note later.
+            if closedNoteRoutes[index].pendingSessionIDs.isEmpty {
+                closedNoteRoutes.remove(at: index)
+            }
+            closedNoteRouteStore?.save(closedNoteRoutes)
+        }
+        return true
+    }
+
+    /// A take of a closed note failed. Its live words never reached the
+    /// file; it stays routed so a retry from the queue still lands there.
+    private func cancelClosedNoteTake(sessionID: UUID) -> Bool {
+        closedNoteTakePreviews.removeValue(forKey: sessionID) != nil
+    }
+
+    /// Read, change and write a closed note, after the closing save and with
+    /// a compare-and-swap so an edit made meanwhile in another app is kept.
+    /// Returns the file text before and after, or `nil` when it couldn't be written.
+    private func rewriteClosedNote(
+        _ route: ClosedNoteRoute,
+        _ change: @escaping @Sendable (String) -> String
+    ) async -> (before: String, after: String)? {
+        await closingNoteFlush?.value
+        guard let rootURL = vaultRootURL(destinationID: route.destinationID) else {
+            errorMessage = String(localized: "Vox.md can't open that file right now.")
+            return nil
+        }
+        let relativePath = route.relativePath
+        let written = await Task.detached(priority: .userInitiated) { () -> (before: String, after: String)? in
+            let didAccess = rootURL.startAccessingSecurityScopedResource()
+            defer { if didAccess { rootURL.stopAccessingSecurityScopedResource() } }
+            guard let document = try? VaultNoteDocument(rootURL: rootURL, relativePath: relativePath) else {
+                return nil
+            }
+            for _ in 0..<3 {
+                // A deleted or moved note is not recreated; the job fails and
+                // stays retryable, and its text is in History.
+                guard let snapshot = try? document.read() else { break }
+                let next = change(snapshot.text)
+                if next == snapshot.text { return (snapshot.text, next) }
+                do {
+                    try document.replace(with: next, expecting: snapshot.version)
+                    return (snapshot.text, next)
+                } catch VaultNoteDocumentError.changedOnDisk(_) {
+                    continue
+                } catch {
+                    return nil
+                }
+            }
+            return nil
+        }.value
+        if written != nil, let liveNote, liveNote.binding.destinationID == route.destinationID,
+           liveNote.binding.relativePath == route.relativePath {
+            // The closed note was reopened: show the words that just landed.
+            await liveNote.checkDisk()
+        }
+        return written
     }
 
     /// Reopens the note New note just closed (the toast's Reopen).
@@ -3727,5 +4315,64 @@ enum CaptureNoteMode: Equatable, Sendable {
         let fileName = (path as NSString).lastPathComponent
         let title = (fileName as NSString).deletingPathExtension
         return title.isEmpty ? fileName : title
+    }
+}
+
+/// A stopped recording still transcribing in the background while a newer
+/// one runs in the same note (#207).
+private struct ParkedRecordedTranscript {
+    let sessionID: UUID
+    /// The draft the recording started in; it may since have been continued
+    /// by the saved note (`CaptureDraft.continuedRequestIDs`).
+    let draftRequestID: UUID
+    /// Where its words go, with any live words already shown.
+    var preview: LiveTranscriptDraftPreview
+    /// Its audio is staged into the draft, which then can't be closed yet.
+    var keepsAudio = false
+}
+
+/// A note closed while some of its takes were still processing (#207 review):
+/// their transcripts are written into this file when they finish.
+struct ClosedNoteRoute: Codable, Equatable, Sendable {
+    var destinationID: UUID
+    var relativePath: String
+    /// The draft request IDs the takes were recorded under.
+    var requestIDs: [UUID]
+    /// Deliveries already written, so a queue retry doesn't add one twice.
+    var appliedDeliveryIDs: [UUID]
+    /// Capture sessions of the takes still to land; the route is dropped
+    /// once they all have.
+    var pendingSessionIDs: [UUID]
+}
+
+struct ClosedNoteRouteStore {
+    let fileURL: URL
+
+    func load() -> [ClosedNoteRoute] {
+        guard let data = try? Data(contentsOf: fileURL) else { return [] }
+        return (try? JSONDecoder().decode([ClosedNoteRoute].self, from: data)) ?? []
+    }
+
+    private var appliedDeliveriesURL: URL {
+        fileURL.deletingLastPathComponent().appendingPathComponent("closed-note-deliveries.json")
+    }
+
+    func loadAppliedDeliveryIDs() -> [UUID] {
+        guard let data = try? Data(contentsOf: appliedDeliveriesURL) else { return [] }
+        return (try? JSONDecoder().decode([UUID].self, from: data)) ?? []
+    }
+
+    func saveAppliedDeliveryIDs(_ ids: [UUID]) {
+        guard let data = try? JSONEncoder().encode(ids) else { return }
+        try? data.write(to: appliedDeliveriesURL, options: .atomic)
+    }
+
+    func save(_ routes: [ClosedNoteRoute]) {
+        guard !routes.isEmpty else {
+            try? FileManager.default.removeItem(at: fileURL)
+            return
+        }
+        guard let data = try? JSONEncoder().encode(routes) else { return }
+        try? data.write(to: fileURL, options: .atomic)
     }
 }

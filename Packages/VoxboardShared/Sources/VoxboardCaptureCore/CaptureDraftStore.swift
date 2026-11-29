@@ -63,6 +63,11 @@ public struct CaptureDraft: Identifiable, Codable, Equatable, Sendable {
     /// written by older releases continue to decode without migration.
     public var stagedRecordingAudioReceipts: [String: CaptureAssetReference]?
     public var appliedRecordingTranscriptIDs: [UUID]?
+    /// Live Notes: request IDs of the earlier drafts this one continues. The
+    /// first save swaps the draft for the saved note under a new request ID;
+    /// recordings started before the swap still deliver their transcript
+    /// here while they finish in the background (#207).
+    public var continuedRequestIDs: [UUID]?
 
     public init(
         id: UUID = UUID(),
@@ -84,7 +89,8 @@ public struct CaptureDraft: Identifiable, Codable, Equatable, Sendable {
         entryTemplateID: UUID? = nil,
         additionalPayloads: [CapturePayload] = [],
         stagedRecordingAudioReceipts: [String: CaptureAssetReference]? = nil,
-        appliedRecordingTranscriptIDs: [UUID]? = nil
+        appliedRecordingTranscriptIDs: [UUID]? = nil,
+        continuedRequestIDs: [UUID]? = nil
     ) {
         self.id = id
         self.requestID = requestID
@@ -112,6 +118,13 @@ public struct CaptureDraft: Identifiable, Codable, Equatable, Sendable {
         self.additionalPayloads = additionalPayloads
         self.stagedRecordingAudioReceipts = stagedRecordingAudioReceipts
         self.appliedRecordingTranscriptIDs = appliedRecordingTranscriptIDs
+        self.continuedRequestIDs = continuedRequestIDs
+    }
+
+    /// Whether a recording started in the draft with `requestID` delivers
+    /// into this one: this draft, or an earlier one it continues.
+    public func acceptsRecordingDelivery(forDraftRequestID requestID: UUID) -> Bool {
+        requestID == self.requestID || continuedRequestIDs?.contains(requestID) == true
     }
 
     public var hasCaptureContent: Bool {
@@ -309,6 +322,7 @@ public struct CaptureDraft: Identifiable, Codable, Equatable, Sendable {
         case additionalPayloads
         case stagedRecordingAudioReceipts
         case appliedRecordingTranscriptIDs
+        case continuedRequestIDs
     }
 
     public init(from decoder: Decoder) throws {
@@ -346,7 +360,8 @@ public struct CaptureDraft: Identifiable, Codable, Equatable, Sendable {
                 [String: CaptureAssetReference].self,
                 forKey: .stagedRecordingAudioReceipts
             ),
-            appliedRecordingTranscriptIDs: try container.decodeIfPresent([UUID].self, forKey: .appliedRecordingTranscriptIDs)
+            appliedRecordingTranscriptIDs: try container.decodeIfPresent([UUID].self, forKey: .appliedRecordingTranscriptIDs),
+            continuedRequestIDs: try container.decodeIfPresent([UUID].self, forKey: .continuedRequestIDs)
         )
     }
 }
