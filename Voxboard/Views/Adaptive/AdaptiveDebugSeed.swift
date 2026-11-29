@@ -65,6 +65,11 @@ enum AdaptiveDebugSeed {
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedHeadingMissing") {
             await seedHeadingNotFound(viewModel: viewModel)
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedWatchAttention") {
+            seedWatchRecordingNeedingAttention()
+        } else {
+            clearSeededWatchRecording()
+        }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteRecording") {
             await seedNoteWithRecording(viewModel: viewModel)
             return
@@ -85,6 +90,64 @@ enum AdaptiveDebugSeed {
         flows[index].locationPolicy.metadataOutputEnabled = true
         flows[index].captureProcessingEnabled = false
         CapturePresetStore.saveFlows(flows)
+    }
+
+    private static let seededWatchRecordingKey = "vox.debug.seededWatchRecordingID"
+
+    /// The seeded recording, while it still shows (not yet discarded).
+    private static var openSeededWatchRecordingID: String? {
+        guard let id = UserDefaults.standard.string(forKey: seededWatchRecordingKey),
+              WatchRecordingInbox.shared.load().contains(where: { $0.id == id && !$0.phase.isTerminal })
+        else { return nil }
+        return id
+    }
+
+    /// DEBUG only. `-VoxDebugSeedWatchAttention`: one Watch recording whose
+    /// Capture delivery failed, so the capture screen shows the "Watch
+    /// recording needs attention" card with Retry (the layout in #239). The
+    /// item is written failed, never queued, so nothing tries to deliver it;
+    /// a later launch with the flag finds it and leaves it as it is, and a
+    /// demo launch without the flag discards it.
+    private static func seedWatchRecordingNeedingAttention() {
+        guard openSeededWatchRecordingID == nil else { return }
+        // A fresh id each time: a discarded recording stays in the inbox as a
+        // tombstone, and the inbox never revives one.
+        let id = UUID().uuidString
+        let inbox = WatchRecordingInbox.shared
+        let audio = FileManager.default.temporaryDirectory
+            .appendingPathComponent("vox-debug-watch-attention.m4a")
+        do {
+            try Data().write(to: audio)
+            UserDefaults.standard.set(id, forKey: seededWatchRecordingKey)
+            try inbox.enqueue(
+                fileURL: audio,
+                metadata: [
+                    WatchRecordingFileMetadataKey.recordingID: id,
+                    WatchRecordingFileMetadataKey.duration: TimeInterval(12),
+                ]
+            )
+            // Same turn as the enqueue: the pipeline only drains queued items
+            // from a later resume, so it never sees this one queued.
+            inbox.transition(
+                id: id,
+                to: .failed,
+                failureStage: .delivery,
+                message: String(localized: "Capture could not be delivered. The transcript and audio are saved for retry.")
+            )
+        } catch {
+            print("[AdaptiveDebugSeed] watch attention: \(error)")
+        }
+    }
+
+    /// A demo launch without the flag discards the seeded recording, so the
+    /// card does not leak into other e2e tests that share the simulator.
+    private static func clearSeededWatchRecording() {
+        guard let id = openSeededWatchRecordingID else { return }
+        let inbox = WatchRecordingInbox.shared
+        if let item = inbox.load().first(where: { $0.id == id }) {
+            try? FileManager.default.removeItem(at: item.fileURL)
+        }
+        inbox.transition(id: id, to: .discarded)
     }
 
     /// DEBUG only. `-VoxDebugSeedNoteRecording`: writes "Voice memo.md" to
