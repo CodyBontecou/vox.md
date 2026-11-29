@@ -8,6 +8,16 @@ plugins {
     alias(libs.plugins.hilt) apply false
 }
 
+fun isOlderVersion(version: String, minimum: String): Boolean {
+    fun parts(value: String) = value.split('.', '-').map { it.toIntOrNull() ?: 0 }
+    val (a, b) = parts(version) to parts(minimum)
+    for (i in 0 until maxOf(a.size, b.size)) {
+        val diff = a.getOrElse(i) { 0 } - b.getOrElse(i) { 0 }
+        if (diff != 0) return diff < 0
+    }
+    return false
+}
+
 allprojects {
     dependencyLocking {
         lockAllConfigurations()
@@ -15,21 +25,32 @@ allprojects {
         ignoredDependencies.add("dev.kitlangton.scrawl:*")
     }
 
-    // Minimum versions for transitive dependencies with published security fixes. A constraint
-    // only raises a module that is already in a graph; it never adds one.
-    // - okhttp/okio: pulled into the app by ML Kit (vision-internal-vkp); no 3.x release has the fix.
-    // - netty, guava, bouncycastle: AGP's host-side Unified Test Platform (connected tests).
+    // AGP resolves its Unified Test Platform (host-side test runner) from internal
+    // configurations whose transitive pins lag behind security releases. Raise those
+    // libraries to patched versions; nothing here ships in the app.
+    configurations.matching { it.name.startsWith("_internal-unified-test-platform") }.configureEach {
+        resolutionStrategy.eachDependency {
+            val minimum = when {
+                requested.group == "io.netty" && requested.version.orEmpty().startsWith("4.1.") -> "4.1.137.Final"
+                requested.group == "com.google.guava" && requested.name == "guava" -> "33.7.2-jre"
+                requested.group == "org.bouncycastle" && requested.name.endsWith("-jdk18on") -> "1.85"
+                else -> null
+            }
+            val current = requested.version
+            if (minimum != null && current != null && isOlderVersion(current, minimum)) {
+                useVersion(minimum)
+                because("security fixes in the Unified Test Platform's transitive dependencies")
+            }
+        }
+    }
+
+    // ML Kit (vision-internal-vkp) pulls okhttp 3.0.0 into the shipped app, and no 3.x release has
+    // the security fix, so raise it to the lowest fixed version (4.9.2) and keep okio consistent.
+    // A constraint only raises a module that is already in a graph; it never adds one.
     val securityFloors = listOf(
         "com.squareup.okhttp3:okhttp:4.9.2",
         "com.squareup.okio:okio:3.9.1",
-        "com.google.guava:guava:33.7.2-jre",
-        "org.bouncycastle:bcprov-jdk18on:1.85",
-        "org.bouncycastle:bcpkix-jdk18on:1.85",
-        "org.bouncycastle:bcutil-jdk18on:1.85",
-    ) + listOf(
-        "buffer", "codec", "codec-http", "codec-http2", "codec-socks", "common", "handler",
-        "handler-proxy", "resolver", "transport", "transport-native-unix-common",
-    ).map { "io.netty:netty-$it:4.1.137.Final" }
+    )
     val projectDependencies = dependencies
     configurations.configureEach {
         if (isCanBeDeclared) {
