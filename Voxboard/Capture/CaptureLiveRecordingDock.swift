@@ -17,6 +17,8 @@ struct CaptureLiveRecordingDock: View {
     let discard: () -> Void
     let stop: () -> Void
     let togglePause: () -> Void
+    /// Discards the current take and records a fresh one (after a confirm).
+    let restart: () -> Void
     let markMoment: () -> Void
     let addTask: () -> Void
     let snapWhiteboard: () -> Void
@@ -27,6 +29,7 @@ struct CaptureLiveRecordingDock: View {
     var liveNoteLineIsLive = false
 
     @State private var confirmsDiscard = false
+    @State private var confirmsRestart = false
     @State private var actionFeedback: String?
 
     private static let ink = Color(captureHex: 0xF4F4F1)
@@ -84,6 +87,16 @@ struct CaptureLiveRecordingDock: View {
             Button(String(localized: "Keep Recording"), role: .cancel) {}
         } message: {
             Text("The audio and live transcript are deleted. Nothing is sent.")
+        }
+        .confirmationDialog(
+            String(localized: "Restart this recording?"),
+            isPresented: $confirmsRestart,
+            titleVisibility: .visible
+        ) {
+            Button(String(localized: "Restart Recording"), role: .destructive, action: restart)
+            Button(String(localized: "Keep Recording"), role: .cancel) {}
+        } message: {
+            Text("This take's audio and live transcript are deleted, and a new recording starts.")
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("capture_live_recording_dock")
@@ -180,6 +193,15 @@ struct CaptureLiveRecordingDock: View {
                 filled: isPaused ? Geist.accent : Self.raised
             ))
             .accessibilityIdentifier("capture_recording_pause_toggle")
+
+            Button {
+                confirmsRestart = true
+            } label: {
+                Image(systemName: "arrow.clockwise")
+                    .accessibilityLabel(Text("Restart recording"))
+            }
+            .buttonStyle(SignalCircleButtonStyle(diameter: 44, filled: Self.raised))
+            .accessibilityIdentifier("capture_recording_restart")
 
             Button(action: stop) {
                 CaptureStopRingLabel(diameter: 52)
