@@ -366,7 +366,7 @@ struct VoxboardApp: App {
         guard AppConstants.sharedDefaults?.bool(forKey: AppConstants.pendingWidgetRecordKey) == true else { return }
         AppConstants.sharedDefaults?.set(false, forKey: AppConstants.pendingWidgetRecordKey)
         if AppConstants.lockScreenQuickRecordEnabled {
-            rootDestination = .capture
+            showFreshCaptureView()
             pendingWidgetRecord = true
         }
     }
@@ -385,7 +385,7 @@ struct VoxboardApp: App {
         defaults?.removeObject(forKey: AppConstants.pendingQuickCaptureSourceKey)
         defaults?.removeObject(forKey: AppConstants.pendingQuickCaptureVoxIdKey)
         defaults?.removeObject(forKey: AppConstants.pendingQuickCaptureInputKey)
-        openCaptureComposer()
+        showFreshCaptureView()
         Task { await quickCaptureViewModel.handleDeepLink(.openComposer(incoming)) }
     }
 
@@ -394,6 +394,16 @@ struct VoxboardApp: App {
     private func openCaptureComposer() {
         rootDestination = .capture
     }
+
+    /// Quick Capture and the Lock Screen / Control Center controls always land
+    /// on the capture view (#201): pop Settings or History, select Capture in
+    /// the iPad sidebar and dismiss the composer's sheets. Ordinary launches
+    /// (the app icon, a deep link) keep whatever was open.
+    private func showFreshCaptureView() {
+        rootDestination = .capture
+        FreshCaptureLaunchRouter.shared.requestFreshCapture()
+    }
+
     // MARK: - URL Handling
 
     private func handleURL(_ url: URL) {
@@ -414,6 +424,16 @@ struct VoxboardApp: App {
         case "scrawl", "tether":
             // ScrawlKit setup links; `.scrawl()` registers its own `.onOpenURL` for them.
             log.log("[App] Scrawl setup link")
+        case "debug-quick-capture":
+            // A simulator can't press the Lock Screen / Control Center Quick
+            // Capture control: run its intent here, then the same consumer a
+            // control launch reaches when the scene becomes active (#201 e2e).
+            if #available(iOS 18.0, *) {
+                Task { @MainActor in
+                    _ = try? await OpenVoxboardQuickCaptureIntent().perform()
+                    consumePendingQuickCaptureOpenIfNeeded()
+                }
+            }
         #endif
         case "capture", "capture-request":
             do {
@@ -448,7 +468,7 @@ struct VoxboardApp: App {
             WidgetRecordingFlowSelection.persistRequestedFlowID(from: url)
             WidgetRecordingActionSelection.persist(.start)
             log.log("[App] Widget record request — opening inline Capture recording controls")
-            rootDestination = .capture
+            showFreshCaptureView()
             pendingWidgetRecord = true
 
         default:
@@ -467,4 +487,19 @@ final class WatchSetupHandoffRouter {
     nonisolated static let activityType = "bontecou.Voxboard.watchSetup"
     static let shared = WatchSetupHandoffRouter()
     var isPending = false
+}
+
+/// Asks the window to show a fresh capture view: RootView pops secondary
+/// screens and selects Capture, QuickCaptureView dismisses its sheets. Raised
+/// only by Quick Capture and the Lock Screen / widget record launches (#201).
+@MainActor
+@Observable
+final class FreshCaptureLaunchRouter {
+    static let shared = FreshCaptureLaunchRouter()
+    /// Bumped once per launch; views react to the change.
+    private(set) var generation = 0
+
+    func requestFreshCapture() {
+        generation &+= 1
+    }
 }

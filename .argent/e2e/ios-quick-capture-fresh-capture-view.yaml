@@ -1,0 +1,159 @@
+# Issue #201: Quick Capture (the Lock Screen / Control Center control) always lands
+# on a fresh capture view, even when the app was left deep in Settings or with a
+# sheet open, and the capture view's mode line says what the preset does
+# ("Appending to <note>" / "New note"). A normal app launch still restores where
+# the app was left.
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed. `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault and
+#   starter routes (default "Meeting Notes" appends to a rolling daily note;
+#   "Inbox" makes a new note per capture). `-VoxScreenshotUnlocked` skips the
+#   paywall.
+# Trigger: the Lock Screen control can't be pressed on a simulator, so the test
+#   opens the DEBUG-only voxboard://debug-quick-capture, which runs the control's
+#   own OpenVoxboardQuickCaptureIntent and then the consumer a control launch
+#   reaches (VoxboardApp.consumePendingQuickCaptureOpenIfNeeded). open-url is the
+#   entry point under test, not a stand-in for in-app navigation. It is fired
+#   while Vox.md is frontmost: from the Home Screen iOS asks "Open in “Vox.md”?"
+#   every time, which a replay can't answer.
+# Side effects: the debug seed appends a draft to today's Meetings note in the
+#   simulator's demo vault on every launch; the selected route is left on Inbox.
+# Selectors: the runner's native tree lacks these SwiftUI ids, so waits stay raw
+#   `tool: await-ui-element` steps (they read the accessibility tree), and taps
+#   are frame centres from `describe` on an iPhone 17 simulator (see comments).
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Restart Vox.md (DEBUG) unlocked with the seeded demo vault. Expect the
+      capture composer with its mode line
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -AppleLanguages
+          - (en)
+          - -AppleLocale
+          - en_US
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_note_mode
+      timeoutMs: 20000
+  - await: { idle: true }
+  - echo: Open Settings, then Shortcuts & Control Center. Expect the nested page
+  # Settings button (capture_settings): frame (0.841,0.080,0.109,0.050)
+  - tap:
+      x: 0.895
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_shortcuts
+      timeoutMs: 10000
+  - await: { idle: true }
+  # Shortcuts & Control Center row (settings_shortcuts): frame (0.040,0.820,0.920,0.069)
+  - tap:
+      x: 0.5
+      y: 0.854
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_action_button_route
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Left two levels deep in Settings. Fire Quick Capture. Expect Settings
+      popped and the capture view appending to today's Meeting Notes
+  - tool: open-url
+    args:
+      url: voxboard://debug-quick-capture
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: settings_action_button_route
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_note_mode
+      expectedText: Appending to
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Open the Activity sheet. Fire Quick Capture again. Expect the sheet
+      dismissed and the capture view back
+  # Activity button (capture_activity): frame (0.711,0.080,0.109,0.050)
+  - tap:
+      x: 0.7655
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Recording queue & recovery
+      timeoutMs: 10000
+  - await: { idle: true }
+  - tool: open-url
+    args:
+      url: voxboard://debug-quick-capture
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: Recording queue & recovery
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_note_mode
+      timeoutMs: 5000
+  - await: { idle: true }
+  - echo: Select the Inbox route (a new-note preset). Expect the mode line to read
+      New note
+  # Inbox route pill: frame (0.464,0.082,0.095,0.046)
+  - tap:
+      x: 0.511
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_note_mode
+      expectedText: New note
+      textMatch: equals
+      timeoutMs: 10000
+  - echo: "Control: open Settings, go Home, and reopen the app normally. Expect
+      Settings to stay open"
+  # Settings button (capture_settings): frame (0.841,0.080,0.109,0.050)
+  - tap:
+      x: 0.895
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_shortcuts
+      timeoutMs: 10000
+  - await: { idle: true }
+  - tool: button
+    args:
+      button: home
+  - tool: launch-app
+    args:
+      bundleId: bontecou.Voxboard
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_shortcuts
+      timeoutMs: 10000

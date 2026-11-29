@@ -623,9 +623,12 @@ struct QuickCaptureView: View {
                 // Routes live in the sidebar: the path line and the inline
                 // quick actions share one 64pt editor header.
                 HStack(spacing: Geist.Spacing.three) {
-                    routeDestinationLine
-                        .frame(minWidth: 120, alignment: .leading)
-                        .layoutPriority(1)
+                    VStack(alignment: .leading, spacing: 0) {
+                        noteModeLine
+                        routeDestinationLine
+                    }
+                    .frame(minWidth: 120, alignment: .leading)
+                    .layoutPriority(1)
                     Spacer(minLength: Geist.Spacing.two)
                     quickActionsToolbar(isInline: true)
                         .frame(minWidth: 200, maxWidth: 400)
@@ -656,6 +659,7 @@ struct QuickCaptureView: View {
                 }
                 // Full width under the actions row, so the vault/folder
                 // prefix is kept wherever it fits (Main board).
+                noteModeLine
                 routeDestinationLine
                 liveNoteBannerSection
             }
@@ -837,6 +841,16 @@ struct QuickCaptureView: View {
                 }
             }
             .accessibilityIdentifier("capture_activity")
+        }
+    }
+
+    /// New note / Editing <note> / Appending to <note>, above the path (#201).
+    private var noteModeLine: CaptureViewSection {
+        CaptureViewSection {
+            if let mode = viewModel.noteMode, !viewModel.selectedRouteIsRemoteOnly || viewModel.liveNote != nil {
+                CaptureNoteModeLabel(mode: mode)
+                    .padding(.top, Geist.Spacing.one)
+            }
         }
     }
 
@@ -1228,6 +1242,9 @@ struct QuickCaptureView: View {
                     Task { await viewModel.processPendingInbox() }
                 }
                 .onDisappear(perform: handleCaptureDisappear)
+                .onChange(of: FreshCaptureLaunchRouter.shared.generation) { _, _ in
+                    dismissPresentationsForFreshCapture()
+                }
         }
     }
 
@@ -3615,6 +3632,39 @@ struct QuickCaptureView: View {
 
     private func focusComposer() {
         composerIsFocused = true
+    }
+
+    /// Quick Capture / Lock Screen launch (#201): close whatever the composer
+    /// had open over it, so the launch lands on the capture view. Recording
+    /// details and the microphone alert belong to the launch itself and stay.
+    private func dismissPresentationsForFreshCapture() {
+        showsPhotoPicker = false
+        showsScreenshotPicker = false
+        showsOCRPhotoPicker = false
+        showsCamera = false
+        showsFileImporter = false
+        showsScanner = false
+        showsJournalPageCapture = false
+        showsSketch = false
+        showsLinkPrompt = false
+        showsCaptureHistory = false
+        showsVaultFiles = false
+        showsRoutePicker = false
+        showsDueDate = false
+        showsQuickActionsEditor = false
+        showsInternalLinks = false
+        showsPaywall = false
+        showsAudioImporter = false
+        showsRecordingControlHelp = false
+        showsWatchRecordingQueue = false
+        showsFirstNoteFolderPicker = false
+        firstNoteDocument = nil
+        showsPresetSendConfirmation = false
+        pendingAttachAction = nil
+        showsAttachSheet = false
+        showsVaultRegrantPicker = false
+        showsWhiteboardScanner = false
+        showsWhiteboardCamera = false
     }
 
     private var isPresentingCaptureModal: Bool {

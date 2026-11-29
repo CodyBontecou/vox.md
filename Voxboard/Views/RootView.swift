@@ -53,6 +53,7 @@ struct RootView: View {
     @Binding var pendingWidgetRecord: Bool
 
     @State private var captureToolbarPreferences = CaptureToolbarPreferences.shared
+    private let freshCaptureLaunches = FreshCaptureLaunchRouter.shared
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -90,6 +91,9 @@ struct RootView: View {
         .onChange(of: pendingKeyboardLaunch) { _, isPending in
             if isPending { showCapture() }
         }
+        .onChange(of: freshCaptureLaunches.generation) { _, _ in
+            showFreshCapture()
+        }
         #if DEBUG
         .task { await AdaptiveDebugSeed.applyIfRequested(to: quickCaptureViewModel) }
         .transformEnvironment(\.defersCaptureInputFocusForReleaseNotes) { defers in
@@ -108,6 +112,13 @@ struct RootView: View {
     private func showCapture() {
         rootDestination = .capture
         section = .capture
+    }
+
+    /// Quick Capture / Lock Screen launch: also forget the Settings page the
+    /// iPad sidebar had open, so the next visit starts at its root.
+    private func showFreshCapture() {
+        showCapture()
+        settingsDestination = .settings
     }
 
     // MARK: Compact
