@@ -402,20 +402,40 @@ struct SignalCircleButtonStyle: ButtonStyle {
     var diameter: CGFloat = Geist.ControlHeight.medium
     var filled: Color? = nil
     var foreground: Color = Geist.text
+    /// Drawn like a route tile (`CaptureThumbRail`): a filled disc inside a
+    /// page-coloured ring with a hairline border, in a 46pt tap target.
+    var ringed = false
+
+    static let ringedDiameter: CGFloat = 36
+    static let ringedHitSide: CGFloat = 46
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: diameter * 0.4, weight: .semibold))
-            .foregroundStyle(filled == nil ? foreground : Geist.onAccent)
-            .frame(width: diameter, height: diameter)
-            .background(filled ?? Geist.card, in: Circle())
-            .overlay {
-                if filled == nil {
-                    Circle().stroke(Geist.border, lineWidth: 1)
+        if ringed {
+            configuration.label
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(filled == nil ? foreground : Geist.onAccent)
+                .frame(width: Self.ringedDiameter - 6, height: Self.ringedDiameter - 6)
+                .background(filled ?? Geist.well, in: Circle())
+                .padding(3)
+                .background(Geist.bg, in: Circle())
+                .overlay(Circle().stroke(Geist.border, lineWidth: 1))
+                .frame(width: Self.ringedHitSide, height: Self.ringedHitSide)
+                .contentShape(Rectangle())
+                .opacity(configuration.isPressed ? 0.75 : 1)
+        } else {
+            configuration.label
+                .font(.system(size: diameter * 0.4, weight: .semibold))
+                .foregroundStyle(filled == nil ? foreground : Geist.onAccent)
+                .frame(width: diameter, height: diameter)
+                .background(filled ?? Geist.card, in: Circle())
+                .overlay {
+                    if filled == nil {
+                        Circle().stroke(Geist.border, lineWidth: 1)
+                    }
                 }
-            }
-            .contentShape(Circle())
-            .opacity(configuration.isPressed ? 0.75 : 1)
+                .contentShape(Circle())
+                .opacity(configuration.isPressed ? 0.75 : 1)
+        }
     }
 }
 

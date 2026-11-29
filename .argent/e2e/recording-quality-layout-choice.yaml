@@ -17,6 +17,9 @@
 #   recorder derived `quick_capture_text`, role-only `AXScrollArea` and an SF
 #   Symbol id for them), while the raw accessibility waits resolve, so every check
 #   stays a raw `tool: await-ui-element` step, as in the earlier stereo tests.
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`); ios-thumb-layout.yaml covers the
+# thumb layout.
 version: 1
 requires:
   platform: ios
@@ -27,6 +30,8 @@ steps:
       ios:
         app: bontecou.Voxboard
         args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
           - --disable-release-notes
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo

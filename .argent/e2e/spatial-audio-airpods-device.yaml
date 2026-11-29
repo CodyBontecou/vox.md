@@ -17,6 +17,9 @@
 # Selectors: ids, plus the fixed "Speak" label, the "Recording, 00:08" timer
 #   text used as the 8-second wait, the notice text, and ".mp4" in the
 #   attachment's label.
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`); ios-thumb-layout.yaml covers the
+# thumb layout.
 version: 1
 requires:
   platform: ios
@@ -26,6 +29,8 @@ steps:
       ios:
         app: bontecou.Voxboard
         args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
           - --disable-release-notes
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveNoAutofocus

@@ -1,0 +1,110 @@
+# Thumb layout (phone): the header row and bottom bar give way to one rail on
+# the Route Rail edge (routes nearest the corner, then New note, Attach and,
+# at rest, Files / Activity / Settings) with a round Speak in the bottom
+# corner and Record new beside it. Rail buttons, quick-action chips, "•••"
+# and Hide keyboard all share the route tiles' ringed 36pt disc.
+# Covers: the layout at rest on an open note, typing (Settings leaves the
+# rail, the quick-action row gets Hide keyboard), back to rest, and switching
+# route from the rail.
+#
+# Prerequisites: iOS simulator (iPhone 18 Pro Max layout) with a DEBUG build of
+#   Vox.md (bontecou.Voxboard) installed, microphone permission granted
+#   (`xcrun simctl privacy <udid> grant microphone bontecou.Voxboard`) and
+#   speech recognition answered once (simctl cannot grant it; tap Allow on the
+#   first prompt), or its alert covers the capture screen.
+#   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault, appends
+#   its "Project sync" entry to today's Meetings note and selects Meeting
+#   Notes, so that note is always open (Record new showing) when typing.
+# Side effects: one more "Project sync" entry in today's Meetings note per
+#   run; the run ends with Journal selected. Uninstall the app to reset.
+# Selectors: the runner's directive tree carries none of the capture controls
+#   (as in ios-route-side-rail.yaml), so checks stay raw `tool: await-ui-element`
+#   steps. Two taps are documented coordinates: Hide keyboard is not in the
+#   runner tree, and route tile ids embed per-install route UUIDs. Each tap is
+#   followed by a check, so a mis-hit fails the run.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the demo vault, thumb layout on (default), rail
+      on the right. Expect Settings in the rail, Meeting Notes selected with its
+      demo note open, and Record new beside the round Speak
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - right
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Meeting Notes
+      textMatch: equals
+      timeoutMs: 15000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_speak_record_new_note
+      timeoutMs: 15000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 10000
+  - echo: On Meeting Notes. Tap the note to type; expect Hide keyboard in the
+      quick-action row and Settings to leave the rail
+  - tap:
+      id: quick_capture_text
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_hide_keyboard
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_settings
+      timeoutMs: 10000
+  - echo: Typing. Tap Hide keyboard; expect Settings back in the rail
+  # Coordinate: Hide keyboard in the quick-action row above the keyboard,
+  # with Record new showing (iPhone 18 Pro Max, rail on the right).
+  - tap:
+      x: 0.67
+      y: 0.599
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 10000
+  - echo: At rest on Meeting Notes. Tap the Journal tile in the rail; expect the
+      rail value Journal
+  # Coordinate: the Journal tile (four demo routes, rail on the right).
+  - tap:
+      x: 0.932
+      y: 0.736
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Journal
+      textMatch: equals
+      timeoutMs: 10000

@@ -20,6 +20,9 @@
 #   The scroll check reads the editor's "Vertical scroll bar" value, the first
 #   scroll bar in reading order. New note is a documented coordinate tap: the
 #   recorder resolved it to the full-screen "Toolbar" group.
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`); ios-thumb-layout.yaml covers the
+# thumb layout.
 version: 2
 requires:
   platform: ios
@@ -31,6 +34,8 @@ steps:
       ios:
         app: bontecou.Voxboard
         args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
           - --disable-release-notes
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo

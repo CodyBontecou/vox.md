@@ -15,6 +15,9 @@
 #   file stays), then each run writes one note containing "Vox QA speak menu"
 #   to the owner's vault; delete it afterwards. The microphone runs ~1-2 s and
 #   the recording is discarded (audio and live transcript deleted).
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`); ios-thumb-layout.yaml covers the
+# thumb layout.
 version: 1
 requires:
   platform: ios
@@ -24,6 +27,8 @@ steps:
       ios:
         app: bontecou.Voxboard
         args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
           - --disable-release-notes
   - tool: await-ui-element
     args:

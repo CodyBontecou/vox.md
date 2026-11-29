@@ -11,6 +11,9 @@
 #   the saved setting is untouched; the last launch drops it to restore the
 #   owner's own setting.
 # Side effects: none beyond relaunching the app.
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`); ios-thumb-layout.yaml covers the
+# thumb layout.
 version: 1
 requires:
   platform: ios
@@ -21,6 +24,8 @@ steps:
       ios:
         app: bontecou.Voxboard
         args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
           - --disable-release-notes
           - -capture.routes.sideRail.v1
           - off
@@ -48,6 +53,8 @@ steps:
       ios:
         app: bontecou.Voxboard
         args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
           - --disable-release-notes
           - -capture.routes.sideRail.v1
           - right
@@ -75,6 +82,8 @@ steps:
       ios:
         app: bontecou.Voxboard
         args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
           - --disable-release-notes
   - tool: await-ui-element
     args:
