@@ -1,43 +1,57 @@
 # ML Kit features in the Android composer still work after the okhttp 3.x -> 4.9.2
 # security override (#225): ML Kit text recognition reads a picked image into the note,
 # and Scan document hands off to Play services' ML Kit document scanner and back.
-# Image labeling has its own on-device check: MlKitOnDeviceInstrumentationTest.
+# Image labeling has its own e2e test (android-mlkit-image-label-alt-text) and an on-device
+# instrumentation check (MlKitOnDeviceInstrumentationTest).
 #
 # Contract:
-#  - Extract text from journal images -> photo picker -> the staged sample's text
-#    ("VOX MARKDOWN") lands in the composer via on-device OCR.
+#  - Extract text from journal images -> photo picker -> Albums -> VoxOcrQA -> the staged
+#    sample's text ("VOX MARKDOWN") lands in the composer via on-device OCR.
 #  - Scan document leaves the composer for Play services; Back returns to it with the
 #    OCR text intact (no crash). On an emulator without the scanner module, Play services
 #    shows its module installer ("Something went wrong") instead of the scanner; Back
 #    covers both.
 #
-# Prerequisites: debug md.vox.android with onboarding finished (any folder) and the
-#   composer blank; the sample image as the most recent photo:
-#     adb push .argent/e2e/fixtures/vox-ocr-sample.png /sdcard/Pictures/
+# Prerequisites: debug md.vox.android with onboarding finished (any folder); Inbox is the
+#   selected route (it writes a new note per capture, so the OCR check only sees this run's
+#   text) and the composer is on a blank Inbox note; English UI. The sample alone in its own
+#   album, so the pick doesn't depend on which photo is newest:
+#     adb shell mkdir -p /sdcard/Pictures/VoxOcrQA
+#     adb push .argent/e2e/fixtures/vox-ocr-sample.png /sdcard/Pictures/VoxOcrQA/
 #     adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
-#       -d file:///sdcard/Pictures/vox-ocr-sample.png
-# Side effects: appends the OCR text and the attached image to the current route's note
-#   (e.g. Meetings/<date>.md) in the chosen folder, then closes the note with Done.
+#       -d file:///sdcard/Pictures/VoxOcrQA/vox-ocr-sample.png
+# Side effects: writes a new Inbox/<timestamp>.md note with the OCR text and copies the image
+#   into the chosen folder's Attachments/, then closes the note with New.
 version: 2
 requires:
   platform: android
 steps:
-  - echo: Restart Vox.md; expect the capture composer
+  - echo: Restart Vox.md; expect the capture composer on a blank Inbox note
   - launch: md.vox.android
   - await: { visible: { id: capture-editor }, timeout: 15000 }
   - await: { idle: true }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" } }
   - echo: Composer open; tap Extract text from journal images; expect the system
       photo picker
   - tap: { text: Extract text from journal images }
   - await: { visible: { id: "com.google.android.providers.media.module:id/picker_tab_recyclerview" }, timeout: 10000 }
   - await: { idle: true }
-  - echo: Photo picker open; pick the most recent photo (the staged VOX MARKDOWN
-      sample); expect its text in the composer
+  - echo: Photo picker open; switch to Albums; expect the VoxOcrQA album
+  - tap: { text: Albums }
+  - await: { visible: { text: VoxOcrQA }, timeout: 8000 }
+  - await: { idle: true }
+  - echo: Albums open; open VoxOcrQA; expect its single VOX MARKDOWN sample
+  - tap: { text: VoxOcrQA }
+  - await: { visible: { text: Navigate up }, timeout: 8000 }
+  - await: { idle: true }
+  - echo: In VoxOcrQA; pick the sample and tap Add; expect its text (VOX MARKDOWN)
+      in the composer via on-device OCR
   - tap: { id: "com.google.android.providers.media.module:id/icon_thumbnail" }
+  - await: { visible: { id: "com.google.android.providers.media.module:id/button_add" }, timeout: 5000 }
   - tap: { id: "com.google.android.providers.media.module:id/button_add" }
   - await: { text: { in: { id: capture-editor }, contains: VOX MARKDOWN }, timeout: 20000 }
   - echo: OCR text is in the note; tap Scan document; expect the ML Kit document
-      scanner to open
+      scanner (or its module installer) to open
   - tap: { text: Scan document }
   - await: { hidden: { id: capture-editor }, timeout: 10000 }
   - echo: Play services scanner (or its module installer) is in front; press Back;
@@ -47,10 +61,11 @@ steps:
       button: back
   - await: { text: { in: { id: capture-editor }, contains: VOX MARKDOWN }, timeout: 10000 }
   - await: { idle: true }
-  - echo: Close the note with Done so the next run starts from a blank composer
+  - echo: Close the note with New so the next run starts from a blank composer
   - tap: { id: live-note-new }
-  # Raw wait: the Reopen snackbar is transient and the recorder's runner-tree probe
-  # missed it; the raw step reads the tree it passed on.
+  # Raw wait (kept from the first version of this test): the Reopen snackbar is transient,
+  # and an earlier recording's runner-tree probe missed it; the raw step reads the tree it
+  # passed on.
   - tool: await-ui-element
     args:
       condition: visible
