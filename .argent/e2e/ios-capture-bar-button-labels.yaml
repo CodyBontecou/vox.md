@@ -21,6 +21,9 @@
 #   `describe` on an iPhone 17). Every tap is followed by a check, so a mis-hit
 #   fails the run. Captions are hidden from VoiceOver but present in the
 #   ax-service tree, which is what the StaticText checks read.
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`); ios-thumb-layout.yaml covers the
+# thumb layout.
 version: 2
 requires:
   platform: ios
@@ -32,6 +35,8 @@ steps:
       ios:
         app: bontecou.Voxboard
         args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
           - --disable-release-notes
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo
@@ -195,6 +200,8 @@ steps:
       ios:
         app: bontecou.Voxboard
         args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
           - --disable-release-notes
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo

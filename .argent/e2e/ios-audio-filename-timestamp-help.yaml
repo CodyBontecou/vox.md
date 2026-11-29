@@ -20,6 +20,9 @@
 #   identity or value check, so a mis-hit fails the run. The scroll steps are
 #   raw swipes because the target section has no id the runner tree carries;
 #   the following check proves where they landed.
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`); ios-thumb-layout.yaml covers the
+# thumb layout.
 version: 1
 requires:
   platform: ios
@@ -30,6 +33,8 @@ steps:
       ios:
         app: bontecou.Voxboard
         args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
           - --disable-release-notes
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo

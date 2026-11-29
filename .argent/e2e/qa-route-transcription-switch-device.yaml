@@ -23,6 +23,9 @@
 #   route, and the run ends on the Default route with the switch back on.
 # Selectors: ids throughout. The switch knob is a coordinate tap: the recorder
 #   could only derive its bare value text ("1"/"0"), which is not unique.
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`); ios-thumb-layout.yaml covers the
+# thumb layout.
 version: 1
 requires:
   platform: ios
@@ -33,6 +36,8 @@ steps:
       ios:
         app: bontecou.Voxboard
         args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
           - --disable-release-notes
           - -VoxAdaptiveNoAutofocus
   - tool: await-ui-element

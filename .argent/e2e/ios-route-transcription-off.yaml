@@ -19,6 +19,9 @@
 #   instead), route rows use per-install random UUID ids, and the route step
 #   cards and the switch resolve only to role-only selectors. Each tap is
 #   followed by an identity or value check, so a mis-hit fails the run.
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`); ios-thumb-layout.yaml covers the
+# thumb layout.
 version: 1
 requires:
   platform: ios
@@ -29,6 +32,8 @@ steps:
       ios:
         app: bontecou.Voxboard
         args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
           - --disable-release-notes
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo

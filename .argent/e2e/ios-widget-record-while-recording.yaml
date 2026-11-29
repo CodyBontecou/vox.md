@@ -27,6 +27,9 @@
 #   without timing.
 # Waits stay raw `tool: await-ui-element`: the runner's native tree does not carry
 #   these SwiftUI accessibility ids/labels, the AX tree the tool reads does.
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`); ios-thumb-layout.yaml covers the
+# thumb layout.
 version: 1
 requires:
   platform: ios
@@ -43,6 +46,8 @@ steps:
       ios:
         app: bontecou.Voxboard
         args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
           - -VoxScreenshotUnlocked
           - --disable-release-notes
           - -AppleLanguages
