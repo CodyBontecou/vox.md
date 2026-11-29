@@ -2364,7 +2364,11 @@ struct QuickCaptureView: View {
                 },
                 isInline: isInline,
                 isResting: isResting,
-                usesRingedControls: usesThumbLayout && !isInline
+                usesRingedControls: usesThumbLayout && !isInline,
+                placesControlsLeading: !isInline && Self.quickActionsPlaceControlsLeading(
+                    usesThumbLayout: usesThumbLayout,
+                    railIsTrailing: railIsTrailing
+                )
             )
         }
     }
@@ -2410,6 +2414,13 @@ struct QuickCaptureView: View {
     /// Thumb layout: Stop sits in Speak's corner, under the Route Rail, so a
     /// leading rail (left, or right in a right-to-left language) puts it first.
     static func dockPlacesStopLeading(usesThumbLayout: Bool, railIsTrailing: Bool) -> Bool {
+        usesThumbLayout && !railIsTrailing
+    }
+
+    /// Thumb layout: the quick-actions row mirrors with the rail, so "•••"
+    /// and Hide keyboard stay beside Speak's corner and the pins run away
+    /// from it.
+    static func quickActionsPlaceControlsLeading(usesThumbLayout: Bool, railIsTrailing: Bool) -> Bool {
         usesThumbLayout && !railIsTrailing
     }
 

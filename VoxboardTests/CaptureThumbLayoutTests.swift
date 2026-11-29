@@ -52,4 +52,13 @@ final class CaptureThumbLayoutTests: XCTestCase {
         // The classic bar keeps Stop trailing whatever the rail does.
         XCTAssertFalse(QuickCaptureView.dockPlacesStopLeading(usesThumbLayout: false, railIsTrailing: false))
     }
+
+    /// "•••" and Hide keyboard sit beside Speak's corner, so the quick-actions
+    /// row mirrors when the rail is on the leading edge.
+    func testQuickActionsControlsFollowTheRail() {
+        XCTAssertTrue(QuickCaptureView.quickActionsPlaceControlsLeading(usesThumbLayout: true, railIsTrailing: false))
+        XCTAssertFalse(QuickCaptureView.quickActionsPlaceControlsLeading(usesThumbLayout: true, railIsTrailing: true))
+        // The classic bar keeps its order whatever the rail does.
+        XCTAssertFalse(QuickCaptureView.quickActionsPlaceControlsLeading(usesThumbLayout: false, railIsTrailing: false))
+    }
 }
