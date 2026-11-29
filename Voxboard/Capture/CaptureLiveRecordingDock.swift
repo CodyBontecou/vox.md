@@ -27,6 +27,9 @@ struct CaptureLiveRecordingDock: View {
     /// Live Notes: where the words are going (replaces the Draft/Send toggle).
     var liveNoteLine: String? = nil
     var liveNoteLineIsLive = false
+    /// Thumb layout with the Route Rail on the left: Stop takes Speak's
+    /// corner on the left and the row reads the other way.
+    var placesStopLeading = false
 
     @State private var confirmsDiscard = false
     @State private var confirmsRestart = false
@@ -104,6 +107,9 @@ struct CaptureLiveRecordingDock: View {
 
     private var statusRow: some View {
         HStack(alignment: .center, spacing: 12) {
+            if placesStopLeading, isKeyboardVisible {
+                hideKeyboardButton
+            }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Circle()
                     .fill(isPaused ? Self.muted : Geist.recording)
@@ -126,90 +132,122 @@ struct CaptureLiveRecordingDock: View {
             } else {
                 Spacer(minLength: 0)
             }
-            if isKeyboardVisible {
-                Button(action: dismissKeyboard) {
-                    Image(systemName: "keyboard.chevron.compact.down")
-                        .font(.system(size: 15, weight: .semibold))
-                        .accessibilityLabel(Text("Hide keyboard"))
-                }
-                .buttonStyle(SignalCircleButtonStyle(diameter: 44, filled: Self.raised))
-                .transition(.scale(scale: 0.6).combined(with: .opacity))
-                .accessibilityIdentifier("capture_recording_hide_keyboard")
+            if !placesStopLeading, isKeyboardVisible {
+                hideKeyboardButton
             }
         }
     }
 
+    private var hideKeyboardButton: some View {
+        Button(action: dismissKeyboard) {
+            Image(systemName: "keyboard.chevron.compact.down")
+                .font(.system(size: 15, weight: .semibold))
+                .accessibilityLabel(Text("Hide keyboard"))
+        }
+        .buttonStyle(SignalCircleButtonStyle(diameter: 44, filled: Self.raised))
+        .transition(.scale(scale: 0.6).combined(with: .opacity))
+        .accessibilityIdentifier("capture_recording_hide_keyboard")
+    }
+
     private var controls: some View {
         HStack(spacing: 10) {
-            Button {
-                confirmsDiscard = true
-            } label: {
-                Image(systemName: "xmark")
-                    .accessibilityLabel(Text("Discard recording"))
+            if placesStopLeading {
+                stopButton
+                restartButton
+                pauseButton
+                actionsMenu
+                waveform
+                discardButton
+            } else {
+                discardButton
+                waveform
+                actionsMenu
+                pauseButton
+                restartButton
+                stopButton
             }
-            .buttonStyle(SignalCircleButtonStyle(diameter: 44, filled: Self.raised))
-            .accessibilityIdentifier("capture_recording_discard")
-
-            CaptureLiveRecordingWaveform(levels: levels, isPaused: isPaused)
-                .frame(height: 32)
-
-            Menu {
-                Button {
-                    markMoment()
-                    flash(String(localized: "Moment marked at \(duration)"))
-                } label: {
-                    Label(String(localized: "Mark moment"), systemImage: "bookmark")
-                }
-                .accessibilityIdentifier("capture_recording_mark_moment")
-                Button {
-                    addTask()
-                    flash(String(localized: "Task added to draft"))
-                } label: {
-                    Label(String(localized: "Add task"), systemImage: "checklist")
-                }
-                .accessibilityIdentifier("capture_recording_add_task")
-                Button(action: snapWhiteboard) {
-                    Label(String(localized: "Snap whiteboard"), systemImage: "camera")
-                }
-                .disabled(!canSnapWhiteboard)
-                .accessibilityIdentifier("capture_recording_snap_whiteboard")
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Self.ink)
-                    .frame(width: 44, height: 44)
-                    .background(Self.raised, in: Circle())
-                    .contentShape(Circle())
-                    .accessibilityLabel(Text("Recording actions"))
-            }
-            .accessibilityIdentifier("capture_recording_actions")
-
-            Button(action: togglePause) {
-                Image(systemName: isPaused ? "play.fill" : "pause.fill")
-                    .accessibilityLabel(Text(isPaused ? "Resume recording" : "Pause recording"))
-            }
-            .buttonStyle(SignalCircleButtonStyle(
-                diameter: 44,
-                filled: isPaused ? Geist.accent : Self.raised
-            ))
-            .accessibilityIdentifier("capture_recording_pause_toggle")
-
-            Button {
-                confirmsRestart = true
-            } label: {
-                Image(systemName: "arrow.clockwise")
-                    .accessibilityLabel(Text("Restart recording"))
-            }
-            .buttonStyle(SignalCircleButtonStyle(diameter: 44, filled: Self.raised))
-            .accessibilityIdentifier("capture_recording_restart")
-
-            Button(action: stop) {
-                CaptureStopRingLabel(diameter: 52)
-                    .accessibilityLabel(Text(isDraftMode ? "Stop and add to draft" : "Stop and send"))
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("capture_recording_stop_send")
         }
+    }
+
+    private var discardButton: some View {
+        Button {
+            confirmsDiscard = true
+        } label: {
+            Image(systemName: "xmark")
+                .accessibilityLabel(Text("Discard recording"))
+        }
+        .buttonStyle(SignalCircleButtonStyle(diameter: 44, filled: Self.raised))
+        .accessibilityIdentifier("capture_recording_discard")
+    }
+
+    private var waveform: some View {
+        CaptureLiveRecordingWaveform(levels: levels, isPaused: isPaused)
+            .frame(height: 32)
+    }
+
+    private var actionsMenu: some View {
+        Menu {
+            Button {
+                markMoment()
+                flash(String(localized: "Moment marked at \(duration)"))
+            } label: {
+                Label(String(localized: "Mark moment"), systemImage: "bookmark")
+            }
+            .accessibilityIdentifier("capture_recording_mark_moment")
+            Button {
+                addTask()
+                flash(String(localized: "Task added to draft"))
+            } label: {
+                Label(String(localized: "Add task"), systemImage: "checklist")
+            }
+            .accessibilityIdentifier("capture_recording_add_task")
+            Button(action: snapWhiteboard) {
+                Label(String(localized: "Snap whiteboard"), systemImage: "camera")
+            }
+            .disabled(!canSnapWhiteboard)
+            .accessibilityIdentifier("capture_recording_snap_whiteboard")
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Self.ink)
+                .frame(width: 44, height: 44)
+                .background(Self.raised, in: Circle())
+                .contentShape(Circle())
+                .accessibilityLabel(Text("Recording actions"))
+        }
+        .accessibilityIdentifier("capture_recording_actions")
+    }
+
+    private var pauseButton: some View {
+        Button(action: togglePause) {
+            Image(systemName: isPaused ? "play.fill" : "pause.fill")
+                .accessibilityLabel(Text(isPaused ? "Resume recording" : "Pause recording"))
+        }
+        .buttonStyle(SignalCircleButtonStyle(
+            diameter: 44,
+            filled: isPaused ? Geist.accent : Self.raised
+        ))
+        .accessibilityIdentifier("capture_recording_pause_toggle")
+    }
+
+    private var restartButton: some View {
+        Button {
+            confirmsRestart = true
+        } label: {
+            Image(systemName: "arrow.clockwise")
+                .accessibilityLabel(Text("Restart recording"))
+        }
+        .buttonStyle(SignalCircleButtonStyle(diameter: 44, filled: Self.raised))
+        .accessibilityIdentifier("capture_recording_restart")
+    }
+
+    private var stopButton: some View {
+        Button(action: stop) {
+            CaptureStopRingLabel(diameter: 52)
+                .accessibilityLabel(Text(isDraftMode ? "Stop and add to draft" : "Stop and send"))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("capture_recording_stop_send")
     }
 
     private func flash(_ message: String) {
