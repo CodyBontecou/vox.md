@@ -1071,14 +1071,12 @@ struct QuickCaptureView: View {
     private var noteRecordingPlaybackContent: CaptureViewSection {
         CaptureViewSection {
             caretFollowingContent
+                // Typing, scrolling or switching views never stops it: you
+                // can listen while fixing the transcript.
                 .onChange(of: viewModel.liveNoteRelativePath) { _, _ in noteRecordingPlayer.stop() }
-                .onChange(of: showsNoteRecordingControl) { _, shows in
-                    if !shows { noteRecordingPlayer.stop() }
-                }
                 .onChange(of: persistentRecorder.isSegmentActive) { _, isActive in
                     if isActive { noteRecordingPlayer.stop() }
                 }
-                .onDisappear { noteRecordingPlayer.stop() }
                 .task(id: NoteRecordingProbeID(
                     notePath: viewModel.liveNoteRelativePath,
                     text: viewModel.draft.text
@@ -3144,41 +3142,46 @@ struct QuickCaptureView: View {
             liveNotesEnabled: viewModel.liveNotesEnabled,
             hasOpenNote: viewModel.liveNote != nil,
             noteHasRecording: noteHasRecording,
+            isPlayingOrPaused: noteRecordingPlayer.hasSession,
             isRecording: persistentRecorder.isAppRecordingSegmentActive
-                || persistentRecorder.isAppRecordingTranscribing,
-            isTyping: composerIsFocused
+                || persistentRecorder.isAppRecordingTranscribing
         )
     }
 
+    /// Viewing a saved note whose recording file is there: Play replays it
+    /// from the bar (#206), also while typing. It stays while playing or
+    /// paused, so editing the embed line away never strands the audio.
     static func showsNoteRecordingControl(
         liveNotesEnabled: Bool,
         hasOpenNote: Bool,
         noteHasRecording: Bool,
-        isRecording: Bool,
-        isTyping: Bool
+        isPlayingOrPaused: Bool,
+        isRecording: Bool
     ) -> Bool {
-        liveNotesEnabled && hasOpenNote && noteHasRecording && !isRecording && !isTyping
+        liveNotesEnabled && hasOpenNote && !isRecording && (noteHasRecording || isPlayingOrPaused)
     }
 
-    /// Re-checked on every edit; a take's file is copied into the vault
-    /// after its embed line is written, so an unreadable video is retried
-    /// for up to 30 s.
+    /// Re-checked on every edit. A recording's file is copied into the
+    /// vault after its embed line is written, so a file that can't be found
+    /// or read yet is retried (1, 2, 4, 8 s) before Play gives up on it.
     private func refreshNoteHasRecording() async {
         guard viewModel.liveNote != nil else {
             noteHasRecording = false
             return
         }
         let text = viewModel.draft.text
-        for _ in 0..<30 {
-            let answer = NoteRecordingPlayer.noteHasRecording(text) { target in
-                viewModel.liveNoteEmbedURL(target).flatMap { noteRecordingPlayer.isAudioOnly($0) }
+        let player = noteRecordingPlayer
+        for delay in [1, 2, 4, 8, 0] {
+            let answer = NoteRecordingPlayer.noteHasRecording(text) { [viewModel] embed in
+                NoteRecordingPlayer.isRecording(
+                    embed,
+                    url: viewModel.liveNoteEmbedURL(embed.target),
+                    isAudioOnly: player.isAudioOnly
+                )
             }
-            if let answer {
-                noteHasRecording = answer
-                return
-            }
-            noteHasRecording = false
-            try? await Task.sleep(for: .seconds(1))
+            noteHasRecording = answer ?? false
+            guard answer == nil, delay > 0 else { return }
+            try? await Task.sleep(for: .seconds(delay))
             if Task.isCancelled { return }
         }
     }
@@ -3189,7 +3192,7 @@ struct QuickCaptureView: View {
                 Image(systemName: noteRecordingPlayer.isPlaying ? "pause.fill" : "play.fill")
                     .accessibilityLabel(noteRecordingPlayer.isPlaying
                         ? String(localized: "Pause recording playback")
-                        : String(localized: "Play this note's recording"))
+                        : String(localized: "Play this note’s recording"))
             }
             .buttonStyle(SignalCircleButtonStyle(diameter: Geist.ControlHeight.large))
             .accessibilityInputLabels(noteRecordingPlayer.isPlaying
@@ -3204,7 +3207,7 @@ struct QuickCaptureView: View {
         let player = noteRecordingPlayer
         player.onFailure = { [viewModel] in
             // A file that is corrupt, or in iCloud and not downloaded yet.
-            viewModel.errorMessage = String(localized: "Vox.md can't play this note's recording.")
+            viewModel.errorMessage = String(localized: "Vox.md can’t play this note’s recording.")
         }
         let started = player.toggle(urls: NoteRecordingPlayer.recordingURLs(
             in: text,
@@ -3212,7 +3215,7 @@ struct QuickCaptureView: View {
             isAudioOnly: { player.isAudioOnly($0) == true }
         ))
         if !started {
-            viewModel.errorMessage = String(localized: "Vox.md can't find this note's recording in the vault.")
+            viewModel.errorMessage = String(localized: "Vox.md can’t find this note’s recording in the vault.")
         }
     }
 

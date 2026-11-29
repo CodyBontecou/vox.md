@@ -88,11 +88,18 @@ enum AdaptiveDebugSeed {
     }
 
     /// DEBUG only. `-VoxDebugSeedNoteRecording`: writes "Voice memo.md" to
-    /// the demo vault with a six-second tone recording embedded at its
+    /// the demo vault with a 60-second tone recording embedded at its
     /// bottom (`![[Voice memo.wav]]`), as a Route's recording would, and
     /// opens it. Used by the #206 e2e test (bar Play, no player box).
     private static func seedNoteWithRecording(viewModel: QuickCaptureViewModel) async {
         guard let destination = viewModel.selectedDestination else { return }
+        // A note restored from the last launch (maybe this one, with edits)
+        // is closed first, so rewriting the file below starts clean instead
+        // of raising a "changed in another app" conflict.
+        if viewModel.liveNote != nil {
+            await viewModel.startNewNote()
+            viewModel.lastClosedNote = nil
+        }
         do {
             let documents = try FileManager.default.url(
                 for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
@@ -100,7 +107,7 @@ enum AdaptiveDebugSeed {
             let folder = documents.appendingPathComponent("Vox Notes", isDirectory: true)
             let attachments = folder.appendingPathComponent("attachments", isDirectory: true)
             try FileManager.default.createDirectory(at: attachments, withIntermediateDirectories: true)
-            try writeTone(to: attachments.appendingPathComponent("Voice memo.wav"), seconds: 6)
+            try writeTone(to: attachments.appendingPathComponent("Voice memo.wav"), seconds: 60)
             try "# Voice memo\n\nCall the venue about Friday and send Sam the deck.\n\n![[Voice memo.wav]]\n"
                 .write(to: folder.appendingPathComponent("Voice memo.md"), atomically: true, encoding: .utf8)
             await viewModel.openLiveNote(binding: LiveNoteBinding(

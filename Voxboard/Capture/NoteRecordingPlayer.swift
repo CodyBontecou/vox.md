@@ -11,10 +11,15 @@ import VoxboardShared
 @Observable
 final class NoteRecordingPlayer {
     private(set) var isPlaying = false
-    /// The recordings queued by the last Play, in note order.
+    /// The recordings queued by the last Play, in note order. Non-empty
+    /// while playing or paused; Pause keeps the position for the next Play.
     private(set) var queuedURLs: [URL] = []
+    var hasSession: Bool { !queuedURLs.isEmpty }
 
     @ObservationIgnored private var player: AVQueuePlayer?
+    /// Bumped by every play/stop, so a late notification from an earlier
+    /// queue's item can't end the current one.
+    @ObservationIgnored private var generation = 0
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private var statusObservations: [NSKeyValueObservation] = []
     /// Called when a queued recording can't be played (corrupt, or a cloud
@@ -32,28 +37,45 @@ final class NoteRecordingPlayer {
         return MarkdownRichBlocks.embeds(in: text as NSString).filter { $0.kind != .image }
     }
 
-    /// Does the note have a recording to play? `videoIsAudioOnly` answers
-    /// for a video embed's target: true/false, or nil while its file can't
-    /// be found or read yet. Returns nil when only such unknown videos
-    /// could still make it true.
+    /// Does the note have a recording to play? `isRecording` answers for
+    /// each audio or video embed: true/false, or nil while its file can't
+    /// be found or read yet. Returns nil when only such unknown embeds could
+    /// still make it true.
     static func noteHasRecording(
         _ text: String,
-        videoIsAudioOnly: (String) -> Bool?
+        isRecording: (MarkdownRichBlocks.Embed) -> Bool?
     ) -> Bool? {
         var unknown = false
         for embed in recordingTargets(in: text) {
-            switch embed.kind {
-            case .audio: return true
-            case .video:
-                switch videoIsAudioOnly(embed.target) {
-                case true?: return true
-                case false?: break
-                case nil: unknown = true
-                }
-            case .image: break
+            switch isRecording(embed) {
+            case true?: return true
+            case false?: break
+            case nil: unknown = true
             }
         }
         return unknown ? nil : false
+    }
+
+    /// One embed's answer for `noteHasRecording`: its file must resolve,
+    /// and a video counts only when it holds no video track. nil while the
+    /// file can't be found or read yet.
+    static func isRecording(
+        _ embed: MarkdownRichBlocks.Embed,
+        url: URL?,
+        isAudioOnly: (URL) -> Bool?
+    ) -> Bool? {
+        guard let url else { return nil }
+        switch embed.kind {
+        case .audio: return true
+        case .video: return isAudioOnly(url)
+        case .image: return false
+        }
+    }
+
+    /// Where the current recording is, in seconds (Pause keeps it).
+    var currentTime: TimeInterval {
+        guard let time = player?.currentTime().seconds, time.isFinite else { return 0 }
+        return time
     }
 
     /// The files to play: resolved audio embeds, and video embeds whose file
@@ -115,22 +137,26 @@ final class NoteRecordingPlayer {
         self.player = player
         queuedURLs = urls
         let center = NotificationCenter.default
+        let generation = generation
         if let last = items.last {
             observers.append(center.addObserver(
                 forName: .AVPlayerItemDidPlayToEndTime, object: last, queue: .main
             ) { [weak self] _ in
-                MainActor.assumeIsolated { self?.stop() }
+                MainActor.assumeIsolated {
+                    guard let self, self.generation == generation else { return }
+                    self.stop()
+                }
             })
         }
         for item in items {
             observers.append(center.addObserver(
                 forName: .AVPlayerItemFailedToPlayToEndTime, object: item, queue: .main
             ) { [weak self] _ in
-                MainActor.assumeIsolated { self?.fail() }
+                MainActor.assumeIsolated { self?.fail(generation: generation) }
             })
             statusObservations.append(item.observe(\.status, options: [.initial, .new]) { [weak self] item, _ in
                 guard item.status == .failed else { return }
-                Task { @MainActor in self?.fail() }
+                Task { @MainActor in self?.fail(generation: generation) }
             })
         }
         activateSession()
@@ -146,6 +172,7 @@ final class NoteRecordingPlayer {
 
     /// Ends playback; the next Play starts from the first recording.
     func stop() {
+        generation += 1
         player?.pause()
         player?.removeAllItems()
         player = nil
@@ -157,11 +184,15 @@ final class NoteRecordingPlayer {
         isPlaying = false
     }
 
-    private func fail() {
-        guard player != nil else { return }
+    /// A queued item failed. Ignored when it belongs to an earlier queue.
+    func fail(generation: Int) {
+        guard player != nil, generation == self.generation else { return }
         stop()
         onFailure?()
     }
+
+    /// The current queue's token (tests: simulate an item's failure).
+    var currentGeneration: Int { generation }
 
     /// Keyboard Listening keeps a `.playAndRecord` session running, which
     /// plays fine; switching it to `.playback` would stop the microphone.
