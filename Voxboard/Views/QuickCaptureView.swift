@@ -480,7 +480,7 @@ struct QuickCaptureView: View {
         }
     }
 
-    /// Top to bottom: Settings, Activity, Files (at rest only: they give way
+    /// Top to bottom: Aa (raw/formatted Markdown), Settings, Activity, Files (at rest only: they give way
     /// while typing, as the header buttons did, and while recording, when the
     /// dock takes the room), Attach, Play (a note with a recording, #206), then
     /// New note or Send nearest the routes.
@@ -490,20 +490,23 @@ struct QuickCaptureView: View {
         CaptureViewSection {
             VStack(spacing: Geist.Spacing.two) {
                 keyboardListeningIndicator
+                if !persistentRecorder.isAppRecordingSegmentActive {
+                    CaptureThumbRailItem(control: thumbMarkdownModeToggle, caption: railCaption("Format", captioned: captioned))
+                }
                 if !composerIsFocused, !persistentRecorder.isAppRecordingSegmentActive {
-                    CaptureThumbRailItem(control: settingsButton, caption: railCaption("Settings", captioned))
-                    CaptureThumbRailItem(control: activityButton, caption: railCaption("Activity", captioned))
+                    CaptureThumbRailItem(control: settingsButton, caption: railCaption("Settings", captioned: captioned))
+                    CaptureThumbRailItem(control: activityButton, caption: railCaption("Activity", captioned: captioned))
                     if viewModel.liveNotesEnabled {
-                        CaptureThumbRailItem(control: filesButton, caption: railCaption("Files", captioned))
+                        CaptureThumbRailItem(control: filesButton, caption: railCaption("Files", captioned: captioned))
                     }
                 }
                 if !captureFooterIsVaultUnreachable {
-                    CaptureThumbRailItem(control: attachControl, caption: railCaption("Attach", captioned))
+                    CaptureThumbRailItem(control: attachControl, caption: railCaption("Attach", captioned: captioned))
                 }
                 if showsNoteRecordingControl {
                     CaptureThumbRailItem(
                         control: noteRecordingControl,
-                        caption: noteRecordingPlayer.isPlaying ? railCaption("Pause", captioned) : railCaption("Play", captioned)
+                        caption: noteRecordingPlayer.isPlaying ? railCaption("Pause", captioned: captioned) : railCaption("Play", captioned: captioned)
                     )
                     .transition(.opacity)
                 }
@@ -516,15 +519,17 @@ struct QuickCaptureView: View {
         CaptureViewSection {
             if viewModel.liveNotesEnabled, !viewModel.selectedRouteIsRemoteOnly {
                 if footerShowsSend {
-                    CaptureThumbRailItem(control: newNoteControl, caption: railCaption("New note", captioned))
+                    CaptureThumbRailItem(control: newNoteControl, caption: railCaption("New note", captioned: captioned))
                 }
             } else if footerShowsSend, !captureFooterIsVaultUnreachable {
-                CaptureThumbRailItem(control: sendRouteControl, caption: railCaption("Send", captioned))
+                CaptureThumbRailItem(control: sendRouteControl, caption: railCaption("Send", captioned: captioned))
             }
         }
     }
 
-    private func railCaption(_ title: String.LocalizationValue, _ captioned: Bool = true) -> String? {
+    /// `captioned` has no default: a rail control has to follow the rail
+    /// when it drops its captions for room (#239); the bottom row keeps them.
+    private func railCaption(_ title: String.LocalizationValue, captioned: Bool) -> String? {
         showsBarCaptions && captioned ? String(localized: title) : nil
     }
 
@@ -536,6 +541,7 @@ struct QuickCaptureView: View {
                 if !composerIsFocused, captureHintRowHasContent {
                     captureHintRow
                 }
+                thumbPathLine
                 HStack(alignment: .bottom, spacing: Geist.Spacing.two) {
                     if railIsTrailing {
                         thumbQuickActions
@@ -589,7 +595,7 @@ struct QuickCaptureView: View {
                 queueSaveControl
                     .padding(.bottom, showsBarCaptions ? 14 : 0)
             } else if showsSpeakNewNoteButton {
-                CaptureThumbRailItem(control: thumbRecordNewControl, caption: railCaption("Record new"))
+                CaptureThumbRailItem(control: thumbRecordNewControl, caption: railCaption("Record new", captioned: true))
                     .transition(.opacity)
             }
         }
@@ -597,7 +603,7 @@ struct QuickCaptureView: View {
 
     private var thumbSpeakCaption: String? {
         guard showsBarCaptions else { return nil }
-        return persistentRecorder.isAppRecordingTranscribing
+        return speakShowsTranscribing
             ? String(localized: "Transcribing")
             : String(localized: "Speak")
     }
@@ -673,9 +679,13 @@ struct QuickCaptureView: View {
                     }
                 }
                 // Full width under the actions row, so the vault/folder
-                // prefix is kept wherever it fits (Main board).
-                noteModeLine
-                routeDestinationLine
+                // prefix is kept wherever it fits (Main board). The thumb
+                // layout moves the path line above its bottom row (#254), so
+                // the note starts at the top of the screen.
+                if !usesThumbLayout {
+                    noteModeLine
+                    routeDestinationLine
+                }
                 liveNoteBannerSection
             }
             .padding(.horizontal, 20)
@@ -862,7 +872,8 @@ struct QuickCaptureView: View {
     /// New note / Editing <note> / Appending to <note>, above the path (#201).
     private var noteModeLine: CaptureViewSection {
         CaptureViewSection {
-            if let mode = viewModel.noteMode, !viewModel.selectedRouteIsRemoteOnly || viewModel.liveNote != nil {
+            if let mode = viewModel.noteMode, !viewModel.selectedRouteIsRemoteOnly || viewModel.liveNote != nil,
+               !usesThumbLayout || Self.thumbLayoutShowsNoteMode(mode) {
                 CaptureNoteModeLabel(mode: mode)
                     .padding(.top, Geist.Spacing.one)
             }
@@ -925,11 +936,60 @@ struct QuickCaptureView: View {
                     .disabled(!viewModel.canChangeCaptureRoute)
                 }
                 Spacer(minLength: 4)
-                markdownModeToggle
-                if viewModel.liveNotesEnabled {
+                // Thumb layout: Aa lives in the rail (#254).
+                if !usesThumbLayout {
+                    markdownModeToggle
+                }
+                if viewModel.liveNotesEnabled,
+                   Self.pathLineShowsLiveNoteStatus(viewModel.liveNoteStatus, usesThumbLayout: usesThumbLayout) {
                     LiveNoteStatusPill(status: viewModel.liveNoteStatus)
                 }
             }
+        }
+    }
+
+    /// Thumb layout (#254): the file name already says which note is open, so
+    /// "New note" and "Editing <note>" go; "Appending to <note>" stays, since
+    /// the text lands at the end of a note the editor doesn't show.
+    static func thumbLayoutShowsNoteMode(_ mode: CaptureNoteMode) -> Bool {
+        if case .appending = mode { return true }
+        return false
+    }
+
+    /// Thumb layout (#254): the idle "Saves as you go" pill goes; saving,
+    /// saved and problems still show beside the file name.
+    static func pathLineShowsLiveNoteStatus(_ status: LiveNoteStatus, usesThumbLayout: Bool) -> Bool {
+        !usesThumbLayout || status != .idle
+    }
+
+    /// Thumb layout: the mode line and file name, just above the bottom row.
+    private var thumbPathLine: CaptureViewSection {
+        CaptureViewSection {
+            VStack(alignment: .leading, spacing: 2) {
+                noteModeLine
+                routeDestinationLine
+            }
+            .padding(.horizontal, Geist.Spacing.three)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// Thumb layout: the raw/formatted Markdown toggle as a rail disc (#254).
+    private var thumbMarkdownModeToggle: CaptureViewSection {
+        CaptureViewSection {
+            Button {
+                showsRawMarkdown.toggle()
+            } label: {
+                Text(verbatim: "Aa")
+                    .font(Geist.mono(size: 12, relativeTo: .caption, medium: true))
+            }
+            .buttonStyle(SignalCircleButtonStyle(
+                filled: showsRawMarkdown ? Geist.accent : nil,
+                ringed: true
+            ))
+            .accessibilityLabel(showsRawMarkdown ? Text("Show formatted Markdown") : Text("Show raw Markdown"))
+            .accessibilityValue(showsRawMarkdown ? Text("Raw") : Text("Formatted"))
+            .accessibilityIdentifier("capture_markdown_mode")
         }
     }
 
@@ -1683,7 +1743,7 @@ struct QuickCaptureView: View {
         if persistentRecorder.isAppRecordingSegmentActive {
             return [Text("Stop"), Text(recordingStatusTitle)]
         }
-        if persistentRecorder.isAppRecordingTranscribing {
+        if speakShowsTranscribing {
             return [Text("Transcribing"), Text(recordingStatusTitle)]
         }
         if showsSpeakNewNoteButton {
@@ -1742,22 +1802,22 @@ struct QuickCaptureView: View {
                         systemImage: isCaptureReadOnly ? "lock.fill" : "mic",
                         diameter: thumbSpeakDiameter,
                         isDimmed: speakLabelIsDimmed,
-                        showsProgress: persistentRecorder.isAppRecordingTranscribing
+                        showsProgress: speakShowsTranscribing
                     )
                 } else {
                     CaptureSpeakCapsuleLabel(
-                        title: persistentRecorder.isAppRecordingTranscribing
+                        title: speakShowsTranscribing
                             ? String(localized: "Transcribing")
                             : String(localized: "Speak"),
                         systemImage: isCaptureReadOnly ? "lock.fill" : "mic",
                         // With Live Notes speech always goes into the note, so the
                         // what-Stop-does glyph only shows without them; the trailing
                         // end is then free for the record-new-note icon.
-                        modeSymbol: viewModel.liveNotesEnabled || persistentRecorder.isAppRecordingTranscribing || isCaptureReadOnly
+                        modeSymbol: viewModel.liveNotesEnabled || speakShowsTranscribing || isCaptureReadOnly
                             ? nil : recordingResultModeSymbol,
                         contentTrailingInset: showsSpeakNewNoteButton ? Self.speakNewNoteButtonWidth / 2 : 0,
                         isDimmed: speakLabelIsDimmed,
-                        showsProgress: persistentRecorder.isAppRecordingTranscribing
+                        showsProgress: speakShowsTranscribing
                     )
                 }
             }
@@ -1765,6 +1825,18 @@ struct QuickCaptureView: View {
             .animation(.easeOut(duration: 0.12), value: isSpeakPressed)
             .accessibilityHidden(true)
         }
+    }
+
+    /// Speak waits for the previous recording only when the next one can't
+    /// start yet. With Live Notes it is ready again right after Stop: earlier
+    /// recordings finish transcribing and saving in the background (#207),
+    /// counted on the Activity button.
+    private var speakShowsTranscribing: Bool {
+        persistentRecorder.isAppRecordingTranscribing && !canStartNextDraftRecording
+    }
+
+    private var canStartNextDraftRecording: Bool {
+        viewModel.liveNotesEnabled && viewModel.canStartDraftRecording
     }
 
     /// Trial ended (no paid access): capture stays readable but recording and
@@ -1797,9 +1869,10 @@ struct QuickCaptureView: View {
     /// into a new note" (Hans, 2026-11-26: the separate mic-plus button read
     /// as a second Speak button). Tapping the rest of Speak still records
     /// into the open note.
+    /// Takes still transcribing or saving don't hide it (#207): they follow
+    /// the closed note into its file.
     private var showsSpeakNewNoteButton: Bool {
         guard !persistentRecorder.isAppRecordingSegmentActive,
-              !persistentRecorder.isAppRecordingTranscribing,
               !isCaptureReadOnly else { return false }
         return Self.speakOffersNewNote(
             liveNotesEnabled: viewModel.liveNotesEnabled,
@@ -1829,7 +1902,7 @@ struct QuickCaptureView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(isProcessingMedia || persistentRecorder.ownsCaptureRoute)
+            .disabled(isProcessingMedia || !persistentRecorder.canStartAppRecording)
             .accessibilityLabel("Record into a new note")
             .accessibilityInputLabels([Text("Record new"), Text("Record into a new note")])
             .accessibilityHint(Text("Closes this file, starts a blank note and starts recording"))
@@ -1875,6 +1948,7 @@ struct QuickCaptureView: View {
         if isActive {
             dismissComposer()
         } else {
+            viewModel.recordedTranscriptRecordingDidStop()
             UIApplication.shared.isIdleTimerDisabled = false
         }
     }
@@ -2352,7 +2426,11 @@ struct QuickCaptureView: View {
                 },
                 isInline: isInline,
                 isResting: isResting,
-                usesRingedControls: usesThumbLayout && !isInline
+                usesRingedControls: usesThumbLayout && !isInline,
+                placesControlsLeading: !isInline && Self.quickActionsPlaceControlsLeading(
+                    usesThumbLayout: usesThumbLayout,
+                    railIsTrailing: railIsTrailing
+                )
             )
         }
     }
@@ -2379,15 +2457,33 @@ struct QuickCaptureView: View {
                 discard: discardActiveRecording,
                 stop: { persistentRecorder.stopInAppSegment() },
                 togglePause: { persistentRecorder.toggleInAppSegmentPause() },
+                restart: restartActiveRecording,
                 markMoment: markRecordingMoment,
                 addTask: { viewModel.insertRecordingActionLine("- [ ] ") },
                 snapWhiteboard: snapWhiteboardDuringRecording,
                 isKeyboardVisible: composerIsFocused,
                 dismissKeyboard: dismissComposer,
                 liveNoteLine: viewModel.liveNoteRecordingLine?.text,
-                liveNoteLineIsLive: viewModel.liveNoteRecordingLine?.isLive ?? false
+                liveNoteLineIsLive: viewModel.liveNoteRecordingLine?.isLive ?? false,
+                placesStopLeading: Self.dockPlacesStopLeading(
+                    usesThumbLayout: usesThumbLayout,
+                    railIsTrailing: railIsTrailing
+                )
             )
         }
+    }
+
+    /// Thumb layout: Stop sits in Speak's corner, under the Route Rail, so a
+    /// leading rail (left, or right in a right-to-left language) puts it first.
+    static func dockPlacesStopLeading(usesThumbLayout: Bool, railIsTrailing: Bool) -> Bool {
+        usesThumbLayout && !railIsTrailing
+    }
+
+    /// Thumb layout: the quick-actions row mirrors with the rail, so "•••"
+    /// and Hide keyboard stay beside Speak's corner and the pins run away
+    /// from it.
+    static func quickActionsPlaceControlsLeading(usesThumbLayout: Bool, railIsTrailing: Bool) -> Bool {
+        usesThumbLayout && !railIsTrailing
     }
 
     /// Full-screen dark live recording surface for tap-to-record sessions on
@@ -2973,7 +3069,7 @@ struct QuickCaptureView: View {
     /// New note, opens a blank note and starts recording into it through the
     /// regular Speak path (permission prompt, paywall, Live Activity).
     private func recordNewNote() {
-        guard microphonePermissionTask == nil, !persistentRecorder.ownsCaptureRoute else { return }
+        guard microphonePermissionTask == nil, persistentRecorder.canStartAppRecording else { return }
         if usageTracker.isAtLimit {
             presentPaywall(context: .recording)
             return
@@ -2989,10 +3085,10 @@ struct QuickCaptureView: View {
         }
     }
 
+    /// Earlier takes still processing don't block it (#207); a recording
+    /// that is still running does.
     private var canStartNewNote: Bool {
-        (viewModel.liveNote != nil || viewModel.draft.hasCaptureContent)
-            && !viewModel.isSubmitting
-            && !viewModel.hasLiveRecordedTranscriptPreview
+        viewModel.canCloseNoteForNewNote && !persistentRecorder.isAppRecordingSegmentActive
     }
 
     /// Vault unreachable (Signal "Capture states" A): the footer is Speak plus
@@ -3493,19 +3589,12 @@ struct QuickCaptureView: View {
     }
 
     private var inboxLocationDecisionTitle: String {
-        guard let decision = viewModel.inboxLocationDecision else {
-            return String(localized: "Send Capture Without Location?")
-        }
-        let preset = decision.presetName ?? String(localized: "Unknown Route")
-        return String(localized: "Location Needed for \(preset)")
+        viewModel.inboxLocationDecision?.promptTitle
+            ?? String(localized: "Send Capture Without Location?")
     }
 
     private var inboxLocationDecisionMessage: String {
-        guard let decision = viewModel.inboxLocationDecision else { return "" }
-        let preset = decision.presetName ?? String(localized: "Unknown Route")
-        return String(localized: "Send Capture Without Location?")
-            + " " + preset + ". "
-            + String(localized: "Location is unavailable. Open Vox.md to send this exact Capture without location or discard it.")
+        viewModel.inboxLocationDecision?.promptMessage ?? ""
     }
 
     private var routeLabel: String {
@@ -4273,9 +4362,13 @@ struct QuickCaptureView: View {
     }
 
     /// Captures still on the way to the vault: queued inbox requests (pending,
-    /// processing or failed) plus an in-flight recording transcription.
+    /// processing or failed) plus recordings still transcribing or saving in
+    /// the background, several at once since #207.
     private var activityPendingCount: Int {
-        pendingCaptureCount + (persistentRecorder.isAppRecordingTranscribing ? 1 : 0)
+        pendingCaptureCount + max(
+            persistentRecorder.recordingQueue.inFlightCount,
+            persistentRecorder.isAppRecordingTranscribing ? 1 : 0
+        )
     }
 
     private var activityAccessibilityLabel: String {
@@ -4356,6 +4449,15 @@ struct QuickCaptureView: View {
     private func discardActiveRecording() {
         persistentRecorder.cancelSegment()
         UIAccessibility.post(notification: .announcement, argument: String(localized: "Recording discarded"))
+    }
+
+    /// Discards the current take (audio and live words) and records a fresh
+    /// one into the same spot, with the same route and Stop action.
+    private func restartActiveRecording() {
+        guard persistentRecorder.isAppRecordingSegmentActive else { return }
+        viewModel.restartLiveRecordedTranscript()
+        persistentRecorder.restartInAppSegment()
+        UIAccessibility.post(notification: .announcement, argument: String(localized: "Recording restarted"))
     }
 
     /// Inserts a `⏱ 01:59` marker line for the current recording offset.
@@ -4643,7 +4745,7 @@ struct QuickCaptureView: View {
                 ? String(localized: "Paused, \(formatRecordingDuration(persistentRecorder.segmentDuration)) recorded. Tap to stop, or use Resume to continue.")
                 : String(localized: "Stop voice recording, \(formatRecordingDuration(persistentRecorder.segmentDuration))")
         }
-        if persistentRecorder.isAppRecordingTranscribing {
+        if speakShowsTranscribing {
             if let percent = persistentRecorder.transcriptionProgress?.formattedWholePercentCompleted {
                 return String(localized: "Transcribing voice capture, \(percent) complete")
             }
@@ -4692,7 +4794,10 @@ struct QuickCaptureView: View {
         guard microphonePermissionTask == nil else { return }
         // Live Notes: speech always goes into the open note.
         if viewModel.liveNotesEnabled { recordingMode = .draft }
-        guard viewModel.requireCaptureRouteAvailable(),
+        let routeIsAvailable = viewModel.liveNotesEnabled
+            ? viewModel.requireDraftRecordingAvailable()
+            : viewModel.requireCaptureRouteAvailable()
+        guard routeIsAvailable,
               selectedFlow.id == viewModel.draft.voxID,
               CapturePresetStore.loadFlows().contains(where: { $0.id == selectedFlow.id && $0.isEnabled }) else { return }
         if usageTracker.isAtLimit {
@@ -4723,16 +4828,29 @@ struct QuickCaptureView: View {
             showsMicrophoneSettings = true
             return
         }
-        guard !persistentRecorder.ownsCaptureRoute else { return }
+        if viewModel.liveNotesEnabled {
+            guard viewModel.canStartDraftRecording else { return }
+        } else {
+            guard !persistentRecorder.ownsCaptureRoute else { return }
+        }
 
         lastStartedRecordingMode = recordingMode
         persistentRecorder.lastTranscriptionResult = nil
         viewModel.beginRecordedTranscriptInsertion(atUTF16Offset: recordingInsertionOffset)
-        _ = persistentRecorder.startOneShotInAppSegment(
+        let started = persistentRecorder.startOneShotInAppSegment(
             flowId: selectedFlow.id,
             completionMode: selectedRecordingCompletionMode,
             draftRequestID: recordingMode == .draft ? viewModel.draft.requestID : nil
         )
+        if started {
+            let keepsAudio: Bool
+            if case .captureDraft(let attachAudio) = selectedRecordingCompletionMode {
+                keepsAudio = attachAudio
+            } else {
+                keepsAudio = false
+            }
+            viewModel.bindRecordedTranscriptSession(persistentRecorder.appRecordingSessionID, keepsAudio: keepsAudio)
+        }
     }
 
     private func togglePersistentListening() {

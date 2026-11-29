@@ -22,6 +22,9 @@
 #   id=capture_play_note_recording", checked 2026-11-29). Their taps are
 #   documented coordinate taps; the editor is tapped below its last line so the
 #   caret lands at the end of the note.
+# Layout: the Play and Aa taps are for the classic header and bottom bar, so
+#   the launch turns the thumb layout off (`-capture.layout.thumbRail.v1 NO`;
+#   in the thumb layout both live in the rail, #254).
 version: 2
 requires:
   platform: ios
@@ -39,6 +42,8 @@ steps:
           - -VoxAdaptiveSeedDemo
           - -VoxDebugSeedNoteRecording
           - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
   - tool: await-ui-element
     args:
       condition: text
@@ -155,11 +160,11 @@ steps:
       timeoutMs: 3000
   - echo: Switch to raw Markdown; expect the toggle to offer the formatted view,
       with the embed line still in the note. Then switch back
-  # Raw/formatted toggle (capture_markdown_mode): frame
-  # (0.672,0.144,0.094,0.027) on iPhone 17.
+  # Raw/formatted toggle (capture_markdown_mode), classic header under the
+  # "Editing Voice memo" mode line: frame (0.672,0.172,0.094,0.027) on iPhone 17.
   - tap:
       x: 0.719
-      y: 0.158
+      y: 0.1855
   - tool: await-ui-element
     args:
       condition: text
@@ -174,11 +179,11 @@ steps:
         identifier: quick_capture_text
       expectedText: "![[Voice memo.wav]]"
       timeoutMs: 3000
-  # Raw/formatted toggle (capture_markdown_mode): frame
-  # (0.672,0.144,0.094,0.027) on iPhone 17.
+  # Raw/formatted toggle (capture_markdown_mode), classic header under the
+  # "Editing Voice memo" mode line: frame (0.672,0.172,0.094,0.027) on iPhone 17.
   - tap:
       x: 0.719
-      y: 0.158
+      y: 0.1855
   - tool: await-ui-element
     args:
       condition: text

@@ -97,9 +97,13 @@ steps:
   - echo: At rest on Meeting Notes. Tap the Journal tile in the rail; expect the
       rail value Journal
   # Coordinate: the Journal tile (four demo routes, rail on the right).
+  # The file-name row above the bottom bar (#254) lifts the rail. On iPhone 17
+  # Journal's frame is (0.861,0.648,0.129,0.053) with the seeded note open and
+  # (0.861,0.621,0.129,0.053) when an "Appending to" line shows above the
+  # path (a rerun); 0.66 is inside both.
   - tap:
-      x: 0.932
-      y: 0.736
+      x: 0.925
+      y: 0.66
   - tool: await-ui-element
     args:
       condition: text

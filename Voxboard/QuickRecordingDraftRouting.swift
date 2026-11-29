@@ -34,7 +34,7 @@ enum CaptureDraftRecordingEventDelivery {
             return await viewModel.clearRecordedOrigin(profileID: profileID)
         case .audio(let url, let draftRequestID, let deliveryID, let recordingStartedAt):
             await viewModel.load()
-            guard draftRequestID == nil || viewModel.draft.requestID == draftRequestID else { return false }
+            guard viewModel.acceptsRecordingDelivery(forDraftRequestID: draftRequestID) else { return false }
             return await viewModel.stageRecordedAudio(
                 at: url,
                 deliveryID: deliveryID,
@@ -52,7 +52,17 @@ enum CaptureDraftRecordingEventDelivery {
             return true
         case .transcript(let text, let draftRequestID, let liveSessionID, let deliveryID):
             await viewModel.load()
-            guard draftRequestID == nil || viewModel.draft.requestID == draftRequestID else { return false }
+            // A take of a note closed while it was processing goes to that
+            // note's file, never into the next note (#207).
+            if let routed = await viewModel.deliverRecordedTranscriptToClosedNote(
+                text,
+                draftRequestID: draftRequestID,
+                sessionID: liveSessionID,
+                deliveryID: deliveryID
+            ) {
+                return routed
+            }
+            guard viewModel.acceptsRecordingDelivery(forDraftRequestID: draftRequestID) else { return false }
             return await viewModel.appendRecordedTranscript(
                 text,
                 sessionID: liveSessionID,

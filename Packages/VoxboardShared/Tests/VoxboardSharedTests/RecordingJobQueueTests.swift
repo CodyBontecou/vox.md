@@ -29,6 +29,23 @@ final class RecordingJobQueueTests: XCTestCase {
         XCTAssertEqual(snapshot.maximumConcurrentExecutions, 1)
     }
 
+    func test_discardTellsTheOwnerWhichJobWasDiscarded() async throws {
+        let fixture = try QueueFixture()
+        defer { fixture.cleanup() }
+        let queue = RecordingJobQueue(store: fixture.store) { _, _, _ in
+            RecordingJobExecutionResult()
+        }
+        var discarded: [UUID] = []
+        queue.onDiscard = { discarded.append($0.id) }
+        let job = try await fixture.enqueue(on: queue, policy: .manual)
+
+        await queue.discard(job)
+
+        XCTAssertEqual(discarded, [job.id])
+        let stored = try await fixture.store.load(recoverInterrupted: false)
+        XCTAssertEqual(stored.first(where: { $0.id == job.id })?.phase, .discarded)
+    }
+
     func test_overlappingCaptureLeasesDoNotResumeQueueUntilEveryOwnerFinishes() async throws {
         let fixture = try QueueFixture()
         defer { fixture.cleanup() }
