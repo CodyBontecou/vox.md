@@ -44,4 +44,12 @@ final class CaptureThumbLayoutTests: XCTestCase {
         XCTAssertEqual(CaptureThumbLayout.railPlacement(for: .right), .right)
         XCTAssertEqual(CaptureThumbLayout.railPlacement(for: .left), .left)
     }
+
+    /// The recording dock's Stop follows Speak's corner, under the rail.
+    func testRecordingDockStopFollowsTheRail() {
+        XCTAssertTrue(QuickCaptureView.dockPlacesStopLeading(usesThumbLayout: true, railIsTrailing: false))
+        XCTAssertFalse(QuickCaptureView.dockPlacesStopLeading(usesThumbLayout: true, railIsTrailing: true))
+        // The classic bar keeps Stop trailing whatever the rail does.
+        XCTAssertFalse(QuickCaptureView.dockPlacesStopLeading(usesThumbLayout: false, railIsTrailing: false))
+    }
 }

@@ -2398,9 +2398,19 @@ struct QuickCaptureView: View {
                 isKeyboardVisible: composerIsFocused,
                 dismissKeyboard: dismissComposer,
                 liveNoteLine: viewModel.liveNoteRecordingLine?.text,
-                liveNoteLineIsLive: viewModel.liveNoteRecordingLine?.isLive ?? false
+                liveNoteLineIsLive: viewModel.liveNoteRecordingLine?.isLive ?? false,
+                placesStopLeading: Self.dockPlacesStopLeading(
+                    usesThumbLayout: usesThumbLayout,
+                    railIsTrailing: railIsTrailing
+                )
             )
         }
+    }
+
+    /// Thumb layout: Stop sits in Speak's corner, under the Route Rail, so a
+    /// leading rail (left, or right in a right-to-left language) puts it first.
+    static func dockPlacesStopLeading(usesThumbLayout: Bool, railIsTrailing: Bool) -> Bool {
+        usesThumbLayout && !railIsTrailing
     }
 
     /// Full-screen dark live recording surface for tap-to-record sessions on
