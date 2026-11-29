@@ -36,6 +36,9 @@ public enum OnDeviceTranscriptionError: Error, LocalizedError, Equatable, Sendab
 public actor OnDeviceTranscriptionService {
     private let systemBackend: (any SystemTranscriptionBackend)?
     private let usesDownloadedLocalFallbacks: Bool
+    /// Read for every transcript so edits apply to the next recording without
+    /// rebuilding the service.
+    private let vocabularyProvider: @Sendable () -> CustomVocabulary
 
     #if os(iOS) || os(macOS)
     private var cachedWhisperContext: WhisperContext?
@@ -48,10 +51,12 @@ public actor OnDeviceTranscriptionService {
 
     public init(
         systemBackend: (any SystemTranscriptionBackend)? = nil,
-        usesDownloadedLocalFallbacks: Bool = true
+        usesDownloadedLocalFallbacks: Bool = true,
+        vocabularyProvider: @escaping @Sendable () -> CustomVocabulary = { CustomVocabularyStore.load() }
     ) {
         self.systemBackend = systemBackend
         self.usesDownloadedLocalFallbacks = usesDownloadedLocalFallbacks
+        self.vocabularyProvider = vocabularyProvider
     }
 
     public func availability(
@@ -133,10 +138,18 @@ public actor OnDeviceTranscriptionService {
         // availability result. Apple Speech can report unavailable before its
         // permission prompt or first asset allocation; starting the backend is
         // what resolves those states and produces an actionable error if needed.
-        return try await systemBackend.startLiveTranscription(
+        // Compiled once for the whole session: every live update reuses it.
+        guard let replacer = vocabularyProvider().replacer() else {
+            return try await systemBackend.startLiveTranscription(
+                language: language,
+                onUpdate: onUpdate
+            )
+        }
+        let session = try await systemBackend.startLiveTranscription(
             language: language,
-            onUpdate: onUpdate
+            onUpdate: { update in await onUpdate(replacer.apply(to: update)) }
         )
+        return VocabularyCorrectedLiveSession(base: session, replacer: replacer)
     }
 
     public func transcribe(
@@ -153,12 +166,31 @@ public actor OnDeviceTranscriptionService {
         ).text
     }
 
+    /// Transcribes with the selected backend, then applies the user's
+    /// custom vocabulary so every engine gets the same corrections.
     public func transcribeResult(
         audioURL: URL,
         modelID: String,
         fallbackModelID: String? = nil,
         language: String = "auto",
         onProgress: TranscriptionProgressHandler? = nil
+    ) async throws -> OnDeviceTranscriptionResult {
+        let result = try await recognize(
+            audioURL: audioURL,
+            modelID: modelID,
+            fallbackModelID: fallbackModelID,
+            language: language,
+            onProgress: onProgress
+        )
+        return vocabularyProvider().apply(to: result)
+    }
+
+    private func recognize(
+        audioURL: URL,
+        modelID: String,
+        fallbackModelID: String?,
+        language: String,
+        onProgress: TranscriptionProgressHandler?
     ) async throws -> OnDeviceTranscriptionResult {
         // Conversion and model loading remain indeterminate. Local backends
         // switch to exact source-audio coverage only when inference begins;
@@ -364,5 +396,24 @@ public actor OnDeviceTranscriptionService {
         #else
         throw OnDeviceTranscriptionError.modelUnavailable
         #endif
+    }
+}
+
+/// Applies the custom vocabulary to a live session's final output. Its
+/// cumulative updates are corrected by the wrapped `onUpdate` handler.
+private struct VocabularyCorrectedLiveSession: SystemLiveTranscriptionSession {
+    let base: any SystemLiveTranscriptionSession
+    let replacer: CustomVocabularyReplacer
+
+    func append(_ chunk: SystemTranscriptionAudioChunk) async throws {
+        try await base.append(chunk)
+    }
+
+    func finish() async throws -> SystemTranscriptionOutput {
+        replacer.apply(to: try await base.finish())
+    }
+
+    func cancel() async {
+        await base.cancel()
     }
 }

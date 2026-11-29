@@ -35,6 +35,7 @@ struct MetaSettingsView: View {
     @State private var vaultMessage: String?
     @State private var routeFlows: [CapturePreset] = []
     @State private var surfaceRevision = 0
+    @State private var vocabularyRevision = 0
     @State private var showsWatchSetup = false
     private let watchSetupHandoff = WatchSetupHandoffRouter.shared
 
@@ -220,6 +221,15 @@ struct MetaSettingsView: View {
             }
             rowDivider
             summaryRow(
+                String(localized: "Vocabulary"),
+                subtitle: vocabularySummary,
+                identifier: "settings_vocabulary"
+            ) {
+                CustomVocabularySettingsView()
+                    .onDisappear { vocabularyRevision += 1 }
+            }
+            rowDivider
+            summaryRow(
                 String(localized: "Recording Quality"),
                 subtitle: recordingQualitySummary,
                 identifier: "settings_recording_quality"
@@ -234,6 +244,14 @@ struct MetaSettingsView: View {
                 }
             }
         }
+    }
+
+    /// "2 words" or a prompt to add the first one.
+    private var vocabularySummary: String {
+        let _ = vocabularyRevision
+        let count = CustomVocabularyStore.load().entries.count
+        guard count > 0 else { return String(localized: "Fix words that come out wrong") }
+        return count == 1 ? String(localized: "1 word") : String(localized: "\(count) words")
     }
 
     /// "High · ≈ 0.5 MB/min", "High · Stereo · ≈ 1 MB/min", or with Natural

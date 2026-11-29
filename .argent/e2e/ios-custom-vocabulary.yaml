@@ -1,0 +1,161 @@
+# Issue #202: custom vocabulary. Opens Settings > Transcription > Vocabulary,
+# adds "vox.md" heard as "Fox MD, box dot", checks the list row and the
+# Settings summary ("1 word"), then deletes the word again.
+#
+# Prerequisites: iOS simulator (recorded on an iPhone 17) with a DEBUG build of
+#   Vox.md (bontecou.Voxboard) installed and an EMPTY vocabulary (fresh install).
+#   `-VoxAdaptiveSeedDemo` creates the local demo vault and starter routes.
+#   A signed build asks for the microphone on first launch, and that alert
+#   hides the capture screen: answer it once (or grant microphone access to
+#   bontecou.Voxboard) before running.
+# Side effects: none on the vocabulary; the run deletes the word it adds (a run
+#   stopped midway leaves "vox.md" in the list: delete it or reinstall). The
+#   demo seed appends its "Project sync" entry to today's Meetings note.
+# Selectors: every check is a raw `tool: await-ui-element` step. The runner's
+#   directive tree carries none of these SwiftUI controls (as in
+#   ios-audio-filename-timestamp-help.yaml), so `await:` conversions fail.
+#   Coordinate taps: the Settings button sits under the full-screen composer
+#   field, Settings/Vocabulary rows and buttons resolve only to a role-only
+#   AXScrollArea selector, and the sheet's text fields' only text is their
+#   placeholder. Frames come from `describe` on an iPhone 17. Each tap is
+#   followed by an identity or value check, so a mis-hit fails the run.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the seeded demo vault. Expect the capture screen
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - await: { idle: true }
+  - echo: Capture screen. Open Settings. Expect the Vocabulary row
+  # Coordinate tap: `capture_settings` frame (0.841,0.080,0.109,0.050).
+  - tap:
+      x: 0.8955
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_vocabulary
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Settings open. Open Vocabulary. Expect the empty list and Add Word
+  # Coordinate tap: `settings_vocabulary` frame (0.040,0.571,0.920,0.069).
+  - tap:
+      x: 0.5
+      y: 0.6055
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: vocabulary_add
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Vocabulary open. Tap Add Word. Expect the editor sheet
+  # Coordinate tap: `vocabulary_add` frame (0.040,0.357,0.920,0.059) when empty.
+  - tap:
+      x: 0.5
+      y: 0.3865
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: vocabulary_term_field
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Editor open. Type the correct spelling and what it is heard as
+  # Coordinate tap: `vocabulary_term_field` frame (0.106,0.613,0.788,0.024)
+  # in the half-height sheet.
+  - tap:
+      x: 0.5
+      y: 0.625
+  - tool: keyboard
+    args:
+      text: vox.md
+  # Coordinate tap: `vocabulary_variants_field` frame (0.090,0.340,0.821,0.025)
+  # once the keyboard expands the sheet.
+  - tap:
+      x: 0.5
+      y: 0.3525
+  - tool: keyboard
+    args:
+      text: Fox MD, box dot
+  - echo: Fields filled. Save. Expect the vox.md row with its variants
+  # Coordinate tap: `vocabulary_save` frame (0.795,0.094,0.155,0.041) in the
+  # expanded sheet; the runner resolves its role to another button.
+  - tap:
+      x: 0.8725
+      y: 0.1145
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: vocabulary_entry_vox.md
+      expectedText: Heard as Fox MD · box dot
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Word saved. Go back. Expect the Settings summary to read 1 word
+  - tap:
+      id: chevron.backward
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings_vocabulary
+      expectedText: 1 word
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Summary updated. Reopen Vocabulary and the word. Expect Delete Word
+  # Coordinate tap: `settings_vocabulary` frame (0.040,0.571,0.920,0.069).
+  - tap:
+      x: 0.5
+      y: 0.6055
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: vocabulary_entry_vox.md
+      timeoutMs: 10000
+  - await: { idle: true }
+  # Coordinate tap: `vocabulary_entry_vox.md` frame (0.040,0.239,0.920,0.072).
+  - tap:
+      x: 0.5
+      y: 0.275
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: vocabulary_delete
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Editor open. Delete the word. Expect the empty state again
+  # Coordinate tap: `vocabulary_delete` frame (0.058,0.843,0.884,0.057).
+  - tap:
+      x: 0.5
+      y: 0.8715
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: vocabulary_entry_vox.md
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        text: No words yet
+      expectedText: No words yet
+      timeoutMs: 10000
