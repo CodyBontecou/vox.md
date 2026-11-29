@@ -73,6 +73,16 @@ struct CaptureEditorToolbar: View {
     var usesRingedControls = false
 
     @State private var showsAllActions = false
+    /// Full-screen panel: an action picked there runs once the sheet is gone,
+    /// so actions that present their own sheet (Sketch, Due date, Files…) can.
+    @State private var pendingSheetAction: (() -> Void)?
+
+    /// Thumb layout at rest: the rail and the round Speak corner leave too
+    /// little room for the inline panel, so "•••" opens every action, and the
+    /// bar's configuration, as a full-height sheet instead.
+    private var usesFullScreenPanel: Bool {
+        usesRingedControls && isResting && !isInline
+    }
 
     private var rowHeight: CGFloat {
         usesRingedControls ? SignalCircleButtonStyle.ringedHitSide : 40
@@ -83,7 +93,7 @@ struct CaptureEditorToolbar: View {
     }
 
     private var showsBand: Bool {
-        !isInline && (!isResting || showsAllActions)
+        !isInline && (!isResting || (showsAllActions && !usesFullScreenPanel))
     }
 
     private var pinnedActions: [CaptureToolbarAction] {
@@ -109,7 +119,9 @@ struct CaptureEditorToolbar: View {
                     .accessibilityHidden(true)
 
                 Button {
-                    if usesKeyboardAreaPanel, let presentAllActionsInKeyboardArea {
+                    if usesFullScreenPanel {
+                        showsAllActions = true
+                    } else if usesKeyboardAreaPanel, let presentAllActionsInKeyboardArea {
                         showsAllActions.toggle()
                         presentAllActionsInKeyboardArea(
                             showsAllActions ? AnyView(keyboardAreaPanel) : nil
@@ -144,6 +156,9 @@ struct CaptureEditorToolbar: View {
                         .presentationCompactAdaptation(.popover)
                         .accessibilityLabel("All quick actions")
                 }
+                .sheet(isPresented: fullScreenPanelIsPresented, onDismiss: runPendingSheetAction) {
+                    fullScreenPanel
+                }
 
                 // While typing, the band ends with a keyboard-down button.
                 if !isResting, !isInline, let dismissKeyboard {
@@ -171,7 +186,7 @@ struct CaptureEditorToolbar: View {
             // colour when the keyboard comes up.
             .background(showsBand ? Geist.bg : Color.clear)
 
-            if showsAllActions, !usesKeyboardAreaPanel, !isInline {
+            if showsAllActions, !usesKeyboardAreaPanel, !isInline, !usesFullScreenPanel {
                 allActionsPanel
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
@@ -195,6 +210,30 @@ struct CaptureEditorToolbar: View {
         guard showsAllActions else { return }
         showsAllActions = false
         presentAllActionsInKeyboardArea?(nil)
+    }
+
+    private var fullScreenPanelIsPresented: Binding<Bool> {
+        Binding(
+            get: { usesFullScreenPanel && showsAllActions },
+            set: { if !$0 { showsAllActions = false } }
+        )
+    }
+
+    /// Runs `action` now, or, from the full-screen panel, closes the sheet and
+    /// runs it once the sheet has gone.
+    private func perform(_ action: @escaping () -> Void) {
+        if usesFullScreenPanel, showsAllActions {
+            pendingSheetAction = action
+            showsAllActions = false
+        } else {
+            action()
+        }
+    }
+
+    private func runPendingSheetAction() {
+        let action = pendingSheetAction
+        pendingSheetAction = nil
+        action?()
     }
 
     private var inlinePanelIsPresented: Binding<Bool> {
@@ -279,29 +318,133 @@ struct CaptureEditorToolbar: View {
         }
     }
 
+    // MARK: Full-screen panel (thumb layout at rest)
+
+    /// Every action in roomy tiles, with the bar's pins and their editor in
+    /// the same sheet (Configure pushes instead of stacking a second sheet).
+    private var fullScreenPanel: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    onTheBarSection
+                    ForEach(CaptureQuickActionGroup.allCases) { group in
+                        VStack(alignment: .leading, spacing: 8) {
+                            sheetSectionTitle(group.title)
+                            LazyVGrid(
+                                columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3),
+                                spacing: 8
+                            ) {
+                                ForEach(group.actions) { action in
+                                    actionControl(action, style: .sheetTile)
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
+            }
+            .background(Geist.bg.ignoresSafeArea())
+            .navigationTitle(Text("Quick actions"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Done") { showsAllActions = false }
+                        .accessibilityIdentifier("capture_quick_actions_sheet_done")
+                }
+            }
+        }
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+        .accessibilityIdentifier("capture_quick_actions_sheet")
+    }
+
+    /// The pinned row as it sits on the bar, plus Configure.
+    private var onTheBarSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                sheetSectionTitle("ON THE BAR")
+                Spacer()
+                configureControl
+            }
+            if pinnedActions.isEmpty {
+                Text("Nothing pinned. Everything stays under •••.")
+                    .font(Geist.body(.subheadline))
+                    .foregroundStyle(Geist.muted)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 0) {
+                        ForEach(pinnedActions) { action in
+                            actionControl(action, style: .chip)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var configureControl: some View {
+        let label = Label("Configure", systemImage: "slider.horizontal.3")
+            .font(Geist.mono(size: 11, relativeTo: .caption2, medium: true))
+            .foregroundStyle(Geist.text)
+            .padding(.horizontal, 10)
+            .frame(height: 28)
+            .overlay(Capsule().stroke(Geist.border, lineWidth: 1))
+            .contentShape(Capsule())
+        if let routeID {
+            NavigationLink {
+                RouteQuickActionsView(presetID: routeID, preferences: preferences)
+            } label: {
+                label
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Choose which actions sit on the bar")
+            .accessibilityIdentifier("capture_quick_actions_configure")
+        } else if let configure {
+            Button {
+                perform(configure)
+            } label: {
+                label
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Choose which actions sit on the bar")
+            .accessibilityIdentifier("capture_quick_actions_configure")
+        }
+    }
+
+    private func sheetSectionTitle(_ title: LocalizedStringKey) -> some View {
+        Text(title)
+            .font(Geist.mono(size: 11, relativeTo: .caption2))
+            .tracking(0.6)
+            .foregroundStyle(Geist.muted)
+            .padding(.horizontal, 4)
+    }
+
     // MARK: Actions
 
-    private enum ControlStyle { case chip, tile }
+    private enum ControlStyle { case chip, tile, sheetTile }
 
     @ViewBuilder
     private func actionControl(_ action: CaptureToolbarAction, style: ControlStyle) -> some View {
         switch action {
         case .addMedia:
             Menu {
-                Button(action: showSketch) {
+                Button { perform(showSketch) } label: {
                     Label("Sketch", systemImage: "pencil.tip")
                 }
-                Button(action: showCamera) {
+                Button { perform(showCamera) } label: {
                     Label("Camera", systemImage: "camera")
                 }
-                Button(action: showPhotos) {
+                Button { perform(showPhotos) } label: {
                     Label("Photo", systemImage: "photo")
                 }
-                Button(action: showScreenshots) {
+                Button { perform(showScreenshots) } label: {
                     Label("Screenshot", systemImage: "rectangle.inset.filled.and.person.filled")
                 }
                 Divider()
-                Button(action: showLinkPrompt) {
+                Button { perform(showLinkPrompt) } label: {
                     Label("Web Link", systemImage: "link")
                 }
             } label: {
@@ -319,11 +462,11 @@ struct CaptureEditorToolbar: View {
 
         case .extractText:
             Menu {
-                Button(action: captureTextPages) {
+                Button { perform(captureTextPages) } label: {
                     Label("Capture Journal Pages", systemImage: "camera.viewfinder")
                 }
                 .disabled(!canCaptureTextPages)
-                Button(action: chooseTextPhotos) {
+                Button { perform(chooseTextPhotos) } label: {
                     Label("Choose Journal Photos", systemImage: "photo.on.rectangle")
                 }
             } label: {
@@ -339,12 +482,12 @@ struct CaptureEditorToolbar: View {
 
         case .formatMarkdown:
             Menu {
-                Button("Bold") { command(.bold) }
-                Button("Italic") { command(.italic) }
-                Button("Hashtag") { command(.hashtag) }
+                Button("Bold") { perform { command(.bold) } }
+                Button("Italic") { perform { command(.italic) } }
+                Button("Hashtag") { perform { command(.hashtag) } }
                 Divider()
                 ForEach(1...6, id: \.self) { level in
-                    Button("Heading \(level)") { command(.heading(level)) }
+                    Button("Heading \(level)") { perform { command(.heading(level)) } }
                 }
             } label: {
                 actionLabel(action, style: style)
@@ -353,12 +496,12 @@ struct CaptureEditorToolbar: View {
         case .heading:
             Menu {
                 ForEach(1...6, id: \.self) { level in
-                    Button("Heading \(level)") { command(.heading(level)) }
+                    Button("Heading \(level)") { perform { command(.heading(level)) } }
                 }
             } label: {
                 actionLabel(action, style: style)
             } primaryAction: {
-                command(.heading(2))
+                perform { command(.heading(2)) }
             }
 
         case .bold:
@@ -401,11 +544,11 @@ struct CaptureEditorToolbar: View {
 
         case .textCase:
             Menu {
-                Button("Lowercase") { command(.lowercase) }
-                Button("Uppercase") { command(.uppercase) }
-                Button("Sentence case") { command(.sentenceCase) }
-                Button("Capitalize case") { command(.capitalizeWords) }
-                Button("Slugify case") { command(.slugify) }
+                Button("Lowercase") { perform { command(.lowercase) } }
+                Button("Uppercase") { perform { command(.uppercase) } }
+                Button("Sentence case") { perform { command(.sentenceCase) } }
+                Button("Capitalize case") { perform { command(.capitalizeWords) } }
+                Button("Slugify case") { perform { command(.slugify) } }
             } label: {
                 actionLabel(action, style: style)
             }
@@ -417,7 +560,9 @@ struct CaptureEditorToolbar: View {
         style: ControlStyle,
         perform: @escaping () -> Void
     ) -> some View {
-        Button(action: perform) {
+        Button {
+            self.perform(perform)
+        } label: {
             actionLabel(action, style: style)
         }
         .buttonStyle(.plain)
@@ -468,6 +613,26 @@ struct CaptureEditorToolbar: View {
                     .stroke(Geist.border, lineWidth: 1)
             )
             .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(action.accessibilityLabel)
+        case .sheetTile:
+            VStack(spacing: 4) {
+                glyphView(action, size: 16)
+                    .foregroundStyle(Geist.text)
+                Text(action.shortTitle)
+                    .font(Geist.caption(.footnote))
+                    .foregroundStyle(Geist.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity, minHeight: 68)
+            .background(Geist.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(Geist.border, lineWidth: 1)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(action.accessibilityLabel)
         }

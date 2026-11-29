@@ -1,0 +1,122 @@
+# Thumb layout (phone) at rest: "•••" opens every quick action as a
+# full-height "Quick actions" sheet instead of the cramped inline panel beside
+# the rail (issue #244). Covers: open the sheet, Configure pushes the route's
+# pin editor inside the same sheet, Back, then a tile that opens its own sheet
+# (Due date) runs once the Quick actions sheet has closed; Cancel returns to
+# the capture screen at rest with "•••" collapsed.
+#
+# Prerequisites: iOS simulator (iPhone 17 / 402pt-wide layout) with a DEBUG
+#   build of Vox.md (bontecou.Voxboard) installed and microphone permission
+#   granted (`xcrun simctl privacy <udid> grant microphone bontecou.Voxboard`).
+#   `-VoxAdaptiveSeedDemo` creates the local demo vault.
+# Side effects: none beyond the demo vault seed (the due date is cancelled).
+# Selectors: the runner's directive tree carries neither the capture controls
+#   nor the sheets (as in ios-thumb-layout.yaml), so checks stay raw
+#   `tool: await-ui-element` steps, and four taps are documented coordinates.
+#   Each tap is followed by a check, so a mis-hit fails the run.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the demo vault in the thumb layout, rail on the
+      right. Expect the capture screen at rest with the quick-action row and its
+      ••• button
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - right
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 20000
+  - await:
+      idle: true
+  - echo: At rest. Tap •••; expect the full-height Quick actions sheet (not the
+      cramped inline panel)
+  # Coordinate: "•••" at the end of the quick-action row (iPhone 17, rail
+  # right, Record new showing); not in the runner tree.
+  - tap:
+      x: 0.555
+      y: 0.904
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_sheet_done
+      timeoutMs: 10000
+  - await:
+      idle: true
+  - echo: In the Quick actions sheet. Tap Configure; expect the route's pin editor
+      pushed inside the same sheet
+  # Coordinate: Configure (capture_quick_actions_configure) in the sheet's
+  # ON THE BAR header; the runner tree only sees the capture screen beneath.
+  - tap:
+      x: 0.834
+      y: 0.176
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Shown above the keyboard
+      timeoutMs: 10000
+  - await:
+      idle: true
+  - echo: In the pin editor. Tap Back; expect the Quick actions sheet again
+  - tap:
+      id: chevron.backward
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_configure
+      timeoutMs: 10000
+  - await:
+      idle: true
+  - echo: Back in Quick actions. Tap the Due date tile; expect the sheet to close
+      and the due-date picker (its own sheet) to open
+  # Coordinate: the Due date tile (INSERT row, third column) in the sheet.
+  - tap:
+      x: 0.814
+      y: 0.646
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_due_date_insert
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_quick_actions_configure
+      timeoutMs: 5000
+  - await:
+      idle: true
+  - echo: Due-date picker open. Tap Cancel; expect the capture screen at rest with
+      ••• collapsed
+  # Coordinate: Cancel in the due-date sheet's top bar.
+  - tap:
+      x: 0.147
+      y: 0.115
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_quick_actions_more
+      expectedText: Collapsed
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_due_date_insert
+      timeoutMs: 10000
