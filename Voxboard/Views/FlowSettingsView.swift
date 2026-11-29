@@ -1251,6 +1251,11 @@ struct CapturePresetEditorView: View {
             : (modelManager.selectedModel?.name ?? String(localized: "Automatic"))
     }
 
+    /// Settings › Recording Quality, which "App Default" follows.
+    private var appDefaultRecordingQuality: RecordingQuality {
+        RecordingQuality.load(from: AppConstants.sharedDefaults)
+    }
+
     private var voiceProcessingSection: some View {
         Section {
             Toggle("Transcribe Recordings", isOn: $flow.transcriptionEnabled)
@@ -1264,6 +1269,18 @@ struct CapturePresetEditorView: View {
                     .foregroundStyle(Geist.muted)
                     .accessibilityIdentifier("route_transcription_off_note")
             }
+
+            Picker("Recording Quality", selection: $flow.recordingQuality) {
+                Text("App Default (\(appDefaultRecordingQuality.displayName))").tag(RecordingQuality?.none)
+                ForEach(RecordingQuality.allCases) { quality in
+                    Text(quality.displayName).tag(Optional(quality))
+                }
+            }
+            .accessibilityIdentifier("route_recording_quality")
+
+            Text("Quality of the audio this route keeps from iPhone recordings. Apple Watch uses Settings › Recording Quality.")
+                .font(Geist.caption())
+                .foregroundStyle(Geist.muted)
 
             if flow.transcriptionEnabled {
             Picker("Transcription Model", selection: transcriptionModelOverride) {
