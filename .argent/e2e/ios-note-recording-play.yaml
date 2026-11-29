@@ -1,0 +1,131 @@
+# Replay a note's recording from the capture bar (iOS, #206): a note's
+# recording is no longer a player box at the bottom of the note. The embed
+# line stays plain Markdown (formatted and raw views), and Play in the bottom
+# bar replays it: Play -> Pause while playing, Pause pauses, Play resumes, and
+# it returns to Play when the recording ends.
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed; the notification and microphone prompts answered once (they
+#   cover the bar on a fresh install). `-VoxAdaptiveSeedDemo` creates the
+#   local "Vox Notes" demo vault and starter routes; `-VoxDebugSeedNoteRecording`
+#   writes "Voice memo.md" with a 6 s tone (attachments/Voice memo.wav)
+#   embedded at its bottom and opens it. `-VoxScreenshotUnlocked` gives access.
+# Side effects: rewrites Voice memo.md and its .wav in the demo vault; plays
+#   6 s of a 440 Hz tone; leaves the editor in the formatted view.
+# Selectors: waits stay raw `tool: await-ui-element` steps because the runner's
+#   directive tree lacks the composer controls (see capture-route-label-suffix).
+#   Taps on Play (capture_play_note_recording) and the raw/formatted toggle
+#   (capture_markdown_mode) are documented coordinate taps: the recorder
+#   resolved them to the full-screen "Toolbar" group and the editor.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the demo vault and the seeded "Voice memo"
+      note, which embeds a 6 s recording at its bottom. Expect the note open
+      with Play in the bar
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedNoteRecording
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_play_note_recording
+      expectedText: Play this note's recording
+      timeoutMs: 25000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: "![[Voice memo.wav]]"
+      timeoutMs: 10000
+  - echo: Tap Play; expect Pause while the recording plays
+  # Play (capture_play_note_recording), keyboard hidden: frame
+  # (0.199,0.863,0.129,0.059) on a 6.3-inch iPhone simulator (iPhone 17).
+  - tap:
+      x: 0.264
+      y: 0.893
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_play_note_recording
+      expectedText: Pause recording playback
+      timeoutMs: 3000
+  # Play (capture_play_note_recording), keyboard hidden: frame
+  # (0.199,0.863,0.129,0.059) on a 6.3-inch iPhone simulator (iPhone 17).
+  - tap:
+      x: 0.264
+      y: 0.893
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_play_note_recording
+      expectedText: Play this note's recording
+      timeoutMs: 3000
+  - echo: Paused. Tap Play to resume; expect Pause, then Play again once the
+      recording finishes (within 10 s)
+  # Play (capture_play_note_recording), keyboard hidden: frame
+  # (0.199,0.863,0.129,0.059) on a 6.3-inch iPhone simulator (iPhone 17).
+  - tap:
+      x: 0.264
+      y: 0.893
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_play_note_recording
+      expectedText: Pause recording playback
+      timeoutMs: 3000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_play_note_recording
+      expectedText: Play this note's recording
+      timeoutMs: 10000
+  - echo: Switch to raw Markdown; expect the toggle to offer the formatted view,
+      with the embed line still in the note
+  # Raw/formatted toggle (capture_markdown_mode): frame
+  # (0.672,0.144,0.094,0.027) on a 6.3-inch iPhone simulator (iPhone 17).
+  - tap:
+      x: 0.719
+      y: 0.158
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_markdown_mode
+      expectedText: Show formatted Markdown
+      timeoutMs: 3000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: "![[Voice memo.wav]]"
+      timeoutMs: 3000
+  - echo: Switch back to the formatted view (the toggle persists); expect Show raw
+      Markdown
+  # Raw/formatted toggle (capture_markdown_mode): frame
+  # (0.672,0.144,0.094,0.027) on a 6.3-inch iPhone simulator (iPhone 17).
+  - tap:
+      x: 0.719
+      y: 0.158
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_markdown_mode
+      expectedText: Show raw Markdown
+      timeoutMs: 3000

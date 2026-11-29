@@ -4,9 +4,11 @@ import SwiftUI
 import UIKit
 
 /// Obsidian-style live preview for the formatted editor: YAML frontmatter
-/// shows as a Properties panel and embed lines (`![[clip.wav]]`,
-/// `![](photo.jpg)`) as a player or viewer. The Markdown itself is never
-/// changed; a block shows its source again while the caret is inside it.
+/// shows as a Properties panel and image and video embed lines
+/// (`![](photo.jpg)`, `![[clip.mov]]`) as a viewer or player. Recordings
+/// (`![[clip.m4a]]`) stay plain Markdown; the capture bar's Play replays them
+/// (#206). The Markdown itself is never changed; a block shows its source
+/// again while the caret is inside it.
 enum MarkdownRichBlocks {
     struct Property: Equatable {
         var key: String
@@ -171,117 +173,6 @@ class MarkdownRichCardView: UIView {
         label.textColor = UIColor(color)
         label.adjustsFontForContentSizeCategory = false
         return label
-    }
-}
-
-/// `![[clip.wav]]` as a player: play/pause, progress and duration.
-final class MarkdownAudioEmbedView: MarkdownRichCardView {
-    static let height: CGFloat = 64
-    private let button = UIButton(type: .system)
-    private let nameLabel = MarkdownRichCardView.label(13, weight: .semibold)
-    private let timeLabel = MarkdownRichCardView.label(11.5, mono: true, color: Geist.muted)
-    private let track = UIView()
-    private let fill = UIView()
-    private var player: AVAudioPlayer?
-    private var timer: Timer?
-    private var url: URL?
-    private var fraction: CGFloat = 0
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        button.tintColor = .white
-        button.backgroundColor = UIColor(Geist.accent)
-        button.layer.cornerRadius = 20
-        button.addTarget(self, action: #selector(toggle), for: .touchUpInside)
-        track.backgroundColor = UIColor(Geist.well)
-        track.layer.cornerRadius = 2
-        fill.backgroundColor = UIColor(Geist.accent)
-        fill.layer.cornerRadius = 2
-        track.addSubview(fill)
-        [button, nameLabel, timeLabel, track].forEach(addSubview)
-        updateButton()
-        isAccessibilityElement = false
-        button.accessibilityIdentifier = "markdown_audio_embed_play"
-    }
-
-    func configure(target: String, url: URL?) {
-        nameLabel.text = (target as NSString).lastPathComponent
-        guard url != self.url else { return }
-        self.url = url
-        stop()
-        player = url.flatMap { try? AVAudioPlayer(contentsOf: $0) }
-        player?.prepareToPlay()
-        button.isEnabled = player != nil
-        timeLabel.text = player.map { Self.format($0.duration) } ?? String(localized: "File not found")
-        fraction = 0
-        updateButton()
-        setNeedsLayout()
-    }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        button.frame = CGRect(x: 12, y: (bounds.height - 40) / 2, width: 40, height: 40)
-        let textX: CGFloat = 64
-        let width = bounds.width - textX - 14
-        let timeWidth = ceil(timeLabel.sizeThatFits(CGSize(width: 200, height: 18)).width)
-        timeLabel.frame = CGRect(x: bounds.width - 14 - timeWidth, y: 12, width: timeWidth, height: 18)
-        nameLabel.frame = CGRect(x: textX, y: 12, width: max(0, timeLabel.frame.minX - textX - 8), height: 18)
-        timeLabel.textAlignment = .right
-        track.frame = CGRect(x: textX, y: 40, width: width, height: 4)
-        fill.frame = CGRect(x: 0, y: 0, width: width * fraction, height: 4)
-    }
-
-    @objc private func toggle() {
-        guard let player else { return }
-        if player.isPlaying {
-            player.pause()
-            timer?.invalidate()
-        } else {
-            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
-            try? AVAudioSession.sharedInstance().setActive(true)
-            player.play()
-            timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
-                self?.tick()
-            }
-        }
-        updateButton()
-    }
-
-    private func tick() {
-        guard let player else { return }
-        fraction = player.duration > 0 ? CGFloat(player.currentTime / player.duration) : 0
-        timeLabel.text = "\(Self.format(player.currentTime)) / \(Self.format(player.duration))"
-        if !player.isPlaying {
-            timer?.invalidate()
-            fraction = 0
-            timeLabel.text = Self.format(player.duration)
-            updateButton()
-        }
-        setNeedsLayout()
-    }
-
-    func stop() {
-        player?.stop()
-        timer?.invalidate()
-        timer = nil
-    }
-
-    private func updateButton() {
-        let playing = player?.isPlaying == true
-        button.setImage(UIImage(systemName: playing ? "pause.fill" : "play.fill"), for: .normal)
-        button.accessibilityLabel = playing
-            ? String(localized: "Pause \(nameLabel.text ?? "")")
-            : String(localized: "Play \(nameLabel.text ?? "")")
-    }
-
-    private static func format(_ seconds: TimeInterval) -> String {
-        let total = Int(seconds.rounded())
-        return String(format: "%d:%02d", total / 60, total % 60)
-    }
-
-    override func removeFromSuperview() {
-        stop()
-        super.removeFromSuperview()
     }
 }
 

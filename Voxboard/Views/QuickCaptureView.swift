@@ -203,6 +203,8 @@ struct QuickCaptureView: View {
     @State private var hasCompletedInitialLoad = false
     @State private var initialComposerFocusIsPending = false
     @State private var composerController = MarkdownComposerController()
+    /// Play in the bar: replays the open note's recordings (#206).
+    @State private var noteRecordingPlayer = NoteRecordingPlayer()
     @State private var locationService = CaptureLocationService()
     @State private var inspirationQuote = InspirationQuote.fallback
     @State private var hasLoadedInspirationQuote = false
@@ -1062,9 +1064,24 @@ struct QuickCaptureView: View {
         }
     }
 
-    private var draftLifecycleContent: CaptureViewSection {
+    /// Play stops when the note, its recordings or the recorder change.
+    private var noteRecordingPlaybackContent: CaptureViewSection {
         CaptureViewSection {
             caretFollowingContent
+                .onChange(of: viewModel.liveNoteRelativePath) { _, _ in noteRecordingPlayer.stop() }
+                .onChange(of: showsNoteRecordingControl) { _, shows in
+                    if !shows { noteRecordingPlayer.stop() }
+                }
+                .onChange(of: persistentRecorder.isSegmentActive) { _, isActive in
+                    if isActive { noteRecordingPlayer.stop() }
+                }
+                .onDisappear { noteRecordingPlayer.stop() }
+        }
+    }
+
+    private var draftLifecycleContent: CaptureViewSection {
+        CaptureViewSection {
+            noteRecordingPlaybackContent
                 .task {
                     await loadAndPresentRequestedInput()
                     handleCaptureNeedsUnlock(viewModel.needsCaptureUnlock)
@@ -3035,6 +3052,16 @@ struct QuickCaptureView: View {
                         )
                     }
 
+                    if showsNoteRecordingControl {
+                        CaptureBarLabeledControl(
+                            control: noteRecordingControl,
+                            caption: barCaption(noteRecordingPlayer.isPlaying
+                                ? String(localized: "Pause")
+                                : String(localized: "Play"))
+                        )
+                        .transition(.opacity)
+                    }
+
                     CaptureBarLabeledControl(control: voiceCaptureButton, caption: voiceCaptureCaption)
 
                     // Remote only has no note to keep editing; it always Sends.
@@ -3057,6 +3084,7 @@ struct QuickCaptureView: View {
                     }
                 }
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: showsSpeakNewNoteButton)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: showsNoteRecordingControl)
             }
             .padding(.horizontal, Geist.Spacing.four)
             .padding(.top, Geist.Spacing.three)
@@ -3098,6 +3126,57 @@ struct QuickCaptureView: View {
     /// The thumb rail's circles are the header size; the bottom bar's are larger.
     private var barControlDiameter: CGFloat {
         usesThumbLayout ? Geist.ControlHeight.medium : Geist.ControlHeight.large
+    }
+
+    /// Viewing a saved note that has a recording (an audio embed): Play
+    /// replays it from the bar (#206). Hidden while recording or typing.
+    private var showsNoteRecordingControl: Bool {
+        Self.showsNoteRecordingControl(
+            liveNotesEnabled: viewModel.liveNotesEnabled,
+            hasOpenNote: viewModel.liveNote != nil,
+            noteText: viewModel.draft.text,
+            isRecording: persistentRecorder.isAppRecordingSegmentActive
+                || persistentRecorder.isAppRecordingTranscribing,
+            isTyping: composerIsFocused
+        )
+    }
+
+    static func showsNoteRecordingControl(
+        liveNotesEnabled: Bool,
+        hasOpenNote: Bool,
+        noteText: String,
+        isRecording: Bool,
+        isTyping: Bool
+    ) -> Bool {
+        liveNotesEnabled && hasOpenNote && !isRecording && !isTyping
+            && NoteRecordingPlayer.noteHasRecording(noteText)
+    }
+
+    private var noteRecordingControl: CaptureViewSection {
+        CaptureViewSection {
+            Button(action: toggleNoteRecordingPlayback) {
+                Image(systemName: noteRecordingPlayer.isPlaying ? "pause.fill" : "play.fill")
+                    .accessibilityLabel(noteRecordingPlayer.isPlaying
+                        ? String(localized: "Pause recording playback")
+                        : String(localized: "Play this note's recording"))
+            }
+            .buttonStyle(SignalCircleButtonStyle(diameter: Geist.ControlHeight.large))
+            .accessibilityInputLabels(noteRecordingPlayer.isPlaying
+                ? [Text("Pause"), Text("Pause recording playback")]
+                : [Text("Play"), Text("Play recording")])
+            .accessibilityIdentifier("capture_play_note_recording")
+        }
+    }
+
+    private func toggleNoteRecordingPlayback() {
+        let text = viewModel.draft.text
+        let started = noteRecordingPlayer.toggle(urls: NoteRecordingPlayer.recordingURLs(
+            in: text,
+            resolve: { viewModel.liveNoteEmbedURL($0) }
+        ))
+        if !started {
+            viewModel.errorMessage = String(localized: "Vox.md can't find this note's recording in the vault.")
+        }
     }
 
     private var attachControl: CaptureViewSection {
