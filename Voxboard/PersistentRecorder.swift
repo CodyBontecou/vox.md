@@ -1394,7 +1394,8 @@ final class PersistentRecorder {
         flowId requestedFlowId: String? = nil,
         completionMode: RecordingCompletionMode? = nil,
         origin requestedOrigin: RecordingCommand.Origin? = nil,
-        draftRequestID: UUID? = nil
+        draftRequestID: UUID? = nil,
+        includesPreRoll: Bool = true
     ) {
         guard isListening else {
             lastError = String(localized: "Start listening first")
@@ -1445,7 +1446,7 @@ final class PersistentRecorder {
         segmentDraftRequestID = draftRequestID
 
         log.log("[PersistentRecorder] 🎙 In-app segment start: \(requestId) flow=\(flowId)")
-        handleStartSegment(command)
+        handleStartSegment(command, includesPreRoll: includesPreRoll)
     }
 
     /// Stop the current in-app recording segment and transcribe.
@@ -1543,7 +1544,10 @@ final class PersistentRecorder {
             flowId: flowId,
             completionMode: completionMode,
             origin: origin,
-            draftRequestID: draftRequestID
+            draftRequestID: draftRequestID,
+            // The microphone kept running, so a pre-roll would replay the end
+            // of the discarded take (or its paused stretch) into the new one.
+            includesPreRoll: false
         )
         // A one-shot's temporary microphone lease must not outlive a failed restart.
         if !isSegmentActive, shouldAutoStopListeningAfterCurrentRecording {
@@ -1900,7 +1904,21 @@ final class PersistentRecorder {
     }
 
     /// Mark the start of a transcription segment (main-thread path, kept for direct calls).
-    private func handleStartSegment(_ command: RecordingCommand) {
+    /// Where a new take starts in the rolling buffer. A normal start reaches
+    /// back `preRollSamples` to catch the first word; a restart starts at the
+    /// restart moment, so nothing from the discarded take carries over. The
+    /// journal, live transcript, kept file and Spatial take all seed from here.
+    nonisolated static func segmentStartIndex(
+        currentIndex: Int64,
+        earliestAvailableIndex: Int64,
+        preRollSamples: Int64,
+        includesPreRoll: Bool
+    ) -> Int64 {
+        guard includesPreRoll else { return currentIndex }
+        return max(currentIndex - preRollSamples, earliestAvailableIndex)
+    }
+
+    private func handleStartSegment(_ command: RecordingCommand, includesPreRoll: Bool = true) {
         guard isListening else {
             log.log("[PersistentRecorder] ❌ startSegment but not listening")
             return
@@ -1951,11 +1969,16 @@ final class PersistentRecorder {
         }
 
         // Calculate start index with pre-roll
-        let preRollSamples = Int64(preRollSeconds * whisperSampleRate)
+        let preRollSamples = includesPreRoll ? Int64(preRollSeconds * whisperSampleRate) : 0
         let currentIndex = circularBuffer.totalSamplesWritten
         let earliest = circularBuffer.earliestAvailableIndex
-        segmentStartIndex = max(currentIndex - preRollSamples, earliest)
-        log.log("[PersistentRecorder] Buffer state: totalWritten=\(currentIndex) earliest=\(earliest) segmentStart=\(max(currentIndex - preRollSamples, earliest))")
+        segmentStartIndex = Self.segmentStartIndex(
+            currentIndex: currentIndex,
+            earliestAvailableIndex: earliest,
+            preRollSamples: preRollSamples,
+            includesPreRoll: includesPreRoll
+        )
+        log.log("[PersistentRecorder] Buffer state: totalWritten=\(currentIndex) earliest=\(earliest) segmentStart=\(segmentStartIndex)")
 
         segmentRequestId = command.requestId
         segmentModelId = command.modelId
