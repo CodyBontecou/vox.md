@@ -1,0 +1,87 @@
+# Thumb layout (phone), #236: the whole bottom bar (Speak, Record new, the
+# route's quick-action pins, "•••") scrolls sideways as one strip, not just
+# the pins. Rail on the left, as on the owner's phone, so the strip opens with
+# Speak in the bottom-left corner. A swipe that starts on Speak scrolls the bar
+# and must not start a recording.
+#
+# Prerequisites: iOS simulator (iPhone-size, the strip must be wider than the
+#   screen: Speak + Record new + the demo route's 6 pins) with a DEBUG build of
+#   Vox.md (bontecou.Voxboard) installed and microphone permission granted
+#   (`xcrun simctl privacy <udid> grant microphone bontecou.Voxboard`).
+#   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault and opens
+#   its "Project sync" note, so Record new shows beside Speak.
+# Side effects: one more "Project sync" entry in today's Meetings note per run
+#   (demo seed). No recording is made.
+# Selectors: the swipes are raw coordinates along the bottom bar (y 0.905,
+#   the chips' row); each one is followed by a visibility check on stable ids
+#   (capture_voice_recording, capture_quick_actions_more), so a swipe that did
+#   not scroll fails the run.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the demo vault, thumb layout, rail on the
+      left. Expect Speak at the start of the bottom bar
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - left
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_speak_record_new_note
+      timeoutMs: 15000
+  - echo: Swipe the bar left, starting on Speak. Expect Speak to scroll off,
+      "•••" to scroll in, and no recording dock
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args: { fromX: 0.15, fromY: 0.905, toX: 0.0, toY: 0.905, durationMs: 300, momentum: false }
+        - tool: gesture-swipe
+          args: { fromX: 0.85, fromY: 0.905, toX: 0.1, toY: 0.905, durationMs: 300 }
+        - tool: gesture-swipe
+          args: { fromX: 0.85, fromY: 0.905, toX: 0.1, toY: 0.905, durationMs: 300 }
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_recording_stop_send
+      timeoutMs: 3000
+  - echo: Swipe the bar back right. Expect Speak back in its corner
+  - tool: gesture-swipe
+    args: { fromX: 0.15, fromY: 0.905, toX: 0.9, toY: 0.905, durationMs: 300 }
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 5000
