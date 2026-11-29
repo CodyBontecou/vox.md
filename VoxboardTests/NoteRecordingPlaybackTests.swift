@@ -1,0 +1,200 @@
+import AVFoundation
+import UIKit
+import XCTest
+@testable import Voxboard
+
+/// #206: a note's recording is no longer a player box at the bottom of the
+/// note. Its embed line stays plain Markdown in both views, and the capture
+/// bar's Play replays it.
+@MainActor
+final class NoteRecordingPlaybackTests: XCTestCase {
+    private let note = "# Voice memo\n\nCall the venue about Friday.\n\n![[Voice memo.m4a]]\n"
+
+    private func makeTextView(_ text: String, raw: Bool = false) -> MarkdownComposerUITextView {
+        let textView = MarkdownComposerUITextView(frame: CGRect(x: 0, y: 0, width: 390, height: 800))
+        textView.font = MarkdownComposerStyler.baseFont
+        textView.textContainerInset = UIEdgeInsets(top: 12, left: 20, bottom: 24, right: 20)
+        textView.resolveEmbedURL = { URL(fileURLWithPath: "/tmp/\($0)") }
+        textView.text = text
+        textView.showsRawMarkdown = raw
+        textView.restyleMarkdown()
+        textView.setNeedsLayout()
+        textView.layoutIfNeeded()
+        return textView
+    }
+
+    private func richCards(in textView: UITextView) -> [UIView] {
+        textView.subviews.filter { $0 is MarkdownRichCardView }
+    }
+
+    private func embedFontSize(_ textView: UITextView, _ text: String) throws -> CGFloat {
+        let range = (text as NSString).range(of: "![[Voice memo.m4a]]")
+        XCTAssertNotEqual(range.location, NSNotFound)
+        let font = try XCTUnwrap(textView.textStorage.attribute(.font, at: range.location, effectiveRange: nil) as? UIFont)
+        return font.pointSize
+    }
+
+    func testFormattedViewDrawsNoPlayerBoxForARecording() throws {
+        let textView = makeTextView(note)
+        XCTAssertTrue(richCards(in: textView).isEmpty, "the recording must not get a player box")
+        // The embed line is readable text, not hidden under a widget.
+        XCTAssertGreaterThan(try embedFontSize(textView, note), 5)
+    }
+
+    func testRawViewShowsTheRecordingEmbedAsPlainMarkdown() throws {
+        let textView = makeTextView(note, raw: true)
+        XCTAssertTrue(richCards(in: textView).isEmpty)
+        XCTAssertEqual(textView.text, note)
+        XCTAssertGreaterThan(try embedFontSize(textView, note), 5)
+    }
+
+    func testRecordingTargetsAreAudioAndVideoEmbedsInNoteOrder() {
+        let text = "![[first.m4a]]\n![](photo.jpg)\ntext ![[inline.m4a]] here\n![[take.mp4]]\n![[last.wav]]"
+        XCTAssertEqual(
+            NoteRecordingPlayer.recordingTargets(in: text).map(\.target),
+            ["first.m4a", "take.mp4", "last.wav"]
+        )
+    }
+
+    func testPlayNeedsTheRecordingFileAndAudioOnlyVideos() {
+        func embed(_ line: String) -> MarkdownRichBlocks.Embed {
+            MarkdownRichBlocks.embeds(in: line as NSString)[0]
+        }
+        let file = URL(fileURLWithPath: "/vault/clip")
+        // A recording whose file is missing (or not copied in yet) is unknown.
+        XCTAssertNil(NoteRecordingPlayer.isRecording(embed("![[a.m4a]]"), url: nil) { _ in
+            XCTFail("no file to inspect"); return nil
+        })
+        // Audio that resolves is a recording without inspecting the file.
+        XCTAssertEqual(NoteRecordingPlayer.isRecording(embed("![[a.m4a]]"), url: file) { _ in
+            XCTFail("audio needs no track check"); return nil
+        }, true)
+        // An ordinary video is not; a Spatial Audio take (no video track) is.
+        XCTAssertEqual(NoteRecordingPlayer.isRecording(embed("![[movie.mp4]]"), url: file) { _ in false }, false)
+        XCTAssertEqual(NoteRecordingPlayer.isRecording(embed("![[take.mp4]]"), url: file) { _ in true }, true)
+        XCTAssertNil(NoteRecordingPlayer.isRecording(embed("![[take.mp4]]"), url: file) { _ in nil })
+    }
+
+    func testNoteHasRecordingCombinesItsEmbeds() {
+        func has(_ text: String, _ answers: [String: Bool?]) -> Bool? {
+            NoteRecordingPlayer.noteHasRecording(text) { answers[$0.target] ?? nil }
+        }
+        XCTAssertEqual(has("![[missing.m4a]]\n![[ok.m4a]]", ["missing.m4a": nil, "ok.m4a": true]), true)
+        // Only a missing file: no Play (yet).
+        XCTAssertNil(has("![[missing.m4a]]", ["missing.m4a": nil]))
+        XCTAssertEqual(has("![[movie.mp4]]", ["movie.mp4": false]), false)
+        XCTAssertEqual(has("# Plain\n![](photo.jpg)", [:]), false)
+        XCTAssertEqual(has("", [:]), false)
+    }
+
+    func testRecordingURLsSkipMissingFilesAndVideosWithPictures() {
+        let text = "![[a.m4a]]\n![[missing.m4a]]\n![[spatial.mp4]]\n![[movie.mov]]"
+        let urls = NoteRecordingPlayer.recordingURLs(
+            in: text,
+            resolve: { $0 == "missing.m4a" ? nil : URL(fileURLWithPath: "/vault/\($0)") },
+            isAudioOnly: { $0.lastPathComponent == "spatial.mp4" }
+        )
+        XCTAssertEqual(urls.map(\.lastPathComponent), ["a.m4a", "spatial.mp4"])
+    }
+
+    func testPlayShowsOnlyForAnOpenNoteWithARecording() {
+        func shows(
+            liveNotes: Bool = true, open: Bool = true, hasRecording: Bool = true,
+            session: Bool = false, recording: Bool = false
+        ) -> Bool {
+            QuickCaptureView.showsNoteRecordingControl(
+                liveNotesEnabled: liveNotes,
+                hasOpenNote: open,
+                noteHasRecording: hasRecording,
+                isPlayingOrPaused: session,
+                isRecording: recording
+            )
+        }
+        XCTAssertTrue(shows())
+        XCTAssertFalse(shows(open: false), "a new, unsaved note has nothing to replay")
+        XCTAssertFalse(shows(hasRecording: false))
+        XCTAssertFalse(shows(liveNotes: false))
+        XCTAssertFalse(shows(recording: true))
+        // Playing or paused, it stays even if the embed line was edited away.
+        XCTAssertTrue(shows(hasRecording: false, session: true))
+    }
+
+    func testAnUnplayableRecordingStopsPlaybackAndReportsIt() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("corrupt-\(UUID().uuidString).m4a")
+        try Data("not audio".utf8).write(to: url)
+        addTeardownBlock { try? FileManager.default.removeItem(at: url) }
+
+        let player = NoteRecordingPlayer()
+        let failed = expectation(description: "failure reported")
+        player.onFailure = { failed.fulfill() }
+        XCTAssertTrue(player.play([url]))
+        wait(for: [failed], timeout: 10)
+        XCTAssertFalse(player.isPlaying, "the button must not stay on Pause")
+        XCTAssertTrue(player.queuedURLs.isEmpty)
+    }
+
+    func testPauseKeepsThePositionAndResumeContinues() throws {
+        let url = try makeTone(seconds: 3)
+        let player = NoteRecordingPlayer()
+        XCTAssertTrue(player.play([url]))
+        try waitUntil { player.currentTime > 0.3 }
+        XCTAssertTrue(player.toggle(urls: []), "Pause")
+        XCTAssertFalse(player.isPlaying)
+        XCTAssertTrue(player.hasSession, "paused, not stopped")
+        let pausedAt = player.currentTime
+        XCTAssertGreaterThan(pausedAt, 0.3)
+        // Resume continues from there; it does not ask for the files again.
+        XCTAssertTrue(player.toggle(urls: { XCTFail("resume must not restart"); return [] }()))
+        XCTAssertTrue(player.isPlaying)
+        XCTAssertGreaterThanOrEqual(player.currentTime, pausedAt)
+        player.stop()
+    }
+
+    func testALateFailureFromAnEarlierQueueDoesNotStopNewPlayback() throws {
+        let url = try makeTone(seconds: 3)
+        let player = NoteRecordingPlayer()
+        var failures = 0
+        player.onFailure = { failures += 1 }
+        XCTAssertTrue(player.play([url]))
+        let earlier = player.currentGeneration
+        XCTAssertTrue(player.play([url]))
+        player.fail(generation: earlier)
+        XCTAssertTrue(player.isPlaying)
+        XCTAssertEqual(failures, 0)
+        player.fail(generation: player.currentGeneration)
+        XCTAssertFalse(player.isPlaying)
+        XCTAssertEqual(failures, 1)
+    }
+
+    private func makeTone(seconds: Double) throws -> URL {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("tone-\(UUID().uuidString).wav")
+        let rate = 44_100.0
+        let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1))
+        let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(rate * seconds)))
+        buffer.frameLength = buffer.frameCapacity
+        let samples = try XCTUnwrap(buffer.floatChannelData?[0])
+        for frame in 0..<Int(buffer.frameLength) {
+            samples[frame] = Float(0.1 * sin(2 * Double.pi * 440 * Double(frame) / rate))
+        }
+        let file = try AVAudioFile(forWriting: url, settings: format.settings)
+        try file.write(from: buffer)
+        addTeardownBlock { try? FileManager.default.removeItem(at: url) }
+        return url
+    }
+
+    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) throws {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() {
+            guard Date() < deadline else { return XCTFail("timed out") }
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        }
+    }
+
+    func testPlayWithNothingToPlayReportsFailure() {
+        let player = NoteRecordingPlayer()
+        XCTAssertFalse(player.toggle(urls: []))
+        XCTAssertFalse(player.isPlaying)
+    }
+}

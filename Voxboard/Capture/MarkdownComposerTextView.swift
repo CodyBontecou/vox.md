@@ -659,7 +659,8 @@ final class MarkdownComposerUITextView: UITextView {
     /// Height of the widget drawn over a block.
     private func richHeight(for embed: MarkdownRichBlocks.Embed) -> CGFloat {
         switch embed.kind {
-        case .audio: return MarkdownAudioEmbedView.height
+        // Recordings are never drawn as blocks (#206).
+        case .audio: return 0
         case .video: return MarkdownVideoEmbedView.height
         case .image:
             let width = max(0, bounds.width - textContainerInset.left - textContainerInset.right)
@@ -732,7 +733,7 @@ final class MarkdownComposerUITextView: UITextView {
                 hideBlock(frontmatter.range, reserving: MarkdownPropertiesView.height(for: frontmatter.properties))
             }
         }
-        for embed in MarkdownRichBlocks.embeds(in: string) {
+        for embed in MarkdownRichBlocks.embeds(in: string) where embed.kind != .audio {
             if let frontmatter = MarkdownRichBlocks.frontmatter(in: string),
                NSIntersectionRange(frontmatter.range, embed.range).length > 0 { continue }
             if blockIsRevealed(embed.range) {
@@ -741,6 +742,9 @@ final class MarkdownComposerUITextView: UITextView {
             }
             var embed = embed
             embed.kind = displayKind(for: embed)
+            // Recordings stay plain Markdown lines (#206): the bar's Play
+            // replays them, so the note has no player box at its bottom.
+            guard embed.kind != .audio else { continue }
             embedBlocks.append(embed)
             hideBlock(embed.range, reserving: richHeight(for: embed))
         }
@@ -778,7 +782,7 @@ final class MarkdownComposerUITextView: UITextView {
         let string = textStorage.string as NSString
         var blocks: [NSRange] = []
         if let frontmatter = MarkdownRichBlocks.frontmatter(in: string) { blocks.append(frontmatter.range) }
-        blocks += MarkdownRichBlocks.embeds(in: string).map(\.range)
+        blocks += MarkdownRichBlocks.embeds(in: string).filter { $0.kind != .audio }.map(\.range)
         let revealed = Set(blocks.filter(blockIsRevealed).map(\.location))
         if revealed != revealedBlockLocations { restyleMarkdown() }
     }
@@ -833,8 +837,8 @@ final class MarkdownComposerUITextView: UITextView {
                 view = existing
             } else {
                 switch embed.kind {
-                case .audio: view = MarkdownAudioEmbedView()
-                case .video: view = MarkdownVideoEmbedView()
+                // `applyRichBlocks` never lists recordings (`.audio`).
+                case .audio, .video: view = MarkdownVideoEmbedView()
                 case .image:
                     let image = MarkdownImageEmbedView()
                     let target = embed.target
@@ -848,7 +852,6 @@ final class MarkdownComposerUITextView: UITextView {
                 embedViews[key] = view
             }
             switch view {
-            case let audio as MarkdownAudioEmbedView: audio.configure(target: embed.target, url: url)
             case let video as MarkdownVideoEmbedView: video.configure(target: embed.target, url: url)
             case let image as MarkdownImageEmbedView: image.configure(target: embed.target, url: url)
             default: break
