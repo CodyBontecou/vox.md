@@ -448,4 +448,40 @@ final class BackgroundRecordingProcessingTests: XCTestCase {
         let stored = try await store.load(id: model.draft.id)
         XCTAssertTrue(stored?.text.contains("Landed late.") == true, "the take is durable in the note's draft")
     }
+
+    func testARetryAfterARelaunchOfATakeAlreadyWrittenIsRecognisedAsDone() async throws {
+        let model = try await makeModel()
+        await openMeetingNote(in: model)
+        let noteRequestID = model.draft.requestID
+        let take = UUID(), delivery = UUID()
+        recordAndStop(model, session: take)
+        await model.startNewNote()
+        // Written, and the route dropped (its only take landed); then killed
+        // before the queue marked the job done.
+        _ = await deliver("Once.", session: take, draftRequestID: noteRequestID, deliveryID: delivery, to: model)
+
+        let relaunched = try await makeModel()
+        let retried = await deliver("Once.", session: take, draftRequestID: noteRequestID, deliveryID: delivery, to: relaunched)
+
+        XCTAssertTrue(retried, "the queue job completes instead of failing for good")
+        XCTAssertEqual(try meetingText(), "# Meeting\nAgenda\nOnce.")
+    }
+
+    func testADiscardedTakeNoLongerKeepsItsClosedNoteRoute() async throws {
+        let model = try await makeModel()
+        await openMeetingNote(in: model)
+        let noteRequestID = model.draft.requestID
+        let kept = UUID(), discarded = UUID()
+        recordAndStop(model, session: kept)
+        recordAndStop(model, session: discarded)
+        await model.startNewNote()
+        let routes = root.appendingPathComponent("closed-note-routes.json")
+
+        model.forgetClosedNoteTake(sessionID: discarded)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: routes.path), "still waiting for the other take")
+        _ = await deliver("Kept.", session: kept, draftRequestID: noteRequestID, to: model)
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: routes.path), "nothing left to wait for")
+        XCTAssertEqual(try meetingText(), "# Meeting\nAgenda\nKept.")
+    }
 }

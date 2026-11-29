@@ -85,6 +85,9 @@ public final class RecordingJobQueue {
     }
 
     public let store: RecordingJobStore
+    /// Called after a job is discarded for good, e.g. so a closed note stops
+    /// waiting for that recording's transcript.
+    public var onDiscard: (@MainActor (RecordingJob) -> Void)?
     private let executor: RecordingJobExecutor
     private let processStartedAt = Date()
     private var processingTask: Task<Void, Never>?
@@ -391,6 +394,7 @@ public final class RecordingJobQueue {
     public func discard(_ job: RecordingJob) async {
         do {
             _ = try await store.discard(id: job.id)
+            onDiscard?(job)
             await refresh()
         } catch {
             lastError = error.localizedDescription

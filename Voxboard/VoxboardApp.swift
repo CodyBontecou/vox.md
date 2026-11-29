@@ -138,6 +138,10 @@ struct VoxboardApp: App {
                 recorder?.canStartAppRecording != true || watchPipeline?.isProcessing == true
             }
         )
+        recorder.recordingQueue.onDiscard = { [weak captureViewModel] job in
+            guard let sessionID = job.liveSessionID else { return }
+            captureViewModel?.forgetClosedNoteTake(sessionID: sessionID)
+        }
         WatchRecordingController.shared.configure(
             recorder: recorder,
             usageTracker: usage,

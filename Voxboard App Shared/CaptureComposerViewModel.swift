@@ -119,9 +119,10 @@ final class QuickCaptureViewModel {
     /// Live words of routed takes, by capture session, so the transcript
     /// replaces them in the file. In memory only.
     private var closedNoteTakePreviews: [UUID: (draftRequestID: UUID, preview: LiveTranscriptDraftPreview)] = [:]
-    /// Closed-note deliveries written in this run, so a queue retry after its
-    /// route was dropped (all takes landed) is still recognised as done.
-    private var appliedClosedNoteDeliveryIDs: Set<UUID> = []
+    /// Closed-note deliveries already written, kept after their route is
+    /// dropped (all takes landed) so a queue retry, also after a relaunch,
+    /// is recognised as done. Persisted, the latest 100.
+    private var appliedClosedNoteDeliveryIDs: [UUID] = []
     /// The closing note's last save; routed takes write after it.
     private var closingNoteFlush: Task<Void, Never>?
     /// The first save swaps the draft for the saved note (#207 review): the
@@ -3740,6 +3741,22 @@ extension QuickCaptureViewModel {
         guard !hasLoadedClosedNoteRoutes else { return }
         hasLoadedClosedNoteRoutes = true
         closedNoteRoutes = closedNoteRouteStore?.load() ?? []
+        appliedClosedNoteDeliveryIDs = closedNoteRouteStore?.loadAppliedDeliveryIDs() ?? []
+    }
+
+    /// The take's job was discarded from the queue: its note stops waiting
+    /// for it, and the route goes once it waits for nothing.
+    func forgetClosedNoteTake(sessionID: UUID) {
+        loadClosedNoteRoutesIfNeeded()
+        closedNoteTakePreviews[sessionID] = nil
+        guard let index = closedNoteRoutes.firstIndex(where: { $0.pendingSessionIDs.contains(sessionID) }) else {
+            return
+        }
+        closedNoteRoutes[index].pendingSessionIDs.removeAll { $0 == sessionID }
+        if closedNoteRoutes[index].pendingSessionIDs.isEmpty {
+            closedNoteRoutes.remove(at: index)
+        }
+        closedNoteRouteStore?.save(closedNoteRoutes)
     }
 
     /// The note is closing while some of its takes are still processing:
@@ -3818,7 +3835,11 @@ extension QuickCaptureViewModel {
             return preview.commit(normalized, in: fileText)
         }) else { return false }
         if let sessionID { closedNoteTakePreviews[sessionID] = nil }
-        appliedClosedNoteDeliveryIDs.insert(deliveryID)
+        appliedClosedNoteDeliveryIDs.append(deliveryID)
+        appliedClosedNoteDeliveryIDs = Array(appliedClosedNoteDeliveryIDs.suffix(100))
+        // Before the route can be dropped below: a kill in between must not
+        // leave a retry with neither.
+        closedNoteRouteStore?.saveAppliedDeliveryIDs(appliedClosedNoteDeliveryIDs)
         // Later takes of this note that wait at the same spot go after it.
         let change = Self.edit(from: rewrite.before, to: rewrite.after)
         let location = min(preview.insertionOffset ?? change.location, change.location)
@@ -4330,6 +4351,20 @@ struct ClosedNoteRouteStore {
     func load() -> [ClosedNoteRoute] {
         guard let data = try? Data(contentsOf: fileURL) else { return [] }
         return (try? JSONDecoder().decode([ClosedNoteRoute].self, from: data)) ?? []
+    }
+
+    private var appliedDeliveriesURL: URL {
+        fileURL.deletingLastPathComponent().appendingPathComponent("closed-note-deliveries.json")
+    }
+
+    func loadAppliedDeliveryIDs() -> [UUID] {
+        guard let data = try? Data(contentsOf: appliedDeliveriesURL) else { return [] }
+        return (try? JSONDecoder().decode([UUID].self, from: data)) ?? []
+    }
+
+    func saveAppliedDeliveryIDs(_ ids: [UUID]) {
+        guard let data = try? JSONEncoder().encode(ids) else { return }
+        try? data.write(to: appliedDeliveriesURL, options: .atomic)
     }
 
     func save(_ routes: [ClosedNoteRoute]) {
