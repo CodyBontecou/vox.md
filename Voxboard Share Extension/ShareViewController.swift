@@ -48,6 +48,8 @@ private final class ShareCaptureModel {
     /// Shared page preview: thumbnail and an on-device summary of its text.
     var pageThumbnail: UIImage?
     var pageSummary: String?
+    /// Downsampled preview of the first shared image.
+    var attachmentThumbnail: UIImage?
 
     private let providers: [NSItemProvider]
     private weak var extensionContext: NSExtensionContext?
@@ -103,6 +105,7 @@ private final class ShareCaptureModel {
             }
             isLoading = false
             loadPagePreview()
+            loadAttachmentThumbnail(captureRoot: captureRoot)
         } catch is CancellationError {
             removeStagingDirectory()
             if cancellationRequested { finishCancellation() }
@@ -163,6 +166,19 @@ private final class ShareCaptureModel {
         }
         Task { @MainActor [weak self] in
             if let summary = await SharePagePreview.summary(for: url) { self?.pageSummary = summary }
+        }
+    }
+
+    /// Decodes the first staged image at preview size off the main actor, so
+    /// a large photo stays within the extension's memory limit.
+    private func loadAttachmentThumbnail(captureRoot: URL) {
+        guard let asset = CaptureAttachmentThumbnail.firstImageAsset(in: loadedPayloads) else { return }
+        let url = captureRoot.appendingPathComponent(asset.relativePath)
+        Task { @MainActor [weak self] in
+            let image = await Task.detached(priority: .userInitiated) {
+                CaptureAttachmentThumbnail.make(contentsOf: url)
+            }.value
+            if let image { self?.attachmentThumbnail = UIImage(cgImage: image) }
         }
     }
 
@@ -690,6 +706,7 @@ private extension UIColor {
 
 private struct ShareCaptureView: View {
     @Bindable var model: ShareCaptureModel
+    @FocusState private var isNoteFocused: Bool
 
     private let routeColumns = [
         GridItem(.flexible(), spacing: 8),
@@ -711,6 +728,7 @@ private struct ShareCaptureView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             fieldLabel("Add a note")
                             TextEditor(text: $model.note)
+                                .focused($isNoteFocused)
                                 .font(ShareSignal.sans(16))
                                 .foregroundStyle(ShareSignal.text)
                                 .scrollContentBackground(.hidden)
@@ -735,6 +753,7 @@ private struct ShareCaptureView: View {
                                 .disabled(model.isQueuedForLater)
                                 .accessibilityLabel("Optional capture note")
                                 .accessibilityHint("Adds text before the shared content")
+                                .accessibilityIdentifier("share.note")
                         }
 
                         if !model.presets.isEmpty {
@@ -821,6 +840,14 @@ private struct ShareCaptureView: View {
                 }
             }
             .task { await model.load() }
+            // Opens as a composer: once the shared items are ready, the note
+            // takes focus so the keyboard (Vox.md or any other, with its
+            // dictation) is up and you can write or dictate straight away.
+            .onChange(of: model.isLoading) { _, isLoading in
+                if !isLoading, model.errorMessage == nil, !model.isQueuedForLater {
+                    isNoteFocused = true
+                }
+            }
             .onChange(of: model.errorMessage) { _, message in
                 guard let message else { return }
                 UIAccessibility.post(notification: .announcement, argument: message)
@@ -836,6 +863,15 @@ private struct ShareCaptureView: View {
 
     private func previewCard(_ summary: (title: String, detail: String, symbol: String)) -> some View {
         VStack(alignment: .leading, spacing: 10) {
+            if let image = model.attachmentThumbnail {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: .infinity, maxHeight: 180)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .accessibilityHidden(true)
+                    .accessibilityIdentifier("share.attachmentPreview")
+            }
         HStack(spacing: 12) {
             Group {
                 if let thumbnail = model.pageThumbnail {
