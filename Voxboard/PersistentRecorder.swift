@@ -280,6 +280,12 @@ final class PersistentRecorder {
     #if DEBUG
     private static let runtimeQueuePauseAfterClaimArgument =
         "--runtime-queue-pause-after-claim"
+    /// UI tests on a simulator without speech recognition (#207): each
+    /// claimed draft job takes 3 s, then delivers "Background take <n>."
+    /// through the regular draft delivery path.
+    private static let runtimeQueueSyntheticTranscriptsArgument =
+        "--runtime-queue-synthetic-transcripts"
+    private var syntheticTranscriptCount = 0
     #endif
 
     // MARK: - Public State
@@ -295,6 +301,23 @@ final class PersistentRecorder {
     var ownsCaptureRoute: Bool {
         isSegmentActive || isTranscribing || isResolvingLocation
             || recordingQueue.ownsCaptureRoute
+    }
+
+    /// Whether the composer can start the next in-app recording now (#207).
+    /// Earlier app recordings keep transcribing and saving in the durable
+    /// queue meanwhile, several at once if needed; their transcripts find
+    /// their own place in the note. Keyboard dictation, file imports and
+    /// origin lookups still run one at a time.
+    var canStartAppRecording: Bool {
+        !isSegmentActive && !isResolvingLocation
+            && !(isTranscribing && !isAppRecordingTranscribing)
+            && !recordingQueue.hasCaptureLease
+    }
+
+    /// The running in-app recording's capture session: the ID its queued
+    /// transcript is delivered with.
+    var appRecordingSessionID: UUID? {
+        isAppRecordingSegmentActive ? liveCaptureSessionID : nil
     }
 
     /// A finished Quick Record no longer owns the composer's preset after its
@@ -424,6 +447,10 @@ final class PersistentRecorder {
 
     /// Preparation state for the shared system/local transcription dispatcher.
     private var isPreloadingModel: Bool = false
+
+    /// True once this listening session has started preparing speech. A
+    /// session an audio-only take opened stays false (#233).
+    private(set) var hasPreparedSpeechForListening = false
 
     // MARK: - Segment Tracking
 
@@ -678,6 +705,13 @@ final class PersistentRecorder {
                 try await Task.sleep(for: .seconds(30))
                 return RecordingJobExecutionResult()
             }
+            if ProcessInfo.processInfo.arguments.contains(
+                PersistentRecorder.runtimeQueueSyntheticTranscriptsArgument
+            ) {
+                try await Task.sleep(for: .seconds(3))
+                guard let self else { throw CancellationError() }
+                return try await self.deliverSyntheticTranscript(for: job)
+            }
             #endif
             guard let self else { throw CancellationError() }
             return try await self.executeQueuedJob(job, audioURL: audioURL, onProgress: progress)
@@ -729,10 +763,16 @@ final class PersistentRecorder {
     ///
     /// `recordingQuality` is the route's Recording Quality override for that
     /// one-shot recording; nil uses Settings › Recording Quality.
+    ///
+    /// `transcribes` is false for a one-shot recording on a route with
+    /// "Transcribe Recordings" off: listening then prepares no speech
+    /// recognition, so an audio-only take loads no model and shows no
+    /// speech errors (#233).
     func startListening(
         persistPreference: Bool = true,
         stereoEligible: Bool = false,
-        recordingQuality: RecordingQuality? = nil
+        recordingQuality: RecordingQuality? = nil,
+        transcribes: Bool = true
     ) -> Bool {
         guard !isListening else {
             log.log("[PersistentRecorder] Already listening")
@@ -746,6 +786,9 @@ final class PersistentRecorder {
                     listeningRecordingQualityOverride = nil
                     recordingQualityDidChange()
                 }
+                // Keyboard dictation always transcribes, so a session an
+                // audio-only take opened prepares speech now.
+                prepareSpeechForListening(transcribes: true)
             }
             return true
         }
@@ -808,7 +851,7 @@ final class PersistentRecorder {
         if stereoEligible, keptQuality.supportsStereo,
            RecordingChannelLayout.load(from: AppConstants.sharedDefaults) == .spatial {
             if startSpatialListening() {
-                return completeListeningStart(persistPreference: persistPreference)
+                return completeListeningStart(persistPreference: persistPreference, transcribes: transcribes)
             }
             layoutRequested = true
             // Only a device that can record Spatial Audio says it fell back
@@ -952,7 +995,7 @@ final class PersistentRecorder {
         }
 
         audioEngine = engine
-        return completeListeningStart(persistPreference: persistPreference)
+        return completeListeningStart(persistPreference: persistPreference, transcribes: transcribes)
     }
 
     /// What to tell the person when a take won't record the chosen layout.
@@ -1049,7 +1092,7 @@ final class PersistentRecorder {
 
     /// Marks listening as started and arms commands, heartbeats and
     /// observers. Shared by the engine and Spatial Audio capture paths.
-    private func completeListeningStart(persistPreference: Bool) -> Bool {
+    private func completeListeningStart(persistPreference: Bool, transcribes: Bool) -> Bool {
         isListening = true
         lastError = nil
         listeningStartedAt = Date().timeIntervalSince1970
@@ -1074,8 +1117,9 @@ final class PersistentRecorder {
         // should not re-open the microphone on the next app activation.
         AppConstants.sharedDefaults?.set(persistPreference, forKey: AppConstants.autoListenEnabledKey)
 
-        // Pre-load the default whisper model so the first transcription is fast
-        preloadModel()
+        // Pre-load the transcription backend so the first transcription is
+        // fast. An audio-only take skips it.
+        prepareSpeechForListening(transcribes: transcribes)
 
         // Observe audio session interruptions so we can auto-restart the engine
         registerInterruptionObserver()
@@ -1115,6 +1159,19 @@ final class PersistentRecorder {
         if postNotification {
             TranscriptionIPC.postListeningStateNotification()
         }
+    }
+
+    /// Preloads the transcription backend when the listening session will
+    /// transcribe, once per session. An audio-only session skips it, so a
+    /// later takeover by Keyboard Listening still prepares speech.
+    func prepareSpeechForListening(transcribes: Bool) {
+        guard transcribes else {
+            log.log("[PersistentRecorder] Transcription off for this recording; skipping speech preparation")
+            return
+        }
+        guard !hasPreparedSpeechForListening else { return }
+        hasPreparedSpeechForListening = true
+        preloadModel()
     }
 
     /// Prepare Apple Speech (including its system-managed locale asset) or an
@@ -1274,6 +1331,7 @@ final class PersistentRecorder {
 
         isListening = false
         listeningRecordingQualityOverride = nil
+        hasPreparedSpeechForListening = false
         stopListeningHeartbeat()
         stopCommandPolling()
 
@@ -1357,6 +1415,10 @@ final class PersistentRecorder {
                 recordingQuality: Self.oneShotRecordingQualityOverride(
                     completionMode: completionMode,
                     flowId: requestedFlowId
+                ),
+                transcribes: Self.oneShotTranscribes(
+                    completionMode: completionMode,
+                    flowId: requestedFlowId
                 )
             ) else {
                 shouldAutoStopListeningAfterCurrentRecording = false
@@ -1394,7 +1456,8 @@ final class PersistentRecorder {
         flowId requestedFlowId: String? = nil,
         completionMode: RecordingCompletionMode? = nil,
         origin requestedOrigin: RecordingCommand.Origin? = nil,
-        draftRequestID: UUID? = nil
+        draftRequestID: UUID? = nil,
+        includesPreRoll: Bool = true
     ) {
         guard isListening else {
             lastError = String(localized: "Start listening first")
@@ -1445,7 +1508,7 @@ final class PersistentRecorder {
         segmentDraftRequestID = draftRequestID
 
         log.log("[PersistentRecorder] 🎙 In-app segment start: \(requestId) flow=\(flowId)")
-        handleStartSegment(command)
+        handleStartSegment(command, includesPreRoll: includesPreRoll)
     }
 
     /// Stop the current in-app recording segment and transcribe.
@@ -1525,6 +1588,34 @@ final class PersistentRecorder {
         setLiveConsumersPaused(false)
         WatchRecordingController.shared.publishState()
         log.log("[PersistentRecorder] ▶️ In-app segment resumed at buffer index \(resumeIndex) (\(segmentPausedRanges.count) paused range(s) excluded)")
+    }
+
+    /// Discard the active in-app take and start a fresh one with the same
+    /// route, Stop action, origin and draft target. Listening stays up, so the
+    /// new take starts at once (no engine restart). Returns whether a new take
+    /// is recording.
+    @discardableResult
+    func restartInAppSegment() -> Bool {
+        guard isAppRecordingSegmentActive, let completionMode = segmentCompletionMode else { return false }
+        let flowId = segmentFlowId
+        let origin = segmentOrigin
+        let draftRequestID = segmentDraftRequestID
+        log.log("[PersistentRecorder] 🔁 In-app segment restart")
+        cancelSegment()
+        startInAppSegment(
+            flowId: flowId,
+            completionMode: completionMode,
+            origin: origin,
+            draftRequestID: draftRequestID,
+            // The microphone kept running, so a pre-roll would replay the end
+            // of the discarded take (or its paused stretch) into the new one.
+            includesPreRoll: false
+        )
+        // A one-shot's temporary microphone lease must not outlive a failed restart.
+        if !isSegmentActive, shouldAutoStopListeningAfterCurrentRecording {
+            stopListening()
+        }
+        return isSegmentActive
     }
 
     func toggleInAppSegmentPause() {
@@ -1875,7 +1966,21 @@ final class PersistentRecorder {
     }
 
     /// Mark the start of a transcription segment (main-thread path, kept for direct calls).
-    private func handleStartSegment(_ command: RecordingCommand) {
+    /// Where a new take starts in the rolling buffer. A normal start reaches
+    /// back `preRollSamples` to catch the first word; a restart starts at the
+    /// restart moment, so nothing from the discarded take carries over. The
+    /// journal, live transcript, kept file and Spatial take all seed from here.
+    nonisolated static func segmentStartIndex(
+        currentIndex: Int64,
+        earliestAvailableIndex: Int64,
+        preRollSamples: Int64,
+        includesPreRoll: Bool
+    ) -> Int64 {
+        guard includesPreRoll else { return currentIndex }
+        return max(currentIndex - preRollSamples, earliestAvailableIndex)
+    }
+
+    private func handleStartSegment(_ command: RecordingCommand, includesPreRoll: Bool = true) {
         guard isListening else {
             log.log("[PersistentRecorder] ❌ startSegment but not listening")
             return
@@ -1926,11 +2031,16 @@ final class PersistentRecorder {
         }
 
         // Calculate start index with pre-roll
-        let preRollSamples = Int64(preRollSeconds * whisperSampleRate)
+        let preRollSamples = includesPreRoll ? Int64(preRollSeconds * whisperSampleRate) : 0
         let currentIndex = circularBuffer.totalSamplesWritten
         let earliest = circularBuffer.earliestAvailableIndex
-        segmentStartIndex = max(currentIndex - preRollSamples, earliest)
-        log.log("[PersistentRecorder] Buffer state: totalWritten=\(currentIndex) earliest=\(earliest) segmentStart=\(max(currentIndex - preRollSamples, earliest))")
+        segmentStartIndex = Self.segmentStartIndex(
+            currentIndex: currentIndex,
+            earliestAvailableIndex: earliest,
+            preRollSamples: preRollSamples,
+            includesPreRoll: includesPreRoll
+        )
+        log.log("[PersistentRecorder] Buffer state: totalWritten=\(currentIndex) earliest=\(earliest) segmentStart=\(segmentStartIndex)")
 
         segmentRequestId = command.requestId
         segmentModelId = command.modelId
@@ -2865,7 +2975,7 @@ final class PersistentRecorder {
                 let originSnapshot = await originLocationTask?.value
                 guard originLocationTask == nil || originSnapshot != nil else {
                     self.lastError = String(localized: "Shared capture storage is unavailable. The recording was preserved.")
-                    self.recordingQueue.setCaptureActive(false)
+                    self.endStopHandoffQueuePause()
                     return
                 }
                 do {
@@ -2881,7 +2991,7 @@ final class PersistentRecorder {
                     ))
                 } catch {
                     self.lastError = String(localized: "The recording handoff could not be preserved. The original audio was preserved.")
-                    self.recordingQueue.setCaptureActive(false)
+                    self.endStopHandoffQueuePause()
                     return
                 }
                 self.enqueueAppRecording(
@@ -3491,7 +3601,7 @@ final class PersistentRecorder {
             guard let self else { return }
             defer {
                 if finishCaptureHandoff {
-                    self.recordingQueue.setCaptureActive(false)
+                    self.endStopHandoffQueuePause()
                 }
             }
             do {
@@ -3525,6 +3635,34 @@ final class PersistentRecorder {
             } catch {
                 self.lastError = String(localized: "The recording could not be queued. \(error.localizedDescription) The original audio was preserved.")
             }
+        }
+    }
+
+    #if DEBUG
+    private func deliverSyntheticTranscript(for job: RecordingJob) async throws -> RecordingJobExecutionResult {
+        guard case .captureDraft? = RecordingCompletionMode(jobDelivery: job.delivery) else {
+            return RecordingJobExecutionResult()
+        }
+        syntheticTranscriptCount += 1
+        let text = "Background take \(syntheticTranscriptCount)."
+        let delivered = await captureDraftEventHandler?(.transcript(
+            text,
+            draftRequestID: job.draftRequestID,
+            liveSessionID: job.liveSessionID,
+            deliveryID: job.id
+        )) ?? false
+        guard delivered else { throw PersistentRecordingJobError.transcriptStagingFailed }
+        return RecordingJobExecutionResult()
+    }
+    #endif
+
+    /// A stopped take's handoff finished (or failed). It lifts the queue's
+    /// capture pause only if no newer recording started meanwhile (#207):
+    /// that recording set the same pause and lifts it when it stops or is
+    /// cancelled, so the queue doesn't start new jobs under it.
+    func endStopHandoffQueuePause() {
+        if !isSegmentActive {
+            recordingQueue.setCaptureActive(false)
         }
     }
 
@@ -3575,7 +3713,11 @@ final class PersistentRecorder {
         progressRequestId = requestId
         transcriptionProgress = nil
         lastPublishedTranscriptionPercent = nil
-        lastError = nil
+        // A job can start while a newer recording runs (#207); its error or
+        // input notice (Stereo/Spatial) belongs to that take and stays.
+        if !isSegmentActive {
+            lastError = nil
+        }
         lastSpeakerDiarizationSkipReason = nil
         defer {
             isTranscribing = false
@@ -3644,6 +3786,14 @@ final class PersistentRecorder {
         } catch {
             lastSpeakerDiarizationSkipReason = nil
             lastError = "\(error.localizedDescription) The recording was preserved in the queue."
+            // A newer recording took over the live-transcript slot, so the
+            // usual cleanup no longer reaches this one's live words (#207).
+            if case .captureDraft = completionMode,
+               let sessionID = job.liveSessionID,
+               sessionID != liveCaptureSessionID,
+               let captureDraftEventHandler {
+                _ = await captureDraftEventHandler(.cancelLiveTranscript(sessionID: sessionID))
+            }
             throw error
         }
     }
@@ -3692,15 +3842,37 @@ final class PersistentRecorder {
         completionMode: RecordingCompletionMode?,
         flowId requestedFlowId: String?
     ) -> RecordingQuality? {
-        let flowId = requestedFlowId.flatMap { requested in
-            guard let flow = CapturePresetStore.flow(id: requested), flow.isEnabled else { return nil }
-            return flow.id
-        } ?? CapturePresetStore.selectedFlowId()
-        let mode = completionMode ?? .runVox(flowID: flowId)
-        let route = mode.flowID.flatMap { CapturePresetStore.flow(id: $0) }
-            ?? CapturePresetStore.flow(id: flowId)
-            ?? CapturePresetStore.selectedFlow()
+        let (mode, route) = oneShotRoute(completionMode: completionMode, flowId: requestedFlowId)
         return segmentRecordingQualityOverride(completionMode: mode, presetSnapshot: route, draftRoute: route)
+    }
+
+    /// Whether a one-shot recording about to start listening runs
+    /// speech-to-text, resolving its route the way `startInAppSegment` does.
+    /// False only for an audio-only route ("Transcribe Recordings" off).
+    static func oneShotTranscribes(
+        completionMode: RecordingCompletionMode?,
+        flowId requestedFlowId: String?,
+        defaults: UserDefaults? = AppConstants.sharedDefaults
+    ) -> Bool {
+        let (mode, route) = oneShotRoute(completionMode: completionMode, flowId: requestedFlowId, defaults: defaults)
+        return segmentTranscribes(completionMode: mode, presetSnapshot: route, draftRoute: route)
+    }
+
+    /// The completion mode and route a one-shot recording resolves to.
+    private static func oneShotRoute(
+        completionMode: RecordingCompletionMode?,
+        flowId requestedFlowId: String?,
+        defaults: UserDefaults? = AppConstants.sharedDefaults
+    ) -> (mode: RecordingCompletionMode, route: CapturePreset?) {
+        let flowId = requestedFlowId.flatMap { requested in
+            guard let flow = CapturePresetStore.flow(id: requested, defaults: defaults), flow.isEnabled else { return nil }
+            return flow.id
+        } ?? CapturePresetStore.selectedFlowId(defaults: defaults)
+        let mode = completionMode ?? .runVox(flowID: flowId)
+        let route = mode.flowID.flatMap { CapturePresetStore.flow(id: $0, defaults: defaults) }
+            ?? CapturePresetStore.flow(id: flowId, defaults: defaults)
+            ?? CapturePresetStore.selectedFlow(defaults: defaults)
+        return (mode, route)
     }
 
     /// Quality the listening session keeps audio at between recordings.
