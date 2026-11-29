@@ -14,6 +14,31 @@ allprojects {
         // ScrawlKit is a debug-only development tool from ~/.m2, present on some machines only.
         ignoredDependencies.add("dev.kitlangton.scrawl:*")
     }
+
+    // Minimum versions for transitive dependencies with published security fixes. A constraint
+    // only raises a module that is already in a graph; it never adds one.
+    // - okhttp/okio: pulled into the app by ML Kit (vision-internal-vkp); no 3.x release has the fix.
+    // - netty, guava, bouncycastle: AGP's host-side Unified Test Platform (connected tests).
+    val securityFloors = listOf(
+        "com.squareup.okhttp3:okhttp:4.9.2",
+        "com.squareup.okio:okio:3.9.1",
+        "com.google.guava:guava:33.7.2-jre",
+        "org.bouncycastle:bcprov-jdk18on:1.85",
+        "org.bouncycastle:bcpkix-jdk18on:1.85",
+        "org.bouncycastle:bcutil-jdk18on:1.85",
+    ) + listOf(
+        "buffer", "codec", "codec-http", "codec-http2", "codec-socks", "common", "handler",
+        "handler-proxy", "resolver", "transport", "transport-native-unix-common",
+    ).map { "io.netty:netty-$it:4.1.137.Final" }
+    val projectDependencies = dependencies
+    configurations.configureEach {
+        if (isCanBeDeclared) {
+            val configurationName = name
+            securityFloors.forEach { floor ->
+                projectDependencies.constraints.add(configurationName, floor) { because("security fix") }
+            }
+        }
+    }
 }
 
 val repositoryRoot = projectDir.parentFile.parentFile
