@@ -71,16 +71,33 @@ struct CaptureEditorToolbar: View {
     /// Thumb layout: chips, "•••" and Hide keyboard are drawn like the rail's
     /// route tiles (`SignalCircleButtonStyle(ringed:)`).
     var usesRingedControls = false
+    /// Thumb layout with the Route Rail on the leading edge: Speak sits in
+    /// the leading corner, so the row mirrors and puts Hide keyboard and
+    /// "•••" next to it, with the divider and the pins after them.
+    var placesControlsLeading = false
 
     @State private var showsAllActions = false
     /// Full-screen panel: an action picked there runs once the sheet is gone,
     /// so actions that present their own sheet (Sketch, Due date, Files…) can.
     @State private var pendingSheetAction: (() -> Void)?
+    /// Full-screen panel's Edit mode: a tile toggles its pin instead of
+    /// running.
+    @State private var isEditingPins = false
+
+    private var usesFullScreenPanel: Bool {
+        Self.usesFullScreenPanel(
+            usesRingedControls: usesRingedControls,
+            isResting: isResting,
+            isInline: isInline
+        )
+    }
 
     /// Thumb layout at rest: the rail and the round Speak corner leave too
     /// little room for the inline panel, so "•••" opens every action, and the
-    /// bar's configuration, as a full-height sheet instead.
-    private var usesFullScreenPanel: Bool {
+    /// bar's configuration, as a full-height sheet instead. Typing keeps the
+    /// panel in the keyboard area; the classic bar and the iPad header keep
+    /// their inline panel / popover.
+    static func usesFullScreenPanel(usesRingedControls: Bool, isResting: Bool, isInline: Bool) -> Bool {
         usesRingedControls && isResting && !isInline
     }
 
@@ -100,82 +117,105 @@ struct CaptureEditorToolbar: View {
         preferences.pinnedActions(forRoute: routeID)
     }
 
+    private var pinnedRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: usesRingedControls ? 0 : 6) {
+                ForEach(pinnedActions) { action in
+                    actionControl(action, style: .chip)
+                        .accessibilityIdentifier("capture_quick_action_\(action.rawValue)")
+                }
+            }
+            .padding(placesControlsLeading ? .trailing : .leading, 4)
+        }
+        .accessibilityLabel("Quick actions")
+    }
+
+    private var rowDivider: some View {
+        Rectangle()
+            .fill(Geist.Palette.gray500)
+            .frame(width: 1, height: 24)
+            .accessibilityHidden(true)
+    }
+
+    private var moreButton: some View {
+        Button {
+            if usesFullScreenPanel {
+                showsAllActions = true
+            } else if usesKeyboardAreaPanel, let presentAllActionsInKeyboardArea {
+                showsAllActions.toggle()
+                presentAllActionsInKeyboardArea(
+                    showsAllActions ? AnyView(keyboardAreaPanel) : nil
+                )
+            } else {
+                withAnimation(.snappy(duration: 0.2)) { showsAllActions.toggle() }
+            }
+        } label: {
+            if usesRingedControls {
+                Image(systemName: "ellipsis")
+            } else {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(showsAllActions ? Geist.bg : Geist.text)
+                    .frame(width: 44, height: 40)
+                    .background(
+                        showsAllActions ? Geist.text : Color.clear,
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    )
+                    .contentShape(Rectangle())
+            }
+        }
+        .buttonStyle(MoreButtonStyle(ringed: usesRingedControls, isOpen: showsAllActions))
+        .accessibilityLabel("All quick actions")
+        .accessibilityValue(showsAllActions ? Text("Expanded") : Text("Collapsed"))
+        .accessibilityIdentifier("capture_quick_actions_more")
+        .popover(isPresented: inlinePanelIsPresented, arrowEdge: .top) {
+            allActionsPanelContent
+                .frame(width: 380)
+                .frame(maxHeight: 420)
+                .background(Geist.Palette.gray100)
+                .presentationCompactAdaptation(.popover)
+                .accessibilityLabel("All quick actions")
+        }
+        .sheet(isPresented: fullScreenPanelIsPresented, onDismiss: runPendingSheetAction) {
+            fullScreenPanel
+        }
+    }
+
+    /// While typing, the band ends (or, mirrored, starts) with a
+    /// keyboard-down button.
+    @ViewBuilder
+    private var hideKeyboardButton: some View {
+        if !isResting, !isInline, let dismissKeyboard {
+            Button(action: dismissKeyboard) {
+                if usesRingedControls {
+                    Image(systemName: "keyboard.chevron.compact.down")
+                } else {
+                    Image(systemName: "keyboard.chevron.compact.down")
+                        .font(.system(size: 17, weight: .medium))
+                        .foregroundStyle(Geist.text)
+                        .frame(width: 44, height: 40)
+                        .contentShape(Rectangle())
+                }
+            }
+            .buttonStyle(MoreButtonStyle(ringed: usesRingedControls, isOpen: false))
+            .accessibilityLabel("Hide keyboard")
+            .accessibilityIdentifier("capture_hide_keyboard")
+        }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 6) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: usesRingedControls ? 0 : 6) {
-                        ForEach(pinnedActions) { action in
-                            actionControl(action, style: .chip)
-                        }
-                    }
-                    .padding(.leading, 4)
-                }
-                .accessibilityLabel("Quick actions")
-
-                Rectangle()
-                    .fill(Geist.Palette.gray500)
-                    .frame(width: 1, height: 24)
-                    .accessibilityHidden(true)
-
-                Button {
-                    if usesFullScreenPanel {
-                        showsAllActions = true
-                    } else if usesKeyboardAreaPanel, let presentAllActionsInKeyboardArea {
-                        showsAllActions.toggle()
-                        presentAllActionsInKeyboardArea(
-                            showsAllActions ? AnyView(keyboardAreaPanel) : nil
-                        )
-                    } else {
-                        withAnimation(.snappy(duration: 0.2)) { showsAllActions.toggle() }
-                    }
-                } label: {
-                    if usesRingedControls {
-                        Image(systemName: "ellipsis")
-                    } else {
-                        Image(systemName: "ellipsis")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(showsAllActions ? Geist.bg : Geist.text)
-                            .frame(width: 44, height: 40)
-                            .background(
-                                showsAllActions ? Geist.text : Color.clear,
-                                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            )
-                            .contentShape(Rectangle())
-                    }
-                }
-                .buttonStyle(MoreButtonStyle(ringed: usesRingedControls, isOpen: showsAllActions))
-                .accessibilityLabel("All quick actions")
-                .accessibilityValue(showsAllActions ? Text("Expanded") : Text("Collapsed"))
-                .accessibilityIdentifier("capture_quick_actions_more")
-                .popover(isPresented: inlinePanelIsPresented, arrowEdge: .top) {
-                    allActionsPanelContent
-                        .frame(width: 380)
-                        .frame(maxHeight: 420)
-                        .background(Geist.Palette.gray100)
-                        .presentationCompactAdaptation(.popover)
-                        .accessibilityLabel("All quick actions")
-                }
-                .sheet(isPresented: fullScreenPanelIsPresented, onDismiss: runPendingSheetAction) {
-                    fullScreenPanel
-                }
-
-                // While typing, the band ends with a keyboard-down button.
-                if !isResting, !isInline, let dismissKeyboard {
-                    Button(action: dismissKeyboard) {
-                        if usesRingedControls {
-                            Image(systemName: "keyboard.chevron.compact.down")
-                        } else {
-                            Image(systemName: "keyboard.chevron.compact.down")
-                                .font(.system(size: 17, weight: .medium))
-                                .foregroundStyle(Geist.text)
-                                .frame(width: 44, height: 40)
-                                .contentShape(Rectangle())
-                        }
-                    }
-                    .buttonStyle(MoreButtonStyle(ringed: usesRingedControls, isOpen: false))
-                    .accessibilityLabel("Hide keyboard")
-                    .accessibilityIdentifier("capture_hide_keyboard")
+                if placesControlsLeading {
+                    hideKeyboardButton
+                    moreButton
+                    rowDivider
+                    pinnedRow
+                } else {
+                    pinnedRow
+                    rowDivider
+                    moreButton
+                    hideKeyboardButton
                 }
             }
             .frame(height: rowHeight)
@@ -335,7 +375,8 @@ struct CaptureEditorToolbar: View {
                                 spacing: 8
                             ) {
                                 ForEach(group.actions) { action in
-                                    actionControl(action, style: .sheetTile)
+                                    sheetTile(action)
+                                        .accessibilityIdentifier("capture_quick_actions_tile_\(action.rawValue)")
                                 }
                             }
                         }
@@ -349,15 +390,62 @@ struct CaptureEditorToolbar: View {
             .navigationTitle(Text("Quick actions"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { showsAllActions = false }
-                        .accessibilityIdentifier("capture_quick_actions_sheet_done")
+                if !isEditingPins {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Done") { showsAllActions = false }
+                            .accessibilityIdentifier("capture_quick_actions_sheet_done")
+                    }
+                }
+                if routeID != nil {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(isEditingPins ? "Done" : "Edit") {
+                            withAnimation(.snappy(duration: 0.2)) { isEditingPins.toggle() }
+                        }
+                        .fontWeight(isEditingPins ? .semibold : .regular)
+                        .accessibilityHint(isEditingPins
+                            ? Text("Stop choosing which actions sit on the bar")
+                            : Text("Tap actions to pin or unpin them on the bar"))
+                        .accessibilityIdentifier("capture_quick_actions_sheet_edit")
+                    }
                 }
             }
         }
+        .onDisappear { isEditingPins = false }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .accessibilityIdentifier("capture_quick_actions_sheet")
+    }
+
+    /// A grid tile: runs its action, or in Edit mode toggles its pin and
+    /// shows a pinned / unpinned mark.
+    @ViewBuilder
+    private func sheetTile(_ action: CaptureToolbarAction) -> some View {
+        if isEditingPins, let routeID {
+            let isPinned = preferences.isPinned(action, forRoute: routeID)
+            Button {
+                withAnimation(.snappy(duration: 0.2)) {
+                    _ = preferences.togglePin(action, forRoute: routeID)
+                }
+            } label: {
+                actionLabel(action, style: .sheetTile)
+                    .overlay(alignment: .topTrailing) {
+                        Image(systemName: isPinned ? "pin.circle.fill" : "plus.circle")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(isPinned ? Geist.text : Geist.muted)
+                            .padding(6)
+                            .accessibilityHidden(true)
+                    }
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .stroke(isPinned ? Geist.text : Color.clear, lineWidth: 1.5)
+                    )
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(isPinned ? Text("Pinned") : Text("Not pinned"))
+            .accessibilityHint(isPinned ? Text("Unpins it from the bar") : Text("Pins it to the bar"))
+        } else {
+            actionControl(action, style: .sheetTile)
+        }
     }
 
     /// The pinned row as it sits on the bar, plus Configure.
@@ -376,7 +464,22 @@ struct CaptureEditorToolbar: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 0) {
                         ForEach(pinnedActions) { action in
-                            actionControl(action, style: .chip)
+                            Group {
+                                if isEditingPins, let routeID {
+                                    Button {
+                                        withAnimation(.snappy(duration: 0.2)) {
+                                            _ = preferences.togglePin(action, forRoute: routeID)
+                                        }
+                                    } label: {
+                                        actionLabel(action, style: .chip)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityHint("Unpins it from the bar")
+                                } else {
+                                    actionControl(action, style: .chip)
+                                }
+                            }
+                            .accessibilityIdentifier("capture_quick_actions_sheet_pin_\(action.rawValue)")
                         }
                     }
                 }
@@ -395,7 +498,11 @@ struct CaptureEditorToolbar: View {
             .contentShape(Capsule())
         if let routeID {
             NavigationLink {
-                RouteQuickActionsView(presetID: routeID, preferences: preferences)
+                RouteQuickActionsView(
+                    presetID: routeID,
+                    preferences: preferences,
+                    showsLargeTitle: false
+                )
             } label: {
                 label
             }

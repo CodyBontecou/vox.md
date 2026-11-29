@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" dir="ltr" data-search-section="部分" data-search-guide="指南" data-search-empty="没有与“{query}”匹配的结果">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian Tasks 查询构建器：筛选、日期、排序与分组 | Vox.md</title>
+  <meta name="description" content="免费的浏览器内 Obsidian Tasks 插件查询构建器。选择状态、日期、位置、优先级、排序与分组，检查代码块是否有错误，然后复制 tasks 代码块。内含十个可直接复制的查询。不会上传任何内容。">
+  <link rel="canonical" href="https://vox.isolated.tech/zh-hans/blog/obsidian-tasks-query-builder/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="供语言模型使用的 Vox.md 文档">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian Tasks 查询构建器：筛选、日期、排序与分组">
+  <meta property="og:description" content="免费的浏览器内 Obsidian Tasks 插件查询构建器。选择状态、日期、位置、优先级、排序与分组，检查代码块是否有错误，然后复制 tasks 代码块。内含十个可直接复制的查询。不会上传任何内容。">
+  <meta property="og:url" content="https://vox.isolated.tech/zh-hans/blog/obsidian-tasks-query-builder/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-11-29">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian Tasks 查询构建器：筛选、日期、排序与分组">
+  <meta name="twitter:description" content="免费的浏览器内 Obsidian Tasks 插件查询构建器。选择状态、日期、位置、优先级、排序与分组，检查代码块是否有错误，然后复制 tasks 代码块。内含十个可直接复制的查询。不会上传任何内容。">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidian Tasks 查询构建器：筛选、日期、排序与分组",
+  "description": "免费的浏览器内 Obsidian Tasks 插件查询构建器。选择状态、日期、位置、优先级、排序与分组，检查代码块是否有错误，然后复制 tasks 代码块。内含十个可直接复制的查询。不会上传任何内容。",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-11-29",
+  "dateModified": "2026-11-29",
+  "mainEntityOfPage": "https://vox.isolated.tech/zh-hans/blog/obsidian-tasks-query-builder/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "zh-Hans",
+  "name": "Obsidian Tasks 查询构建器：筛选、日期、排序与分组 | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/zh-hans/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "指南",
+      "item": "https://vox.isolated.tech/zh-hans/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian Tasks 查询构建器：筛选、日期、排序与分组",
+      "item": "https://vox.isolated.tech/zh-hans/blog/obsidian-tasks-query-builder/"
+    }
+  ],
+  "inLanguage": "zh-Hans",
+  "name": "Obsidian Tasks 查询构建器：筛选、日期、排序与分组 | Vox.md",
+  "description": "免费的浏览器内 Obsidian Tasks 插件查询构建器。选择状态、日期、位置、优先级、排序与分组，检查代码块是否有错误，然后复制 tasks 代码块。内含十个可直接复制的查询。不会上传任何内容。"
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-tasks-query-builder/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至指南</a>
+<nav aria-label="主导航">
+  <div class="nav-inner">
+    <a href="/zh-hans/" class="logo" aria-label="Vox.md 首页">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/zh-hans/#how">工作原理</a></li>
+      <li><a href="/zh-hans/docs/">文档</a></li>
+      <li><a href="/zh-hans/blog/">指南</a></li>
+      <li><a href="/zh-hans/compare/">比较</a></li>
+      <li><a href="/zh-hans/privacy.html">隐私</a></li>
+      <li><a href="/zh-hans/terms.html">条款</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_zh_hans_5451e7d80133">下载 Vox.md</a>
+  <details class="language-switcher"><summary>语言</summary><ul><li><a href="/blog/obsidian-tasks-query-builder/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-tasks-query-builder/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-tasks-query-builder/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-tasks-query-builder/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-tasks-query-builder/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-tasks-query-builder/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-tasks-query-builder/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-tasks-query-builder/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-tasks-query-builder/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-tasks-query-builder/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-tasks-query-builder/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-tasks-query-builder/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-tasks-query-builder/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-tasks-query-builder/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-tasks-query-builder/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-tasks-query-builder/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-tasks-query-builder/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-tasks-query-builder/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-tasks-query-builder/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-tasks-query-builder/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-tasks-query-builder/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-tasks-query-builder/" lang="zh-Hans" hreflang="zh-Hans" aria-current="page">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-tasks-query-builder/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">免费工具</div>
+        <h1 class="hero-title">Obsidian Tasks 查询构建器：筛选、日期、排序与分组</h1>
+        <p class="hero-subtitle">用控件而不是文档来构建可用的 tasks 代码块：今天到期、已逾期、来自某个文件夹、按文件分组的未完成任务。每条指令都链接到官方 Tasks 文档。</p>
+      </div>
+      <aside class="meta-card" aria-label="关于本指南">
+        <dl>
+          <div><dt>作者：</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>更新于</dt><dd><time datetime="2026-11-29">2026 年 11 月 29 日</time></dd></div>
+          <div><dt>需要</dt><dd>任何现代浏览器均可，包括 iPhone 上的 Safari。要运行这些查询，你需要安装了 Tasks 社区插件的 Obsidian。可选：用于在 iPhone 或 Mac 上通过语音捕捉任务的 Vox.md。</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian Tasks 查询构建器：筛选、日期、排序与分组">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">简短回答</div>
+        <p>Tasks 查询是一个 <code>tasks</code> 代码块，每行一条指令。每一行是一个筛选、排序、分组或布局设置，插件会列出你库中匹配的任务。 <a href="#tool">构建器</a> 会为你生成代码块。下面是最简短实用的一个，列出明天之前到期的未完成任务，也就是已逾期和今天的任务：</p>
+      </div>
+      <pre class="guide-code" id="default-query"><code>```tasks
+not done
+due before tomorrow
+```</code></pre>
+      <p>构建器完全在本页内运行。你输入的内容不会被上传，页面也不会发出网络请求。指令的拼写已对照以下内容核对： <a href="https://publish.obsidian.md/tasks/Queries/About+Queries" target="_blank" rel="noopener">Tasks 文档</a> 于 2026 年 11 月 29 日。</p>
+      <nav class="toc" aria-label="本指南中"><div class="toc-title">本指南中</div><ol>
+        <li><a href="#tool">构建你的查询</a></li>
+        <li><a href="#syntax">查询语法速览</a></li>
+        <li><a href="#examples">可直接复制的查询</a></li>
+        <li><a href="#dates">Tasks 插件能读取的日期</a></li>
+        <li><a href="#voice">收集你用语音捕捉的任务</a></li>
+        <li><a href="#troubleshooting">故障排查</a></li>
+        <li><a href="#faq">常见问题</a></li>
+      </ol></nav>
+
+      <h2 id="tool">1. 构建你的查询</h2>
+      <p class="mt-nojs" id="tq-nojs">构建器需要 JavaScript。没有它时，下方的语法表和可直接复制的查询仍可使用。</p>
+      <form class="tq-tool" id="tq-tool" aria-label="Obsidian Tasks 查询构建器" hidden>
+        <fieldset class="mt-group tq-wide">
+          <legend>预设</legend>
+          <div class="mt-actions" id="tq-presets"></div>
+          <p class="mt-hint">预设会填充表单,之后可随意编辑。</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>状态</legend>
+          <label class="mt-field" for="tq-status">显示符合以下状态的任务 <select id="tq-status" data-k="status"></select></label>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">筛选（Filters）</a>: <code>not done</code> 和 <code>done</code>.</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>同时使用多个筛选条件</legend>
+          <label class="mt-field" for="tq-mode">日期、位置和优先级筛选必须匹配 <select id="tq-mode" data-k="mode"></select></label>
+          <p class="mt-hint">OR 写作 <code>(…) OR (…)</code> 写在同一行。请参阅 <a href="https://publish.obsidian.md/tasks/Queries/Combining+Filters" target="_blank" rel="noopener">Combining Filters（组合筛选）</a>.</p>
+        </fieldset>
+        <fieldset class="mt-group tq-wide">
+          <legend>日期（Dates）</legend>
+          <div id="tq-date-rows"></div>
+          <div class="mt-actions"><button type="button" class="btn-secondary" id="tq-add-date">添加日期筛选</button></div>
+          <p class="mt-hint">Tasks 中的日期是 <code>YYYY-MM-DD</code>。参阅 <a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">筛选（Filters）</a> 和 <a href="https://publish.obsidian.md/tasks/Getting+Started/Dates" target="_blank" rel="noopener">日期（Dates）</a>.</p>
+        </fieldset>
+        <fieldset class="mt-group tq-wide">
+          <legend>位置与文本</legend>
+          <div id="tq-loc-rows"></div>
+          <div class="mt-actions"><button type="button" class="btn-secondary" id="tq-add-loc">添加位置筛选</button></div>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">筛选（Filters）</a>：路径、文件夹、文件名、标题、标签和描述。</p>
+        </fieldset>
+        <fieldset class="mt-group tq-wide">
+          <legend>优先级</legend>
+          <div id="tq-prio-rows"></div>
+          <div class="mt-actions"><button type="button" class="btn-secondary" id="tq-add-prio">添加优先级筛选</button></div>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">筛选（Filters）</a>: <code>priority is above none</code> 等类似写法。</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>排序</legend>
+          <div id="tq-sort-rows"></div>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Sorting" target="_blank" rel="noopener">Sorting（排序）</a>：第一行优先级最高。</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>分组</legend>
+          <div id="tq-group-rows"></div>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Grouping" target="_blank" rel="noopener">Grouping（分组）</a>：每个值一个标题。</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>布局</legend>
+          <label class="mt-option"><input type="checkbox" data-k="tree"> <span><code>show tree</code></span></label>
+          <label class="mt-option"><input type="checkbox" data-k="noedit"> <span><code>hide edit button</code></span></label>
+          <label class="mt-option"><input type="checkbox" data-k="nobacklink"> <span><code>hide backlink</code></span></label>
+          <label class="mt-option"><input type="checkbox" data-k="short"> <span><code>short mode</code></span></label>
+          <label class="mt-field" for="tq-limit">最多显示这么多个任务 <input type="text" id="tq-limit" data-k="limit" inputmode="numeric" autocomplete="off" placeholder="20"></label>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Layout" target="_blank" rel="noopener">布局</a> 和 <a href="https://publish.obsidian.md/tasks/Queries/Limiting" target="_blank" rel="noopener">Limiting（数量限制）</a>.</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>选项</legend>
+          <label class="mt-option"><input type="checkbox" data-k="explain"> <span><code>explain</code></span></label>
+          <label class="mt-option"><input type="checkbox" data-k="ignoreGlobal"> <span><code>ignore global query</code></span></label>
+          <label class="mt-option"><input type="checkbox" data-k="callout"> <span>用标注块包裹代码块</span></label>
+          <label class="mt-field" for="tq-callout-type">标注块类型 <input type="text" id="tq-callout-type" data-k="calloutType" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+          <label class="mt-field" for="tq-callout-title">标注块标题 <input type="text" id="tq-callout-title" data-k="calloutTitle" autocomplete="off"></label>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Explaining+Queries" target="_blank" rel="noopener">Explaining Queries（解释查询）</a>, <a href="https://publish.obsidian.md/tasks/Queries/About+Queries" target="_blank" rel="noopener">About Queries（关于查询）</a>。标注块语法属于 Obsidian，请参阅 <a href="/zh-hans/blog/obsidian-callout-generator/">标注生成器</a>.</p>
+        </fieldset>
+        <fieldset class="mt-group tq-wide">
+          <legend>你自己的指令行（可选）</legend>
+          <label class="mt-field" for="tq-extra">每行一条指令。构建器会检查它们，但会按你输入的原样写出。 <textarea id="tq-extra" data-k="extra" rows="3" spellcheck="false" autocapitalize="off"></textarea></label>
+        </fieldset>
+      </form>
+      <div class="mt-output-head" id="tq-output-head" hidden>
+        <h3 id="tq-output-title">你的查询</h3>
+        <div class="mt-actions"><button type="button" class="btn-primary" id="tq-copy">复制</button></div>
+      </div>
+      <p class="mt-status" id="tq-status-msg" role="status"></p>
+      <pre class="guide-code tq-output" id="tq-output" aria-labelledby="tq-output-title" tabindex="0" hidden><code id="tq-output-code"></code></pre>
+      <div id="tq-summary-wrap" hidden>
+        <h3 id="tq-summary-title">匹配内容</h3>
+        <ul id="tq-summary" aria-labelledby="tq-summary-title"></ul>
+      </div>
+      <div id="tq-issues-wrap" hidden>
+        <h3 id="tq-issues-title">检查</h3>
+        <ul id="tq-issues" aria-labelledby="tq-issues-title"></ul>
+      </div>
+      <div id="tq-docs-wrap" hidden>
+        <h3 id="tq-docs-title">你所用内容的文档</h3>
+        <ul id="tq-docs" aria-labelledby="tq-docs-title">
+          <li data-doc="filters"><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">筛选（Filters）</a></li>
+          <li data-doc="combining"><a href="https://publish.obsidian.md/tasks/Queries/Combining+Filters" target="_blank" rel="noopener">Combining Filters（组合筛选）</a></li>
+          <li data-doc="sorting"><a href="https://publish.obsidian.md/tasks/Queries/Sorting" target="_blank" rel="noopener">Sorting（排序）</a></li>
+          <li data-doc="grouping"><a href="https://publish.obsidian.md/tasks/Queries/Grouping" target="_blank" rel="noopener">Grouping（分组）</a></li>
+          <li data-doc="layout"><a href="https://publish.obsidian.md/tasks/Queries/Layout" target="_blank" rel="noopener">布局</a></li>
+          <li data-doc="limiting"><a href="https://publish.obsidian.md/tasks/Queries/Limiting" target="_blank" rel="noopener">Limiting（数量限制）</a></li>
+          <li data-doc="explain"><a href="https://publish.obsidian.md/tasks/Queries/Explaining+Queries" target="_blank" rel="noopener">Explaining Queries（解释查询）</a></li>
+          <li data-doc="about"><a href="https://publish.obsidian.md/tasks/Queries/About+Queries" target="_blank" rel="noopener">About Queries（关于查询）</a></li>
+        </ul>
+      </div>
+      <div hidden id="tq-messages">
+        <span data-message="copied">已复制到剪贴板。</span>
+        <span data-message="copy-failed">复制失败。请选中文本后自行复制。</span>
+        <span data-message="preset-loaded">已载入预设:{name}。</span>
+        <span data-message="remove">删除</span>
+        <span data-message="mode-and">全部满足（AND）</span>
+        <span data-message="mode-or">满足其中任意一个（OR）</span>
+        <span data-message="st-open">未完成</span>
+        <span data-message="st-done">已完成</span>
+        <span data-message="st-any">任意状态（不写状态行）</span>
+        <span data-message="none">无</span>
+        <span data-message="reverse">倒序</span>
+        <span data-message="l-field">日期字段</span>
+        <span data-message="l-cond">条件</span>
+        <span data-message="l-date">日期</span>
+        <span data-message="l-locfield">位置字段</span>
+        <span data-message="l-locneg">匹配</span>
+        <span data-message="l-locvalue">文本</span>
+        <span data-message="loc-inc">包含</span>
+        <span data-message="loc-exc">不包含</span>
+        <span data-message="l-prel">比较</span>
+        <span data-message="l-plevel">级别</span>
+        <span data-message="l-sort">排序依据</span>
+        <span data-message="l-group">分组依据</span>
+        <span data-message="s-open">未完成的任务：状态为待办、进行中或搁置。</span>
+        <span data-message="s-done">已完成的任务：状态为已完成、已取消或非任务。</span>
+        <span data-message="s-or">以下至少有一项必须成立：</span>
+        <span data-message="s-date">{field}{cond}。</span>
+        <span data-message="f-due">到期日</span>
+        <span data-message="f-scheduled">计划日期</span>
+        <span data-message="f-starts">开始日期</span>
+        <span data-message="f-happens">发生日期（开始、计划和到期中最早的一个）</span>
+        <span data-message="f-done">完成日期</span>
+        <span data-message="c-today">是今天</span>
+        <span data-message="c-tomorrow">是明天</span>
+        <span data-message="c-before-today">早于今天</span>
+        <span data-message="c-before-tomorrow">早于明天，即今天或更早</span>
+        <span data-message="c-on-or-before-today">是今天或更早</span>
+        <span data-message="c-this-week">在本周内</span>
+        <span data-message="c-next-week">在下周内</span>
+        <span data-message="c-last-week">在上周内</span>
+        <span data-message="c-this-month">在本月内</span>
+        <span data-message="c-next-month">在下月内</span>
+        <span data-message="c-before-date">早于 {date}</span>
+        <span data-message="c-after-date">晚于 {date}</span>
+        <span data-message="c-on-date">是 {date}</span>
+        <span data-message="c-none">未设置</span>
+        <span data-message="c-has">已设置</span>
+        <span data-message="s-loc-inc">{field}包含“{value}”。</span>
+        <span data-message="s-loc-exc">{field}不包含“{value}”。</span>
+        <span data-message="lf-path">文件路径</span>
+        <span data-message="lf-folder">文件夹</span>
+        <span data-message="lf-filename">文件名</span>
+        <span data-message="lf-heading">任务上方的标题</span>
+        <span data-message="lf-tags">标签</span>
+        <span data-message="lf-description">描述</span>
+        <span data-message="s-prio-is">优先级为{level}。</span>
+        <span data-message="s-prio-above">优先级高于{level}。</span>
+        <span data-message="s-prio-below">优先级低于{level}。</span>
+        <span data-message="s-prio-not">优先级不是{level}。</span>
+        <span data-message="s-sort">按 {key} 排序。</span>
+        <span data-message="s-sort-rev">按 {key} 倒序排序。</span>
+        <span data-message="s-group">按 {key} 分组。</span>
+        <span data-message="s-group-rev">按 {key} 分组，并反转分组顺序。</span>
+        <span data-message="s-tree">以树状结构显示子任务和列表项。</span>
+        <span data-message="s-noedit">隐藏每个任务上的编辑按钮。</span>
+        <span data-message="s-nobacklink">隐藏每个任务上指回文件的链接。</span>
+        <span data-message="s-short">使用简短模式：结果只显示表情符号，不显示日期或重复规则。</span>
+        <span data-message="s-limit">最多显示 {n} 个任务。</span>
+        <span data-message="s-explain">在结果开头添加一段说明，解释 Tasks 如何解读该查询。</span>
+        <span data-message="s-ignore">忽略 Tasks 设置中的 Global Query。</span>
+        <span data-message="s-extra">你自己的行：{line}</span>
+        <span data-message="s-callout">代码块被包裹在 {type} 标注块中。</span>
+        <span data-message="w-no-filter">没有设置任何筛选条件，因此查询会列出你库中的所有任务。</span>
+        <span data-message="w-empty-value">有一行筛选条件没有填值，已被省略。</span>
+        <span data-message="w-date-bad">{date} 不是 YYYY-MM-DD 格式的日期，因此该日期筛选已被省略。</span>
+        <span data-message="w-conflict-date">此查询中的{field}筛选条件相互矛盾，要求全部成立时不可能有任何匹配。</span>
+        <span data-message="w-conflict-prio">这些优先级筛选条件指向不同级别，要求全部成立时不可能有任何匹配。</span>
+        <span data-message="w-never-done">未完成的任务通常没有完成日期，所以这很可能不会匹配任何内容。</span>
+        <span data-message="i-overdue-done">逾期任务通常是未完成的。状态为已完成时，过去的到期日会匹配已完成的任务。</span>
+        <span data-message="w-or-single">OR 至少需要两个筛选条件，因此单个筛选条件会单独写成一行。</span>
+        <span data-message="w-dup">{line} 出现了两次。</span>
+        <span data-message="w-sort-dup">按 {key} 排序出现了两次。第二行没有任何作用。</span>
+        <span data-message="w-limit">数量上限必须是大于零的整数，因此已被省略。</span>
+        <span data-message="i-tag-hash">标签需要 # 号，因此已补上 #：{tag}。</span>
+        <span data-message="w-paren-end">文本 {value} 以右括号结尾。在 OR 行中，这可能会破坏查询。请改写它，或者自己编写该行，用 [ ] 代替 ( )。</span>
+        <span data-message="w-lower-op">{line} 中的布尔运算符是小写的。AND、OR、NOT 和 XOR 必须大写。</span>
+        <span data-message="w-no-delim">{line} 中的每个筛选条件都必须用一对括号括起来，例如 (…) OR (…)。</span>
+        <span data-message="w-parens">{line} 中的括号或引号没有配对。</span>
+        <span data-message="w-date-format">{line} 中的日期 {date} 不是 YYYY-MM-DD 格式，而这是 Tasks 唯一能读取的格式。</span>
+        <span data-message="i-fence">请不要写代码围栏，构建器会自动添加：{line}</span>
+        <span data-message="i-explain">查询正常后请删除 explain，因为它会在你的任务上方添加输出。</span>
+        <span data-message="i-ok">未发现问题。</span>
+      </div>
+
+      <h2 id="syntax">2. 查询语法速览</h2>
+      <p>这些是构建器写出的指令，来自 <a href="https://publish.obsidian.md/tasks/Queries/About+Queries" target="_blank" rel="noopener">About Queries（关于查询）</a> 页面及其链接的页面。每条指令单独写一行，放在 <code>tasks</code> 代码块。</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>类型</th><th>示例</th><th>文档</th></tr></thead>
+          <tbody>
+            <tr><td>状态筛选</td><td><code>not done</code>, <code>done</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">筛选（Filters）</a></td></tr>
+            <tr><td>日期筛选</td><td><code>due today</code>, <code>due before today</code>, <code>due in this week</code>, <code>no due date</code>, <code>scheduled on or before today</code>, <code>starts after 2026-12-01</code>, <code>happens before tomorrow</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">筛选（Filters）</a></td></tr>
+            <tr><td>位置筛选</td><td><code>path includes Inbox</code>, <code>folder includes Daily</code>, <code>filename includes Tasks</code>, <code>heading includes Today</code>, <code>tags include #work</code>, <code>description includes call</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">筛选（Filters）</a></td></tr>
+            <tr><td>优先级筛选</td><td><code>priority is high</code>, <code>priority is above none</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">筛选（Filters）</a></td></tr>
+            <tr><td>组合筛选条件</td><td><code>(path includes Inbox) OR (tags include #todo)</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Combining+Filters" target="_blank" rel="noopener">Combining Filters（组合筛选）</a></td></tr>
+            <tr><td>排序</td><td><code>sort by due</code>, <code>sort by priority</code>, <code>sort by path reverse</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Sorting" target="_blank" rel="noopener">Sorting（排序）</a></td></tr>
+            <tr><td>分组</td><td><code>group by filename</code>, <code>group by due</code>, <code>group by folder reverse</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Grouping" target="_blank" rel="noopener">Grouping（分组）</a></td></tr>
+            <tr><td>布局</td><td><code>show tree</code>, <code>hide edit button</code>, <code>hide backlink</code>, <code>short mode</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Layout" target="_blank" rel="noopener">布局</a></td></tr>
+            <tr><td>数量上限</td><td><code>limit 20</code> （是以下内容的缩写： <code>limit to 20 tasks</code>)</td><td><a href="https://publish.obsidian.md/tasks/Queries/Limiting" target="_blank" rel="noopener">Limiting（数量限制）</a></td></tr>
+            <tr><td>德布格</td><td><code>explain</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Explaining+Queries" target="_blank" rel="noopener">Explaining Queries（解释查询）</a></td></tr>
+            <tr><td>跳过全局查询</td><td><code>ignore global query</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/About+Queries" target="_blank" rel="noopener">About Queries（关于查询）</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>状态。</strong> Filters 页面写道 <code>not done</code> 匹配状态类型为待办、进行中或搁置的任务，而 <code>done</code> 匹配已完成、已取消和非任务。</li>
+        <li><strong>多个筛选条件。</strong> 各行以隐含的 AND 组合。要表示 OR，请使用 Combining Filters 的语法：每个筛选条件放在括号内，并用 <code>OR</code>. <code>AND</code>, <code>OR</code>, <code>NOT</code> 和 <code>XOR</code> 必须大写。其他大多数指令不区分大小写。</li>
+        <li><strong>排序与分组。</strong> 多个 <code>sort by</code> 各行按顺序生效，第一行优先级最高。添加 <code>reverse</code> 在属性后面可将其反转。Tasks 总会把它自己的默认排序追加在你的排序之后。</li>
+        <li><strong>在你的代码块之前运行的内容。</strong> 根据 About Queries，查询以 <strong>全局查询（Global Query）</strong> 来自插件设置（如果存在 <code>ignore global query</code> 存在），然后是 <strong>查询文件默认值（Query File Defaults）</strong> 来自笔记属性，然后才是你代码块中的指令。因此，全局设置的筛选会作用于你写的每个代码块，即使代码块本身没有提到它。</li>
+      </ul>
+
+      <h2 id="examples">3. 可直接复制的查询</h2>
+      <p>这些是构建器预设的纯代码版本，因此无需 JavaScript 也能使用。请替换 <code>Inbox</code>, <code>Daily</code> 以及标签名替换成你自己的。每条指令都能在上方链接的 Tasks 文档页面中找到。</p>
+      <h3>今天到期</h3>
+      <p>今天到期的未完成任务。</p>
+      <pre class="guide-code" id="example-today"><code>```tasks
+not done
+due today
+```</code></pre>
+      <h3>已逾期</h3>
+      <p>今天之前到期的未完成任务，逾期最久的排在最前。</p>
+      <pre class="guide-code" id="example-overdue"><code>```tasks
+not done
+due before today
+sort by due
+```</code></pre>
+      <h3>本周，按到期日分组</h3>
+      <p>本周到期的未完成任务，每天一个标题。</p>
+      <pre class="guide-code" id="example-week"><code>```tasks
+not done
+due in this week
+group by due
+```</code></pre>
+      <h3>仅 Inbox 笔记</h3>
+      <p>路径包含以下内容的任意文件中的未完成任务： <code>Inbox</code>.</p>
+      <pre class="guide-code" id="example-inbox"><code>```tasks
+not done
+path includes Inbox
+```</code></pre>
+      <h3>每日笔记，按文件名分组</h3>
+      <p>文件夹名称包含以下内容的未完成任务： <code>Daily</code>，每条笔记一个标题。</p>
+      <pre class="guide-code" id="example-daily"><code>```tasks
+not done
+folder includes Daily
+group by filename
+```</code></pre>
+      <h3>无到期日</h3>
+      <p>没有到期日的未完成任务，按文件路径排序。</p>
+      <pre class="guide-code" id="example-nodue"><code>```tasks
+not done
+no due date
+sort by path
+```</code></pre>
+      <h3>先按优先级，再按到期日排序</h3>
+      <p>优先级高于无的未完成任务，先按优先级再按到期日排序。Sorting 页面没有说明优先级按哪个方向排序，所以请添加 <code>reverse</code> （如果你的结果顺序反了）。</p>
+      <pre class="guide-code" id="example-priority"><code>```tasks
+not done
+priority is above none
+sort by priority
+sort by due
+```</code></pre>
+      <h3>本周已完成</h3>
+      <p>本周已完成的任务，按完成当天分组。</p>
+      <pre class="guide-code" id="example-done"><code>```tasks
+done
+done in this week
+group by done
+```</code></pre>
+      <h3>位于 Inbox 或带有 #todo 标签</h3>
+      <p>位于 Inbox 文件中或带有以下标签的未完成任务： <code>#todo</code>。这是 Combining Filters 页面中的 OR 写法，其中大写的 <code>OR</code> 并把每个筛选条件放在括号内。</p>
+      <pre class="guide-code" id="example-or"><code>```tasks
+not done
+(path includes Inbox) OR (tags include #todo)
+```</code></pre>
+      <h3>语音捕捉的收件箱</h3>
+      <p>未完成任务位于 <code>Inbox</code>，按文件分组。请参阅 <a href="#voice">语音捕捉部分</a> 了解任务如何写入那里。</p>
+      <pre class="guide-code" id="example-voice"><code>```tasks
+not done
+path includes Inbox
+group by filename
+```</code></pre>
+      <p>需要在代码块外包一层标注块吗？在构建器中勾选标注块选项，并参阅 <a href="/zh-hans/blog/obsidian-callout-generator/">标注生成器</a> 了解类型与折叠。若想要的是笔记的数据库式视图，而不是任务，请参阅 <a href="/zh-hans/blog/obsidian-bases-generator/">Bases 生成器</a>.</p>
+
+      <h2 id="dates">4. Tasks 插件能读取的日期</h2>
+      <p>日期筛选只能识别插件能解析的日期。 <a href="https://publish.obsidian.md/tasks/Getting+Started/Dates" target="_blank" rel="noopener">Dates 页面</a> 列出了这些表情符号标记，每个后面跟一个日期，格式为 <code>YYYY-MM-DD</code>:</p>
+      <ul>
+        <li><code>📅</code> 到期（due:） <code>- [ ] Send invoice 📅 2026-12-01</code></li>
+        <li><code>⏳</code> 计划</li>
+        <li><code>🛫</code> 开始</li>
+      </ul>
+      <p>同一页面写道 <code>YYYY-MM-DD</code> 是 Tasks 唯一能识别的格式，而诸如 <code>📅 today</code> 无法识别。没有此类日期的任务仍会匹配 <code>no due date</code>。要为已有清单添加日期，请使用 <a href="/zh-hans/blog/markdown-checklist-maker/">Markdown 清单生成器</a>，它可以按 Tasks 格式写入到期日。</p>
+
+      <h2 id="voice">5. 收集你用语音捕捉的任务</h2>
+      <p>Vox.md 的 <strong>任务清单</strong> 处理模式会把捕获内容转为 Markdown <code>- [ ]</code> 任务项。Route 可以把它们写入你选定的笔记，例如 <code>Inbox.md</code>，或写入某个标题下的滚动式每日笔记。随后 Tasks 插件会把它们收集起来。</p>
+      <ol>
+        <li>在 Vox.md 中，打开 <strong>设置 → 路线</strong> 并创建一个 Route。把处理模式设为 <strong>任务清单</strong> 和 <strong>应用于</strong> 到 <strong>仅语音</strong>。请参阅 <a href="/zh-hans/docs/#presets">路线文档</a>.</li>
+        <li>将它指向 <code>Inbox.md</code>，或指向某个标题下的滚动式每日笔记，例如 <code>## Tasks</code>. <a href="/zh-hans/blog/brain-dump-app-iphone/">iPhone 上的脑暴记录 App</a> 和 <a href="/zh-hans/blog/append-to-obsidian-daily-note-iphone/">追加到 Obsidian 每日笔记</a> 逐步介绍这些设置，以及 <a href="/zh-hans/blog/obsidian-daily-note-template/">每日笔记模板生成器</a> 写出笔记的结构。</li>
+        <li>在 Obsidian 中，把这段查询粘贴到任意笔记里：</li>
+      </ol>
+      <pre class="guide-code"><code>```tasks
+not done
+path includes Inbox
+group by filename
+```</code></pre>
+      <p><strong>日期。</strong> Vox.md 会写入 <code>- [ ]</code> 任务。它的 <strong>两日期设置</strong> Capture Bar 中的按钮会写入 <code>(@yyyy-MM-dd)</code>，如下列出于 <a href="/zh-hans/docs/#quick-capture">Vox.md 文档</a>，而不是 Tasks 的表情符号日期。Tasks 仍能找到这些任务，因此状态、路径、标题和标签筛选可以使用。对于到期日筛选，例如 <code>due today</code>，添加 <code>📅</code> 日期，也可以用清单制作工具添加。Vox.md 不会运行、渲染或编辑查询，也不需要插件：它只会把 Markdown 写入你的库。会议待办事项的处理方式相同，请参阅 <a href="/zh-hans/blog/obsidian-meeting-notes-template/">会议记录模板</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">用 Vox.md 把语音任务捕捉到你的库中</h2>
+        <p>把任务说出来，让它们落成 <code>- [ ]</code> 项，位于 Inbox.md 或你的每日笔记中，可直接用于 Tasks 查询。录音、转写和 Capture 需要 Vox.md Unlimited；符合条件的账户可获得 7 天免费试用。</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_zh_hans_5451e7d80133">用 Vox.md 把语音任务捕捉到你的库中</a></p>
+        <p>上方的构建器无需 App 也能完整使用。</p>
+      </section>
+
+      <h2 id="troubleshooting">6. 故障排除</h2>
+      <ul>
+        <li><strong>结果为空。</strong> 添加 <code>explain</code> 并阅读输出：它会把日期显示为真实的日历日期，并列出布尔逻辑，以及任何可能隐藏你预期任务的 Global Query 或 Query File Defaults。添加 <code>ignore global query</code> 以便在不使用全局查询的情况下测试。另外请检查任务是否不在代码块内，以及状态是否匹配： <code>not done</code> 不会列出已完成或已取消的任务。</li>
+        <li><strong>小写的 <code>and</code> 或 <code>or</code>.</strong> <code>AND</code>, <code>OR</code>, <code>NOT</code> 和 <code>XOR</code> 必须大写，且每个筛选条件都要用括号括起来： <code>(due today) OR (due tomorrow)</code>。构建器会在你自行添加的行中对此发出警告。</li>
+        <li><strong>日期筛选没有找到任何内容。</strong> Tasks 读取 <code>YYYY-MM-DD</code> 格式，并带前导零。 <code>📅 today</code> 和 <code>25/11/2026</code> 无法识别。请写成 <code>📅 2026-11-25</code>.</li>
+        <li><strong>代码块中的任务不会显示。</strong> 像这样的一行 <code>- [ ] task</code> 围栏代码块中的内容是代码，不是任务。</li>
+        <li><strong>括号混用。</strong> Combining Filters 指出每行只使用一种分隔符。不要混用 <code>( )</code> ，引号放在同一行。</li>
+      </ul>
+
+      <h2 id="faq">7. 常见问题</h2>
+      <h3>使用构建器需要安装 Tasks 插件吗？</h3>
+      <p>不需要。构建器只生成文本，并在你的浏览器中运行。要查看结果，你需要在 Obsidian 中安装 Tasks 社区插件。</p>
+      <h3>构建器会上传我的查询吗？</h3>
+      <p>不会。本页中的脚本在你的设备上生成代码块，页面不会发出任何网络请求。刷新页面会清除所有内容。</p>
+      <h3>如何获取本周到期的任务？</h3>
+      <p>使用 <code>due in this week</code> 配合 <code>not done</code>。Filters 页面列出了 <code>this</code>, <code>next</code> 和 <code>last</code> 分别对应周、月、季度和年。</p>
+      <h3>Vox.md 会写入 Tasks 的表情符号日期吗？</h3>
+      <p>不会。它写入 <code>- [ ]</code> 项，而它的 Set Due Date 按钮会写入 <code>(@yyyy-MM-dd)</code>。添加 <code>📅</code> 日期（如果你按到期日筛选）。</p>
+
+      <nav class="toc" aria-label="相关指南" id="related"><div class="toc-title">继续设置</div><ul>
+        <li><a href="/zh-hans/blog/markdown-checklist-maker/">Markdown 清单生成器</a></li>
+        <li><a href="/zh-hans/blog/obsidian-bases-generator/">Obsidian Bases 生成器</a></li>
+        <li><a href="/zh-hans/blog/obsidian-callout-generator/">Obsidian 标注生成器</a></li>
+        <li><a href="/zh-hans/blog/brain-dump-app-iphone/">iPhone 上的脑暴记录 App</a></li>
+        <li><a href="/zh-hans/blog/append-to-obsidian-daily-note-iphone/">在 iPhone 上追加到 Obsidian 每日笔记</a></li>
+        <li><a href="/zh-hans/blog/obsidian-daily-note-template/">Obsidian 每日笔记模板生成器</a></li>
+        <li><a href="/zh-hans/blog/obsidian-meeting-notes-template/">Obsidian 会议笔记模板</a></li>
+      </ul></nav>
+<style>
+.tq-tool:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.tq-tool [hidden], #tq-summary-wrap[hidden], #tq-issues-wrap[hidden], #tq-docs-wrap[hidden] { display: none; }
+.tq-wide { grid-column: 1 / -1; min-width: 0; }
+.mt-output-head[hidden], .tq-output[hidden] { display: none; }
+.tq-tool fieldset { min-width: 0; }
+.tq-tool input[type="text"], .tq-tool input[type="date"], .tq-tool textarea, .tq-tool select { font: inherit; font-family: var(--font-mono); font-size: 16px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; width: 100%; box-sizing: border-box; min-height: 44px; }
+.tq-tool textarea { resize: vertical; min-height: 90px; }
+.tq-tool input:focus-visible, .tq-tool textarea:focus-visible, .tq-tool select:focus-visible, .tq-output:focus-visible, .tq-tool button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tq-tool .mt-option { min-height: 44px; }
+.tq-tool .mt-option input { width: 22px; height: 22px; }
+.tq-tool button, .mt-actions button { font: inherit; font-size: 15px; min-height: 44px; padding: 0 18px; cursor: pointer; }
+.tq-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 8px 0; align-items: end; }
+.tq-row > * { min-width: 0; }
+.tq-output { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 32rem; overflow: auto; }
+.tq-issues-warn, .tq-issues-error { font-weight: 700; }
+#tq-summary ul { margin: 4px 0; }
+</style>
+<script>
+/* Obsidian Tasks query builder. Runs locally: no network requests. */
+(function () {
+  var FIELDS = ['due', 'scheduled', 'starts', 'happens', 'done'];
+  var NOUN = { due: 'due', scheduled: 'scheduled', starts: 'start', happens: 'happens', done: 'done' };
+  var CONDS = ['today', 'tomorrow', 'before-today', 'before-tomorrow', 'on-or-before-today', 'this-week', 'next-week', 'last-week', 'this-month', 'next-month', 'before-date', 'after-date', 'on-date', 'none', 'has'];
+  var COND_TEXT = { 'today': 'today', 'tomorrow': 'tomorrow', 'before-today': 'before today', 'before-tomorrow': 'before tomorrow', 'on-or-before-today': 'on or before today', 'this-week': 'in this week', 'next-week': 'in next week', 'last-week': 'in last week', 'this-month': 'in this month', 'next-month': 'in next month' };
+  var COND_LABEL = { 'before-date': 'before a date', 'after-date': 'after a date', 'on-date': 'on a date', 'none': 'no date', 'has': 'has a date' };
+  var DATE_CONDS = { 'before-date': 'before', 'after-date': 'after', 'on-date': 'on' };
+  var LOCS = { path: ['path includes', 'path does not include'], folder: ['folder includes', 'folder does not include'], filename: ['filename includes', 'filename does not include'], heading: ['heading includes', 'heading does not include'], tags: ['tags include', 'tags do not include'], description: ['description includes', 'description does not include'] };
+  var LOC_KEYS = ['path', 'folder', 'filename', 'heading', 'tags', 'description'];
+  var RELS = ['', 'above', 'below', 'not'];
+  var LEVELS = ['lowest', 'low', 'none', 'medium', 'high', 'highest'];
+  var SORTS = ['due', 'scheduled', 'start', 'happens', 'priority', 'path', 'filename', 'status', 'status.type', 'urgency', 'description', 'done', 'created'];
+  var GROUPS = ['filename', 'folder', 'path', 'due', 'done', 'scheduled', 'start', 'happens', 'priority', 'heading', 'status', 'tags'];
+  var STATUSES = ['not done', 'done', 'any'];
+
+  function bare(s) { return String(s == null ? '' : s).replace(/[\r\n]+/g, ' ').trim(); }
+  function isDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return false;
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
+  }
+
+  /* Check one line the user typed. Returns false when the line should be skipped. */
+  function checkExtra(line, issues) {
+    if (/^`{3}/.test(line)) { issues.push({ level: 'info', code: 'i-fence', fill: { line: line } }); return false; }
+    var re = /(^|[)\]}"]\s*|\b(?:AND|OR|XOR)\s+)(and|or|xor|not)\s*(?=[(\[{"])/gi;
+    var m;
+    while ((m = re.exec(line))) {
+      if (m[2] !== m[2].toUpperCase()) { issues.push({ level: 'warn', code: 'w-lower-op', fill: { line: line } }); break; }
+    }
+    if (/\s(AND|OR|XOR)\s/.test(line) && !/^(NOT\s*)?[(\[{"]/.test(line)) issues.push({ level: 'warn', code: 'w-no-delim', fill: { line: line } });
+    if (/^\(/.test(line) && (line.split('(').length !== line.split(')').length)) issues.push({ level: 'warn', code: 'w-parens', fill: { line: line } });
+    else if (/^"/.test(line) && (line.split('"').length - 1) % 2) issues.push({ level: 'warn', code: 'w-parens', fill: { line: line } });
+    var dre = /\b(?:due|scheduled|starts?|happens|done|created)\s+(?:(?:on|in|before|after|or)\s+)*(\d[\d\/.\-]*\d)/gi;
+    while ((m = dre.exec(line))) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(m[1])) issues.push({ level: 'warn', code: 'w-date-format', fill: { date: m[1], line: line } });
+    }
+    return true;
+  }
+
+  /* state -> { lines, output, issues, summary, docs } */
+  function build(state) {
+    state = state || {};
+    var issues = [], docs = {}, summary = [], lines = [], filters = [], dateRows = [];
+    var status = STATUSES.indexOf(state.status) !== -1 ? state.status : 'not done';
+    var or = state.mode === 'or';
+
+    if (state.ignoreGlobal) { lines.push('ignore global query'); summary.push({ code: 's-ignore' }); docs.about = 1; }
+    if (status === 'not done') { lines.push('not done'); summary.push({ code: 's-open' }); docs.filters = 1; }
+    if (status === 'done') { lines.push('done'); summary.push({ code: 's-done' }); docs.filters = 1; }
+
+    (state.dates || []).forEach(function (r) {
+      var field = FIELDS.indexOf(r.field) !== -1 ? r.field : 'due';
+      var cond = CONDS.indexOf(r.cond) !== -1 ? r.cond : 'today';
+      var text, fill = { field: field, date: bare(r.date) };
+      if (cond === 'none') text = 'no ' + NOUN[field] + ' date';
+      else if (cond === 'has') text = 'has ' + NOUN[field] + ' date';
+      else if (DATE_CONDS[cond]) {
+        if (!isDate(bare(r.date))) { issues.push({ level: 'warn', code: bare(r.date) ? 'w-date-bad' : 'w-empty-value', fill: fill }); return; }
+        text = field + ' ' + DATE_CONDS[cond] + ' ' + bare(r.date);
+      } else text = field + ' ' + COND_TEXT[cond];
+      filters.push({ text: text, code: 's-date', fill: { field: 'f-' + field, cond: 'c-' + cond, date: bare(r.date) }, msgFill: true });
+      dateRows.push({ field: field, cond: cond });
+    });
+
+    (state.locs || []).forEach(function (r) {
+      var kind = LOCS[r.kind] ? r.kind : 'path';
+      var value = bare(r.value);
+      if (!value) { issues.push({ level: 'warn', code: 'w-empty-value' }); return; }
+      if (kind === 'tags' && value.charAt(0) !== '#') { value = '#' + value; issues.push({ level: 'info', code: 'i-tag-hash', fill: { tag: value } }); }
+      if (or && /\)$/.test(value)) issues.push({ level: 'warn', code: 'w-paren-end', fill: { value: value } });
+      filters.push({ text: LOCS[kind][r.neg ? 1 : 0] + ' ' + value, code: r.neg ? 's-loc-exc' : 's-loc-inc', fill: { field: 'lf-' + kind, value: value }, msgFill: true });
+    });
+
+    var levels = [];
+    (state.prios || []).forEach(function (r) {
+      var rel = RELS.indexOf(r.rel) !== -1 ? r.rel : '';
+      var level = LEVELS.indexOf(r.level) !== -1 ? r.level : 'none';
+      filters.push({ text: 'priority is ' + (rel ? rel + ' ' : '') + level, code: 's-prio-' + (rel || 'is'), fill: { level: level } });
+      if (!rel) levels.push(level);
+    });
+
+    var seen = {}, unique = [];
+    filters.forEach(function (f) {
+      if (seen[f.text]) { issues.push({ level: 'info', code: 'w-dup', fill: { line: f.text } }); return; }
+      seen[f.text] = 1; unique.push(f);
+    });
+    filters = unique;
+    if (filters.length) docs.filters = 1;
+
+    if (!or) {
+      FIELDS.forEach(function (f) {
+        var mine = dateRows.filter(function (d) { return d.field === f; });
+        var none = mine.some(function (d) { return d.cond === 'none'; });
+        if (mine.length > 1 && none) issues.push({ level: 'warn', code: 'w-conflict-date', fill: { field: f } });
+      });
+      var distinct = levels.filter(function (l, i) { return levels.indexOf(l) === i; });
+      if (distinct.length > 1) issues.push({ level: 'warn', code: 'w-conflict-prio' });
+      if (status === 'not done' && dateRows.some(function (d) { return d.field === 'done' && d.cond !== 'none'; })) issues.push({ level: 'warn', code: 'w-never-done' });
+    }
+    if (status === 'done' && dateRows.some(function (d) { return d.field === 'due' && (d.cond === 'before-today' || d.cond === 'before-tomorrow' || d.cond === 'on-or-before-today'); })) issues.push({ level: 'info', code: 'i-overdue-done' });
+
+    if (or && filters.length >= 2) {
+      lines.push(filters.map(function (f) { return '(' + f.text + ')'; }).join(' OR '));
+      summary.push({ code: 's-or', children: filters });
+      docs.combining = 1;
+    } else {
+      if (or && filters.length === 1) issues.push({ level: 'info', code: 'w-or-single' });
+      filters.forEach(function (f) { lines.push(f.text); summary.push(f); });
+    }
+
+    var extra = String(state.extra || '').split(/\r?\n/).map(bare).filter(Boolean);
+    var hasExtra = false;
+    extra.forEach(function (l) {
+      if (checkExtra(l, issues)) { lines.push(l); summary.push({ code: 's-extra', fill: { line: l } }); hasExtra = true; }
+    });
+
+    var sortSeen = {};
+    [1, 2, 3].forEach(function (n) {
+      var k = state['sort' + n];
+      if (SORTS.indexOf(k) === -1) return;
+      var rev = !!state['sort' + n + 'r'];
+      if (sortSeen[k]) { issues.push({ level: 'info', code: 'w-sort-dup', fill: { key: k } }); return; }
+      sortSeen[k] = 1;
+      lines.push('sort by ' + k + (rev ? ' reverse' : ''));
+      summary.push({ code: rev ? 's-sort-rev' : 's-sort', fill: { key: k } });
+      docs.sorting = 1;
+    });
+    if (GROUPS.indexOf(state.group) !== -1) {
+      lines.push('group by ' + state.group + (state.groupr ? ' reverse' : ''));
+      summary.push({ code: state.groupr ? 's-group-rev' : 's-group', fill: { key: state.group } });
+      docs.grouping = 1;
+    }
+    [['tree', 'show tree', 's-tree'], ['noedit', 'hide edit button', 's-noedit'], ['nobacklink', 'hide backlink', 's-nobacklink'], ['short', 'short mode', 's-short']].forEach(function (x) {
+      if (state[x[0]]) { lines.push(x[1]); summary.push({ code: x[2] }); docs.layout = 1; }
+    });
+    var limitText = bare(state.limit);
+    if (limitText) {
+      if (/^\d+$/.test(limitText) && parseInt(limitText, 10) > 0) {
+        var n = parseInt(limitText, 10);
+        lines.push('limit ' + n); summary.push({ code: 's-limit', fill: { n: n } }); docs.limiting = 1;
+      } else issues.push({ level: 'warn', code: 'w-limit' });
+    }
+    if (state.explain) { lines.push('explain'); summary.push({ code: 's-explain' }); docs.explain = 1; issues.push({ level: 'info', code: 'i-explain' }); }
+
+    var hasFilter = status !== 'any' || filters.length || hasExtra;
+    if (!hasFilter) issues.push({ level: 'warn', code: 'w-no-filter' });
+
+    var block = ['```tasks'].concat(lines, ['```']);
+    var output = block.join('\n');
+    if (state.callout) {
+      var type = /^[A-Za-z][\w-]*$/.test(bare(state.calloutType)) ? bare(state.calloutType) : 'note';
+      var title = bare(state.calloutTitle);
+      output = ['> [!' + type + ']' + (title ? ' ' + title : '')].concat(block.map(function (l) { return '> ' + l; })).join('\n');
+      summary.push({ code: 's-callout', fill: { type: type } });
+    }
+    return { lines: lines, output: output, issues: issues, summary: summary, docs: docs };
+  }
+
+  function blank() {
+    return { status: 'not done', mode: 'and', dates: [], locs: [], prios: [], sort1: '', sort1r: false, sort2: '', sort2r: false, sort3: '', sort3r: false, group: '', groupr: false,
+      tree: false, noedit: false, nobacklink: false, short: false, limit: '', explain: false, ignoreGlobal: false, callout: false, calloutType: 'note', calloutTitle: '', extra: '' };
+  }
+  function make(extra) { var s = blank(); Object.keys(extra).forEach(function (k) { s[k] = extra[k]; }); return s; }
+  function D(field, cond, date) { return { field: field, cond: cond, date: date || '' }; }
+  function L(kind, value, neg) { return { kind: kind, value: value, neg: !!neg }; }
+  function P(rel, level) { return { rel: rel, level: level }; }
+  var PRESETS = {
+    today: { name: 'Due today', state: make({ dates: [D('due', 'today')] }) },
+    overdue: { name: 'Overdue', state: make({ dates: [D('due', 'before-today')], sort1: 'due' }) },
+    week: { name: 'This week by due date', state: make({ dates: [D('due', 'this-week')], group: 'due' }) },
+    inbox: { name: 'Inbox note only', state: make({ locs: [L('path', 'Inbox')] }) },
+    daily: { name: 'Daily notes by file', state: make({ locs: [L('folder', 'Daily')], group: 'filename' }) },
+    nodue: { name: 'No due date', state: make({ dates: [D('due', 'none')], sort1: 'path' }) },
+    priority: { name: 'By priority', state: make({ prios: [P('above', 'none')], sort1: 'priority', sort2: 'due' }) },
+    done: { name: 'Done this week', state: make({ status: 'done', dates: [D('done', 'this-week')], group: 'done' }) },
+    or: { name: 'Inbox or #todo', state: make({ mode: 'or', locs: [L('path', 'Inbox'), L('tags', '#todo')] }) },
+    voice: { name: 'Voice-captured inbox', state: make({ locs: [L('path', 'Inbox')], group: 'filename' }) }
+  };
+  var SHORTEST = make({ dates: [D('due', 'before-tomorrow')] });
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  if (typeof window !== 'undefined') {
+    window.voxTasks = { build: build, presets: PRESETS, shortest: SHORTEST, blank: blank };
+  }
+
+  var form = document.getElementById('tq-tool');
+  if (!form) return;
+  var state = clone(PRESETS.today.state);
+  var statusEl = document.getElementById('tq-status-msg');
+
+  function message(name, fill) {
+    var el = document.querySelector('#tq-messages [data-message="' + name + '"]');
+    var text = el ? el.textContent : name;
+    if (fill) Object.keys(fill).forEach(function (k) { text = text.split('{' + k + '}').join(fill[k]); });
+    return text;
+  }
+  function say(text) {
+    statusEl.textContent = '';
+    window.setTimeout(function () { statusEl.textContent = text; }, 30);
+  }
+  function el(tag, attrs, children) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { e.appendChild(c); });
+    return e;
+  }
+  function options(select, values, labels, none) {
+    select.textContent = '';
+    if (none) select.appendChild(el('option', { value: '', text: message('none') }));
+    values.forEach(function (v, i) { select.appendChild(el('option', { value: v, text: labels ? labels[i] : v })); });
+  }
+  function sel(obj, prop, label, values, labels, none) {
+    var s = el('select', { 'aria-label': label });
+    options(s, values, labels, none);
+    s.value = obj[prop];
+    s.addEventListener('change', function () { obj[prop] = s.value; if (prop === 'cond') rebuild(); else render(); });
+    return s;
+  }
+  function txt(obj, prop, label, extra) {
+    var i = el('input', Object.assign({ type: 'text', 'aria-label': label, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off' }, extra || {}));
+    i.value = obj[prop] || '';
+    i.addEventListener('input', function () { obj[prop] = i.value; render(); });
+    return i;
+  }
+  function removeBtn(list, i) {
+    var b = el('button', { type: 'button', class: 'btn-secondary', text: message('remove') });
+    b.addEventListener('click', function () { list.splice(i, 1); rebuild(); });
+    return b;
+  }
+  function fill(id, list, make) {
+    var box = document.getElementById(id);
+    box.textContent = '';
+    list.forEach(function (_, i) { box.appendChild(make(list, i)); });
+  }
+  function pairRow(box, obj, keyProp, revProp, label, values) {
+    var s = sel(obj, keyProp, label, values, null, true);
+    var cb = el('input', { type: 'checkbox', 'aria-label': label + ': ' + message('reverse') });
+    cb.checked = !!obj[revProp];
+    cb.addEventListener('change', function () { obj[revProp] = cb.checked; render(); });
+    var lab = el('label', { class: 'mt-option' }, [cb, el('span', { text: message('reverse') })]);
+    box.appendChild(el('div', { class: 'tq-row' }, [s, lab]));
+  }
+
+  function rebuild() {
+    var st = document.getElementById('tq-status');
+    options(st, STATUSES, [message('st-open'), message('st-done'), message('st-any')]);
+    var md = document.getElementById('tq-mode');
+    options(md, ['and', 'or'], [message('mode-and'), message('mode-or')]);
+    fill('tq-date-rows', state.dates, function (list, i) {
+      var r = list[i];
+      var cl = CONDS.map(function (c) { return COND_TEXT[c] || COND_LABEL[c]; });
+      var kids = [sel(r, 'field', message('l-field'), FIELDS), sel(r, 'cond', message('l-cond'), CONDS, cl)];
+      if (DATE_CONDS[r.cond]) {
+        var d = el('input', { type: 'date', 'aria-label': message('l-date') });
+        d.value = r.date || '';
+        d.addEventListener('input', function () { r.date = d.value; render(); });
+        kids.push(d);
+      }
+      kids.push(removeBtn(list, i));
+      return el('div', { class: 'tq-row' }, kids);
+    });
+    fill('tq-loc-rows', state.locs, function (list, i) {
+      var r = list[i];
+      var neg = el('select', { 'aria-label': message('l-locneg') });
+      options(neg, ['0', '1'], [message('loc-inc'), message('loc-exc')]);
+      neg.value = r.neg ? '1' : '0';
+      neg.addEventListener('change', function () { r.neg = neg.value === '1'; render(); });
+      return el('div', { class: 'tq-row' }, [sel(r, 'kind', message('l-locfield'), LOC_KEYS), neg, txt(r, 'value', message('l-locvalue')), removeBtn(list, i)]);
+    });
+    fill('tq-prio-rows', state.prios, function (list, i) {
+      var r = list[i];
+      return el('div', { class: 'tq-row' }, [sel(r, 'rel', message('l-prel'), RELS, ['is', 'is above', 'is below', 'is not']), sel(r, 'level', message('l-plevel'), LEVELS), removeBtn(list, i)]);
+    });
+    var sortBox = document.getElementById('tq-sort-rows');
+    sortBox.textContent = '';
+    [1, 2, 3].forEach(function (n) { pairRow(sortBox, state, 'sort' + n, 'sort' + n + 'r', message('l-sort'), SORTS); });
+    var groupBox = document.getElementById('tq-group-rows');
+    groupBox.textContent = '';
+    pairRow(groupBox, state, 'group', 'groupr', message('l-group'), GROUPS);
+    Array.prototype.forEach.call(form.querySelectorAll('[data-k]'), function (c) {
+      var k = c.getAttribute('data-k');
+      if (c.type === 'checkbox') c.checked = !!state[k]; else c.value = state[k];
+    });
+    render();
+  }
+
+  var code = document.getElementById('tq-output-code');
+  function describe(item) {
+    var f = {};
+    if (item.msgFill) {
+      Object.keys(item.fill).forEach(function (k) { f[k] = k === 'field' || k === 'cond' ? message(item.fill[k], item.fill) : item.fill[k]; });
+    } else f = item.fill;
+    return message(item.code, f);
+  }
+  function summaryList(items) {
+    var ul = el('ul');
+    items.forEach(function (it) {
+      var li = el('li', { text: describe(it) });
+      if (it.children) li.appendChild(summaryList(it.children));
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+  function render() {
+    var r = build(state);
+    code.textContent = r.output;
+    document.getElementById('tq-output').hidden = false;
+    document.getElementById('tq-output-head').hidden = false;
+    var sum = document.getElementById('tq-summary');
+    sum.textContent = '';
+    r.summary.forEach(function (it) {
+      var li = el('li', { text: describe(it) });
+      if (it.children) li.appendChild(summaryList(it.children));
+      sum.appendChild(li);
+    });
+    document.getElementById('tq-summary-wrap').hidden = !r.summary.length;
+    var list = document.getElementById('tq-issues');
+    list.textContent = '';
+    var seen = {};
+    (r.issues.length ? r.issues : [{ level: 'info', code: 'i-ok' }]).forEach(function (it) {
+      var text = message(it.code, it.fill);
+      if (seen[text]) return;
+      seen[text] = true;
+      list.appendChild(el('li', { class: 'tq-issues-' + it.level, text: text }));
+    });
+    document.getElementById('tq-issues-wrap').hidden = false;
+    var any = false;
+    Array.prototype.forEach.call(document.querySelectorAll('#tq-docs [data-doc]'), function (li) {
+      var on = !!r.docs[li.getAttribute('data-doc')];
+      li.hidden = !on;
+      any = any || on;
+    });
+    document.getElementById('tq-docs-wrap').hidden = !any;
+    return r;
+  }
+
+  Array.prototype.forEach.call(form.querySelectorAll('[data-k]'), function (c) {
+    var k = c.getAttribute('data-k');
+    var handler = function () { state[k] = c.type === 'checkbox' ? c.checked : c.value; render(); };
+    c.addEventListener(c.tagName === 'SELECT' || c.type === 'checkbox' ? 'change' : 'input', handler);
+  });
+  var presetBox = document.getElementById('tq-presets');
+  Object.keys(PRESETS).forEach(function (k) {
+    var b = el('button', { type: 'button', class: 'btn-secondary', text: PRESETS[k].name });
+    b.addEventListener('click', function () {
+      state = clone(PRESETS[k].state);
+      rebuild();
+      say(message('preset-loaded', { name: PRESETS[k].name }));
+    });
+    presetBox.appendChild(b);
+  });
+  document.getElementById('tq-add-date').addEventListener('click', function () { state.dates.push(D('due', 'today')); rebuild(); });
+  document.getElementById('tq-add-loc').addEventListener('click', function () { state.locs.push(L('path', '')); rebuild(); });
+  document.getElementById('tq-add-prio').addEventListener('click', function () { state.prios.push(P('above', 'none')); rebuild(); });
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+
+  document.getElementById('tq-copy').addEventListener('click', function () {
+    var text = code.textContent;
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      say(message(ok ? 'copied' : 'copy-failed'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  document.getElementById('tq-nojs').hidden = true;
+  form.hidden = false;
+  rebuild();
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/zh-hans/">首页</a></li>
+        <li><a href="/zh-hans/docs/">文档</a></li>
+        <li><a href="/zh-hans/blog/">指南</a></li>
+        <li><a href="/zh-hans/compare/">比较</a></li>
+        <li><a href="/zh-hans/privacy.html">隐私</a></li>
+        <li><a href="/zh-hans/terms.html">条款</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">支持</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_zh_hans_5451e7d80133">App Store</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · 本地笔记快速采集 · 不上传内容。</div>
+    </div>
+  <details class="language-switcher"><summary>语言</summary><ul><li><a href="/blog/obsidian-tasks-query-builder/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-tasks-query-builder/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-tasks-query-builder/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-tasks-query-builder/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-tasks-query-builder/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-tasks-query-builder/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-tasks-query-builder/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-tasks-query-builder/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-tasks-query-builder/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-tasks-query-builder/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-tasks-query-builder/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-tasks-query-builder/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-tasks-query-builder/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-tasks-query-builder/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-tasks-query-builder/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-tasks-query-builder/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-tasks-query-builder/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-tasks-query-builder/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-tasks-query-builder/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-tasks-query-builder/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-tasks-query-builder/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-tasks-query-builder/" lang="zh-Hans" hreflang="zh-Hans" aria-current="page">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-tasks-query-builder/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

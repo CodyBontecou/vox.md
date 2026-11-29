@@ -30,6 +30,41 @@ final class CaptureToolbarPreferencesTests: XCTestCase {
         XCTAssertEqual(Set(order), Set(CaptureToolbarAction.allCases))
     }
 
+    /// #244: the Quick actions sheet's Edit mode toggles pins in the same
+    /// per-route store the route's pin editor uses.
+    func testTogglePinUnpinsAndAppendsOnTheRouteRow() throws {
+        let (defaults, suiteName) = try makeDefaults()
+        let preferences = CaptureToolbarPreferences(defaults: defaults)
+        let route = "route-\(UUID().uuidString)"
+        preferences.setPinnedActions([.bold, .italic, .tag], forRoute: route)
+
+        XCTAssertFalse(preferences.togglePin(.italic, forRoute: route))
+        XCTAssertEqual(preferences.pinnedActions(forRoute: route), [.bold, .tag])
+
+        XCTAssertTrue(preferences.togglePin(.dueDate, forRoute: route))
+        XCTAssertEqual(preferences.pinnedActions(forRoute: route), [.bold, .tag, .dueDate])
+        XCTAssertTrue(preferences.isPinned(.dueDate, forRoute: route))
+        XCTAssertFalse(preferences.isPinned(.italic, forRoute: route))
+
+        // Saved: a fresh instance on the same storage sees the same row.
+        let reloaded = CaptureToolbarPreferences(defaults: try XCTUnwrap(UserDefaults(suiteName: suiteName)))
+        XCTAssertEqual(reloaded.pinnedActions(forRoute: route), [.bold, .tag, .dueDate])
+    }
+
+    func testTogglePinOnAnUncustomizedRouteStartsFromTheDefaultRow() throws {
+        let (defaults, _) = try makeDefaults()
+        let preferences = CaptureToolbarPreferences(defaults: defaults)
+        let route = "route-\(UUID().uuidString)"
+        let defaultRow = preferences.pinnedActions(forRoute: nil)
+        let first = try XCTUnwrap(defaultRow.first)
+
+        XCTAssertFalse(preferences.togglePin(first, forRoute: route))
+        XCTAssertTrue(preferences.hasCustomPins(forRoute: route))
+        XCTAssertEqual(preferences.pinnedActions(forRoute: route), Array(defaultRow.dropFirst()))
+        // The global default row is untouched.
+        XCTAssertEqual(preferences.pinnedActions(forRoute: nil), defaultRow)
+    }
+
     func testTimestampFormatHasStableKeyRawValuesAndDefault() throws {
         XCTAssertEqual(
             CapturePreferenceKeys.timestampFormat,
