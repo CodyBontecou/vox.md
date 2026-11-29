@@ -5,6 +5,41 @@ import VoxboardShared
 
 @MainActor
 final class RecordingQualityRecorderTests: XCTestCase {
+    /// #205: Restart discards the take while the microphone keeps running. The
+    /// new take must start at the restart moment, not 2 s back like a normal
+    /// start, or it would open with the discarded take's last words.
+    func testRestartedTakeStartsAtTheRestartMomentWithoutPreRoll() {
+        let buffer = CircularAudioBuffer(capacity: 16_000 * 10)
+        let discarded: Float = 1
+        let fresh: Float = 0.5
+        buffer.append([Float](repeating: discarded, count: 16_000 * 3))
+        let restartIndex = buffer.totalSamplesWritten
+        let preRoll = Int64(2 * 16_000)
+
+        let restartStart = PersistentRecorder.segmentStartIndex(
+            currentIndex: restartIndex,
+            earliestAvailableIndex: buffer.earliestAvailableIndex,
+            preRollSamples: preRoll,
+            includesPreRoll: false
+        )
+        let normalStart = PersistentRecorder.segmentStartIndex(
+            currentIndex: restartIndex,
+            earliestAvailableIndex: buffer.earliestAvailableIndex,
+            preRollSamples: preRoll,
+            includesPreRoll: true
+        )
+        XCTAssertEqual(restartStart, restartIndex)
+        XCTAssertEqual(normalStart, restartIndex - preRoll, "a normal start keeps its pre-roll")
+
+        buffer.append([Float](repeating: fresh, count: 16_000))
+        let restarted = PersistentRecorder.extractSegmentSamples(
+            from: buffer, startIndex: restartStart,
+            endIndex: buffer.totalSamplesWritten, pausedRanges: []
+        ) ?? []
+        XCTAssertEqual(restarted.count, 16_000)
+        XCTAssertFalse(restarted.contains(discarded), "the restarted take opens with discarded audio")
+    }
+
     func testHighQualityAppRecordingTranscribesA16kCopy() async throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("RecordingQualityRecorderTests-\(UUID().uuidString)", isDirectory: true)

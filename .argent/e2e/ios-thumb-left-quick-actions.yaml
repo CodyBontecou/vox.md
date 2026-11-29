@@ -1,0 +1,61 @@
+# Thumb layout, Route Rail on the left: the quick-actions row mirrors, so
+# Hide keyboard and "•••" sit next to Speak (and Record new) in the
+# bottom-left corner, with the divider and the pinned chips after them.
+# Regression test for the un-mirrored row, where Hide keyboard and "•••" stayed
+# at the far right end, away from the thumb.
+# Covers: with the keyboard up, a tap just right of Speak's corner controls
+# hides the keyboard. Without the fix that spot is a pinned chip (Insert
+# timestamp): the keyboard stays and the last check fails.
+#
+# Prerequisites: iOS simulator (iPhone 17 layout) with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed. `-VoxAdaptiveSeedDemo` creates the local
+#   "Vox Notes" demo vault and opens today's Meetings note, so Record new shows
+#   beside Speak. The composer autofocuses, so the keyboard is up at launch.
+#   On a first launch iOS may show its "slide to type" tip over the keyboard;
+#   it does not cover the bar.
+# Side effects: one more "Project sync" entry in today's Meetings note per run.
+#   Uninstall the app to reset.
+# Selectors: the runner's directive tree carries none of the capture controls
+#   (as in ios-thumb-left-recording-dock.yaml), so checks are raw
+#   `tool: await-ui-element` steps and the one tap is a documented coordinate.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the demo vault, thumb layout on (default), Route
+      Rail on the left, keyboard up
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -capture.routes.sideRail.v1
+          - left
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_hide_keyboard
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_speak_record_new_note
+      timeoutMs: 10000
+  - echo: Tap the control right after Speak and Record new; expect Hide keyboard
+  # Coordinate: the first quick-actions control after Speak (x 0.02-0.14) and
+  # Record new (0.15-0.26) on iPhone 17 with the rail on the left: Hide
+  # keyboard when mirrored (0.30-0.42), a pinned chip when not.
+  - tap:
+      x: 0.36
+      y: 0.583
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_hide_keyboard
+      timeoutMs: 10000

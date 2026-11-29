@@ -1,8 +1,9 @@
-# Thumb layout (phone), #236: the whole bottom bar (Speak, Record new, the
-# route's quick-action pins, "•••") scrolls sideways as one strip, not just
-# the pins. Rail on the left, as on the owner's phone, so the strip opens with
-# Speak in the bottom-left corner. A swipe that starts on Speak scrolls the bar
-# and must not start a recording.
+# Thumb layout (phone), #236: the whole bottom bar scrolls sideways as one
+# strip, not just the pins. Rail on the left, as on the owner's phone: the
+# strip runs Speak, Record new, (Hide keyboard), "•••", divider, pins (#252
+# order) and opens with Speak in the bottom-left corner. A swipe that starts
+# on Speak scrolls the bar and must not start a recording.
+# ios-thumb-bottom-bar-scrolls-right.yaml covers the mirrored rail.
 #
 # Prerequisites: iOS simulator (iPhone-size, the strip must be wider than the
 #   screen: Speak + Record new + the demo route's 6 pins) with a DEBUG build of
@@ -14,8 +15,10 @@
 #   (demo seed). No recording is made.
 # Selectors: the swipes are raw coordinates along the bottom bar (y 0.905,
 #   the chips' row); each one is followed by a visibility check on stable ids
-#   (capture_voice_recording, capture_quick_actions_more), so a swipe that did
-#   not scroll fails the run.
+#   (capture_voice_recording, capture_recording_stop_send), so a swipe that
+#   did not scroll, or that started a recording, fails the run. The pins carry
+#   no ids, and their labels are not unique on screen (e.g. "Tag" also matches
+#   the Properties card), so the checks stay on Speak.
 version: 2
 requires:
   platform: ios
@@ -45,8 +48,8 @@ steps:
       selector:
         identifier: capture_speak_record_new_note
       timeoutMs: 15000
-  - echo: Swipe the bar left, starting on Speak. Expect Speak to scroll off,
-      "•••" to scroll in, and no recording dock
+  - echo: Swipe the bar left, starting on Speak. Expect Speak (the start
+      of the strip) to scroll off and no recording dock
   - tool: run-sequence
     args:
       steps:
@@ -62,12 +65,6 @@ steps:
       condition: hidden
       selector:
         identifier: capture_voice_recording
-      timeoutMs: 5000
-  - tool: await-ui-element
-    args:
-      condition: visible
-      selector:
-        identifier: capture_quick_actions_more
       timeoutMs: 5000
   - tool: await-ui-element
     args:

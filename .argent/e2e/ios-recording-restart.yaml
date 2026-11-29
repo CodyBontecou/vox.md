@@ -1,0 +1,141 @@
+# #205: Restart button on the phone recording dock. Starts a recording, lets it run
+# past 00:10, taps Restart (between Pause and Stop), confirms "Restart Recording",
+# and checks the take starts over: the timer is back under 00:10 and the dock is
+# still recording. Then discards the restarted take.
+#
+# Setup the test does itself: grants the microphone (settings-permissions) and
+#   launches the DEBUG build with -VoxScreenshotUnlocked (skips the paywall) and
+#   -AppleLanguages (en) -AppleLocale en_US, so the labels below are English.
+# Prerequisites it can't automate: the one-time microphone and speech-recognition
+#   prompts, answered "Allow" once on this simulator (the microphone grant above
+#   does not always suppress the prompt).
+# Side effects: none kept; both takes are discarded, nothing is sent or saved.
+#
+# Waits stay raw `tool: await-ui-element`: the runner's native tree carries neither
+#   the composer's SwiftUI ids nor the dock's accessibility labels; the AX tree the
+#   tool reads does. The "Recording, 00:1" wait was added during polish (not recorded
+#   live) so the restart check below is meaningful: it proves the timer was past
+#   00:10 before the restart and under 00:10 after it.
+# Coordinate taps: Speak / Restart / Discard have ids (capture_voice_recording,
+#   capture_recording_restart, capture_recording_discard) but the runner can't see
+#   them, and the recorder resolved each tap to the full-screen `Toolbar` group. The
+#   points are the centres of those buttons' frames from `describe` on iPhone 17;
+#   each tap is followed by a check that the expected state appeared.
+#   The confirmation popovers' buttons are not in the runner tree either (a text tap
+#   reports a pass but lands nowhere). Their points depend on the dock's height: on a
+#   simulator without Apple Speech the dock shows an "Apple Speech is unavailable"
+#   banner before the restart (Restart Recording at y 0.618) and not after it, since
+#   a new take clears the error (Discard Recording at y 0.713). On a simulator where
+#   Apple Speech works, re-measure both with `describe`.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Grant the microphone, then restart Vox.md unlocked (DEBUG) in English.
+      Expect the Capture composer with Speak
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxScreenshotUnlocked
+          - --disable-release-notes
+          - -AppleLanguages
+          - (en)
+          - -AppleLocale
+          - en_US
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 20000
+  - await:
+      idle: true
+  - echo: Idle composer. Tap Speak. Expect the recording dock with Pause, Restart
+      and Stop
+  # Coordinate tap: Speak (capture_voice_recording), see header.
+  - tool: gesture-tap
+    args:
+      x: 0.498
+      y: 0.892
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_recording_restart
+      timeoutMs: 15000
+  - echo: Recording. Let it run past 00:10 so the restart's timer reset shows
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Recording, 00:1
+      timeoutMs: 20000
+  - echo: Recording past 00:10. Tap Restart. Expect the Restart this recording?
+      confirmation
+  # Coordinate tap: Restart (capture_recording_restart), see header.
+  - tool: gesture-tap
+    args:
+      x: 0.716
+      y: 0.908
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Restart Recording
+      timeoutMs: 10000
+  # Readiness: the popover animates in; a tap sent before it settles is lost.
+  - await:
+      idle: true
+  - echo: Confirm Restart Recording. Expect the timer back under 00:10 and still
+      recording
+  # Coordinate tap: the popover's Restart Recording button, see header.
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.618
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Recording, 00:0
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_recording_stop_send
+      timeoutMs: 5000
+  - echo: Restarted take is recording. Tap Discard and confirm. Expect the idle
+      composer with Speak
+  # Coordinate tap: Discard (capture_recording_discard), see header.
+  - tool: gesture-tap
+    args:
+      x: 0.129
+      y: 0.908
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Discard Recording
+      timeoutMs: 10000
+  # Readiness: the popover animates in; a tap sent before it settles is lost.
+  - await:
+      idle: true
+  # Coordinate tap: the popover's Discard Recording button, see header.
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.713
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 10000
