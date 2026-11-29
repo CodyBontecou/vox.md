@@ -61,4 +61,23 @@ final class CaptureThumbLayoutTests: XCTestCase {
         // The classic bar keeps its order whatever the rail does.
         XCTAssertFalse(QuickCaptureView.quickActionsPlaceControlsLeading(usesThumbLayout: false, railIsTrailing: false))
     }
+
+    /// #254: the thumb layout drops "New note" / "Editing <note>" (the file
+    /// name says which note is open) but keeps "Appending to <note>".
+    func testThumbLayoutKeepsOnlyTheAppendingNoteMode() {
+        XCTAssertFalse(QuickCaptureView.thumbLayoutShowsNoteMode(.newNote))
+        XCTAssertFalse(QuickCaptureView.thumbLayoutShowsNoteMode(.editing("2026-11-29")))
+        XCTAssertTrue(QuickCaptureView.thumbLayoutShowsNoteMode(.appending("Meetings")))
+        XCTAssertTrue(QuickCaptureView.thumbLayoutShowsNoteMode(.appending(nil)))
+    }
+
+    /// #254: no idle "Saves as you go" pill in the thumb layout; saving, saved
+    /// and problems still show. The classic layout keeps every state.
+    func testThumbLayoutHidesOnlyTheIdleSaveStatus() {
+        XCTAssertFalse(QuickCaptureView.pathLineShowsLiveNoteStatus(.idle, usesThumbLayout: true))
+        XCTAssertTrue(QuickCaptureView.pathLineShowsLiveNoteStatus(.saving, usesThumbLayout: true))
+        XCTAssertTrue(QuickCaptureView.pathLineShowsLiveNoteStatus(.saved, usesThumbLayout: true))
+        XCTAssertTrue(QuickCaptureView.pathLineShowsLiveNoteStatus(.failed("disk full"), usesThumbLayout: true))
+        XCTAssertTrue(QuickCaptureView.pathLineShowsLiveNoteStatus(.idle, usesThumbLayout: false))
+    }
 }

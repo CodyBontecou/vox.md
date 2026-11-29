@@ -24,6 +24,9 @@
 #   rows, the composer header and the mode line are SwiftUI, so their waits stay
 #   raw `tool: await-ui-element` steps (accessibility tree) and their taps are
 #   frame centres from `describe` on an iPhone 17 simulator (see comments).
+# Layout: these taps and the mode-line checks are for the classic header, so
+#   the launch turns the thumb layout off (`-capture.layout.thumbRail.v1 NO`).
+#   The thumb layout shows only "Appending to" (#254).
 version: 2
 requires:
   platform: ios
@@ -39,6 +42,8 @@ steps:
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
           - -AppleLanguages
           - (en)
           - -AppleLocale
