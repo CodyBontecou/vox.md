@@ -480,7 +480,7 @@ struct QuickCaptureView: View {
         }
     }
 
-    /// Top to bottom: Settings, Activity, Files (at rest only: they give way
+    /// Top to bottom: Aa (raw/formatted Markdown), Settings, Activity, Files (at rest only: they give way
     /// while typing, as the header buttons did, and while recording, when the
     /// dock takes the room), Attach, Play (a note with a recording, #206), then
     /// New note or Send nearest the routes.
@@ -488,6 +488,9 @@ struct QuickCaptureView: View {
         CaptureViewSection {
             VStack(spacing: Geist.Spacing.two) {
                 keyboardListeningIndicator
+                if !persistentRecorder.isAppRecordingSegmentActive {
+                    CaptureThumbRailItem(control: thumbMarkdownModeToggle, caption: railCaption("Format"))
+                }
                 if !composerIsFocused, !persistentRecorder.isAppRecordingSegmentActive {
                     CaptureThumbRailItem(control: settingsButton, caption: railCaption("Settings"))
                     CaptureThumbRailItem(control: activityButton, caption: railCaption("Activity"))
@@ -534,6 +537,7 @@ struct QuickCaptureView: View {
                 if !composerIsFocused, captureHintRowHasContent {
                     captureHintRow
                 }
+                thumbPathLine
                 HStack(alignment: .bottom, spacing: Geist.Spacing.two) {
                     if railIsTrailing {
                         thumbQuickActions
@@ -671,9 +675,13 @@ struct QuickCaptureView: View {
                     }
                 }
                 // Full width under the actions row, so the vault/folder
-                // prefix is kept wherever it fits (Main board).
-                noteModeLine
-                routeDestinationLine
+                // prefix is kept wherever it fits (Main board). The thumb
+                // layout moves the path line above its bottom row (#254), so
+                // the note starts at the top of the screen.
+                if !usesThumbLayout {
+                    noteModeLine
+                    routeDestinationLine
+                }
                 liveNoteBannerSection
             }
             .padding(.horizontal, 20)
@@ -860,7 +868,8 @@ struct QuickCaptureView: View {
     /// New note / Editing <note> / Appending to <note>, above the path (#201).
     private var noteModeLine: CaptureViewSection {
         CaptureViewSection {
-            if let mode = viewModel.noteMode, !viewModel.selectedRouteIsRemoteOnly || viewModel.liveNote != nil {
+            if let mode = viewModel.noteMode, !viewModel.selectedRouteIsRemoteOnly || viewModel.liveNote != nil,
+               !usesThumbLayout || Self.thumbLayoutShowsNoteMode(mode) {
                 CaptureNoteModeLabel(mode: mode)
                     .padding(.top, Geist.Spacing.one)
             }
@@ -923,11 +932,60 @@ struct QuickCaptureView: View {
                     .disabled(!viewModel.canChangeCaptureRoute)
                 }
                 Spacer(minLength: 4)
-                markdownModeToggle
-                if viewModel.liveNotesEnabled {
+                // Thumb layout: Aa lives in the rail (#254).
+                if !usesThumbLayout {
+                    markdownModeToggle
+                }
+                if viewModel.liveNotesEnabled,
+                   Self.pathLineShowsLiveNoteStatus(viewModel.liveNoteStatus, usesThumbLayout: usesThumbLayout) {
                     LiveNoteStatusPill(status: viewModel.liveNoteStatus)
                 }
             }
+        }
+    }
+
+    /// Thumb layout (#254): the file name already says which note is open, so
+    /// "New note" and "Editing <note>" go; "Appending to <note>" stays, since
+    /// the text lands at the end of a note the editor doesn't show.
+    static func thumbLayoutShowsNoteMode(_ mode: CaptureNoteMode) -> Bool {
+        if case .appending = mode { return true }
+        return false
+    }
+
+    /// Thumb layout (#254): the idle "Saves as you go" pill goes; saving,
+    /// saved and problems still show beside the file name.
+    static func pathLineShowsLiveNoteStatus(_ status: LiveNoteStatus, usesThumbLayout: Bool) -> Bool {
+        !usesThumbLayout || status != .idle
+    }
+
+    /// Thumb layout: the mode line and file name, just above the bottom row.
+    private var thumbPathLine: CaptureViewSection {
+        CaptureViewSection {
+            VStack(alignment: .leading, spacing: 2) {
+                noteModeLine
+                routeDestinationLine
+            }
+            .padding(.horizontal, Geist.Spacing.three)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// Thumb layout: the raw/formatted Markdown toggle as a rail disc (#254).
+    private var thumbMarkdownModeToggle: CaptureViewSection {
+        CaptureViewSection {
+            Button {
+                showsRawMarkdown.toggle()
+            } label: {
+                Text(verbatim: "Aa")
+                    .font(Geist.mono(size: 12, relativeTo: .caption, medium: true))
+            }
+            .buttonStyle(SignalCircleButtonStyle(
+                filled: showsRawMarkdown ? Geist.accent : nil,
+                ringed: true
+            ))
+            .accessibilityLabel(showsRawMarkdown ? Text("Show formatted Markdown") : Text("Show raw Markdown"))
+            .accessibilityValue(showsRawMarkdown ? Text("Raw") : Text("Formatted"))
+            .accessibilityIdentifier("capture_markdown_mode")
         }
     }
 
