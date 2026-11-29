@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="ta" dir="ltr" data-search-section="பிரிவு" data-search-guide="வழிகாட்டி" data-search-empty="“{query}” என்பதற்குப் பொருத்தங்கள் இல்லை">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian Tasks வினவல் உருவாக்கி: வடிகட்டிகள், தேதிகள், வரிசைப்படுத்தல், குழுவாக்கல் | Vox.md</title>
+  <meta name="description" content="Obsidian Tasks செருகுநிரல் வினவல்களுக்கான இலவச, உலாவியிலேயே இயங்கும் உருவாக்கி. நிலை, தேதிகள், இடம், முன்னுரிமை, வரிசைப்படுத்தல், குழுவாக்கலைத் தேர்ந்தெடுங்கள்; தொகுதியில் பிழைகளைச் சரிபார்த்து tasks குறியீட்டுத் தொகுதியை நகலெடுங்கள். நகலெடுக்கத் தயாரான பத்து வினவல்கள் உள்ளன. எதுவும் பதிவேற்றப்படாது.">
+  <link rel="canonical" href="https://vox.isolated.tech/ta/blog/obsidian-tasks-query-builder/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="மொழி மாதிரிகளுக்கான Vox.md ஆவணங்கள்">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian Tasks வினவல் உருவாக்கி: வடிகட்டிகள், தேதிகள், வரிசைப்படுத்தல், குழுவாக்கல்">
+  <meta property="og:description" content="Obsidian Tasks செருகுநிரல் வினவல்களுக்கான இலவச, உலாவியிலேயே இயங்கும் உருவாக்கி. நிலை, தேதிகள், இடம், முன்னுரிமை, வரிசைப்படுத்தல், குழுவாக்கலைத் தேர்ந்தெடுங்கள்; தொகுதியில் பிழைகளைச் சரிபார்த்து tasks குறியீட்டுத் தொகுதியை நகலெடுங்கள். நகலெடுக்கத் தயாரான பத்து வினவல்கள் உள்ளன. எதுவும் பதிவேற்றப்படாது.">
+  <meta property="og:url" content="https://vox.isolated.tech/ta/blog/obsidian-tasks-query-builder/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-11-29">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian Tasks வினவல் உருவாக்கி: வடிகட்டிகள், தேதிகள், வரிசைப்படுத்தல், குழுவாக்கல்">
+  <meta name="twitter:description" content="Obsidian Tasks செருகுநிரல் வினவல்களுக்கான இலவச, உலாவியிலேயே இயங்கும் உருவாக்கி. நிலை, தேதிகள், இடம், முன்னுரிமை, வரிசைப்படுத்தல், குழுவாக்கலைத் தேர்ந்தெடுங்கள்; தொகுதியில் பிழைகளைச் சரிபார்த்து tasks குறியீட்டுத் தொகுதியை நகலெடுங்கள். நகலெடுக்கத் தயாரான பத்து வினவல்கள் உள்ளன. எதுவும் பதிவேற்றப்படாது.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidian Tasks வினவல் உருவாக்கி: வடிகட்டிகள், தேதிகள், வரிசைப்படுத்தல், குழுவாக்கல்",
+  "description": "Obsidian Tasks செருகுநிரல் வினவல்களுக்கான இலவச, உலாவியிலேயே இயங்கும் உருவாக்கி. நிலை, தேதிகள், இடம், முன்னுரிமை, வரிசைப்படுத்தல், குழுவாக்கலைத் தேர்ந்தெடுங்கள்; தொகுதியில் பிழைகளைச் சரிபார்த்து tasks குறியீட்டுத் தொகுதியை நகலெடுங்கள். நகலெடுக்கத் தயாரான பத்து வினவல்கள் உள்ளன. எதுவும் பதிவேற்றப்படாது.",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-11-29",
+  "dateModified": "2026-11-29",
+  "mainEntityOfPage": "https://vox.isolated.tech/ta/blog/obsidian-tasks-query-builder/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "ta",
+  "name": "Obsidian Tasks வினவல் உருவாக்கி: வடிகட்டிகள், தேதிகள், வரிசைப்படுத்தல், குழுவாக்கல் | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/ta/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "வழிகாட்டிகள்",
+      "item": "https://vox.isolated.tech/ta/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian Tasks வினவல் உருவாக்கி: வடிகட்டிகள், தேதிகள், வரிசைப்படுத்தல், குழுவாக்கல்",
+      "item": "https://vox.isolated.tech/ta/blog/obsidian-tasks-query-builder/"
+    }
+  ],
+  "inLanguage": "ta",
+  "name": "Obsidian Tasks வினவல் உருவாக்கி: வடிகட்டிகள், தேதிகள், வரிசைப்படுத்தல், குழுவாக்கல் | Vox.md",
+  "description": "Obsidian Tasks செருகுநிரல் வினவல்களுக்கான இலவச, உலாவியிலேயே இயங்கும் உருவாக்கி. நிலை, தேதிகள், இடம், முன்னுரிமை, வரிசைப்படுத்தல், குழுவாக்கலைத் தேர்ந்தெடுங்கள்; தொகுதியில் பிழைகளைச் சரிபார்த்து tasks குறியீட்டுத் தொகுதியை நகலெடுங்கள். நகலெடுக்கத் தயாரான பத்து வினவல்கள் உள்ளன. எதுவும் பதிவேற்றப்படாது."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-tasks-query-builder/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">வழிகாட்டிக்குச் செல்லவும்</a>
+<nav aria-label="முதன்மை வழிசெலுத்தல்">
+  <div class="nav-inner">
+    <a href="/ta/" class="logo" aria-label="Vox.md முகப்பு">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/ta/#how">இயங்கும் விதம்</a></li>
+      <li><a href="/ta/docs/">ஆவணங்கள்</a></li>
+      <li><a href="/ta/blog/">வழிகாட்டிகள்</a></li>
+      <li><a href="/ta/compare/">ஒப்பிடவும்</a></li>
+      <li><a href="/ta/privacy.html">தனியுரிமை</a></li>
+      <li><a href="/ta/terms.html">விதிமுறைகள்</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_ta_5451e7d80133">Vox.md பதிவிறக்கவும்</a>
+  <details class="language-switcher"><summary>மொழி</summary><ul><li><a href="/blog/obsidian-tasks-query-builder/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-tasks-query-builder/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-tasks-query-builder/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-tasks-query-builder/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-tasks-query-builder/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-tasks-query-builder/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-tasks-query-builder/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-tasks-query-builder/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-tasks-query-builder/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-tasks-query-builder/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-tasks-query-builder/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-tasks-query-builder/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-tasks-query-builder/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-tasks-query-builder/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-tasks-query-builder/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-tasks-query-builder/" lang="ta" hreflang="ta" aria-current="page">தமிழ்</a></li><li><a href="/th/blog/obsidian-tasks-query-builder/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-tasks-query-builder/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-tasks-query-builder/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-tasks-query-builder/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-tasks-query-builder/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-tasks-query-builder/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-tasks-query-builder/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">இலவசக் கருவி</div>
+        <h1 class="hero-title">Obsidian Tasks வினவல் உருவாக்கி: வடிகட்டிகள், தேதிகள், வரிசைப்படுத்தல், குழுவாக்கல்</h1>
+        <p class="hero-subtitle">ஆவணங்களுக்குப் பதிலாகக் கட்டுப்பாடுகளிலிருந்து செயல்படும் tasks குறியீட்டுத் தொகுதியை உருவாக்குங்கள்: இன்று நிறைவுத் தேதி உள்ள, தாமதமான, ஒரு கோப்புறையிலிருந்து, கோப்பு வாரியாகக் குழுவாக்கிய திறந்த பணிகள். ஒவ்வொரு கட்டளையும் அதிகாரப்பூர்வ Tasks ஆவணங்களுடன் இணைக்கப்பட்டுள்ளது.</p>
+      </div>
+      <aside class="meta-card" aria-label="இவ்வழிகாட்டி பற்றி">
+        <dl>
+          <div><dt>எழுதியவர்</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>புதுப்பிப்பு</dt><dd><time datetime="2026-11-29">நவம்பர் 29, 2026</time></dd></div>
+          <div><dt>தேவை</dt><dd>iPhone-இல் உள்ள Safari உட்பட எந்த நவீன உலாவியும். வினவல்களை இயக்க Tasks சமூகச் செருகுநிரலுடன் Obsidian தேவை. விருப்பம்: பணிகளைக் குரலால் பிடிக்க iPhone அல்லது Mac-க்கான Vox.md.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian Tasks வினவல் உருவாக்கி: வடிகட்டிகள், தேதிகள், வரிசைப்படுத்தல், குழுவாக்கல்">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">சுருக்கமான பதில்</div>
+        <p>Tasks வினவல் என்பது ஒரு <code>tasks</code> குறியீட்டுத் தொகுதி, ஒரு வரிசைக்கு ஒரு கட்டளையுடன். ஒவ்வொரு வரிசையும் வடிகட்டி, வரிசைப்படுத்தல், குழுவாக்கல் அல்லது தளவமைப்பு அமைப்பு; பொருந்தும் பணிகளை செருகுநிரல் உங்கள் vault-இலிருந்து பட்டியலிடும். <a href="#tool">உருவாக்கி</a> கீழே தொகுதியை உங்களுக்காக எழுதுகிறது. இது மிகச் சுருக்கமான பயனுள்ளது; நாளைக்கு முன் நிறைவுத் தேதி உள்ள, அதாவது தாமதமான மற்றும் இன்றைய திறந்த பணிகளைப் பட்டியலிடுகிறது:</p>
+      </div>
+      <pre class="guide-code" id="default-query"><code>```tasks
+not done
+due before tomorrow
+```</code></pre>
+      <p>உருவாக்கி முழுவதும் இந்தப் பக்கத்திலேயே இயங்குகிறது. நீங்கள் தட்டச்சு செய்தவை எதுவும் பதிவேற்றப்படாது; பக்கம் எந்த நெட்வொர்க் கோரிக்கையையும் அனுப்பாது. கட்டளை எழுத்துப்பிழைகள் இதனுடன் சரிபார்க்கப்பட்டன: <a href="https://publish.obsidian.md/tasks/Queries/About+Queries" target="_blank" rel="noopener">Tasks ஆவணங்கள்</a> 29 நவம்பர் 2026 அன்று.</p>
+      <nav class="toc" aria-label="இவ்வழிகாட்டியில்"><div class="toc-title">இவ்வழிகாட்டியில்</div><ol>
+        <li><a href="#tool">உங்கள் வினவலை உருவாக்குங்கள்</a></li>
+        <li><a href="#syntax">வினவல் தொடரியல் ஒரு பார்வையில்</a></li>
+        <li><a href="#examples">நகலெடுக்கத் தயாரான வினவல்கள்</a></li>
+        <li><a href="#dates">Tasks செருகுநிரல் படிக்கும் தேதிகள்</a></li>
+        <li><a href="#voice">குரலால் பிடித்த பணிகளைச் சேகரியுங்கள்</a></li>
+        <li><a href="#troubleshooting">சிக்கல் தீர்த்தல்</a></li>
+        <li><a href="#faq">கேள்விகள்</a></li>
+      </ol></nav>
+
+      <h2 id="tool">1. உங்கள் வினவலை உருவாக்குங்கள்</h2>
+      <p class="mt-nojs" id="tq-nojs">உருவாக்கிக்கு JavaScript தேவை. அது இல்லாவிட்டாலும் தொடரியல் அட்டவணையும் கீழுள்ள நகலெடுக்கத் தயாரான வினவல்களும் வேலை செய்யும்.</p>
+      <form class="tq-tool" id="tq-tool" aria-label="Obsidian Tasks வினவல் உருவாக்கி" hidden>
+        <fieldset class="mt-group tq-wide">
+          <legend>முன்னமைவுகள்</legend>
+          <div class="mt-actions" id="tq-presets"></div>
+          <p class="mt-hint">முன்னமைவு படிவத்தை நிரப்பும். பிறகு எதை வேண்டுமானாலும் திருத்தலாம்.</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>நிலை</legend>
+          <label class="mt-field" for="tq-status">இவ்வாறு உள்ள பணிகளைக் காட்டு <select id="tq-status" data-k="status"></select></label>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">வடிகட்டிகள் (Filters)</a>: <code>not done</code> மற்றும் <code>done</code>.</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>ஒரே நேரத்தில் பல வடிகட்டிகள்</legend>
+          <label class="mt-field" for="tq-mode">தேதி, இடம், முன்னுரிமை வடிகட்டிகள் பொருந்த வேண்டும் <select id="tq-mode" data-k="mode"></select></label>
+          <p class="mt-hint">OR இவ்வாறு எழுதப்படுகிறது: <code>(…) OR (…)</code> ஒரே வரிசையில். பார்க்க <a href="https://publish.obsidian.md/tasks/Queries/Combining+Filters" target="_blank" rel="noopener">வடிகட்டிகளை இணைத்தல் (Combining Filters)</a>.</p>
+        </fieldset>
+        <fieldset class="mt-group tq-wide">
+          <legend>தேதிகள் (Dates)</legend>
+          <div id="tq-date-rows"></div>
+          <div class="mt-actions"><button type="button" class="btn-secondary" id="tq-add-date">தேதி வடிகட்டியைச் சேர்</button></div>
+          <p class="mt-hint">Tasks-இல் தேதிகள் <code>YYYY-MM-DD</code>. பார்க்கவும் <a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">வடிகட்டிகள் (Filters)</a> மற்றும் <a href="https://publish.obsidian.md/tasks/Getting+Started/Dates" target="_blank" rel="noopener">தேதிகள் (Dates)</a>.</p>
+        </fieldset>
+        <fieldset class="mt-group tq-wide">
+          <legend>இடமும் உரையும்</legend>
+          <div id="tq-loc-rows"></div>
+          <div class="mt-actions"><button type="button" class="btn-secondary" id="tq-add-loc">இட வடிகட்டியைச் சேர்</button></div>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">வடிகட்டிகள் (Filters)</a>: பாதை, கோப்புறை, கோப்புப் பெயர், தலைப்பு, குறிச்சொற்கள், விளக்கம்.</p>
+        </fieldset>
+        <fieldset class="mt-group tq-wide">
+          <legend>முன்னுரிமை</legend>
+          <div id="tq-prio-rows"></div>
+          <div class="mt-actions"><button type="button" class="btn-secondary" id="tq-add-prio">முன்னுரிமை வடிகட்டியைச் சேர்</button></div>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">வடிகட்டிகள் (Filters)</a>: <code>priority is above none</code> மற்றும் அது போன்றவை.</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>வரிசைப்படுத்து</legend>
+          <div id="tq-sort-rows"></div>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Sorting" target="_blank" rel="noopener">வரிசைப்படுத்தல் (Sorting)</a>: முதல் வரிசைக்கே அதிக முன்னுரிமை.</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>குழுவாக்கு</legend>
+          <div id="tq-group-rows"></div>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Grouping" target="_blank" rel="noopener">குழுவாக்கல் (Grouping)</a>: ஒவ்வொரு மதிப்புக்கும் ஒரு தலைப்பு.</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>அமைப்பு</legend>
+          <label class="mt-option"><input type="checkbox" data-k="tree"> <span><code>show tree</code></span></label>
+          <label class="mt-option"><input type="checkbox" data-k="noedit"> <span><code>hide edit button</code></span></label>
+          <label class="mt-option"><input type="checkbox" data-k="nobacklink"> <span><code>hide backlink</code></span></label>
+          <label class="mt-option"><input type="checkbox" data-k="short"> <span><code>short mode</code></span></label>
+          <label class="mt-field" for="tq-limit">இத்தனை பணிகளுக்குள் வரம்பிடு <input type="text" id="tq-limit" data-k="limit" inputmode="numeric" autocomplete="off" placeholder="20"></label>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Layout" target="_blank" rel="noopener">அமைப்பு</a> மற்றும் <a href="https://publish.obsidian.md/tasks/Queries/Limiting" target="_blank" rel="noopener">வரம்பிடல் (Limiting)</a>.</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>விருப்பங்கள்</legend>
+          <label class="mt-option"><input type="checkbox" data-k="explain"> <span><code>explain</code></span></label>
+          <label class="mt-option"><input type="checkbox" data-k="ignoreGlobal"> <span><code>ignore global query</code></span></label>
+          <label class="mt-option"><input type="checkbox" data-k="callout"> <span>தொகுதியை callout-இல் சுற்றுங்கள்</span></label>
+          <label class="mt-field" for="tq-callout-type">Callout வகை <input type="text" id="tq-callout-type" data-k="calloutType" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+          <label class="mt-field" for="tq-callout-title">Callout தலைப்பு <input type="text" id="tq-callout-title" data-k="calloutTitle" autocomplete="off"></label>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Explaining+Queries" target="_blank" rel="noopener">வினவல்களை விளக்குதல் (Explaining Queries)</a>, <a href="https://publish.obsidian.md/tasks/Queries/About+Queries" target="_blank" rel="noopener">வினவல்கள் பற்றி (About Queries)</a>. Callout தொடரியல் Obsidian-உடையது: பார்க்க <a href="/ta/blog/obsidian-callout-generator/">callout உருவாக்கி</a>.</p>
+        </fieldset>
+        <fieldset class="mt-group tq-wide">
+          <legend>உங்கள் சொந்தக் கட்டளை வரிசைகள் (விருப்பம்)</legend>
+          <label class="mt-field" for="tq-extra">ஒரு வரிசைக்கு ஒரு கட்டளை. உருவாக்கி அவற்றைச் சரிபார்க்கும், ஆனால் தட்டச்சு செய்தபடியே எழுதும். <textarea id="tq-extra" data-k="extra" rows="3" spellcheck="false" autocapitalize="off"></textarea></label>
+        </fieldset>
+      </form>
+      <div class="mt-output-head" id="tq-output-head" hidden>
+        <h3 id="tq-output-title">உங்கள் வினவல்</h3>
+        <div class="mt-actions"><button type="button" class="btn-primary" id="tq-copy">நகலெடு</button></div>
+      </div>
+      <p class="mt-status" id="tq-status-msg" role="status"></p>
+      <pre class="guide-code tq-output" id="tq-output" aria-labelledby="tq-output-title" tabindex="0" hidden><code id="tq-output-code"></code></pre>
+      <div id="tq-summary-wrap" hidden>
+        <h3 id="tq-summary-title">எதனுடன் பொருந்தும்</h3>
+        <ul id="tq-summary" aria-labelledby="tq-summary-title"></ul>
+      </div>
+      <div id="tq-issues-wrap" hidden>
+        <h3 id="tq-issues-title">சரிபார்ப்புகள்</h3>
+        <ul id="tq-issues" aria-labelledby="tq-issues-title"></ul>
+      </div>
+      <div id="tq-docs-wrap" hidden>
+        <h3 id="tq-docs-title">நீங்கள் பயன்படுத்தியவற்றுக்கான ஆவணங்கள்</h3>
+        <ul id="tq-docs" aria-labelledby="tq-docs-title">
+          <li data-doc="filters"><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">வடிகட்டிகள் (Filters)</a></li>
+          <li data-doc="combining"><a href="https://publish.obsidian.md/tasks/Queries/Combining+Filters" target="_blank" rel="noopener">வடிகட்டிகளை இணைத்தல் (Combining Filters)</a></li>
+          <li data-doc="sorting"><a href="https://publish.obsidian.md/tasks/Queries/Sorting" target="_blank" rel="noopener">வரிசைப்படுத்தல் (Sorting)</a></li>
+          <li data-doc="grouping"><a href="https://publish.obsidian.md/tasks/Queries/Grouping" target="_blank" rel="noopener">குழுவாக்கல் (Grouping)</a></li>
+          <li data-doc="layout"><a href="https://publish.obsidian.md/tasks/Queries/Layout" target="_blank" rel="noopener">அமைப்பு</a></li>
+          <li data-doc="limiting"><a href="https://publish.obsidian.md/tasks/Queries/Limiting" target="_blank" rel="noopener">வரம்பிடல் (Limiting)</a></li>
+          <li data-doc="explain"><a href="https://publish.obsidian.md/tasks/Queries/Explaining+Queries" target="_blank" rel="noopener">வினவல்களை விளக்குதல் (Explaining Queries)</a></li>
+          <li data-doc="about"><a href="https://publish.obsidian.md/tasks/Queries/About+Queries" target="_blank" rel="noopener">வினவல்கள் பற்றி (About Queries)</a></li>
+        </ul>
+      </div>
+      <div hidden id="tq-messages">
+        <span data-message="copied">கிளிப்போர்டுக்குப் பிரதியெடுக்கப்பட்டது.</span>
+        <span data-message="copy-failed">பிரதியெடுக்க இயலவில்லை. உரையைத் தேர்ந்தெடுத்து நீங்களே பிரதியெடுக்கவும்.</span>
+        <span data-message="preset-loaded">முன்னமைவு ஏற்றப்பட்டது: {name}.</span>
+        <span data-message="remove">நீக்கு</span>
+        <span data-message="mode-and">அனைத்தும் (AND)</span>
+        <span data-message="mode-or">அவற்றில் ஏதேனும் ஒன்று (OR)</span>
+        <span data-message="st-open">முடியாதவை</span>
+        <span data-message="st-done">முடிந்தது</span>
+        <span data-message="st-any">எந்த நிலையும் (நிலை வரிசை இல்லை)</span>
+        <span data-message="none">இல்லை</span>
+        <span data-message="reverse">தலைகீழ்</span>
+        <span data-message="l-field">தேதிப் புலம்</span>
+        <span data-message="l-cond">நிபந்தனை</span>
+        <span data-message="l-date">தேதி</span>
+        <span data-message="l-locfield">இடப் புலம்</span>
+        <span data-message="l-locneg">பொருந்துதல்</span>
+        <span data-message="l-locvalue">உரை</span>
+        <span data-message="loc-inc">உள்ளடக்கும்</span>
+        <span data-message="loc-exc">உள்ளடக்காது</span>
+        <span data-message="l-prel">ஒப்பீடு</span>
+        <span data-message="l-plevel">நிலை</span>
+        <span data-message="l-sort">இதன்படி வரிசைப்படுத்து</span>
+        <span data-message="l-group">இதன்படி குழுவாக்கு</span>
+        <span data-message="s-open">முடியாத பணிகள்: நிலை செய்ய வேண்டியது, நடந்துகொண்டிருப்பது அல்லது நிறுத்திவைக்கப்பட்டது.</span>
+        <span data-message="s-done">முடிந்த பணிகள்: நிலை முடிந்தது, ரத்தானது அல்லது பணி அல்லாதது.</span>
+        <span data-message="s-or">இவற்றில் குறைந்தது ஒன்று உண்மையாக இருக்க வேண்டும்:</span>
+        <span data-message="s-date">{field} {cond}.</span>
+        <span data-message="f-due">நிறைவுத் தேதி</span>
+        <span data-message="f-scheduled">திட்டமிட்ட தேதி</span>
+        <span data-message="f-starts">தொடக்கத் தேதி</span>
+        <span data-message="f-happens">happens தேதி (தொடக்கம், திட்டமிடல், நிறைவு ஆகியவற்றில் மிக முந்தையது)</span>
+        <span data-message="f-done">முடிந்த தேதி</span>
+        <span data-message="c-today">இன்று</span>
+        <span data-message="c-tomorrow">நாளை</span>
+        <span data-message="c-before-today">இன்றைக்கு முன்</span>
+        <span data-message="c-before-tomorrow">நாளைக்கு முன், அதாவது இன்று அல்லது அதற்கு முன்</span>
+        <span data-message="c-on-or-before-today">இன்று அல்லது அதற்கு முன்</span>
+        <span data-message="c-this-week">இந்த வாரத்தில் வருகிறது</span>
+        <span data-message="c-next-week">அடுத்த வாரத்தில் வருகிறது</span>
+        <span data-message="c-last-week">கடந்த வாரத்தில் வந்தது</span>
+        <span data-message="c-this-month">இந்த மாதத்தில் வருகிறது</span>
+        <span data-message="c-next-month">அடுத்த மாதத்தில் வருகிறது</span>
+        <span data-message="c-before-date">{date}-க்கு முன்</span>
+        <span data-message="c-after-date">{date}-க்குப் பின்</span>
+        <span data-message="c-on-date">{date} அன்று</span>
+        <span data-message="c-none">அமைக்கப்படவில்லை</span>
+        <span data-message="c-has">அமைக்கப்பட்டுள்ளது</span>
+        <span data-message="s-loc-inc">{field} இல் “{value}” உள்ளது.</span>
+        <span data-message="s-loc-exc">{field} இல் “{value}” இல்லை.</span>
+        <span data-message="lf-path">கோப்புப் பாதை</span>
+        <span data-message="lf-folder">கோப்புறை</span>
+        <span data-message="lf-filename">கோப்புப் பெயர்</span>
+        <span data-message="lf-heading">பணிக்கு மேலுள்ள தலைப்பு</span>
+        <span data-message="lf-tags">குறிச்சொற்கள்</span>
+        <span data-message="lf-description">விளக்கம்</span>
+        <span data-message="s-prio-is">முன்னுரிமை {level}.</span>
+        <span data-message="s-prio-above">முன்னுரிமை {level}-ஐ விட அதிகம்.</span>
+        <span data-message="s-prio-below">முன்னுரிமை {level}-ஐ விடக் குறைவு.</span>
+        <span data-message="s-prio-not">முன்னுரிமை {level} அல்ல.</span>
+        <span data-message="s-sort">{key} படி வரிசைப்படுத்தப்பட்டது.</span>
+        <span data-message="s-sort-rev">{key} படி, தலைகீழ் வரிசையில் வரிசைப்படுத்தப்பட்டது.</span>
+        <span data-message="s-group">{key} படி குழுவாக்கப்பட்டது.</span>
+        <span data-message="s-group-rev">{key} படி குழுவாக்கப்பட்டது, குழுக்களின் வரிசை தலைகீழாக.</span>
+        <span data-message="s-tree">துணைப் பணிகளையும் பட்டியல் உருப்படிகளையும் மரமாகக் காட்டும்.</span>
+        <span data-message="s-noedit">ஒவ்வொரு பணியிலும் உள்ள திருத்து பொத்தானை மறைக்கும்.</span>
+        <span data-message="s-nobacklink">ஒவ்வொரு பணியிலும் கோப்புக்குத் திரும்பும் இணைப்பை மறைக்கும்.</span>
+        <span data-message="s-short">சுருக்கப் பயன்முறையைப் பயன்படுத்தும்: முடிவுகளில் எமோஜிகள் மட்டும் தெரியும், தேதிகளோ மீள்விதியோ தெரியாது.</span>
+        <span data-message="s-limit">அதிகபட்சம் {n} பணிகளைக் காட்டும்.</span>
+        <span data-message="s-explain">முடிவுகளின் தொடக்கத்தில், Tasks வினவலை எப்படிப் படிக்கிறது என்பதன் விளக்கத்தைச் சேர்க்கிறது.</span>
+        <span data-message="s-ignore">Tasks அமைப்புகளில் உள்ள Global Query-ஐப் புறக்கணிக்கும்.</span>
+        <span data-message="s-extra">உங்கள் வரிசை: {line}</span>
+        <span data-message="s-callout">தொகுதி {type} callout-இல் சுற்றப்பட்டுள்ளது.</span>
+        <span data-message="w-no-filter">வடிகட்டி எதுவும் அமைக்கப்படவில்லை, எனவே வினவல் உங்கள் vault-இல் உள்ள எல்லாப் பணிகளையும் பட்டியலிடும்.</span>
+        <span data-message="w-empty-value">ஒரு வடிகட்டி வரிசையில் மதிப்பு இல்லை, எனவே அது விடப்பட்டது.</span>
+        <span data-message="w-date-bad">{date} என்பது YYYY-MM-DD வடிவில் உள்ள தேதி அல்ல, எனவே அந்தத் தேதி வடிகட்டி விடப்பட்டது.</span>
+        <span data-message="w-conflict-date">இந்த வினவலில் உள்ள {field} வடிகட்டிகள் ஒன்றுக்கொன்று முரண்படுகின்றன; எல்லாம் உண்மையாக இருக்க வேண்டுமெனில் எதுவும் பொருந்தாது.</span>
+        <span data-message="w-conflict-prio">முன்னுரிமை வடிகட்டிகள் வெவ்வேறு நிலைகளைக் குறிப்பிடுகின்றன; எல்லாம் உண்மையாக இருக்க வேண்டுமெனில் எதுவும் பொருந்தாது.</span>
+        <span data-message="w-never-done">முடியாத பணிக்கு பொதுவாக முடிந்த தேதி இருக்காது; எனவே இது எதனுடனும் பொருந்தாமல் போகலாம்.</span>
+        <span data-message="i-overdue-done">தாமதமான பணிகள் பொதுவாக முடியாதவை. நிலை முடிந்தது என்றால், கடந்த கால நிறைவுத் தேதி முடிந்த பணிகளுடன் பொருந்தும்.</span>
+        <span data-message="w-or-single">OR-க்கு இரண்டு அல்லது அதற்கு மேற்பட்ட வடிகட்டிகள் தேவை, எனவே ஒற்றை வடிகட்டி தனி வரிசையில் எழுதப்படுகிறது.</span>
+        <span data-message="w-dup">{line} இரண்டு முறை வருகிறது.</span>
+        <span data-message="w-sort-dup">{key} படி வரிசைப்படுத்தல் இரண்டு முறை வருகிறது. இரண்டாவது வரிசை எதுவும் சேர்க்காது.</span>
+        <span data-message="w-limit">வரம்பு பூஜ்ஜியத்தை விடப் பெரிய முழு எண்ணாக இருக்க வேண்டும், எனவே அது விடப்பட்டது.</span>
+        <span data-message="i-tag-hash">குறிச்சொல்லுக்கு # குறி தேவை, எனவே # சேர்க்கப்பட்டது: {tag}.</span>
+        <span data-message="w-paren-end">உரை {value} மூடும் அடைப்புக்குறியுடன் முடிகிறது. OR வரிசைக்குள் இது வினவலை உடைக்கலாம். அதை மாற்றி எழுதுங்கள், அல்லது ( ) க்குப் பதிலாக [ ] பயன்படுத்தி வரிசையை நீங்களே எழுதுங்கள்.</span>
+        <span data-message="w-lower-op">{line}-இல் பூலியன் செயலி சிறிய எழுத்தில் உள்ளது. AND, OR, NOT, XOR ஆகியவை பெரிய எழுத்தில் இருக்க வேண்டும்.</span>
+        <span data-message="w-no-delim">{line}-இல் ஒவ்வொரு வடிகட்டியும் (…) OR (…) போல ஒரு ஜோடி அடைப்புக்குறிக்குள் இருக்க வேண்டும்.</span>
+        <span data-message="w-parens">{line}-இல் உள்ள அடைப்புக்குறிகள் அல்லது மேற்கோள்கள் பொருந்தவில்லை.</span>
+        <span data-message="w-date-format">{line}-இல் உள்ள தேதி {date} YYYY-MM-DD வடிவில் இல்லை; Tasks படிக்கும் ஒரே வடிவம் அதுதான்.</span>
+        <span data-message="i-fence">குறியீட்டு வேலியை விட்டுவிடுங்கள். உருவாக்கி அதைச் சேர்க்கும்: {line}</span>
+        <span data-message="i-explain">வினவல் சரியாக வேலை செய்தவுடன் explain-ஐ நீக்குங்கள்; அது உங்கள் பணிகளுக்கு மேல் கூடுதல் வெளியீட்டைச் சேர்க்கும்.</span>
+        <span data-message="i-ok">சிக்கல்கள் எதுவும் இல்லை.</span>
+      </div>
+
+      <h2 id="syntax">2. வினவல் தொடரியல் ஒரு பார்வையில்</h2>
+      <p>உருவாக்கி எழுதும் கட்டளைகள் இவை; இதிலிருந்து <a href="https://publish.obsidian.md/tasks/Queries/About+Queries" target="_blank" rel="noopener">வினவல்கள் பற்றி (About Queries)</a> பக்கமும் அது இணைக்கும் பக்கங்களும். ஒவ்வொரு கட்டளையையும் தனி வரிசையில் வையுங்கள், இதற்குள் <code>tasks</code> குறியீட்டுத் தொகுதி.</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>வகை</th><th>எடுத்துக்காட்டுகள்</th><th>ஆவணங்கள்</th></tr></thead>
+          <tbody>
+            <tr><td>நிலை வடிகட்டி</td><td><code>not done</code>, <code>done</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">வடிகட்டிகள் (Filters)</a></td></tr>
+            <tr><td>தேதி வடிகட்டி</td><td><code>due today</code>, <code>due before today</code>, <code>due in this week</code>, <code>no due date</code>, <code>scheduled on or before today</code>, <code>starts after 2026-12-01</code>, <code>happens before tomorrow</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">வடிகட்டிகள் (Filters)</a></td></tr>
+            <tr><td>இட வடிகட்டி</td><td><code>path includes Inbox</code>, <code>folder includes Daily</code>, <code>filename includes Tasks</code>, <code>heading includes Today</code>, <code>tags include #work</code>, <code>description includes call</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">வடிகட்டிகள் (Filters)</a></td></tr>
+            <tr><td>முன்னுரிமை வடிகட்டி</td><td><code>priority is high</code>, <code>priority is above none</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">வடிகட்டிகள் (Filters)</a></td></tr>
+            <tr><td>வடிகட்டிகளை இணை</td><td><code>(path includes Inbox) OR (tags include #todo)</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Combining+Filters" target="_blank" rel="noopener">வடிகட்டிகளை இணைத்தல் (Combining Filters)</a></td></tr>
+            <tr><td>வரிசைப்படுத்து</td><td><code>sort by due</code>, <code>sort by priority</code>, <code>sort by path reverse</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Sorting" target="_blank" rel="noopener">வரிசைப்படுத்தல் (Sorting)</a></td></tr>
+            <tr><td>குழுவாக்கு</td><td><code>group by filename</code>, <code>group by due</code>, <code>group by folder reverse</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Grouping" target="_blank" rel="noopener">குழுவாக்கல் (Grouping)</a></td></tr>
+            <tr><td>அமைப்பு</td><td><code>show tree</code>, <code>hide edit button</code>, <code>hide backlink</code>, <code>short mode</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Layout" target="_blank" rel="noopener">அமைப்பு</a></td></tr>
+            <tr><td>வரம்பு</td><td><code>limit 20</code> (இதன் சுருக்கம் <code>limit to 20 tasks</code>)</td><td><a href="https://publish.obsidian.md/tasks/Queries/Limiting" target="_blank" rel="noopener">வரம்பிடல் (Limiting)</a></td></tr>
+            <tr><td>Debug</td><td><code>explain</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Explaining+Queries" target="_blank" rel="noopener">வினவல்களை விளக்குதல் (Explaining Queries)</a></td></tr>
+            <tr><td>உலகளாவிய வினவலைத் தவிர்</td><td><code>ignore global query</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/About+Queries" target="_blank" rel="noopener">வினவல்கள் பற்றி (About Queries)</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>நிலை.</strong> Filters பக்கம் கூறுவது <code>not done</code> நிலை வகை செய்ய வேண்டியது, நடந்துகொண்டிருப்பது அல்லது நிறுத்திவைக்கப்பட்டது என உள்ள பணிகளுடன் பொருந்தும், மேலும் <code>done</code> முடிந்தவை, ரத்தானவை, பணி அல்லாதவை ஆகியவற்றுடன் பொருந்தும்.</li>
+        <li><strong>பல வடிகட்டிகள்.</strong> வரிசைகள் மறைமுக AND-ஆல் இணைக்கப்படுகின்றன. OR வேண்டுமெனில் Combining Filters தொடரியலைப் பயன்படுத்துங்கள்: ஒவ்வொரு வடிகட்டியும் அடைப்புக்குறிக்குள், இதனால் இணைக்கப்பட்டு: <code>OR</code>. <code>AND</code>, <code>OR</code>, <code>NOT</code> மற்றும் <code>XOR</code> பெரிய எழுத்தில் இருக்க வேண்டும். மற்ற பெரும்பாலான கட்டளைகள் எழுத்துவகை பார்க்காதவை.</li>
+        <li><strong>வரிசைப்படுத்தலும் குழுவாக்கலும்.</strong> பல <code>sort by</code> வரிசைகள் வரிசைப்படி செயல்படும்; முதலாவதற்கே அதிக முன்னுரிமை. சேர்க்கவும் <code>reverse</code> பண்புக்குப் பின் சேர்த்தால் வரிசை தலைகீழாகும். Tasks எப்போதும் உங்கள் வரிசைப்படுத்தலுக்குப் பிறகு தன் இயல்புநிலை வரிசைப்படுத்தலைச் சேர்க்கும்.</li>
+        <li><strong>உங்கள் தொகுதிக்கு முன் இயங்குவது.</strong> About Queries படி, வினவல் தொடங்குவது <strong>உலகளாவிய வினவல் (Global Query)</strong> செருகுநிரல் அமைப்புகளிலிருந்து (இருந்தால் கைவிடப்படும் <code>ignore global query</code> இருந்தால்), பின்னர் <strong>வினவல் கோப்பு இயல்புநிலைகள் (Query File Defaults)</strong> குறிப்பின் பண்புகளிலிருந்து, பின்னர் உங்கள் தொகுதியில் உள்ள கட்டளைகள். எனவே உலகளவில் அமைத்த வடிகட்டி, தொகுதி அதைக் குறிப்பிடாவிட்டாலும், நீங்கள் எழுதும் ஒவ்வொரு தொகுதிக்கும் பொருந்தும்.</li>
+      </ul>
+
+      <h2 id="examples">3. நகலெடுக்கத் தயாரான வினவல்கள்</h2>
+      <p>இவை உருவாக்கியின் முன்னமைவுகள் எளிய குறியீடாக; எனவே JavaScript இல்லாமலும் வேலை செய்யும். மாற்றுங்கள்: <code>Inbox</code>, <code>Daily</code> மற்றும் குறிச்சொல் பெயர்களை உங்களுடையவற்றால் மாற்றுங்கள். ஒவ்வொரு கட்டளையும் மேலே இணைக்கப்பட்ட Tasks ஆவணப் பக்கங்களில் உள்ளது.</p>
+      <h3>இன்று நிறைவு</h3>
+      <p>இன்று நிறைவுத் தேதி கொண்ட திறந்த பணிகள்.</p>
+      <pre class="guide-code" id="example-today"><code>```tasks
+not done
+due today
+```</code></pre>
+      <h3>தாமதமானவை</h3>
+      <p>இன்றைக்கு முன் நிறைவுத் தேதி கொண்ட திறந்த பணிகள், அதிகம் தாமதமானவை முதலில்.</p>
+      <pre class="guide-code" id="example-overdue"><code>```tasks
+not done
+due before today
+sort by due
+```</code></pre>
+      <h3>இந்த வாரம், நிறைவுத் தேதி வாரியாகக் குழுவாக்கப்பட்டது</h3>
+      <p>நடப்பு வாரத்தில் நிறைவுத் தேதி உள்ள திறந்த பணிகள், ஒரு நாளுக்கு ஒரு தலைப்பாக.</p>
+      <pre class="guide-code" id="example-week"><code>```tasks
+not done
+due in this week
+group by due
+```</code></pre>
+      <h3>Inbox குறிப்பு மட்டும்</h3>
+      <p>பாதையில் பின்வருவது உள்ள எந்தக் கோப்பிலும் உள்ள திறந்த பணிகள் <code>Inbox</code>.</p>
+      <pre class="guide-code" id="example-inbox"><code>```tasks
+not done
+path includes Inbox
+```</code></pre>
+      <h3>தினசரிக் குறிப்புகள், கோப்புப் பெயர் வாரியாகக் குழுவாக்கப்பட்டவை</h3>
+      <p>பெயரில் பின்வருவது உள்ள கோப்புறையிலிருந்து திறந்த பணிகள் <code>Daily</code>, ஒரு குறிப்புக்கு ஒரு தலைப்பு.</p>
+      <pre class="guide-code" id="example-daily"><code>```tasks
+not done
+folder includes Daily
+group by filename
+```</code></pre>
+      <h3>நிறைவுத் தேதி இல்லை</h3>
+      <p>நிறைவுத் தேதி இல்லாத திறந்த பணிகள், கோப்புப் பாதை வாரியாக வரிசைப்படுத்தப்பட்டவை.</p>
+      <pre class="guide-code" id="example-nodue"><code>```tasks
+not done
+no due date
+sort by path
+```</code></pre>
+      <h3>முன்னுரிமை, பிறகு நிறைவுத் தேதி படி வரிசைப்படுத்தல்</h3>
+      <p>முன்னுரிமை &#x27;இல்லை&#x27; என்பதற்கு மேல் உள்ள திறந்த பணிகள், முன்னுரிமை, பிறகு நிறைவுத் தேதி படி வரிசைப்படுத்தப்பட்டவை. முன்னுரிமை எந்த திசையில் வரிசைப்படுகிறது என்பதை Sorting பக்கம் கூறவில்லை; எனவே சேர்க்கவும் <code>reverse</code> உங்களுக்கு முடிவு தலைகீழ் வரிசையில் வந்தால்.</p>
+      <pre class="guide-code" id="example-priority"><code>```tasks
+not done
+priority is above none
+sort by priority
+sort by due
+```</code></pre>
+      <h3>இந்த வாரம் முடிந்தவை</h3>
+      <p>நடப்பு வாரத்தில் முடிந்த பணிகள், முடிந்த நாள் வாரியாகக் குழுவாக்கப்பட்டவை.</p>
+      <pre class="guide-code" id="example-done"><code>```tasks
+done
+done in this week
+group by done
+```</code></pre>
+      <h3>Inbox-இல் அல்லது #todo குறிச்சொல்லுடன்</h3>
+      <p>Inbox கோப்பில் உள்ள அல்லது இதனால் குறிக்கப்பட்ட திறந்த பணிகள் <code>#todo</code>. இது Combining Filters பக்கத்தின் OR முறை, பெரிய எழுத்தில் <code>OR</code> மற்றும் ஒவ்வொரு வடிகட்டியும் அடைப்புக்குறிக்குள்.</p>
+      <pre class="guide-code" id="example-or"><code>```tasks
+not done
+(path includes Inbox) OR (tags include #todo)
+```</code></pre>
+      <h3>குரலால் பிடித்த இன்பாக்ஸ்</h3>
+      <p>இதில் உள்ள திறந்த பணிகள் <code>Inbox</code>, கோப்பு வாரியாகக் குழுவாக்கப்பட்டவை. பார்க்க <a href="#voice">குரல் பிடிப்புப் பகுதி</a> பணிகள் அங்கு எப்படிச் சேர்கின்றன என்பதற்கு.</p>
+      <pre class="guide-code" id="example-voice"><code>```tasks
+not done
+path includes Inbox
+group by filename
+```</code></pre>
+      <p>தொகுதியைச் சுற்றி callout வேண்டுமா? உருவாக்கியில் callout விருப்பத்தைத் தேர்ந்தெடுத்து, இதைப் பாருங்கள்: <a href="/ta/blog/obsidian-callout-generator/">callout உருவாக்கி</a> வகைகள் மற்றும் மடிப்புக்கு. பணிகளுக்குப் பதிலாகக் குறிப்புகளின் தரவுத்தளப் பாணிக் காட்சிகளுக்கு, பார்க்க <a href="/ta/blog/obsidian-bases-generator/">Bases உருவாக்கி</a>.</p>
+
+      <h2 id="dates">4. Tasks செருகுநிரல் படிக்கும் தேதிகள்</h2>
+      <p>தேதி வடிகட்டிகள் செருகுநிரல் பகுப்பாய்வு செய்யக்கூடிய தேதிகளை மட்டுமே காணும். <a href="https://publish.obsidian.md/tasks/Getting+Started/Dates" target="_blank" rel="noopener">Dates பக்கம்</a> இந்த எமோஜி குறியீடுகளைப் பட்டியலிடுகிறது; ஒவ்வொன்றையும் தொடர்ந்து தேதி இடம்பெறும்: <code>YYYY-MM-DD</code>:</p>
+      <ul>
+        <li><code>📅</code> நிறைவு: <code>- [ ] Send invoice 📅 2026-12-01</code></li>
+        <li><code>⏳</code> திட்டமிடப்பட்டது</li>
+        <li><code>🛫</code> தொடக்கம்</li>
+      </ul>
+      <p>அதே பக்கம் கூறுவது <code>YYYY-MM-DD</code> என்பது Tasks அறியும் ஒரே வடிவம்; மேலும் இது போன்ற உரை <code>📅 today</code> புரிந்துகொள்ளப்படவில்லை. அத்தகைய தேதி இல்லாத பணி இன்னும் பொருந்தும் <code>no due date</code>. ஏற்கனவே உள்ள பட்டியலில் தேதிகளைச் சேர்க்க, இதைப் பயன்படுத்துங்கள்: <a href="/ta/blog/markdown-checklist-maker/">Markdown சரிபார்ப்புப் பட்டியல் உருவாக்கி</a>, இது நிறைவுத் தேதியை Tasks வடிவில் எழுதும்.</p>
+
+      <h2 id="voice">5. குரலால் பிடித்த பணிகளைச் சேகரியுங்கள்</h2>
+      <p>Vox.md-இன் <strong>பணி சரிபார்ப்புப் பட்டியல்</strong> செயலாக்கப் பயன்முறை பிடிப்பை Markdown ஆக மாற்றுகிறது <code>- [ ]</code> பணி உருப்படிகள். Route அவற்றை நீங்கள் தேர்ந்த குறிப்பில் எழுதலாம், எடுத்துக்காட்டாக <code>Inbox.md</code>, அல்லது தலைப்புக்குக் கீழுள்ள தொடர் தினசரிக் குறிப்புக்கு. பிறகு Tasks செருகுநிரல் அவற்றைச் சேகரிக்கும்.</p>
+      <ol>
+        <li>Vox.md-இல் திறக்கவும்: <strong>அமைப்புகள் → வழித்தடங்கள்</strong> திறந்து Route உருவாக்குங்கள். செயலாக்கப் பயன்முறையை இதற்கு அமைக்கவும்: <strong>பணி சரிபார்ப்புப் பட்டியல்</strong> மற்றும் <strong>இதற்குப் பயன்படுத்து</strong> இற்கு <strong>குரல் மட்டும்</strong>. மேலும் பார்க்க: <a href="/ta/docs/#presets">வழித்தட ஆவணங்கள்</a>.</li>
+        <li>இதை நோக்கிக் குறிவையுங்கள்: <code>Inbox.md</code>, அல்லது தலைப்புக்குக் கீழுள்ள தொடர் தினசரிக் குறிப்புக்கு, எடுத்துக்காட்டாக <code>## Tasks</code>. <a href="/ta/blog/brain-dump-app-iphone/">iPhone-க்கான brain dump செயலி</a> மற்றும் <a href="/ta/blog/append-to-obsidian-daily-note-iphone/">Obsidian தினக்குறிப்பில் சேர்க்கவும்</a> அந்த அமைப்புகளை விளக்குகிறது, மேலும் <a href="/ta/blog/obsidian-daily-note-template/">தினசரிக் குறிப்பு வார்ப்புரு உருவாக்கி</a> குறிப்பின் அமைப்பை எழுதுகிறது.</li>
+        <li>Obsidian-இல் இந்த வினவலை எந்தக் குறிப்பிலும் ஒட்டுங்கள்:</li>
+      </ol>
+      <pre class="guide-code"><code>```tasks
+not done
+path includes Inbox
+group by filename
+```</code></pre>
+      <p><strong>தேதிகள்.</strong> Vox.md எழுதுவது <code>- [ ]</code> பணிகள். அதன் <strong>2 நாட்களுக்கு</strong> பிடிப்பு பட்டையில் உள்ள பொத்தான் எழுதுவது <code>(@yyyy-MM-dd)</code>, இதில் பட்டியலிடப்பட்டுள்ளபடி <a href="/ta/docs/#quick-capture">Vox.md ஆவணங்கள்</a>, Tasks எமோஜி தேதிகள் அல்ல. Tasks இன்னும் பணிகளைக் கண்டுபிடிக்கும், எனவே நிலை, பாதை, தலைப்பு, குறிச்சொல் வடிகட்டிகள் வேலை செய்யும். நிறைவுத் தேதி வடிகட்டிகளுக்கு, எடுத்துக்காட்டாக <code>due today</code>, சேர்க்கவும் <code>📅</code> தேதிகளை நீங்களே அல்லது சரிபார்ப்புப் பட்டியல் உருவாக்கி மூலம் சேர்க்கவும். Vox.md வினவல்களை இயக்காது, காட்டாது, திருத்தாது; செருகுநிரலும் தேவையில்லை: அது உங்கள் vault-இல் Markdown மட்டுமே எழுதுகிறது. கூட்டச் செயல் உருப்படிகளும் இதேபோல் வேலை செய்கின்றன, பார்க்க <a href="/ta/blog/obsidian-meeting-notes-template/">கூட்டக் குறிப்புகள் வார்ப்புரு</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Vox.md மூலம் பணிகளைக் குரலால் உங்கள் vault-இல் சேருங்கள்</h2>
+        <p>உங்கள் பணிகளை உரக்கச் சொல்லுங்கள்; அவை இவ்வாறு வந்து சேரும்: <code>- [ ]</code> உருப்படிகளை Inbox.md அல்லது உங்கள் தினசரிக் குறிப்பில், Tasks வினவலுக்குத் தயாராக. பதிவு, எழுத்தாக்கம், Capture ஆகியவற்றுக்கு Vox.md Unlimited தேவை; தகுதியான கணக்குகளுக்கு 7 நாள் இலவச சோதனை உண்டு.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ta_5451e7d80133">Vox.md மூலம் பணிகளைக் குரலால் உங்கள் vault-இல் சேருங்கள்</a></p>
+        <p>மேலுள்ள உருவாக்கி செயலி இல்லாமலும் முழுமையாக வேலை செய்யும்.</p>
+      </section>
+
+      <h2 id="troubleshooting">6. சிக்கல் தீர்வு</h2>
+      <ul>
+        <li><strong>முடிவு காலியாக உள்ளது.</strong> Add ஒலி <code>explain</code> சேர்த்து வெளியீட்டைப் படியுங்கள்: அது தேதிகளை உண்மையான நாட்காட்டி நாட்களாகவும், பூலியன் தர்க்கத்தையும், நீங்கள் எதிர்பார்க்கும் பணிகளை மறைக்கக்கூடிய Global Query அல்லது Query File Defaults ஆகியவற்றையும் பட்டியலிடும். சேர்க்கவும் <code>ignore global query</code> உலகளாவியதைத் தவிர்த்துச் சோதிக்க. பணிகள் குறியீட்டுத் தொகுதிக்குள் இல்லை என்பதையும், நிலை பொருந்துகிறது என்பதையும் சரிபாருங்கள்: <code>not done</code> முடிந்த அல்லது ரத்தான பணிகளைப் பட்டியலிடாது.</li>
+        <li><strong>சிறிய எழுத்து <code>and</code> அல்லது <code>or</code>.</strong> <code>AND</code>, <code>OR</code>, <code>NOT</code> மற்றும் <code>XOR</code> பெரிய எழுத்தில் இருக்க வேண்டும், ஒவ்வொரு வடிகட்டியும் அடைப்புக்குறிக்குள் இருக்க வேண்டும்: <code>(due today) OR (due tomorrow)</code>. நீங்களே சேர்க்கும் வரிசைகளில் இதைப் பற்றி உருவாக்கி எச்சரிக்கிறது.</li>
+        <li><strong>தேதி வடிகட்டி எதையும் கண்டுபிடிக்கவில்லை.</strong> Tasks படிப்பது <code>YYYY-MM-DD</code> மட்டும், முன்னணி பூஜ்ஜியங்களுடன். <code>📅 today</code> மற்றும் <code>25/11/2026</code> ஆகியவை புரிந்துகொள்ளப்படாது. எழுதுங்கள் <code>📅 2026-11-25</code>.</li>
+        <li><strong>குறியீட்டுத் தொகுதிக்குள் உள்ள பணிகள் காட்டப்படாது.</strong> இது போன்ற வரிசை <code>- [ ] task</code> வேலியிட்ட குறியீட்டுத் தொகுதிக்குள் இருப்பது குறியீடு; அது பணி அல்ல.</li>
+        <li><strong>கலந்த அடைப்புக்குறிகள்.</strong> Combining Filters ஒரு வரிசைக்கு ஒரே வகை பிரிப்பானைப் பயன்படுத்தச் சொல்கிறது. கலக்காதீர்கள்: <code>( )</code> அதே வரிசையில் மேற்கோள்களுடன்.</li>
+      </ul>
+
+      <h2 id="faq">7. கேள்விகள்</h2>
+      <h3>உருவாக்கியைப் பயன்படுத்த Tasks செருகுநிரல் தேவையா?</h3>
+      <p>இல்லை. உருவாக்கி உரையை எழுதி உங்கள் உலாவியிலேயே இயங்குகிறது. முடிவுகளைப் பார்க்க Obsidian-இல் Tasks சமூகச் செருகுநிரல் நிறுவப்பட்டிருக்க வேண்டும்.</p>
+      <h3>உருவாக்கி என் வினவல்களைப் பதிவேற்றுமா?</h3>
+      <p>இல்லை. இந்தப் பக்கத்தில் உள்ள ஸ்கிரிப்ட் உங்கள் சாதனத்திலேயே தொகுதியை உருவாக்குகிறது; பக்கம் எந்த நெட்வொர்க் கோரிக்கையையும் அனுப்பாது. மீண்டும் ஏற்றினால் அனைத்தும் அழியும்.</p>
+      <h3>இந்த வாரம் நிறைவுத் தேதி உள்ள பணிகளை எப்படிப் பெறுவது?</h3>
+      <p>பயன்படுத்து <code>due in this week</code> உடன் <code>not done</code>. Filters பக்கம் பட்டியலிடுவது <code>this</code>, <code>next</code> மற்றும் <code>last</code> வாரம், மாதம், காலாண்டு, ஆண்டு ஆகியவற்றுக்கு.</p>
+      <h3>Vox.md Tasks எமோஜி தேதிகளை எழுதுமா?</h3>
+      <p>இல்லை. அது எழுதுவது <code>- [ ]</code> உருப்படிகள், அதன் Set Due Date பொத்தான் எழுதுவது <code>(@yyyy-MM-dd)</code>. இதற்குப் பிறகு <code>📅</code> தேதிகளை நீங்களே சேர்க்கவும், நிறைவுத் தேதியின் படி வடிகட்டினால்.</p>
+
+      <nav class="toc" aria-label="தொடர்புடைய வழிகாட்டிகள்" id="related"><div class="toc-title">அமைப்பைத் தொடரவும்</div><ul>
+        <li><a href="/ta/blog/markdown-checklist-maker/">Markdown சரிபார்ப்புப் பட்டியல் உருவாக்கி</a></li>
+        <li><a href="/ta/blog/obsidian-bases-generator/">Obsidian Bases உருவாக்கி</a></li>
+        <li><a href="/ta/blog/obsidian-callout-generator/">Obsidian callout உருவாக்கி</a></li>
+        <li><a href="/ta/blog/brain-dump-app-iphone/">iPhone-க்கான brain dump செயலி</a></li>
+        <li><a href="/ta/blog/append-to-obsidian-daily-note-iphone/">iPhone-இல் Obsidian தினசரிக் குறிப்பில் சேர்த்தல்</a></li>
+        <li><a href="/ta/blog/obsidian-daily-note-template/">Obsidian தினசரிக் குறிப்பு வார்ப்புரு உருவாக்கி</a></li>
+        <li><a href="/ta/blog/obsidian-meeting-notes-template/">Obsidian கூட்டக் குறிப்புகள் வார்ப்புரு</a></li>
+      </ul></nav>
+<style>
+.tq-tool:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.tq-tool [hidden], #tq-summary-wrap[hidden], #tq-issues-wrap[hidden], #tq-docs-wrap[hidden] { display: none; }
+.tq-wide { grid-column: 1 / -1; min-width: 0; }
+.mt-output-head[hidden], .tq-output[hidden] { display: none; }
+.tq-tool fieldset { min-width: 0; }
+.tq-tool input[type="text"], .tq-tool input[type="date"], .tq-tool textarea, .tq-tool select { font: inherit; font-family: var(--font-mono); font-size: 16px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; width: 100%; box-sizing: border-box; min-height: 44px; }
+.tq-tool textarea { resize: vertical; min-height: 90px; }
+.tq-tool input:focus-visible, .tq-tool textarea:focus-visible, .tq-tool select:focus-visible, .tq-output:focus-visible, .tq-tool button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tq-tool .mt-option { min-height: 44px; }
+.tq-tool .mt-option input { width: 22px; height: 22px; }
+.tq-tool button, .mt-actions button { font: inherit; font-size: 15px; min-height: 44px; padding: 0 18px; cursor: pointer; }
+.tq-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 8px 0; align-items: end; }
+.tq-row > * { min-width: 0; }
+.tq-output { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 32rem; overflow: auto; }
+.tq-issues-warn, .tq-issues-error { font-weight: 700; }
+#tq-summary ul { margin: 4px 0; }
+</style>
+<script>
+/* Obsidian Tasks query builder. Runs locally: no network requests. */
+(function () {
+  var FIELDS = ['due', 'scheduled', 'starts', 'happens', 'done'];
+  var NOUN = { due: 'due', scheduled: 'scheduled', starts: 'start', happens: 'happens', done: 'done' };
+  var CONDS = ['today', 'tomorrow', 'before-today', 'before-tomorrow', 'on-or-before-today', 'this-week', 'next-week', 'last-week', 'this-month', 'next-month', 'before-date', 'after-date', 'on-date', 'none', 'has'];
+  var COND_TEXT = { 'today': 'today', 'tomorrow': 'tomorrow', 'before-today': 'before today', 'before-tomorrow': 'before tomorrow', 'on-or-before-today': 'on or before today', 'this-week': 'in this week', 'next-week': 'in next week', 'last-week': 'in last week', 'this-month': 'in this month', 'next-month': 'in next month' };
+  var COND_LABEL = { 'before-date': 'before a date', 'after-date': 'after a date', 'on-date': 'on a date', 'none': 'no date', 'has': 'has a date' };
+  var DATE_CONDS = { 'before-date': 'before', 'after-date': 'after', 'on-date': 'on' };
+  var LOCS = { path: ['path includes', 'path does not include'], folder: ['folder includes', 'folder does not include'], filename: ['filename includes', 'filename does not include'], heading: ['heading includes', 'heading does not include'], tags: ['tags include', 'tags do not include'], description: ['description includes', 'description does not include'] };
+  var LOC_KEYS = ['path', 'folder', 'filename', 'heading', 'tags', 'description'];
+  var RELS = ['', 'above', 'below', 'not'];
+  var LEVELS = ['lowest', 'low', 'none', 'medium', 'high', 'highest'];
+  var SORTS = ['due', 'scheduled', 'start', 'happens', 'priority', 'path', 'filename', 'status', 'status.type', 'urgency', 'description', 'done', 'created'];
+  var GROUPS = ['filename', 'folder', 'path', 'due', 'done', 'scheduled', 'start', 'happens', 'priority', 'heading', 'status', 'tags'];
+  var STATUSES = ['not done', 'done', 'any'];
+
+  function bare(s) { return String(s == null ? '' : s).replace(/[\r\n]+/g, ' ').trim(); }
+  function isDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return false;
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
+  }
+
+  /* Check one line the user typed. Returns false when the line should be skipped. */
+  function checkExtra(line, issues) {
+    if (/^`{3}/.test(line)) { issues.push({ level: 'info', code: 'i-fence', fill: { line: line } }); return false; }
+    var re = /(^|[)\]}"]\s*|\b(?:AND|OR|XOR)\s+)(and|or|xor|not)\s*(?=[(\[{"])/gi;
+    var m;
+    while ((m = re.exec(line))) {
+      if (m[2] !== m[2].toUpperCase()) { issues.push({ level: 'warn', code: 'w-lower-op', fill: { line: line } }); break; }
+    }
+    if (/\s(AND|OR|XOR)\s/.test(line) && !/^(NOT\s*)?[(\[{"]/.test(line)) issues.push({ level: 'warn', code: 'w-no-delim', fill: { line: line } });
+    if (/^\(/.test(line) && (line.split('(').length !== line.split(')').length)) issues.push({ level: 'warn', code: 'w-parens', fill: { line: line } });
+    else if (/^"/.test(line) && (line.split('"').length - 1) % 2) issues.push({ level: 'warn', code: 'w-parens', fill: { line: line } });
+    var dre = /\b(?:due|scheduled|starts?|happens|done|created)\s+(?:(?:on|in|before|after|or)\s+)*(\d[\d\/.\-]*\d)/gi;
+    while ((m = dre.exec(line))) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(m[1])) issues.push({ level: 'warn', code: 'w-date-format', fill: { date: m[1], line: line } });
+    }
+    return true;
+  }
+
+  /* state -> { lines, output, issues, summary, docs } */
+  function build(state) {
+    state = state || {};
+    var issues = [], docs = {}, summary = [], lines = [], filters = [], dateRows = [];
+    var status = STATUSES.indexOf(state.status) !== -1 ? state.status : 'not done';
+    var or = state.mode === 'or';
+
+    if (state.ignoreGlobal) { lines.push('ignore global query'); summary.push({ code: 's-ignore' }); docs.about = 1; }
+    if (status === 'not done') { lines.push('not done'); summary.push({ code: 's-open' }); docs.filters = 1; }
+    if (status === 'done') { lines.push('done'); summary.push({ code: 's-done' }); docs.filters = 1; }
+
+    (state.dates || []).forEach(function (r) {
+      var field = FIELDS.indexOf(r.field) !== -1 ? r.field : 'due';
+      var cond = CONDS.indexOf(r.cond) !== -1 ? r.cond : 'today';
+      var text, fill = { field: field, date: bare(r.date) };
+      if (cond === 'none') text = 'no ' + NOUN[field] + ' date';
+      else if (cond === 'has') text = 'has ' + NOUN[field] + ' date';
+      else if (DATE_CONDS[cond]) {
+        if (!isDate(bare(r.date))) { issues.push({ level: 'warn', code: bare(r.date) ? 'w-date-bad' : 'w-empty-value', fill: fill }); return; }
+        text = field + ' ' + DATE_CONDS[cond] + ' ' + bare(r.date);
+      } else text = field + ' ' + COND_TEXT[cond];
+      filters.push({ text: text, code: 's-date', fill: { field: 'f-' + field, cond: 'c-' + cond, date: bare(r.date) }, msgFill: true });
+      dateRows.push({ field: field, cond: cond });
+    });
+
+    (state.locs || []).forEach(function (r) {
+      var kind = LOCS[r.kind] ? r.kind : 'path';
+      var value = bare(r.value);
+      if (!value) { issues.push({ level: 'warn', code: 'w-empty-value' }); return; }
+      if (kind === 'tags' && value.charAt(0) !== '#') { value = '#' + value; issues.push({ level: 'info', code: 'i-tag-hash', fill: { tag: value } }); }
+      if (or && /\)$/.test(value)) issues.push({ level: 'warn', code: 'w-paren-end', fill: { value: value } });
+      filters.push({ text: LOCS[kind][r.neg ? 1 : 0] + ' ' + value, code: r.neg ? 's-loc-exc' : 's-loc-inc', fill: { field: 'lf-' + kind, value: value }, msgFill: true });
+    });
+
+    var levels = [];
+    (state.prios || []).forEach(function (r) {
+      var rel = RELS.indexOf(r.rel) !== -1 ? r.rel : '';
+      var level = LEVELS.indexOf(r.level) !== -1 ? r.level : 'none';
+      filters.push({ text: 'priority is ' + (rel ? rel + ' ' : '') + level, code: 's-prio-' + (rel || 'is'), fill: { level: level } });
+      if (!rel) levels.push(level);
+    });
+
+    var seen = {}, unique = [];
+    filters.forEach(function (f) {
+      if (seen[f.text]) { issues.push({ level: 'info', code: 'w-dup', fill: { line: f.text } }); return; }
+      seen[f.text] = 1; unique.push(f);
+    });
+    filters = unique;
+    if (filters.length) docs.filters = 1;
+
+    if (!or) {
+      FIELDS.forEach(function (f) {
+        var mine = dateRows.filter(function (d) { return d.field === f; });
+        var none = mine.some(function (d) { return d.cond === 'none'; });
+        if (mine.length > 1 && none) issues.push({ level: 'warn', code: 'w-conflict-date', fill: { field: f } });
+      });
+      var distinct = levels.filter(function (l, i) { return levels.indexOf(l) === i; });
+      if (distinct.length > 1) issues.push({ level: 'warn', code: 'w-conflict-prio' });
+      if (status === 'not done' && dateRows.some(function (d) { return d.field === 'done' && d.cond !== 'none'; })) issues.push({ level: 'warn', code: 'w-never-done' });
+    }
+    if (status === 'done' && dateRows.some(function (d) { return d.field === 'due' && (d.cond === 'before-today' || d.cond === 'before-tomorrow' || d.cond === 'on-or-before-today'); })) issues.push({ level: 'info', code: 'i-overdue-done' });
+
+    if (or && filters.length >= 2) {
+      lines.push(filters.map(function (f) { return '(' + f.text + ')'; }).join(' OR '));
+      summary.push({ code: 's-or', children: filters });
+      docs.combining = 1;
+    } else {
+      if (or && filters.length === 1) issues.push({ level: 'info', code: 'w-or-single' });
+      filters.forEach(function (f) { lines.push(f.text); summary.push(f); });
+    }
+
+    var extra = String(state.extra || '').split(/\r?\n/).map(bare).filter(Boolean);
+    var hasExtra = false;
+    extra.forEach(function (l) {
+      if (checkExtra(l, issues)) { lines.push(l); summary.push({ code: 's-extra', fill: { line: l } }); hasExtra = true; }
+    });
+
+    var sortSeen = {};
+    [1, 2, 3].forEach(function (n) {
+      var k = state['sort' + n];
+      if (SORTS.indexOf(k) === -1) return;
+      var rev = !!state['sort' + n + 'r'];
+      if (sortSeen[k]) { issues.push({ level: 'info', code: 'w-sort-dup', fill: { key: k } }); return; }
+      sortSeen[k] = 1;
+      lines.push('sort by ' + k + (rev ? ' reverse' : ''));
+      summary.push({ code: rev ? 's-sort-rev' : 's-sort', fill: { key: k } });
+      docs.sorting = 1;
+    });
+    if (GROUPS.indexOf(state.group) !== -1) {
+      lines.push('group by ' + state.group + (state.groupr ? ' reverse' : ''));
+      summary.push({ code: state.groupr ? 's-group-rev' : 's-group', fill: { key: state.group } });
+      docs.grouping = 1;
+    }
+    [['tree', 'show tree', 's-tree'], ['noedit', 'hide edit button', 's-noedit'], ['nobacklink', 'hide backlink', 's-nobacklink'], ['short', 'short mode', 's-short']].forEach(function (x) {
+      if (state[x[0]]) { lines.push(x[1]); summary.push({ code: x[2] }); docs.layout = 1; }
+    });
+    var limitText = bare(state.limit);
+    if (limitText) {
+      if (/^\d+$/.test(limitText) && parseInt(limitText, 10) > 0) {
+        var n = parseInt(limitText, 10);
+        lines.push('limit ' + n); summary.push({ code: 's-limit', fill: { n: n } }); docs.limiting = 1;
+      } else issues.push({ level: 'warn', code: 'w-limit' });
+    }
+    if (state.explain) { lines.push('explain'); summary.push({ code: 's-explain' }); docs.explain = 1; issues.push({ level: 'info', code: 'i-explain' }); }
+
+    var hasFilter = status !== 'any' || filters.length || hasExtra;
+    if (!hasFilter) issues.push({ level: 'warn', code: 'w-no-filter' });
+
+    var block = ['```tasks'].concat(lines, ['```']);
+    var output = block.join('\n');
+    if (state.callout) {
+      var type = /^[A-Za-z][\w-]*$/.test(bare(state.calloutType)) ? bare(state.calloutType) : 'note';
+      var title = bare(state.calloutTitle);
+      output = ['> [!' + type + ']' + (title ? ' ' + title : '')].concat(block.map(function (l) { return '> ' + l; })).join('\n');
+      summary.push({ code: 's-callout', fill: { type: type } });
+    }
+    return { lines: lines, output: output, issues: issues, summary: summary, docs: docs };
+  }
+
+  function blank() {
+    return { status: 'not done', mode: 'and', dates: [], locs: [], prios: [], sort1: '', sort1r: false, sort2: '', sort2r: false, sort3: '', sort3r: false, group: '', groupr: false,
+      tree: false, noedit: false, nobacklink: false, short: false, limit: '', explain: false, ignoreGlobal: false, callout: false, calloutType: 'note', calloutTitle: '', extra: '' };
+  }
+  function make(extra) { var s = blank(); Object.keys(extra).forEach(function (k) { s[k] = extra[k]; }); return s; }
+  function D(field, cond, date) { return { field: field, cond: cond, date: date || '' }; }
+  function L(kind, value, neg) { return { kind: kind, value: value, neg: !!neg }; }
+  function P(rel, level) { return { rel: rel, level: level }; }
+  var PRESETS = {
+    today: { name: 'Due today', state: make({ dates: [D('due', 'today')] }) },
+    overdue: { name: 'Overdue', state: make({ dates: [D('due', 'before-today')], sort1: 'due' }) },
+    week: { name: 'This week by due date', state: make({ dates: [D('due', 'this-week')], group: 'due' }) },
+    inbox: { name: 'Inbox note only', state: make({ locs: [L('path', 'Inbox')] }) },
+    daily: { name: 'Daily notes by file', state: make({ locs: [L('folder', 'Daily')], group: 'filename' }) },
+    nodue: { name: 'No due date', state: make({ dates: [D('due', 'none')], sort1: 'path' }) },
+    priority: { name: 'By priority', state: make({ prios: [P('above', 'none')], sort1: 'priority', sort2: 'due' }) },
+    done: { name: 'Done this week', state: make({ status: 'done', dates: [D('done', 'this-week')], group: 'done' }) },
+    or: { name: 'Inbox or #todo', state: make({ mode: 'or', locs: [L('path', 'Inbox'), L('tags', '#todo')] }) },
+    voice: { name: 'Voice-captured inbox', state: make({ locs: [L('path', 'Inbox')], group: 'filename' }) }
+  };
+  var SHORTEST = make({ dates: [D('due', 'before-tomorrow')] });
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  if (typeof window !== 'undefined') {
+    window.voxTasks = { build: build, presets: PRESETS, shortest: SHORTEST, blank: blank };
+  }
+
+  var form = document.getElementById('tq-tool');
+  if (!form) return;
+  var state = clone(PRESETS.today.state);
+  var statusEl = document.getElementById('tq-status-msg');
+
+  function message(name, fill) {
+    var el = document.querySelector('#tq-messages [data-message="' + name + '"]');
+    var text = el ? el.textContent : name;
+    if (fill) Object.keys(fill).forEach(function (k) { text = text.split('{' + k + '}').join(fill[k]); });
+    return text;
+  }
+  function say(text) {
+    statusEl.textContent = '';
+    window.setTimeout(function () { statusEl.textContent = text; }, 30);
+  }
+  function el(tag, attrs, children) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { e.appendChild(c); });
+    return e;
+  }
+  function options(select, values, labels, none) {
+    select.textContent = '';
+    if (none) select.appendChild(el('option', { value: '', text: message('none') }));
+    values.forEach(function (v, i) { select.appendChild(el('option', { value: v, text: labels ? labels[i] : v })); });
+  }
+  function sel(obj, prop, label, values, labels, none) {
+    var s = el('select', { 'aria-label': label });
+    options(s, values, labels, none);
+    s.value = obj[prop];
+    s.addEventListener('change', function () { obj[prop] = s.value; if (prop === 'cond') rebuild(); else render(); });
+    return s;
+  }
+  function txt(obj, prop, label, extra) {
+    var i = el('input', Object.assign({ type: 'text', 'aria-label': label, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off' }, extra || {}));
+    i.value = obj[prop] || '';
+    i.addEventListener('input', function () { obj[prop] = i.value; render(); });
+    return i;
+  }
+  function removeBtn(list, i) {
+    var b = el('button', { type: 'button', class: 'btn-secondary', text: message('remove') });
+    b.addEventListener('click', function () { list.splice(i, 1); rebuild(); });
+    return b;
+  }
+  function fill(id, list, make) {
+    var box = document.getElementById(id);
+    box.textContent = '';
+    list.forEach(function (_, i) { box.appendChild(make(list, i)); });
+  }
+  function pairRow(box, obj, keyProp, revProp, label, values) {
+    var s = sel(obj, keyProp, label, values, null, true);
+    var cb = el('input', { type: 'checkbox', 'aria-label': label + ': ' + message('reverse') });
+    cb.checked = !!obj[revProp];
+    cb.addEventListener('change', function () { obj[revProp] = cb.checked; render(); });
+    var lab = el('label', { class: 'mt-option' }, [cb, el('span', { text: message('reverse') })]);
+    box.appendChild(el('div', { class: 'tq-row' }, [s, lab]));
+  }
+
+  function rebuild() {
+    var st = document.getElementById('tq-status');
+    options(st, STATUSES, [message('st-open'), message('st-done'), message('st-any')]);
+    var md = document.getElementById('tq-mode');
+    options(md, ['and', 'or'], [message('mode-and'), message('mode-or')]);
+    fill('tq-date-rows', state.dates, function (list, i) {
+      var r = list[i];
+      var cl = CONDS.map(function (c) { return COND_TEXT[c] || COND_LABEL[c]; });
+      var kids = [sel(r, 'field', message('l-field'), FIELDS), sel(r, 'cond', message('l-cond'), CONDS, cl)];
+      if (DATE_CONDS[r.cond]) {
+        var d = el('input', { type: 'date', 'aria-label': message('l-date') });
+        d.value = r.date || '';
+        d.addEventListener('input', function () { r.date = d.value; render(); });
+        kids.push(d);
+      }
+      kids.push(removeBtn(list, i));
+      return el('div', { class: 'tq-row' }, kids);
+    });
+    fill('tq-loc-rows', state.locs, function (list, i) {
+      var r = list[i];
+      var neg = el('select', { 'aria-label': message('l-locneg') });
+      options(neg, ['0', '1'], [message('loc-inc'), message('loc-exc')]);
+      neg.value = r.neg ? '1' : '0';
+      neg.addEventListener('change', function () { r.neg = neg.value === '1'; render(); });
+      return el('div', { class: 'tq-row' }, [sel(r, 'kind', message('l-locfield'), LOC_KEYS), neg, txt(r, 'value', message('l-locvalue')), removeBtn(list, i)]);
+    });
+    fill('tq-prio-rows', state.prios, function (list, i) {
+      var r = list[i];
+      return el('div', { class: 'tq-row' }, [sel(r, 'rel', message('l-prel'), RELS, ['is', 'is above', 'is below', 'is not']), sel(r, 'level', message('l-plevel'), LEVELS), removeBtn(list, i)]);
+    });
+    var sortBox = document.getElementById('tq-sort-rows');
+    sortBox.textContent = '';
+    [1, 2, 3].forEach(function (n) { pairRow(sortBox, state, 'sort' + n, 'sort' + n + 'r', message('l-sort'), SORTS); });
+    var groupBox = document.getElementById('tq-group-rows');
+    groupBox.textContent = '';
+    pairRow(groupBox, state, 'group', 'groupr', message('l-group'), GROUPS);
+    Array.prototype.forEach.call(form.querySelectorAll('[data-k]'), function (c) {
+      var k = c.getAttribute('data-k');
+      if (c.type === 'checkbox') c.checked = !!state[k]; else c.value = state[k];
+    });
+    render();
+  }
+
+  var code = document.getElementById('tq-output-code');
+  function describe(item) {
+    var f = {};
+    if (item.msgFill) {
+      Object.keys(item.fill).forEach(function (k) { f[k] = k === 'field' || k === 'cond' ? message(item.fill[k], item.fill) : item.fill[k]; });
+    } else f = item.fill;
+    return message(item.code, f);
+  }
+  function summaryList(items) {
+    var ul = el('ul');
+    items.forEach(function (it) {
+      var li = el('li', { text: describe(it) });
+      if (it.children) li.appendChild(summaryList(it.children));
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+  function render() {
+    var r = build(state);
+    code.textContent = r.output;
+    document.getElementById('tq-output').hidden = false;
+    document.getElementById('tq-output-head').hidden = false;
+    var sum = document.getElementById('tq-summary');
+    sum.textContent = '';
+    r.summary.forEach(function (it) {
+      var li = el('li', { text: describe(it) });
+      if (it.children) li.appendChild(summaryList(it.children));
+      sum.appendChild(li);
+    });
+    document.getElementById('tq-summary-wrap').hidden = !r.summary.length;
+    var list = document.getElementById('tq-issues');
+    list.textContent = '';
+    var seen = {};
+    (r.issues.length ? r.issues : [{ level: 'info', code: 'i-ok' }]).forEach(function (it) {
+      var text = message(it.code, it.fill);
+      if (seen[text]) return;
+      seen[text] = true;
+      list.appendChild(el('li', { class: 'tq-issues-' + it.level, text: text }));
+    });
+    document.getElementById('tq-issues-wrap').hidden = false;
+    var any = false;
+    Array.prototype.forEach.call(document.querySelectorAll('#tq-docs [data-doc]'), function (li) {
+      var on = !!r.docs[li.getAttribute('data-doc')];
+      li.hidden = !on;
+      any = any || on;
+    });
+    document.getElementById('tq-docs-wrap').hidden = !any;
+    return r;
+  }
+
+  Array.prototype.forEach.call(form.querySelectorAll('[data-k]'), function (c) {
+    var k = c.getAttribute('data-k');
+    var handler = function () { state[k] = c.type === 'checkbox' ? c.checked : c.value; render(); };
+    c.addEventListener(c.tagName === 'SELECT' || c.type === 'checkbox' ? 'change' : 'input', handler);
+  });
+  var presetBox = document.getElementById('tq-presets');
+  Object.keys(PRESETS).forEach(function (k) {
+    var b = el('button', { type: 'button', class: 'btn-secondary', text: PRESETS[k].name });
+    b.addEventListener('click', function () {
+      state = clone(PRESETS[k].state);
+      rebuild();
+      say(message('preset-loaded', { name: PRESETS[k].name }));
+    });
+    presetBox.appendChild(b);
+  });
+  document.getElementById('tq-add-date').addEventListener('click', function () { state.dates.push(D('due', 'today')); rebuild(); });
+  document.getElementById('tq-add-loc').addEventListener('click', function () { state.locs.push(L('path', '')); rebuild(); });
+  document.getElementById('tq-add-prio').addEventListener('click', function () { state.prios.push(P('above', 'none')); rebuild(); });
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+
+  document.getElementById('tq-copy').addEventListener('click', function () {
+    var text = code.textContent;
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      say(message(ok ? 'copied' : 'copy-failed'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  document.getElementById('tq-nojs').hidden = true;
+  form.hidden = false;
+  rebuild();
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ta/">முகப்பு</a></li>
+        <li><a href="/ta/docs/">ஆவணங்கள்</a></li>
+        <li><a href="/ta/blog/">வழிகாட்டிகள்</a></li>
+        <li><a href="/ta/compare/">ஒப்பிடவும்</a></li>
+        <li><a href="/ta/privacy.html">தனியுரிமை</a></li>
+        <li><a href="/ta/terms.html">விதிமுறைகள்</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">ஆதரவு</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ta_5451e7d80133">App Store</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · உள்ளூர் குறிப்புகளுக்கு விரைவான பிடிப்பு · பதிவேற்றமில்லை.</div>
+    </div>
+  <details class="language-switcher"><summary>மொழி</summary><ul><li><a href="/blog/obsidian-tasks-query-builder/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-tasks-query-builder/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-tasks-query-builder/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-tasks-query-builder/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-tasks-query-builder/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-tasks-query-builder/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-tasks-query-builder/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-tasks-query-builder/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-tasks-query-builder/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-tasks-query-builder/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-tasks-query-builder/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-tasks-query-builder/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-tasks-query-builder/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-tasks-query-builder/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-tasks-query-builder/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-tasks-query-builder/" lang="ta" hreflang="ta" aria-current="page">தமிழ்</a></li><li><a href="/th/blog/obsidian-tasks-query-builder/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-tasks-query-builder/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-tasks-query-builder/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-tasks-query-builder/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-tasks-query-builder/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-tasks-query-builder/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-tasks-query-builder/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
