@@ -482,7 +482,8 @@ struct QuickCaptureView: View {
 
     /// Top to bottom: Settings, Activity, Files (at rest only: they give way
     /// while typing, as the header buttons did, and while recording, when the
-    /// dock takes the room), Attach, then New note or Send nearest the routes.
+    /// dock takes the room), Attach, Play (a note with a recording, #206), then
+    /// New note or Send nearest the routes.
     private var thumbRailActions: CaptureViewSection {
         CaptureViewSection {
             VStack(spacing: Geist.Spacing.two) {
@@ -496,6 +497,13 @@ struct QuickCaptureView: View {
                 }
                 if !captureFooterIsVaultUnreachable {
                     CaptureThumbRailItem(control: attachControl, caption: railCaption("Attach"))
+                }
+                if showsNoteRecordingControl {
+                    CaptureThumbRailItem(
+                        control: noteRecordingControl,
+                        caption: noteRecordingPlayer.isPlaying ? railCaption("Pause") : railCaption("Play")
+                    )
+                    .transition(.opacity)
                 }
                 thumbRailPrimaryAction
             }
@@ -3202,7 +3210,7 @@ struct QuickCaptureView: View {
                         ? String(localized: "Pause recording playback")
                         : String(localized: "Play this note’s recording"))
             }
-            .buttonStyle(SignalCircleButtonStyle(diameter: Geist.ControlHeight.large))
+            .buttonStyle(SignalCircleButtonStyle(diameter: barControlDiameter, ringed: usesThumbLayout))
             .accessibilityInputLabels(noteRecordingPlayer.isPlaying
                 ? [Text("Pause"), Text("Pause recording playback")]
                 : [Text("Play"), Text("Play recording")])
