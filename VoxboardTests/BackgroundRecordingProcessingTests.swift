@@ -301,11 +301,53 @@ final class BackgroundRecordingProcessingTests: XCTestCase {
         model.recordedTranscriptRecordingDidStop()
 
         await model.startNewNote()
-        XCTAssertEqual(try meetingText(), "# Meeting\nAgenda\nrough words", "the closing save keeps what was on screen")
+        XCTAssertEqual(
+            try meetingText(), "# Meeting\nAgenda\n",
+            "the closing save leaves out words that are not final yet"
+        )
 
         let delivered = await deliver("Final words.", session: take, draftRequestID: noteRequestID, to: model)
         XCTAssertTrue(delivered)
-        XCTAssertEqual(try meetingText(), "# Meeting\nAgenda\nFinal words.", "replaced, not added twice")
+        XCTAssertEqual(try meetingText(), "# Meeting\nAgenda\nFinal words.", "the transcript lands where they were")
+    }
+
+    func testAfterARelaunchARoutedTakeWithLiveWordsIsNotDoubled() async throws {
+        let model = try await makeModel()
+        await openMeetingNote(in: model)
+        let noteRequestID = model.draft.requestID
+        let take = UUID()
+        recordAndStop(model, session: take)
+        await model.updateLiveRecordedTranscript(sessionID: take, finalizedText: "rough words", volatileText: nil)
+        model.recordedTranscriptRecordingDidStop()
+        await model.startNewNote()
+
+        // Killed before the take finished; the queue delivers it after the relaunch.
+        let relaunched = try await makeModel()
+        let delivered = await deliver("Final words.", session: take, draftRequestID: noteRequestID, to: relaunched)
+
+        XCTAssertTrue(delivered)
+        XCTAssertEqual(try meetingText(), "# Meeting\nAgenda\nFinal words.")
+    }
+
+    func testAClosedNoteRouteIsDroppedOnceItsTakesLanded() async throws {
+        let model = try await makeModel()
+        await openMeetingNote(in: model)
+        let noteRequestID = model.draft.requestID
+        let first = UUID(), second = UUID()
+        recordAndStop(model, session: first)
+        recordAndStop(model, session: second)
+        await model.startNewNote()
+        let routes = root.appendingPathComponent("closed-note-routes.json")
+
+        _ = await deliver("Take 1.", session: first, draftRequestID: noteRequestID, to: model)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: routes.path), "still waiting for take 2")
+        _ = await deliver("Take 2.", session: second, draftRequestID: noteRequestID, to: model)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: routes.path), "nothing left to route")
+
+        let relaunched = try await makeModel()
+        let stray = await deliver("Much later.", session: UUID(), draftRequestID: noteRequestID, to: relaunched)
+        XCTAssertFalse(stray, "an old request ID no longer reaches the note")
+        XCTAssertEqual(try meetingText(), "# Meeting\nAgenda\nTake 1. Take 2.")
     }
 
     func testAFailedRoutedTakeTakesItsLiveWordsOutOfTheClosedNote() async throws {

@@ -119,6 +119,9 @@ final class QuickCaptureViewModel {
     /// Live words of routed takes, by capture session, so the transcript
     /// replaces them in the file. In memory only.
     private var closedNoteTakePreviews: [UUID: (draftRequestID: UUID, preview: LiveTranscriptDraftPreview)] = [:]
+    /// Closed-note deliveries written in this run, so a queue retry after its
+    /// route was dropped (all takes landed) is still recognised as done.
+    private var appliedClosedNoteDeliveryIDs: Set<UUID> = []
     /// The closing note's last save; routed takes write after it.
     private var closingNoteFlush: Task<Void, Never>?
     /// The first save swaps the draft for the saved note (#207 review): the
@@ -1232,7 +1235,7 @@ final class QuickCaptureViewModel {
     func cancelLiveRecordedTranscript(sessionID: UUID? = nil) async {
         if let sessionID {
             invalidatedLiveTranscriptSessionIDs.insert(sessionID)
-            if await cancelClosedNoteTake(sessionID: sessionID) { return }
+            if cancelClosedNoteTake(sessionID: sessionID) { return }
             if let index = parkedRecordedTranscripts.firstIndex(where: { $0.sessionID == sessionID }) {
                 // An earlier recording failed while a newer one runs: take
                 // only its live words back out.
@@ -3750,6 +3753,26 @@ extension QuickCaptureViewModel {
                 ?? LiveTranscriptDraftPreview(insertionOffset: recordedTranscriptInsertionOffset)))
         }
         guard !takes.isEmpty else { return }
+        // Take their live words out before the closing save, keeping each
+        // take's spot: the file never holds words that are not final, so a
+        // kill before a take finishes can't leave them behind (its
+        // transcript then lands at the end of the file after the relaunch).
+        var text = draft.text
+        for index in takes.indices {
+            takes[index].1.pinInsertion(in: text)
+        }
+        for index in takes.indices where takes[index].1.isRendering {
+            let before = text
+            text = takes[index].1.cancel(in: text)
+            let change = Self.edit(from: before, to: text)
+            for other in takes.indices where other != index {
+                takes[other].1.shiftForEdit(atUTF16Offset: change.location, delta: change.delta)
+            }
+        }
+        if text != draft.text {
+            draft.text = text
+            liveNote?.textDidChange(text)
+        }
         loadClosedNoteRoutesIfNeeded()
         var requestIDs = [draft.requestID]
         for id in draft.continuedRequestIDs ?? [] where !requestIDs.contains(id) {
@@ -3759,7 +3782,8 @@ extension QuickCaptureViewModel {
             destinationID: binding.destinationID,
             relativePath: binding.relativePath,
             requestIDs: requestIDs,
-            appliedDeliveryIDs: draft.appliedRecordingTranscriptIDs ?? []
+            appliedDeliveryIDs: draft.appliedRecordingTranscriptIDs ?? [],
+            pendingSessionIDs: takes.map(\.0)
         ))
         closedNoteRoutes = Array(closedNoteRoutes.suffix(20))
         closedNoteRouteStore?.save(closedNoteRoutes)
@@ -3780,6 +3804,7 @@ extension QuickCaptureViewModel {
         deliveryID: UUID
     ) async -> Bool? {
         loadClosedNoteRoutesIfNeeded()
+        if appliedClosedNoteDeliveryIDs.contains(deliveryID) { return true }
         guard let draftRequestID,
               let route = closedNoteRoutes.last(where: { $0.requestIDs.contains(draftRequestID) }) else {
             return nil
@@ -3793,6 +3818,7 @@ extension QuickCaptureViewModel {
             return preview.commit(normalized, in: fileText)
         }) else { return false }
         if let sessionID { closedNoteTakePreviews[sessionID] = nil }
+        appliedClosedNoteDeliveryIDs.insert(deliveryID)
         // Later takes of this note that wait at the same spot go after it.
         let change = Self.edit(from: rewrite.before, to: rewrite.after)
         let location = min(preview.insertionOffset ?? change.location, change.location)
@@ -3803,24 +3829,23 @@ extension QuickCaptureViewModel {
         }
         if let index = closedNoteRoutes.lastIndex(where: { $0.requestIDs.contains(draftRequestID) }) {
             closedNoteRoutes[index].appliedDeliveryIDs.append(deliveryID)
+            if let sessionID {
+                closedNoteRoutes[index].pendingSessionIDs.removeAll { $0 == sessionID }
+            }
+            // Every take it was waiting for has landed: forget the route, so
+            // an old request ID can't reach this note later.
+            if closedNoteRoutes[index].pendingSessionIDs.isEmpty {
+                closedNoteRoutes.remove(at: index)
+            }
             closedNoteRouteStore?.save(closedNoteRoutes)
         }
         return true
     }
 
-    /// A take of a closed note failed: take its live words back out of the file.
-    private func cancelClosedNoteTake(sessionID: UUID) async -> Bool {
-        guard let take = closedNoteTakePreviews.removeValue(forKey: sessionID) else { return false }
-        guard take.preview.isRendering,
-              let route = closedNoteRoutes.last(where: { $0.requestIDs.contains(take.draftRequestID) }) else {
-            return true
-        }
-        let preview = take.preview
-        _ = await rewriteClosedNote(route, { fileText in
-            var preview = preview
-            return preview.cancel(in: fileText)
-        })
-        return true
+    /// A take of a closed note failed. Its live words never reached the
+    /// file; it stays routed so a retry from the queue still lands there.
+    private func cancelClosedNoteTake(sessionID: UUID) -> Bool {
+        closedNoteTakePreviews.removeValue(forKey: sessionID) != nil
     }
 
     /// Read, change and write a closed note, after the closing save and with
@@ -4294,6 +4319,9 @@ struct ClosedNoteRoute: Codable, Equatable, Sendable {
     var requestIDs: [UUID]
     /// Deliveries already written, so a queue retry doesn't add one twice.
     var appliedDeliveryIDs: [UUID]
+    /// Capture sessions of the takes still to land; the route is dropped
+    /// once they all have.
+    var pendingSessionIDs: [UUID]
 }
 
 struct ClosedNoteRouteStore {
