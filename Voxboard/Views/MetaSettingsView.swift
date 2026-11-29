@@ -475,7 +475,9 @@ struct MetaSettingsView: View {
         }
 #if os(iOS)
         .sheet(isPresented: $showMailCompose) {
+            // A feedback draft survives a Quick Capture launch (#201).
             MailComposeView()
+                .keepsOpenOnFreshCapture()
         }
 #endif
     }

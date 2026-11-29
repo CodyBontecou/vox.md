@@ -1,0 +1,123 @@
+# Issue #201 review: a Quick Capture / Lock Screen control launch must not throw
+# away unsaved work. A sketch being drawn stays open with its stroke, the launch
+# still runs underneath (the mode line switches to the preset), and Add then
+# puts the sketch into the fresh draft.
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed; the one-time system "Open in “Vox.md”?" prompt for voxboard://
+#   URLs answered (Open) once on this simulator. `-VoxAdaptiveSeedDemo` seeds the
+#   demo vault (default route "Meeting Notes" appends to a rolling daily note),
+#   `-VoxScreenshotUnlocked` skips the paywall.
+# Setup the test does itself: denies Photos, so opening Attach never raises the
+#   photo-library prompt (Attach lists recent photos).
+# Trigger: DEBUG-only voxboard://debug-quick-capture runs the Quick Capture
+#   control's intent and launch consumer (a simulator can't press the control).
+# Side effects: the debug seed appends to today's Meetings note in the demo vault;
+#   the sketch is left staged in the draft (not sent).
+# Selectors: the runner reads UIKit views only. The sketch canvas
+#   (capture_sketch_canvas, a PKCanvasView) is checked by id; the composer and
+#   sheet controls are SwiftUI, so their waits stay raw `tool: await-ui-element`
+#   steps (accessibility tree) and their taps are frame centres from `describe`
+#   on an iPhone 17 simulator (see comments).
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Deny Photos, restart Vox.md (DEBUG) with the demo vault. Expect the
+      seeded note open for editing
+  - tool: settings-permissions
+    args:
+      action: deny
+      permission: photos
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -AppleLanguages
+          - (en)
+          - -AppleLocale
+          - en_US
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_note_mode
+      expectedText: Editing
+      timeoutMs: 20000
+  - await: { idle: true }
+  - echo: Open Attach, then Sketch. Expect the sketch canvas
+  # Attach button (capture_attach): frame (0.040,0.863,0.129,0.059)
+  - tap:
+      x: 0.1045
+      y: 0.8925
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_attach_sketch
+      timeoutMs: 10000
+  - await: { idle: true }
+  # Sketch tile (capture_attach_sketch): frame (0.666,0.822,0.293,0.053)
+  - tap:
+      x: 0.8125
+      y: 0.8485
+  - await: { visible: { id: capture_sketch_canvas }, timeout: 10000 }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_sketch_add
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Draw one stroke (a raw drag across the canvas; the stroke itself is the
+      point, so it stays a gesture). Then fire Quick Capture
+  - tool: gesture-swipe
+    args:
+      fromX: 0.25
+      fromY: 0.35
+      toX: 0.75
+      toY: 0.5
+      durationMs: 400
+      momentum: false
+  - tool: open-url
+    args:
+      url: voxboard://debug-quick-capture
+  - echo: The launch ran (the composer behind the sheet now appends to today's
+      Meeting Notes), and the sketch is still open with its stroke
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_note_mode
+      expectedText: Appending to
+      timeoutMs: 10000
+  - await: { visible: { id: capture_sketch_canvas }, timeout: 3000 }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_sketch_add
+      timeoutMs: 3000
+  - tool: await-ui-element
+    args:
+      condition: exists
+      selector:
+        text: Pen, black
+      timeoutMs: 3000
+  - echo: Add the sketch. Expect it staged in the fresh draft
+  # Add button (capture_sketch_add): frame (0.811,0.094,0.139,0.041)
+  - tap:
+      x: 0.8805
+      y: 0.1145
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Remove Sketch
+      timeoutMs: 10000

@@ -53,6 +53,7 @@ struct RootView: View {
     @Binding var pendingWidgetRecord: Bool
 
     @State private var captureToolbarPreferences = CaptureToolbarPreferences.shared
+    private let freshCaptureLaunches = FreshCaptureLaunchRouter.shared
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -85,10 +86,15 @@ struct RootView: View {
         )
         .background(Geist.bg.ignoresSafeArea())
         .onChange(of: pendingWidgetRecord) { _, isPending in
-            if isPending { showCapture() }
+            // An editor with unsaved changes stays up; the recording starts
+            // under it (or when Capture shows again on the iPad sidebar).
+            if isPending, !freshCaptureLaunches.hasOpenEditor { showCapture() }
         }
         .onChange(of: pendingKeyboardLaunch) { _, isPending in
             if isPending { showCapture() }
+        }
+        .onChange(of: freshCaptureLaunches.generation) { _, _ in
+            showFreshCapture()
         }
         #if DEBUG
         .task { await AdaptiveDebugSeed.applyIfRequested(to: quickCaptureViewModel) }
@@ -108,6 +114,13 @@ struct RootView: View {
     private func showCapture() {
         rootDestination = .capture
         section = .capture
+    }
+
+    /// Quick Capture / Lock Screen launch: also forget the Settings page the
+    /// iPad sidebar had open, so the next visit starts at its root.
+    private func showFreshCapture() {
+        showCapture()
+        settingsDestination = .settings
     }
 
     // MARK: Compact

@@ -361,6 +361,8 @@ private struct CustomVocabularyEntryEditor: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // Save / Cancel: a Quick Capture launch must not discard the edit (#201).
+        .keepsOpenOnFreshCapture()
     }
 }
 

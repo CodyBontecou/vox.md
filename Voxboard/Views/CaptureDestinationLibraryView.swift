@@ -583,6 +583,8 @@ struct CaptureDestinationEditorView: View {
             )
             .ignoresSafeArea()
         }
+        // Save / Cancel: a Quick Capture launch must not discard the edit (#201).
+        .keepsOpenOnFreshCapture()
     }
 
     private var resolvedRootURL: URL? {
@@ -938,6 +940,8 @@ struct CaptureEntryTemplateEditorView: View {
                 .disabled(isSaving)
             }
         }
+        // Save / Cancel: a Quick Capture launch must not discard the edit (#201).
+        .keepsOpenOnFreshCapture()
     }
 
     private func save() async {

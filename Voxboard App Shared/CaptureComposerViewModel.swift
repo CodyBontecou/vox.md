@@ -300,6 +300,44 @@ final class QuickCaptureViewModel {
         return false
     }
 
+    /// What the next words do to the vault, shown above the path line (#201):
+    /// start a new note, edit the open note, or append to the preset's note.
+    /// Nil when the route has no vault file (Remote only).
+    var noteMode: CaptureNoteMode? {
+        Self.noteMode(
+            openNotePath: liveNoteRelativePath,
+            noteTarget: selectedDestination?.noteTarget,
+            notePathOverride: draft.relativeNotePathOverride,
+            resolvedPreview: resolvedDestinationPreview
+        )
+    }
+
+    nonisolated static func noteMode(
+        openNotePath: String?,
+        noteTarget: CaptureNoteTarget?,
+        notePathOverride: String?,
+        resolvedPreview: String?
+    ) -> CaptureNoteMode? {
+        if let openNotePath { return .editing(CaptureNoteMode.title(ofPath: openNotePath)) }
+        if let notePathOverride { return .appending(CaptureNoteMode.title(ofPath: notePathOverride)) }
+        switch noteTarget {
+        case .newNote:
+            return .newNote
+        case .existingNote(let relativePath):
+            return .appending(CaptureNoteMode.title(ofPath: relativePath))
+        case .rollingNote:
+            // The preview holds the rendered file (today's note). Without it
+            // (vault unreadable) the template would show raw tokens such as
+            // `{date}`, so say "the Route's note" instead.
+            guard let path = resolvedPreview?.components(separatedBy: " / ").last else {
+                return .appending(nil)
+            }
+            return .appending(CaptureNoteMode.title(ofPath: path))
+        case nil:
+            return nil
+        }
+    }
+
     /// Spaced destination path plus the effective heading, as shown under the
     /// route pill: `Vox Notes / Meetings / 2026-11-01.md · ## Notes` or
     /// `Vox Notes / Tasks.md › ## Today`.
@@ -3673,4 +3711,21 @@ extension QuickCaptureViewModel {
 struct LiveNoteBoundCaret: Equatable {
     let id = UUID()
     let utf16Offset: Int
+}
+
+/// The capture view's mode line: "New note", "Editing <title>" or
+/// "Appending to <title>" (#201).
+enum CaptureNoteMode: Equatable, Sendable {
+    case newNote
+    case editing(String)
+    /// Nil when the note's name can't be resolved yet (rolling note, vault
+    /// unreadable): the line says "the Route's note".
+    case appending(String?)
+
+    /// The note's file name without folders or the `.md` extension.
+    nonisolated static func title(ofPath path: String) -> String {
+        let fileName = (path as NSString).lastPathComponent
+        let title = (fileName as NSString).deletingPathExtension
+        return title.isEmpty ? fileName : title
+    }
 }
