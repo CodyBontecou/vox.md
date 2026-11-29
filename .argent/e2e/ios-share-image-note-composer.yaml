@@ -1,0 +1,146 @@
+# Issue #203: sharing an image to Vox.md opens a small note composer: the
+# shared image is previewed, the note field already has focus (the keyboard is
+# up, so you can type or dictate straight away), and Send queues the image with
+# the note.
+#
+# Prerequisites: iOS simulator (iPhone 17) with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed, and a sample image "Mountains.jpg" in Files >
+#   On My iPhone (copy any synthetic JPEG into the simulator's
+#   group.com.apple.FileProvider.LocalStorage container, "File Provider
+#   Storage"). Files must open Browse on On My iPhone. Photos is not used:
+#   slim simulators disable it. `-VoxAdaptiveSeedDemo` creates the demo vault
+#   and starter routes, so the extension has a route with a destination.
+# Side effects: queues one capture (image + "Sunset over the ridge") in Vox.md's
+#   inbox; it lands in the demo vault's Meetings note the next time Vox.md opens.
+# Selectors: the runner's tree does not see into the share sheet or the share
+#   extension (another process), so their waits stay raw `tool: await-ui-element`
+#   steps, and four touches are coordinates, each commented below.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the seeded demo vault and starter routes, so
+      the share extension has a route with a destination. Expect the composer
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - --localization-screenshot
+          - 01-quick-capture
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_new_note
+      timeoutMs: 20000
+  - echo: Open Files (Photos is disabled on slim simulators); the sample
+      Mountains.jpg is in On My iPhone. Expect the Files tab bar
+  # Restart (not just launch) Files, so a share sheet left open by an earlier,
+  # interrupted run is gone.
+  - tool: restart-app
+    args:
+      bundleId: com.apple.DocumentsApp
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: DOC.browsingModeTabBar
+      timeoutMs: 10000
+  - tap:
+      id: folder.fill
+  # Browse opens where Files was last left; tapping it again pops to the root
+  # list. From the root, open On My iPhone. ("Recently Deleted" only shows there.)
+  - when: { visible: { text: Recently Deleted } }
+    steps:
+      - tap: { text: On My iPhone }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: Mountains, jpg
+      timeoutMs: 10000
+  # Coordinate: long-press the Mountains thumbnail (first item in the grid) to
+  # open its context menu; a long press has no selector form for this tile.
+  - tool: gesture-custom
+    args:
+      events:
+        - type: Down
+          x: 0.176
+          y: 0.27
+        - type: Up
+          x: 0.176
+          y: 0.27
+          delayMs: 1000
+  - tap:
+      id: square.and.arrow.up.fill
+  # The share sheet (another process) is only in the accessibility tree; wait
+  # for its header, then for its slide-in animation to finish before tapping.
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: LP.CaptionBar.TopCaption
+      timeoutMs: 10000
+  - await: { idle: true }
+  # Coordinate: the Vox.md app icon in the share sheet's app row (second slot,
+  # after Reminders). The share sheet popover's tree frames are collapsed into
+  # the top-left corner, so no selector resolves to it.
+  - tool: gesture-tap
+    args:
+      x: 0.427
+      y: 0.488
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: share.note
+      timeoutMs: 15000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: share.destinationLine
+      expectedText: image
+      timeoutMs: 10000
+  - tool: keyboard
+    args:
+      text: Sunset over the ridge
+  # No tap on the note field before typing: the text only lands because the
+  # composer focused the field on its own.
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: share.destinationLine
+      expectedText: image and note
+      timeoutMs: 5000
+  # Coordinate: the extension's Send button (top right). The recorder resolved it
+  # to Files' "More" button underneath, which the runner can see.
+  - tool: gesture-tap
+    args:
+      x: 0.874
+      y: 0.114
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Open Vox.md
+        role: button
+      timeoutMs: 10000
+  # Coordinate: the extension's Done button (top left), which closes the sheet.
+  # The recorder resolved it to Files' Back button underneath.
+  - tool: gesture-tap
+    args:
+      x: 0.131
+      y: 0.114
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: share.note
+      timeoutMs: 10000
