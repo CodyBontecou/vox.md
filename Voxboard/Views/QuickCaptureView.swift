@@ -595,7 +595,7 @@ struct QuickCaptureView: View {
 
     private var thumbSpeakCaption: String? {
         guard showsBarCaptions else { return nil }
-        return persistentRecorder.isAppRecordingTranscribing
+        return speakShowsTranscribing
             ? String(localized: "Transcribing")
             : String(localized: "Speak")
     }
