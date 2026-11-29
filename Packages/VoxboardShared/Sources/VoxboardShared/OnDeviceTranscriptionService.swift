@@ -138,8 +138,8 @@ public actor OnDeviceTranscriptionService {
         // availability result. Apple Speech can report unavailable before its
         // permission prompt or first asset allocation; starting the backend is
         // what resolves those states and produces an actionable error if needed.
-        let vocabulary = vocabularyProvider()
-        guard !vocabulary.isEmpty else {
+        // Compiled once for the whole session: every live update reuses it.
+        guard let replacer = vocabularyProvider().replacer() else {
             return try await systemBackend.startLiveTranscription(
                 language: language,
                 onUpdate: onUpdate
@@ -147,9 +147,9 @@ public actor OnDeviceTranscriptionService {
         }
         let session = try await systemBackend.startLiveTranscription(
             language: language,
-            onUpdate: { update in await onUpdate(vocabulary.apply(to: update)) }
+            onUpdate: { update in await onUpdate(replacer.apply(to: update)) }
         )
-        return VocabularyCorrectedLiveSession(base: session, vocabulary: vocabulary)
+        return VocabularyCorrectedLiveSession(base: session, replacer: replacer)
     }
 
     public func transcribe(
@@ -403,14 +403,14 @@ public actor OnDeviceTranscriptionService {
 /// cumulative updates are corrected by the wrapped `onUpdate` handler.
 private struct VocabularyCorrectedLiveSession: SystemLiveTranscriptionSession {
     let base: any SystemLiveTranscriptionSession
-    let vocabulary: CustomVocabulary
+    let replacer: CustomVocabularyReplacer
 
     func append(_ chunk: SystemTranscriptionAudioChunk) async throws {
         try await base.append(chunk)
     }
 
     func finish() async throws -> SystemTranscriptionOutput {
-        vocabulary.apply(to: try await base.finish())
+        replacer.apply(to: try await base.finish())
     }
 
     func cancel() async {

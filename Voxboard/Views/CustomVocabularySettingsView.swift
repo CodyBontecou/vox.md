@@ -221,11 +221,30 @@ struct CustomVocabularySettingsView: View {
             message = String(localized: "No words found in that file.")
             return
         }
-        vocabulary.merge(imported)
+        let summary = vocabulary.merge(imported)
         CustomVocabularyStore.save(vocabulary)
-        message = imported.count == 1
-            ? String(localized: "Imported 1 word")
-            : String(localized: "Imported \(imported.count) words")
+        message = Self.importMessage(summary)
+    }
+
+    /// "Added 2 new words · Updated 1 word · 3 skipped: the list is full."
+    static func importMessage(_ summary: CustomVocabulary.MergeSummary) -> String {
+        var parts: [String] = []
+        if summary.added > 0 {
+            parts.append(summary.added == 1
+                ? String(localized: "Added 1 new word")
+                : String(localized: "Added \(summary.added) new words"))
+        }
+        if summary.updated > 0 {
+            parts.append(summary.updated == 1
+                ? String(localized: "Updated 1 word")
+                : String(localized: "Updated \(summary.updated) words"))
+        }
+        if summary.skippedAtLimit > 0 {
+            parts.append(String(
+                localized: "\(summary.skippedAtLimit) skipped: the list is full (\(CustomVocabulary.maximumEntryCount) words)"
+            ))
+        }
+        return parts.joined(separator: " · ")
     }
 }
 

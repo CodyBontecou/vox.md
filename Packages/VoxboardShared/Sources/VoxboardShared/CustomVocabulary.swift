@@ -69,71 +69,26 @@ public struct CustomVocabulary: Codable, Equatable, Sendable {
 
     // MARK: - Applying
 
-    public func apply(to text: String) -> String {
-        let pairs = replacements
-        guard !pairs.isEmpty, !text.isEmpty,
-              let regex = Self.regex(for: pairs.map(\.variant)) else { return text }
-
-        var termByVariant: [String: String] = [:]
-        for pair in pairs {
-            termByVariant[Self.matchKey(pair.variant)] = pair.term
-        }
-
-        let nsText = text as NSString
-        let matches = regex.matches(in: text, range: NSRange(location: 0, length: nsText.length))
-        guard !matches.isEmpty else { return text }
-
-        var result = ""
-        var cursor = 0
-        for match in matches {
-            let range = match.range
-            result += nsText.substring(with: NSRange(location: cursor, length: range.location - cursor))
-            let matched = nsText.substring(with: range)
-            result += termByVariant[Self.matchKey(matched)] ?? matched
-            cursor = range.location + range.length
-        }
-        result += nsText.substring(from: cursor)
-        return result
+    /// Compiles the vocabulary once. Use the returned replacer for repeated
+    /// calls (every segment of a result, every live update) instead of
+    /// rebuilding the regex each time. `nil` when there is nothing to replace.
+    public func replacer() -> CustomVocabularyReplacer? {
+        CustomVocabularyReplacer(pairs: replacements)
     }
 
-    public func apply(to segments: [TimedTranscriptionSegment]) -> [TimedTranscriptionSegment] {
-        guard !isEmpty else { return segments }
-        return segments.map {
-            TimedTranscriptionSegment(text: apply(to: $0.text), startTime: $0.startTime, endTime: $0.endTime)
-        }
+    public func apply(to text: String) -> String {
+        replacer()?.apply(to: text) ?? text
     }
 
     public func apply(to result: OnDeviceTranscriptionResult) -> OnDeviceTranscriptionResult {
-        guard !isEmpty else { return result }
-        return OnDeviceTranscriptionResult(
-            text: apply(to: result.text),
-            backendID: result.backendID,
-            backendName: result.backendName,
-            backendKind: result.backendKind,
-            language: result.language,
-            segments: apply(to: result.segments)
-        )
+        replacer()?.apply(to: result) ?? result
     }
 
     public func apply(to output: SystemTranscriptionOutput) -> SystemTranscriptionOutput {
-        guard !isEmpty else { return output }
-        return SystemTranscriptionOutput(
-            text: apply(to: output.text),
-            language: output.language,
-            segments: apply(to: output.segments)
-        )
+        replacer()?.apply(to: output) ?? output
     }
 
-    public func apply(to update: SystemTranscriptionUpdate) -> SystemTranscriptionUpdate {
-        guard !isEmpty else { return update }
-        return SystemTranscriptionUpdate(
-            revision: update.revision,
-            finalizedText: apply(to: update.finalizedText),
-            volatileText: update.volatileText.map { apply(to: $0) }
-        )
-    }
-
-    private static func matchKey(_ text: String) -> String {
+    static func matchKey(_ text: String) -> String {
         collapsingWhitespace(text).lowercased()
     }
 
@@ -142,23 +97,23 @@ public struct CustomVocabulary: Codable, Equatable, Sendable {
             .joined(separator: " ")
     }
 
-    private static func regex(for variants: [String]) -> NSRegularExpression? {
-        let alternatives = variants.map { variant in
-            variant.split(whereSeparator: { $0.isWhitespace })
-                .map { NSRegularExpression.escapedPattern(for: String($0)) }
-                .joined(separator: "\\s+")
-        }
-        // Letters, digits and apostrophes on either side mean the variant is
-        // only part of a longer word ("Foxes", "isn't"), so leave it alone.
-        let pattern = "(?<![\\p{L}\\p{N}'’])(?:\(alternatives.joined(separator: "|")))(?![\\p{L}\\p{N}'’])"
-        return try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive])
-    }
-
     // MARK: - Editing
+
+    /// What `merge` did with each incoming entry.
+    public struct MergeSummary: Equatable, Sendable {
+        /// New words appended to the list.
+        public var added = 0
+        /// Words whose term was already in the list; their variants were merged.
+        public var updated = 0
+        /// Words dropped because the list already holds `maximumEntryCount`.
+        public var skippedAtLimit = 0
+    }
 
     /// Adds entries, merging variants into an existing entry with the same
     /// term (case-insensitive) instead of creating a duplicate.
-    public mutating func merge(_ newEntries: [CustomVocabularyEntry]) {
+    @discardableResult
+    public mutating func merge(_ newEntries: [CustomVocabularyEntry]) -> MergeSummary {
+        var summary = MergeSummary()
         for newEntry in newEntries {
             let term = newEntry.term.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !term.isEmpty else { continue }
@@ -172,13 +127,18 @@ public struct CustomVocabulary: Codable, Equatable, Sendable {
                     variants: merged.variants + newEntry.variants
                 ).normalizedVariants
                 entries[index] = merged
+                summary.updated += 1
             } else if entries.count < Self.maximumEntryCount {
                 entries.append(CustomVocabularyEntry(
                     term: term,
                     variants: newEntry.normalizedVariants
                 ))
+                summary.added += 1
+            } else {
+                summary.skippedAtLimit += 1
             }
         }
+        return summary
     }
 
     // MARK: - Import / export
@@ -282,6 +242,91 @@ public struct CustomVocabulary: Codable, Equatable, Sendable {
         }
         fields.append(current)
         return fields
+    }
+}
+
+/// A compiled `CustomVocabulary`: one regex and lookup table, reused for
+/// every text it corrects.
+public struct CustomVocabularyReplacer: @unchecked Sendable {
+    // NSRegularExpression is immutable and documented as thread-safe.
+    private let regex: NSRegularExpression
+    private let termByVariant: [String: String]
+
+    init?(pairs: [(variant: String, term: String)]) {
+        guard !pairs.isEmpty else { return nil }
+        let alternatives = pairs.map { pair in
+            pair.variant.split(whereSeparator: { $0.isWhitespace })
+                .map { NSRegularExpression.escapedPattern(for: String($0)) }
+                .joined(separator: "\\s+")
+        }
+        // Letters, digits and apostrophes on either side mean the variant is
+        // only part of a longer word ("Foxes", "isn't"), so leave it alone.
+        let pattern = "(?<![\\p{L}\\p{N}'’])(?:\(alternatives.joined(separator: "|")))(?![\\p{L}\\p{N}'’])"
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
+            return nil
+        }
+        var termByVariant: [String: String] = [:]
+        for pair in pairs {
+            termByVariant[CustomVocabulary.matchKey(pair.variant)] = pair.term
+        }
+        self.regex = regex
+        self.termByVariant = termByVariant
+    }
+
+    public func apply(to text: String) -> String {
+        guard !text.isEmpty else { return text }
+        let nsText = text as NSString
+        let matches = regex.matches(in: text, range: NSRange(location: 0, length: nsText.length))
+        guard !matches.isEmpty else { return text }
+
+        var result = ""
+        var cursor = 0
+        for match in matches {
+            let range = match.range
+            result += nsText.substring(with: NSRange(location: cursor, length: range.location - cursor))
+            let matched = nsText.substring(with: range)
+            result += termByVariant[CustomVocabulary.matchKey(matched)] ?? matched
+            cursor = range.location + range.length
+        }
+        result += nsText.substring(from: cursor)
+        return result
+    }
+
+    public func apply(to segments: [TimedTranscriptionSegment]) -> [TimedTranscriptionSegment] {
+        segments.map {
+            TimedTranscriptionSegment(text: apply(to: $0.text), startTime: $0.startTime, endTime: $0.endTime)
+        }
+    }
+
+    public func apply(to result: OnDeviceTranscriptionResult) -> OnDeviceTranscriptionResult {
+        OnDeviceTranscriptionResult(
+            text: apply(to: result.text),
+            backendID: result.backendID,
+            backendName: result.backendName,
+            backendKind: result.backendKind,
+            language: result.language,
+            segments: apply(to: result.segments)
+        )
+    }
+
+    public func apply(to output: SystemTranscriptionOutput) -> SystemTranscriptionOutput {
+        SystemTranscriptionOutput(
+            text: apply(to: output.text),
+            language: output.language,
+            segments: apply(to: output.segments)
+        )
+    }
+
+    /// Corrects `finalizedText` and `volatileText` separately. A multi-word
+    /// variant split across that boundary ("Fox" finalized, "MD" still
+    /// volatile) stays uncorrected in the live preview; the session's final
+    /// output is corrected as a whole when it finishes.
+    public func apply(to update: SystemTranscriptionUpdate) -> SystemTranscriptionUpdate {
+        SystemTranscriptionUpdate(
+            revision: update.revision,
+            finalizedText: apply(to: update.finalizedText),
+            volatileText: update.volatileText.map { apply(to: $0) }
+        )
     }
 }
 

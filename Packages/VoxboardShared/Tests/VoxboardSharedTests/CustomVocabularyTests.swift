@@ -84,6 +84,51 @@ final class CustomVocabularyTests: XCTestCase {
         XCTAssertEqual(vocabulary.entries[1].term, "Parakeet")
     }
 
+    func test_mergeReportsAddedUpdatedAndSkippedAtTheLimit() {
+        var vocabulary = voxMD
+        let summary = vocabulary.merge([
+            CustomVocabularyEntry(term: "vox.md", variants: ["Vox MD"]),
+            CustomVocabularyEntry(term: "Parakeet", variants: ["parrot kit"]),
+        ])
+        XCTAssertEqual(summary, CustomVocabulary.MergeSummary(added: 1, updated: 1, skippedAtLimit: 0))
+
+        var full = CustomVocabulary(entries: (0..<CustomVocabulary.maximumEntryCount).map {
+            CustomVocabularyEntry(term: "term\($0)", variants: ["variant\($0)"])
+        })
+        let atLimit = full.merge([
+            CustomVocabularyEntry(term: "TERM0", variants: ["another"]),
+            CustomVocabularyEntry(term: "new one", variants: ["new"]),
+            CustomVocabularyEntry(term: "new two", variants: ["two"]),
+        ])
+        XCTAssertEqual(atLimit, CustomVocabulary.MergeSummary(added: 0, updated: 1, skippedAtLimit: 2))
+        XCTAssertEqual(full.entries.count, CustomVocabulary.maximumEntryCount)
+    }
+
+    // MARK: - Compiled replacer
+
+    func test_replacerIsNilWhenEmptyAndMatchesApplyWhenReused() throws {
+        XCTAssertNil(CustomVocabulary.empty.replacer())
+        let replacer = try XCTUnwrap(voxMD.replacer())
+        for text in ["I love Fox MD.", "box dot and fox md", "nothing here", ""] {
+            XCTAssertEqual(replacer.apply(to: text), voxMD.apply(to: text))
+        }
+        let update = replacer.apply(to: SystemTranscriptionUpdate(
+            revision: 3,
+            finalizedText: "open Fox MD",
+            volatileText: "and box dot"
+        ))
+        XCTAssertEqual(update, SystemTranscriptionUpdate(revision: 3, finalizedText: "open vox.md", volatileText: "and vox.md"))
+    }
+
+    func test_liveUpdateSplitAcrossFinalizedAndVolatileIsLeftForTheFinalOutput() throws {
+        // Documented limitation: each part is corrected on its own.
+        let replacer = try XCTUnwrap(voxMD.replacer())
+        let update = replacer.apply(to: SystemTranscriptionUpdate(revision: 1, finalizedText: "open Fox", volatileText: " MD"))
+        XCTAssertEqual(update.finalizedText, "open Fox")
+        XCTAssertEqual(update.volatileText, " MD")
+        XCTAssertEqual(replacer.apply(to: "open Fox MD"), "open vox.md")
+    }
+
     // MARK: - Import / export
 
     func test_exportedCSVRoundTrips() {
