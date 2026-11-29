@@ -436,6 +436,11 @@ final class PersistentRecorder {
     private var segmentCompletionMode: RecordingCompletionMode?
     private var segmentPresetSnapshot: CapturePreset?
     private var segmentVoiceProcessingConfiguration: RecordingVoiceProcessingConfiguration?
+    /// The route's Recording Quality override for the one-shot recording that
+    /// started this listening session (nil uses Settings › Recording Quality).
+    /// Chosen before listening starts so the session, stereo and pre-roll
+    /// match the route; cleared when listening stops.
+    private var listeningRecordingQualityOverride: RecordingQuality?
     private var segmentOrigin: RecordingCommand.Origin?
     private var transcribingCompletionMode: RecordingCompletionMode? {
         didSet {
@@ -720,7 +725,14 @@ final class PersistentRecorder {
     /// else, including persistent keyboard listening, keeps today's mono input
     /// so dictation transcripts are unchanged.
     @discardableResult
-    func startListening(persistPreference: Bool = true, stereoEligible: Bool = false) -> Bool {
+    ///
+    /// `recordingQuality` is the route's Recording Quality override for that
+    /// one-shot recording; nil uses Settings › Recording Quality.
+    func startListening(
+        persistPreference: Bool = true,
+        stereoEligible: Bool = false,
+        recordingQuality: RecordingQuality? = nil
+    ) -> Bool {
         guard !isListening else {
             log.log("[PersistentRecorder] Already listening")
             if persistPreference {
@@ -743,7 +755,8 @@ final class PersistentRecorder {
         }
 
         pendingInputNotice = nil
-        let keptQuality = RecordingQuality.load(from: AppConstants.sharedDefaults)
+        listeningRecordingQualityOverride = recordingQuality
+        let keptQuality = listeningRecordingQuality
         let stereoRequested = stereoEligible && StereoRecordingPreference.requestsStereo(
             quality: keptQuality,
             enabled: StereoRecordingPreference.load(from: AppConstants.sharedDefaults)
@@ -1252,6 +1265,7 @@ final class PersistentRecorder {
         spatialSessionAutoConfigured = false
 
         isListening = false
+        listeningRecordingQualityOverride = nil
         stopListeningHeartbeat()
         stopCommandPolling()
 
@@ -1329,7 +1343,14 @@ final class PersistentRecorder {
                 flowId: requestedFlowId,
                 origin: requestedOrigin
             )
-            guard startListening(persistPreference: false, stereoEligible: stereoEligible) else {
+            guard startListening(
+                persistPreference: false,
+                stereoEligible: stereoEligible,
+                recordingQuality: Self.oneShotRecordingQualityOverride(
+                    completionMode: completionMode,
+                    flowId: requestedFlowId
+                )
+            ) else {
                 shouldAutoStopListeningAfterCurrentRecording = false
                 return false
             }
@@ -3287,7 +3308,7 @@ final class PersistentRecorder {
     func recordingQualityDidChange() {
         // Mono ↔ stereo is chosen when a one-shot recording starts listening,
         // so a settings change never restarts a running engine.
-        let quality = RecordingQuality.load(from: AppConstants.sharedDefaults)
+        let quality = listeningRecordingQuality
         let (rate, channels) = segmentJournalLock.withLock {
             (keptAudioPreRollSampleRate, keptAudioPreRollChannelCount)
         }
@@ -3321,8 +3342,16 @@ final class PersistentRecorder {
     /// Keyboard dictation and continuous dictation never keep audio.
     private func makeKeptAudioWriter(requestID: String, directory: URL) -> KeptAudioFileWriter? {
         let channelCount = segmentJournalLock.withLock { keptAudioPreRollChannelCount }
+        let requested = segmentRecordingQuality
+        // A route that keeps more than the listening session was set up for
+        // (Keyboard Listening already running at Speech) still gets its kept
+        // file, without the pre-roll history.
+        if requested.recordsSeparateKeptAudio {
+            let rate = segmentJournalLock.withLock { keptAudioPreRollSampleRate }
+            if rate > 0 { configureKeptAudioPreRoll(requested, inputSampleRate: rate, channelCount: channelCount) }
+        }
         let quality = RecordingQualityStorageGuard.effectiveQuality(
-            requested: RecordingQuality.load(from: AppConstants.sharedDefaults),
+            requested: requested,
             availableBytes: RecordingQualityStorageGuard.availableBytes(at: directory),
             channelCount: channelCount
         )
@@ -3349,7 +3378,7 @@ final class PersistentRecorder {
     private func beginSpatialTake(requestID: String, directory: URL, journalSeedCount: Int) {
         guard let spatialRecording else { return }
         let quality = RecordingQualityStorageGuard.effectiveQuality(
-            requested: RecordingQuality.load(from: AppConstants.sharedDefaults),
+            requested: segmentRecordingQuality,
             availableBytes: RecordingQualityStorageGuard.availableBytes(at: directory),
             layout: .spatial
         )
@@ -3607,6 +3636,56 @@ final class PersistentRecorder {
         case .captureDraft(attachAudio: false), .keyboardTranscription, nil:
             return true
         }
+    }
+
+    /// The route's Recording Quality override for a recording made in
+    /// `completionMode`; nil uses Settings › Recording Quality. Keyboard
+    /// dictation never keeps audio, so it has none.
+    nonisolated static func segmentRecordingQualityOverride(
+        completionMode: RecordingCompletionMode?,
+        presetSnapshot: CapturePreset?,
+        draftRoute: CapturePreset? = nil
+    ) -> RecordingQuality? {
+        switch completionMode {
+        case .runVox:
+            return presetSnapshot?.recordingQuality
+        case .captureDraft:
+            return draftRoute?.recordingQuality
+        case .keyboardTranscription, nil:
+            return nil
+        }
+    }
+
+    /// The override for a one-shot recording about to start listening,
+    /// resolving its route the way `startInAppSegment` does.
+    static func oneShotRecordingQualityOverride(
+        completionMode: RecordingCompletionMode?,
+        flowId requestedFlowId: String?
+    ) -> RecordingQuality? {
+        let flowId = requestedFlowId.flatMap { requested in
+            guard let flow = CapturePresetStore.flow(id: requested), flow.isEnabled else { return nil }
+            return flow.id
+        } ?? CapturePresetStore.selectedFlowId()
+        let mode = completionMode ?? .runVox(flowID: flowId)
+        let route = mode.flowID.flatMap { CapturePresetStore.flow(id: $0) }
+            ?? CapturePresetStore.flow(id: flowId)
+            ?? CapturePresetStore.selectedFlow()
+        return segmentRecordingQualityOverride(completionMode: mode, presetSnapshot: route, draftRoute: route)
+    }
+
+    /// Quality the listening session keeps audio at between recordings.
+    private var listeningRecordingQuality: RecordingQuality {
+        listeningRecordingQualityOverride ?? RecordingQuality.load(from: AppConstants.sharedDefaults)
+    }
+
+    /// Quality the current recording keeps its audio at: its route's
+    /// override, else the listening session's (Settings › Recording Quality).
+    private var segmentRecordingQuality: RecordingQuality {
+        Self.segmentRecordingQualityOverride(
+            completionMode: segmentCompletionMode,
+            presetSnapshot: segmentPresetSnapshot,
+            draftRoute: Self.draftRoute(for: segmentVoiceProcessingConfiguration)
+        ) ?? listeningRecordingQuality
     }
 
     /// The route a draft recording belongs to, from the voice policy the job

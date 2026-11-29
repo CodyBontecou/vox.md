@@ -369,3 +369,44 @@ final class RouteTranscriptionSwitchTests: XCTestCase {
         XCTAssertTrue(PersistentRecorder.segmentTranscribes(completionMode: nil, presetSnapshot: preset(transcribing: false)))
     }
 }
+
+/// Per-route Recording Quality (#163): the route's override decides the kept
+/// file of route and draft recordings; dictation has none.
+final class RouteRecordingQualityOverrideTests: XCTestCase {
+    private func preset(quality: RecordingQuality?) -> CapturePreset {
+        var preset = CapturePreset(id: "field-audio", name: "Field Audio", symbolName: "waveform")
+        preset.recordingQuality = quality
+        return preset
+    }
+
+    func test_routeDeliveryUsesTheRouteOverride() {
+        XCTAssertEqual(PersistentRecorder.segmentRecordingQualityOverride(
+            completionMode: .runVox(flowID: "field-audio"),
+            presetSnapshot: preset(quality: .lossless)
+        ), .lossless)
+        XCTAssertNil(PersistentRecorder.segmentRecordingQualityOverride(
+            completionMode: .runVox(flowID: "field-audio"),
+            presetSnapshot: preset(quality: nil)
+        ), "Use Default follows Settings › Recording Quality")
+    }
+
+    func test_draftUsesItsRoute() {
+        XCTAssertEqual(PersistentRecorder.segmentRecordingQualityOverride(
+            completionMode: .captureDraft(attachAudio: true),
+            presetSnapshot: nil,
+            draftRoute: preset(quality: .high)
+        ), .high)
+    }
+
+    func test_keyboardDictationHasNoOverride() {
+        XCTAssertNil(PersistentRecorder.segmentRecordingQualityOverride(
+            completionMode: .keyboardTranscription,
+            presetSnapshot: preset(quality: .lossless),
+            draftRoute: preset(quality: .lossless)
+        ))
+        XCTAssertNil(PersistentRecorder.segmentRecordingQualityOverride(
+            completionMode: nil,
+            presetSnapshot: preset(quality: .lossless)
+        ))
+    }
+}

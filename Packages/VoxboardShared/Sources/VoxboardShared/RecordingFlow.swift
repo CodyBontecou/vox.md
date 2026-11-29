@@ -66,6 +66,11 @@ public struct CapturePreset: Identifiable, Codable, Equatable, Sendable {
     /// Watch recordings skip transcription. Keyboard and note dictation still
     /// transcribe, because their output is text. Existing routes decode as on.
     public var transcriptionEnabled: Bool
+    /// Optional per-route recording quality. Nil ("Use Default") follows
+    /// Settings › Recording Quality. Applies to iPhone recordings made for this
+    /// route when they start; see `CapturePresetStore.resolvedRecordingQuality`.
+    /// Existing routes decode as nil, so they keep the app-wide quality.
+    public var recordingQuality: RecordingQuality?
 
     public init(
         id: String,
@@ -97,7 +102,8 @@ public struct CapturePreset: Identifiable, Codable, Equatable, Sendable {
         captureEntryTemplateID: UUID? = nil,
         capturePlacementOverride: CapturePlacement? = nil,
         transcriptionModelID: String? = nil,
-        transcriptionEnabled: Bool = true
+        transcriptionEnabled: Bool = true,
+        recordingQuality: RecordingQuality? = nil
     ) {
         self.id = id
         self.name = name
@@ -129,6 +135,7 @@ public struct CapturePreset: Identifiable, Codable, Equatable, Sendable {
         self.capturePlacementOverride = capturePlacementOverride
         self.transcriptionModelID = transcriptionModelID
         self.transcriptionEnabled = transcriptionEnabled
+        self.recordingQuality = recordingQuality
     }
 
     public var visibleName: String? {
@@ -233,6 +240,7 @@ public struct CapturePreset: Identifiable, Codable, Equatable, Sendable {
         case capturePlacementOverride
         case transcriptionModelID
         case transcriptionEnabled
+        case recordingQuality
     }
 
     public init(from decoder: Decoder) throws {
@@ -271,7 +279,11 @@ public struct CapturePreset: Identifiable, Codable, Equatable, Sendable {
             captureEntryTemplateID: try container.decodeIfPresent(UUID.self, forKey: .captureEntryTemplateID),
             capturePlacementOverride: try container.decodeIfPresent(CapturePlacement.self, forKey: .capturePlacementOverride),
             transcriptionModelID: try container.decodeIfPresent(String.self, forKey: .transcriptionModelID),
-            transcriptionEnabled: try container.decodeIfPresent(Bool.self, forKey: .transcriptionEnabled) ?? true
+            transcriptionEnabled: try container.decodeIfPresent(Bool.self, forKey: .transcriptionEnabled) ?? true,
+            // An unknown value (a newer app's quality) falls back to the default.
+            recordingQuality: (try? container.decodeIfPresent(String.self, forKey: .recordingQuality))
+                .flatMap { $0 }
+                .flatMap(RecordingQuality.init(rawValue:))
         )
     }
 
@@ -313,6 +325,8 @@ public struct CapturePreset: Identifiable, Codable, Equatable, Sendable {
         if !transcriptionEnabled {
             try container.encode(transcriptionEnabled, forKey: .transcriptionEnabled)
         }
+        // Nil ("Use Default") is omitted for the same reason.
+        try container.encodeIfPresent(recordingQuality?.rawValue, forKey: .recordingQuality)
     }
 }
 
@@ -1386,6 +1400,16 @@ public enum CapturePresetStore {
         guard let model = WhisperModelInfo.availableModels.first(where: { $0.id == raw }),
               model.installedModelAccess(defaults: defaults) != nil else { return global }
         return raw
+    }
+
+    /// Quality of the audio kept for a recording on `flowID`: the route's
+    /// override, or Settings › Recording Quality when the route uses the
+    /// default or no longer exists.
+    public static func resolvedRecordingQuality(
+        flowID: String?,
+        defaults: UserDefaults? = AppConstants.sharedDefaults
+    ) -> RecordingQuality {
+        flow(id: flowID, defaults: defaults)?.recordingQuality ?? RecordingQuality.load(from: defaults)
     }
 
     public static func selectFlow(id: String, defaults: UserDefaults? = AppConstants.sharedDefaults) {
