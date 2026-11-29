@@ -1115,17 +1115,17 @@ final class QuickCaptureViewModel {
             if !appliedIDs.contains(deliveryID) { appliedIDs.append(deliveryID) }
             draft.appliedRecordingTranscriptIDs = appliedIDs
         }
+        // The words stay in the composer even if the durable save fails:
+        // restoring the earlier draft here would also drop whatever the
+        // running recording rendered while the save was suspended. The job
+        // then fails and stays retryable; its retry finds this delivery
+        // already applied and only persists it (see appendRecordedTranscript).
+        liveNoteTextDidChange()
         do {
             try await saveDurableDraft(using: draftStore)
-            liveNoteTextDidChange()
             errorMessage = nil
             return true
         } catch {
-            draft = previousDraft
-            parkedRecordedTranscripts = previousParked
-            liveRecordedTranscriptPreview = previousPreview
-            recordedTranscriptInsertionOffset = previousInsertionOffset
-            recordedTranscriptCaretOffset = previousCaretOffset
             errorMessage = error.localizedDescription
             return false
         }
@@ -1297,7 +1297,16 @@ final class QuickCaptureViewModel {
         defer { endCaptureRouteOperation(operation) }
         if let deliveryID,
            draft.appliedRecordingTranscriptIDs?.contains(deliveryID) == true {
-            return true
+            guard liveNotesEnabled, let draftStore else { return true }
+            // Applied in memory, maybe without a durable save (#207): make
+            // sure it is on disk before the queue marks the job delivered.
+            do {
+                try await saveDurableDraft(using: draftStore)
+                return true
+            } catch {
+                errorMessage = error.localizedDescription
+                return false
+            }
         }
         if liveNotesEnabled,
            let parkedIndex = sessionID.flatMap({ id in

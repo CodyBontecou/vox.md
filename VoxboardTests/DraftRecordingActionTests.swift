@@ -621,6 +621,87 @@ final class DraftRecordingActionTests: XCTestCase {
         return (selected, requested)
     }
 
+    // MARK: Background processing while a newer take records (#207)
+
+    private func makeQueueRecorder(
+        _ fixture: DraftActionFixture,
+        jobStore: RecordingJobStore
+    ) -> PersistentRecorder {
+        PersistentRecorder(
+            transcriptStore: TranscriptStore(),
+            usageTracker: UsageTracker(defaults: fixture.defaults),
+            transcriptionService: OnDeviceTranscriptionService(
+                systemBackend: DraftActionSyntheticSpeechBackend(), usesDownloadedLocalFallbacks: false
+            ),
+            captureDraftEventHandler: { event in
+                await CaptureDraftRecordingEventDelivery.deliver(event, to: fixture.model)
+            },
+            recordingJobStore: jobStore
+        )
+    }
+
+    func testAQueuedJobKeepsTheRunningTakesNotice() async throws {
+        let fixture = try await makeDraftFixture()
+        await fixture.model.load()
+        let jobStore = RecordingJobStore(rootDirectoryURL: fixture.root.appendingPathComponent("jobs"))
+        let originalRecorder = PersistentRecorder.active
+        let recorder = makeQueueRecorder(fixture, jobStore: jobStore)
+        defer {
+            recorder.isSegmentActive = false
+            PersistentRecorder.active = originalRecorder
+        }
+        // A newer take is recording and shows its input notice.
+        recorder.isSegmentActive = true
+        recorder.lastError = "Recording in mono: this input has one channel."
+
+        let jobID = UUID()
+        _ = try await recorder.recordingQueue.enqueue(
+            sourceURL: fixture.audioURL, id: jobID, requestID: "inapp-earlier-take",
+            draftRequestID: fixture.model.draft.requestID, captureSource: .voice,
+            duration: 1, source: .iOSApp,
+            delivery: RecordingCompletionMode.captureDraft(attachAudio: false).recordingJobDelivery,
+            modelID: "automatic", fallbackModelID: nil, language: "en",
+            configuration: RecordingQueueConfiguration(sourceAudioRetention: .permanent, processingPolicy: .immediate)
+        )
+        let deadline = Date().addingTimeInterval(10)
+        var finished: RecordingJob?
+        while Date() < deadline {
+            finished = try await jobStore.load(recoverInterrupted: false).first(where: { $0.id == jobID })
+            if finished?.phase == .completed || finished?.phase == .failed { break }
+            try await Task.sleep(for: .milliseconds(25))
+        }
+
+        XCTAssertEqual(finished?.phase, .completed, finished?.statusMessage ?? "Queue did not finish")
+        XCTAssertTrue(fixture.model.draft.text.contains("Synthetic reviewed transcript"))
+        XCTAssertEqual(
+            recorder.lastError, "Recording in mono: this input has one channel.",
+            "the earlier take's job must not clear the running take's notice"
+        )
+    }
+
+    func testAnEarlierTakesHandoffLeavesTheNewerRecordingsQueuePause() async throws {
+        let fixture = try await makeDraftFixture()
+        let originalRecorder = PersistentRecorder.active
+        let recorder = makeQueueRecorder(
+            fixture, jobStore: RecordingJobStore(rootDirectoryURL: fixture.root.appendingPathComponent("jobs"))
+        )
+        defer {
+            recorder.isSegmentActive = false
+            PersistentRecorder.active = originalRecorder
+        }
+        // The newer take paused the queue when it started.
+        recorder.isSegmentActive = true
+        recorder.recordingQueue.setCaptureActive(true)
+
+        recorder.endStopHandoffQueuePause()
+        XCTAssertTrue(recorder.recordingQueue.isCaptureActive, "no new jobs start under the running recording")
+
+        // That take stopped; its own handoff lifts the pause.
+        recorder.isSegmentActive = false
+        recorder.endStopHandoffQueuePause()
+        XCTAssertFalse(recorder.recordingQueue.isCaptureActive)
+    }
+
     private func makeDraftFixture() async throws -> DraftActionFixture {
         let root = try makeRoot()
         let defaults = try makeDefaults()

@@ -2882,7 +2882,7 @@ final class PersistentRecorder {
                 let originSnapshot = await originLocationTask?.value
                 guard originLocationTask == nil || originSnapshot != nil else {
                     self.lastError = String(localized: "Shared capture storage is unavailable. The recording was preserved.")
-                    self.recordingQueue.setCaptureActive(false)
+                    self.endStopHandoffQueuePause()
                     return
                 }
                 do {
@@ -2898,7 +2898,7 @@ final class PersistentRecorder {
                     ))
                 } catch {
                     self.lastError = String(localized: "The recording handoff could not be preserved. The original audio was preserved.")
-                    self.recordingQueue.setCaptureActive(false)
+                    self.endStopHandoffQueuePause()
                     return
                 }
                 self.enqueueAppRecording(
@@ -3508,7 +3508,7 @@ final class PersistentRecorder {
             guard let self else { return }
             defer {
                 if finishCaptureHandoff {
-                    self.recordingQueue.setCaptureActive(false)
+                    self.endStopHandoffQueuePause()
                 }
             }
             do {
@@ -3542,6 +3542,16 @@ final class PersistentRecorder {
             } catch {
                 self.lastError = String(localized: "The recording could not be queued. \(error.localizedDescription) The original audio was preserved.")
             }
+        }
+    }
+
+    /// A stopped take's handoff finished (or failed). It lifts the queue's
+    /// capture pause only if no newer recording started meanwhile (#207):
+    /// that recording set the same pause and lifts it when it stops or is
+    /// cancelled, so the queue doesn't start new jobs under it.
+    func endStopHandoffQueuePause() {
+        if !isSegmentActive {
+            recordingQueue.setCaptureActive(false)
         }
     }
 
@@ -3592,7 +3602,11 @@ final class PersistentRecorder {
         progressRequestId = requestId
         transcriptionProgress = nil
         lastPublishedTranscriptionPercent = nil
-        lastError = nil
+        // A job can start while a newer recording runs (#207); its error or
+        // input notice (Stereo/Spatial) belongs to that take and stays.
+        if !isSegmentActive {
+            lastError = nil
+        }
         lastSpeakerDiarizationSkipReason = nil
         defer {
             isTranscribing = false

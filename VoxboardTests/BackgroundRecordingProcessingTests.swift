@@ -57,10 +57,11 @@ final class BackgroundRecordingProcessingTests: XCTestCase {
         _ text: String,
         session: UUID,
         draftRequestID: UUID?,
+        deliveryID: UUID = UUID(),
         to model: QuickCaptureViewModel
     ) async -> Bool {
         await CaptureDraftRecordingEventDelivery.deliver(
-            .transcript(text, draftRequestID: draftRequestID, liveSessionID: session, deliveryID: UUID()),
+            .transcript(text, draftRequestID: draftRequestID, liveSessionID: session, deliveryID: deliveryID),
             to: model
         )
     }
@@ -136,6 +137,36 @@ final class BackgroundRecordingProcessingTests: XCTestCase {
         XCTAssertTrue(model.hasLiveRecordedTranscriptPreview, "the running recording keeps its preview")
         await model.cancelLiveRecordedTranscript(sessionID: second)
         XCTAssertFalse(model.hasLiveRecordedTranscriptPreview)
+    }
+
+    func testAFailedSaveKeepsTheRunningTakesWordsAndTheRetryPersistsTheTranscript() async throws {
+        let model = try await makeModel()
+        model.draft.text = "Intro."
+        await model.saveDraftNow()
+        let requestID = model.draft.requestID
+        let first = UUID(), second = UUID(), delivery = UUID()
+        startRecording(model, session: first)
+        startRecording(model, session: second)
+        await model.updateLiveRecordedTranscript(sessionID: second, finalizedText: "Still talking", volatileText: nil)
+
+        let drafts = root.appendingPathComponent("drafts", isDirectory: true)
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: drafts.path)
+        let failed = await deliver("First take.", session: first, draftRequestID: requestID, deliveryID: delivery, to: model)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: drafts.path)
+
+        XCTAssertFalse(failed, "the queue keeps the job retryable")
+        XCTAssertEqual(
+            model.draft.text, "Intro. First take. Still talking",
+            "nothing is rolled back: neither the transcript nor the running take's live words"
+        )
+        XCTAssertTrue(model.hasLiveRecordedTranscriptPreview)
+
+        let retried = await deliver("First take.", session: first, draftRequestID: requestID, deliveryID: delivery, to: model)
+        XCTAssertTrue(retried)
+        XCTAssertEqual(model.draft.text, "Intro. First take. Still talking", "the retry does not add it twice")
+        let stored = try await CaptureDraftStore(rootDirectoryURL: root).load(id: model.draft.id)
+        XCTAssertEqual(stored?.text, "Intro. First take.", "on disk now, without the running take's unfinished words")
+        await model.cancelLiveRecordedTranscript(sessionID: second)
     }
 
     func testLiveWordsOfPendingRecordingsAreNeverSavedDurably() async throws {
