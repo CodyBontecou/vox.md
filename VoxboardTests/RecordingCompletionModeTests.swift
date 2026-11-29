@@ -431,6 +431,48 @@ final class RouteRecordingQualityOverrideTests: XCTestCase {
         XCTAssertNil(recorder.listeningRecordingQualityOverride)
     }
 
+    /// Turning on Keyboard Listening (app-wide Speech) mid-take must not cut
+    /// a High route's kept file; the pre-roll returns to Speech once it closes.
+    @MainActor
+    func test_highRouteTakeKeepsRecordingUntilItsFileCloses() throws {
+        let recorder = PersistentRecorder(
+            transcriptStore: TranscriptStore(),
+            usageTracker: UsageTracker(defaults: try XCTUnwrap(UserDefaults(suiteName: "RouteQualityTake-\(UUID().uuidString)"))),
+            transcriptionService: AppTranscriptionServices.shared,
+            captureDraftEventHandler: { _ in false }
+        )
+        let defaults = AppConstants.sharedDefaults
+        let savedQuality = defaults?.object(forKey: RecordingQuality.defaultsKey)
+        let savedAutoListen = defaults?.object(forKey: AppConstants.autoListenEnabledKey)
+        defer {
+            recorder.isListening = false
+            for (key, value) in [(RecordingQuality.defaultsKey, savedQuality), (AppConstants.autoListenEnabledKey, savedAutoListen)] {
+                if let value { defaults?.set(value, forKey: key) } else { defaults?.removeObject(forKey: key) }
+            }
+        }
+        RecordingQuality.save(.speech, to: defaults)
+
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("route-quality-\(UUID().uuidString).m4a")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let writer = try KeptAudioFileWriter(url: url, quality: .high)
+        recorder.isListening = true
+        recorder.listeningRecordingQualityOverride = .high
+        recorder.installKeptAudioWriterForTesting(writer, inputSampleRate: 48_000)
+        XCTAssertTrue(recorder.keptAudioStateForTesting.preRollActive)
+
+        XCTAssertTrue(recorder.startListening(persistPreference: true))
+        XCTAssertNil(recorder.listeningRecordingQualityOverride)
+        let during = recorder.keptAudioStateForTesting
+        XCTAssertTrue(during.writerOpen, "the take in progress keeps its kept file")
+        XCTAssertTrue(during.preRollActive, "the tap feeds the kept file only while the pre-roll exists")
+
+        recorder.discardKeptAudioForTesting()
+        let after = recorder.keptAudioStateForTesting
+        XCTAssertFalse(after.writerOpen)
+        XCTAssertFalse(after.preRollActive, "idle listening goes back to Speech, which keeps no pre-roll")
+    }
+
     func test_keyboardDictationHasNoOverride() {
         XCTAssertNil(PersistentRecorder.segmentRecordingQualityOverride(
             completionMode: .keyboardTranscription,

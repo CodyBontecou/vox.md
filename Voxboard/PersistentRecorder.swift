@@ -3330,6 +3330,10 @@ final class PersistentRecorder {
         channelCount: Int = 1
     ) {
         segmentJournalLock.withLock {
+            // The tap feeds an open kept file only while the pre-roll exists,
+            // so a take in progress keeps its buffer until its file closes
+            // (finalizeKeptAudio/discardKeptAudio reapply the quality then).
+            guard keptAudioWriter == nil else { return }
             let layoutChanged = keptAudioPreRollSampleRate != inputSampleRate
                 || keptAudioPreRollChannelCount != channelCount
             keptAudioPreRollSampleRate = inputSampleRate
@@ -3418,6 +3422,9 @@ final class PersistentRecorder {
             return writer
         }
         guard let writer else { return nil }
+        // A route's High/Lossless take may have set up the pre-roll for
+        // itself; idle listening goes back to the session's quality.
+        defer { recordingQualityDidChange() }
         segmentJournalWriteQueue.sync {}
         if writer.channelCount == 2,
            let duplicated = activeStereoScratch?.takeDuplicatedFrameCount(), duplicated > 0 {
@@ -3434,9 +3441,24 @@ final class PersistentRecorder {
             return writer
         }
         guard let writer else { return }
+        defer { recordingQualityDidChange() }
         segmentJournalWriteQueue.sync {}
         writer.discard()
     }
+
+    #if DEBUG
+    /// Test seam: an open kept file as `startSegmentJournal` leaves it.
+    func installKeptAudioWriterForTesting(_ writer: KeptAudioFileWriter, inputSampleRate: Double) {
+        configureKeptAudioPreRoll(writer.quality, inputSampleRate: inputSampleRate, channelCount: writer.channelCount)
+        segmentJournalLock.withLock { keptAudioWriter = writer }
+    }
+
+    var keptAudioStateForTesting: (writerOpen: Bool, preRollActive: Bool) {
+        segmentJournalLock.withLock { (keptAudioWriter != nil, keptAudioPreRoll != nil) }
+    }
+
+    func discardKeptAudioForTesting() { discardKeptAudio() }
+    #endif
 
     // MARK: - Durable Recording Queue
 
