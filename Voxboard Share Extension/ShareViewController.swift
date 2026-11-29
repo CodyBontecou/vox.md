@@ -867,27 +867,30 @@ private struct ShareCaptureView: View {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
-                    .frame(maxWidth: .infinity, maxHeight: 180)
+                    .frame(maxWidth: .infinity, maxHeight: 140)
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .accessibilityHidden(true)
                     .accessibilityIdentifier("share.attachmentPreview")
             }
         HStack(spacing: 12) {
-            Group {
-                if let thumbnail = model.pageThumbnail {
-                    Image(uiImage: thumbnail)
-                        .resizable()
-                        .scaledToFill()
-                } else {
-                    Image(systemName: summary.symbol)
-                        .font(.system(size: 20, weight: .medium))
-                        .foregroundStyle(ShareSignal.muted)
+            // An image share already shows its preview above.
+            if model.attachmentThumbnail == nil {
+                Group {
+                    if let thumbnail = model.pageThumbnail {
+                        Image(uiImage: thumbnail)
+                            .resizable()
+                            .scaledToFill()
+                    } else {
+                        Image(systemName: summary.symbol)
+                            .font(.system(size: 20, weight: .medium))
+                            .foregroundStyle(ShareSignal.muted)
+                    }
                 }
+                .frame(width: 56, height: 56)
+                .background(ShareSignal.well)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .accessibilityHidden(true)
             }
-            .frame(width: 56, height: 56)
-            .background(ShareSignal.well)
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(summary.title)
                     .font(ShareSignal.sans(15, .semibold, relativeTo: .subheadline))
