@@ -14,14 +14,17 @@
 #   capture hardware) with a DEBUG build of Vox.md; Recording Quality =
 #   Lossless, layout Mono; built-in microphone, no headset; Keyboard Listening
 #   off; English UI (summary checks match English text).
-# The note must show the take with the audio player
-#   (markdown_audio_embed_play), not an empty video box.
+# The note must show the take's embed line (no video box) and the bar's
+#   Play (capture_play_note_recording), which replays audio-only .mp4s (#206).
 #   Channel check (not readable here): the log's "[SpatialAudio] Signal check"
 #   and "Take channels" lines must say "FOA multichannel".
 # Side effects: adds a ~13 s .mp4 recording (no transcript in a quiet room) to
 #   the current note of the default route. Restores layout Mono at the end.
 # Selectors: ids, plus the fixed "Speak" label, the "Recording, 00:08" timer
 #   text used as the 8-second wait, and ".mp4" in the attachment's label.
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`); ios-thumb-layout.yaml covers the
+# thumb layout.
 version: 1
 requires:
   platform: ios
@@ -31,6 +34,8 @@ steps:
       ios:
         app: bontecou.Voxboard
         args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
           - --disable-release-notes
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveNoAutofocus
@@ -98,13 +103,13 @@ steps:
       selector:
         text: .mp4
       timeoutMs: 20000
-  - echo: The spatial .mp4 has no video track, so the note shows the audio player (PR #151)
+  - echo: The spatial .mp4 has no video track, so it is a recording the bar's Play
+      replays (PR #151, #206)
   - tool: await-ui-element
     args:
       condition: visible
       selector:
-        identifier: markdown_audio_embed_play
-        text: .mp4
+        identifier: capture_play_note_recording
       timeoutMs: 20000
   - echo: Restore Mono (the layout this test started from)
   - tap:

@@ -18,9 +18,29 @@ enum CapturePreferenceKeys {
     static let timestampFormat = "capture.toolbar.timestampFormat.v1"
     /// Phone route side rail (#160): `off`, `left` or `right`.
     static let routeSideRail = "capture.routes.sideRail.v1"
+    /// Phone thumb layout: routes and actions in one rail on the Route Rail
+    /// edge, Speak in the bottom corner, no header. Absent means on
+    /// (`CaptureThumbLayout.defaultValue`).
+    static let thumbLayout = "capture.layout.thumbRail.v1"
     /// Pre-3.0 rail keys, read once to restore the rail for users who had it open.
     static let legacyPresetQuickAccessRailExpanded = "capture.presets.quickAccess.railExpanded.v1"
     static let legacyPresetQuickAccessRailSide = "capture.presets.quickAccess.railSide.v1"
+}
+
+/// The phone capture screen's thumb layout. Everything sits in an L around
+/// the bottom corner on the Route Rail side: routes nearest the corner, then
+/// the note actions, then Files / Activity / Settings; Speak is the corner.
+enum CaptureThumbLayout {
+    static let defaultValue = true
+
+    static func isEnabled(in defaults: UserDefaults) -> Bool {
+        defaults.object(forKey: CapturePreferenceKeys.thumbLayout) as? Bool ?? defaultValue
+    }
+
+    /// The thumb layout always has a rail; "Off" falls back to the right edge.
+    static func railPlacement(for placement: CaptureRouteRailPlacement) -> CaptureRouteRailPlacement {
+        placement == .off ? .right : placement
+    }
 }
 
 /// Captions under the bottom-bar buttons (Attach, Speak, New note, Send)
@@ -554,6 +574,16 @@ struct CaptureToolbarSettingsView: View {
             }
 
             Section {
+                Toggle("Thumb Layout", isOn: $usesThumbLayout)
+                    .tint(Geist.Palette.gray1000)
+                    .accessibilityIdentifier("capture_thumb_layout")
+            } header: {
+                Text("Layout")
+            } footer: {
+                Text("On iPhone, keep routes, actions and Speak in one column on the Route Rail side, with Speak in the bottom corner under your thumb. Turn it off for the header and bottom bar.")
+            }
+
+            Section {
                 Picker("Route Rail", selection: routeRailPlacementBinding) {
                     Text("Off").tag(CaptureRouteRailPlacement.off)
                     Text("Left").tag(CaptureRouteRailPlacement.left)
@@ -564,7 +594,9 @@ struct CaptureToolbarSettingsView: View {
             } header: {
                 Text("Route Rail")
             } footer: {
-                Text("On iPhone, show your routes in a column just above Speak so you can switch with one thumb. The route bar at the top stays.")
+                Text(usesThumbLayout
+                    ? "Which edge the thumb layout sits on. Off uses the right edge."
+                    : "On iPhone, show your routes in a column just above Speak so you can switch with one thumb. The route bar at the top stays.")
             }
 
             Section {
@@ -664,6 +696,9 @@ struct CaptureToolbarSettingsView: View {
 
     @AppStorage(CapturePreferenceKeys.showsBarButtonLabels)
     private var showsBarButtonLabels = CaptureBarButtonLabels.defaultValue
+
+    @AppStorage(CapturePreferenceKeys.thumbLayout)
+    private var usesThumbLayout = CaptureThumbLayout.defaultValue
 
     private var presetSendConfirmationBinding: Binding<Bool> {
         Binding(

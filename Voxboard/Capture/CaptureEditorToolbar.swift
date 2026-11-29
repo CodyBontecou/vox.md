@@ -68,8 +68,15 @@ struct CaptureEditorToolbar: View {
     /// area. Both states sit on the page background, so the bar keeps its look
     /// when the keyboard comes and goes.
     var isResting = false
+    /// Thumb layout: chips, "•••" and Hide keyboard are drawn like the rail's
+    /// route tiles (`SignalCircleButtonStyle(ringed:)`).
+    var usesRingedControls = false
 
     @State private var showsAllActions = false
+
+    private var rowHeight: CGFloat {
+        usesRingedControls ? SignalCircleButtonStyle.ringedHitSide : 40
+    }
 
     private var usesKeyboardAreaPanel: Bool {
         presentAllActionsInKeyboardArea != nil && !isResting
@@ -87,7 +94,7 @@ struct CaptureEditorToolbar: View {
         VStack(spacing: 0) {
             HStack(spacing: 6) {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
+                    HStack(spacing: usesRingedControls ? 0 : 6) {
                         ForEach(pinnedActions) { action in
                             actionControl(action, style: .chip)
                         }
@@ -111,17 +118,21 @@ struct CaptureEditorToolbar: View {
                         withAnimation(.snappy(duration: 0.2)) { showsAllActions.toggle() }
                     }
                 } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(showsAllActions ? Geist.bg : Geist.text)
-                        .frame(width: 44, height: 40)
-                        .background(
-                            showsAllActions ? Geist.text : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        )
-                        .contentShape(Rectangle())
+                    if usesRingedControls {
+                        Image(systemName: "ellipsis")
+                    } else {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(showsAllActions ? Geist.bg : Geist.text)
+                            .frame(width: 44, height: 40)
+                            .background(
+                                showsAllActions ? Geist.text : Color.clear,
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            )
+                            .contentShape(Rectangle())
+                    }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(MoreButtonStyle(ringed: usesRingedControls, isOpen: showsAllActions))
                 .accessibilityLabel("All quick actions")
                 .accessibilityValue(showsAllActions ? Text("Expanded") : Text("Collapsed"))
                 .accessibilityIdentifier("capture_quick_actions_more")
@@ -137,21 +148,25 @@ struct CaptureEditorToolbar: View {
                 // While typing, the band ends with a keyboard-down button.
                 if !isResting, !isInline, let dismissKeyboard {
                     Button(action: dismissKeyboard) {
-                        Image(systemName: "keyboard.chevron.compact.down")
-                            .font(.system(size: 17, weight: .medium))
-                            .foregroundStyle(Geist.text)
-                            .frame(width: 44, height: 40)
-                            .contentShape(Rectangle())
+                        if usesRingedControls {
+                            Image(systemName: "keyboard.chevron.compact.down")
+                        } else {
+                            Image(systemName: "keyboard.chevron.compact.down")
+                                .font(.system(size: 17, weight: .medium))
+                                .foregroundStyle(Geist.text)
+                                .frame(width: 44, height: 40)
+                                .contentShape(Rectangle())
+                        }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(MoreButtonStyle(ringed: usesRingedControls, isOpen: false))
                     .accessibilityLabel("Hide keyboard")
                     .accessibilityIdentifier("capture_hide_keyboard")
                 }
             }
-            .frame(height: 40)
+            .frame(height: rowHeight)
             .padding(.leading, isInline ? 0 : 8)
             .padding(.trailing, isInline ? 0 : 8)
-            .padding(.vertical, isInline ? 0 : 8)
+            .padding(.vertical, isInline ? 0 : (usesRingedControls ? 5 : 8))
             // Same page black as the resting row, so the bar doesn't change
             // colour when the keyboard comes up.
             .background(showsBand ? Geist.bg : Color.clear)
@@ -411,6 +426,19 @@ struct CaptureEditorToolbar: View {
     @ViewBuilder
     private func actionLabel(_ action: CaptureToolbarAction, style: ControlStyle) -> some View {
         switch style {
+        case .chip where usesRingedControls:
+            ringedGlyph(action)
+                .foregroundStyle(Geist.text)
+                .frame(width: SignalCircleButtonStyle.ringedDiameter - 6,
+                       height: SignalCircleButtonStyle.ringedDiameter - 6)
+                .background(Geist.well, in: Circle())
+                .padding(3)
+                .background(Geist.bg, in: Circle())
+                .overlay(Circle().stroke(Geist.border, lineWidth: 1))
+                .frame(width: SignalCircleButtonStyle.ringedHitSide,
+                       height: SignalCircleButtonStyle.ringedHitSide)
+                .contentShape(Rectangle())
+                .accessibilityLabel(action.accessibilityLabel)
         case .chip:
             glyphView(action, size: 13)
                 .padding(.horizontal, action.isMedia ? 0 : 10)
@@ -442,6 +470,21 @@ struct CaptureEditorToolbar: View {
             .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(action.accessibilityLabel)
+        }
+    }
+
+    /// The glyph shrunk to fit a 30pt disc ("10:42", "[ ]( )" scale down).
+    @ViewBuilder
+    private func ringedGlyph(_ action: CaptureToolbarAction) -> some View {
+        if let text = CaptureQuickActionGlyph.text(for: action, timestampFormat: preferences.timestampFormat) {
+            Text(verbatim: text)
+                .font(Geist.mono(size: 11, relativeTo: .footnote, medium: true))
+                .lineLimit(1)
+                .minimumScaleFactor(0.55)
+                .padding(.horizontal, 3)
+        } else if let systemImage = action.systemImage {
+            Image(systemName: systemImage)
+                .font(.system(size: 13, weight: .semibold))
         }
     }
 
@@ -479,6 +522,33 @@ enum CaptureQuickActionGlyph {
             return formatter.string(from: now)
         default:
             return action.textIcon
+        }
+    }
+}
+
+/// "•••" and Hide keyboard: plain in the classic bar; in the thumb layout a
+/// ringed disc like the rail's route tiles, filled ink while the panel is open.
+private struct MoreButtonStyle: ButtonStyle {
+    let ringed: Bool
+    let isOpen: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        if ringed {
+            configuration.label
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(isOpen ? Geist.bg : Geist.text)
+                .frame(width: SignalCircleButtonStyle.ringedDiameter - 6,
+                       height: SignalCircleButtonStyle.ringedDiameter - 6)
+                .background(isOpen ? Geist.text : Geist.well, in: Circle())
+                .padding(3)
+                .background(Geist.bg, in: Circle())
+                .overlay(Circle().stroke(Geist.border, lineWidth: 1))
+                .frame(width: SignalCircleButtonStyle.ringedHitSide,
+                       height: SignalCircleButtonStyle.ringedHitSide)
+                .contentShape(Rectangle())
+                .opacity(configuration.isPressed ? 0.75 : 1)
+        } else {
+            configuration.label
         }
     }
 }

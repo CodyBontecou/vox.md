@@ -75,16 +75,26 @@ struct PendingQuickRecordingRequest: Equatable {
 
     /// The app has already transferred the pending flag into its scene binding.
     /// Consume the launch's policy once, before asynchronous draft loading.
-    static func consume(defaults: UserDefaults? = AppConstants.sharedDefaults, now: Date = Date()) -> Self {
+    /// Whether the pending launch is a Lock Screen / Control Center control or
+    /// widget press (a fresh mark), read without consuming it. Shortcuts and
+    /// Siri clear the mark, so their launches answer false (#201).
+    static func isControlPressPending(
+        defaults: UserDefaults? = AppConstants.sharedDefaults,
+        now: Date = Date()
+    ) -> Bool {
         let markAge = (defaults?.object(forKey: startsNewRecordingKey) as? Double)
             .map { now.timeIntervalSince1970 - $0 }
+        return markAge.map { (0..<startsNewRecordingLifetime).contains($0) } ?? false
+    }
+
+    static func consume(defaults: UserDefaults? = AppConstants.sharedDefaults, now: Date = Date()) -> Self {
         let request = Self(
             requestedFlowID: defaults?.string(forKey: AppConstants.pendingWidgetRecordFlowIdKey),
             // A malformed override may drop the attachment, never the review step.
             draftAttachAudio: defaults?.object(forKey: AppConstants.pendingWidgetRecordDraftAttachAudioKey)
                 .map { $0 as? Bool ?? false },
             recordingAction: WidgetRecordingActionSelection.consume(defaults: defaults),
-            startsNewRecording: markAge.map { (0..<startsNewRecordingLifetime).contains($0) } ?? false
+            startsNewRecording: isControlPressPending(defaults: defaults, now: now)
         )
         defaults?.removeObject(forKey: AppConstants.pendingWidgetRecordFlowIdKey)
         defaults?.removeObject(forKey: startsNewRecordingKey)

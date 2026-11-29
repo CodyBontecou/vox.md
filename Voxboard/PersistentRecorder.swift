@@ -280,6 +280,12 @@ final class PersistentRecorder {
     #if DEBUG
     private static let runtimeQueuePauseAfterClaimArgument =
         "--runtime-queue-pause-after-claim"
+    /// UI tests on a simulator without speech recognition (#207): each
+    /// claimed draft job takes 3 s, then delivers "Background take <n>."
+    /// through the regular draft delivery path.
+    private static let runtimeQueueSyntheticTranscriptsArgument =
+        "--runtime-queue-synthetic-transcripts"
+    private var syntheticTranscriptCount = 0
     #endif
 
     // MARK: - Public State
@@ -295,6 +301,23 @@ final class PersistentRecorder {
     var ownsCaptureRoute: Bool {
         isSegmentActive || isTranscribing || isResolvingLocation
             || recordingQueue.ownsCaptureRoute
+    }
+
+    /// Whether the composer can start the next in-app recording now (#207).
+    /// Earlier app recordings keep transcribing and saving in the durable
+    /// queue meanwhile, several at once if needed; their transcripts find
+    /// their own place in the note. Keyboard dictation, file imports and
+    /// origin lookups still run one at a time.
+    var canStartAppRecording: Bool {
+        !isSegmentActive && !isResolvingLocation
+            && !(isTranscribing && !isAppRecordingTranscribing)
+            && !recordingQueue.hasCaptureLease
+    }
+
+    /// The running in-app recording's capture session: the ID its queued
+    /// transcript is delivered with.
+    var appRecordingSessionID: UUID? {
+        isAppRecordingSegmentActive ? liveCaptureSessionID : nil
     }
 
     /// A finished Quick Record no longer owns the composer's preset after its
@@ -677,6 +700,13 @@ final class PersistentRecorder {
             ) {
                 try await Task.sleep(for: .seconds(30))
                 return RecordingJobExecutionResult()
+            }
+            if ProcessInfo.processInfo.arguments.contains(
+                PersistentRecorder.runtimeQueueSyntheticTranscriptsArgument
+            ) {
+                try await Task.sleep(for: .seconds(3))
+                guard let self else { throw CancellationError() }
+                return try await self.deliverSyntheticTranscript(for: job)
             }
             #endif
             guard let self else { throw CancellationError() }
@@ -2913,7 +2943,7 @@ final class PersistentRecorder {
                 let originSnapshot = await originLocationTask?.value
                 guard originLocationTask == nil || originSnapshot != nil else {
                     self.lastError = String(localized: "Shared capture storage is unavailable. The recording was preserved.")
-                    self.recordingQueue.setCaptureActive(false)
+                    self.endStopHandoffQueuePause()
                     return
                 }
                 do {
@@ -2929,7 +2959,7 @@ final class PersistentRecorder {
                     ))
                 } catch {
                     self.lastError = String(localized: "The recording handoff could not be preserved. The original audio was preserved.")
-                    self.recordingQueue.setCaptureActive(false)
+                    self.endStopHandoffQueuePause()
                     return
                 }
                 self.enqueueAppRecording(
@@ -3539,7 +3569,7 @@ final class PersistentRecorder {
             guard let self else { return }
             defer {
                 if finishCaptureHandoff {
-                    self.recordingQueue.setCaptureActive(false)
+                    self.endStopHandoffQueuePause()
                 }
             }
             do {
@@ -3573,6 +3603,34 @@ final class PersistentRecorder {
             } catch {
                 self.lastError = String(localized: "The recording could not be queued. \(error.localizedDescription) The original audio was preserved.")
             }
+        }
+    }
+
+    #if DEBUG
+    private func deliverSyntheticTranscript(for job: RecordingJob) async throws -> RecordingJobExecutionResult {
+        guard case .captureDraft? = RecordingCompletionMode(jobDelivery: job.delivery) else {
+            return RecordingJobExecutionResult()
+        }
+        syntheticTranscriptCount += 1
+        let text = "Background take \(syntheticTranscriptCount)."
+        let delivered = await captureDraftEventHandler?(.transcript(
+            text,
+            draftRequestID: job.draftRequestID,
+            liveSessionID: job.liveSessionID,
+            deliveryID: job.id
+        )) ?? false
+        guard delivered else { throw PersistentRecordingJobError.transcriptStagingFailed }
+        return RecordingJobExecutionResult()
+    }
+    #endif
+
+    /// A stopped take's handoff finished (or failed). It lifts the queue's
+    /// capture pause only if no newer recording started meanwhile (#207):
+    /// that recording set the same pause and lifts it when it stops or is
+    /// cancelled, so the queue doesn't start new jobs under it.
+    func endStopHandoffQueuePause() {
+        if !isSegmentActive {
+            recordingQueue.setCaptureActive(false)
         }
     }
 
@@ -3623,7 +3681,11 @@ final class PersistentRecorder {
         progressRequestId = requestId
         transcriptionProgress = nil
         lastPublishedTranscriptionPercent = nil
-        lastError = nil
+        // A job can start while a newer recording runs (#207); its error or
+        // input notice (Stereo/Spatial) belongs to that take and stays.
+        if !isSegmentActive {
+            lastError = nil
+        }
         lastSpeakerDiarizationSkipReason = nil
         defer {
             isTranscribing = false
@@ -3692,6 +3754,14 @@ final class PersistentRecorder {
         } catch {
             lastSpeakerDiarizationSkipReason = nil
             lastError = "\(error.localizedDescription) The recording was preserved in the queue."
+            // A newer recording took over the live-transcript slot, so the
+            // usual cleanup no longer reaches this one's live words (#207).
+            if case .captureDraft = completionMode,
+               let sessionID = job.liveSessionID,
+               sessionID != liveCaptureSessionID,
+               let captureDraftEventHandler {
+                _ = await captureDraftEventHandler(.cancelLiveTranscript(sessionID: sessionID))
+            }
             throw error
         }
     }

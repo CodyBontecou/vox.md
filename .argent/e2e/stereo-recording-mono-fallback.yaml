@@ -21,6 +21,9 @@
 #   SwiftUI controls, so every check stays a raw `tool: await-ui-element` step.
 # #133: Stereo is now a row of the Mono / Stereo / Spatial Audio choice
 #   (recording_quality_layout_*) instead of a toggle.
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`); ios-thumb-layout.yaml covers the
+# thumb layout.
 version: 1
 requires:
   platform: ios
@@ -31,6 +34,8 @@ steps:
       ios:
         app: bontecou.Voxboard
         args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
           - --disable-release-notes
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo
