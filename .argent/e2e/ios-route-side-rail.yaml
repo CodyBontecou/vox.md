@@ -61,10 +61,11 @@ steps:
   - echo: Rail on the right edge, Meeting Notes selected. Tap Inbox on the rail;
       expect the rail value to read Inbox
   # Coordinate tap (fallback, see header). Inbox tile on the right rail:
-  # frame (0.891,0.718,0.100,0.046) from `describe` on an iPhone 18 Pro Max.
+  # frame (0.891,0.697,0.100,0.046) from `describe` on an iPhone 18 Pro Max
+  # (re-measured 2026-11-29 after #199's bar captions raised the rail).
   - tap:
       x: 0.941
-      y: 0.741
+      y: 0.720
   - tool: await-ui-element
     args:
       condition: text
@@ -109,10 +110,11 @@ steps:
       textMatch: equals
       timeoutMs: 20000
   # Coordinate tap (fallback, see header). Journal tile on the left rail:
-  # frame (0.009,0.672,0.100,0.046) from `describe` on an iPhone 18 Pro Max.
+  # frame (0.009,0.651,0.100,0.046) from `describe` on an iPhone 18 Pro Max
+  # (re-measured 2026-11-29 after #199's bar captions raised the rail).
   - tap:
       x: 0.059
-      y: 0.695
+      y: 0.674
   - tool: await-ui-element
     args:
       condition: text

@@ -1,0 +1,131 @@
+# Issue #199 follow-up: the bottom-bar captions on the narrowest supported
+# iPhone (375pt, iPhone SE 3rd gen). With a note open, the bar shows Attach |
+# Speak "Add to note" / "Record new" | New note, and every caption must be
+# present at the default text size and at the largest accessibility size
+# (AX5), where captions stop growing at xLarge and shrink to fit (to 70%).
+# The checks prove each caption is in the tree; the two full-size screenshots
+# are the evidence that none is cut off or overlapping (review them by eye).
+#
+# Prerequisites: iPhone SE (3rd generation) simulator (pool device
+#   Vox-iPhoneSE3) with a DEBUG build of Vox.md (bontecou.Voxboard) installed,
+#   the bar-labels setting at its default (on), and microphone access already
+#   granted (a fresh install asks on launch and the system alert hides the
+#   app's tree). `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo
+#   vault and opens the Meeting Notes note, so Speak shows both halves.
+#   `-UIPreferredContentSizeCategoryName` sets the text size for that launch.
+# Side effects: the demo seed appends its "Project sync" entry to today's
+#   Meetings note on every launch (twice per run). Uninstall the app to reset.
+# Selectors: as in ios-capture-bar-button-labels.yaml, the runner's directive
+#   tree carries none of these SwiftUI ids or captions, so checks stay raw
+#   `tool: await-ui-element` steps. Captions are hidden from VoiceOver but
+#   present in the ax-service tree as StaticText. No taps, no coordinates.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the demo vault on a 375pt iPhone at the default
+      text size. Expect the bar captions Attach, Add to note, Record new and New
+      note
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 25000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Add to note
+        role: StaticText
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Record new
+        role: StaticText
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: New note
+        role: StaticText
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Attach
+        role: StaticText
+      timeoutMs: 5000
+  - tool: screenshot
+    args:
+      scale: 1
+  - echo: Relaunch at the largest accessibility text size (AX5). Captions are capped
+      at xLarge, so all four must still show
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -UIPreferredContentSizeCategoryName
+          - UICTContentSizeCategoryAccessibilityXXXL
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 25000
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: await-ui-element
+          args:
+            condition: visible
+            selector:
+              text: Attach
+              role: StaticText
+            timeoutMs: 5000
+        - tool: await-ui-element
+          args:
+            condition: visible
+            selector:
+              text: Add to note
+              role: StaticText
+            timeoutMs: 5000
+        - tool: await-ui-element
+          args:
+            condition: visible
+            selector:
+              text: Record new
+              role: StaticText
+            timeoutMs: 5000
+        - tool: await-ui-element
+          args:
+            condition: visible
+            selector:
+              text: New note
+              role: StaticText
+            timeoutMs: 5000
+  - tool: screenshot
+    args:
+      scale: 1
