@@ -86,7 +86,9 @@ struct RootView: View {
         )
         .background(Geist.bg.ignoresSafeArea())
         .onChange(of: pendingWidgetRecord) { _, isPending in
-            if isPending { showCapture() }
+            // An editor with unsaved changes stays up; the recording starts
+            // under it (or when Capture shows again on the iPad sidebar).
+            if isPending, !freshCaptureLaunches.hasOpenEditor { showCapture() }
         }
         .onChange(of: pendingKeyboardLaunch) { _, isPending in
             if isPending { showCapture() }

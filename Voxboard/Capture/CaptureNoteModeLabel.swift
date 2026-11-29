@@ -35,7 +35,8 @@ struct CaptureNoteModeLabel: View {
         switch mode {
         case .newNote: String(localized: "New note")
         case .editing(let note): String(localized: "Editing \(note)")
-        case .appending(let note): String(localized: "Appending to \(note)")
+        case .appending(let note?): String(localized: "Appending to \(note)")
+        case .appending(nil): String(localized: "Appending to the Route’s note")
         }
     }
 }

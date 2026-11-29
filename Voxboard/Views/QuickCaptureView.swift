@@ -3634,37 +3634,30 @@ struct QuickCaptureView: View {
         composerIsFocused = true
     }
 
-    /// Quick Capture / Lock Screen launch (#201): close whatever the composer
-    /// had open over it, so the launch lands on the capture view. Recording
-    /// details and the microphone alert belong to the launch itself and stay.
+    /// Quick Capture / Lock Screen launch (#201): close the composer's
+    /// navigation and read-only sheets (Activity, files, pickers, help,
+    /// paywall). Sheets holding work that isn't saved yet stay open: sketch,
+    /// journal page, camera and scanners, the link prompt, due date, quick
+    /// actions and the route picker (it can hold a destination edit), and the
+    /// send confirmation. Recording details and the microphone alert belong to
+    /// the launch itself.
     private func dismissPresentationsForFreshCapture() {
         showsPhotoPicker = false
         showsScreenshotPicker = false
         showsOCRPhotoPicker = false
-        showsCamera = false
         showsFileImporter = false
-        showsScanner = false
-        showsJournalPageCapture = false
-        showsSketch = false
-        showsLinkPrompt = false
+        showsAudioImporter = false
         showsCaptureHistory = false
         showsVaultFiles = false
-        showsRoutePicker = false
-        showsDueDate = false
-        showsQuickActionsEditor = false
+        showsWatchRecordingQueue = false
         showsInternalLinks = false
         showsPaywall = false
-        showsAudioImporter = false
         showsRecordingControlHelp = false
-        showsWatchRecordingQueue = false
         showsFirstNoteFolderPicker = false
+        showsVaultRegrantPicker = false
         firstNoteDocument = nil
-        showsPresetSendConfirmation = false
         pendingAttachAction = nil
         showsAttachSheet = false
-        showsVaultRegrantPicker = false
-        showsWhiteboardScanner = false
-        showsWhiteboardCamera = false
     }
 
     private var isPresentingCaptureModal: Bool {

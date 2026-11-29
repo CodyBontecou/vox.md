@@ -460,6 +460,7 @@ struct CaptureSketchEditor: View {
                             onSave(payload.drawing, payload.preview)
                         }
                         .disabled(drawing.strokes.isEmpty)
+                        .accessibilityIdentifier("capture_sketch_add")
                     }
                 }
         }
@@ -473,6 +474,7 @@ private struct PencilCanvas: UIViewRepresentable {
 
     func makeUIView(context: Context) -> PKCanvasView {
         let canvas = PKCanvasView()
+        canvas.accessibilityIdentifier = "capture_sketch_canvas"
         canvas.delegate = context.coordinator
         canvas.drawing = drawing
         canvas.drawingPolicy = .anyInput

@@ -325,10 +325,13 @@ final class QuickCaptureViewModel {
             return .newNote
         case .existingNote(let relativePath):
             return .appending(CaptureNoteMode.title(ofPath: relativePath))
-        case .rollingNote(let pathTemplate, _):
-            // The preview holds the rendered file (today's note); fall back to
-            // the template when the vault can't be read.
-            let path = resolvedPreview?.components(separatedBy: " / ").last ?? pathTemplate
+        case .rollingNote:
+            // The preview holds the rendered file (today's note). Without it
+            // (vault unreadable) the template would show raw tokens such as
+            // `{date}`, so say "the Route's note" instead.
+            guard let path = resolvedPreview?.components(separatedBy: " / ").last else {
+                return .appending(nil)
+            }
             return .appending(CaptureNoteMode.title(ofPath: path))
         case nil:
             return nil
@@ -3715,7 +3718,9 @@ struct LiveNoteBoundCaret: Equatable {
 enum CaptureNoteMode: Equatable, Sendable {
     case newNote
     case editing(String)
-    case appending(String)
+    /// Nil when the note's name can't be resolved yet (rolling note, vault
+    /// unreadable): the line says "the Route's note".
+    case appending(String?)
 
     /// The note's file name without folders or the `.md` extension.
     nonisolated static func title(ofPath path: String) -> String {

@@ -366,7 +366,13 @@ struct VoxboardApp: App {
         guard AppConstants.sharedDefaults?.bool(forKey: AppConstants.pendingWidgetRecordKey) == true else { return }
         AppConstants.sharedDefaults?.set(false, forKey: AppConstants.pendingWidgetRecordKey)
         if AppConstants.lockScreenQuickRecordEnabled {
-            showFreshCaptureView()
+            // Only a control or widget press resets the screen; a Shortcut or
+            // Siri Record / Stop just shows Capture, as before (#201).
+            if PendingQuickRecordingRequest.isControlPressPending() {
+                showFreshCaptureView()
+            } else {
+                rootDestination = .capture
+            }
             pendingWidgetRecord = true
         }
     }
@@ -385,7 +391,11 @@ struct VoxboardApp: App {
         defaults?.removeObject(forKey: AppConstants.pendingQuickCaptureSourceKey)
         defaults?.removeObject(forKey: AppConstants.pendingQuickCaptureVoxIdKey)
         defaults?.removeObject(forKey: AppConstants.pendingQuickCaptureInputKey)
-        showFreshCaptureView()
+        if FreshCaptureLaunchRouter.quickCaptureResets(source: incoming.source) {
+            showFreshCaptureView()
+        } else {
+            openCaptureComposer()
+        }
         Task { await quickCaptureViewModel.handleDeepLink(.openComposer(incoming)) }
     }
 
@@ -395,13 +405,14 @@ struct VoxboardApp: App {
         rootDestination = .capture
     }
 
-    /// Quick Capture and the Lock Screen / Control Center controls always land
-    /// on the capture view (#201): pop Settings or History, select Capture in
-    /// the iPad sidebar and dismiss the composer's sheets. Ordinary launches
-    /// (the app icon, a deep link) keep whatever was open.
+    /// Quick Capture and the Lock Screen / Control Center controls land on
+    /// the capture view (#201): pop Settings or History, select Capture in the
+    /// iPad sidebar and close the composer's navigation and read-only sheets.
+    /// An open editor with unsaved changes keeps everything where it is.
+    /// Ordinary launches (the app icon, a deep link) keep whatever was open.
     private func showFreshCaptureView() {
+        guard FreshCaptureLaunchRouter.shared.requestFreshCapture() else { return }
         rootDestination = .capture
-        FreshCaptureLaunchRouter.shared.requestFreshCapture()
     }
 
     // MARK: - URL Handling
@@ -489,17 +500,3 @@ final class WatchSetupHandoffRouter {
     var isPending = false
 }
 
-/// Asks the window to show a fresh capture view: RootView pops secondary
-/// screens and selects Capture, QuickCaptureView dismisses its sheets. Raised
-/// only by Quick Capture and the Lock Screen / widget record launches (#201).
-@MainActor
-@Observable
-final class FreshCaptureLaunchRouter {
-    static let shared = FreshCaptureLaunchRouter()
-    /// Bumped once per launch; views react to the change.
-    private(set) var generation = 0
-
-    func requestFreshCapture() {
-        generation &+= 1
-    }
-}
