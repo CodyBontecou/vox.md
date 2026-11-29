@@ -297,6 +297,23 @@ final class PersistentRecorder {
             || recordingQueue.ownsCaptureRoute
     }
 
+    /// Whether the composer can start the next in-app recording now (#207).
+    /// Earlier app recordings keep transcribing and saving in the durable
+    /// queue meanwhile, several at once if needed; their transcripts find
+    /// their own place in the note. Keyboard dictation, file imports and
+    /// origin lookups still run one at a time.
+    var canStartAppRecording: Bool {
+        !isSegmentActive && !isResolvingLocation
+            && !(isTranscribing && !isAppRecordingTranscribing)
+            && !recordingQueue.hasCaptureLease
+    }
+
+    /// The running in-app recording's capture session: the ID its queued
+    /// transcript is delivered with.
+    var appRecordingSessionID: UUID? {
+        isAppRecordingSegmentActive ? liveCaptureSessionID : nil
+    }
+
     /// A finished Quick Record no longer owns the composer's preset after its
     /// immutable queue job is durable. Keep broader capture actions serialized
     /// through `ownsCaptureRoute`, while allowing the user to choose the preset
@@ -3644,6 +3661,14 @@ final class PersistentRecorder {
         } catch {
             lastSpeakerDiarizationSkipReason = nil
             lastError = "\(error.localizedDescription) The recording was preserved in the queue."
+            // A newer recording took over the live-transcript slot, so the
+            // usual cleanup no longer reaches this one's live words (#207).
+            if case .captureDraft = completionMode,
+               let sessionID = job.liveSessionID,
+               sessionID != liveCaptureSessionID,
+               let captureDraftEventHandler {
+                _ = await captureDraftEventHandler(.cancelLiveTranscript(sessionID: sessionID))
+            }
             throw error
         }
     }

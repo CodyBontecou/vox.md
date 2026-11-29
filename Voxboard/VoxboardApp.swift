@@ -133,6 +133,9 @@ struct VoxboardApp: App {
             },
             presetSelectionIsBlocked: { [weak recorder] in
                 recorder?.blocksCapturePresetSelection == true
+            },
+            draftRecordingIsBlocked: { [weak recorder, weak watchPipeline] in
+                recorder?.canStartAppRecording != true || watchPipeline?.isProcessing == true
             }
         )
         WatchRecordingController.shared.configure(

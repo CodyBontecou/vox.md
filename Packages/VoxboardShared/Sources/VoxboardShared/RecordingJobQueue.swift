@@ -65,6 +65,18 @@ public final class RecordingJobQueue {
             }
         }
     }
+    /// Recordings still on their way: transcribing or saving now, or queued
+    /// to start by themselves. Several can be in flight at once (#207).
+    /// Jobs waiting for an idle device or a manual start are not counted.
+    public var inFlightCount: Int {
+        jobs.filter { job in
+            switch job.phase {
+            case .processing, .finalizing: true
+            case .queued: job.processingPolicy == .immediate
+            case .failed, .completed, .discarded: false
+            }
+        }.count
+    }
     public var pendingCount: Int {
         jobs.filter { $0.phase == .queued || $0.phase == .failed }.count
     }
@@ -82,6 +94,8 @@ public final class RecordingJobQueue {
     /// Read-only ownership observation for native composer route guards. Import
     /// conversion and recording handoff hold this even before ASR begins.
     public var isCaptureActive: Bool { legacyCaptureActive || !captureLeaseIDs.isEmpty }
+    /// Import conversion or a handoff holding an owner-specific lease.
+    public var hasCaptureLease: Bool { !captureLeaseIDs.isEmpty }
     /// True only when capture/import work or a claimed queue job owns a route.
     /// `isProcessing` also covers an empty drain scanning for work, so using it
     /// as route ownership can make a cold-launch Quick Record block itself.
