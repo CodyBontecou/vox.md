@@ -602,10 +602,51 @@ final class WatchRecordingPipeline {
         } catch is CancellationError {
             throw CancellationError()
         } catch {
-            throw WatchRecordingPipelineError(
-                stage: .delivery,
-                message: String(localized: "Capture could not be delivered. The transcript and audio are saved for retry.")
+            try await resolveCaptureExportFailure(
+                item,
+                error: error,
+                deliveredMessage: String(localized: "Saved to Capture"),
+                failureMessage: WatchCaptureExportFailure.transcriptMessage(for: error)
             )
+        }
+    }
+
+    /// A Capture export that throws has usually already enqueued its request
+    /// durably (transcript, staged audio and all) in the shared Capture inbox,
+    /// which retries on its own: on foreground, in the background drain, and
+    /// every minute for a note that is open elsewhere. The Watch recording is
+    /// then handed off to that queue like any iPhone capture rather than shown
+    /// as a failure that needs a manual Retry. Only a request that never
+    /// reached the Capture inbox stays failed, with its actual reason.
+    private func resolveCaptureExportFailure(
+        _ item: WatchRecordingInboxItem,
+        error: Error,
+        deliveredMessage: String,
+        failureMessage: String,
+        recordsActivity: Bool = false
+    ) async throws {
+        let captureState: CaptureInboxState?
+        if let captureRootURL = AppConstants.captureDirectoryURL {
+            captureState = try? await CaptureInbox(rootDirectoryURL: captureRootURL)
+                .state(of: item.requestID)
+        } else {
+            captureState = nil
+        }
+        try ensureProcessingIsActive(for: item.id)
+
+        switch WatchCaptureExportFailure.outcome(for: captureState) {
+        case .delivered:
+            if recordsActivity { recordCompletedRecording(item) }
+            lastDeliveredRecordingID = item.id
+            complete(item, message: deliveredMessage)
+        case .queuedInCapture:
+            watchPipelineBackgroundLog.notice(
+                "Watch recording handed off to the Capture queue recording=\(item.id, privacy: .public) error=\(error.localizedDescription, privacy: .private)"
+            )
+            if recordsActivity { recordCompletedRecording(item) }
+            complete(item, message: WatchCaptureExportFailure.queuedMessage)
+        case .failed:
+            throw WatchRecordingPipelineError(stage: .delivery, message: failureMessage)
         }
     }
 
@@ -680,9 +721,12 @@ final class WatchRecordingPipeline {
         } catch is CancellationError {
             throw CancellationError()
         } catch {
-            throw WatchRecordingPipelineError(
-                stage: .delivery,
-                message: error.localizedDescription
+            try await resolveCaptureExportFailure(
+                item,
+                error: error,
+                deliveredMessage: String(localized: "Recording captured without a transcript"),
+                failureMessage: error.localizedDescription,
+                recordsActivity: true
             )
         }
     }
@@ -981,11 +1025,25 @@ final class WatchRecordingPipeline {
             guard let self else { return }
             let captureInbox = CaptureInbox(rootDirectoryURL: captureRootURL)
             for item in candidates {
-                if (try? await captureInbox.state(of: item.requestID)) == .completed {
+                let state = try? await captureInbox.state(of: item.requestID)
+                switch WatchCaptureExportFailure.outcome(for: state) {
+                case .delivered:
                     let message = item.capturesRecordingWithoutTranscript
                         ? String(localized: "Recording captured without a transcript")
                         : String(localized: "Saved to Capture")
                     self.complete(item, message: message)
+                case .queuedInCapture:
+                    // Failures recorded before the Capture-queue handoff
+                    // existed: the request is already queued, so stop
+                    // asking for a manual Retry.
+                    guard item.phase == .failed,
+                          self.activeRecordingID != item.id,
+                          self.inbox.load().first(where: { $0.id == item.id })?.phase == .failed else {
+                        continue
+                    }
+                    self.complete(item, message: WatchCaptureExportFailure.queuedMessage)
+                case .failed:
+                    continue
                 }
             }
         }
@@ -1035,6 +1093,45 @@ final class WatchRecordingPipeline {
             )
             try? await center.add(request)
         }
+    }
+}
+
+/// What a Watch recording becomes after its Capture export threw, decided by
+/// where the export left its request in the shared Capture inbox.
+enum WatchCaptureExportFailure {
+    enum Outcome: Equatable {
+        /// The request was delivered after all (e.g. a concurrent drain).
+        case delivered
+        /// The request is durably queued; the Capture inbox delivers it.
+        case queuedInCapture
+        /// Nothing durable reached the Capture inbox; the Watch item keeps
+        /// its audio and transcript and stays retryable.
+        case failed
+    }
+
+    static func outcome(for captureState: CaptureInboxState?) -> Outcome {
+        switch captureState {
+        case .completed:
+            return .delivered
+        case .pending, .processing:
+            return .queuedInCapture
+        case .failed, nil:
+            return .failed
+        }
+    }
+
+    static var queuedMessage: String {
+        String(localized: "Queued in Capture. Vox.md saves it automatically.")
+    }
+
+    static func transcriptMessage(for error: Error) -> String {
+        let reason = error.localizedDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+        let retained = String(localized: "The transcript and audio are saved for retry.")
+        guard !reason.isEmpty else {
+            return String(localized: "Capture could not be delivered. \(retained)")
+        }
+        let sentence = reason.last.map { ".!?".contains($0) } == true ? reason : "\(reason)."
+        return String(localized: "Capture could not be delivered: \(sentence) \(retained)")
     }
 }
 
