@@ -3516,19 +3516,12 @@ struct QuickCaptureView: View {
     }
 
     private var inboxLocationDecisionTitle: String {
-        guard let decision = viewModel.inboxLocationDecision else {
-            return String(localized: "Send Capture Without Location?")
-        }
-        let preset = decision.presetName ?? String(localized: "Unknown Route")
-        return String(localized: "Location Needed for \(preset)")
+        viewModel.inboxLocationDecision?.promptTitle
+            ?? String(localized: "Send Capture Without Location?")
     }
 
     private var inboxLocationDecisionMessage: String {
-        guard let decision = viewModel.inboxLocationDecision else { return "" }
-        let preset = decision.presetName ?? String(localized: "Unknown Route")
-        return String(localized: "Send Capture Without Location?")
-            + " " + preset + ". "
-            + String(localized: "Location is unavailable. Open Vox.md to send this exact Capture without location or discard it.")
+        viewModel.inboxLocationDecision?.promptMessage ?? ""
     }
 
     private var routeLabel: String {
