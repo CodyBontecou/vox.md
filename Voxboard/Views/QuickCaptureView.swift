@@ -2086,6 +2086,7 @@ struct QuickCaptureView: View {
                 discard: discardActiveRecording,
                 stop: { persistentRecorder.stopInAppSegment() },
                 togglePause: { persistentRecorder.toggleInAppSegmentPause() },
+                restart: restartActiveRecording,
                 markMoment: markRecordingMoment,
                 addTask: { viewModel.insertRecordingActionLine("- [ ] ") },
                 snapWhiteboard: snapWhiteboardDuringRecording,
@@ -3924,6 +3925,15 @@ struct QuickCaptureView: View {
     private func discardActiveRecording() {
         persistentRecorder.cancelSegment()
         UIAccessibility.post(notification: .announcement, argument: String(localized: "Recording discarded"))
+    }
+
+    /// Discards the current take (audio and live words) and records a fresh
+    /// one into the same spot, with the same route and Stop action.
+    private func restartActiveRecording() {
+        guard persistentRecorder.isAppRecordingSegmentActive else { return }
+        viewModel.restartLiveRecordedTranscript()
+        persistentRecorder.restartInAppSegment()
+        UIAccessibility.post(notification: .announcement, argument: String(localized: "Recording restarted"))
     }
 
     /// Inserts a `⏱ 01:59` marker line for the current recording offset.

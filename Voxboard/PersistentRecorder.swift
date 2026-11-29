@@ -1527,6 +1527,31 @@ final class PersistentRecorder {
         log.log("[PersistentRecorder] ▶️ In-app segment resumed at buffer index \(resumeIndex) (\(segmentPausedRanges.count) paused range(s) excluded)")
     }
 
+    /// Discard the active in-app take and start a fresh one with the same
+    /// route, Stop action, origin and draft target. Listening stays up, so the
+    /// new take starts at once (no engine restart). Returns whether a new take
+    /// is recording.
+    @discardableResult
+    func restartInAppSegment() -> Bool {
+        guard isAppRecordingSegmentActive, let completionMode = segmentCompletionMode else { return false }
+        let flowId = segmentFlowId
+        let origin = segmentOrigin
+        let draftRequestID = segmentDraftRequestID
+        log.log("[PersistentRecorder] 🔁 In-app segment restart")
+        cancelSegment()
+        startInAppSegment(
+            flowId: flowId,
+            completionMode: completionMode,
+            origin: origin,
+            draftRequestID: draftRequestID
+        )
+        // A one-shot's temporary microphone lease must not outlive a failed restart.
+        if !isSegmentActive, shouldAutoStopListeningAfterCurrentRecording {
+            stopListening()
+        }
+        return isSegmentActive
+    }
+
     func toggleInAppSegmentPause() {
         if isSegmentPaused {
             resumeInAppSegment()

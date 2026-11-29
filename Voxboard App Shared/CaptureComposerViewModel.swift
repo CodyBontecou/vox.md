@@ -930,6 +930,31 @@ final class QuickCaptureViewModel {
         await saveDraftNow()
     }
 
+    /// Restart while recording: takes the current take's live words back out
+    /// of the draft, as a discard does, and aims the next take at the same
+    /// spot. Synchronous so the new take can start in the same main-actor turn;
+    /// the recorder's later cancel event for the old session is then a no-op.
+    func restartLiveRecordedTranscript() {
+        let offset = liveRecordedTranscriptPreview?.insertionOffset ?? recordedTranscriptInsertionOffset
+        if let sessionID = liveRecordedTranscriptSessionID {
+            invalidatedLiveTranscriptSessionIDs.insert(sessionID)
+        }
+        if var preview = liveRecordedTranscriptPreview {
+            let restoredText = preview.cancel(in: draft.text)
+            if restoredText != draft.text {
+                draft.text = restoredText
+                draft.updatedAt = Date()
+                liveNoteTextDidChange()
+                scheduleDraftSave()
+            }
+        }
+        liveRecordedTranscriptPreview = nil
+        liveRecordedTranscriptSessionID = nil
+        recordedTranscriptInsertionOffset = nil
+        recordedTranscriptCaretOffset = nil
+        beginRecordedTranscriptInsertion(atUTF16Offset: offset)
+    }
+
     /// Persists an imported recording's source, origin result, and immutable
     /// Preset policy before audio conversion/transcription can continue.
     @discardableResult
