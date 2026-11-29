@@ -237,4 +237,173 @@ final class BackgroundRecordingProcessingTests: XCTestCase {
         XCTAssertTrue(decoded.acceptsRecordingDelivery(forDraftRequestID: draft.requestID))
         XCTAssertFalse(decoded.acceptsRecordingDelivery(forDraftRequestID: UUID()))
     }
+
+    // MARK: Closing a note while takes are still processing (#207 review)
+
+    private var meetingNote: URL { vault.appendingPathComponent("Inbox/Meeting.md") }
+
+    private func meetingText() throws -> String {
+        try String(contentsOf: meetingNote, encoding: .utf8)
+    }
+
+    /// Records a take into the composer and stops it, as Speak then Stop do.
+    private func recordAndStop(_ model: QuickCaptureViewModel, session: UUID, keepsAudio: Bool = false) {
+        XCTAssertTrue(model.canStartDraftRecording)
+        model.beginRecordedTranscriptInsertion(atUTF16Offset: nil)
+        model.bindRecordedTranscriptSession(session, keepsAudio: keepsAudio)
+        model.recordedTranscriptRecordingDidStop()
+    }
+
+    func testNewNoteWhileTakesWithoutLiveWordsProcessSendsThemToTheClosedNote() async throws {
+        let model = try await makeModel()
+        await openMeetingNote(in: model)
+        let noteRequestID = model.draft.requestID
+        let first = UUID(), second = UUID()
+        recordAndStop(model, session: first)
+        recordAndStop(model, session: second)
+        XCTAssertTrue(model.canRecordNewNote, "Record new stays available while takes process")
+        XCTAssertTrue(model.canCloseNoteForNewNote, "New note stays available too")
+
+        await model.startNewNote()
+        XCTAssertNil(model.liveNote)
+        XCTAssertFalse(model.draft.hasCaptureContent)
+
+        let firstDelivered = await deliver("Take 1.", session: first, draftRequestID: noteRequestID, to: model)
+        let secondDelivered = await deliver("Take 2.", session: second, draftRequestID: noteRequestID, to: model)
+        XCTAssertTrue(firstDelivered)
+        XCTAssertTrue(secondDelivered)
+        XCTAssertEqual(try meetingText(), "# Meeting\nAgenda\nTake 1. Take 2.")
+        XCTAssertFalse(model.draft.hasCaptureContent, "nothing leaks into the next note")
+    }
+
+    func testThreeRoutedTakesAtOneSpotKeepTheirOrder() async throws {
+        let model = try await makeModel()
+        await openMeetingNote(in: model)
+        let noteRequestID = model.draft.requestID
+        let sessions = [UUID(), UUID(), UUID()]
+        for session in sessions { recordAndStop(model, session: session) }
+        await model.startNewNote()
+
+        for (index, session) in sessions.enumerated() {
+            let delivered = await deliver("Take \(index + 1).", session: session, draftRequestID: noteRequestID, to: model)
+            XCTAssertTrue(delivered)
+        }
+        XCTAssertEqual(try meetingText(), "# Meeting\nAgenda\nTake 1. Take 2. Take 3.")
+    }
+
+    func testARoutedTakeReplacesItsLiveWordsInTheClosedNote() async throws {
+        let model = try await makeModel()
+        await openMeetingNote(in: model)
+        let noteRequestID = model.draft.requestID
+        let take = UUID()
+        recordAndStop(model, session: take)
+        await model.updateLiveRecordedTranscript(sessionID: take, finalizedText: "rough words", volatileText: nil)
+        model.recordedTranscriptRecordingDidStop()
+
+        await model.startNewNote()
+        XCTAssertEqual(try meetingText(), "# Meeting\nAgenda\nrough words", "the closing save keeps what was on screen")
+
+        let delivered = await deliver("Final words.", session: take, draftRequestID: noteRequestID, to: model)
+        XCTAssertTrue(delivered)
+        XCTAssertEqual(try meetingText(), "# Meeting\nAgenda\nFinal words.", "replaced, not added twice")
+    }
+
+    func testAFailedRoutedTakeTakesItsLiveWordsOutOfTheClosedNote() async throws {
+        let model = try await makeModel()
+        await openMeetingNote(in: model)
+        let take = UUID()
+        recordAndStop(model, session: take)
+        await model.updateLiveRecordedTranscript(sessionID: take, finalizedText: "lost words", volatileText: nil)
+        model.recordedTranscriptRecordingDidStop()
+        await model.startNewNote()
+
+        await model.cancelLiveRecordedTranscript(sessionID: take)
+
+        XCTAssertEqual(try meetingText(), "# Meeting\nAgenda\n")
+    }
+
+    func testARetriedRoutedTakeIsWrittenOnce() async throws {
+        let model = try await makeModel()
+        await openMeetingNote(in: model)
+        let noteRequestID = model.draft.requestID
+        let take = UUID(), delivery = UUID()
+        recordAndStop(model, session: take)
+        await model.startNewNote()
+
+        _ = await deliver("Once.", session: take, draftRequestID: noteRequestID, deliveryID: delivery, to: model)
+        let retried = await deliver("Once.", session: take, draftRequestID: noteRequestID, deliveryID: delivery, to: model)
+
+        XCTAssertTrue(retried)
+        XCTAssertEqual(try meetingText(), "# Meeting\nAgenda\nOnce.")
+    }
+
+    func testRoutesSurviveARelaunch() async throws {
+        let model = try await makeModel()
+        await openMeetingNote(in: model)
+        let noteRequestID = model.draft.requestID
+        let take = UUID()
+        recordAndStop(model, session: take)
+        await model.startNewNote()
+
+        let relaunched = try await makeModel()
+        let delivered = await deliver("After relaunch.", session: take, draftRequestID: noteRequestID, to: relaunched)
+
+        XCTAssertTrue(delivered)
+        XCTAssertEqual(try meetingText(), "# Meeting\nAgenda\nAfter relaunch.")
+    }
+
+    func testARunningRecordingStillHoldsTheNoteOpen() async throws {
+        let model = try await makeModel()
+        await openMeetingNote(in: model)
+        model.beginRecordedTranscriptInsertion(atUTF16Offset: nil)
+        model.bindRecordedTranscriptSession(UUID())
+        XCTAssertFalse(model.canCloseNoteForNewNote)
+        XCTAssertFalse(model.canRecordNewNote)
+
+        model.recordedTranscriptRecordingDidStop()
+        XCTAssertTrue(model.canCloseNoteForNewNote)
+    }
+
+    func testATakeThatKeepsItsAudioHoldsTheNoteUntilItLands() async throws {
+        let model = try await makeModel()
+        await openMeetingNote(in: model)
+        let requestID = model.draft.requestID
+        let take = UUID()
+        recordAndStop(model, session: take, keepsAudio: true)
+        XCTAssertFalse(model.canCloseNoteForNewNote, "its audio can only be staged into this draft")
+
+        _ = await deliver("With audio.", session: take, draftRequestID: requestID, to: model)
+        XCTAssertTrue(model.canCloseNoteForNewNote)
+    }
+
+    func testATakeDeliveredWhileTheFirstSaveSwapsTheDraftNeverRevivesTheCompletedDraft() async throws {
+        let model = try await makeModel()
+        model.draft.text = "Quick idea"
+        await model.saveDraftNow()
+        let firstDraftID = model.draft.id
+        let firstRequestID = model.draft.requestID
+        let take = UUID()
+        recordAndStop(model, session: take)
+        let store = CaptureDraftStore(rootDirectoryURL: root)
+
+        // Deliver in the window where the submitted draft is already
+        // completed but the saved note has not replaced it yet. The delivery
+        // waits for the swap, so it runs in a task the hook doesn't await.
+        var lateDelivery: Task<Bool, Never>?
+        model.duringFirstSaveDraftSwapForTesting = { [unowned self] in
+            lateDelivery = Task { await self.deliver("Landed late.", session: take, draftRequestID: firstRequestID, to: model) }
+            // A slow (iCloud) vault read: the take lands meanwhile.
+            try? await Task.sleep(for: .milliseconds(300))
+        }
+        await model.submit()
+        let deliveredInWindow = await lateDelivery?.value ?? false
+
+        XCTAssertTrue(deliveredInWindow)
+        XCTAssertNotNil(model.liveNote)
+        let revived = try await store.load(id: firstDraftID)
+        XCTAssertNil(revived, "the completed draft must stay deleted, or a relaunch saves it again")
+        XCTAssertTrue(model.draft.text.contains("Landed late."), model.draft.text)
+        let stored = try await store.load(id: model.draft.id)
+        XCTAssertTrue(stored?.text.contains("Landed late.") == true, "the take is durable in the note's draft")
+    }
 }

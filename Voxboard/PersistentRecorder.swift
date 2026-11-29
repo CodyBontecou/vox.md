@@ -280,6 +280,12 @@ final class PersistentRecorder {
     #if DEBUG
     private static let runtimeQueuePauseAfterClaimArgument =
         "--runtime-queue-pause-after-claim"
+    /// UI tests on a simulator without speech recognition (#207): each
+    /// claimed draft job takes 3 s, then delivers "Background take <n>."
+    /// through the regular draft delivery path.
+    private static let runtimeQueueSyntheticTranscriptsArgument =
+        "--runtime-queue-synthetic-transcripts"
+    private var syntheticTranscriptCount = 0
     #endif
 
     // MARK: - Public State
@@ -694,6 +700,13 @@ final class PersistentRecorder {
             ) {
                 try await Task.sleep(for: .seconds(30))
                 return RecordingJobExecutionResult()
+            }
+            if ProcessInfo.processInfo.arguments.contains(
+                PersistentRecorder.runtimeQueueSyntheticTranscriptsArgument
+            ) {
+                try await Task.sleep(for: .seconds(3))
+                guard let self else { throw CancellationError() }
+                return try await self.deliverSyntheticTranscript(for: job)
             }
             #endif
             guard let self else { throw CancellationError() }
@@ -3544,6 +3557,24 @@ final class PersistentRecorder {
             }
         }
     }
+
+    #if DEBUG
+    private func deliverSyntheticTranscript(for job: RecordingJob) async throws -> RecordingJobExecutionResult {
+        guard case .captureDraft? = RecordingCompletionMode(jobDelivery: job.delivery) else {
+            return RecordingJobExecutionResult()
+        }
+        syntheticTranscriptCount += 1
+        let text = "Background take \(syntheticTranscriptCount)."
+        let delivered = await captureDraftEventHandler?(.transcript(
+            text,
+            draftRequestID: job.draftRequestID,
+            liveSessionID: job.liveSessionID,
+            deliveryID: job.id
+        )) ?? false
+        guard delivered else { throw PersistentRecordingJobError.transcriptStagingFailed }
+        return RecordingJobExecutionResult()
+    }
+    #endif
 
     /// A stopped take's handoff finished (or failed). It lifts the queue's
     /// capture pause only if no newer recording started meanwhile (#207):

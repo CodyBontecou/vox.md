@@ -1807,9 +1807,10 @@ struct QuickCaptureView: View {
     /// into a new note" (Hans, 2026-11-26: the separate mic-plus button read
     /// as a second Speak button). Tapping the rest of Speak still records
     /// into the open note.
+    /// Takes still transcribing or saving don't hide it (#207): they follow
+    /// the closed note into its file.
     private var showsSpeakNewNoteButton: Bool {
         guard !persistentRecorder.isAppRecordingSegmentActive,
-              !persistentRecorder.isAppRecordingTranscribing,
               !isCaptureReadOnly else { return false }
         return Self.speakOffersNewNote(
             liveNotesEnabled: viewModel.liveNotesEnabled,
@@ -1839,7 +1840,7 @@ struct QuickCaptureView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(isProcessingMedia || persistentRecorder.ownsCaptureRoute)
+            .disabled(isProcessingMedia || !persistentRecorder.canStartAppRecording)
             .accessibilityLabel("Record into a new note")
             .accessibilityInputLabels([Text("Record new"), Text("Record into a new note")])
             .accessibilityHint(Text("Closes this file, starts a blank note and starts recording"))
@@ -1885,6 +1886,7 @@ struct QuickCaptureView: View {
         if isActive {
             dismissComposer()
         } else {
+            viewModel.recordedTranscriptRecordingDidStop()
             UIApplication.shared.isIdleTimerDisabled = false
         }
     }
@@ -2983,7 +2985,7 @@ struct QuickCaptureView: View {
     /// New note, opens a blank note and starts recording into it through the
     /// regular Speak path (permission prompt, paywall, Live Activity).
     private func recordNewNote() {
-        guard microphonePermissionTask == nil, !persistentRecorder.ownsCaptureRoute else { return }
+        guard microphonePermissionTask == nil, persistentRecorder.canStartAppRecording else { return }
         if usageTracker.isAtLimit {
             presentPaywall(context: .recording)
             return
@@ -2999,10 +3001,10 @@ struct QuickCaptureView: View {
         }
     }
 
+    /// Earlier takes still processing don't block it (#207); a recording
+    /// that is still running does.
     private var canStartNewNote: Bool {
-        (viewModel.liveNote != nil || viewModel.draft.hasCaptureContent)
-            && !viewModel.isSubmitting
-            && !viewModel.hasLiveRecordedTranscriptPreview
+        viewModel.canCloseNoteForNewNote && !persistentRecorder.isAppRecordingSegmentActive
     }
 
     /// Vault unreachable (Signal "Capture states" A): the footer is Speak plus
@@ -4755,7 +4757,13 @@ struct QuickCaptureView: View {
             draftRequestID: recordingMode == .draft ? viewModel.draft.requestID : nil
         )
         if started {
-            viewModel.bindRecordedTranscriptSession(persistentRecorder.appRecordingSessionID)
+            let keepsAudio: Bool
+            if case .captureDraft(let attachAudio) = selectedRecordingCompletionMode {
+                keepsAudio = attachAudio
+            } else {
+                keepsAudio = false
+            }
+            viewModel.bindRecordedTranscriptSession(persistentRecorder.appRecordingSessionID, keepsAudio: keepsAudio)
         }
     }
 
