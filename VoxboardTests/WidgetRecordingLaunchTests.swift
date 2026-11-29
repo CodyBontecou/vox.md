@@ -235,12 +235,15 @@ final class WidgetRecordingLaunchTests: XCTestCase {
     func testRunRefusesASecondLaunchWhileOneIsInFlight() async {
         let coordinator = WidgetRecordingLaunchCoordinator()
         let launch = LaunchEffects(composerAvailable: false, plan: .alreadyBlank)
-        launch.composerFreesAfterPolls = 5
+        // The composer frees only once the copy was refused. Freeing it after
+        // a fixed number of instant polls let the first launch finish before
+        // the test saw it in flight (a scheduling-dependent flake).
         let first = Task { await coordinator.run(action: .start, isDraftDelivery: true, startsNewRecording: true, effects: launch.effects) }
         for _ in 0..<100 where !coordinator.isInFlight { await Task.yield() }
         XCTAssertTrue(coordinator.isInFlight)
         let copy = await coordinator.run(action: .start, isDraftDelivery: true, startsNewRecording: true, effects: launch.effects)
         XCTAssertNil(copy)
+        launch.composerAvailable = true
         let firstOutcome = await first.value
         XCTAssertEqual(firstOutcome, .started(finishedActiveRecording: false))
         XCTAssertFalse(coordinator.isInFlight)
