@@ -822,9 +822,26 @@ struct QuickCaptureView: View {
         }
     }
 
-    private var draftLifecycleContent: CaptureViewSection {
+    /// Caret followers, split out of `draftLifecycleContent` so its modifier
+    /// chain stays small enough for the type checker on CI.
+    private var caretFollowingContent: CaptureViewSection {
         CaptureViewSection {
             captureContent
+                .onChange(of: viewModel.recordedTranscriptCaretOffset) { previous, caret in
+                    followRecordedTranscriptCaret(from: previous, to: caret)
+                }
+                .onChange(of: viewModel.liveNoteBoundCaret) { _, caret in
+                    // The first save loaded the whole file: keep the caret,
+                    // and so the scroll position, on the words just added.
+                    guard let caret else { return }
+                    composerSelection = NSRange(location: caret.utf16Offset, length: 0)
+                }
+        }
+    }
+
+    private var draftLifecycleContent: CaptureViewSection {
+        CaptureViewSection {
+            caretFollowingContent
                 .task {
                     await loadAndPresentRequestedInput()
                     handleCaptureNeedsUnlock(viewModel.needsCaptureUnlock)
@@ -845,9 +862,6 @@ struct QuickCaptureView: View {
                     if !viewModel.hasLiveRecordedTranscriptPreview {
                         viewModel.scheduleDraftSave()
                     }
-                }
-                .onChange(of: viewModel.recordedTranscriptCaretOffset) { previous, caret in
-                    followRecordedTranscriptCaret(from: previous, to: caret)
                 }
                 .onChange(of: viewModel.draft.voxID) { _, id in
                     viewModel.scheduleDraftSave()
