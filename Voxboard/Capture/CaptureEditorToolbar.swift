@@ -71,6 +71,10 @@ struct CaptureEditorToolbar: View {
     /// Thumb layout: chips, "•••" and Hide keyboard are drawn like the rail's
     /// route tiles (`SignalCircleButtonStyle(ringed:)`).
     var usesRingedControls = false
+    /// Thumb layout with the Route Rail on the leading edge: Speak sits in
+    /// the leading corner, so the row mirrors and puts Hide keyboard and
+    /// "•••" next to it, with the divider and the pins after them.
+    var placesControlsLeading = false
 
     @State private var showsAllActions = false
 
@@ -90,77 +94,99 @@ struct CaptureEditorToolbar: View {
         preferences.pinnedActions(forRoute: routeID)
     }
 
+    private var pinnedRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: usesRingedControls ? 0 : 6) {
+                ForEach(pinnedActions) { action in
+                    actionControl(action, style: .chip)
+                }
+            }
+            .padding(placesControlsLeading ? .trailing : .leading, 4)
+        }
+        .accessibilityLabel("Quick actions")
+    }
+
+    private var rowDivider: some View {
+        Rectangle()
+            .fill(Geist.Palette.gray500)
+            .frame(width: 1, height: 24)
+            .accessibilityHidden(true)
+    }
+
+    private var moreButton: some View {
+        Button {
+            if usesKeyboardAreaPanel, let presentAllActionsInKeyboardArea {
+                showsAllActions.toggle()
+                presentAllActionsInKeyboardArea(
+                    showsAllActions ? AnyView(keyboardAreaPanel) : nil
+                )
+            } else {
+                withAnimation(.snappy(duration: 0.2)) { showsAllActions.toggle() }
+            }
+        } label: {
+            if usesRingedControls {
+                Image(systemName: "ellipsis")
+            } else {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(showsAllActions ? Geist.bg : Geist.text)
+                    .frame(width: 44, height: 40)
+                    .background(
+                        showsAllActions ? Geist.text : Color.clear,
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    )
+                    .contentShape(Rectangle())
+            }
+        }
+        .buttonStyle(MoreButtonStyle(ringed: usesRingedControls, isOpen: showsAllActions))
+        .accessibilityLabel("All quick actions")
+        .accessibilityValue(showsAllActions ? Text("Expanded") : Text("Collapsed"))
+        .accessibilityIdentifier("capture_quick_actions_more")
+        .popover(isPresented: inlinePanelIsPresented, arrowEdge: .top) {
+            allActionsPanelContent
+                .frame(width: 380)
+                .frame(maxHeight: 420)
+                .background(Geist.Palette.gray100)
+                .presentationCompactAdaptation(.popover)
+                .accessibilityLabel("All quick actions")
+        }
+    }
+
+    /// While typing, the band ends (or, mirrored, starts) with a
+    /// keyboard-down button.
+    @ViewBuilder
+    private var hideKeyboardButton: some View {
+        if !isResting, !isInline, let dismissKeyboard {
+            Button(action: dismissKeyboard) {
+                if usesRingedControls {
+                    Image(systemName: "keyboard.chevron.compact.down")
+                } else {
+                    Image(systemName: "keyboard.chevron.compact.down")
+                        .font(.system(size: 17, weight: .medium))
+                        .foregroundStyle(Geist.text)
+                        .frame(width: 44, height: 40)
+                        .contentShape(Rectangle())
+                }
+            }
+            .buttonStyle(MoreButtonStyle(ringed: usesRingedControls, isOpen: false))
+            .accessibilityLabel("Hide keyboard")
+            .accessibilityIdentifier("capture_hide_keyboard")
+        }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 6) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: usesRingedControls ? 0 : 6) {
-                        ForEach(pinnedActions) { action in
-                            actionControl(action, style: .chip)
-                        }
-                    }
-                    .padding(.leading, 4)
-                }
-                .accessibilityLabel("Quick actions")
-
-                Rectangle()
-                    .fill(Geist.Palette.gray500)
-                    .frame(width: 1, height: 24)
-                    .accessibilityHidden(true)
-
-                Button {
-                    if usesKeyboardAreaPanel, let presentAllActionsInKeyboardArea {
-                        showsAllActions.toggle()
-                        presentAllActionsInKeyboardArea(
-                            showsAllActions ? AnyView(keyboardAreaPanel) : nil
-                        )
-                    } else {
-                        withAnimation(.snappy(duration: 0.2)) { showsAllActions.toggle() }
-                    }
-                } label: {
-                    if usesRingedControls {
-                        Image(systemName: "ellipsis")
-                    } else {
-                        Image(systemName: "ellipsis")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(showsAllActions ? Geist.bg : Geist.text)
-                            .frame(width: 44, height: 40)
-                            .background(
-                                showsAllActions ? Geist.text : Color.clear,
-                                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            )
-                            .contentShape(Rectangle())
-                    }
-                }
-                .buttonStyle(MoreButtonStyle(ringed: usesRingedControls, isOpen: showsAllActions))
-                .accessibilityLabel("All quick actions")
-                .accessibilityValue(showsAllActions ? Text("Expanded") : Text("Collapsed"))
-                .accessibilityIdentifier("capture_quick_actions_more")
-                .popover(isPresented: inlinePanelIsPresented, arrowEdge: .top) {
-                    allActionsPanelContent
-                        .frame(width: 380)
-                        .frame(maxHeight: 420)
-                        .background(Geist.Palette.gray100)
-                        .presentationCompactAdaptation(.popover)
-                        .accessibilityLabel("All quick actions")
-                }
-
-                // While typing, the band ends with a keyboard-down button.
-                if !isResting, !isInline, let dismissKeyboard {
-                    Button(action: dismissKeyboard) {
-                        if usesRingedControls {
-                            Image(systemName: "keyboard.chevron.compact.down")
-                        } else {
-                            Image(systemName: "keyboard.chevron.compact.down")
-                                .font(.system(size: 17, weight: .medium))
-                                .foregroundStyle(Geist.text)
-                                .frame(width: 44, height: 40)
-                                .contentShape(Rectangle())
-                        }
-                    }
-                    .buttonStyle(MoreButtonStyle(ringed: usesRingedControls, isOpen: false))
-                    .accessibilityLabel("Hide keyboard")
-                    .accessibilityIdentifier("capture_hide_keyboard")
+                if placesControlsLeading {
+                    hideKeyboardButton
+                    moreButton
+                    rowDivider
+                    pinnedRow
+                } else {
+                    pinnedRow
+                    rowDivider
+                    moreButton
+                    hideKeyboardButton
                 }
             }
             .frame(height: rowHeight)
