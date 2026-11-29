@@ -44,4 +44,12 @@ final class CaptureThumbLayoutTests: XCTestCase {
         XCTAssertEqual(CaptureThumbLayout.railPlacement(for: .right), .right)
         XCTAssertEqual(CaptureThumbLayout.railPlacement(for: .left), .left)
     }
+
+    /// The rail measures the routes whole before it lets them scroll (#239).
+    func testRoutesContentHeightCountsEveryTileAndTheName() {
+        let tile = CaptureThumbRail.tileHitHeight
+        let name = CaptureThumbRail.selectedNameHeight
+        XCTAssertEqual(CaptureThumbRail.routesContentHeight(routeCount: 4, showsRouteName: true), 4 * tile + name)
+        XCTAssertEqual(CaptureThumbRail.routesContentHeight(routeCount: 4, showsRouteName: false), 4 * tile)
+    }
 }

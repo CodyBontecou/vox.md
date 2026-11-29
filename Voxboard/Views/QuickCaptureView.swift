@@ -467,7 +467,7 @@ struct QuickCaptureView: View {
                 selectedID: viewModel.draft.voxID ?? selectedFlow.id,
                 routesEnabled: viewModel.canSelectCapturePreset,
                 showsRouteName: showsBarCaptions,
-                actions: thumbRailActions,
+                actions: { captioned in thumbRailActions(captioned: captioned) },
                 select: { id in
                     guard let flow = flows.first(where: { $0.id == id }) else { return }
                     selectFlow(flow)
@@ -484,46 +484,48 @@ struct QuickCaptureView: View {
     /// while typing, as the header buttons did, and while recording, when the
     /// dock takes the room), Attach, Play (a note with a recording, #206), then
     /// New note or Send nearest the routes.
-    private var thumbRailActions: CaptureViewSection {
+    /// `captioned` is false when the rail runs short of room and drops the
+    /// captions to keep every control whole (`CaptureThumbRail`).
+    private func thumbRailActions(captioned: Bool) -> CaptureViewSection {
         CaptureViewSection {
             VStack(spacing: Geist.Spacing.two) {
                 keyboardListeningIndicator
                 if !composerIsFocused, !persistentRecorder.isAppRecordingSegmentActive {
-                    CaptureThumbRailItem(control: settingsButton, caption: railCaption("Settings"))
-                    CaptureThumbRailItem(control: activityButton, caption: railCaption("Activity"))
+                    CaptureThumbRailItem(control: settingsButton, caption: railCaption("Settings", captioned))
+                    CaptureThumbRailItem(control: activityButton, caption: railCaption("Activity", captioned))
                     if viewModel.liveNotesEnabled {
-                        CaptureThumbRailItem(control: filesButton, caption: railCaption("Files"))
+                        CaptureThumbRailItem(control: filesButton, caption: railCaption("Files", captioned))
                     }
                 }
                 if !captureFooterIsVaultUnreachable {
-                    CaptureThumbRailItem(control: attachControl, caption: railCaption("Attach"))
+                    CaptureThumbRailItem(control: attachControl, caption: railCaption("Attach", captioned))
                 }
                 if showsNoteRecordingControl {
                     CaptureThumbRailItem(
                         control: noteRecordingControl,
-                        caption: noteRecordingPlayer.isPlaying ? railCaption("Pause") : railCaption("Play")
+                        caption: noteRecordingPlayer.isPlaying ? railCaption("Pause", captioned) : railCaption("Play", captioned)
                     )
                     .transition(.opacity)
                 }
-                thumbRailPrimaryAction
+                thumbRailPrimaryAction(captioned: captioned)
             }
         }
     }
 
-    private var thumbRailPrimaryAction: CaptureViewSection {
+    private func thumbRailPrimaryAction(captioned: Bool) -> CaptureViewSection {
         CaptureViewSection {
             if viewModel.liveNotesEnabled, !viewModel.selectedRouteIsRemoteOnly {
                 if footerShowsSend {
-                    CaptureThumbRailItem(control: newNoteControl, caption: railCaption("New note"))
+                    CaptureThumbRailItem(control: newNoteControl, caption: railCaption("New note", captioned))
                 }
             } else if footerShowsSend, !captureFooterIsVaultUnreachable {
-                CaptureThumbRailItem(control: sendRouteControl, caption: railCaption("Send"))
+                CaptureThumbRailItem(control: sendRouteControl, caption: railCaption("Send", captioned))
             }
         }
     }
 
-    private func railCaption(_ title: String.LocalizationValue) -> String? {
-        showsBarCaptions ? String(localized: title) : nil
+    private func railCaption(_ title: String.LocalizationValue, _ captioned: Bool = true) -> String? {
+        showsBarCaptions && captioned ? String(localized: title) : nil
     }
 
     /// The bottom row: the route's quick actions, then Record new and Speak,

@@ -19,45 +19,75 @@ struct CaptureThumbRail: View {
     let routesEnabled: Bool
     /// Names the selected route under its tile (the bar-labels setting).
     let showsRouteName: Bool
-    let actions: CaptureViewSection
+    /// The coordinator's actions, with or without their captions.
+    let actions: (_ captioned: Bool) -> CaptureViewSection
     let select: (String) -> Void
 
     var body: some View {
-        // The actions keep their size; the routes take what is left, up to
-        // their full height, and scroll when that is not enough (keyboard up,
-        // recording dock showing, small phones).
+        // Read from the bottom corner up, the rail keeps every tile whole:
+        // first with captions, then without them (they cost a line per
+        // control, so the Watch retry card or a long route list can push the
+        // column past the room), and only then do the routes scroll (keyboard
+        // up, recording dock showing, small phones). Letting the routes
+        // shrink while the captioned actions kept their size clipped a route
+        // tile under the divider and the caption above it (#239).
+        ViewThatFits(in: .vertical) {
+            column(captioned: showsRouteName, scrollsRoutes: false)
+            if showsRouteName {
+                column(captioned: false, scrollsRoutes: false)
+            }
+            column(captioned: false, scrollsRoutes: true)
+        }
+        .frame(width: Self.width)
+        .frame(maxHeight: .infinity, alignment: .bottom)
+    }
+
+    /// The tallest the routes get: every tile, plus the selected route's name.
+    static func routesContentHeight(routeCount: Int, showsRouteName: Bool) -> CGFloat {
+        CGFloat(routeCount) * tileHitHeight + (showsRouteName ? selectedNameHeight : 0)
+    }
+
+    private func column(captioned: Bool, scrollsRoutes: Bool) -> some View {
         VStack(spacing: Geist.Spacing.two) {
             Spacer(minLength: 0)
-            actions
+            actions(captioned)
                 .fixedSize(horizontal: false, vertical: true)
             if profiles.count > 1 {
                 Rectangle()
                     .fill(Geist.border)
                     .frame(width: 28, height: 1)
                     .accessibilityHidden(true)
-                routes
-                    .frame(maxHeight: routesContentHeight)
-                    .layoutPriority(1)
+                if scrollsRoutes {
+                    routes(showsName: captioned)
+                        .frame(maxHeight: routesContentHeight(showsName: captioned))
+                        .layoutPriority(1)
+                } else {
+                    routeStack(showsName: captioned)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .routeRailAccessibility(name: selectedName, enabled: routesEnabled)
+                }
             }
         }
-        .frame(width: Self.width)
-        .frame(maxHeight: .infinity, alignment: .bottom)
     }
 
-    private var routesContentHeight: CGFloat {
-        CGFloat(profiles.count) * Self.tileHitHeight + (showsRouteName ? Self.selectedNameHeight : 0)
+    private func routesContentHeight(showsName: Bool) -> CGFloat {
+        Self.routesContentHeight(routeCount: profiles.count, showsRouteName: showsName)
     }
 
-    private var routes: some View {
+    private func routeStack(showsName: Bool) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(profiles.enumerated()).reversed(), id: \.element.id) { index, profile in
+                tile(profile, index: index, showsName: showsName)
+                    .id(profile.id)
+                    .accessibilitySortPriority(Double(profiles.count - index))
+            }
+        }
+    }
+
+    private func routes(showsName: Bool) -> some View {
         ScrollViewReader { scroller in
             ScrollView(.vertical) {
-                VStack(spacing: 0) {
-                    ForEach(Array(profiles.enumerated()).reversed(), id: \.element.id) { index, profile in
-                        tile(profile, index: index)
-                            .id(profile.id)
-                            .accessibilitySortPriority(Double(profiles.count - index))
-                    }
-                }
+                routeStack(showsName: showsName)
             }
             .defaultScrollAnchor(.bottom)
             .scrollIndicators(.hidden)
@@ -67,19 +97,14 @@ struct CaptureThumbRail: View {
                 withAnimation(.snappy) { scroller.scrollTo(id) }
             }
         }
-        .disabled(!routesEnabled)
-        .opacity(routesEnabled ? 1 : 0.45)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("Route"))
-        .accessibilityValue(Text(verbatim: selectedName))
-        .accessibilityIdentifier("capture_route_rail")
+        .routeRailAccessibility(name: selectedName, enabled: routesEnabled)
     }
 
     private var selectedName: String {
         profiles.first { $0.id == selectedID }?.accessibilityName ?? ""
     }
 
-    private func tile(_ profile: CapturePresetProfile, index: Int) -> some View {
+    private func tile(_ profile: CapturePresetProfile, index: Int, showsName: Bool) -> some View {
         let isOn = profile.id == selectedID
         return Button {
             guard routesEnabled, !isOn else { return }
@@ -95,7 +120,7 @@ struct CaptureThumbRail: View {
                 .padding(3)
                 .background(Geist.bg, in: Circle())
                 .overlay(Circle().stroke(isOn ? Geist.text : Geist.border, lineWidth: isOn ? 2 : 1))
-                if isOn, showsRouteName {
+                if isOn, showsName {
                     Text(verbatim: profile.accessibilityName)
                         .font(Geist.label(.caption2).weight(.semibold))
                         .foregroundStyle(Geist.text)
@@ -108,13 +133,25 @@ struct CaptureThumbRail: View {
                         .accessibilityHidden(true)
                 }
             }
-            .frame(width: Self.width, height: Self.tileHitHeight + (isOn && showsRouteName ? Self.selectedNameHeight : 0))
+            .frame(width: Self.width, height: Self.tileHitHeight + (isOn && showsName ? Self.selectedNameHeight : 0))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: profile.accessibilityName))
         .accessibilityAddTraits(isOn ? [.isSelected, .isButton] : .isButton)
         .accessibilityIdentifier("capture_route_rail_\(profile.id)")
+    }
+}
+
+private extension View {
+    /// The route tiles read as one "Route" group, scrolling or not.
+    func routeRailAccessibility(name: String, enabled: Bool) -> some View {
+        disabled(!enabled)
+            .opacity(enabled ? 1 : 0.45)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(Text("Route"))
+            .accessibilityValue(Text(verbatim: name))
+            .accessibilityIdentifier("capture_route_rail")
     }
 }
 
