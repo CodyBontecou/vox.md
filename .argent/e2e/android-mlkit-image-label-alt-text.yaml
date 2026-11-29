@@ -1,0 +1,69 @@
+# ML Kit image labeling in the Android capture path still works after the okhttp 3.x -> 4.9.2
+# security override (#225): a photo attached to a note gets an on-device "Image may contain: ..."
+# alt text from ML Kit's image labeler (LocalImageAltTextGenerator), written into the embed alias.
+# OCR and the document scanner are covered by android-mlkit-ocr-scanner.
+#
+# Contract:
+#  - Blank Inbox note -> Add media -> All photos -> Albums -> VoxLabelQA -> the sunflower photo is
+#    staged as an attachment.
+#  - Typing a line live-saves the note; the image embed's alias becomes ML Kit's labels
+#    ("Image may contain: ..."), not the filename. Inbox writes a new note per capture, so the
+#    check only sees this run's note.
+#  - New closes the note and returns to a blank Inbox note.
+#
+# Prerequisites: debug md.vox.android with onboarding finished (any folder); Inbox is the
+#   selected route and has Process > "Generate image alt text" turned on (Routes > Inbox >
+#   PROCESS; that editor isn't driven here because its accessibility tree doesn't settle);
+#   the composer on a blank note; English UI. The fixture alone in its own album:
+#     adb shell mkdir -p /sdcard/Pictures/VoxLabelQA
+#     adb push .argent/e2e/fixtures/vox-label-sunflower.jpg /sdcard/Pictures/VoxLabelQA/
+#     adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
+#       -d file:///sdcard/Pictures/VoxLabelQA/vox-label-sunflower.jpg
+#   (vox-label-sunflower.jpg is sunflower.jpg from googlesamples/mlkit, Apache-2.0.)
+# Side effects: writes a new Inbox/<timestamp>.md note with the line "Sunflower label check" and
+#   copies the photo into the chosen folder's Attachments/.
+version: 2
+requires:
+  platform: android
+steps:
+  - echo: Restart Vox.md; expect the capture composer on a blank Inbox note
+  - launch: md.vox.android
+  - await: { visible: { id: capture-editor }, timeout: 15000 }
+  - await: { idle: true }
+  - await: { text: { in: { id: capture-preset-selector }, contains: Inbox } }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" } }
+  - echo: Blank Inbox note; tap Add media; expect the Add to note sheet
+  - tap: { id: capture-add-media }
+  - await: { visible: { text: All photos }, timeout: 8000 }
+  - await: { idle: true }
+  - echo: Add to note sheet open; tap All photos; expect the system photo picker
+  - tap: { text: All photos }
+  - await: { visible: { id: "com.google.android.providers.media.module:id/picker_tab_recyclerview" }, timeout: 10000 }
+  - await: { idle: true }
+  - echo: Photo picker open; switch to Albums; expect the VoxLabelQA album
+  - tap: { text: Albums }
+  - await: { visible: { text: VoxLabelQA }, timeout: 8000 }
+  - await: { idle: true }
+  - echo: Albums open; open VoxLabelQA; expect its single sunflower photo
+  - tap: { text: VoxLabelQA }
+  - await: { visible: { text: Navigate up }, timeout: 8000 }
+  - await: { idle: true }
+  - echo: In VoxLabelQA; select the sunflower photo and tap Add; expect it staged as an
+      attachment
+  - tap: { id: "com.google.android.providers.media.module:id/icon_thumbnail" }
+  - await: { visible: { id: "com.google.android.providers.media.module:id/button_add" }, timeout: 5000 }
+  - tap: { id: "com.google.android.providers.media.module:id/button_add" }
+  - await: { visible: { text: Remove }, timeout: 8000 }
+  - await: { idle: true }
+  - echo: "Photo staged; type a line so the live note saves; expect ML Kit image labeling
+      to write the embed alt text (Image may contain: ...)"
+  - tap: { id: capture-editor }
+  - tool: keyboard
+    args:
+      text: Sunflower label check
+  - await: { text: { in: { id: capture-editor }, contains: "Image may contain:" }, timeout: 20000 }
+  - await: { text: { in: { id: capture-editor }, contains: Sunflower label check } }
+  - echo: Alt text written; close the note with New so the next run starts from a blank
+      Inbox note
+  - tap: { id: live-note-new }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 10000 }

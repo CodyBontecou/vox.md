@@ -43,6 +43,23 @@ allprojects {
             }
         }
     }
+
+    // ML Kit (vision-internal-vkp) pulls okhttp 3.0.0 into the shipped app, and no 3.x release has
+    // the security fix, so raise it to the lowest fixed version (4.9.2) and keep okio consistent.
+    // A constraint only raises a module that is already in a graph; it never adds one.
+    val securityFloors = listOf(
+        "com.squareup.okhttp3:okhttp:4.9.2",
+        "com.squareup.okio:okio:3.9.1",
+    )
+    val projectDependencies = dependencies
+    configurations.configureEach {
+        if (isCanBeDeclared) {
+            val configurationName = name
+            securityFloors.forEach { floor ->
+                projectDependencies.constraints.add(configurationName, floor) { because("security fix") }
+            }
+        }
+    }
 }
 
 val repositoryRoot = projectDir.parentFile.parentFile
