@@ -1,0 +1,233 @@
+# Issue #163: per-route Recording Quality override. Opens the Inbox route's
+# Capture step, checks the new picker starts on "App Default (Speech)", picks
+# High, saves, restarts the app and checks High persisted, then restores App
+# Default.
+#
+# Prerequisites: iOS simulator (iPhone 17 layout) with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed and microphone access already granted (the
+#   first launch otherwise shows the system prompt over the capture screen).
+#   App-wide Settings > Recording Quality must be Speech (the default).
+#   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault and the
+#   starter routes (Meeting Notes, Inbox, Journal, Tasks).
+# Side effects: none on the route; the run puts Inbox back on App Default (a
+#   run stopped midway leaves it on High: uninstall the app to reset). The demo
+#   seed appends its "Project sync" entry to today's Meetings note on launch.
+# Selectors: checks are raw `tool: await-ui-element` steps because the runner's
+#   directive tree carries none of these SwiftUI controls (same as
+#   ios-route-transcription-off.yaml). Coordinate taps: the Settings button sits
+#   under the full-screen composer field (the recorder derived that field), the
+#   Routes row and the Done button resolve only to a role-only scroll area, route
+#   rows use per-install random UUID ids, and the route step cards resolve only
+#   to role-only selectors. Each tap is followed by an identity or value check,
+#   so a mis-hit fails the run.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the seeded demo vault. Expect the capture screen
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - await: { idle: true }
+  - echo: Capture screen. Open Settings. Expect the settings screen
+  # Coordinate tap (fallback, see header). `capture_settings` frame
+  # (0.841,0.080,0.109,0.050) from `describe` on an iPhone 17.
+  - tap:
+      x: 0.895
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_routes
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Settings open (app-wide Recording Quality is Speech). Open Routes. Expect
+      the route list
+  # Coordinate tap (fallback, see header). `settings_routes` frame
+  # (0.040,0.323,0.920,0.069).
+  - tap:
+      x: 0.5
+      y: 0.357
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_add
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Route list open. Open the Inbox route editor
+  # Coordinate tap (fallback, see header). Inbox row frame
+  # (0.000,0.471,1.000,0.130); its id embeds a random route UUID.
+  - tap:
+      x: 0.5
+      y: 0.536
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_step_1
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Inbox route editor open. Tap the Capture step. Expect the Recording
+      Quality picker on App Default (Speech)
+  # Coordinate tap (fallback, see header). `route_step_1` frame
+  # (0.139,0.294,0.821,0.083).
+  - tap:
+      x: 0.55
+      y: 0.335
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_recording_quality
+      expectedText: Recording Quality, App Default (Speech)
+      textMatch: equals
+      timeoutMs: 10000
+  - echo: Recording Quality is App Default (Speech). Open the picker. Expect the
+      High option
+  - tap:
+      text: App Default (Speech)
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Lossless
+        role: button
+      timeoutMs: 5000
+  - echo: Picker open with App Default, Speech, High and Lossless. Choose High.
+      Expect the picker to read High
+  - tap:
+      text: High
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_recording_quality
+      expectedText: Recording Quality, High
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Inbox records at High. Tap Done to save the route. Expect the route list
+  # Coordinate tap (fallback, see header). `capture_preset_editor_done` frame
+  # (0.767,0.080,0.183,0.050).
+  - tap:
+      x: 0.858
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_add
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Restart Vox.md to check the route keeps High across launches. Expect the
+      capture screen
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - await: { idle: true }
+  - echo: Capture screen after restart. Open Settings. Expect the settings screen
+  # Coordinate tap (fallback, see header). `capture_settings` frame
+  # (0.841,0.080,0.109,0.050) from `describe` on an iPhone 17.
+  - tap:
+      x: 0.895
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_routes
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Settings open. Open Routes. Expect the route list
+  # Coordinate tap (fallback, see header). `settings_routes` frame
+  # (0.040,0.323,0.920,0.069).
+  - tap:
+      x: 0.5
+      y: 0.357
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_add
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Route list open. Open the Inbox route editor
+  # Coordinate tap (fallback, see header). Inbox row frame
+  # (0.000,0.471,1.000,0.130); its id embeds a random route UUID.
+  - tap:
+      x: 0.5
+      y: 0.536
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_step_1
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Inbox route editor open. Tap the Capture step. Expect Recording Quality
+      still High
+  # Coordinate tap (fallback, see header). `route_step_1` frame
+  # (0.139,0.294,0.821,0.083).
+  - tap:
+      x: 0.55
+      y: 0.335
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_recording_quality
+      expectedText: Recording Quality, High
+      textMatch: equals
+      timeoutMs: 10000
+  - echo: High persisted across the restart. Open the picker to restore App Default.
+      Expect the App Default option
+  - tap:
+      text: High
+  - tap:
+      text: App Default (Speech)
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_recording_quality
+      expectedText: Recording Quality, App Default (Speech)
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Back on App Default. Tap Done to save. Expect the route list
+  # Coordinate tap (fallback, see header). `capture_preset_editor_done` frame
+  # (0.767,0.080,0.183,0.050).
+  - tap:
+      x: 0.858
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_add
+      timeoutMs: 10000
+  - await: { idle: true }
