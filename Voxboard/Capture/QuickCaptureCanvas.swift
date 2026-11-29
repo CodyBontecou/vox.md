@@ -285,24 +285,23 @@ struct CaptureSpeakCapsuleLabel: View {
     var showsProgress = false
 
     var body: some View {
-        HStack(spacing: 10) {
-            if showsProgress {
-                ProgressView()
-                    .controlSize(.small)
-                    .tint(isDimmed ? Geist.muted : Geist.bg)
-            } else {
-                Image(systemName: systemImage)
-                    .font(.system(size: 20, weight: .semibold))
+        // A narrow bar at large text sizes (375pt with Play, #206) keeps the
+        // icon rather than an ellipsis; the button's own label still says
+        // what it does.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                glyph
+                Text(verbatim: title)
+                    .font(.custom("Geist-SemiBold", size: 17, relativeTo: .body))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if let modeSymbol {
+                    Image(systemName: modeSymbol)
+                        .font(.system(size: 12, weight: .semibold))
+                        .opacity(0.7)
+                }
             }
-            Text(verbatim: title)
-                .font(.custom("Geist-SemiBold", size: 17, relativeTo: .body))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            if let modeSymbol {
-                Image(systemName: modeSymbol)
-                    .font(.system(size: 12, weight: .semibold))
-                    .opacity(0.7)
-            }
+            glyph
         }
         .foregroundStyle(isDimmed ? Geist.muted : Geist.bg)
         .padding(.trailing, contentTrailingInset * 2)
@@ -310,6 +309,17 @@ struct CaptureSpeakCapsuleLabel: View {
         .frame(height: Geist.ControlHeight.hero)
         .background(isDimmed ? Geist.well : Geist.text, in: Capsule(style: .continuous))
         .contentShape(Capsule(style: .continuous))
+    }
+
+    @ViewBuilder private var glyph: some View {
+        if showsProgress {
+            ProgressView()
+                .controlSize(.small)
+                .tint(isDimmed ? Geist.muted : Geist.bg)
+        } else {
+            Image(systemName: systemImage)
+                .font(.system(size: 20, weight: .semibold))
+        }
     }
 }
 
@@ -561,7 +571,9 @@ struct CaptureBarLabeledControl: View {
                     if let trailing = caption.trailing {
                         // Only inside Speak, which is already full width:
                         // a flexible caption elsewhere would widen its column.
-                        HStack(spacing: 0) {
+                        // A small gap so the two never read as one when
+                        // Speak is narrow (four controls at 375pt, #206).
+                        HStack(spacing: Geist.Spacing.one) {
                             CaptureBarCaptionText(title: caption.title)
                                 .frame(maxWidth: .infinity)
                             // A little wider than the icon, so it keeps full

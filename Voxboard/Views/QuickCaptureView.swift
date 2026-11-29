@@ -3051,7 +3051,7 @@ struct QuickCaptureView: View {
                     captureHintRow
                 }
                 // Controls line up on their centres; captions hang below.
-                HStack(alignment: .captureBarControlCenter, spacing: Geist.Spacing.three) {
+                HStack(alignment: .captureBarControlCenter, spacing: captureBarSpacing) {
                     if !captureFooterIsVaultUnreachable {
                         CaptureBarLabeledControl(
                             control: attachControl,
@@ -3135,8 +3135,16 @@ struct QuickCaptureView: View {
         usesThumbLayout ? Geist.ControlHeight.medium : Geist.ControlHeight.large
     }
 
-    /// Viewing a saved note that has a recording (an audio embed): Play
-    /// replays it from the bar (#206). Hidden while recording or typing.
+    /// Four controls at accessibility text sizes leave Speak's captions too
+    /// little room on a 375pt phone, so the bar closes up a little (#206).
+    private var captureBarSpacing: CGFloat {
+        showsNoteRecordingControl && dynamicTypeSize.isAccessibilitySize
+            ? Geist.Spacing.two : Geist.Spacing.three
+    }
+
+    /// Play/Pause in the bar (#206). Shown while typing too, so you can
+    /// listen while fixing the transcript; hidden only while recording or
+    /// transcribing. See `showsNoteRecordingControl(...)` below.
     private var showsNoteRecordingControl: Bool {
         Self.showsNoteRecordingControl(
             liveNotesEnabled: viewModel.liveNotesEnabled,

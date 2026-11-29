@@ -90,8 +90,9 @@ enum AdaptiveDebugSeed {
     /// DEBUG only. `-VoxDebugSeedNoteRecording`: writes "Voice memo.md" to
     /// the demo vault with a 60-second tone recording embedded at its
     /// bottom (`![[Voice memo.wav]]`), as a Route's recording would, and
-    /// opens it. Used by the #206 e2e test (bar Play, no player box).
-    private static func seedNoteWithRecording(viewModel: QuickCaptureViewModel) async {
+    /// opens it. Used by the #206 e2e test (bar Play, no player box) and the
+    /// hosted 375pt bar test.
+    static func seedNoteWithRecording(viewModel: QuickCaptureViewModel) async {
         guard let destination = viewModel.selectedDestination else { return }
         // A note restored from the last launch (maybe this one, with edits)
         // is closed first, so rewriting the file below starts clean instead
