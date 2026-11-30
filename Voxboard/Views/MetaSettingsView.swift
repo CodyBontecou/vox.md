@@ -1070,6 +1070,8 @@ struct SettingsDebugLogView: View {
                     }
                     .font(Geist.label())
                     .foregroundColor(Geist.error)
+                    .lineLimit(1)
+                    .fixedSize()
                     .buttonStyle(.plain)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -1079,7 +1081,7 @@ struct SettingsDebugLogView: View {
                         } label: {
                             Text("↺")
                                 .font(Geist.label(.title3))
-                                .foregroundColor(Geist.muted)
+                                .foregroundColor(Geist.text)
                         }
                         .buttonStyle(.plain)
                         Button {
@@ -1087,12 +1089,12 @@ struct SettingsDebugLogView: View {
                         } label: {
                             Text("Copy Log")
                                 .font(Geist.label())
-                                .foregroundColor(Geist.muted)
+                                .foregroundColor(Geist.text)
                         }
                         .buttonStyle(.plain)
                         Button("Done") { dismiss() }
                             .font(Geist.label())
-                            .foregroundColor(Geist.muted)
+                            .foregroundColor(Geist.text)
                             .buttonStyle(.plain)
                     }
                 }
