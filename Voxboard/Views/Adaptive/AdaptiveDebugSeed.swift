@@ -59,6 +59,9 @@ enum AdaptiveDebugSeed {
             }
             _ = viewModel.selectVox(route.id)
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedEndpointOnlyRoute") {
+            seedEndpointOnlyRoute(viewModel: viewModel)
+        }
         if ProcessInfo.processInfo.arguments.contains("-VoxAdaptiveSeedLibrary") {
             await seedLibrary(viewModel: viewModel)
         }
@@ -85,6 +88,28 @@ enum AdaptiveDebugSeed {
         flows[index].locationPolicy.metadataOutputEnabled = true
         flows[index].captureProcessingEnabled = false
         CapturePresetStore.saveFlows(flows)
+    }
+
+    /// DEBUG only. `-VoxDebugSeedEndpointOnlyRoute`: adds (once) a Route that
+    /// delivers to a synthetic URL endpoint and has no destination folder,
+    /// with Delivery Mode left at Local + remote, and selects it. Used by the
+    /// #257 e2e test: the capture screen shows the endpoint host and no
+    /// "Destination Not Configured" banner.
+    private static func seedEndpointOnlyRoute(viewModel: QuickCaptureViewModel) {
+        let name = "Endpoint"
+        var flows = CapturePresetStore.loadFlows()
+        if !flows.contains(where: { $0.name == name }) {
+            var route = CapturePresetStore.makeCustomFlow()
+            route.name = name
+            route.captureDestinationID = nil
+            route.exportSettings.urlDelivery = .init(enabled: true, urlString: "https://example.invalid/ingest")
+            flows.append(route)
+            CapturePresetStore.saveFlows(flows)
+            viewModel.refreshVoxProfiles()
+        }
+        if let route = viewModel.voxProfiles.first(where: { $0.name == name }) {
+            _ = viewModel.selectVox(route.id)
+        }
     }
 
     /// DEBUG only. `-VoxDebugSeedNoteRecording`: writes "Voice memo.md" to
