@@ -52,4 +52,43 @@ final class CaptureRecordBarTests: XCTestCase {
         suite.set(true, forKey: CapturePreferenceKeys.showsBarButtonLabels)
         XCTAssertTrue(CaptureBarButtonLabels.areShown(in: suite))
     }
+
+    func testEachButtonLabelCanBeTurnedOffOnItsOwn() throws {
+        XCTAssertEqual(CapturePreferenceKeys.hiddenBarButtonLabels, "capture.bar.hiddenButtonLabels.v1")
+        let suiteName = "CaptureRecordBarTests-\(UUID().uuidString)"
+        let suite = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        addTeardownBlock { suite.removePersistentDomain(forName: suiteName) }
+
+        // Fresh install: every caption shows.
+        for label in CaptureButtonLabel.allCases {
+            XCTAssertTrue(CaptureBarButtonLabels.isShown(label, in: suite), label.rawValue)
+        }
+
+        // Turning one off leaves the rest.
+        suite.set(
+            CaptureBarButtonLabels.storedValue(hiding: [.speak, .format]),
+            forKey: CapturePreferenceKeys.hiddenBarButtonLabels
+        )
+        XCTAssertFalse(CaptureBarButtonLabels.isShown(.speak, in: suite))
+        XCTAssertFalse(CaptureBarButtonLabels.isShown(.format, in: suite))
+        XCTAssertTrue(CaptureBarButtonLabels.isShown(.settings, in: suite))
+        XCTAssertTrue(CaptureBarButtonLabels.isShown(.route, in: suite))
+
+        // The master switch still hides them all.
+        suite.set(false, forKey: CapturePreferenceKeys.showsBarButtonLabels)
+        for label in CaptureButtonLabel.allCases {
+            XCTAssertFalse(CaptureBarButtonLabels.isShown(label, in: suite), label.rawValue)
+        }
+    }
+
+    func testHiddenButtonLabelsRoundTripInRailOrder() {
+        let all = Set(CaptureButtonLabel.allCases)
+        let stored = CaptureBarButtonLabels.storedValue(hiding: all)
+        XCTAssertEqual(stored, CaptureButtonLabel.allCases.map(\.rawValue).joined(separator: ","))
+        XCTAssertEqual(CaptureBarButtonLabels.hiddenLabels(from: stored), all)
+        XCTAssertEqual(CaptureBarButtonLabels.storedValue(hiding: [.speak, .format]), "format,speak")
+        XCTAssertEqual(CaptureBarButtonLabels.hiddenLabels(from: ""), [])
+        // A name from a newer build is ignored.
+        XCTAssertEqual(CaptureBarButtonLabels.hiddenLabels(from: "files,someday"), [.files])
+    }
 }

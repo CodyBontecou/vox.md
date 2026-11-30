@@ -1,0 +1,119 @@
+# Issue #257: a Route that delivers to a URL endpoint and has no destination folder
+# works on its own. Its Delivery Mode is left at "Local + remote" (not switched to
+# Remote only), as a Route set up only with Deliver to URL is.
+#
+# Contract:
+#  - The composer on that Route shows the endpoint host in the route label and
+#    "Send to Endpoint", with no "Destination Not Configured" banner (the label shows
+#    the host only on the endpoint-only branch, which renders no banner).
+#  - The Route editor's Deliver step reads "example.invalid · Remote only" instead of
+#    "Destination Not Configured".
+#
+# Prerequisites: iOS simulator (iPhone 17 size) with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed and microphone access already granted (accept the
+#   prompt once; a system alert hides the app's tree). `-VoxScreenshotReset` wipes app
+#   data, `-VoxAdaptiveSeedDemo` installs the demo vault and starter routes, and
+#   `-VoxDebugSeedEndpointOnlyRoute` adds the "Endpoint" Route (synthetic endpoint
+#   https://example.invalid/ingest, no destination) and selects it.
+# Side effects: resets the app's data on every run. Nothing is sent: the test never taps Send.
+# Selectors: the runner's directive tree lacks the composer and Settings controls (as in
+#   capture-route-label-suffix.yaml), so checks stay raw `tool: await-ui-element` steps
+#   on accessibility ids, and taps are coordinates for an iPhone 17 simulator, each
+#   commented with the element it hits.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the endpoint-only Route seeded and selected.
+      Expect the composer on the Endpoint Route
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - --localization-screenshot
+          - 01-quick-capture
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedEndpointOnlyRoute
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_pill_selected
+      expectedText: Endpoint
+      textMatch: equals
+      timeoutMs: 20000
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_path
+      expectedText: example.invalid
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_submit
+      expectedText: Send to Endpoint
+      textMatch: equals
+      timeoutMs: 10000
+  - echo: Composer on the Endpoint Route shows its host and no destination banner.
+      Open Settings
+  # Settings gear (id capture_settings), top right of the composer header.
+  - tool: gesture-tap
+    args:
+      x: 0.8955
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_routes
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Settings open. Open Routes; expect the Routes list
+  # Routes row (id settings_routes) in the Vault section.
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.3575
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_add
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Routes list open. Scroll to the Endpoint Route and open it
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.8
+      toX: 0.5
+      toY: 0.4
+      momentum: false
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Endpoint
+      timeoutMs: 5000
+  # Endpoint Route card after the scroll; its id carries a random route UUID.
+  - tool: gesture-tap
+    args:
+      x: 0.295
+      y: 0.706
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_step_4
+      expectedText: Deliver, example.invalid, Remote only
+      textMatch: equals
+      timeoutMs: 10000
