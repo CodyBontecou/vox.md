@@ -823,6 +823,9 @@ struct CapturePresetEditorView: View {
         } else if flow.exportSettings.exportEnabled, !flow.exportSettings.folderName.isEmpty {
             deliverTitle = flow.exportSettings.folderName
             deliverDetail = nil
+        } else if routeDeliversOnlyToEndpoint {
+            deliverTitle = flow.exportSettings.urlDelivery.endpointHost ?? String(localized: "Remote only")
+            deliverDetail = String(localized: "Remote only")
         } else {
             deliverTitle = String(localized: "Destination Not Configured")
             deliverDetail = nil
@@ -1390,6 +1393,12 @@ struct CapturePresetEditorView: View {
         }
     }
 
+    /// Without a destination, a Route with a saved endpoint delivers only to
+    /// that endpoint, so a vault folder is optional rather than missing.
+    private var routeDeliversOnlyToEndpoint: Bool {
+        flow.captureDestinationID == nil && flow.exportSettings.urlDelivery.canSelectRemoteOnly
+    }
+
     private var ownedDestinationSection: some View {
         Section {
             if let destination = ownedDestination {
@@ -1401,6 +1410,19 @@ struct CapturePresetEditorView: View {
                     isEditingDestination = true
                 } label: {
                     Label("Edit Destination", systemImage: "square.and.pencil")
+                }
+            } else if routeDeliversOnlyToEndpoint {
+                LabeledContent(
+                    "Endpoint",
+                    value: flow.exportSettings.urlDelivery.endpointHost ?? String(localized: "Remote only")
+                )
+                Text("This Route sends Captures only to its URL endpoint. Add a vault or folder to also keep a Markdown copy.")
+                    .font(Geist.caption())
+                    .foregroundStyle(Geist.muted)
+                Button {
+                    isEditingDestination = true
+                } label: {
+                    Label("Add Destination", systemImage: "folder.badge.plus")
                 }
             } else {
                 ContentUnavailableView(

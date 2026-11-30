@@ -48,6 +48,21 @@ final class CaptureRouteDeliveryModeTests: XCTestCase {
         XCTAssertEqual(decoded.endpointHost, "example.invalid")
     }
 
+    func testSavedEndpointWithoutDestinationDeliversOnlyToURL() throws {
+        let localAndRemote = CapturePresetURLDeliverySettings(enabled: true, urlString: endpoint)
+        XCTAssertTrue(localAndRemote.deliversOnlyToURL(hasDestination: false))
+        XCTAssertFalse(localAndRemote.deliversOnlyToURL(hasDestination: true))
+
+        var remoteOnly = localAndRemote
+        try remoteOnly.setDeliveryMode(.remoteOnly)
+        XCTAssertTrue(remoteOnly.deliversOnlyToURL(hasDestination: true))
+
+        let off = CapturePresetURLDeliverySettings(enabled: false, urlString: endpoint)
+        XCTAssertFalse(off.deliversOnlyToURL(hasDestination: false))
+        let noEndpoint = CapturePresetURLDeliverySettings(enabled: true, urlString: "")
+        XCTAssertFalse(noEndpoint.deliversOnlyToURL(hasDestination: false))
+    }
+
     func testRemoteOnlyIsRejectedWhileURLDeliveryIsOff() {
         var settings = CapturePresetURLDeliverySettings(enabled: false, urlString: endpoint)
         XCTAssertFalse(settings.canSelectRemoteOnly)

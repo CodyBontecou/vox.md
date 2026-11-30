@@ -184,6 +184,8 @@ struct QuickCaptureView: View {
     @AppStorage(CapturePreferenceKeys.confirmPresetSend) private var confirmsPresetSend = false
     @AppStorage(CapturePreferenceKeys.showsBarButtonLabels)
     private var showsBarButtonLabels = CaptureBarButtonLabels.defaultValue
+    @AppStorage(CapturePreferenceKeys.hiddenBarButtonLabels)
+    private var hiddenBarButtonLabels = ""
     @AppStorage(CapturePreferenceKeys.thumbLayout)
     private var thumbLayoutEnabled = CaptureThumbLayout.defaultValue
     @State private var composerSelection = NSRange(location: 0, length: 0)
@@ -466,8 +468,8 @@ struct QuickCaptureView: View {
                 profiles: enabledFlows.map(\.captureProfile),
                 selectedID: viewModel.draft.voxID ?? selectedFlow.id,
                 routesEnabled: viewModel.canSelectCapturePreset,
-                showsRouteName: showsBarCaptions,
-                actions: thumbRailActions,
+                showsRouteName: showsCaption(.route),
+                actions: { captioned in thumbRailActions(captioned: captioned) },
                 select: { id in
                     guard let flow = flows.first(where: { $0.id == id }) else { return }
                     selectFlow(flow)
@@ -484,49 +486,53 @@ struct QuickCaptureView: View {
     /// while typing, as the header buttons did, and while recording, when the
     /// dock takes the room), Attach, Play (a note with a recording, #206), then
     /// New note or Send nearest the routes.
-    private var thumbRailActions: CaptureViewSection {
+    /// `captioned` is false when the rail runs short of room and drops the
+    /// captions to keep every control whole (`CaptureThumbRail`).
+    private func thumbRailActions(captioned: Bool) -> CaptureViewSection {
         CaptureViewSection {
             VStack(spacing: Geist.Spacing.two) {
                 keyboardListeningIndicator
                 if !persistentRecorder.isAppRecordingSegmentActive {
-                    CaptureThumbRailItem(control: thumbMarkdownModeToggle, caption: railCaption("Format"))
+                    CaptureThumbRailItem(control: thumbMarkdownModeToggle, caption: railCaption("Format", .format, captioned: captioned))
                 }
                 if !composerIsFocused, !persistentRecorder.isAppRecordingSegmentActive {
-                    CaptureThumbRailItem(control: settingsButton, caption: railCaption("Settings"))
-                    CaptureThumbRailItem(control: activityButton, caption: railCaption("Activity"))
+                    CaptureThumbRailItem(control: settingsButton, caption: railCaption("Settings", .settings, captioned: captioned))
+                    CaptureThumbRailItem(control: activityButton, caption: railCaption("Activity", .activity, captioned: captioned))
                     if viewModel.liveNotesEnabled {
-                        CaptureThumbRailItem(control: filesButton, caption: railCaption("Files"))
+                        CaptureThumbRailItem(control: filesButton, caption: railCaption("Files", .files, captioned: captioned))
                     }
                 }
                 if !captureFooterIsVaultUnreachable {
-                    CaptureThumbRailItem(control: attachControl, caption: railCaption("Attach"))
+                    CaptureThumbRailItem(control: attachControl, caption: railCaption("Attach", .attach, captioned: captioned))
                 }
                 if showsNoteRecordingControl {
                     CaptureThumbRailItem(
                         control: noteRecordingControl,
-                        caption: noteRecordingPlayer.isPlaying ? railCaption("Pause") : railCaption("Play")
+                        caption: noteRecordingPlayer.isPlaying ? railCaption("Pause", .play, captioned: captioned) : railCaption("Play", .play, captioned: captioned)
                     )
                     .transition(.opacity)
                 }
-                thumbRailPrimaryAction
+                thumbRailPrimaryAction(captioned: captioned)
             }
         }
     }
 
-    private var thumbRailPrimaryAction: CaptureViewSection {
+    private func thumbRailPrimaryAction(captioned: Bool) -> CaptureViewSection {
         CaptureViewSection {
             if viewModel.liveNotesEnabled, !viewModel.selectedRouteIsRemoteOnly {
                 if footerShowsSend {
-                    CaptureThumbRailItem(control: newNoteControl, caption: railCaption("New note"))
+                    CaptureThumbRailItem(control: newNoteControl, caption: railCaption("New note", .newNote, captioned: captioned))
                 }
             } else if footerShowsSend, !captureFooterIsVaultUnreachable {
-                CaptureThumbRailItem(control: sendRouteControl, caption: railCaption("Send"))
+                CaptureThumbRailItem(control: sendRouteControl, caption: railCaption("Send", .send, captioned: captioned))
             }
         }
     }
 
-    private func railCaption(_ title: String.LocalizationValue) -> String? {
-        showsBarCaptions ? String(localized: title) : nil
+    /// `captioned` has no default: a rail control has to follow the rail
+    /// when it drops its captions for room (#239); the bottom row keeps them.
+    private func railCaption(_ title: String.LocalizationValue, _ label: CaptureButtonLabel, captioned: Bool) -> String? {
+        showsCaption(label) && captioned ? String(localized: title) : nil
     }
 
     /// The bottom row: the route's quick actions, then Record new and Speak,
@@ -565,7 +571,7 @@ struct QuickCaptureView: View {
         CaptureViewSection {
             quickActionsToolbar(isInline: false, isResting: !composerIsFocused)
                 .frame(maxWidth: .infinity)
-                .padding(.bottom, showsBarCaptions ? 14 : 0)
+                .padding(.bottom, thumbCornerHasCaption ? 14 : 0)
         }
     }
 
@@ -589,16 +595,22 @@ struct QuickCaptureView: View {
         CaptureViewSection {
             if captureFooterIsVaultUnreachable {
                 queueSaveControl
-                    .padding(.bottom, showsBarCaptions ? 14 : 0)
+                    .padding(.bottom, thumbCornerHasCaption ? 14 : 0)
             } else if showsSpeakNewNoteButton {
-                CaptureThumbRailItem(control: thumbRecordNewControl, caption: railCaption("Record new"))
+                CaptureThumbRailItem(control: thumbRecordNewControl, caption: railCaption("Record new", .recordNew, captioned: true))
                     .transition(.opacity)
             }
         }
     }
 
+    /// The corner's controls sit on Speak's circle; others pad down to it
+    /// while a caption hangs under the corner.
+    private var thumbCornerHasCaption: Bool {
+        showsCaption(.speak) || (showsSpeakNewNoteButton && showsCaption(.recordNew))
+    }
+
     private var thumbSpeakCaption: String? {
-        guard showsBarCaptions else { return nil }
+        guard showsCaption(.speak) else { return nil }
         return speakShowsTranscribing
             ? String(localized: "Transcribing")
             : String(localized: "Speak")
@@ -3174,7 +3186,7 @@ struct QuickCaptureView: View {
                     if !captureFooterIsVaultUnreachable {
                         CaptureBarLabeledControl(
                             control: attachControl,
-                            caption: barCaption(String(localized: "Attach"))
+                            caption: barCaption(String(localized: "Attach"), .attach)
                         )
                     }
 
@@ -3183,7 +3195,7 @@ struct QuickCaptureView: View {
                             control: noteRecordingControl,
                             caption: barCaption(noteRecordingPlayer.isPlaying
                                 ? String(localized: "Pause")
-                                : String(localized: "Play"))
+                                : String(localized: "Play"), .play)
                         )
                         .transition(.opacity)
                     }
@@ -3195,7 +3207,7 @@ struct QuickCaptureView: View {
                         if footerShowsSend {
                             CaptureBarLabeledControl(
                                 control: newNoteControl,
-                                caption: barCaption(String(localized: "New note"))
+                                caption: barCaption(String(localized: "New note"), .newNote)
                             )
                         }
                     } else if captureFooterIsVaultUnreachable {
@@ -3205,7 +3217,7 @@ struct QuickCaptureView: View {
                         CaptureBarLabeledControl(
                             control: sendRouteControl,
                             // The iPad pill already reads "Send".
-                            caption: layout == .regularSidebar ? nil : barCaption(String(localized: "Send"))
+                            caption: layout == .regularSidebar ? nil : barCaption(String(localized: "Send"), .send)
                         )
                     }
                 }
@@ -3368,22 +3380,30 @@ struct QuickCaptureView: View {
         showsBarButtonLabels && !composerIsFocused
     }
 
-    private func barCaption(_ title: String) -> CaptureBarCaption? {
-        showsBarCaptions ? CaptureBarCaption(title) : nil
+    /// One caption, unless it was turned off on its own in Settings (#262).
+    private func showsCaption(_ label: CaptureButtonLabel) -> Bool {
+        showsBarCaptions && !CaptureBarButtonLabels.hiddenLabels(from: hiddenBarButtonLabels).contains(label)
+    }
+
+    private func barCaption(_ title: String, _ label: CaptureButtonLabel) -> CaptureBarCaption? {
+        showsCaption(label) ? CaptureBarCaption(title) : nil
     }
 
     /// Speak names itself; with a note open its two halves get captions
     /// (record into this note | record into a new one), and while
     /// recording the ring is captioned Stop.
     private var voiceCaptureCaption: CaptureBarCaption? {
-        guard showsBarCaptions else { return nil }
+        let showsSpeak = showsCaption(.speak)
         if persistentRecorder.isAppRecordingSegmentActive {
-            return CaptureBarCaption(String(localized: "Stop"))
+            return showsSpeak ? CaptureBarCaption(String(localized: "Stop")) : nil
         }
         if showsSpeakNewNoteButton {
+            let showsRecordNew = showsCaption(.recordNew)
+            guard showsSpeak || showsRecordNew else { return nil }
+            // A turned-off half stays as a blank, so the other keeps its place.
             return CaptureBarCaption(
-                String(localized: "Add to note"),
-                trailing: String(localized: "Record new"),
+                showsSpeak ? String(localized: "Add to note") : "",
+                trailing: showsRecordNew ? String(localized: "Record new") : "",
                 trailingWidth: Self.speakNewNoteButtonWidth
             )
         }
