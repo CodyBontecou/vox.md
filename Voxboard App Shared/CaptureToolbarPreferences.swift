@@ -495,6 +495,18 @@ final class CaptureToolbarPreferences {
         setPinnedActions(pinnedActions(forRoute: routeID).filter { $0 != action }, forRoute: routeID)
     }
 
+    /// Pins `action` on the route's row, or unpins it if it is already there
+    /// (the Quick actions sheet's edit mode). Returns whether it is now pinned.
+    @discardableResult
+    func togglePin(_ action: CaptureToolbarAction, forRoute routeID: String) -> Bool {
+        if isPinned(action, forRoute: routeID) {
+            unpin(action, forRoute: routeID)
+            return false
+        }
+        pin(action, forRoute: routeID)
+        return true
+    }
+
     func movePinnedActions(from source: IndexSet, to destination: Int, forRoute routeID: String) {
         var pins = pinnedActions(forRoute: routeID)
         pins.move(fromOffsets: source, toOffset: destination)

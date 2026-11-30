@@ -62,6 +62,30 @@ final class CaptureThumbLayoutTests: XCTestCase {
         XCTAssertFalse(QuickCaptureView.quickActionsPlaceControlsLeading(usesThumbLayout: false, railIsTrailing: false))
     }
 
+    /// #244: "•••" opens the full-height Quick actions sheet only in the
+    /// thumb layout at rest; typing keeps the keyboard-area panel, the classic
+    /// bar its inline panel and the iPad header its popover.
+    func testQuickActionsSheetOnlyInTheThumbLayoutAtRest() {
+        XCTAssertTrue(CaptureEditorToolbar.usesFullScreenPanel(
+            usesRingedControls: true, isResting: true, isInline: false
+        ))
+        XCTAssertFalse(CaptureEditorToolbar.usesFullScreenPanel(
+            usesRingedControls: true, isResting: false, isInline: false
+        ))
+        XCTAssertFalse(CaptureEditorToolbar.usesFullScreenPanel(
+            usesRingedControls: false, isResting: true, isInline: false
+        ))
+        XCTAssertFalse(CaptureEditorToolbar.usesFullScreenPanel(
+            usesRingedControls: false, isResting: false, isInline: false
+        ))
+        XCTAssertFalse(CaptureEditorToolbar.usesFullScreenPanel(
+            usesRingedControls: false, isResting: true, isInline: true
+        ))
+        XCTAssertFalse(CaptureEditorToolbar.usesFullScreenPanel(
+            usesRingedControls: true, isResting: true, isInline: true
+        ))
+    }
+
     /// #254: the thumb layout drops "New note" / "Editing <note>" (the file
     /// name says which note is open) but keeps "Appending to <note>".
     func testThumbLayoutKeepsOnlyTheAppendingNoteMode() {
