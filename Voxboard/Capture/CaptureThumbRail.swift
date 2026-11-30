@@ -13,6 +13,9 @@ struct CaptureThumbRail: View {
     static let tileSize: CGFloat = 36
     static let tileHitHeight: CGFloat = 46
     static let selectedNameHeight: CGFloat = 14
+    /// Captions are wider than the rail (`CaptureThumbRailItem`); the scroll
+    /// view clips, so it reaches this far past each side of the rail.
+    static let captionOverhang: CGFloat = 6
 
     let profiles: [CapturePresetProfile]
     let selectedID: String?
@@ -22,49 +25,71 @@ struct CaptureThumbRail: View {
     let actions: CaptureViewSection
     let select: (String) -> Void
 
+    /// The column's natural height, measured; the scroll view is no taller,
+    /// so the editor stays tappable above a rail that fits.
+    @State private var columnHeight: CGFloat?
+    /// True while part of the column is scrolled out above the rail's top.
+    @State private var hidesTop = false
+
     var body: some View {
-        // The actions keep their size; the routes take what is left, up to
-        // their full height, and scroll when that is not enough (keyboard up,
-        // recording dock showing, small phones).
-        VStack(spacing: Geist.Spacing.two) {
-            Spacer(minLength: 0)
-            actions
-                .fixedSize(horizontal: false, vertical: true)
-            if profiles.count > 1 {
-                Rectangle()
-                    .fill(Geist.border)
-                    .frame(width: 28, height: 1)
-                    .accessibilityHidden(true)
-                routes
-                    .frame(maxHeight: routesContentHeight)
-                    .layoutPriority(1)
+        // Actions and routes are one column in one scroll view (#256). When
+        // the column does not fit (keyboard up, recording dock or the
+        // destination hint showing, small phones) the whole rail scrolls,
+        // anchored at the corner, instead of the routes shrinking under the
+        // actions and their top tile being cut off against New note.
+        ScrollViewReader { scroller in
+            ScrollView(.vertical) {
+                column
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { columnHeight = $0 }
+            }
+            .defaultScrollAnchor(.bottom)
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.never)
+            .scrollBounceBehavior(.basedOnSize)
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top > 1
+            } action: { _, hidden in
+                hidesTop = hidden
+            }
+            // Fades the cut edge, so a scrolled rail reads as one column.
+            .mask {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                        .frame(height: hidesTop ? 24 : 0)
+                    Color.black
+                }
+            }
+            .frame(width: Self.width + 2 * Self.captionOverhang)
+            .frame(maxHeight: columnHeight)
+            .padding(.horizontal, -Self.captionOverhang)
+            .onChange(of: selectedID) { _, id in
+                withAnimation(.snappy) { scroller.scrollTo(id) }
             }
         }
         .frame(width: Self.width)
         .frame(maxHeight: .infinity, alignment: .bottom)
     }
 
-    private var routesContentHeight: CGFloat {
-        CGFloat(profiles.count) * Self.tileHitHeight + (showsRouteName ? Self.selectedNameHeight : 0)
+    private var column: some View {
+        VStack(spacing: Geist.Spacing.two) {
+            actions
+            if profiles.count > 1 {
+                Rectangle()
+                    .fill(Geist.border)
+                    .frame(width: 28, height: 1)
+                    .accessibilityHidden(true)
+                routes
+            }
+        }
+        .frame(maxWidth: .infinity)
     }
 
     private var routes: some View {
-        ScrollViewReader { scroller in
-            ScrollView(.vertical) {
-                VStack(spacing: 0) {
-                    ForEach(Array(profiles.enumerated()).reversed(), id: \.element.id) { index, profile in
-                        tile(profile, index: index)
-                            .id(profile.id)
-                            .accessibilitySortPriority(Double(profiles.count - index))
-                    }
-                }
-            }
-            .defaultScrollAnchor(.bottom)
-            .scrollIndicators(.hidden)
-            .scrollDismissesKeyboard(.never)
-            .scrollBounceBehavior(.basedOnSize)
-            .onChange(of: selectedID) { _, id in
-                withAnimation(.snappy) { scroller.scrollTo(id) }
+        VStack(spacing: 0) {
+            ForEach(Array(profiles.enumerated()).reversed(), id: \.element.id) { index, profile in
+                tile(profile, index: index)
+                    .id(profile.id)
+                    .accessibilitySortPriority(Double(profiles.count - index))
             }
         }
         .disabled(!routesEnabled)
@@ -128,7 +153,7 @@ struct CaptureThumbRailItem: View {
             control
             if let caption {
                 CaptureBarCaptionText(title: caption)
-                    .frame(width: CaptureThumbRail.width + 12)
+                    .frame(width: CaptureThumbRail.width + 2 * CaptureThumbRail.captionOverhang)
                     .transition(.opacity)
             }
         }
