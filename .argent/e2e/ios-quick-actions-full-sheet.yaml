@@ -49,7 +49,7 @@ steps:
     args:
       condition: visible
       selector:
-        identifier: capture_quick_actions_more
+        identifier: capture_voice_recording
       timeoutMs: 20000
   - await:
       idle: true
@@ -66,9 +66,22 @@ steps:
         identifier: capture_quick_action_bold
       timeoutMs: 5000
   - echo: At rest. Tap •••; expect the full-height Quick actions sheet
-  # Coordinate: "•••" (capture_quick_actions_more) at the end of the quick-action row, rail right, Record new showing.
+  # "•••" (capture_quick_actions_more), rail right.
+  # Coordinates: "•••" sits at the far (left) end of the bottom bar's
+  # scrolling strip, away from the pinned Speak (#280), and starts scrolled
+  # out of view; two swipes along the chips' row (y 0.905, clear of Speak)
+  # bring the strip's far end in, then tap "•••" there.
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args: { fromX: 0.15, fromY: 0.905, toX: 0.75, toY: 0.905, durationMs: 300 }
+        - tool: gesture-swipe
+          args: { fromX: 0.15, fromY: 0.905, toX: 0.75, toY: 0.905, durationMs: 300 }
+  - await:
+      idle: true
   - tap:
-      x: 0.555
+      x: 0.077
       y: 0.904
   - tool: await-ui-element
     args:
@@ -240,8 +253,21 @@ steps:
   - echo: Restore the pins (unpin Bold, re-pin Tag at the end, where it was). Tap
       •••, then Edit
   # Coordinate: "•••" again, as above.
+  # Coordinates: "•••" sits at the far (left) end of the bottom bar's
+  # scrolling strip, away from the pinned Speak (#280), and starts scrolled
+  # out of view; two swipes along the chips' row (y 0.905, clear of Speak)
+  # bring the strip's far end in, then tap "•••" there.
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args: { fromX: 0.15, fromY: 0.905, toX: 0.75, toY: 0.905, durationMs: 300 }
+        - tool: gesture-swipe
+          args: { fromX: 0.15, fromY: 0.905, toX: 0.75, toY: 0.905, durationMs: 300 }
+  - await:
+      idle: true
   - tap:
-      x: 0.555
+      x: 0.077
       y: 0.904
   - tool: await-ui-element
     args:

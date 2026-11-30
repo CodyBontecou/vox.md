@@ -49,7 +49,7 @@ steps:
     args:
       condition: visible
       selector:
-        identifier: capture_quick_actions_more
+        identifier: capture_voice_recording
       timeoutMs: 20000
   - await:
       idle: true
@@ -65,11 +65,24 @@ steps:
       selector:
         identifier: capture_quick_action_bold
       timeoutMs: 5000
-  - echo: At rest, rail left. Tap ••• (beside Record new); expect the full-height
+  - echo: At rest, rail left. Tap ••• (far end of the bar); expect the full-height
       Quick actions sheet
-  # Coordinate: "•••" (capture_quick_actions_more), mirrored next to Record new with the rail on the left.
+  # "•••" (capture_quick_actions_more), rail left.
+  # Coordinates: "•••" sits at the far (right) end of the bottom bar's
+  # scrolling strip, away from the pinned Speak (#280), and starts scrolled
+  # out of view; two swipes along the chips' row (y 0.905, clear of Speak)
+  # bring the strip's far end in, then tap "•••" there.
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args: { fromX: 0.85, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
+        - tool: gesture-swipe
+          args: { fromX: 0.85, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
+  - await:
+      idle: true
   - tap:
-      x: 0.445
+      x: 0.923
       y: 0.904
   - tool: await-ui-element
     args:
@@ -195,8 +208,21 @@ steps:
   - echo: "Restore the pins: tap •••, Edit, unpin Bold, re-pin Bullet then Tag
       (appended in their original order)"
   # Coordinate: "•••" again, as above.
+  # Coordinates: "•••" sits at the far (right) end of the bottom bar's
+  # scrolling strip, away from the pinned Speak (#280), and starts scrolled
+  # out of view; two swipes along the chips' row (y 0.905, clear of Speak)
+  # bring the strip's far end in, then tap "•••" there.
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args: { fromX: 0.85, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
+        - tool: gesture-swipe
+          args: { fromX: 0.85, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
+  - await:
+      idle: true
   - tap:
-      x: 0.445
+      x: 0.923
       y: 0.904
   - tool: await-ui-element
     args:
@@ -278,6 +304,20 @@ steps:
   - tap:
       x: 0.131
       y: 0.114
+  - await:
+      idle: true
+  # Re-pinning resizes the strip, which returns it to Speak's end; scroll to
+  # its far end again so the re-pinned chips and "•••" are on screen (and in the tree).
+  # Coordinates: the chips' row, as for "•••" above.
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args: { fromX: 0.85, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
+        - tool: gesture-swipe
+          args: { fromX: 0.85, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
+  - await:
+      idle: true
   - tool: await-ui-element
     args:
       condition: text
