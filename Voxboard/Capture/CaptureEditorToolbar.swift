@@ -439,8 +439,10 @@ struct CaptureEditorToolbar: View {
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .stroke(isPinned ? Geist.text : Color.clear, lineWidth: 1.5)
                     )
+                    .accessibilityElement(children: .ignore)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(action.accessibilityLabel)
             .accessibilityValue(isPinned ? Text("Pinned") : Text("Not pinned"))
             .accessibilityHint(isPinned ? Text("Unpins it from the bar") : Text("Pins it to the bar"))
         } else {
