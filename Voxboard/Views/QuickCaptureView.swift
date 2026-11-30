@@ -285,7 +285,7 @@ struct QuickCaptureView: View {
                     if abs(floatingChromeHeight - height) > 0.5 { floatingChromeHeight = height }
                 },
                 floatsControls: floatsCaptureHeader,
-                controlsHeightChanged: { height in
+                controlsCoverChanged: { height in
                     if abs(floatingControlsHeight - height) > 0.5 { floatingControlsHeight = height }
                 }
             )
@@ -465,6 +465,8 @@ struct QuickCaptureView: View {
                     }
                 )
                 .padding(.horizontal, Geist.Spacing.one)
+                // Rests above the glass bar the editor runs beneath.
+                .padding(.bottom, composerBottomInset)
                 .transition(.opacity)
             }
         }

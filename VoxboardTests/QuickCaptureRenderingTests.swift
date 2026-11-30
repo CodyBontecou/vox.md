@@ -250,7 +250,7 @@ final class QuickCaptureRenderingTests: XCTestCase {
         var reportedHeight: CGFloat = 0
         var content = canvas(optionalSections: true)
         content.floatsControls = true
-        content.controlsHeightChanged = { reportedHeight = $0 }
+        content.controlsCoverChanged = { reportedHeight = $0 }
         let host = UIHostingController(rootView: content)
         let window = show(host)
         defer { window.isHidden = true; window.rootViewController = nil }
@@ -266,8 +266,8 @@ final class QuickCaptureRenderingTests: XCTestCase {
             "The note must keep running beneath the glass bar")
         XCTAssertLessThanOrEqual(attachmentsFrame.maxY, controlsFrame.minY + 1,
             "Attachments sit on the bar, above its controls")
-        XCTAssertEqual(reportedHeight, controlsFrame.maxY - attachmentsFrame.minY, accuracy: 1,
-            "The editor's bottom inset must cover the attachments and controls")
+        XCTAssertEqual(reportedHeight, composerFrame.maxY - attachmentsFrame.minY, accuracy: 1,
+            "The editor's bottom inset must cover everything the bar hides: attachments, controls and the strip below them")
     }
 
     func testProgrammaticLiveTextFollowsTheEditorTailWithoutASeparateStrip() async throws {

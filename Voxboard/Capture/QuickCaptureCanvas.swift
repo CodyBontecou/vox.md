@@ -89,7 +89,11 @@ struct QuickCaptureCanvas: View {
     /// on glass, and the note keeps running beneath it. The bar stays in the
     /// keyboard-aware safe area; the editor only ignores the room it takes.
     var floatsControls = false
-    var controlsHeightChanged: (CGFloat) -> Void = { _ in }
+    /// How far the floating bar covers the editor's bottom edge: the bar
+    /// plus, with the keyboard away, the home-indicator strip under it.
+    var controlsCoverChanged: (CGFloat) -> Void = { _ in }
+    @State private var workspaceMaxY: CGFloat = 0
+    @State private var bottomBarMinY: CGFloat = 0
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -103,6 +107,10 @@ struct QuickCaptureCanvas: View {
                     primary: CaptureViewSection { composer.layoutPriority(1) },
                     preview: preview
                 )
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { maxY in
+                    workspaceMaxY = maxY
+                    reportControlsCover()
+                }
                 if showsAttachments, !floatsControls {
                     attachments
                 }
@@ -134,9 +142,15 @@ struct QuickCaptureCanvas: View {
             }
             controls
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-            if floatsControls { controlsHeightChanged(height) }
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { minY in
+            bottomBarMinY = minY
+            reportControlsCover()
         }
+    }
+
+    private func reportControlsCover() {
+        guard floatsControls else { return }
+        controlsCoverChanged(max(0, workspaceMaxY - bottomBarMinY))
     }
 
     private var topStack: some View {
