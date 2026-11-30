@@ -189,9 +189,6 @@ struct CaptureEditorToolbar: View {
                 .presentationCompactAdaptation(.popover)
                 .accessibilityLabel("All quick actions")
         }
-        .sheet(isPresented: fullScreenPanelIsPresented, onDismiss: runPendingSheetAction) {
-            fullScreenPanel
-        }
     }
 
     /// While typing, the band ends (or, mirrored, starts) with a
@@ -228,6 +225,12 @@ struct CaptureEditorToolbar: View {
                 allActionsPanel
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+        }
+        // On the toolbar, not on "•••": the thumb bar's strip swaps between
+        // its fitting and scrolling layouts as pins change (#236), which
+        // rebuilds "•••" and would drop the sheet mid-edit and reset Edit.
+        .sheet(isPresented: fullScreenPanelIsPresented, onDismiss: runPendingSheetAction) {
+            fullScreenPanel
         }
         .onChange(of: isResting) {
             // The keyboard came up or went down: close whichever panel was
