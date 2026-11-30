@@ -46,10 +46,12 @@ allprojects {
 
     // ML Kit (vision-internal-vkp) pulls okhttp 3.0.0 into the shipped app, and no 3.x release has
     // the security fix, so raise it to the lowest fixed version (4.9.2) and keep okio consistent.
-    // A constraint only raises a module that is already in a graph; it never adds one.
+    // Room's annotation processor (kapt) pulls guava 33.2.1-jre into the build, so raise it to the
+    // lowest fixed release. A constraint only raises a module that is already in a graph; it never adds one.
     val securityFloors = listOf(
         "com.squareup.okhttp3:okhttp:4.9.2",
         "com.squareup.okio:okio:3.9.1",
+        "com.google.guava:guava:33.7.2-jre",
     )
     val projectDependencies = dependencies
     configurations.configureEach {
