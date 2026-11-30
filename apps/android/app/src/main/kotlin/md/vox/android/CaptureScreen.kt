@@ -853,13 +853,17 @@ internal fun CaptureScreen(
             .setResultFormats(RESULT_FORMAT_JPEG, RESULT_FORMAT_PDF)
             .setScannerMode(SCANNER_MODE_FULL)
             .build()
-        GmsDocumentScanning.getClient(options).getStartScanIntent(host)
+        val unavailable = voxUiText("The on-device document scanner is unavailable. You can still attach a PDF from Files.")
+        val request = documentScannerRequestOrNull { GmsDocumentScanning.getClient(options).getStartScanIntent(host) }
+        if (request == null) {
+            presentNotice(unavailable)
+            return
+        }
+        request
             .addOnSuccessListener { sender ->
                 documentScannerLauncher.launch(IntentSenderRequest.Builder(sender).build())
             }
-            .addOnFailureListener {
-                presentNotice(voxUiText("The on-device document scanner is unavailable. You can still attach a PDF from Files."))
-            }
+            .addOnFailureListener { presentNotice(unavailable) }
     }
 
     fun addCurrentLocation() {
