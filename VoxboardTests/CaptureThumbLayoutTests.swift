@@ -81,6 +81,63 @@ final class CaptureThumbLayoutTests: XCTestCase {
         XCTAssertTrue(QuickCaptureView.pathLineShowsLiveNoteStatus(.idle, usesThumbLayout: false))
     }
 
+    /// The rail measures the routes whole before it lets them scroll (#239).
+    func testRoutesContentHeightCountsEveryTileAndTheName() {
+        let tile = CaptureThumbRail.tileHitHeight
+        let name = CaptureThumbRail.selectedNameHeight
+        XCTAssertEqual(CaptureThumbRail.routesContentHeight(routeCount: 4, showsRouteName: true), 4 * tile + name)
+        XCTAssertEqual(CaptureThumbRail.routesContentHeight(routeCount: 4, showsRouteName: false), 4 * tile)
+    }
+
+    /// Short of room, the routes scroll in a window of whole tiles, largest
+    /// first (#239).
+    func testRouteWindowsAreWholeTilesLargestFirst() {
+        XCTAssertEqual(CaptureThumbRail.routeWindowSizes(routeCount: 4), [3, 2, 1])
+        XCTAssertEqual(CaptureThumbRail.routeWindowSizes(routeCount: 2), [1])
+        XCTAssertEqual(CaptureThumbRail.routeWindowSizes(routeCount: 1), [])
+        XCTAssertEqual(CaptureThumbRail.routeWindowSizes(routeCount: 0), [])
+    }
+
+    /// #239: a route tile cut by the scroll window, or a tile drawn over the
+    /// divider or a caption, is a layout problem; whole tiles stacked under
+    /// the divider are not.
+    func testRailLayoutCheckFindsCutTilesAndOverlaps() {
+        typealias Frame = CaptureThumbRailFrame
+        let controls = [
+            Frame(kind: .control, name: "New note", rect: CGRect(x: 3, y: 0, width: 46, height: 46)),
+            Frame(kind: .caption, name: "New note caption", rect: CGRect(x: -6, y: 48, width: 64, height: 13)),
+            Frame(kind: .divider, name: "divider", rect: CGRect(x: 12, y: 69, width: 28, height: 1)),
+        ]
+        func tiles(viewportTop: CGFloat, viewportHeight: CGFloat) -> [Frame] {
+            [
+                Frame(kind: .routesViewport, name: "routes", rect: CGRect(x: 0, y: viewportTop, width: 52, height: viewportHeight)),
+                // Laid out from the bottom of the window up, as the rail scrolls.
+                Frame(kind: .tile, name: "Inbox", rect: CGRect(x: 0, y: viewportTop + viewportHeight - 46, width: 52, height: 46)),
+                Frame(kind: .tile, name: "Journal", rect: CGRect(x: 0, y: viewportTop + viewportHeight - 92, width: 52, height: 46)),
+                Frame(kind: .tile, name: "Tasks", rect: CGRect(x: 0, y: viewportTop + viewportHeight - 138, width: 52, height: 46)),
+            ]
+        }
+
+        // Two whole tiles in the window; Tasks is scrolled out entirely.
+        XCTAssertEqual(CaptureThumbRailLayoutCheck.problems(in: controls + tiles(viewportTop: 78, viewportHeight: 92)), [])
+        // The old layout: the window took whatever room was left.
+        XCTAssertEqual(
+            CaptureThumbRailLayoutCheck.problems(in: controls + tiles(viewportTop: 78, viewportHeight: 109)),
+            ["Tasks tile is cut off"]
+        )
+        // Without a window, a tile drawn over the caption and divider.
+        let unclipped = [Frame(kind: .tile, name: "Tasks", rect: CGRect(x: 0, y: 55, width: 52, height: 46))]
+        XCTAssertEqual(
+            CaptureThumbRailLayoutCheck.problems(in: controls + unclipped),
+            ["New note caption overlaps Tasks", "divider overlaps Tasks"]
+        )
+        // The routes squeezed to no height at all.
+        XCTAssertEqual(
+            CaptureThumbRailLayoutCheck.problems(in: controls + tiles(viewportTop: 78, viewportHeight: 0)),
+            ["no route tile shows"]
+        )
+    }
+
     /// #236 on #252: the whole bottom bar scrolls as one strip. Speak keeps
     /// the outer corner under the rail, and the rest mirrors with the rail.
     func testBottomBarStripOrderFollowsTheRail() {

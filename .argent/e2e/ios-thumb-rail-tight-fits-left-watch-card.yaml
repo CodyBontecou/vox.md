@@ -1,0 +1,97 @@
+# Thumb layout rail on the LEFT with the "Watch recording needs attention"
+# card showing: the layout in #239's screenshot, where a route tile was cut
+# off under the divider and read as the rail's controls overlapping.
+# With a recording-backed note open the rail holds Format, Settings, Activity,
+# Files, Attach, Play and New note above four routes, which does not fit an
+# iPhone 17 under the card, so the routes scroll in a window of whole tiles.
+# Covers: the card and Play are showing, the rail still reads Meeting Notes,
+#   and the rail's DEBUG layout check (`capture_thumb_rail_layout_check`,
+#   measured from the drawn frames, since accessibility frames ignore scroll
+#   clipping) reports "none": at least one route tile showing, none cut off,
+#   and no control, caption, divider or tile drawn over another. A build
+#   without the #239 fix fails at that step: on this layout its routes are
+#   squeezed to no height ("no route tile shows"); with fewer controls, as in
+#   the issue's screenshot, a tile is cut off under the divider.
+#
+# Prerequisites: iOS simulator (iPhone 17 layout) with a DEBUG build of
+#   Vox.md (bontecou.Voxboard) whose App Group works (ad-hoc signed or
+#   properly signed), so `-VoxAdaptiveSeedDemo` can create the "Vox Notes"
+#   demo vault and its four routes. `-VoxDebugSeedNoteRecording` writes and
+#   opens "Voice memo.md"; `-VoxDebugSeedWatchAttention` adds one failed Watch
+#   recording (written failed, so nothing tries to deliver it).
+# Side effects: rewrites "Voice memo.md" (and its .wav) in the demo vault
+#   and closes it at the end (New note), leaving a blank note open;
+#   leaves the failed Watch recording in the inbox until the next demo launch
+#   without `-VoxDebugSeedWatchAttention` discards it; sets the Route Rail to
+#   the left (other thumb tests pass their own side).
+# Selectors: the runner's directive tree carries none of the capture controls
+#   (as in ios-thumb-layout.yaml), so checks stay raw `tool: await-ui-element`
+#   steps. One coordinate step, the clean-up tap on New note (commented there).
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: "Launch with the rail on the left, a failed Watch recording (its card at
+      the top) and Voice memo open (Play in the rail): seven rail buttons and
+      four routes. Expect the rail's layout check to find no cut-off tile and no
+      overlap"
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedNoteRecording
+          - -VoxDebugSeedWatchAttention
+          - -capture.routes.sideRail.v1
+          - left
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_play_note_recording
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Watch recording needs attention
+        role: StaticText
+      timeoutMs: 15000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_thumb_rail_layout_check
+      expectedText: Rail layout check none
+      textMatch: equals
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Meeting Notes
+      textMatch: equals
+      timeoutMs: 10000
+  - tool: screenshot
+    args:
+      scale: 0.4
+  - echo: "Clean up: New note closes Voice memo, so the next launch does not
+      restore it (its Play button would shift the rail under other tests'
+      coordinate taps)"
+  # Coordinate: New note, left rail under the Watch card (iPhone 17); its frame is
+  # (0.017,0.645,0.114,0.053). The runner's tree has no capture controls, so no id tap;
+  # the hidden check below fails the run if the tap misses.
+  - tap:
+      x: 0.074
+      y: 0.672
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_play_note_recording
+      timeoutMs: 10000

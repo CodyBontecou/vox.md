@@ -469,7 +469,7 @@ struct QuickCaptureView: View {
                 selectedID: viewModel.draft.voxID ?? selectedFlow.id,
                 routesEnabled: viewModel.canSelectCapturePreset,
                 showsRouteName: showsCaption(.route),
-                actions: thumbRailActions,
+                actions: { captioned in thumbRailActions(captioned: captioned) },
                 select: { id in
                     guard let flow = flows.first(where: { $0.id == id }) else { return }
                     selectFlow(flow)
@@ -486,49 +486,53 @@ struct QuickCaptureView: View {
     /// while typing, as the header buttons did, and while recording, when the
     /// dock takes the room), Attach, Play (a note with a recording, #206), then
     /// New note or Send nearest the routes.
-    private var thumbRailActions: CaptureViewSection {
+    /// `captioned` is false when the rail runs short of room and drops the
+    /// captions to keep every control whole (`CaptureThumbRail`).
+    private func thumbRailActions(captioned: Bool) -> CaptureViewSection {
         CaptureViewSection {
             VStack(spacing: Geist.Spacing.two) {
                 keyboardListeningIndicator
                 if !persistentRecorder.isAppRecordingSegmentActive {
-                    CaptureThumbRailItem(control: thumbMarkdownModeToggle, caption: railCaption("Format", .format))
+                    CaptureThumbRailItem(control: thumbMarkdownModeToggle, caption: railCaption("Format", .format, captioned: captioned))
                 }
                 if !composerIsFocused, !persistentRecorder.isAppRecordingSegmentActive {
-                    CaptureThumbRailItem(control: settingsButton, caption: railCaption("Settings", .settings))
-                    CaptureThumbRailItem(control: activityButton, caption: railCaption("Activity", .activity))
+                    CaptureThumbRailItem(control: settingsButton, caption: railCaption("Settings", .settings, captioned: captioned))
+                    CaptureThumbRailItem(control: activityButton, caption: railCaption("Activity", .activity, captioned: captioned))
                     if viewModel.liveNotesEnabled {
-                        CaptureThumbRailItem(control: filesButton, caption: railCaption("Files", .files))
+                        CaptureThumbRailItem(control: filesButton, caption: railCaption("Files", .files, captioned: captioned))
                     }
                 }
                 if !captureFooterIsVaultUnreachable {
-                    CaptureThumbRailItem(control: attachControl, caption: railCaption("Attach", .attach))
+                    CaptureThumbRailItem(control: attachControl, caption: railCaption("Attach", .attach, captioned: captioned))
                 }
                 if showsNoteRecordingControl {
                     CaptureThumbRailItem(
                         control: noteRecordingControl,
-                        caption: noteRecordingPlayer.isPlaying ? railCaption("Pause", .play) : railCaption("Play", .play)
+                        caption: noteRecordingPlayer.isPlaying ? railCaption("Pause", .play, captioned: captioned) : railCaption("Play", .play, captioned: captioned)
                     )
                     .transition(.opacity)
                 }
-                thumbRailPrimaryAction
+                thumbRailPrimaryAction(captioned: captioned)
             }
         }
     }
 
-    private var thumbRailPrimaryAction: CaptureViewSection {
+    private func thumbRailPrimaryAction(captioned: Bool) -> CaptureViewSection {
         CaptureViewSection {
             if viewModel.liveNotesEnabled, !viewModel.selectedRouteIsRemoteOnly {
                 if footerShowsSend {
-                    CaptureThumbRailItem(control: newNoteControl, caption: railCaption("New note", .newNote))
+                    CaptureThumbRailItem(control: newNoteControl, caption: railCaption("New note", .newNote, captioned: captioned))
                 }
             } else if footerShowsSend, !captureFooterIsVaultUnreachable {
-                CaptureThumbRailItem(control: sendRouteControl, caption: railCaption("Send", .send))
+                CaptureThumbRailItem(control: sendRouteControl, caption: railCaption("Send", .send, captioned: captioned))
             }
         }
     }
 
-    private func railCaption(_ title: String.LocalizationValue, _ label: CaptureButtonLabel) -> String? {
-        showsCaption(label) ? String(localized: title) : nil
+    /// `captioned` has no default: a rail control has to follow the rail
+    /// when it drops its captions for room (#239); the bottom row keeps them.
+    private func railCaption(_ title: String.LocalizationValue, _ label: CaptureButtonLabel, captioned: Bool) -> String? {
+        showsCaption(label) && captioned ? String(localized: title) : nil
     }
 
     /// The bottom row: the route's quick actions, then Record new and Speak,
@@ -593,7 +597,7 @@ struct QuickCaptureView: View {
                 queueSaveControl
                     .padding(.bottom, thumbCornerHasCaption ? 14 : 0)
             } else if showsSpeakNewNoteButton {
-                CaptureThumbRailItem(control: thumbRecordNewControl, caption: railCaption("Record new", .recordNew))
+                CaptureThumbRailItem(control: thumbRecordNewControl, caption: railCaption("Record new", .recordNew, captioned: true))
                     .transition(.opacity)
             }
         }
