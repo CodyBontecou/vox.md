@@ -45,6 +45,7 @@ enum AdaptiveDebugSeed {
                 print("[AdaptiveDebugSeed] \(error)")
             }
         }
+        await pointRoutesAtDemoVault()
         // Let the composer finish restoring its saved draft first.
         try? await Task.sleep(for: settleDelay)
         viewModel.refreshVoxProfiles()
@@ -76,6 +77,35 @@ enum AdaptiveDebugSeed {
         }
         if viewModel.draft.text.isEmpty {
             viewModel.draft.text = SeedSamples.current.draft
+        }
+    }
+
+    /// On a phone that already had a vault, the starter routes keep writing
+    /// there and the seeded notes (written to the demo folder) don't open.
+    /// The demo seed is for e2e tests, so it makes "Vox Notes" the vault and
+    /// points every route at it: tests then write only inside the app.
+    private static func pointRoutesAtDemoVault() async {
+        do {
+            let documents = try FileManager.default.url(
+                for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+            )
+            let folder = documents.appendingPathComponent("Vox Notes", isDirectory: true)
+            guard FileManager.default.fileExists(atPath: folder.path),
+                  let libraryURL = AppConstants.captureLibraryURL else { return }
+            let vault = try VoxVaultStore.make(from: folder)
+            VoxVaultStore.save(vault)
+            _ = try await CaptureLibraryStore(fileURL: libraryURL).updateReturning { library -> Int in
+                var moved = 0
+                for index in library.destinations.indices
+                where library.destinations[index].rootName != vault.name {
+                    library.destinations[index].rootBookmark = vault.bookmark
+                    library.destinations[index].rootName = vault.name
+                    moved += 1
+                }
+                return moved
+            }
+        } catch {
+            print("[AdaptiveDebugSeed] demo vault: \(error)")
         }
     }
 
