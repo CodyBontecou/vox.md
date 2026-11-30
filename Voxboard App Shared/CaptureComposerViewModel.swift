@@ -197,9 +197,21 @@ final class QuickCaptureViewModel {
 
     /// The selected Route delivers only to its URL endpoint: no vault
     /// destination is needed and nothing is written to a vault.
+    /// Also true for a Route that has a saved endpoint and no destination at
+    /// all, so an endpoint-only Route works without a vault folder.
     var selectedRouteIsRemoteOnly: Bool {
-        guard let id = selectedVoxProfile?.id else { return false }
-        return routeURLDeliverySettings[id]?.isRemoteOnly == true
+        guard let profile = selectedVoxProfile else { return false }
+        return routeURLDeliverySettings[profile.id]?
+            .deliversOnlyToURL(hasDestination: routeHasDestination(profile)) == true
+    }
+
+    /// The Route (or this draft) names a vault destination, even one that is
+    /// currently missing. Such a Route keeps its vault copy rather than
+    /// silently becoming endpoint-only.
+    private func routeHasDestination(_ profile: CapturePresetProfile?) -> Bool {
+        hasExplicitDestinationOverride
+            || profile?.captureDestinationID != nil
+            || effectiveDestinationID != nil
     }
 
     /// The endpoint host of a Remote-only Route, shown in place of a vault.
@@ -2110,7 +2122,8 @@ final class QuickCaptureViewModel {
         }
         // Remote only: the capture goes only to URL delivery, so it needs no
         // vault destination and writes nothing to a vault.
-        let submittedIsRemoteOnly = submittedURLDeliverySettings?.isRemoteOnly == true
+        let submittedIsRemoteOnly = submittedURLDeliverySettings?
+            .deliversOnlyToURL(hasDestination: routeHasDestination(submittedVoxProfile)) == true
         let submittedDestinationID: UUID
         if submittedIsRemoteOnly {
             // URL delivery posts text only. Refuse before any processing so no
