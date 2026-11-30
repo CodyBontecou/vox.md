@@ -540,21 +540,19 @@ struct QuickCaptureView: View {
     private var thumbActionBar: CaptureViewSection {
         CaptureViewSection {
             VStack(spacing: Geist.Spacing.two) {
-                if !composerIsFocused, captureHintRowHasContent {
-                    captureHintRow
-                }
-                thumbPathLine
-                HStack(alignment: .bottom, spacing: Geist.Spacing.two) {
-                    if railIsTrailing {
-                        thumbQuickActions
-                        thumbCornerControls
-                    } else {
-                        thumbCornerControls
-                        thumbQuickActions
+                Group {
+                    if !composerIsFocused, captureHintRowHasContent {
+                        captureHintRow
                     }
+                    thumbPathLine
                 }
+                .padding(.horizontal, Geist.Spacing.two)
+                // The whole row scrolls sideways as one strip (#236): Speak
+                // and Record new ride with the pins, "•••" and Hide keyboard.
+                // The strip pads its own ends so the controls scroll out
+                // to the screen edge.
+                thumbScrollingBar
             }
-            .padding(.horizontal, Geist.Spacing.two)
             .padding(.top, Geist.Spacing.one)
             .padding(.bottom, Geist.Spacing.two)
             .overlay(alignment: .top) {
@@ -567,24 +565,26 @@ struct QuickCaptureView: View {
         }
     }
 
-    private var thumbQuickActions: CaptureViewSection {
-        CaptureViewSection {
-            quickActionsToolbar(isInline: false, isResting: !composerIsFocused)
-                .frame(maxWidth: .infinity)
-                .padding(.bottom, thumbCornerHasCaption ? 14 : 0)
-        }
+    private var thumbScrollingBar: CaptureViewSection {
+        quickActionsToolbar(
+            isInline: false,
+            isResting: !composerIsFocused,
+            cornerAccessory: thumbCornerControls,
+            accessoryCaptionInset: thumbCornerHasCaption ? 14 : 0
+        )
     }
 
     /// Record new (with a note open) and Speak; Speak takes the outer corner.
     private var thumbCornerControls: CaptureViewSection {
         CaptureViewSection {
             HStack(alignment: .bottom, spacing: Geist.Spacing.one) {
-                if railIsTrailing {
-                    thumbSecondaryCornerControl
-                    CaptureThumbRailItem(control: voiceCaptureButton, caption: thumbSpeakCaption)
-                } else {
-                    CaptureThumbRailItem(control: voiceCaptureButton, caption: thumbSpeakCaption)
-                    thumbSecondaryCornerControl
+                ForEach(Self.thumbCornerItems(railIsTrailing: railIsTrailing), id: \.self) { item in
+                    switch item {
+                    case .speak:
+                        CaptureThumbRailItem(control: voiceCaptureButton, caption: thumbSpeakCaption)
+                    case .recordNew:
+                        thumbSecondaryCornerControl
+                    }
                 }
             }
         }
@@ -1773,7 +1773,16 @@ struct QuickCaptureView: View {
             }
             .frame(minWidth: 36, minHeight: 36)
             .contentShape(Capsule(style: .continuous))
-            .gesture(voiceCaptureGesture)
+            .modifier(SpeakPressGestures(
+                scrollsWithBar: usesThumbLayout,
+                isPressed: $isSpeakPressed,
+                press: voiceCaptureGesture,
+                tap: handleVoiceCaptureTap,
+                longPress: {
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    presentVoiceCaptureDetails()
+                }
+            ))
             .accessibilityElement()
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel(recordingStatusTitle)
@@ -2404,7 +2413,12 @@ struct QuickCaptureView: View {
 
     /// `isInline` places the row in the regular-width editor header instead of
     /// above the keyboard; its "•••" panel then opens as a popover.
-    private func quickActionsToolbar(isInline: Bool, isResting: Bool = false) -> CaptureViewSection {
+    private func quickActionsToolbar(
+        isInline: Bool,
+        isResting: Bool = false,
+        cornerAccessory: CaptureViewSection? = nil,
+        accessoryCaptionInset: CGFloat = 0
+    ) -> CaptureViewSection {
         CaptureViewSection {
             CaptureEditorToolbar(
                 command: handleToolbarCommand,
@@ -2438,7 +2452,9 @@ struct QuickCaptureView: View {
                 placesControlsLeading: !isInline && Self.quickActionsPlaceControlsLeading(
                     usesThumbLayout: usesThumbLayout,
                     railIsTrailing: railIsTrailing
-                )
+                ),
+                cornerAccessory: cornerAccessory,
+                accessoryCaptionInset: accessoryCaptionInset
             )
         }
     }
@@ -2492,6 +2508,40 @@ struct QuickCaptureView: View {
     /// from it.
     static func quickActionsPlaceControlsLeading(usesThumbLayout: Bool, railIsTrailing: Bool) -> Bool {
         usesThumbLayout && !railIsTrailing
+    }
+
+    enum ThumbCornerItem: Hashable {
+        /// Record new, or Save (queue) while the vault is offline.
+        case speak, recordNew
+    }
+
+    /// Speak takes the outer corner, under the rail.
+    static func thumbCornerItems(railIsTrailing: Bool) -> [ThumbCornerItem] {
+        railIsTrailing ? [.recordNew, .speak] : [.speak, .recordNew]
+    }
+
+    enum ThumbStripItem: Hashable {
+        case speak, recordNew, hideKeyboard, more, divider, pins
+    }
+
+    /// The thumb layout's scrolling bottom bar, start to end (#236 on #252).
+    static func thumbStripOrder(railIsTrailing: Bool) -> [ThumbStripItem] {
+        let placesLeading = quickActionsPlaceControlsLeading(
+            usesThumbLayout: true, railIsTrailing: railIsTrailing
+        )
+        return CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: placesLeading)
+            .flatMap { slot -> [ThumbStripItem] in
+                switch slot {
+                case .corner:
+                    return thumbCornerItems(railIsTrailing: railIsTrailing).map {
+                        $0 == .speak ? .speak : .recordNew
+                    }
+                case .hideKeyboard: return [.hideKeyboard]
+                case .more: return [.more]
+                case .divider: return [.divider]
+                case .pins: return [.pins]
+                }
+            }
     }
 
     /// Full-screen dark live recording surface for tap-to-record sessions on
@@ -5211,4 +5261,29 @@ private struct FileExportToastView: View {
 private struct NoteRecordingProbeID: Equatable {
     let notePath: String?
     let text: String
+}
+
+/// Speak's press handling. In the thumb layout Speak rides in the scrolling
+/// bottom bar (#236), so it takes a tap and a long press that both give way
+/// once the finger moves: a drag that starts on Speak scrolls the bar and no
+/// longer counts as a tap, so it never starts a recording. Elsewhere Speak
+/// keeps the zero-distance drag, where releasing after any drag still taps.
+private struct SpeakPressGestures<Press: Gesture>: ViewModifier {
+    let scrollsWithBar: Bool
+    @Binding var isPressed: Bool
+    let press: Press
+    let tap: () -> Void
+    let longPress: () -> Void
+
+    func body(content: Content) -> some View {
+        if scrollsWithBar {
+            content
+                .onTapGesture(perform: tap)
+                .onLongPressGesture(minimumDuration: 0.5, perform: longPress) { pressing in
+                    isPressed = pressing
+                }
+        } else {
+            content.gesture(press)
+        }
+    }
 }

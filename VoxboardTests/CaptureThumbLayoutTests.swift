@@ -137,4 +137,25 @@ final class CaptureThumbLayoutTests: XCTestCase {
             ["no route tile shows"]
         )
     }
+
+    /// #236 on #252: the whole bottom bar scrolls as one strip. Speak keeps
+    /// the outer corner under the rail, and the rest mirrors with the rail.
+    func testBottomBarStripOrderFollowsTheRail() {
+        XCTAssertEqual(
+            QuickCaptureView.thumbStripOrder(railIsTrailing: false),
+            [.speak, .recordNew, .hideKeyboard, .more, .divider, .pins]
+        )
+        XCTAssertEqual(
+            QuickCaptureView.thumbStripOrder(railIsTrailing: true),
+            [.pins, .divider, .more, .hideKeyboard, .recordNew, .speak]
+        )
+        XCTAssertEqual(
+            CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: true),
+            [.corner, .hideKeyboard, .more, .divider, .pins]
+        )
+        XCTAssertEqual(
+            CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: false),
+            [.pins, .divider, .more, .hideKeyboard, .corner]
+        )
+    }
 }
