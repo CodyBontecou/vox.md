@@ -85,6 +85,11 @@ struct QuickCaptureCanvas: View {
     /// scrolls beneath it (`QuickCaptureFloatingChrome`).
     var floatingChrome: QuickCaptureFloatingChrome.State? = nil
     var floatingChromeHeightChanged: (CGFloat) -> Void = { _ in }
+    /// iPhone: the bottom bar (with any attachments) floats over the editor
+    /// on glass, and the note keeps running beneath it. The bar stays in the
+    /// keyboard-aware safe area; the editor only ignores the room it takes.
+    var floatsControls = false
+    var controlsHeightChanged: (CGFloat) -> Void = { _ in }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -98,10 +103,13 @@ struct QuickCaptureCanvas: View {
                     primary: CaptureViewSection { composer.layoutPriority(1) },
                     preview: preview
                 )
-                if showsAttachments {
+                if showsAttachments, !floatsControls {
                     attachments
                 }
             }
+            // Runs under the floating bar (its inset is container safe
+            // area); the keyboard region is still respected.
+            .ignoresSafeArea(.container, edges: floatsControls ? .bottom : [])
             if let floatingChrome {
                 QuickCaptureFloatingChrome(
                     state: floatingChrome,
@@ -116,7 +124,19 @@ struct QuickCaptureCanvas: View {
         }
         // Keep the controls in the keyboard-aware safe area; a retained first
         // responder can cover controls placed inside the flexible editor stack.
-        .safeAreaInset(edge: .bottom, spacing: 0) { controls }
+        .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+    }
+
+    private var bottomBar: some View {
+        VStack(spacing: 0) {
+            if showsAttachments, floatsControls {
+                attachments
+            }
+            controls
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+            if floatsControls { controlsHeightChanged(height) }
+        }
     }
 
     private var topStack: some View {
@@ -204,6 +224,44 @@ struct QuickCaptureScrollEdgeBackdrop: View {
                 )
             }
             .padding(.bottom, -14)
+    }
+}
+
+/// The iPhone capture bar's ground: Liquid Glass (iOS 26+) so the note shows
+/// through as it scrolls beneath, with a dark tint that keeps the bar's
+/// controls legible over text. Earlier systems get a tinted material.
+struct CaptureGlassBarBackground: View {
+    static let cornerRadius: CGFloat = 28
+    static let tint = 0.35
+
+    private var shape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(
+            topLeadingRadius: Self.cornerRadius,
+            topTrailingRadius: Self.cornerRadius,
+            style: .continuous
+        )
+    }
+
+    var body: some View {
+        Group {
+            if #available(iOS 26, *) {
+                Color.clear
+                    .glassEffect(.regular.tint(Geist.bg.opacity(Self.tint)), in: shape)
+            } else {
+                shape
+                    .fill(.ultraThinMaterial)
+                    .overlay(shape.fill(Geist.bg.opacity(0.55)))
+                    .overlay(shape.stroke(.white.opacity(0.12), lineWidth: 0.5))
+            }
+        }
+        // Down past the home indicator when the keyboard is away; behind
+        // the keys when it is up.
+        .ignoresSafeArea(.container, edges: .bottom)
+        // Taps between the bar's buttons stay on the bar instead of
+        // landing in the note beneath it.
+        .contentShape(shape)
+        .onTapGesture {}
+        .accessibilityHidden(true)
     }
 }
 

@@ -151,6 +151,9 @@ struct MarkdownComposerTextView: UIViewRepresentable {
     /// Room for chrome that floats over the top of the editor (the iPhone
     /// capture header): the text starts below it and scrolls up beneath it.
     var topContentInset: CGFloat = 0
+    /// Room for a bar that floats over the bottom of the editor (the iPhone
+    /// glass capture bar): the last line can scroll up clear of it.
+    var bottomContentInset: CGFloat = 0
     /// Extra room on a physical side edge (left/right only) for controls that
     /// float over the editor, like the phone route rail, so text and task
     /// boxes never sit beneath them.
@@ -204,6 +207,7 @@ struct MarkdownComposerTextView: UIViewRepresentable {
         )
         textView.keyboardDismissMode = .interactive
         textView.applyTopContentInset(topContentInset)
+        textView.applyBottomContentInset(bottomContentInset)
         textView.smartQuotesType = .no
         textView.smartDashesType = .no
         textView.smartInsertDeleteType = .no
@@ -241,6 +245,7 @@ struct MarkdownComposerTextView: UIViewRepresentable {
         (textView as? MarkdownComposerUITextView)?.showsRawMarkdown = showsRawMarkdown
         (textView as? MarkdownComposerUITextView)?.resolveEmbedURL = resolveEmbedURL
         textView.applyTopContentInset(topContentInset)
+        textView.applyBottomContentInset(bottomContentInset)
         applySideGutter(to: textView)
 
         let textChanged = textView.text != text
@@ -532,6 +537,17 @@ extension UITextView {
         verticalScrollIndicatorInsets.top = top
         if wasAtTop {
             contentOffset.y = -adjustedContentInset.top
+        }
+    }
+
+    /// Sets the bottom inset; while editing, keeps the caret clear of the
+    /// bar that grew over it.
+    func applyBottomContentInset(_ bottom: CGFloat) {
+        guard abs(contentInset.bottom - bottom) > 0.5 else { return }
+        contentInset.bottom = bottom
+        verticalScrollIndicatorInsets.bottom = bottom
+        if isFirstResponder {
+            scrollRangeToVisible(selectedRange)
         }
     }
 }

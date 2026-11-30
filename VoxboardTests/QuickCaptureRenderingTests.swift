@@ -244,6 +244,32 @@ final class QuickCaptureRenderingTests: XCTestCase {
         XCTAssertTrue(originalComposer === find("composer", in: host.view))
     }
 
+    /// #258: on iPhone the bottom bar floats on glass and the note keeps
+    /// running beneath it; the attachments ride on the bar.
+    func testFloatingControlsLetTheEditorRunBeneathTheBar() async throws {
+        var reportedHeight: CGFloat = 0
+        var content = canvas(optionalSections: true)
+        content.floatsControls = true
+        content.controlsHeightChanged = { reportedHeight = $0 }
+        let host = UIHostingController(rootView: content)
+        let window = show(host)
+        defer { window.isHidden = true; window.rootViewController = nil }
+        try await settle(window)
+
+        let composer = try XCTUnwrap(find("composer", in: host.view))
+        let controls = try XCTUnwrap(find("controls", in: host.view))
+        let attachments = try XCTUnwrap(find("attachments", in: host.view))
+        let composerFrame = composer.convert(composer.bounds, to: window)
+        let controlsFrame = controls.convert(controls.bounds, to: window)
+        let attachmentsFrame = attachments.convert(attachments.bounds, to: window)
+        XCTAssertGreaterThanOrEqual(composerFrame.maxY, controlsFrame.maxY - 1,
+            "The note must keep running beneath the glass bar")
+        XCTAssertLessThanOrEqual(attachmentsFrame.maxY, controlsFrame.minY + 1,
+            "Attachments sit on the bar, above its controls")
+        XCTAssertEqual(reportedHeight, controlsFrame.maxY - attachmentsFrame.minY, accuracy: 1,
+            "The editor's bottom inset must cover the attachments and controls")
+    }
+
     func testProgrammaticLiveTextFollowsTheEditorTailWithoutASeparateStrip() async throws {
         let editor = LiveTranscriptRenderingState()
         let host = UIHostingController(rootView: LiveTranscriptComposerHarness(editor: editor))
