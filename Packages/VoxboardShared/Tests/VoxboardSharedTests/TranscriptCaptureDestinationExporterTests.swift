@@ -1097,33 +1097,6 @@ final class TranscriptCaptureDestinationExporterTests: XCTestCase {
     private func index(of needle: String, in haystack: String) throws -> String.Index {
         try XCTUnwrap(haystack.range(of: needle)?.lowerBound)
     }
-}
-
-private actor InboxStateObservingWriter: CaptureMutationWriting {
-    let captureRootURL: URL
-    private let delegate = CoordinatedCaptureWriter(coordinator: ProcessLocalCaptureFileCoordinator.shared)
-    private(set) var observedState: CaptureInboxState?
-    private(set) var observedRequest: CaptureRequest?
-
-    init(captureRootURL: URL) {
-        self.captureRootURL = captureRootURL
-    }
-
-    func write(
-        _ mutation: MarkdownCaptureMutation,
-        to fileURL: URL
-    ) async throws -> CaptureWriteReceipt {
-        let inbox = CaptureInbox(
-            rootDirectoryURL: captureRootURL,
-            coordinator: ProcessLocalCaptureFileCoordinator.shared
-        )
-        observedState = try await inbox.state(of: mutation.requestID)
-        let requestURL = inbox.itemURL(for: mutation.requestID, state: .processing)
-        if let data = try? Data(contentsOf: requestURL) {
-            observedRequest = try? JSONDecoder().decode(CaptureRequest.self, from: data)
-        }
-        return try await delegate.write(mutation, to: fileURL)
-    }
 
     func test_retryDispositionMatchesWhatTheInboxDrainRetriesOnItsOwn() {
         let busy = CaptureFileBusyError(
@@ -1161,5 +1134,32 @@ private actor InboxStateObservingWriter: CaptureMutationWriting {
             ConfiguredTranscriptCaptureDestinationExporter.retryDisposition(for: CocoaError(.fileWriteNoPermission)),
             .needsUser
         )
+    }
+}
+
+private actor InboxStateObservingWriter: CaptureMutationWriting {
+    let captureRootURL: URL
+    private let delegate = CoordinatedCaptureWriter(coordinator: ProcessLocalCaptureFileCoordinator.shared)
+    private(set) var observedState: CaptureInboxState?
+    private(set) var observedRequest: CaptureRequest?
+
+    init(captureRootURL: URL) {
+        self.captureRootURL = captureRootURL
+    }
+
+    func write(
+        _ mutation: MarkdownCaptureMutation,
+        to fileURL: URL
+    ) async throws -> CaptureWriteReceipt {
+        let inbox = CaptureInbox(
+            rootDirectoryURL: captureRootURL,
+            coordinator: ProcessLocalCaptureFileCoordinator.shared
+        )
+        observedState = try await inbox.state(of: mutation.requestID)
+        let requestURL = inbox.itemURL(for: mutation.requestID, state: .processing)
+        if let data = try? Data(contentsOf: requestURL) {
+            observedRequest = try? JSONDecoder().decode(CaptureRequest.self, from: data)
+        }
+        return try await delegate.write(mutation, to: fileURL)
     }
 }
