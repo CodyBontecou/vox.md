@@ -271,6 +271,9 @@ struct CaptureEditorToolbar: View {
             }
             .defaultScrollAnchor(placesControlsLeading ? .leading : .trailing)
         }
+        // Contain first: an id set on the container alone would replace the
+        // ids of Speak, Record new and "•••" inside it.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("capture_bottom_bar")
         .background(showsBand ? Geist.bg : Color.clear)
     }
