@@ -24,6 +24,18 @@ class CaptureMediaToolsTest {
     }
 
     @Test
+    fun documentScannerSetupThatThrowsInsideMlKitReturnsNullInsteadOfCrashing() {
+        // Issue #276: GmsDocumentScanning.getClient threw this NPE from ML Kit's internals.
+        val request = documentScannerRequestOrNull<String> {
+            java.util.Objects.requireNonNull<Any>(null)
+            "unreachable"
+        }
+
+        assertNull(request)
+        assertEquals("intent", documentScannerRequestOrNull { "intent" })
+    }
+
+    @Test
     fun ocrIsASeparateBoundedHiddenArtifactAndNeverReplacesTheScan() {
         val payload = requireNotNull(scanOcrPayload("  <!-- Page 1 -->\nInvoice 42  "))
 
