@@ -53,6 +53,14 @@ nonisolated struct WatchRecordingInboxItem: Codable, Equatable, Identifiable, Se
     /// must never be silently reused against a different Files destination.
     var reservedOutputFolderBookmark: Data?
     var phase: WatchRecordingProcessingPhase
+    /// Delivered to the shared Capture inbox as a pending request that the
+    /// inbox drains deliver on their own (the note was busy, for example).
+    /// Cleared once that request completes.
+    var isWaitingInCaptureQueue: Bool
+    /// Log the recording in Activity stats when the queued Capture request
+    /// completes; set for audio-only captures, whose stats are not written by
+    /// transcription.
+    var recordsActivityOnCaptureDelivery: Bool
     var failureStage: WatchRecordingFailureStage?
     var statusMessage: String?
     var attemptCount: Int
@@ -106,6 +114,8 @@ nonisolated struct WatchRecordingInboxItem: Codable, Equatable, Identifiable, Se
         reservedOutputFilename: String? = nil,
         reservedOutputFolderBookmark: Data? = nil,
         phase: WatchRecordingProcessingPhase = .queued,
+        isWaitingInCaptureQueue: Bool = false,
+        recordsActivityOnCaptureDelivery: Bool = false,
         failureStage: WatchRecordingFailureStage? = nil,
         statusMessage: String? = nil,
         attemptCount: Int = 0,
@@ -129,6 +139,8 @@ nonisolated struct WatchRecordingInboxItem: Codable, Equatable, Identifiable, Se
         self.reservedOutputFilename = reservedOutputFilename
         self.reservedOutputFolderBookmark = reservedOutputFolderBookmark
         self.phase = phase
+        self.isWaitingInCaptureQueue = isWaitingInCaptureQueue
+        self.recordsActivityOnCaptureDelivery = recordsActivityOnCaptureDelivery
         self.failureStage = failureStage
         self.statusMessage = statusMessage
         self.attemptCount = attemptCount
@@ -154,6 +166,8 @@ nonisolated struct WatchRecordingInboxItem: Codable, Equatable, Identifiable, Se
         case reservedOutputFilename
         case reservedOutputFolderBookmark
         case phase
+        case isWaitingInCaptureQueue
+        case recordsActivityOnCaptureDelivery
         case failureStage
         case statusMessage
         case attemptCount
@@ -189,6 +203,14 @@ nonisolated struct WatchRecordingInboxItem: Codable, Equatable, Identifiable, Se
             reservedOutputFilename: try container.decodeIfPresent(String.self, forKey: .reservedOutputFilename),
             reservedOutputFolderBookmark: try container.decodeIfPresent(Data.self, forKey: .reservedOutputFolderBookmark),
             phase: phase,
+            isWaitingInCaptureQueue: try container.decodeIfPresent(
+                Bool.self,
+                forKey: .isWaitingInCaptureQueue
+            ) ?? false,
+            recordsActivityOnCaptureDelivery: try container.decodeIfPresent(
+                Bool.self,
+                forKey: .recordsActivityOnCaptureDelivery
+            ) ?? false,
             failureStage: try container.decodeIfPresent(WatchRecordingFailureStage.self, forKey: .failureStage),
             statusMessage: try container.decodeIfPresent(String.self, forKey: .statusMessage),
             attemptCount: try container.decodeIfPresent(Int.self, forKey: .attemptCount) ?? 0,
