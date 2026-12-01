@@ -3664,6 +3664,9 @@ struct MacSettingsView: View {
     private var visibilityModeRaw = MacAppVisibilityMode.dockAndMenuBar.rawValue
     @AppStorage(MacSoundEffects.storageKey, store: AppConstants.sharedDefaults)
     private var soundsEnabled = true
+    @AppStorage(MacAgentAccess.enabledKey, store: AppConstants.sharedDefaults)
+    private var agentAccessEnabled = false
+    @State private var copiedAgentCommand = false
     @State private var selectedDestination: MacSettingsDestination = .general
     @State private var launchesAtLogin = SMAppService.mainApp.status == .enabled
     @State private var launchAtLoginError: String?
@@ -4307,6 +4310,31 @@ struct MacSettingsView: View {
                         Toggle("Play sounds when recording starts, stops and sends", isOn: $soundsEnabled)
                             .toggleStyle(.checkbox)
                             .tint(MacBrand.accent) // white glyph on indigo, legible in dark
+                    }
+                    formRow("Agent access") {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Toggle("Let AI agents and the vox command control recording and read transcripts", isOn: $agentAccessEnabled)
+                                .toggleStyle(.checkbox)
+                                .tint(MacBrand.accent) // white glyph on indigo, legible in dark
+                            Text("Agents can start and stop recordings, record a meeting app by name, and search your transcripts. Connect Claude Code with:")
+                                .font(Geist.caption())
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            HStack(spacing: 8) {
+                                Text(MacAgentAccess.claudeCodeCommand)
+                                    .font(.system(.caption, design: .monospaced))
+                                    .textSelection(.enabled)
+                                    .lineLimit(2)
+                                Button(copiedAgentCommand ? "Copied" : "Copy") {
+                                    NSPasteboard.general.clearContents()
+                                    NSPasteboard.general.setString(MacAgentAccess.claudeCodeCommand, forType: .string)
+                                    copiedAgentCommand = true
+                                }
+                                .accessibilityIdentifier("agent-access-copy-command")
+                            }
+                            .disabled(!agentAccessEnabled)
+                        }
+                        .accessibilityIdentifier("agent-access-settings")
                     }
                     if let launchAtLoginError {
                         formRow("") {

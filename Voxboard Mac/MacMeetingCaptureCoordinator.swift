@@ -16,6 +16,7 @@ protocol MacMeetingCaptureCoordinating: AnyObject {
     var warnings: [String] { get }
     var interruptionHandler: (@MainActor @Sendable (String) -> Void)? { get set }
     func presentApplicationPicker(delivery: RecordingJobDelivery, modelID: String, fallbackModelID: String?, language: String, draftRequestID: UUID?) async throws
+    func startCapturingApplication(matching query: String, delivery: RecordingJobDelivery, modelID: String, fallbackModelID: String?, language: String, draftRequestID: UUID?) async throws
     func stop() async -> MacMeetingCaptureCoordinator.Result?
 }
 
@@ -120,6 +121,64 @@ final class MacMeetingCaptureCoordinator: NSObject, MacMeetingCaptureCoordinatin
         }
     }
 
+    /// Starts a meeting capture of a running application chosen by name or
+    /// bundle identifier, without the system picker. Used by the agent
+    /// interface (`vox` CLI / MCP and App Intents). Unlike the picker, this
+    /// reads `SCShareableContent`, so macOS asks for Screen & System Audio
+    /// Recording permission the first time.
+    func startCapturingApplication(
+        matching query: String,
+        delivery: RecordingJobDelivery,
+        modelID: String,
+        fallbackModelID: String?,
+        language: String,
+        draftRequestID: UUID?
+    ) async throws {
+        do { try lifecycle.beginSelection() } catch { throw CaptureError.invalidState }
+        resetForNewSession()
+        pendingDelivery = delivery
+        pendingModelID = modelID
+        pendingFallbackModelID = fallbackModelID
+        pendingLanguage = language
+        pendingDraftRequestID = draftRequestID
+        do {
+            let content: SCShareableContent
+            do {
+                content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
+            } catch {
+                throw CaptureError.screenRecordingPermissionRequired(error.localizedDescription)
+            }
+            let ownBundleID = Bundle.main.bundleIdentifier
+            let candidates = content.applications.filter { $0.bundleIdentifier != ownBundleID }
+            guard let application = Self.matchApplication(query, in: candidates) else {
+                throw CaptureError.applicationNotFound(query)
+            }
+            guard let display = content.displays.first else { throw CaptureError.applicationNotFound(query) }
+            let filter = SCContentFilter(display: display, including: [application], exceptingWindows: [])
+            try await begin(filter: filter, knownApplication: application)
+        } catch {
+            await cleanupAfterFailedBegin()
+            state = .failed(error.localizedDescription)
+            lifecycle.reset()
+            throw error
+        }
+    }
+
+    /// Exact bundle id, then exact name, then name prefix, then substring of
+    /// name or bundle id. Case-insensitive. Exact matches win so "Zoom" does
+    /// not pick a helper process whose name merely contains it.
+    nonisolated static func matchApplication(_ query: String, in applications: [SCRunningApplication]) -> SCRunningApplication? {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !needle.isEmpty else { return nil }
+        let entries = applications.map { (app: $0, name: $0.applicationName.lowercased(), bundle: $0.bundleIdentifier.lowercased()) }
+        if let hit = entries.first(where: { $0.bundle == needle }) { return hit.app }
+        if let hit = entries.first(where: { $0.name == needle }) { return hit.app }
+        if let hit = entries.filter({ $0.name.hasPrefix(needle) }).min(by: { $0.name.count < $1.name.count }) { return hit.app }
+        if let hit = entries.filter({ $0.name.contains(needle) || $0.bundle.contains(needle) })
+            .min(by: { $0.name.count < $1.name.count }) { return hit.app }
+        return nil
+    }
+
     func stop() async -> Result? {
         if let stopTask { return await stopTask.value }
         guard lifecycle.requestStop() else { return nil }
@@ -150,14 +209,20 @@ final class MacMeetingCaptureCoordinator: NSObject, MacMeetingCaptureCoordinatin
         clearMicrophoneObservers()
     }
 
-    private func begin(filter: SCContentFilter) async throws {
+    private func begin(filter: SCContentFilter, knownApplication: SCRunningApplication? = nil) async throws {
         try lifecycle.beginPreparing()
         state = .preparing
         guard let root = AppConstants.recordingsDirectoryURL else { throw CaptureError.storageUnavailable }
         let directory = root.appendingPathComponent("meeting-\(sessionID.uuidString.lowercased())", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         directoryURL = directory
-        let application = try await resolveApplication(for: filter)
+        let resolvedApplication: SCRunningApplication?
+        if let knownApplication {
+            resolvedApplication = knownApplication
+        } else {
+            resolvedApplication = try await resolveApplication(for: filter)
+        }
+        let application = resolvedApplication
         selectedApplicationName = application?.applicationName ?? String(localized: "Selected application")
         selectedApplicationBundleIdentifier = application?.bundleIdentifier
         let manifest = MeetingCaptureManifest(
@@ -489,8 +554,12 @@ final class MacMeetingCaptureCoordinator: NSObject, MacMeetingCaptureCoordinatin
 
     enum CaptureError: LocalizedError {
         case storageUnavailable, microphoneUnavailable, pickerCancelled, invalidState
+        case applicationNotFound(String)
+        case screenRecordingPermissionRequired(String)
         var errorDescription: String? {
             switch self {
+            case .applicationNotFound(let query): String(localized: "No running application matches “\(query)”. Open the meeting app first.")
+            case .screenRecordingPermissionRequired(let detail): String(localized: "Vox.md needs Screen & System Audio Recording permission to record an app without the picker. Allow it in System Settings → Privacy & Security, then try again. (\(detail))")
             case .storageUnavailable: String(localized: "Meeting storage is unavailable.")
             case .microphoneUnavailable: String(localized: "The microphone could not be started.")
             case .pickerCancelled: String(localized: "Application selection was cancelled.")

@@ -4,7 +4,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 import VoxboardShared
 
-@main
+/// Launched from `VoxMacEntryPoint` (MacAgentCLI.swift), which handles the
+/// `vox` agent commands before AppKit starts.
 struct VoxboardMacApp: App {
     @NSApplicationDelegateAdaptor(VoxboardMacAppDelegate.self) private var appDelegate
     @State private var modelManager = ModelManager()
@@ -114,6 +115,15 @@ struct VoxboardMacApp: App {
         _recorder = State(initialValue: recorder)
         _quickCaptureViewModel = State(initialValue: quickCaptureViewModel)
         _windowCoordinator = State(initialValue: windowCoordinator)
+
+        MacAgentController.shared.configure(
+            recorder: recorder,
+            modelManager: modelManager,
+            usageTracker: usage,
+            quickCaptureViewModel: quickCaptureViewModel,
+            windowCoordinator: windowCoordinator,
+            transcriptStore: store
+        )
 
         #if DEBUG
         ReviewPromptManager.shared.applyDebugSeedIfRequested()

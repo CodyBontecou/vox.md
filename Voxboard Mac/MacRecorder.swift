@@ -201,7 +201,8 @@ final class MacRecorder {
         modelManager: ModelManager,
         flowId: String,
         completionMode: MacRecordingCompletionMode,
-        draftRequestID: UUID? = nil
+        draftRequestID: UUID? = nil,
+        applicationQuery: String? = nil
     ) async {
         guard !isRecording, !isCaptureStarting, !isMeetingCaptureFinalizing else { return }
         isCaptureStarting = true
@@ -220,13 +221,24 @@ final class MacRecorder {
         activeDraftRequestID = draftRequestID
         activeRecordingJobID = UUID()
         do {
-            try await meetingCapture.presentApplicationPicker(
-                delivery: completionMode.recordingJobDelivery,
-                modelID: modelManager.selectedModelId,
-                fallbackModelID: modelManager.preferredFallbackModelID,
-                language: modelManager.selectedLanguage,
-                draftRequestID: draftRequestID
-            )
+            if let applicationQuery {
+                try await meetingCapture.startCapturingApplication(
+                    matching: applicationQuery,
+                    delivery: completionMode.recordingJobDelivery,
+                    modelID: modelManager.selectedModelId,
+                    fallbackModelID: modelManager.preferredFallbackModelID,
+                    language: modelManager.selectedLanguage,
+                    draftRequestID: draftRequestID
+                )
+            } else {
+                try await meetingCapture.presentApplicationPicker(
+                    delivery: completionMode.recordingJobDelivery,
+                    modelID: modelManager.selectedModelId,
+                    fallbackModelID: modelManager.preferredFallbackModelID,
+                    language: modelManager.selectedLanguage,
+                    draftRequestID: draftRequestID
+                )
+            }
             guard !meetingWasInterruptedDuringStart else { return }
             isRecording = true
             isMeetingRecording = true
