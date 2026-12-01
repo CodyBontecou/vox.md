@@ -3681,6 +3681,47 @@ extension QuickCaptureViewModel {
         await liveNote?.checkDisk()
     }
 
+    /// The Autosave setting: switches between Live Notes and the classic
+    /// Send-and-clear flow. Turning it off saves and closes the open note,
+    /// like New note, and leaves a blank composer; unsaved words that never
+    /// reached a file stay in the draft for Send. Returns `false`, changing
+    /// nothing, while a recording, its transcripts or a save are still on
+    /// the way; the caller tries again later.
+    @discardableResult
+    func setLiveNotesEnabled(_ enabled: Bool) async -> Bool {
+        // Load first: it restores an open note, which turning off must close.
+        await load()
+        guard enabled != liveNotesEnabled else { return true }
+        guard canSwitchLiveNotesMode else { return false }
+        if enabled {
+            liveNotesEnabled = true
+            await restoreLiveNoteIfNeeded()
+            scheduleAutoFirstSave()
+            return true
+        }
+        autoFirstSaveTask?.cancel()
+        autoFirstSaveTask = nil
+        if liveNote != nil {
+            await startNewNote()
+            guard liveNote == nil else { return false }
+        }
+        // Reopen would bind a file again.
+        lastClosedNote = nil
+        liveNoteFirstSaveBlocked = false
+        liveNotesEnabled = false
+        return true
+    }
+
+    /// No recording, transcript or save is mid-flight, so the mode can change
+    /// without a transcript landing in the wrong place.
+    var canSwitchLiveNotesMode: Bool {
+        liveRecordedTranscriptSessionID == nil
+            && liveRecordedTranscriptPreview == nil
+            && currentParkedRecordedTranscripts.isEmpty
+            && !isSubmitting
+            && closingNoteFlush == nil
+    }
+
     /// New note: save and close the open file, then start a blank note.
     func startNewNote() async {
         autoFirstSaveTask?.cancel()
@@ -3755,8 +3796,11 @@ extension QuickCaptureViewModel {
         let draftStore = self.draftStore
         let flush = Task { await session.flush() }
         closingNoteFlush = flush
-        Task {
+        Task { [weak self] in
             await flush.value
+            // Cleared like New note does: the Autosave setting waits for no
+            // close in flight, and never applied after a preset switch.
+            if self?.closingNoteFlush == flush { self?.closingNoteFlush = nil }
             try? await draftStore?.complete(draftID: closedDraftID)
         }
         draft = CaptureDraft(voxID: draft.voxID, destinationSelectionMode: .inherited)

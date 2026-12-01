@@ -37,6 +37,7 @@ struct MetaSettingsView: View {
     @State private var surfaceRevision = 0
     @State private var vocabularyRevision = 0
     @State private var showsWatchSetup = false
+    @AppStorage(CapturePreferenceKeys.autosave) private var autosaveEnabled = true
     private let watchSetupHandoff = WatchSetupHandoffRouter.shared
 
     var body: some View {
@@ -194,6 +195,13 @@ struct MetaSettingsView: View {
             ) {
                 CapturePresetSettingsView()
             }
+            rowDivider
+            toggleRow(
+                "Autosave",
+                description: "Save notes to your vault as you type and keep editing the file. Off: notes save when you tap Send.",
+                isOn: $autosaveEnabled,
+                identifier: "settings_autosave"
+            )
         }
     }
 
@@ -786,7 +794,8 @@ struct MetaSettingsView: View {
     private func toggleRow(
         _ title: LocalizedStringKey,
         description: LocalizedStringKey,
-        isOn: Binding<Bool>
+        isOn: Binding<Bool>,
+        identifier: String? = nil
     ) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
@@ -804,6 +813,7 @@ struct MetaSettingsView: View {
                 .tint(Geist.accent)
                 .accessibilityLabel(title)
                 .accessibilityHint(description)
+                .accessibilityIdentifier(identifier ?? "")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)

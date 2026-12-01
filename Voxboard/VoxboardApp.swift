@@ -86,6 +86,8 @@ struct VoxboardApp: App {
         )
         let captureViewModel = QuickCaptureViewModel(requestProcessor: captureRequestProcessor)
         // Live Notes: the iOS composer saves into the preset's file and keeps editing it.
+        // Starts on so a note open at the last launch is restored; RootView then
+        // applies the Autosave setting, which closes that note when it is off.
         captureViewModel.liveNotesEnabled = true
         _quickCaptureViewModel = State(initialValue: captureViewModel)
 

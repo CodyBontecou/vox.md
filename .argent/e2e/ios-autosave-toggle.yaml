@@ -1,0 +1,198 @@
+# Autosave setting (Settings > Vault > Autosave). On by default: the
+# composer is a Live Note that saves into the route's file as you type.
+# Checks: turning it off closes the open note (no Saved pill, New note
+# replaced by Send, blank composer), typed words then stay in the composer
+# past the autosave delay, and turning it back on gives those words their
+# first save and brings New note back.
+#
+# Prerequisites: iOS simulator (iPhone 18 Pro Max layout) with a DEBUG build
+#   of Vox.md (bontecou.Voxboard) installed, Autosave at its default (on),
+#   and microphone access already granted (a fresh install asks on launch and
+#   the system alert hides the app's tree).
+#   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault and opens
+#   today's Meetings note.
+# Side effects: the demo seed appends its "Project sync" entry to today's
+#   Meetings note on every launch, and this test appends an "Autosave off
+#   check" entry to it. The run ends with Autosave back on.
+#   Uninstall the app to reset.
+# Selectors: as in ios-capture-bar-button-labels.yaml, the runner's directive
+#   tree carries none of these SwiftUI ids, so checks stay raw
+#   `tool: await-ui-element` steps. Taps the recorder could only derive as
+#   the editor or a bare role (the header gear, Done, the Autosave switch and
+#   Settings' back button) are documented coordinates from `describe` on an
+#   iPhone 18 Pro Max. Every tap is followed by a check, so a mis-hit fails
+#   the run.
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`).
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the seeded demo vault. Expect the open note to
+      show Saved (autosave on by default)
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_new_note
+      timeoutMs: 5000
+  - echo: Open Settings from the capture header. Expect the Autosave toggle, on
+  # Coordinate tap: Settings gear `capture_settings`, frame
+  # (0.855,0.073,0.100,0.046). The recorder resolved it to the editor beneath.
+  - tap:
+      x: 0.905
+      y: 0.096
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_autosave
+      timeoutMs: 5000
+  - echo: Turn Autosave off. Expect its value 0
+  # Coordinate tap: the Autosave switch `settings_autosave`, frame
+  # (0.793,0.396,0.139,0.029). The recorder resolved it to the scroll bar.
+  - tap:
+      x: 0.862
+      y: 0.41
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings_autosave
+      expectedText: Autosave 0
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: "Back to Capture. Expect the note closed: no Saved pill, no New note, Send
+      shown instead"
+  # Coordinate tap: Settings' back button `signal.back`, frame
+  # (0.045,0.073,0.100,0.046). The recorder resolved it to the scroll area.
+  - tap:
+      x: 0.095
+      y: 0.096
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: quick_capture_text
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: quick_capture_submit
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_new_note
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: live_note_status
+      timeoutMs: 5000
+  - tool: screenshot
+    args:
+      scale: 0.5
+  - echo: Type a line with autosave off. Expect it to stay in the composer (no Saved
+      pill) past the 1.5 s autosave delay
+  - tap:
+      id: quick_capture_text
+  - tool: keyboard
+    args:
+      text: Autosave off check
+  # The 4 s delay outlasts the 1.5 s autosave pause, so a save would show.
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: Autosave off check
+      timeoutMs: 5000
+    delayMs: 4000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: live_note_status
+      timeoutMs: 3000
+  - echo: Dismiss the keyboard, open Settings and turn Autosave back on
+  # Coordinate tap: Done `capture_done_typing`, frame
+  # (0.820,0.073,0.134,0.046). The recorder resolved it to the editor beneath.
+  - tap:
+      x: 0.887
+      y: 0.096
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 5000
+  # Coordinate tap: Settings gear, as above.
+  - tap:
+      x: 0.905
+      y: 0.096
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings_autosave
+      expectedText: Autosave 0
+      textMatch: equals
+      timeoutMs: 5000
+  # Coordinate tap: the Autosave switch, as above.
+  - tap:
+      x: 0.862
+      y: 0.41
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings_autosave
+      expectedText: Autosave 1
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Back to Capture. Expect the waiting line to get its first save (Saved
+      pill) and New note back
+  # Coordinate tap: Settings' back button, as above.
+  - tap:
+      x: 0.095
+      y: 0.096
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 15000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_new_note
+      timeoutMs: 5000
+  - tool: screenshot
+    args:
+      scale: 0.5
