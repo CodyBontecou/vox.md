@@ -10,6 +10,7 @@ import android.view.Surface
 import android.view.TextureView
 import android.widget.ImageView
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -73,17 +74,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import java.util.Locale
 import kotlinx.coroutines.launch
+import md.vox.android.ui.GeistFontFamily
+import md.vox.android.ui.GeistMonoFontFamily
 import md.vox.android.ui.Signal
 import md.vox.android.ui.SignalColors
-import androidx.compose.foundation.Image
-import java.util.Locale
 
 /**
  * Plain-text What's New sheet driven by `CHANGELOG.md` (Android port of iOS `ChangelogSheet`).
@@ -187,7 +188,7 @@ internal fun ChangelogSheet(
     }
 }
 
-private val Mono = FontFamily.Monospace
+private val Mono = GeistMonoFontFamily
 
 private fun mono(size: Int, weight: FontWeight = FontWeight.Normal, tracking: Double = 0.0) =
     TextStyle(fontFamily = Mono, fontSize = size.sp, fontWeight = weight, letterSpacing = tracking.em)
@@ -403,7 +404,7 @@ private fun ChangelogEntryView(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 entry.text,
-                style = TextStyle(fontFamily = FontFamily.Default, fontSize = 16.sp, lineHeight = 23.sp),
+                style = TextStyle(fontFamily = GeistFontFamily, fontSize = 16.sp, lineHeight = 23.sp),
                 color = c.text,
             )
             entry.media?.let { media ->
@@ -462,7 +463,7 @@ private fun ChangelogFooter(isShowingAll: Boolean, onContinue: () -> Unit, onFul
         ) {
             Text(
                 voxString("Continue"),
-                style = TextStyle(fontFamily = FontFamily.Default, fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
+                style = TextStyle(fontFamily = GeistFontFamily, fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
                 color = Color.White,
             )
         }
@@ -478,7 +479,7 @@ private fun ChangelogFooter(isShowingAll: Boolean, onContinue: () -> Unit, onFul
             ) {
                 Text(
                     voxString("Full changelog"),
-                    style = TextStyle(fontFamily = FontFamily.Default, fontSize = 15.sp),
+                    style = TextStyle(fontFamily = GeistFontFamily, fontSize = 15.sp),
                     color = c.tint,
                 )
             }
