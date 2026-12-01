@@ -80,6 +80,11 @@ final class QuickCaptureViewModel {
     /// frontmatter (e.g. location metadata) or earlier entries, and the
     /// editor scrolled up there (#204). A new value per binding.
     private(set) var liveNoteBoundCaret: LiveNoteBoundCaret?
+    /// The open note was reloaded from disk (changed in another app or on
+    /// another device). The editor maps its caret from `oldText` to
+    /// `newText` so typing continues beside the same words; keeping the
+    /// bare offset put new words in the wrong place in the file.
+    private(set) var liveNoteExternalReload: LiveNoteTextReplacement?
     @ObservationIgnored private var autoFirstSaveTask: Task<Void, Never>?
     /// Live preview embeds: the open note's vault, kept in security scope
     /// while the note is open, and resolved embed files by target.
@@ -3588,10 +3593,18 @@ extension QuickCaptureViewModel {
                 .trimmingCharacters(in: .whitespacesAndNewlines)
         }
         let fileText = snapshot?.text ?? receipt.renderedEntry ?? submittedDraft.text
-        var editorText = fileText
-        if !remainder.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            editorText += (editorText.hasSuffix("\n") ? "\n" : "\n\n") + remainder
-        }
+        // Words typed during the save continue this entry: they go right
+        // after it, which for a Top (prepend) preset is the top of the file,
+        // not the end of it.
+        let entryIsAtTop = (submittedDraft.placementOverride
+            ?? destinations.first(where: { $0.id == destinationID })?.placement) == .prepend
+        let placed = Self.placingTypedRemainder(
+            remainder,
+            in: fileText,
+            renderedEntry: receipt.renderedEntry,
+            entryIsAtTop: entryIsAtTop
+        )
+        var editorText = placed.text
         var next = CaptureDraft(voxID: presetID, destinationSelectionMode: .inherited)
         // Takes already in the note stay de-duplicated on a queue retry.
         next.appliedRecordingTranscriptIDs = draft.appliedRecordingTranscriptIDs
@@ -3620,11 +3633,10 @@ extension QuickCaptureViewModel {
         // The successor is in place; waiting saves now write it.
         finishDraftReplacement()
         // Same update as the text, so the editor never shows the stale caret.
-        liveNoteBoundCaret = LiveNoteBoundCaret(utf16Offset: Self.boundNoteCaretOffset(
-            editorText: editorText,
-            fileText: fileText,
-            renderedEntry: receipt.renderedEntry
-        ))
+        // Recording previews reattach at the end, and the caret follows them.
+        liveNoteBoundCaret = LiveNoteBoundCaret(utf16Offset: editorText == placed.text
+            ? placed.caretOffset
+            : (editorText as NSString).length)
         try await draftStore.save(draft)
         // Highlight the entry only when the file holds more than it (daily
         // notes, fixed notes): a new note *is* the entry.
@@ -3649,23 +3661,34 @@ extension QuickCaptureViewModel {
         )
     }
 
-    /// The caret after the first save loads the whole file: the end of the
-    /// editor when words typed during the save were appended after the file,
-    /// otherwise just past this capture's entry in the file (the last match,
-    /// as append presets add at the end), else the end of the file.
-    nonisolated static func boundNoteCaretOffset(
-        editorText: String,
-        fileText: String,
-        renderedEntry: String?
-    ) -> Int {
-        let editorEnd = (editorText as NSString).length
-        let fileEnd = (fileText as NSString).length
-        guard editorEnd == fileEnd else { return editorEnd }
+    /// The editor text after the first save: the file, with words typed
+    /// during the save inserted just after this capture's entry, and the
+    /// caret after them (or after the entry when nothing was typed).
+    /// The entry is the first match for a Top preset and the last match
+    /// otherwise; when it can't be found, the words go at the end.
+    nonisolated static func placingTypedRemainder(
+        _ remainder: String,
+        in fileText: String,
+        renderedEntry: String?,
+        entryIsAtTop: Bool
+    ) -> (text: String, caretOffset: Int) {
+        let file = fileText as NSString
         let entry = renderedEntry?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        guard !entry.isEmpty else { return fileEnd }
-        let range = (fileText as NSString).range(of: entry, options: .backwards)
-        guard range.location != NSNotFound else { return fileEnd }
-        return range.location + range.length
+        var entryEnd = file.length
+        if !entry.isEmpty {
+            let range = file.range(of: entry, options: entryIsAtTop ? [] : .backwards)
+            if range.location != NSNotFound { entryEnd = range.upperBound }
+        }
+        let typed = remainder.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !typed.isEmpty else { return (fileText, entryEnd) }
+        let before = file.substring(to: entryEnd)
+        let after = file.substring(from: entryEnd)
+        // At the very end, keep the old join: one blank line after the file.
+        let separator = after.isEmpty && before.hasSuffix("\n")
+            ? (before.hasSuffix("\n\n") ? "" : "\n")
+            : "\n\n"
+        let inserted = separator + typed
+        return (before + inserted + after, entryEnd + (inserted as NSString).length)
     }
 
     private func attachLiveNote(binding: LiveNoteBinding, text: String) {
@@ -3674,7 +3697,10 @@ extension QuickCaptureViewModel {
         }
         session.applyExternalText = { [weak self] text in
             guard let self else { return }
+            let oldText = self.draft.text
             self.draft.text = text
+            // Same update as the text, so the editor never types at the stale offset.
+            self.liveNoteExternalReload = LiveNoteTextReplacement(oldText: oldText, newText: text)
             Task { try? await self.persistDurableDraft() }
         }
         let store = liveNoteBindingStore
@@ -4440,6 +4466,40 @@ extension QuickCaptureViewModel {
 struct LiveNoteBoundCaret: Equatable {
     let id = UUID()
     let utf16Offset: Int
+}
+
+/// The composer's text replaced from disk; see `liveNoteExternalReload`.
+struct LiveNoteTextReplacement: Equatable {
+    let id = UUID()
+    let oldText: String
+    let newText: String
+
+    /// Maps a selection in `oldText` to the same place in `newText`: text
+    /// before the change keeps its offset, text after it shifts by the
+    /// change's length, and a caret inside the changed span goes to its end.
+    func mapping(_ selection: NSRange) -> NSRange {
+        let old = Array(oldText.utf16), new = Array(newText.utf16)
+        var prefix = 0
+        let limit = min(old.count, new.count)
+        while prefix < limit, old[prefix] == new[prefix] { prefix += 1 }
+        var suffix = 0
+        while suffix < limit - prefix,
+              old[old.count - 1 - suffix] == new[new.count - 1 - suffix] { suffix += 1 }
+        // Never split a surrogate pair.
+        if prefix > 0, prefix < new.count, UTF16.isTrailSurrogate(new[prefix]) { prefix -= 1 }
+        if suffix > 0, new.count - suffix > 0, UTF16.isTrailSurrogate(new[new.count - suffix]) { suffix -= 1 }
+        let oldChangeEnd = old.count - suffix
+        let newChangeEnd = new.count - suffix
+        func map(_ offset: Int) -> Int {
+            let offset = min(max(offset, 0), old.count)
+            if offset <= prefix { return offset }
+            if offset >= oldChangeEnd { return offset - oldChangeEnd + newChangeEnd }
+            return newChangeEnd
+        }
+        let start = map(selection.location)
+        let end = map(selection.location + selection.length)
+        return NSRange(location: start, length: max(0, end - start))
+    }
 }
 
 /// The capture view's mode line: "New note", "Editing <title>" or

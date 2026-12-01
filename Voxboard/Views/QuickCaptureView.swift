@@ -1156,6 +1156,12 @@ struct QuickCaptureView: View {
                     guard let caret else { return }
                     composerSelection = NSRange(location: caret.utf16Offset, length: 0)
                 }
+                .onChange(of: viewModel.liveNoteExternalReload) { _, reload in
+                    // The file changed elsewhere and was reloaded: keep the
+                    // caret beside the same words, not at the same offset.
+                    guard let reload else { return }
+                    composerSelection = reload.mapping(composerSelection)
+                }
         }
     }
 
