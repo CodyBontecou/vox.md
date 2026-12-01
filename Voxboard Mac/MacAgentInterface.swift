@@ -375,19 +375,15 @@ final class MacAgentController {
             throw MacAgentError.failed("Recording needs Vox.md Unlimited. Open Vox.md → Settings → Access.")
         }
         let flow = try resolveRoute(route)
-        MacAgentLog.debug("start: loading capture view model")
         await quickCaptureViewModel.load()
-        MacAgentLog.debug("start: claiming capture route")
         guard let operation = quickCaptureViewModel.beginCaptureRouteOperation() else {
             throw MacAgentError.failed("The Capture window is busy. Finish or clear the current capture first.")
         }
         defer { quickCaptureViewModel.endCaptureRouteOperation(operation) }
-        MacAgentLog.debug("start: microphone permission")
         // Never wait on a permission dialog the agent cannot see: macOS keeps
         // it open until a person answers, and the app takes no other agent
         // requests meanwhile. Ask, return, and let the agent retry.
         let micStatus = AVCaptureDevice.authorizationStatus(for: .audio)
-        MacAgentLog.debug("start: microphone status \(micStatus.rawValue)")
         switch micStatus {
         case .authorized:
             break
@@ -398,12 +394,10 @@ final class MacAgentController {
             throw MacAgentError.failed("Microphone access is off. Allow Vox.md in System Settings → Privacy & Security → Microphone.")
         }
         recorder.lastError = nil
-        MacAgentLog.debug("start: starting \(source.rawValue) on route \(flow.id)")
 
         switch source {
         case .microphone:
             recorder.startRecording(modelManager: modelManager, flowId: flow.id, completionMode: nil)
-            MacAgentLog.debug("start: recorder returned, recording=\(recorder.isRecording) error=\(recorder.lastError ?? "none")")
         case .meeting:
             let query = app?.trimmingCharacters(in: .whitespacesAndNewlines)
             if let query, !query.isEmpty {
