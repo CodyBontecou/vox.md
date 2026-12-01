@@ -139,11 +139,7 @@ struct CaptureThumbRail: View {
             .scrollIndicatorsFlash(onAppear: true)
             .scrollDismissesKeyboard(.never)
             .scrollBounceBehavior(.basedOnSize)
-            .onScrollGeometryChange(for: Bool.self) { geometry in
-                geometry.visibleRect.minY > 0.5
-            } action: { _, hidden in
-                columnHidesTop = hidden
-            }
+            .modifier(TopOverflowTracking(hidesTop: $columnHidesTop))
             .onAppear { scroller.scrollTo(selectedID) }
             .mask {
                 VStack(spacing: 0) {
@@ -235,6 +231,24 @@ struct CaptureThumbRail: View {
         .accessibilityLabel(Text(verbatim: profile.accessibilityName))
         .accessibilityAddTraits(isOn ? [.isSelected, .isButton] : .isButton)
         .accessibilityIdentifier("capture_route_rail_\(profile.id)")
+    }
+}
+
+/// Tracks whether the column is scrolled past its top edge. Scroll geometry
+/// needs iOS 18; on iOS 17 the top edge stays unfaded.
+private struct TopOverflowTracking: ViewModifier {
+    @Binding var hidesTop: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, macOS 15.0, *) {
+            content.onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.visibleRect.minY > 0.5
+            } action: { _, hidden in
+                hidesTop = hidden
+            }
+        } else {
+            content
+        }
     }
 }
 
