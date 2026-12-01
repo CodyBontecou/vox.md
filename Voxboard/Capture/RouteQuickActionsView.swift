@@ -12,12 +12,20 @@ import VoxboardShared
 struct RouteQuickActionsView: View {
     let presetID: String
     @Bindable var preferences: CaptureToolbarPreferences
+    /// The large "Quick actions" title. Off when pushed from the capture
+    /// screen's Quick actions sheet, whose navigation bar already says it.
+    var showsLargeTitle = true
 
     @State private var editMode: EditMode = .active
 
-    init(presetID: String, preferences: CaptureToolbarPreferences = .shared) {
+    init(
+        presetID: String,
+        preferences: CaptureToolbarPreferences = .shared,
+        showsLargeTitle: Bool = true
+    ) {
         self.presetID = presetID
         self.preferences = preferences
+        self.showsLargeTitle = showsLargeTitle
     }
 
     private var pinned: [CaptureToolbarAction] {
@@ -32,9 +40,11 @@ struct RouteQuickActionsView: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Quick actions")
-                        .font(Geist.display(28))
-                        .foregroundStyle(Geist.text)
+                    if showsLargeTitle {
+                        Text("Quick actions")
+                            .font(Geist.display(28))
+                            .foregroundStyle(Geist.text)
+                    }
                     Text("Shown above the keyboard when you type into **\(routeName)**. Pin as many as you like — the row scrolls sideways. Everything else stays under •••.")
                         .font(Geist.body(.subheadline))
                         .foregroundStyle(Geist.muted)

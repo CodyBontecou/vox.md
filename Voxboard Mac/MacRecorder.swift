@@ -111,6 +111,12 @@ final class MacRecorder {
             || isCaptureStarting || isMeetingCaptureFinalizing
             || recordingQueue.isCaptureActive || recordingQueue.isProcessing
     }
+    /// A stopped recording is still being finalized, transcribed or delivered.
+    /// Covers the recording queue, which `isTranscribing` alone does not.
+    var isProcessingRecording: Bool {
+        isTranscribing || isExporting || isMeetingCaptureFinalizing
+            || recordingQueue?.isProcessing == true
+    }
     var recordingDuration: TimeInterval = 0
     /// Rolling microphone levels (0…1, oldest first) for live waveforms,
     /// sampled ten times a second while recording.
@@ -201,7 +207,8 @@ final class MacRecorder {
         modelManager: ModelManager,
         flowId: String,
         completionMode: MacRecordingCompletionMode,
-        draftRequestID: UUID? = nil
+        draftRequestID: UUID? = nil,
+        applicationQuery: String? = nil
     ) async {
         guard !isRecording, !isCaptureStarting, !isMeetingCaptureFinalizing else { return }
         isCaptureStarting = true
@@ -220,13 +227,24 @@ final class MacRecorder {
         activeDraftRequestID = draftRequestID
         activeRecordingJobID = UUID()
         do {
-            try await meetingCapture.presentApplicationPicker(
-                delivery: completionMode.recordingJobDelivery,
-                modelID: modelManager.selectedModelId,
-                fallbackModelID: modelManager.preferredFallbackModelID,
-                language: modelManager.selectedLanguage,
-                draftRequestID: draftRequestID
-            )
+            if let applicationQuery {
+                try await meetingCapture.startCapturingApplication(
+                    matching: applicationQuery,
+                    delivery: completionMode.recordingJobDelivery,
+                    modelID: modelManager.selectedModelId,
+                    fallbackModelID: modelManager.preferredFallbackModelID,
+                    language: modelManager.selectedLanguage,
+                    draftRequestID: draftRequestID
+                )
+            } else {
+                try await meetingCapture.presentApplicationPicker(
+                    delivery: completionMode.recordingJobDelivery,
+                    modelID: modelManager.selectedModelId,
+                    fallbackModelID: modelManager.preferredFallbackModelID,
+                    language: modelManager.selectedLanguage,
+                    draftRequestID: draftRequestID
+                )
+            }
             guard !meetingWasInterruptedDuringStart else { return }
             isRecording = true
             isMeetingRecording = true
@@ -292,6 +310,8 @@ final class MacRecorder {
             )
             startDurationTimer()
             CapturePresetStore.selectFlow(id: flowId)
+        } else if AVCaptureDevice.default(for: .audio) == nil {
+            lastError = String(localized: "No microphone found. Connect a microphone, then try again.")
         } else {
             lastError = String(localized: "Could not access the microphone. Check macOS Privacy & Security settings.")
         }
@@ -1364,7 +1384,9 @@ final class MacRecorder {
                 let remoteTurns = diarization.turns.map { turn in
                     TranscriptSpeakerTurn(speaker: turn.speaker + 1, text: turn.text, startTime: turn.startTime, endTime: turn.endTime, role: .remoteAnonymous)
                 }
-                turns = (turns.filter { $0.role == .local } + remoteTurns).sorted { $0.startTime < $1.startTime }
+                turns = (turns.filter { $0.role == .local } + remoteTurns)
+                    .sorted { $0.startTime < $1.startTime }
+                    .mergingAdjacentSpeakerTurns()
             } catch { warnings.append("Remote speaker identification was skipped: \(error.localizedDescription)") }
         }
         let rendered = MeetingTranscriptAssembler.renderedText(from: turns)
@@ -2176,10 +2198,14 @@ final class MacRecorder {
 
     private func startDurationTimer() {
         durationTimer?.invalidate()
+        // Meetings record through ScreenCaptureKit, not `recorder`, and can't
+        // pause, so their duration is wall-clock time since the start.
+        let meetingStartedAt = isMeetingRecording ? Date() : nil
         durationTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                self.recordingDuration = self.recorder.recordingDuration
+                self.recordingDuration = meetingStartedAt.map { Date().timeIntervalSince($0) }
+                    ?? self.recorder.recordingDuration
                 let level: Float = self.isMeetingRecording
                     ? Float(self.meetingCapture.microphoneLevel)
                     : (self.isRecordingPaused ? 0 : self.levelMeter.consumeLevel())

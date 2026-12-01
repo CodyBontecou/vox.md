@@ -58,6 +58,24 @@ struct VoxboardMacShortcutsProvider: AppShortcutsProvider {
             shortTitle: "Capture File",
             systemImageName: "doc.badge.plus"
         )
+        AppShortcut(
+            intent: StartVoxRecordingIntent(),
+            phrases: ["Start recording in \(.applicationName)"],
+            shortTitle: "Start Recording",
+            systemImageName: "record.circle"
+        )
+        AppShortcut(
+            intent: StopVoxRecordingIntent(),
+            phrases: ["Stop recording in \(.applicationName)"],
+            shortTitle: "Stop Recording",
+            systemImageName: "stop.circle"
+        )
+        AppShortcut(
+            intent: GetVoxTranscriptIntent(),
+            phrases: ["Get my latest \(.applicationName) transcript"],
+            shortTitle: "Latest Transcript",
+            systemImageName: "text.quote"
+        )
     }
 }
 #endif

@@ -239,6 +239,7 @@ extension WatchRecordingInboxItem {
                 ? String(localized: "Saving recording to Files")
                 : String(localized: "Saving to Capture")
         case .delivered:
+            if isWaitingInCaptureQueue { return WatchCaptureExportFailure.queuedTitle }
             return isRecordingOnlyWatchOutput
                 ? String(localized: "Watch recording saved to Files")
                 : String(localized: "Watch recording saved")
@@ -295,7 +296,7 @@ extension WatchRecordingInboxItem {
         case .delivering:
             return isRecordingOnlyWatchOutput ? "folder.badge.plus" : "arrow.up.doc"
         case .delivered:
-            return "checkmark.circle.fill"
+            return isWaitingInCaptureQueue ? "tray.and.arrow.down" : "checkmark.circle.fill"
         case .failed:
             return "exclamationmark.triangle.fill"
         case .discarded:
