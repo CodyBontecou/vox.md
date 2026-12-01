@@ -4311,11 +4311,12 @@ struct MacSettingsView: View {
                             .toggleStyle(.checkbox)
                             .tint(MacBrand.accent) // white glyph on indigo, legible in dark
                     }
-                    formRow("Agent access") {
+                    formRow("Agent access", alignment: .firstTextBaseline) {
                         VStack(alignment: .leading, spacing: 8) {
                             Toggle("Let AI agents and the vox command control recording and read transcripts", isOn: $agentAccessEnabled)
                                 .toggleStyle(.checkbox)
                                 .tint(MacBrand.accent) // white glyph on indigo, legible in dark
+                                .accessibilityIdentifier("agent-access-toggle")
                             Text("Agents can start and stop recordings, record a meeting app by name, and search your transcripts. Connect Claude Code with:")
                                 .font(Geist.caption())
                                 .foregroundStyle(.secondary)
@@ -4325,6 +4326,7 @@ struct MacSettingsView: View {
                                     .font(.system(.caption, design: .monospaced))
                                     .textSelection(.enabled)
                                     .lineLimit(2)
+                                    .accessibilityIdentifier("agent-access-command")
                                 Button(copiedAgentCommand ? "Copied" : "Copy") {
                                     NSPasteboard.general.clearContents()
                                     NSPasteboard.general.setString(MacAgentAccess.claudeCodeCommand, forType: .string)
@@ -4334,7 +4336,6 @@ struct MacSettingsView: View {
                             }
                             .disabled(!agentAccessEnabled)
                         }
-                        .accessibilityIdentifier("agent-access-settings")
                     }
                     if let launchAtLoginError {
                         formRow("") {
