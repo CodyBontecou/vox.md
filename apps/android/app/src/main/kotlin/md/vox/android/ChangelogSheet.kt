@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -333,7 +334,8 @@ private fun ChangelogReleaseView(
     toggleMedia: (String, Boolean) -> Unit,
 ) {
     val c = Signal.colors
-    val date = release.displayDate(Locale.getDefault())
+    val locale = LocalConfiguration.current.locales[0]
+    val date = release.displayDate(locale)
     val description = if (date != null) voxFormat("Version %1\$@, %2\$@", release.version, date) else voxFormat("Version %@", release.version)
     val state = if (isOpen) voxString("Expanded") else voxString("Collapsed")
     Column(
@@ -364,7 +366,7 @@ private fun ChangelogReleaseView(
             release.sections.forEachIndexed { sectionIndex, section ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        section.kind.localizedLabel().uppercase(Locale.getDefault()),
+                        section.kind.localizedLabel().uppercase(locale),
                         style = mono(12, FontWeight.Bold, 0.08),
                         color = c.sectionColor(section.kind),
                         modifier = Modifier.semantics { heading() },
