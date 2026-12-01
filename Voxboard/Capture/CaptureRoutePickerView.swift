@@ -152,12 +152,20 @@ struct CaptureRoutePickerView: View {
             }
             .sheet(isPresented: $isEditingPresetDestination) {
                 NavigationStack {
+                    // An imported Route without a folder yet keeps its shared
+                    // note target and formatting (#300).
+                    let presetID = viewModel.selectedVoxProfile?.id
+                    let importSeed = viewModel.selectedPresetDestination == nil
+                        ? RouteImportDestinationSeed.editorSeed(presetID: presetID)
+                        : nil
                     CaptureDestinationEditorView(
-                        existing: viewModel.selectedPresetDestination,
+                        existing: viewModel.selectedPresetDestination ?? importSeed?.destination,
                         templates: viewModel.entryTemplates,
-                        fixedName: viewModel.selectedVoxProfile.map { $0.visibleName ?? String(localized: "Icon-only route") }
+                        fixedName: viewModel.selectedVoxProfile.map { $0.visibleName ?? String(localized: "Icon-only route") },
+                        folderHint: importSeed?.folderHint
                     ) { destination in
                         try await viewModel.saveSelectedPresetDestination(destination)
+                        RouteImportDestinationSeed.clear(presetID: presetID)
                     }
                 }
             }

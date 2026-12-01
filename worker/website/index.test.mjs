@@ -89,3 +89,78 @@ test('HEAD and unsupported methods preserve HTTP semantics', async () => {
     }
   }
 });
+
+test('serves the Apple app site association for shared Route links', async () => {
+  for (const path of ['/.well-known/apple-app-site-association', '/apple-app-site-association']) {
+    const response = await fetch(request(path), env);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Content-Type'), 'application/json');
+    assert.equal(response.redirected, false);
+    const body = await response.json();
+    const [detail] = body.applinks.details;
+    assert.deepEqual(detail.appIDs, ['67KC823C9A.bontecou.Voxboard']);
+    assert.deepEqual(detail.components.map(component => component['/']), ['/r', '/r/']);
+  }
+});
+
+test('/r is a static Route page that reads its payload only from the fragment', async () => {
+  for (const path of ['/r', '/r/']) {
+    const response = await fetch(request(path, 'text/html'), env);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('Content-Type'), /^text\/html/);
+    assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
+    assert.equal(response.headers.get('X-Robots-Tag'), 'noindex');
+    assert.match(response.headers.get('Content-Security-Policy'), /default-src 'none'/);
+    const html = await response.text();
+    assert.match(html, /Open in Vox\.md/);
+    assert.match(html, /Get Vox\.md/);
+    assert.match(html, /https:\/\/apps\.apple\.com\/app\/id6758967337/);
+    assert.match(html, /voxboard:\/\/route-import\?d=/);
+    assert.match(html, /Redeem free access/);
+    assert.match(html, /apps\.apple\.com\/redeem\?ctx=offercodes&id=/);
+    assert.match(html, /location\.hash/);
+    // Nothing on the page sends the fragment anywhere.
+    assert.doesNotMatch(html, /fetch\(|XMLHttpRequest|sendBeacon|<script src=/);
+  }
+  const markdown = await fetch(request('/r', 'text/markdown'), env);
+  assert.match(markdown.headers.get('Content-Type'), /^text\/html/);
+});
+
+test('the Route page script decodes a payload and only shows Redeem with a code', async () => {
+  const { routeLinkPage } = await import('./index.mjs');
+  const script = routeLinkPage.match(/<script>([\s\S]*)<\/script>/)[1];
+  const route = {
+    schemaVersion: 1, originID: 'custom-1', folderHint: 'Team Notes',
+    route: { name: 'Standup', captureProcessingEnabled: true, postProcessingMode: 'meetingNotes' },
+    destination: { noteTarget: { kind: 'rollingNote', pathTemplate: 'Standups/{period}.md', period: 'daily' }, placement: { kind: 'append' } },
+  };
+  const payload = Buffer.from(JSON.stringify(route)).toString('base64url');
+  const run = hash => {
+    const elements = new Map();
+    const element = id => {
+      if (!elements.has(id)) elements.set(id, { id, hidden: true, textContent: '', href: '#' });
+      return elements.get(id);
+    };
+    const document = { title: '', getElementById: element };
+    new Function('location', 'document', 'atob', 'TextDecoder', script)({ hash }, document, atob, TextDecoder);
+    return { element, document };
+  };
+  const withoutCode = run('#' + payload);
+  assert.equal(withoutCode.element('name').textContent, 'Standup');
+  assert.equal(withoutCode.element('folder').textContent, 'Team Notes');
+  assert.equal(withoutCode.element('open').href, 'voxboard://route-import?d=' + payload);
+  assert.equal(withoutCode.element('redeem-block').hidden, true);
+  assert.equal(withoutCode.element('route').hidden, false);
+
+  const withCode = run('#' + payload + '&code=ABC123');
+  assert.equal(withCode.element('redeem-block').hidden, false);
+  assert.equal(withCode.element('code').textContent, 'ABC123');
+  assert.equal(withCode.element('redeem').href, 'https://apps.apple.com/redeem?ctx=offercodes&id=6758967337&code=ABC123');
+
+  const unsafeCode = run('#' + payload + '&code=%3Cscript%3E');
+  assert.equal(unsafeCode.element('redeem-block').hidden, true);
+
+  const broken = run('#not*base64');
+  assert.equal(broken.element('error').hidden, false);
+  assert.equal(broken.element('route').hidden, true);
+});
