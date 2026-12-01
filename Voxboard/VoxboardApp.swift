@@ -287,6 +287,7 @@ struct VoxboardApp: App {
     private var applicationContent: some View {
         rootContent
         .tint(Geist.tint)
+        .toggleStyle(GeistSwitchToggleStyle())
         .environment(modelManager)
         .environment(transcriptStore)
         .environment(usageTracker)

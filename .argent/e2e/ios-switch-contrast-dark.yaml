@@ -1,0 +1,116 @@
+# Issue #260: the app's switches read clearly in dark mode. On, the track is the
+# lifted indigo (Geist.switchOn); off, the gray track gets a light outline
+# (Geist.switchOffOutline), both from GeistSwitchToggleStyle set at the app root.
+# Checks: Settings > Keyboard > Haptic Feedback still toggles through the shared
+# style (value 1 -> 0 -> 1). The screenshots of the on and off states are human
+# evidence for the contrast; colors are not asserted.
+#
+# Prerequisites: iOS simulator (recorded on an iPhone 17) in dark appearance
+#   (`xcrun simctl ui <udid> appearance dark`) with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed, and Haptic Feedback on (the default).
+#   `--localization-screenshot 03-settings` (DEBUG) opens straight on Settings.
+# Side effects: none kept; the run turns Haptic Feedback off and back on.
+# Selectors: the switch has no id, so checks match the Button role plus its
+#   label and value. Coordinate taps: the Haptic Feedback switch, frame
+#   (0.774,0.200,0.156,0.032) from `describe` on an iPhone 17 after the fixed
+#   scroll to the end of Settings; each tap is followed by a value check, so a
+#   mis-hit fails the run. The scroll is a raw swipe run because the Settings
+#   list has no id the runner tree carries; the following check proves where
+#   it landed.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Open Vox.md (DEBUG) on Settings
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --localization-screenshot
+          - 03-settings
+          - --disable-release-notes
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_routes
+      timeoutMs: 30000
+  - echo: Scroll to the end of Settings, where the Keyboard and Lock Screen switches are
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+          delayMs: 1500
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_debug_log
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        text: Haptic Feedback
+        role: Button
+      expectedText: Haptic Feedback 1
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Evidence - switches on in dark mode (lifted indigo track)
+  - tool: screenshot
+    args: {}
+  - echo: Turn Haptic Feedback off
+  # Coordinate tap: the Haptic Feedback switch, frame (0.774,0.200,0.156,0.032).
+  - tap:
+      x: 0.85
+      y: 0.216
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        text: Haptic Feedback
+        role: Button
+      expectedText: Haptic Feedback 0
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Evidence - an off switch in dark mode (outlined gray track)
+  - tool: screenshot
+    args: {}
+  - echo: Turn Haptic Feedback back on
+  # Coordinate tap: same switch as above.
+  - tap:
+      x: 0.85
+      y: 0.216
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        text: Haptic Feedback
+        role: Button
+      expectedText: Haptic Feedback 1
+      textMatch: equals
+      timeoutMs: 5000
