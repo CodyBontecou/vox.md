@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr" data-search-section="Bagian" data-search-guide="Panduan" data-search-empty="Tidak ada hasil untuk “{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transkripsikan audio di Obsidian secara privat: perekam, plugin, atau di perangkat | Vox.md</title>
+  <meta name="description" content="Audio recorder inti Obsidian merekam tetapi tidak mentranskripsikan. Bandingkan plugin API cloud, plugin lokal, dan aplikasi di perangkat yang menulis ke vault Anda, diurutkan berdasarkan ke mana audio Anda dikirim.">
+  <link rel="canonical" href="https://vox.isolated.tech/id/blog/obsidian-transcribe-audio/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Dokumentasi Vox.md untuk model bahasa">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Transkripsikan audio di Obsidian secara privat: perekam, plugin, atau di perangkat">
+  <meta property="og:description" content="Audio recorder inti Obsidian merekam tetapi tidak mentranskripsikan. Bandingkan plugin API cloud, plugin lokal, dan aplikasi di perangkat yang menulis ke vault Anda, diurutkan berdasarkan ke mana audio Anda dikirim.">
+  <meta property="og:url" content="https://vox.isolated.tech/id/blog/obsidian-transcribe-audio/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-01">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Transkripsikan audio di Obsidian secara privat: perekam, plugin, atau di perangkat">
+  <meta name="twitter:description" content="Audio recorder inti Obsidian merekam tetapi tidak mentranskripsikan. Bandingkan plugin API cloud, plugin lokal, dan aplikasi di perangkat yang menulis ke vault Anda, diurutkan berdasarkan ke mana audio Anda dikirim.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Transkripsikan audio di Obsidian secara privat: perekam, plugin, atau di perangkat",
+  "description": "Audio recorder inti Obsidian merekam tetapi tidak mentranskripsikan. Bandingkan plugin API cloud, plugin lokal, dan aplikasi di perangkat yang menulis ke vault Anda, diurutkan berdasarkan ke mana audio Anda dikirim.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-01",
+  "dateModified": "2026-12-01",
+  "mainEntityOfPage": "https://vox.isolated.tech/id/blog/obsidian-transcribe-audio/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "id",
+  "name": "Transkripsikan audio di Obsidian secara privat: perekam, plugin, atau di perangkat | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/id/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Panduan",
+      "item": "https://vox.isolated.tech/id/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Transkripsikan audio di Obsidian secara privat: perekam, plugin, atau di perangkat",
+      "item": "https://vox.isolated.tech/id/blog/obsidian-transcribe-audio/"
+    }
+  ],
+  "inLanguage": "id",
+  "name": "Transkripsikan audio di Obsidian secara privat: perekam, plugin, atau di perangkat | Vox.md",
+  "description": "Audio recorder inti Obsidian merekam tetapi tidak mentranskripsikan. Bandingkan plugin API cloud, plugin lokal, dan aplikasi di perangkat yang menulis ke vault Anda, diurutkan berdasarkan ke mana audio Anda dikirim."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-transcribe-audio/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Lewati ke panduan</a>
+<nav aria-label="Navigasi utama">
+  <div class="nav-inner">
+    <a href="/id/" class="logo" aria-label="Beranda Vox.md">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/id/#how">Cara Kerjanya</a></li>
+      <li><a href="/id/docs/">Dokumentasi</a></li>
+      <li><a href="/id/blog/">Panduan</a></li>
+      <li><a href="/id/compare/">Bandingkan</a></li>
+      <li><a href="/id/privacy.html">Privasi</a></li>
+      <li><a href="/id/terms.html">Ketentuan</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_id_aa04426cc857">Unduh Vox.md</a>
+  <details class="language-switcher"><summary>Bahasa</summary><ul><li><a href="/blog/obsidian-transcribe-audio/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-transcribe-audio/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-transcribe-audio/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-transcribe-audio/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-transcribe-audio/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-transcribe-audio/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-transcribe-audio/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-transcribe-audio/" lang="id" hreflang="id" aria-current="page">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-transcribe-audio/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-transcribe-audio/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-transcribe-audio/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-transcribe-audio/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-transcribe-audio/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-transcribe-audio/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-transcribe-audio/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-transcribe-audio/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-transcribe-audio/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-transcribe-audio/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-transcribe-audio/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-transcribe-audio/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-transcribe-audio/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-transcribe-audio/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-transcribe-audio/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · Transkripsi audio · Privasi</div>
+        <h1 class="hero-title">Transkripsikan audio di Obsidian secara privat: perekam, plugin, atau di perangkat</h1>
+        <p class="hero-subtitle">Apa yang dilakukan perekam bawaan, tiga cara mendapatkan teks, dan apa persisnya yang keluar dari perangkat Anda pada tiap cara.</p>
+      </div>
+      <aside class="meta-card" aria-label="Tentang panduan ini">
+        <dl>
+          <div><dt>Oleh</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Diperbarui</dt><dd><time datetime="2026-12-01">1 Desember 2026</time></dd></div>
+          <div><dt>Memerlukan</dt><dd>Plugin Obsidian: lihat halaman tiap plugin. Vox.md: iPhone, iPad, Mac, atau Apple Watch.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Transkripsikan audio di Obsidian secara privat: perekam, plugin, atau di perangkat">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer">
+        <div class="label">Jawaban singkat</div>
+        <p>Audio recorder inti Obsidian <strong>Perekam audio</strong> merekam audio dan menyematkannya di catatan; halaman Bantuannya tidak menjelaskan transkripsi apa pun. Untuk mendapatkan teks, Anda memerlukan plugin komunitas (yang memanggil API cloud, atau yang menjalankan model di perangkat Anda) atau aplikasi yang menulis ke vault Anda. Jika privasi penting, pilih opsi lokal.</p>
+      </div>
+      <p>Setiap pernyataan tentang Obsidian atau plugin di bawah ini menautkan ke halamannya sendiri dan diperiksa pada 2026-12-01. Daftar plugin berubah dan ini adalah proyek pihak ketiga, jadi periksa sebelum menginstal.</p>
+      <nav class="toc" aria-label="Dalam panduan ini">
+        <div class="toc-title">Dalam panduan ini</div>
+        <ol>
+          <li><a href="#audio-recorder">Apa yang dilakukan Audio recorder Obsidian</a></li>
+          <li><a href="#three-ways">Tiga cara mendapatkan transkrip</a></li>
+          <li><a href="#cloud-plugins">Plugin yang mengirim audio ke API</a></li>
+          <li><a href="#local-plugins">Plugin yang berjalan di perangkat Anda</a></li>
+          <li><a href="#vox-md">Rekam di luar Obsidian, transkripsikan di perangkat</a></li>
+          <li><a href="#privacy">Apa yang keluar dari perangkat Anda</a></li>
+          <li><a href="#faq">Pertanyaan umum</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="audio-recorder">Apa yang dilakukan Audio recorder Obsidian</h2>
+      <p>Audio recorder adalah plugin inti. Aktifkan di <code>Settings → Core plugins</code>, lalu buka Command palette dan jalankan <code>Audio recorder: Start recording audio</code>. Jalankan <code>Audio recorder: Stop recording audio</code> untuk menyelesaikan. Menurut <a href="https://obsidian.md/help/plugins/audio-recorder">Halaman Bantuan Audio recorder</a>, Obsidian “menyimpan file audio yang direkam ke vault Anda dan menyematkannya di akhir catatan aktif”. Rekaman tetap ada di vault setelah Anda menghapus sematannya; hapus file itu sendiri di File explorer.</p>
+      <p>Lokasi file mengikuti <code>Settings → Files &amp; Links → Default location for new attachments</code>. Menurut <a href="https://obsidian.md/help/attachments">Halaman Bantuan Lampiran</a>, lampiran ditambahkan ke root vault Anda secara default.</p>
+      <p>Halaman Bantuan itu tidak menyebut transkripsi sama sekali, dan tidak menyatakan format audio apa yang ditulis perekam. Periksa ekstensi rekaman Anda sendiri. Untuk apa yang bisa dibuka Obsidian, lihat format audio di <a href="https://obsidian.md/help/file-formats">format file yang diterima</a> daftar (diperiksa 2026-12-01).</p>
+
+      <h2 id="three-ways">Tiga cara mendapatkan transkrip</h2>
+      <p>Diurutkan berdasarkan ke mana audio dikirim. “Not stated” berarti halaman sumber yang kami periksa tidak menyebutkannya. Tabel ini tidak membuat klaim akurasi atau kecepatan.</p>
+      <p class="guide-table-hint">Pada layar kecil, geser tabel ke samping.</p>
+      <div class="guide-comparison" role="region" aria-label="Cara mentranskripsikan audio untuk Obsidian; geser horizontal di layar kecil" tabindex="0">
+        <table class="comparison">
+          <caption>Cara mentranskripsikan audio untuk Obsidian, diperiksa 2026-12-01</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Plugin API cloud (contoh: Whisper oleh nikdanilov)</th><th scope="col">Plugin lokal (contoh: Offline Whisper)</th><th scope="col">Vox.md</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Tempat audio diproses</th><td>Penyedia API yang Anda konfigurasi (OpenAI, Groq, Azure, atau API lain yang kompatibel dengan Whisper)</td><td>Di perangkat Anda, setelah mengunduh model</td><td>Di perangkat Anda, setelah unduhan model apa pun</td></tr>
+            <tr><th scope="row">kunci API</th><td>Ya, ditambahkan di pengaturan plugin</td><td>Tidak disebutkan</td><td>Tidak</td></tr>
+            <tr><th scope="row">Platform</th><td>Desktop dan seluler</td><td>Desktop (whisper.cpp) dan seluler (WebAssembly)</td><td>iPhone, iPad, Mac, Apple Watch</td></tr>
+            <tr><th scope="row">Bekerja pada file yang sudah ada di vault</th><td>Tidak disebutkan</td><td>Tidak disebutkan</td><td>Tidak otomatis; impor file ke Vox.md</td></tr>
+            <tr><th scope="row">Berjalan di dalam Obsidian</th><td>Ya, sebuah plugin</td><td>Ya, sebuah plugin</td><td>Tidak, aplikasi terpisah yang menulis ke folder vault</td></tr>
+            <tr><th scope="row">Sumber</th><td><a href="https://github.com/nikdanilov/whisper-obsidian-plugin">README di GitHub</a></td><td><a href="https://community.obsidian.md/plugins/offline-whisper">Halaman plugin</a></td><td><a href="/id/docs/#models">Modelnya</a>, <a href="/id/docs/#presets">Rute</a>, <a href="/id/docs/#mac">Mac</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="cloud-plugins">Plugin yang mengirim audio ke API</h2>
+      <p>Bagian <a href="https://github.com/nikdanilov/whisper-obsidian-plugin">Plugin Whisper oleh nikdanilov</a> adalah salah satu contohnya. README-nya menyatakan “Works with OpenAI, Groq, Azure, or any other Whisper-compatible API”, bahwa plugin ini bekerja di desktop dan seluler, dan Anda menambahkan kunci API di pengaturannya. Dengan plugin seperti ini, audio Anda dikirim ke penyedia yang API-nya Anda konfigurasi, dan ketentuan penyedia itu berlaku.</p>
+
+      <h2 id="local-plugins">Plugin yang berjalan di perangkat Anda</h2>
+      <p>Bagian <a href="https://community.obsidian.md/plugins/offline-whisper">Halaman plugin Offline Whisper</a> menyatakan bahwa plugin ini mentranskripsikan ucapan menjadi teks secara lokal menggunakan model Whisper, memakai whisper.cpp di desktop dan transformers.js lewat WebAssembly di seluler, “memproses semua data audio secara lokal”, dan dimaksudkan bekerja sepenuhnya offline setelah unduhan model awal.</p>
+      <p>Daftar plugin berubah dan ini adalah proyek pihak ketiga, jadi baca sendiri halaman terbaru dan izinnya. Panduan ini tidak memberikan peringkat plugin.</p>
+
+      <h2 id="vox-md">Rekam di luar Obsidian, transkripsikan di perangkat, tulis ke vault</h2>
+      <p>Vox.md bukan plugin Obsidian. Ini adalah aplikasi untuk iPhone, iPad, Mac, dan Apple Watch yang mentranskripsikan di perangkat dan menulis file Markdown ke folder pilihan Anda, seperti vault Anda. Obsidian kemudian menampilkan file itu seperti catatan lainnya.</p>
+      <ol>
+        <li><strong>Siapkan sebuah Route</strong> yang mengarah ke folder vault Anda. Lihat <a href="/id/docs/#presets">Rute</a> di dokumentasi, atau <a href="/id/blog/voice-notes-to-obsidian-iphone/">simpan catatan suara iPhone ke Obsidian</a> untuk langkah demi langkah.</li>
+        <li><strong>Rekam</strong> di iPhone, iPad, Mac, atau Apple Watch.</li>
+        <li><strong>Transkripsikan secara lokal</strong> dengan Automatic (Apple Speech, pada perangkat iOS 26 dan bahasa yang didukung), Whisper, atau Parakeet. Lihat <a href="/id/docs/#models">Modelnya</a>, dan <a href="/id/compare/whisper-vs-parakeet/">Whisper atau Parakeet</a> untuk memilih.</li>
+        <li><strong>Pilih keluaran</strong>: catatan baru, catatan harian yang terus bertambah, atau di bawah sebuah heading. Untuk pengaturan catatan harian, lihat <a href="/id/blog/append-to-obsidian-daily-note-iphone/">menambahkan ke catatan harian Obsidian</a>.</li>
+        <li><strong>Opsional: simpan audionya</strong> dan sematkan di catatan dengan sintaks Obsidian seperti <code>![[recording.m4a]]</code>.</li>
+        <li><strong>Opsional: tambahkan label pembicara.</strong> Identify Speakers menambahkan label anonim sebisanya.</li>
+      </ol>
+      <h3>Mengimpor file yang sudah Anda miliki</h3>
+      <p>Di iPhone dan iPad gunakan <strong>Impor audio atau video</strong>; di Mac gunakan <strong>Impor Audio…</strong>. Dokumentasi menyebutkan impor menerima file audio atau video. Dalam praktiknya itu berarti format yang bisa dibuka framework sistem Apple, seperti M4A, MP3, WAV, MP4, dan MOV. Jika rekaman Anda berasal dari perekam Obsidian, periksa dulu ekstensi filenya; panduan ini tidak menjamin semua format yang bisa diputar Obsidian akan terimpor. Vox.md tidak membaca file dari dalam vault Anda sendiri: Anda yang memilih file. Lihat <a href="/id/blog/transcribe-audio-file-mac/">transkripsikan file audio di Mac</a> untuk langkah di Mac.</p>
+      <h3>Siapa yang sebaiknya tetap memakai plugin</h3>
+      <ul>
+        <li><strong>Pengguna Windows, Linux, atau Android.</strong> Vox.md hanya berjalan di perangkat Apple.</li>
+        <li><strong>Siapa pun yang ingin teks tanpa meninggalkan Obsidian.</strong> Vox.md tidak memberikan transkrip langsung ke catatan Obsidian yang terbuka, dan bukan plugin. Jika Anda ingin mentranskripsikan file yang sudah ada di vault dari dalam Obsidian, lihat halaman plugin di atas.</li>
+      </ul>
+      <p>Pengaturan Vox.md khusus Obsidian dilanjutkan di <a href="/id/blog/offline-transcription-iphone-markdown/">transkripsi offline di iPhone</a>, <a href="/id/blog/transcribe-meetings-mac-obsidian/">Rapat Mac ke Obsidian</a>, <a href="/id/blog/obsidian-meeting-notes-template/">templat catatan rapat</a> dan <a href="/id/blog/record-and-transcribe-lectures/">merekam kuliah</a>.</p>
+
+      <h2 id="privacy">Apa yang keluar dari perangkat Anda</h2>
+      <ul>
+        <li><strong>Plugin API cloud:</strong> audio dikirim ke penyedia API yang Anda konfigurasi, sesuai ketentuan penyedia tersebut.</li>
+        <li><strong>Plugin lokal:</strong> menurut halamannya, audio diproses secara lokal; unduhan model satu kali adalah satu-satunya langkah jaringan.</li>
+        <li><strong>Vox.md:</strong> transkripsi berjalan di perangkat dan konten rekaman tidak dikirim ke server Vox.md. Unduhan model satu kali berasal dari Hugging Face secara langsung atau melalui FluidAudio. Keyboard Vox.md dan pengaturan Full Access-nya bukan bagian dari alur kerja ini. Lihat <a href="/id/privacy.html">kebijakan privasi</a>.</li>
+        <li><strong>Sinkronisasi vault:</strong> jika vault Anda disinkronkan lewat iCloud atau Obsidian Sync, layanan itu menyinkronkan transkrip, dan audionya jika Anda menyimpannya, sesuai ketentuannya sendiri.</li>
+      </ul>
+
+      <h2 id="faq">Pertanyaan umum</h2>
+      <h3>Apakah Obsidian bisa mentranskripsikan audio sendiri?</h3>
+      <p>Bagian <a href="https://obsidian.md/help/plugins/audio-recorder">Halaman Bantuan Audio recorder</a> hanya menjelaskan perekaman dan penyematan; tidak menjelaskan transkripsi apa pun.</p>
+      <h3>Bisakah saya mentranskripsikan di iPhone tanpa kunci API?</h3>
+      <p>Ya dengan Vox.md: transkripsi berjalan di iPhone dengan Automatic, Whisper, atau Parakeet dan tidak memerlukan kunci API. Lihat <a href="/id/blog/offline-transcription-iphone-markdown/">transkripsi offline di iPhone</a>.</p>
+      <h3>Ke mana rekaman Obsidian disimpan?</h3>
+      <p>Ke vault Anda, mengikuti pengaturan “Default location for new attachments”. Defaultnya adalah root vault.</p>
+      <h3>Apakah saya perlu plugin Obsidian untuk Vox.md?</h3>
+      <p>Tidak. Vox.md menulis file Markdown ke folder yang Anda pilih, dan Obsidian membacanya.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Rekam di iPhone atau Mac, transkripsikan di perangkat, simpan ke vault Anda.</h2>
+        <p>Siapkan sebuah Route, buat rekaman uji singkat, lalu buka catatannya di Obsidian. <a href="/id/docs/">dokumentasi</a> membahas pengaturannya.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_id_aa04426cc857">Unduh Vox.md gratis</a></p>
+        <p>Uji coba gratis 7 hari untuk akun yang memenuhi syarat · tanpa akun</p>
+      </section>
+      <nav class="toc" aria-label="Panduan terkait">
+        <div class="toc-title">Lanjutkan</div>
+        <ul>
+          <li><a href="/id/blog/voice-notes-to-obsidian-iphone/">Simpan catatan suara iPhone ke Obsidian</a></li>
+          <li><a href="/id/blog/transcribe-audio-file-mac/">Transkripsikan file audio di Mac</a></li>
+          <li><a href="/id/compare/whisper-vs-parakeet/">Whisper atau Parakeet</a></li>
+          <li><a href="/id/blog/obsidian-quick-capture-iphone/">Metode perekaman iPhone untuk Obsidian</a></li>
+        </ul>
+      </nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/id/">Beranda</a></li>
+        <li><a href="/id/docs/">Dokumentasi</a></li>
+        <li><a href="/id/blog/">Panduan</a></li>
+        <li><a href="/id/compare/">Bandingkan</a></li>
+        <li><a href="/id/privacy.html">Privasi</a></li>
+        <li><a href="/id/terms.html">Ketentuan</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Dukungan</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_id_aa04426cc857">App Store</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Pencatatan cepat untuk catatan lokal · Tanpa unggahan konten.</div>
+    </div>
+  <details class="language-switcher"><summary>Bahasa</summary><ul><li><a href="/blog/obsidian-transcribe-audio/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-transcribe-audio/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-transcribe-audio/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-transcribe-audio/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-transcribe-audio/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-transcribe-audio/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-transcribe-audio/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-transcribe-audio/" lang="id" hreflang="id" aria-current="page">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-transcribe-audio/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-transcribe-audio/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-transcribe-audio/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-transcribe-audio/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-transcribe-audio/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-transcribe-audio/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-transcribe-audio/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-transcribe-audio/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-transcribe-audio/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-transcribe-audio/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-transcribe-audio/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-transcribe-audio/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-transcribe-audio/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-transcribe-audio/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-transcribe-audio/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

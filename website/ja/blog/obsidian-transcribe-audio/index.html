@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-search-section="セクション" data-search-guide="ガイド記事" data-search-empty="「{query}」に一致する結果はありません">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian で音声をプライベートに文字起こし:レコーダー、プラグイン、デバイス上の処理 | Vox.md</title>
+  <meta name="description" content="Obsidian のコア Audio recorder は録音のみで、文字起こしはしません。vault に書き込むクラウド API プラグイン、ローカルプラグイン、デバイス上のアプリを、音声の送信先ごとに比較します。">
+  <link rel="canonical" href="https://vox.isolated.tech/ja/blog/obsidian-transcribe-audio/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="言語モデル向けの Vox.md ドキュメント">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian で音声をプライベートに文字起こし:レコーダー、プラグイン、デバイス上の処理">
+  <meta property="og:description" content="Obsidian のコア Audio recorder は録音のみで、文字起こしはしません。vault に書き込むクラウド API プラグイン、ローカルプラグイン、デバイス上のアプリを、音声の送信先ごとに比較します。">
+  <meta property="og:url" content="https://vox.isolated.tech/ja/blog/obsidian-transcribe-audio/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-01">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian で音声をプライベートに文字起こし:レコーダー、プラグイン、デバイス上の処理">
+  <meta name="twitter:description" content="Obsidian のコア Audio recorder は録音のみで、文字起こしはしません。vault に書き込むクラウド API プラグイン、ローカルプラグイン、デバイス上のアプリを、音声の送信先ごとに比較します。">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidian で音声をプライベートに文字起こし:レコーダー、プラグイン、デバイス上の処理",
+  "description": "Obsidian のコア Audio recorder は録音のみで、文字起こしはしません。vault に書き込むクラウド API プラグイン、ローカルプラグイン、デバイス上のアプリを、音声の送信先ごとに比較します。",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-01",
+  "dateModified": "2026-12-01",
+  "mainEntityOfPage": "https://vox.isolated.tech/ja/blog/obsidian-transcribe-audio/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "ja",
+  "name": "Obsidian で音声をプライベートに文字起こし:レコーダー、プラグイン、デバイス上の処理 | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/ja/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "ガイド",
+      "item": "https://vox.isolated.tech/ja/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian で音声をプライベートに文字起こし:レコーダー、プラグイン、デバイス上の処理",
+      "item": "https://vox.isolated.tech/ja/blog/obsidian-transcribe-audio/"
+    }
+  ],
+  "inLanguage": "ja",
+  "name": "Obsidian で音声をプライベートに文字起こし:レコーダー、プラグイン、デバイス上の処理 | Vox.md",
+  "description": "Obsidian のコア Audio recorder は録音のみで、文字起こしはしません。vault に書き込むクラウド API プラグイン、ローカルプラグイン、デバイス上のアプリを、音声の送信先ごとに比較します。"
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-transcribe-audio/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">ガイド本文へ</a>
+<nav aria-label="メインナビゲーション">
+  <div class="nav-inner">
+    <a href="/ja/" class="logo" aria-label="Vox.md ホーム">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/ja/#how">動作の仕組み</a></li>
+      <li><a href="/ja/docs/">ドキュメント</a></li>
+      <li><a href="/ja/blog/">ガイド</a></li>
+      <li><a href="/ja/compare/">比較する</a></li>
+      <li><a href="/ja/privacy.html">プライバシー</a></li>
+      <li><a href="/ja/terms.html">利用規約</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_ja_aa04426cc857">Vox.md をダウンロード</a>
+  <details class="language-switcher"><summary>言語</summary><ul><li><a href="/blog/obsidian-transcribe-audio/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-transcribe-audio/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-transcribe-audio/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-transcribe-audio/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-transcribe-audio/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-transcribe-audio/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-transcribe-audio/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-transcribe-audio/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-transcribe-audio/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-transcribe-audio/" lang="ja" hreflang="ja" aria-current="page">日本語</a></li><li><a href="/ko/blog/obsidian-transcribe-audio/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-transcribe-audio/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-transcribe-audio/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-transcribe-audio/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-transcribe-audio/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-transcribe-audio/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-transcribe-audio/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-transcribe-audio/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-transcribe-audio/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-transcribe-audio/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-transcribe-audio/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-transcribe-audio/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-transcribe-audio/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · 音声の文字起こし · プライバシー</div>
+        <h1 class="hero-title">Obsidian で音声をプライベートに文字起こし:レコーダー、プラグイン、デバイス上の処理</h1>
+        <p class="hero-subtitle">組み込みレコーダーの機能、テキストを得る3つの方法、それぞれでデバイスの外に出るもの。</p>
+      </div>
+      <aside class="meta-card" aria-label="このガイドについて">
+        <dl>
+          <div><dt>作成者</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>更新日</dt><dd><time datetime="2026-12-01">2026年12月1日</time></dd></div>
+          <div><dt>必要条件</dt><dd>Obsidian プラグイン:各プラグインのページをご覧ください。Vox.md:iPhone、iPad、Mac、Apple Watch。</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian で音声をプライベートに文字起こし:レコーダー、プラグイン、デバイス上の処理">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer">
+        <div class="label">短く答えると</div>
+        <p>Obsidian のコア <strong>音声レコーダー</strong> は音声を録音してノートに埋め込みますが、ヘルプページには文字起こしについての記載がありません。テキストを得るには、コミュニティプラグイン(クラウド API を呼び出すもの、またはデバイス上でモデルを実行するもの)か、vault に書き込むアプリが必要です。プライバシーが重要なら、ローカルの選択肢を選んでください。</p>
+      </div>
+      <p>以下の Obsidian やプラグインに関する記述はすべて、それぞれのページにリンクしており、2026-12-01 に確認したものです。プラグインの掲載内容は変わることがあり、これらはサードパーティのプロジェクトですので、インストール前にご確認ください。</p>
+      <nav class="toc" aria-label="このガイドの内容">
+        <div class="toc-title">このガイドの内容</div>
+        <ol>
+          <li><a href="#audio-recorder">Obsidian の Audio recorder でできること</a></li>
+          <li><a href="#three-ways">文字起こしを得る3つの方法</a></li>
+          <li><a href="#cloud-plugins">音声を API に送信するプラグイン</a></li>
+          <li><a href="#local-plugins">デバイス上で動作するプラグイン</a></li>
+          <li><a href="#vox-md">Obsidian の外で録音し、デバイス上で文字起こしする</a></li>
+          <li><a href="#privacy">デバイスの外に出るもの</a></li>
+          <li><a href="#faq">よくある質問</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="audio-recorder">Obsidian の Audio recorder でできること</h2>
+      <p>Audio recorder はコアプラグインです。次の場所でオンにします: <code>Settings → Core plugins</code>。次にコマンドパレットを開いて、次を実行します: <code>Audio recorder: Start recording audio</code>。次を実行します: <code>Audio recorder: Stop recording audio</code> を完了してください。次によると、 <a href="https://obsidian.md/help/plugins/audio-recorder">Audio recorder のヘルプページ</a>、Obsidian は「録音した音声ファイルを vault に保存し、アクティブなノートの末尾に埋め込みます」。埋め込みを削除しても録音は vault に残ります。ファイル自体は File explorer で削除してください。</p>
+      <p>ファイルの保存場所は次に従います: <code>Settings → Files &amp; Links → Default location for new attachments</code>。次によると、 <a href="https://obsidian.md/help/attachments">Attachments のヘルプページ</a>、添付ファイルはデフォルトで vault のルートに追加されます。</p>
+      <p>そのヘルプページには文字起こしについての記載はなく、レコーダーがどの音声形式で書き出すかも明記されていません。ご自身の録音の拡張子を確認してください。Obsidian で開ける形式については、次にある音声形式を参照してください: <a href="https://obsidian.md/help/file-formats">対応ファイル形式</a> 一覧(2026-12-01 確認)。</p>
+
+      <h2 id="three-ways">文字起こしを得る3つの方法</h2>
+      <p>音声の送信先ごとに並べています。「記載なし」は、確認した情報源のページに記載がないことを意味します。この表は精度や速度についての主張をするものではありません。</p>
+      <p class="guide-table-hint">小さな画面では、表を横にスワイプしてください。</p>
+      <div class="guide-comparison" role="region" aria-label="Obsidian 向けに音声を文字起こしする方法。小さい画面では横にスクロールしてください" tabindex="0">
+        <table class="comparison">
+          <caption>Obsidian 向けに音声を文字起こしする方法(2026-12-01 確認)</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">クラウド API プラグイン(例:nikdanilov の Whisper)</th><th scope="col">ローカルプラグイン(例:Offline Whisper)</th><th scope="col">Vox.md</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">音声が処理される場所</th><td>設定した API プロバイダ(OpenAI、Groq、Azure、または Whisper 互換のその他の API)</td><td>デバイス上(モデルのダウンロード後)</td><td>デバイス上(モデルのダウンロードがある場合はその後)</td></tr>
+            <tr><th scope="row">API キー</th><td>はい、プラグインの設定で追加します</td><td>記載なし</td><td>いいえ</td></tr>
+            <tr><th scope="row">対応プラットフォーム</th><td>デスクトップとモバイル</td><td>デスクトップ(whisper.cpp)とモバイル(WebAssembly)</td><td>iPhone、iPad、Mac、Apple Watch</td></tr>
+            <tr><th scope="row">vault にあるファイルに対応</th><td>記載なし</td><td>記載なし</td><td>自動ではありません。ファイルを Vox.md にインポートしてください</td></tr>
+            <tr><th scope="row">Obsidian 内で動作</th><td>はい、プラグインが必要です</td><td>はい、プラグインが必要です</td><td>いいえ。vault フォルダに書き込む別のアプリです</td></tr>
+            <tr><th scope="row">ソース</th><td><a href="https://github.com/nikdanilov/whisper-obsidian-plugin">GitHub 上の README</a></td><td><a href="https://community.obsidian.md/plugins/offline-whisper">プラグインのページ</a></td><td><a href="/ja/docs/#models">モデル</a>, <a href="/ja/docs/#presets">ルート</a>, <a href="/ja/docs/#mac">Mac</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="cloud-plugins">音声を API に送信するプラグイン</h2>
+      <p>この <a href="https://github.com/nikdanilov/whisper-obsidian-plugin">nikdanilov 作の Whisper プラグイン</a> はその一例です。README には、OpenAI、Groq、Azure、またはその他の Whisper 互換 API で動作し、デスクトップとモバイルで使え、設定で API キーを追加する、と書かれています。このようなプラグインでは、音声は設定した API のプロバイダに送信され、そのプロバイダの規約が適用されます。</p>
+
+      <h2 id="local-plugins">デバイス上で動作するプラグイン</h2>
+      <p>この <a href="https://community.obsidian.md/plugins/offline-whisper">Offline Whisper プラグインのページ</a> は、Whisper モデルを使って音声をローカルでテキストに変換し、デスクトップでは whisper.cpp、モバイルでは WebAssembly 経由で動作する transformers.js を使い、「すべての音声データをローカルで処理」し、最初のモデルダウンロード後は完全にオフラインで動作することを目指している、と説明しています。</p>
+      <p>プラグインの掲載内容は変わることがあり、これらはサードパーティのプロジェクトですので、最新のページと権限をご自身でお読みください。このガイドはプラグインの順位付けを行いません。</p>
+
+      <h2 id="vox-md">Obsidian の外で録音し、デバイス上で文字起こしして、vault に書き込む</h2>
+      <p>Vox.md は Obsidian プラグインではありません。iPhone、iPad、Mac、Apple Watch 用のアプリで、デバイス上で文字起こしを行い、vault など指定したフォルダに Markdown ファイルを書き込みます。Obsidian はそのファイルを他のノートと同じように表示します。</p>
+      <ol>
+        <li><strong>Route を設定する</strong> (vault フォルダを指すもの)。詳しくは <a href="/ja/docs/#presets">ルート</a> (ドキュメント内)、または <a href="/ja/blog/voice-notes-to-obsidian-iphone/">iPhone の音声メモを Obsidian に保存</a> (手順の説明)。</li>
+        <li><strong>録音</strong> (iPhone、iPad、Mac、Apple Watch)。</li>
+        <li><strong>ローカルで文字起こし</strong> 自動(対応する iOS 26 デバイスと言語での Apple Speech)、Whisper、または Parakeet を選べます。詳しくは <a href="/ja/docs/#models">モデル</a>、および <a href="/ja/compare/whisper-vs-parakeet/">Whisper と Parakeet の比較</a> をご覧ください。</li>
+        <li><strong>出力先を選ぶ</strong>:新規ノート、ローリング形式のデイリーノート、または見出しの下。デイリーノートの設定については <a href="/ja/blog/append-to-obsidian-daily-note-iphone/">Obsidian のデイリーノートに追記</a>.</li>
+        <li><strong>必要に応じて音声を残す</strong> 、次のような Obsidian の構文でノートに埋め込みます: <code>![[recording.m4a]]</code>.</li>
+        <li><strong>必要に応じて話者ラベルを追加できます。</strong> Identify Speakers は、匿名のベストエフォートのラベルを付けます。</li>
+      </ol>
+      <h3>すでにあるファイルをインポートする</h3>
+      <p>iPhone と iPad では次を使用します: <strong>オーディオまたはビデオを読み込む</strong>。Mac では次を使用します: <strong>オーディオを読み込む…</strong>。ドキュメントによると、インポートできるのは音声または動画ファイルです。実際には、M4A、MP3、WAV、MP4、MOV など、Apple のシステムフレームワークで開ける形式を意味します。録音が Obsidian のレコーダーで作成されたものなら、まずファイル拡張子を確認してください。Obsidian で再生できるすべての形式がインポートできるとは、このガイドでは保証していません。Vox.md は vault 内のファイルを自動では読み込みません。ファイルはご自身で選択します。詳しくは <a href="/ja/blog/transcribe-audio-file-mac/">Mac で音声ファイルを文字起こしする</a> (Mac での手順)。</p>
+      <h3>プラグインを使い続けたほうがよい人</h3>
+      <ul>
+        <li><strong>Windows、Linux、Android のユーザー。</strong> Vox.md は Apple デバイス専用です。</li>
+        <li><strong>Obsidian から離れずにテキストを得たい人。</strong> Vox.md は、開いている Obsidian のノートにライブで文字起こしを入力することはなく、プラグインでもありません。vault にすでにあるファイルを Obsidian 内から文字起こししたい場合は、上記のプラグインのページをご覧ください。</li>
+      </ul>
+      <p>Vox.md の Obsidian 向けセットアップの続きは次にあります: <a href="/ja/blog/offline-transcription-iphone-markdown/">iPhone でのオフライン文字起こし</a>, <a href="/ja/blog/transcribe-meetings-mac-obsidian/">Mac の会議を Obsidian へ</a>, <a href="/ja/blog/obsidian-meeting-notes-template/">会議メモのテンプレート</a> と <a href="/ja/blog/record-and-transcribe-lectures/">講義の録音</a>.</p>
+
+      <h2 id="privacy">デバイスの外に出るもの</h2>
+      <ul>
+        <li><strong>クラウド API プラグイン:</strong> 音声は、設定した API プロバイダに、そのプロバイダの規約に従って送信されます。</li>
+        <li><strong>ローカルプラグイン:</strong> ページによると、音声はローカルで処理され、ネットワークを使うのは初回のモデルダウンロードのみです。</li>
+        <li><strong>Vox.md:</strong> 文字起こしはデバイス上で実行され、キャプチャした内容が Vox.md のサーバに送信されることはありません。初回のモデルダウンロードは Hugging Face から直接、または FluidAudio 経由で行われます。Vox.md キーボードとそのフルアクセス設定は、このワークフローには含まれません。詳しくは <a href="/ja/privacy.html">プライバシーポリシー</a>.</li>
+        <li><strong>vault の同期:</strong> vault が iCloud や Obsidian Sync で同期される場合、そのサービスが、文字起こしと(残した場合は)音声を、そのサービス自身の規約に従って同期します。</li>
+      </ul>
+
+      <h2 id="faq">よくある質問</h2>
+      <h3>Obsidian は単体で音声を文字起こしできますか?</h3>
+      <p>この <a href="https://obsidian.md/help/plugins/audio-recorder">Audio recorder のヘルプページ</a> は録音と埋め込みについてのみ説明しており、文字起こしについては何も記載していません。</p>
+      <h3>API キーなしで iPhone で文字起こしできますか?</h3>
+      <p>はい、Vox.md なら可能です。文字起こしは iPhone 上で自動、Whisper、または Parakeet で実行され、API キーは不要です。詳しくは <a href="/ja/blog/offline-transcription-iphone-markdown/">iPhone でのオフライン文字起こし</a>.</p>
+      <h3>Obsidian の録音はどこに保存されますか?</h3>
+      <p>vault 内の、「Default location for new attachments」の設定に従った場所に保存されます。デフォルトは vault のルートです。</p>
+      <h3>Vox.md には Obsidian プラグインが必要ですか?</h3>
+      <p>いいえ。Vox.md は指定したフォルダに Markdown ファイルを書き込み、Obsidian がそれを読み込みます。</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">iPhone や Mac で録音し、デバイス上で文字起こしして、vault に保存します。</h2>
+        <p>Route を設定し、短いテスト録音をして、Obsidian でそのノートを開いてください。 <a href="/ja/docs/">ドキュメント</a> で設定を説明しています。</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ja_aa04426cc857">Vox.md を無料でダウンロード</a></p>
+        <p>対象アカウントは7日間無料トライアル · アカウント登録不要</p>
+      </section>
+      <nav class="toc" aria-label="関連ガイド">
+        <div class="toc-title">続ける</div>
+        <ul>
+          <li><a href="/ja/blog/voice-notes-to-obsidian-iphone/">iPhone の音声メモを Obsidian に保存</a></li>
+          <li><a href="/ja/blog/transcribe-audio-file-mac/">Mac で音声ファイルを文字起こしする</a></li>
+          <li><a href="/ja/compare/whisper-vs-parakeet/">Whisper と Parakeet の比較</a></li>
+          <li><a href="/ja/blog/obsidian-quick-capture-iphone/">Obsidian 向けの iPhone 録音方法</a></li>
+        </ul>
+      </nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ja/">ホーム</a></li>
+        <li><a href="/ja/docs/">ドキュメント</a></li>
+        <li><a href="/ja/blog/">ガイド</a></li>
+        <li><a href="/ja/compare/">比較する</a></li>
+        <li><a href="/ja/privacy.html">プライバシー</a></li>
+        <li><a href="/ja/terms.html">利用規約</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">サポート</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ja_aa04426cc857">App Store</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · ローカルノートにクイックキャプチャ · コンテンツのアップロードなし。</div>
+    </div>
+  <details class="language-switcher"><summary>言語</summary><ul><li><a href="/blog/obsidian-transcribe-audio/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-transcribe-audio/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-transcribe-audio/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-transcribe-audio/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-transcribe-audio/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-transcribe-audio/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-transcribe-audio/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-transcribe-audio/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-transcribe-audio/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-transcribe-audio/" lang="ja" hreflang="ja" aria-current="page">日本語</a></li><li><a href="/ko/blog/obsidian-transcribe-audio/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-transcribe-audio/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-transcribe-audio/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-transcribe-audio/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-transcribe-audio/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-transcribe-audio/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-transcribe-audio/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-transcribe-audio/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-transcribe-audio/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-transcribe-audio/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-transcribe-audio/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-transcribe-audio/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-transcribe-audio/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
