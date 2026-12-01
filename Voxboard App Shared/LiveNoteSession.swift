@@ -136,7 +136,25 @@ final class LiveNoteSession {
         }
         switch result {
         case .success(let decision):
-            await apply(decision)
+            guard case .reload(let disk) = decision else {
+                await apply(decision)
+                return
+            }
+            if self.binding.savedVersion != binding.savedVersion {
+                // A save landed during the read, so this disk text may be
+                // older than it: look again rather than reload stale text.
+                await checkDisk()
+            } else if latestText != editorText {
+                // Typed during the read: reloading would drop those
+                // keystrokes. Both sides changed now, so ask, as any conflict.
+                await apply(VaultNoteReconciliation.decide(
+                    lastSaved: binding.savedVersion,
+                    editorText: latestText,
+                    disk: disk
+                ))
+            } else {
+                await apply(decision)
+            }
         case .failure(let error):
             status = .failed(error.localizedDescription)
         }

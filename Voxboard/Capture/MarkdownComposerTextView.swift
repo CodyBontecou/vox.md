@@ -144,6 +144,11 @@ struct MarkdownComposerTextView: UIViewRepresentable {
     /// Live Notes: the entry this capture just added inside a whole file,
     /// shown with a tinted card and a "JUST ADDED" label.
     var highlightedEntry: String? = nil
+    /// Live Notes: the text was just replaced from disk. When `text` swaps
+    /// the view's text for this reload, the caret is mapped from the view's
+    /// own selection in the old text, before UIKit or the selection binding
+    /// can move it. Each reload applies once.
+    var textReplacement: LiveNoteTextReplacement? = nil
     /// Shows the Markdown source instead of the formatted rendering.
     var showsRawMarkdown = false
     /// Finds the file an embed (`![[clip.wav]]`) points to, for live preview.
@@ -244,7 +249,15 @@ struct MarkdownComposerTextView: UIViewRepresentable {
         applySideGutter(to: textView)
 
         let textChanged = textView.text != text
+        var mappedSelection: NSRange?
         if textChanged {
+            if let replacement = textReplacement,
+               replacement.id != context.coordinator.appliedReplacementID,
+               replacement.newLength == text.utf16.count,
+               replacement.oldLength == textView.text.utf16.count {
+                context.coordinator.appliedReplacementID = replacement.id
+                mappedSelection = replacement.mapping(textView.selectedRange)
+            }
             textView.text = text
             (textView as? MarkdownComposerUITextView)?.restyleMarkdown()
             // The text was replaced from outside the editor (a Live Note
@@ -254,7 +267,13 @@ struct MarkdownComposerTextView: UIViewRepresentable {
             textView.undoManager?.removeAllActions()
         }
         let textEnd = text.utf16.count
-        let desired = MarkdownComposerController.clamped(selection, utf16Count: textEnd)
+        let desired = MarkdownComposerController.clamped(mappedSelection ?? selection, utf16Count: textEnd)
+        if let mappedSelection, mappedSelection != selection {
+            // The binding catches up after this update; writing state
+            // during the update is not allowed.
+            let binding = $selection
+            DispatchQueue.main.async { binding.wrappedValue = mappedSelection }
+        }
         let selectionChanged = textView.selectedRange != desired
         if selectionChanged {
             textView.selectedRange = desired
@@ -353,6 +372,8 @@ struct MarkdownComposerTextView: UIViewRepresentable {
 
         /// True while `updateUIView` writes SwiftUI state into the text view.
         var isApplyingUpdate = false
+        /// The last Live Note reload whose caret mapping was applied.
+        var appliedReplacementID: UUID?
 
         private func reportWriterCaret(in textView: UITextView) {
             guard !isApplyingUpdate,

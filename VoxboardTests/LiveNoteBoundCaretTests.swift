@@ -156,10 +156,130 @@ struct LiveNoteBoundCaretTests {
         await session.checkDisk()
 
         let reload = try #require(model.liveNoteExternalReload)
-        #expect(reload.oldText == before)
-        #expect(reload.newText == model.draft.text)
+        #expect(reload.oldLength == (before as NSString).length)
+        #expect(reload.newLength == (model.draft.text as NSString).length)
         let mapped = reload.mapping(caret)
         #expect(mapped.location == (model.draft.text as NSString).range(of: "Mine").upperBound)
+    }
+
+    /// #297 review: a preset (not the route) set to Top. Typed words follow
+    /// the new entry at the top, not an older entry with the same words.
+    /// (The loaded route already carries the preset's placement, so this
+    /// passed before too; it guards the delivery order the bind now uses.)
+    @Test func aPresetsTopPlacementKeepsTypedWordsWithTheNewEntry() async throws {
+        let (model, vault, cleanup) = try await makeModel(
+            placement: .append,
+            presetPlacement: .prepend,
+            file: "## Log\n\nCall mom\n"
+        )
+        defer { cleanup() }
+        model.draft.text = "Call mom"
+        model.duringFirstSaveDraftSwapForTesting = { @MainActor in
+            model.draft.text += "\nabout Sunday"
+        }
+        await model.submit()
+
+        let text = model.draft.text as NSString
+        let typed = text.range(of: "about Sunday")
+        let heading = text.range(of: "## Log")
+        #expect(typed.location != NSNotFound && typed.location < heading.location,
+                "typed words stay with the new entry at the top: \(text)")
+        #expect(model.liveNoteBoundCaret?.utf16Offset == typed.upperBound)
+        await model.liveNote?.flush()
+        let disk = try String(contentsOf: vault.appendingPathComponent("Daily/Log.md"), encoding: .utf8)
+        #expect(disk.range(of: "about Sunday")!.lowerBound < disk.range(of: "## Log")!.lowerBound, "\(disk)")
+    }
+
+    /// #297 review: the same words in the frontmatter must not be taken for
+    /// the entry; the typed words go below the frontmatter, after the entry.
+    @Test func topPlacementSkipsTheFrontmatter() {
+        let file = "---\ntitle: Standup\n---\n\nStandup\n\nOlder\n"
+        let placed = QuickCaptureViewModel.placingTypedRemainder(
+            "went fine", in: file, renderedEntry: "Standup", entryIsAtTop: true
+        )
+        #expect(placed.text == "---\ntitle: Standup\n---\n\nStandup\n\nwent fine\n\nOlder\n")
+        #expect(QuickCaptureViewModel.leadingFrontmatterLength(in: "no frontmatter") == 0)
+        #expect(QuickCaptureViewModel.leadingFrontmatterLength(in: "---\na: 1\n---\nbody") == 13)
+    }
+
+    /// #297 review: continuing the saved line during the save joins it as
+    /// typed (no duplicate of the saved words, no new paragraph), and the
+    /// trailing space is kept so the next word doesn't stick to it.
+    @Test func continuingTheSavedLineJoinsItOnceAndKeepsTheTrailingSpace() async throws {
+        let (model, vault, cleanup) = try await makeModel(placement: .prepend, file: "## Log\n\n- older entry\n")
+        defer { cleanup() }
+        model.draft.text = "Call the plumber"
+        model.duringFirstSaveDraftSwapForTesting = { @MainActor in
+            model.draft.text += " about the "
+        }
+        await model.submit()
+
+        let text = model.draft.text
+        #expect(text.components(separatedBy: "Call the plumber").count == 2, "saved words appear once: \(text)")
+        let typed = (text as NSString).range(of: "Call the plumber about the ")
+        #expect(typed.location != NSNotFound, "\(text)")
+        #expect(model.liveNoteBoundCaret?.utf16Offset == typed.upperBound, "caret after the trailing space")
+        await model.liveNote?.flush()
+        let disk = try String(contentsOf: vault.appendingPathComponent("Daily/Log.md"), encoding: .utf8)
+        #expect(disk.components(separatedBy: "Call the plumber").count == 2, "\(disk)")
+    }
+
+    @Test func typedDuringFirstSaveSplitsLineContinuationsFromNewParagraphs() {
+        var saved = CaptureDraft(voxID: nil, destinationSelectionMode: .inherited)
+        saved.text = "Call the plumber"
+        var edited = saved
+        edited.text = "Call the plumber about the "
+        #expect(QuickCaptureViewModel.typedDuringFirstSave(editedDraft: edited, submittedDraft: saved)
+            == (" about the ", true))
+        edited.text = "Call the plumber\n\nRadiator "
+        #expect(QuickCaptureViewModel.typedDuringFirstSave(editedDraft: edited, submittedDraft: saved)
+            == ("Radiator ", false))
+        edited.text = "Call the plumber  "
+        #expect(QuickCaptureViewModel.typedDuringFirstSave(editedDraft: edited, submittedDraft: saved)
+            == ("", false))
+    }
+
+    /// #297 review (pre-existing): keystrokes typed while the file is being
+    /// read are not replaced by the disk text; both changed, so it's a
+    /// conflict the writer resolves.
+    @Test func typingDuringADiskReadIsNotOverwrittenByTheReload() async throws {
+        let (model, vault, cleanup) = try await makeModel(placement: .append, file: "## Log\n")
+        defer { cleanup() }
+        model.draft.text = "Mine"
+        await model.submit()
+        let session = try #require(model.liveNote)
+        await session.flush()
+        let url = vault.appendingPathComponent("Daily/Log.md")
+        try ("From the iPad\n\n" + String(contentsOf: url, encoding: .utf8)).write(to: url, atomically: true, encoding: .utf8)
+
+        let check = Task { await session.checkDisk() }
+        // Let the check take its copy of the editor text and start reading
+        // (off the main actor), then type before its result is applied.
+        await Task.yield()
+        session.textDidChange(model.draft.text + " typed during the read")
+        await check.value
+
+        if case .conflict = session.status {} else {
+            Issue.record("expected a conflict, got \(session.status)")
+        }
+        #expect(!model.draft.text.contains("From the iPad"), "the disk text did not replace the typing")
+    }
+
+    /// #297 review: a recording running during a first save to a Top preset
+    /// reattaches its words where the typed words end, at the top, and keeps
+    /// adding there, instead of at the bottom of the file.
+    @Test func recordingPreviewsReattachAtAnOffset() {
+        var preview = LiveTranscriptDraftPreview()
+        let draft = preview.render(finalizedText: "and the boiler", volatileText: nil, in: "Call the plumber")
+        #expect(draft == "Call the plumber and the boiler")
+        let base = preview.detach(from: draft)
+        let file = "Call the plumber\n\nOlder entry\n"
+        let offset = ("Call the plumber" as NSString).length
+        let reattached = preview.reattach(to: file, atUTF16Offset: offset)
+        #expect(reattached == "Call the plumber and the boiler\n\nOlder entry\n")
+        #expect(base == "Call the plumber")
+        let later = preview.render(finalizedText: "and the boiler today", volatileText: nil, in: reattached)
+        #expect(later == "Call the plumber and the boiler today\n\nOlder entry\n")
     }
 
     @Test func reloadMappingKeepsTextBeforeAndShiftsTextAfterTheChange() {
@@ -182,6 +302,7 @@ struct LiveNoteBoundCaretTests {
 
     private func makeModel(
         placement: CapturePlacement,
+        presetPlacement: CapturePlacement? = nil,
         file: String
     ) async throws -> (QuickCaptureViewModel, URL, () -> Void) {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -198,12 +319,23 @@ struct LiveNoteBoundCaretTests {
             .save(CaptureLibraryEnvelope(destinations: [destination], defaultDestinationID: destination.id))
         let suite = "LiveNoteBoundCaret-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
+        var preset: CapturePreset?
+        if let presetPlacement {
+            var flow = CapturePresetStore.makeCustomFlow()
+            flow.name = "Log"
+            flow.captureDestinationID = destination.id
+            flow.postProcessingMode = .none
+            flow.capturePlacementOverride = presetPlacement
+            CapturePresetStore.saveFlows([flow], defaults: defaults, widgetRefresh: .disabled)
+            preset = flow
+        }
         let model = QuickCaptureViewModel(
             captureRootURL: root, defaults: defaults, pipeline: CapturePipeline(),
             hasPaidCaptureAccess: { true }
         )
         model.liveNotesEnabled = true
         await model.load()
+        if let preset { model.draft.voxID = preset.id }
         return (model, vault, {
             defaults.removePersistentDomain(forName: suite)
             try? FileManager.default.removeItem(at: root)

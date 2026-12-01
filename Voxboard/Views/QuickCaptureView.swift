@@ -1156,12 +1156,6 @@ struct QuickCaptureView: View {
                     guard let caret else { return }
                     composerSelection = NSRange(location: caret.utf16Offset, length: 0)
                 }
-                .onChange(of: viewModel.liveNoteExternalReload) { _, reload in
-                    // The file changed elsewhere and was reloaded: keep the
-                    // caret beside the same words, not at the same offset.
-                    guard let reload else { return }
-                    composerSelection = reload.mapping(composerSelection)
-                }
         }
     }
 
@@ -2610,6 +2604,10 @@ struct QuickCaptureView: View {
                     viewModel.moveRecordedTranscriptInsertion(toUTF16Offset: offset)
                 },
                 highlightedEntry: viewModel.liveNoteHighlightedEntry,
+                // The note was reloaded from disk: the text view maps its own
+                // caret while swapping the text, so typing continues beside
+                // the same words, not at the same offset.
+                textReplacement: viewModel.liveNoteExternalReload,
                 showsRawMarkdown: showsRawMarkdown,
                 resolveEmbedURL: { [viewModel] target in viewModel.liveNoteEmbedURL(target) },
                 topContentInset: composerTopInset,

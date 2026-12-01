@@ -149,9 +149,11 @@ public struct LiveTranscriptDraftPreview: Equatable, Sendable {
         return base
     }
 
-    /// Renders the words kept by `detach(from:)` at the end of `base`.
-    public mutating func reattach(to base: String) -> String {
-        place(in: base)
+    /// Renders the words kept by `detach(from:)` at the end of `base`, or
+    /// at `offset` (UTF-16) when given; later words keep going there.
+    public mutating func reattach(to base: String, atUTF16Offset offset: Int? = nil) -> String {
+        if let offset { anchor = Self.clampedOffset(max(0, offset), in: base) }
+        return place(in: base)
     }
 
     /// One-shot insertion for a transcript that never had a live span (batch

@@ -2364,6 +2364,7 @@ final class QuickCaptureViewModel {
                     destinationID: submittedDestinationID,
                     submittedDraft: submittedDraft,
                     presetID: submittedVoxProfile?.id,
+                    presetPlacementOverride: submittedVoxProfile?.capturePlacementOverride,
                     draftStore: draftStore
                 )
                 destinations = library.destinations
@@ -3549,6 +3550,7 @@ extension QuickCaptureViewModel {
         destinationID: UUID,
         submittedDraft: CaptureDraft,
         presetID: String?,
+        presetPlacementOverride: CapturePlacement?,
         draftStore: CaptureDraftStore
     ) async throws {
         let relativePath = historyRelativeNotePath(for: receipt, destinationID: destinationID)
@@ -3583,23 +3585,19 @@ extension QuickCaptureViewModel {
         let continuesRecordings = runningPreview != nil || liveRecordedTranscriptSessionID != nil
             || !parkedPreviews.isEmpty
         // Words typed or dictated while the first save was running.
-        let rebased = editedDraft.rebased(afterSubmitting: submittedDraft)
-        var remainder = rebased.hasCaptureContent ? rebased.text : ""
-        if continuesRecordings, remainder == editedDraft.text,
-           !submittedDraft.text.isEmpty, editedDraft.text.hasPrefix(submittedDraft.text) {
-            // Dictation joins the saved words with a space, not a new line;
-            // keep only what came after them rather than the whole text again.
-            remainder = String(editedDraft.text.dropFirst(submittedDraft.text.count))
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-        }
+        let typed = Self.typedDuringFirstSave(editedDraft: editedDraft, submittedDraft: submittedDraft)
         let fileText = snapshot?.text ?? receipt.renderedEntry ?? submittedDraft.text
         // Words typed during the save continue this entry: they go right
         // after it, which for a Top (prepend) preset is the top of the file,
-        // not the end of it.
-        let entryIsAtTop = (submittedDraft.placementOverride
-            ?? destinations.first(where: { $0.id == destinationID })?.placement) == .prepend
+        // not the end of it. Same order as delivery: the draft's placement,
+        // then the preset's, then the route's.
+        let placement = submittedDraft.placementOverride
+            ?? presetPlacementOverride
+            ?? destinations.first(where: { $0.id == destinationID })?.placement
+        let entryIsAtTop = placement == .prepend
         let placed = Self.placingTypedRemainder(
-            remainder,
+            typed.text,
+            joinsEntryLine: typed.joinsEntryLine,
             in: fileText,
             renderedEntry: receipt.renderedEntry,
             entryIsAtTop: entryIsAtTop
@@ -3615,28 +3613,34 @@ extension QuickCaptureViewModel {
                 continued.append(id)
             }
             next.continuedRequestIDs = Array(continued.prefix(16))
-            // Their words go after everything else, as typed words do.
+            // Their words follow the words typed during the save: at the end
+            // of the file for append presets, and with the new entry at the
+            // top for Top presets, so one thought isn't split across the file.
+            var insertion: Int? = entryIsAtTop ? placed.caretOffset : nil
             for index in parkedPreviews.indices {
-                editorText = parkedPreviews[index].preview.reattach(to: editorText)
+                editorText = parkedPreviews[index].preview.reattach(to: editorText, atUTF16Offset: insertion)
+                if insertion != nil, let caret = parkedPreviews[index].preview.caretOffset { insertion = caret }
             }
             if var preview = runningPreview {
-                editorText = preview.reattach(to: editorText)
+                editorText = preview.reattach(to: editorText, atUTF16Offset: insertion)
+                if insertion != nil, let caret = preview.caretOffset { insertion = caret }
                 runningPreview = preview
             }
             parkedRecordedTranscripts = parkedPreviews
             liveRecordedTranscriptPreview = runningPreview
-            recordedTranscriptInsertionOffset = nil
-            recordedTranscriptCaretOffset = runningPreview?.caretOffset
+            // A recording with no words yet starts where the others end.
+            recordedTranscriptInsertionOffset = insertion
+            recordedTranscriptCaretOffset = runningPreview?.caretOffset ?? insertion
         }
         next.text = editorText
         draft = next
         // The successor is in place; waiting saves now write it.
         finishDraftReplacement()
         // Same update as the text, so the editor never shows the stale caret.
-        // Recording previews reattach at the end, and the caret follows them.
+        // With recording previews, the caret follows their words.
         liveNoteBoundCaret = LiveNoteBoundCaret(utf16Offset: editorText == placed.text
             ? placed.caretOffset
-            : (editorText as NSString).length)
+            : (entryIsAtTop ? (recordedTranscriptCaretOffset ?? placed.caretOffset) : (editorText as NSString).length))
         try await draftStore.save(draft)
         // Highlight the entry only when the file holds more than it (daily
         // notes, fixed notes): a new note *is* the entry.
@@ -3661,13 +3665,44 @@ extension QuickCaptureViewModel {
         )
     }
 
+    /// What the writer added while the first save ran, from the draft as
+    /// it is now (recording previews already taken out) and the draft that
+    /// was saved. Words that continue the saved line (no new line between)
+    /// join the entry's last line as typed; words after a new line start a
+    /// new paragraph. Only the words after the saved text count, so they are
+    /// never written twice. Trailing spaces and new lines are kept, so the
+    /// next keystroke doesn't join the previous word.
+    nonisolated static func typedDuringFirstSave(
+        editedDraft: CaptureDraft,
+        submittedDraft: CaptureDraft
+    ) -> (text: String, joinsEntryLine: Bool) {
+        let current = editedDraft.text
+        let saved = submittedDraft.text
+        guard !saved.isEmpty, current.hasPrefix(saved) else {
+            // The saved words were edited during the save: keep everything,
+            // as its own paragraph, rather than lose a keystroke.
+            let rebased = editedDraft.rebased(afterSubmitting: submittedDraft)
+            return (rebased.hasCaptureContent ? rebased.text : "", false)
+        }
+        let suffix = String(current.dropFirst(saved.count))
+        guard !suffix.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return ("", false) }
+        if suffix.first?.isNewline == true {
+            return (String(suffix.drop(while: { $0.isWhitespace || $0.isNewline })), false)
+        }
+        return (suffix, true)
+    }
+
     /// The editor text after the first save: the file, with words typed
     /// during the save inserted just after this capture's entry, and the
     /// caret after them (or after the entry when nothing was typed).
-    /// The entry is the first match for a Top preset and the last match
-    /// otherwise; when it can't be found, the words go at the end.
+    /// The entry is the first match below the frontmatter for a Top preset
+    /// (it is written right below it) and the last match otherwise; when it
+    /// can't be found, the words go at the end. `joinsEntryLine` words are
+    /// inserted exactly as typed, continuing the entry's last line; others
+    /// start a new paragraph.
     nonisolated static func placingTypedRemainder(
         _ remainder: String,
+        joinsEntryLine: Bool = false,
         in fileText: String,
         renderedEntry: String?,
         entryIsAtTop: Bool
@@ -3675,20 +3710,47 @@ extension QuickCaptureViewModel {
         let file = fileText as NSString
         let entry = renderedEntry?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         var entryEnd = file.length
+        var foundEntry = false
         if !entry.isEmpty {
-            let range = file.range(of: entry, options: entryIsAtTop ? [] : .backwards)
-            if range.location != NSNotFound { entryEnd = range.upperBound }
+            let bodyStart = entryIsAtTop ? leadingFrontmatterLength(in: fileText) : 0
+            let searchRange = NSRange(location: bodyStart, length: file.length - bodyStart)
+            let range = file.range(of: entry, options: entryIsAtTop ? [] : .backwards, range: searchRange)
+            if range.location != NSNotFound {
+                entryEnd = range.upperBound
+                foundEntry = true
+            }
         }
-        let typed = remainder.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !typed.isEmpty else { return (fileText, entryEnd) }
+        guard !remainder.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return (fileText, entryEnd)
+        }
         let before = file.substring(to: entryEnd)
         let after = file.substring(from: entryEnd)
-        // At the very end, keep the old join: one blank line after the file.
-        let separator = after.isEmpty && before.hasSuffix("\n")
-            ? (before.hasSuffix("\n\n") ? "" : "\n")
-            : "\n\n"
-        let inserted = separator + typed
+        let inserted: String
+        if joinsEntryLine, foundEntry {
+            inserted = remainder
+        } else {
+            // At the very end, keep the old join: one blank line after the file.
+            let separator = after.isEmpty && before.hasSuffix("\n")
+                ? (before.hasSuffix("\n\n") ? "" : "\n")
+                : "\n\n"
+            inserted = separator + String(remainder.drop(while: { $0.isWhitespace || $0.isNewline }))
+        }
         return (before + inserted + after, entryEnd + (inserted as NSString).length)
+    }
+
+    /// UTF-16 length of a leading YAML frontmatter block (`---` lines and
+    /// everything between), or 0 when the file has none.
+    nonisolated static func leadingFrontmatterLength(in text: String) -> Int {
+        guard text.hasPrefix("---\n") || text.hasPrefix("---\r\n") else { return 0 }
+        let ns = text as NSString
+        var location = ns.range(of: "\n").upperBound
+        while location < ns.length {
+            let line = ns.lineRange(for: NSRange(location: location, length: 0))
+            let content = ns.substring(with: line).trimmingCharacters(in: .newlines)
+            if content == "---" { return line.upperBound }
+            location = line.upperBound
+        }
+        return 0
     }
 
     private func attachLiveNote(binding: LiveNoteBinding, text: String) {
@@ -3833,6 +3895,7 @@ extension QuickCaptureViewModel {
         )
         liveNote = nil
         liveNoteHighlightedEntry = nil
+        liveNoteExternalReload = nil
         releaseEmbedScope()
         liveNoteBindingStore?.save(nil)
         let presetID = draft.voxID
@@ -3875,6 +3938,7 @@ extension QuickCaptureViewModel {
         routePendingTakes(toClosingNote: session.binding)
         liveNote = nil
         liveNoteHighlightedEntry = nil
+        liveNoteExternalReload = nil
         releaseEmbedScope()
         liveNoteBindingStore?.save(nil)
         let closedDraftID = draft.id
@@ -4101,6 +4165,7 @@ extension QuickCaptureViewModel {
         var opened = binding
         opened.savedVersion = snapshot.version
         liveNoteHighlightedEntry = nil
+        liveNoteExternalReload = nil
         if let draftStore {
             try? await draftStore.complete(draftID: draft.id)
         }
@@ -4469,15 +4534,20 @@ struct LiveNoteBoundCaret: Equatable {
 }
 
 /// The composer's text replaced from disk; see `liveNoteExternalReload`.
+/// Keeps only where the texts differ (UTF-16 offsets), not the texts
+/// themselves, so holding the latest reload costs nothing and comparing two
+/// values is cheap. Values are equal only when they are the same reload.
 struct LiveNoteTextReplacement: Equatable {
     let id = UUID()
-    let oldText: String
-    let newText: String
+    /// UTF-16 lengths of the text before and after the reload.
+    let oldLength: Int
+    let newLength: Int
+    /// Shared leading units, and the end of the changed span in each text.
+    private let prefix: Int
+    private let oldChangeEnd: Int
+    private let newChangeEnd: Int
 
-    /// Maps a selection in `oldText` to the same place in `newText`: text
-    /// before the change keeps its offset, text after it shifts by the
-    /// change's length, and a caret inside the changed span goes to its end.
-    func mapping(_ selection: NSRange) -> NSRange {
+    init(oldText: String, newText: String) {
         let old = Array(oldText.utf16), new = Array(newText.utf16)
         var prefix = 0
         let limit = min(old.count, new.count)
@@ -4488,10 +4558,21 @@ struct LiveNoteTextReplacement: Equatable {
         // Never split a surrogate pair.
         if prefix > 0, prefix < new.count, UTF16.isTrailSurrogate(new[prefix]) { prefix -= 1 }
         if suffix > 0, new.count - suffix > 0, UTF16.isTrailSurrogate(new[new.count - suffix]) { suffix -= 1 }
-        let oldChangeEnd = old.count - suffix
-        let newChangeEnd = new.count - suffix
+        oldLength = old.count
+        newLength = new.count
+        self.prefix = prefix
+        oldChangeEnd = old.count - suffix
+        newChangeEnd = new.count - suffix
+    }
+
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
+
+    /// Maps a selection in the old text to the same place in the new text:
+    /// text before the change keeps its offset, text after it shifts by the
+    /// change's length, and a caret inside the changed span goes to its end.
+    func mapping(_ selection: NSRange) -> NSRange {
         func map(_ offset: Int) -> Int {
-            let offset = min(max(offset, 0), old.count)
+            let offset = min(max(offset, 0), oldLength)
             if offset <= prefix { return offset }
             if offset >= oldChangeEnd { return offset - oldChangeEnd + newChangeEnd }
             return newChangeEnd
