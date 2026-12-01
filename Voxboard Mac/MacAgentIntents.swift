@@ -2,6 +2,9 @@ import AppIntents
 import Foundation
 import VoxboardShared
 
+// Shortcuts phrases for these live in VoxboardMacShortcutsProvider (an app
+// may declare only one AppShortcutsProvider). Text capture already exists as
+// CaptureTextIntent.
 // App Intents expose the agent actions to Shortcuts, Siri and Spotlight
 // (and to agents through `shortcuts run`). They share MacAgentController with
 // the `vox` CLI / MCP server, so behavior matches.
@@ -80,6 +83,7 @@ struct SearchVoxTranscriptsIntent: AppIntent {
     @Parameter(title: "Limit", default: 10)
     var limit: Int
 
+    @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         .result(value: MacAgentJSON.string(MacAgentTranscripts.search(query, limit: limit), pretty: true))
     }
@@ -93,6 +97,7 @@ struct GetVoxTranscriptIntent: AppIntent {
     @Parameter(title: "Transcript ID", description: "Leave empty for the latest transcript.")
     var id: String?
 
+    @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         if let id, !id.isEmpty {
             return .result(value: MacAgentJSON.string(try MacAgentTranscripts.get(id), pretty: true))
@@ -101,46 +106,5 @@ struct GetVoxTranscriptIntent: AppIntent {
             throw MacAgentError.failed("There are no transcripts yet.")
         }
         return .result(value: MacAgentJSON.string(MacAgentTranscripts.detail(latest), pretty: true))
-    }
-}
-
-struct OpenVoxCaptureIntent: AppIntent {
-    static var title: LocalizedStringResource = "Open Text in Vox.md Capture"
-    static var description = IntentDescription("Puts text into the Capture composer to review and send.")
-    static var openAppWhenRun = true
-
-    @Parameter(title: "Text")
-    var text: String
-
-    @Parameter(title: "Route")
-    var route: String?
-
-    @MainActor
-    func perform() async throws -> some IntentResult {
-        _ = try await MacAgentController.shared.openCapture(text: text, route: route)
-        return .result()
-    }
-}
-
-struct VoxMacAppShortcuts: AppShortcutsProvider {
-    static var appShortcuts: [AppShortcut] {
-        AppShortcut(
-            intent: StartVoxRecordingIntent(),
-            phrases: ["Start recording in \(.applicationName)", "Record with \(.applicationName)"],
-            shortTitle: "Start Recording",
-            systemImageName: "record.circle"
-        )
-        AppShortcut(
-            intent: StopVoxRecordingIntent(),
-            phrases: ["Stop recording in \(.applicationName)"],
-            shortTitle: "Stop Recording",
-            systemImageName: "stop.circle"
-        )
-        AppShortcut(
-            intent: GetVoxTranscriptIntent(),
-            phrases: ["Get my latest \(.applicationName) transcript"],
-            shortTitle: "Latest Transcript",
-            systemImageName: "text.quote"
-        )
     }
 }

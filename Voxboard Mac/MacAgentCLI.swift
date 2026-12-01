@@ -137,7 +137,7 @@ enum MacAgentCLI {
 
 // MARK: - Tools (shared by the CLI and MCP)
 
-enum MacAgentTools {
+nonisolated enum MacAgentTools {
     static let definitions: [[String: Any]] = [
         tool("status",
              "Vox.md recording state (recording, source, duration, transcribing, meeting app, last error) and the latest transcript summary.",
@@ -222,7 +222,7 @@ enum MacAgentTools {
     }
 }
 
-enum MacAgentJSON {
+nonisolated enum MacAgentJSON {
     static func string(_ value: Any, pretty: Bool = false) -> String {
         let object: Any = JSONSerialization.isValidJSONObject(value) ? value : ["value": value]
         var options: JSONSerialization.WritingOptions = [.sortedKeys, .withoutEscapingSlashes]

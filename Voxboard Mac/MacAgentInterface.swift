@@ -8,7 +8,7 @@ import VoxboardShared
 /// The single switch that lets AI agents and the `vox` command reach Vox.md.
 /// Off by default: starting a recording is privacy sensitive, so the person
 /// opts in from Settings → General → Agent access.
-enum MacAgentAccess {
+nonisolated enum MacAgentAccess {
     static let enabledKey = "agentAccessEnabledV1"
 
     static var isEnabled: Bool {
@@ -28,7 +28,7 @@ enum MacAgentAccess {
     }
 }
 
-enum MacAgentError: LocalizedError {
+nonisolated enum MacAgentError: LocalizedError {
     case accessDisabled
     case appUnavailable(String)
     case invalidRequest(String)
@@ -50,7 +50,7 @@ enum MacAgentError: LocalizedError {
 /// newline-terminated JSON response. The socket lives in the App Group
 /// container, so only processes signed into that group (the app's own
 /// binary run as `vox`) can open it.
-enum MacAgentSocket {
+nonisolated enum MacAgentSocket {
     static var path: String? {
         AppConstants.sharedContainerURL?.appendingPathComponent("agent.sock").path
     }
@@ -98,7 +98,7 @@ enum MacAgentSocket {
     }
 }
 
-final class MacAgentSocketServer: @unchecked Sendable {
+nonisolated final class MacAgentSocketServer: @unchecked Sendable {
     typealias Handler = @Sendable (Data) async -> Data
 
     private let handler: Handler
@@ -160,7 +160,7 @@ final class MacAgentSocketServer: @unchecked Sendable {
     }
 }
 
-enum MacAgentSocketClient {
+nonisolated enum MacAgentSocketClient {
     /// Sends one request to the running app, launching Vox.md in the
     /// background first when it is not running.
     static func send(_ request: [String: Any], timeout: TimeInterval = 60) throws -> [String: Any] {
@@ -466,7 +466,7 @@ final class MacAgentController {
 
 // MARK: - Transcripts (read directly from the App Group; no app needed)
 
-enum MacAgentTranscripts {
+nonisolated enum MacAgentTranscripts {
     private static let iso: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime]
