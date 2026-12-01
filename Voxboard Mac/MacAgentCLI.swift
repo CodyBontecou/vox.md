@@ -147,7 +147,7 @@ nonisolated enum MacAgentTools {
              [
                 "source": ["type": "string", "enum": ["microphone", "meeting"], "default": "microphone"],
                 "app": ["type": "string", "description": "Meeting app name or bundle id, e.g. \"zoom.us\", \"Microsoft Teams\", \"Google Chrome\"."],
-                "route": ["type": "string", "description": "Route id or name to deliver the transcript to (see list_routes). Defaults to the selected route."],
+                "route": ["type": "string", "description": "Route id or name to deliver the transcript to (see list_routes). Defaults to the selected route. Like recording on a route in the app, this also makes it the selected route."],
              ]),
         tool("stop_recording",
              "Stop the current recording and transcribe it. Transcription runs in the background; poll status until transcribing is false.",

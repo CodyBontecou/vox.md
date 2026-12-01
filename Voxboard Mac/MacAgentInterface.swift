@@ -318,7 +318,7 @@ final class MacAgentController {
                 route: request["route"] as? String
             )
         case "stop_recording":
-            return try stopRecording()
+            return try await stopRecording()
         case "list_routes":
             return routes()
         case "list_meeting_apps":
@@ -347,7 +347,7 @@ final class MacAgentController {
             ? (recorder.isMeetingRecording ? Source.meeting.rawValue : Source.microphone.rawValue)
             : NSNull()
         result["duration_seconds"] = Int(recorder.recordingDuration.rounded())
-        result["transcribing"] = recorder.isTranscribing
+        result["transcribing"] = !recorder.isRecording && recorder.isProcessingRecording
         result["exporting"] = recorder.isExporting
         result["meeting_app"] = recorder.isMeetingRecording
             ? (recorder.meetingCapture.selectedApplicationName ?? NSNull())
@@ -436,16 +436,23 @@ final class MacAgentController {
         return status()
     }
 
-    func stopRecording() throws -> [String: Any] {
+    func stopRecording() async throws -> [String: Any] {
         guard let recorder, let modelManager else {
             throw MacAgentError.failed("Vox.md is still starting. Try again in a moment.")
         }
         guard recorder.isRecording else {
             throw MacAgentError.failed("Vox.md is not recording.")
         }
+        recorder.lastError = nil
         recorder.stopAndTranscribe(modelManager: modelManager, flowId: CapturePresetStore.selectedFlowId())
+        // The handoff to the recording queue is asynchronous. Wait until the
+        // job is visibly processing (or failed), so an agent polling
+        // `transcribing` right after stop doesn't read a stale "false".
+        for _ in 0..<30 where !recorder.isProcessingRecording && recorder.lastError == nil {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
         var result = status()
-        result["note"] = "Stopped. Transcription runs in the background; poll status until transcribing is false, then read latest_transcript."
+        result["note"] = "Stopped. Transcription runs in the background; poll status until transcribing is false, then read latest_transcript (or last_error)."
         return result
     }
 

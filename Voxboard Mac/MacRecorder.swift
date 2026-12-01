@@ -111,6 +111,12 @@ final class MacRecorder {
             || isCaptureStarting || isMeetingCaptureFinalizing
             || recordingQueue.isCaptureActive || recordingQueue.isProcessing
     }
+    /// A stopped recording is still being finalized, transcribed or delivered.
+    /// Covers the recording queue, which `isTranscribing` alone does not.
+    var isProcessingRecording: Bool {
+        isTranscribing || isExporting || isMeetingCaptureFinalizing
+            || recordingQueue?.isProcessing == true
+    }
     var recordingDuration: TimeInterval = 0
     /// Rolling microphone levels (0…1, oldest first) for live waveforms,
     /// sampled ten times a second while recording.

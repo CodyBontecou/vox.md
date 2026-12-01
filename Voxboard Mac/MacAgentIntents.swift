@@ -56,7 +56,7 @@ struct StopVoxRecordingIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        _ = try MacAgentController.shared.stopRecording()
+        _ = try await MacAgentController.shared.stopRecording()
         return .result(dialog: "Stopped. Vox.md is transcribing the recording.")
     }
 }
