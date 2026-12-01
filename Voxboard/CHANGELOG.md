@@ -1,0 +1,221 @@
+# Changelog
+
+All notable changes to Vox.md for iPhone and iPad. The app shows this file as
+its What's New sheet: one line of plain text per change, newest version first.
+
+Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
+
+- `## [version] - YYYY-MM-DD`, then `### Added`, `### Changed`, `### Fixed`
+  (also `### Removed`, `### Security`). `## [Unreleased]` is never shown in the app.
+- Optional media, at most one per entry: an indented line directly under the bullet,
+  `![alt text](file.mp4 "video aspect=1:1 duration=0:07 collapsed")`. Flags: `image`,
+  `gif` or `video` (else taken from the extension), `collapsed` (closed by default),
+  `aspect=W:H`, `duration=M:SS`. The file must ship in the app bundle (Voxboard/ folder).
+- Translations go in `CHANGELOG.<lang>.md` next to this file (for example `CHANGELOG.de.md`);
+  English is the fallback.
+
+## [Unreleased]
+
+## [3.0.4] - 2026-11-21
+
+### Added
+
+- Record in stereo: turn on Stereo in Settings › Recording Quality to record High and Lossless audio in stereo with the iPhone's built-in microphones.
+
+### Changed
+
+- The Lock Screen record control always starts a new recording. A recording already in progress is saved first.
+- The route label shows the exact file name a new note will get, including any -2 or -3 suffix.
+
+### Fixed
+
+- Translation fixes for journal capture, text extraction and Recording Quality settings.
+
+## [3.0] - 2026-11-14
+
+### Added
+
+- Live Notes: captures autosave straight into the file in your vault. Browse it in the new Files tree and follow recent changes in Activity.
+- Record in place: your words appear at the cursor as you speak, with a compact recording dock.
+- Switch routes from the pills in the top bar.
+
+### Changed
+
+- Refined Signal design, plus translation, accessibility and reliability fixes.
+
+## [2.14] - 2026-10-30
+
+### Changed
+
+- New Capture and transcription require paid access. Choose Individual or Family: weekly, yearly, or lifetime. Eligible subscriptions include a seven-day free trial, then renew automatically at the displayed price until canceled in Apple Account settings. Existing purchases remain valid. Viewing and exporting existing history require no new purchase.
+
+## [2.13] - 2026-10-29
+
+### Changed
+
+- A quick-capture maintenance update: refreshed app information for your voice and Markdown capture workflows.
+
+## [2.10] - 2026-10-05
+
+### Added
+
+- One Record Audio action: choose a Capture Preset and Start, Stop, or Start or Stop in Shortcuts. Existing Record and Toggle Recording shortcut identities and control types are retained.
+- Configure each recording control: recording controls offer their own Action and Open App choices, so you can configure each control independently.
+
+### Changed
+
+- Choose whether Vox.md opens: Shortcuts uses its native Open When Run switch instead of a second app-opening option. Background recording requires iOS 26 or later and Live Activities; older iOS versions open Vox.md.
+
+## [2.8] - 2026-09-06
+
+### Added
+
+- Undo a sent capture: the “Sent” toast now offers Undo for five seconds, bringing your capture back as an editable draft. Recording and Send controls sit at opposite ends of the capture bar, and an optional “Confirm Preset Sends” setting (off by default) guards immediate sends.
+- Continuous dictation: turn on “Save Segment & Keep Listening” and Vox.md commits each finished thought as its own segment, then keeps the microphone open for the next one. Recording continues until you stop it.
+
+### Changed
+
+- Your recording result now sticks: choose “Add to Draft” or “Send Immediately” once and Vox.md remembers it. “Add to Draft” is the new default, so recordings land in your Capture draft until you decide otherwise.
+- Shortcuts respect your recording setting: voice captures started from Shortcuts and automations follow the recording result you configured instead of always adding to your draft. A small indicator next to the mic shows what stopping will do.
+
+## [2.7] - 2026-09-04
+
+### Changed
+
+- Precise control over Apple Intelligence: it starts turned off for new presets. Existing presets keep their current behavior, while “Apply To” lets you choose voice transcriptions, typed text, or both.
+
+### Fixed
+
+- Apple Intelligence no longer leaves stray quotation marks or braces around processed notes.
+
+## [2.6] - 2026-09-03
+
+### Added
+
+- Pause and resume recordings: iPhone and Mac recordings can be paused and resumed as one note, with paused audio and time excluded, just like on Apple Watch.
+
+## [2.2] - 2026-08-18
+
+### Added
+
+- Meeting capture with separate stems: on Mac, record meetings with system audio and your microphone kept as distinct stems.
+- Choose the app language: pick Vox.md's language in Settings on iPhone and iPad without changing your whole device language.
+- The `{location}` template token: entry templates can place capture location precisely where you want it in your Markdown, alongside existing time tokens.
+
+### Changed
+
+- Models without the copies: on Mac, transcription models already on disk are used where they are, saving significant space.
+
+### Fixed
+
+- Capture that always finishes: text processing and voice enrichment run under strict deadlines, so captures complete instead of stalling, with steadier speaker labels and sharper German throughout.
+
+## [2.1] - 2026-08-12
+
+### Added
+
+- Your recordings, preserved: recordings enter a durable queue before transcription and delivery. Interrupted, failed, or undelivered audio stays available to retry, process, share, or delete, with completed text ready to copy.
+- Add location when you choose: each Capture Preset can optionally add exact or city-level location metadata to your Markdown. Vox.md never tracks your location in the background.
+
+### Changed
+
+- Progress you can trust: supported transcriptions show truthful percentages, while model downloads report real phases and byte or file progress, with storage checks and safer installation.
+- Use more of Vox.md in your language: core screens, settings, statuses, errors, paywalls, accessibility labels, and built-in Preset and model descriptions have broader coverage across 23 locales.
+
+### Fixed
+
+- Sharper capture details: capture templates use when substantive content began, widgets keep the Preset you chose, and Watch tasks arrive without duplicate transcript wrappers.
+
+## [2.0.6] - 2026-08-01
+
+### Added
+
+- Follow every speaker: Capture Presets can add anonymous, best-effort speaker labels to meeting recordings entirely on your device.
+
+### Fixed
+
+- Safer recording controls: Live Activity actions target the recording you intended, stale activities clean themselves up, and long recordings stop before earlier audio can be overwritten.
+- Widgets match your appearance: Quick Capture and Quick Record widgets adapt to light and dark mode so their text and controls stay readable.
+
+## [2.0.5] - 2026-07-31
+
+### Changed
+
+- Clearer lifetime purchase options: the unlock screen explains individual and Family Sharing access more clearly, including upgrade eligibility and trial status.
+
+### Fixed
+
+- Keyboard dictation stays in the keyboard: voice input from the Vox.md keyboard transcribes into your text field without also activating or sending an in-app Capture.
+- No duplicate microphone state: keyboard-owned recordings no longer light up the Quick Capture microphone or export a second raw-audio capture.
+
+## [2.0.4] - 2026-07-31
+
+### Added
+
+- Voice Auto-Stop everywhere: use the optional on-device Voice Pause Detection model with the keyboard, Quick Capture, widgets, Live Activities, and Apple Watch. Choose exactly where auto-stop runs in Settings.
+- See recordings as they happen: active Quick Capture recordings show elapsed time and a live waveform. Send Immediately recordings can also show live Apple Speech text without adding it to your draft.
+
+### Fixed
+
+- More reliable live transcripts: cancelled or previous recording sessions can no longer replace or clear the text from a newer recording.
+- Choose existing notes reliably: Vox.md handles more Files and File Provider path variations when you select an existing Markdown note or template, while keeping destination boundaries protected.
+
+## [2.0.3] - 2026-07-29
+
+### Added
+
+- Pause Watch recordings: pause a recording on Apple Watch when you need a break, then resume in the same voice note without creating separate files.
+- Accurate recording time: the Watch timer freezes while paused and continues when you resume, with the paused state also reflected in Watch widgets.
+
+## [2.0.2] - 2026-07-29
+
+### Added
+
+- Private Activity Stats: open Stats from Settings to see lifetime totals for recordings, captures, recorded time, and attachments, all stored on your device.
+- See your recent activity: a seven-day activity chart and a breakdown of captures from the app, keyboard, Share Sheet, widgets, Shortcuts, and Apple Watch.
+
+### Changed
+
+- Clearer Watch upgrades: Apple Watch recordings explain when free transcription time has been used and provide a direct path to unlock unlimited transcription.
+
+## [1.9.5] - 2026-06-22
+
+### Added
+
+- Record on Apple Watch: start and stop voice notes directly from Vox.md on Apple Watch without reaching for your iPhone.
+  ![The Watch flow: record from your wrist, save locally, then sync back to the iPhone queue when you reconnect](ReleaseNotes/voxboard-watch-notelet-square-mobile.mp4 "video aspect=1:1 duration=0:07")
+- Saved Watch queue: Watch recordings stay saved locally and appear in your iPhone queue when your devices reconnect.
+- Faster Watch access: add the Vox.md Watch face shortcut for a quick path into recording from supported Apple Watch faces.
+
+### Changed
+
+- Clearer Watch status: the Watch recorder shows bold Ready, Recording, Syncing, Queued, and Sent states so you always know what is happening.
+
+## [1.9.4] - 2026-06-19
+
+### Added
+
+- Record on Apple Watch: capture voice notes from your wrist with the new Vox.md Watch app.
+- Watch recordings sync back: recordings are saved on Apple Watch and sent to your iPhone queue when the devices reconnect.
+- New Watch Queue on iPhone: Home shows incoming Watch audio with recording time, a Process action, and a discard button before Vox.md transcribes it.
+- Watch face shortcut: add the Vox.md recording widget to supported Apple Watch faces for faster access to the Watch recorder.
+
+### Changed
+
+- Clearer recording status: Apple Watch and iPhone share listening, recording, transcribing, Quick Record, and unlock-limit messages so you always know what needs attention.
+
+## [1.9] - 2026-06-05
+
+### Added
+
+- Global recording keybind on Mac: the Mac app can listen for your custom shortcut and use it to start recording from anywhere, then stop and transcribe with the same shortcut.
+- Lock Screen controls you can tune: Settings lets you turn the Live Activity/Dynamic Island monitor and Lock Screen Quick Record button on or off, with disabled widgets showing an off state instead of starting a recording.
+- Presets for every workflow: create named Capture Presets for journal entries, meeting notes, tasks, or anything custom. Pick one before recording and Vox.md applies its formatting, cleanup, frontmatter, destination, and audio rules.
+- Route notes by Preset: each Capture Preset can save notes to its own destination with its own file format, filename template, Obsidian/YAML options, and Markdown template.
+- Audio goes where you want it: each Capture Preset controls whether saved audio stays beside the note, moves into an attachments/audio folder, or stays off entirely.
+
+### Changed
+
+- Friendlier Preset icons on Mac: custom Capture Presets on macOS use a searchable icon picker, so you can choose a clear symbol without memorizing SF Symbol names.
+- Safer export routing: existing file export settings migrate into your default Capture Preset, and smart folder routing respects explicit Preset destinations.
+- Clearer post-processing: the Capture Preset editor explains Keep Original, Clean Prose, Todo Checklist, Meeting Notes, and Custom Instruction modes.

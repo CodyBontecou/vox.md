@@ -73,6 +73,8 @@ android {
     sourceSets.getByName("androidTest").assets.srcDir(rootProject.projectDir.parentFile.parentFile.resolve("evaluations/local-intelligence/v1"))
     sourceSets.getByName("debug").assets.directories.add(layout.buildDirectory.dir("generated/physical-provenance").get().asFile.path)
     sourceSets.getByName("main").jniLibs.srcDir(layout.buildDirectory.dir("generated/intelligence-jni").get().asFile)
+    sourceSets.getByName("main").assets.directories.add("build/generated/assets/changelog")
+    sourceSets.getByName("debug").assets.directories.add("build/generated/assets/changelogFixture")
     sourceSets.getByName("main").res.directories.add("build/generated/res/geistFonts")
     sourceSets.getByName("main").res.directories.add("build/generated/res/launcherIcons")
 }
@@ -113,6 +115,40 @@ val syncGeistFonts by tasks.registering(Sync::class) {
     from(fontRoot.resolve("GeistMono-Regular.ttf")) { rename { "geist_mono_regular.ttf" } }
     from(fontRoot.resolve("GeistMono-Medium.ttf")) { rename { "geist_mono_medium.ttf" } }
     into(layout.buildDirectory.dir("generated/res/geistFonts/font"))
+}
+
+val syncChangelogAssets by tasks.registering(Sync::class) {
+    group = "build setup"
+    description = "Packages the Android CHANGELOG.android.md (and translations) plus the media it references for What's New."
+    val androidRoot = rootProject.projectDir
+    val repositoryRoot = androidRoot.parentFile.parentFile
+    // CHANGELOG.android.md -> CHANGELOG.md, CHANGELOG.android.de.md -> CHANGELOG.de.md (the loader's names).
+    val changelogName = Regex("""CHANGELOG\.android(\.[A-Za-z-]+)?\.md""")
+    val changelogs = androidRoot.listFiles { file -> file.name.matches(changelogName) }.orEmpty()
+    // `![alt](path "flags")` lines: copy just the files the changelog shows (paths relative to the repo root).
+    val mediaPaths = changelogs.flatMap { file ->
+        Regex("""!\[[^\]]*\]\(\s*<?([^\s)"<>]+)""").findAll(file.readText()).map { it.groupValues[1] }.toList()
+    }.filterNot { it.contains("..") || it.contains("://") }.distinct()
+    inputs.files(changelogs)
+    from(androidRoot) {
+        include(changelogs.map { it.name })
+        rename { name -> changelogName.matchEntire(name)?.let { "CHANGELOG" + it.groupValues[1] + ".md" } ?: name }
+    }
+    mediaPaths.forEach { path ->
+        from(repositoryRoot.resolve(path)) { into(path.substringBeforeLast('/', "")) }
+    }
+    into(layout.buildDirectory.dir("generated/assets/changelog/changelog"))
+}
+
+// Debug builds only: a QA fixture changelog with a video (the Android changelog has no media), so
+// the e2e test can cover the media toggle and Media switch. Release assets never contain it.
+val syncChangelogDebugFixture by tasks.registering(Sync::class) {
+    group = "build setup"
+    description = "Packages the debug-only What's New media fixture."
+    val repositoryRoot = rootProject.projectDir.parentFile.parentFile
+    from(file("src/debug/changelog-fixture")) { include("CHANGELOG.md") }
+    from(repositoryRoot.resolve("Voxboard/ReleaseNotes")) { include("voxboard-watch-notelet-square-mobile.mp4") }
+    into(layout.buildDirectory.dir("generated/assets/changelogFixture/changelog-fixture"))
 }
 
 // ScrawlKit in debug builds: hold three fingers to record the screen, your voice and touches and
@@ -191,7 +227,7 @@ val generateRuntimeLocalizations by tasks.registering(Exec::class) {
 }
 
 tasks.named("preBuild") {
-    dependsOn(generateRuntimeLocalizations, syncGeistFonts, generateLauncherIcons)
+    dependsOn(generateRuntimeLocalizations, syncGeistFonts, generateLauncherIcons, syncChangelogAssets, syncChangelogDebugFixture)
 }
 
 val validateDebugArtifacts by tasks.registering(Exec::class) {

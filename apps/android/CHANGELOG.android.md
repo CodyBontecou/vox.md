@@ -1,0 +1,104 @@
+# Changelog
+
+All notable changes to Vox.md for Android (phone, with the Wear OS app). The app shows
+this file as its What's New sheet: one line of plain text per change, newest version first.
+Versions are the Android app's own `versionName` values (`app/build.gradle.kts`); the iPhone
+app has its own `Voxboard/CHANGELOG.md`.
+
+Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
+
+- `## [version] - YYYY-MM-DD`, then `### Added`, `### Changed`, `### Fixed`
+  (also `### Removed`, `### Security`). `## [Unreleased]` is never shown in the app.
+- Optional media, at most one per entry: an indented line directly under the bullet,
+  `![alt text](file.mp4 "video aspect=1:1 duration=0:07 collapsed")`, with the path relative
+  to the repository root. Gradle packages only the files this changelog references.
+- Translations go in `CHANGELOG.android.<lang>.md` next to this file (for example
+  `CHANGELOG.android.de.md`); English is the fallback.
+- Entries come from the Google Play release notes
+  (`play-console/listing/en-US/release-notes/en-US/default.txt`) of each tagged release
+  (`android/v*`).
+
+## [Unreleased]
+
+## [3.0.4] - 2026-11-21
+
+### Changed
+
+- Vox.md 3.0 is a full redesign. The new Signal look and app icon put capture first.
+- Live Notes autosave into a file in your vault, with a Files tree and an Activity timeline.
+- Record in place with the compact capture dock, and switch routes from the pills in the top bar.
+- Vox.md now runs on Wear OS: tap a preset on your watch and speak.
+- Manage your plan from the new Subscription screen in Settings.
+
+### Fixed
+
+- Translation, accessibility and reliability fixes.
+
+## [3.0.3] - 2026-11-19
+
+### Changed
+
+- The watch app is translated into 22 languages.
+
+### Fixed
+
+- Done buttons on the watch now read correctly in every language.
+
+## [3.0.2] - 2026-11-19
+
+### Added
+
+- Vox.md now runs on Wear OS. Tap a preset on your watch and speak, then tap Stop.
+- Recordings stay saved on the watch until your phone is in reach, then land in your vault as Markdown notes.
+
+## [3.0.1] - 2026-11-15
+
+### Added
+
+- Select several notes in Files to share or export them together.
+
+### Changed
+
+- The top bar slides away while you scroll a note and returns when you stop.
+- Recording into an empty note now shows that Vox.md is listening, then fills in your words.
+
+## [3.0.0] - 2026-11-14
+
+### Added
+
+- Live Notes: captures autosave straight into the file in your vault. Browse it in the new Files tree and follow recent changes in Activity.
+- Record in place: your words appear at the cursor as you speak, with a compact recording dock.
+- Route pills in the top bar.
+
+### Changed
+
+- The refined Signal design.
+
+### Fixed
+
+- Translation and reliability fixes.
+
+## [1.1.1] - 2026-11-10
+
+### Changed
+
+- Refreshed Signal design with improved capture, settings, and durable recovery.
+- Recover interrupted recordings and delivery choices more reliably.
+
+### Fixed
+
+- Accessibility and stability fixes.
+
+## [1.1.0] - 2026-09-17
+
+### Added
+
+- Voice notes can now be sent the moment transcription finishes. Choose Add to Draft or Send Immediately in Capture Bar settings.
+
+### Changed
+
+- New launcher icon derived from the iOS app icon, plus refreshed quick settings tile and shortcut icons.
+
+### Fixed
+
+- Smaller fixes and polish.

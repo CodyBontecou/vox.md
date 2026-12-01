@@ -19,6 +19,7 @@ struct MetaSettingsView: View {
     @State private var showPaywall = false
     @State private var showDebugLog = false
     @State private var showsFeedbackFallback = false
+    @State private var showsChangelog = false
 #if os(iOS)
     @State private var showMailCompose = false
 #endif
@@ -952,6 +953,21 @@ struct MetaSettingsView: View {
             actionRow("Send Feedback", action: sendFeedback)
                 .accessibilityLabel("Send Feedback")
                 .accessibilityHint("Opens an email draft to contact support with app diagnostics")
+
+            rowDivider
+
+            actionRow("What's New") { showsChangelog = true }
+                .accessibilityLabel("What's New")
+                .accessibilityHint("Shows the changelog for every version")
+                .accessibilityIdentifier("settings_whats_new")
+        }
+        .sheet(isPresented: $showsChangelog) {
+            ChangelogSheet(
+                appName: "Vox.md",
+                launchReleases: [],
+                allReleases: VoxboardReleaseNotes.allReleases,
+                startsWithAllVersions: true
+            )
         }
     }
 

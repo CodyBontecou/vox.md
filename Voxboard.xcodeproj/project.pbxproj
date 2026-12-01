@@ -60,7 +60,6 @@
 		AA8101042FB10000AABB0104 /* MacSketchEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA8100042FB10000AABB0004 /* MacSketchEditor.swift */; };
 		AA8101052FB10000AABB0105 /* MacCameraCaptureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA8100052FB10000AABB0005 /* MacCameraCaptureView.swift */; };
 		AA8101062FB10000AABB0106 /* MacEntryTemplateLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA8100062FB10000AABB0006 /* MacEntryTemplateLibraryView.swift */; };
-		AA9000012F900000AABB0001 /* Notelet in Frameworks */ = {isa = PBXBuildFile; productRef = AA9000032F900000AABB0003 /* Notelet */; };
 		AAF000012FD10000AABB0101 /* Shared Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AAF000002FD10000AABB0002 /* Shared Localizable.xcstrings */; };
 		AAF000022FD10000AABB0102 /* Shared Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AAF000002FD10000AABB0002 /* Shared Localizable.xcstrings */; };
 		AAF000032FD10000AABB0103 /* Shared Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AAF000002FD10000AABB0002 /* Shared Localizable.xcstrings */; };
@@ -385,7 +384,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				62C952852F393BB1001F79DF /* KeyboardKit in Frameworks */,
-				AA9000012F900000AABB0001 /* Notelet in Frameworks */,
 				AA0000042F394000AABBCC04 /* VoxboardShared in Frameworks */,
 				AB147B12EBE0E233F987E666 /* WatchConnectivity.framework in Frameworks */,
 				9A88FFAAB233EA68275E8015 /* AppIntents.framework in Frameworks */,
@@ -679,7 +677,6 @@
 			name = Voxboard;
 			packageProductDependencies = (
 				62C952842F393BB1001F79DF /* KeyboardKit */,
-				AA9000032F900000AABB0003 /* Notelet */,
 				AA0000022F394000AABBCC02 /* VoxboardShared */,
 				27B37FBA3E3CC83198340B68 /* SelfieOverlayKit */,
 			);
@@ -880,7 +877,6 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				62C952832F393BB1001F79DF /* XCRemoteSwiftPackageReference "KeyboardKit" */,
-				AA9000022F900000AABB0002 /* XCRemoteSwiftPackageReference "notelet" */,
 				AA0000012F394000AABBCC01 /* XCLocalSwiftPackageReference "VoxboardShared" */,
 				BCD8951CEAA6C7B3C4631E50 /* XCRemoteSwiftPackageReference "SelfieOverlayKit" */,
 			);
@@ -1903,14 +1899,6 @@
 				minimumVersion = 10.2.2;
 			};
 		};
-		AA9000022F900000AABB0002 /* XCRemoteSwiftPackageReference "notelet" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/mykolaharmash/notelet";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.1.0;
-			};
-		};
 		BCD8951CEAA6C7B3C4631E50 /* XCRemoteSwiftPackageReference "SelfieOverlayKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/CodyBontecou/SelfieOverlayKit.git";
@@ -1951,11 +1939,6 @@
 		AA0000092F394000AABBCC09 /* VoxboardShared */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = VoxboardShared;
-		};
-		AA9000032F900000AABB0003 /* Notelet */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = AA9000022F900000AABB0002 /* XCRemoteSwiftPackageReference "notelet" */;
-			productName = Notelet;
 		};
 		CA1000022FE00000AABB0002 /* VoxboardShared */ = {
 			isa = XCSwiftPackageProductDependency;
