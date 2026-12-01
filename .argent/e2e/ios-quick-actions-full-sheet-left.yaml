@@ -1,5 +1,5 @@
-# Thumb layout (phone), Route Rail on the LEFT, at rest: the mirrored row puts
-# "•••" next to Record new, and it opens the same full-height "Quick actions"
+# Thumb layout (phone), Route Rail on the LEFT, at rest: the mirrored bar pins
+# "•••" at its right end, opposite Speak (#280), and it opens the same full-height "Quick actions"
 # sheet as with the rail on the right (#244, with #252's mirrored row).
 # Covers: open the sheet; Edit marks tiles Pinned / Not pinned and tapping one
 # toggles it: unpin Bullet and Tag, pin Bold, the ON THE BAR row updates live;
@@ -49,7 +49,7 @@ steps:
     args:
       condition: visible
       selector:
-        identifier: capture_voice_recording
+        identifier: capture_quick_actions_more
       timeoutMs: 20000
   - await:
       idle: true
@@ -65,22 +65,10 @@ steps:
       selector:
         identifier: capture_quick_action_bold
       timeoutMs: 5000
-  - echo: At rest, rail left. Tap ••• (far end of the bar); expect the full-height
+  - echo: At rest, rail left. Tap ••• (right end of the bar); expect the full-height
       Quick actions sheet
-  # "•••" (capture_quick_actions_more), rail left.
-  # Coordinates: "•••" sits at the far (right) end of the bottom bar's
-  # scrolling strip, away from the pinned Speak (#280), and starts scrolled
-  # out of view; two swipes along the chips' row (y 0.905, clear of Speak)
-  # bring the strip's far end in, then tap "•••" there.
-  - tool: run-sequence
-    args:
-      steps:
-        - tool: gesture-swipe
-          args: { fromX: 0.85, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
-        - tool: gesture-swipe
-          args: { fromX: 0.85, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
-  - await:
-      idle: true
+  # Coordinate: "•••" (capture_quick_actions_more), pinned at the right end
+  # of the bottom bar, opposite Speak (#280); it never scrolls.
   - tap:
       x: 0.923
       y: 0.904
@@ -208,19 +196,6 @@ steps:
   - echo: "Restore the pins: tap •••, Edit, unpin Bold, re-pin Bullet then Tag
       (appended in their original order)"
   # Coordinate: "•••" again, as above.
-  # Coordinates: "•••" sits at the far (right) end of the bottom bar's
-  # scrolling strip, away from the pinned Speak (#280), and starts scrolled
-  # out of view; two swipes along the chips' row (y 0.905, clear of Speak)
-  # bring the strip's far end in, then tap "•••" there.
-  - tool: run-sequence
-    args:
-      steps:
-        - tool: gesture-swipe
-          args: { fromX: 0.85, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
-        - tool: gesture-swipe
-          args: { fromX: 0.85, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
-  - await:
-      idle: true
   - tap:
       x: 0.923
       y: 0.904
@@ -304,20 +279,6 @@ steps:
   - tap:
       x: 0.131
       y: 0.114
-  - await:
-      idle: true
-  # Re-pinning resizes the strip, which returns it to Speak's end; scroll to
-  # its far end again so the re-pinned chips and "•••" are on screen (and in the tree).
-  # Coordinates: the chips' row, as for "•••" above.
-  - tool: run-sequence
-    args:
-      steps:
-        - tool: gesture-swipe
-          args: { fromX: 0.85, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
-        - tool: gesture-swipe
-          args: { fromX: 0.85, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
-  - await:
-      idle: true
   - tool: await-ui-element
     args:
       condition: text

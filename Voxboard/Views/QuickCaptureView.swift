@@ -547,10 +547,9 @@ struct QuickCaptureView: View {
                     thumbPathLine
                 }
                 .padding(.horizontal, Geist.Spacing.two)
-                // Speak stays in its corner (#280); Record new, the pins,
-                // "•••" and Hide keyboard scroll beside it as one strip
-                // (#236). The strip pads its own far end so the controls
-                // scroll out to the screen edge.
+                // Speak stays in its corner and "•••" at the other end
+                // (#280); Record new, Hide keyboard and the pins scroll
+                // between them as one strip (#236).
                 thumbScrollingBar
             }
             .padding(.top, Geist.Spacing.one)
@@ -2503,7 +2502,8 @@ struct QuickCaptureView: View {
     }
 
     /// The thumb layout's bottom bar, start to end: Speak pinned in the
-    /// corner under the rail, the rest scrolling beside it (#236, #280).
+    /// corner under the rail, "•••" pinned at the other end, the rest
+    /// scrolling between them (#236, #280).
     static func thumbStripOrder(railIsTrailing: Bool) -> [ThumbStripItem] {
         let placesLeading = quickActionsPlaceControlsLeading(
             usesThumbLayout: true, railIsTrailing: railIsTrailing
