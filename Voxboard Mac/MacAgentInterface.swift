@@ -1,7 +1,10 @@
 import AppKit
+import OSLog
 import Darwin
 import Foundation
 import VoxboardShared
+
+let MacAgentLog = Logger(subsystem: "bontecou.Voxboard", category: "agent")
 
 // MARK: - Access
 
@@ -280,7 +283,9 @@ final class MacAgentController {
                   let op = request["op"] as? String else {
                 throw MacAgentError.invalidRequest("Malformed request.")
             }
+            MacAgentLog.debug("agent op \(op) begin")
             response = ["ok": true, "result": try await perform(op, request)]
+            MacAgentLog.debug("agent op \(op) end")
         } catch {
             response = ["ok": false, "error": error.localizedDescription]
         }
@@ -360,11 +365,14 @@ final class MacAgentController {
             throw MacAgentError.failed("Recording needs Vox.md Unlimited. Open Vox.md → Settings → Access.")
         }
         let flow = try resolveRoute(route)
+        MacAgentLog.debug("start: loading capture view model")
         await quickCaptureViewModel.load()
+        MacAgentLog.debug("start: claiming capture route")
         guard let operation = quickCaptureViewModel.beginCaptureRouteOperation() else {
             throw MacAgentError.failed("The Capture window is busy. Finish or clear the current capture first.")
         }
         defer { quickCaptureViewModel.endCaptureRouteOperation(operation) }
+        MacAgentLog.debug("start: microphone permission")
         guard await AudioRecorder.requestMicrophonePermission() else {
             throw MacAgentError.failed("Microphone access is off. Allow Vox.md in System Settings → Privacy & Security → Microphone.")
         }
