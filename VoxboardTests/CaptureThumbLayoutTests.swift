@@ -167,19 +167,31 @@ final class CaptureThumbLayoutTests: XCTestCase {
     func testBottomBarStripOrderFollowsTheRail() {
         XCTAssertEqual(
             QuickCaptureView.thumbStripOrder(railIsTrailing: false),
-            [.speak, .recordNew, .hideKeyboard, .more, .divider, .pins]
+            [.speak, .recordNew, .more, .divider, .pins]
         )
         XCTAssertEqual(
             QuickCaptureView.thumbStripOrder(railIsTrailing: true),
-            [.pins, .divider, .more, .hideKeyboard, .recordNew, .speak]
+            [.pins, .divider, .more, .recordNew, .speak]
         )
         XCTAssertEqual(
             CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: true),
-            [.corner, .hideKeyboard, .more, .divider, .pins]
+            [.corner, .more, .divider, .pins]
         )
         XCTAssertEqual(
             CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: false),
-            [.pins, .divider, .more, .hideKeyboard, .corner]
+            [.pins, .divider, .more, .corner]
         )
+    }
+
+    /// #303: the rail comes down to the bottom bar, past the attachments and
+    /// path line, instead of stopping above them.
+    func testRailComesDownToTheBottomBar() {
+        // Bar starts 90pt above the canvas bottom: the rail stops 4pt above it.
+        XCTAssertEqual(QuickCaptureView.thumbRailBottomInset(canvasHeight: 500, floorY: 410), 94)
+        // Not measured yet: the rail keeps its old small inset.
+        XCTAssertEqual(QuickCaptureView.thumbRailBottomInset(canvasHeight: 500, floorY: nil), Geist.Spacing.one)
+        XCTAssertEqual(QuickCaptureView.thumbRailBottomInset(canvasHeight: 0, floorY: 410), Geist.Spacing.one)
+        // A floor below the canvas never pushes the rail past its bottom.
+        XCTAssertEqual(QuickCaptureView.thumbRailBottomInset(canvasHeight: 500, floorY: 520), Geist.Spacing.one)
     }
 }

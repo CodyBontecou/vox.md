@@ -78,10 +78,10 @@ struct CaptureEditorToolbar: View {
     /// Thumb layout: the bottom bar's corner controls (Speak, Record new).
     /// With one set the whole row, the corner included, scrolls sideways as
     /// one strip (#236), not just the pins. Leading or trailing follows
-    /// `placesControlsLeading`, so the corner sits next to "•••" and Hide
-    /// keyboard as in #252's mirrored row.
+    /// `placesControlsLeading`, so the corner sits next to "•••" as in #252's
+    /// mirrored row. Hide keyboard then lives in the rail (#303).
     var cornerAccessory: CaptureViewSection? = nil
-    /// Lifts the pins, "•••" and Hide keyboard so their discs line up with
+    /// Lifts the pins and "•••" so their discs line up with
     /// the corner's buttons when those carry a caption underneath.
     var accessoryCaptionInset: CGFloat = 0
 
@@ -275,23 +275,24 @@ struct CaptureEditorToolbar: View {
     // MARK: Whole-row strip (thumb layout, #236)
 
     enum WholeRowSlot: Equatable {
-        case corner, hideKeyboard, more, divider, pins
+        case corner, more, divider, pins
     }
 
     /// The strip's order: #252's row with the corner on the side that faces
-    /// it. Rail on the left: corner, Hide keyboard, "•••", divider, pins.
-    /// Rail on the right: the mirror image.
+    /// it. Rail on the left: corner, "•••", divider, pins. Rail on the right:
+    /// the mirror image. Hide keyboard is not in the strip: it sits at the
+    /// foot of the rail, right above Speak (#303).
     static func wholeRowSlots(placesControlsLeading: Bool) -> [WholeRowSlot] {
         placesControlsLeading
-            ? [.corner, .hideKeyboard, .more, .divider, .pins]
-            : [.pins, .divider, .more, .hideKeyboard, .corner]
+            ? [.corner, .more, .divider, .pins]
+            : [.pins, .divider, .more, .corner]
     }
 
     private var wholeRowControlSlots: [WholeRowSlot] {
         Self.wholeRowSlots(placesControlsLeading: placesControlsLeading).filter { $0 != .corner }
     }
 
-    /// Corner, pins, "•••" and Hide keyboard in one strip. When it is wider
+    /// Corner, pins and "•••" in one strip. When it is wider
     /// than the screen the whole strip scrolls, opening on the corner's end
     /// so Speak starts in its corner. When it fits it spans the bar as the
     /// row did before: the corner in its corner and the gap after the pins.
@@ -337,8 +338,6 @@ struct CaptureEditorToolbar: View {
         switch slot {
         case .corner:
             EmptyView()
-        case .hideKeyboard:
-            hideKeyboardButton
         case .more:
             moreButton
         case .divider:
