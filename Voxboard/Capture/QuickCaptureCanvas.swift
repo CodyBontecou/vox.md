@@ -247,6 +247,12 @@ struct QuickCaptureScrollEdgeBackdrop: View {
 struct CaptureGlassBarBackground: View {
     static let cornerRadius: CGFloat = 28
     static let tint = 0.35
+    /// Light mode: the regular glass frosts almost to opaque over a light
+    /// page (#264 review), so light mode uses the clear glass under a page
+    /// wash that fades the note beneath the bar's controls. (A tint on the
+    /// clear glass barely shows, so the wash is its own layer on top.)
+    static let lightWash = 0.65
+    @Environment(\.colorScheme) private var colorScheme
 
     private var shape: UnevenRoundedRectangle {
         UnevenRoundedRectangle(
@@ -259,12 +265,18 @@ struct CaptureGlassBarBackground: View {
     var body: some View {
         Group {
             if #available(iOS 26, *) {
-                Color.clear
-                    .glassEffect(.regular.tint(Geist.bg.opacity(Self.tint)), in: shape)
+                if colorScheme == .light {
+                    Color.clear
+                        .glassEffect(.clear, in: shape)
+                        .overlay(shape.fill(Geist.bg.opacity(Self.lightWash)))
+                } else {
+                    Color.clear
+                        .glassEffect(.regular.tint(Geist.bg.opacity(Self.tint)), in: shape)
+                }
             } else {
                 shape
                     .fill(.ultraThinMaterial)
-                    .overlay(shape.fill(Geist.bg.opacity(0.55)))
+                    .overlay(shape.fill(Geist.bg.opacity(colorScheme == .light ? 0.35 : 0.55)))
                     .overlay(shape.stroke(.white.opacity(0.12), lineWidth: 0.5))
             }
         }
