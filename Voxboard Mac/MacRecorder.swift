@@ -111,6 +111,12 @@ final class MacRecorder {
             || isCaptureStarting || isMeetingCaptureFinalizing
             || recordingQueue.isCaptureActive || recordingQueue.isProcessing
     }
+    /// A stopped recording is still being finalized, transcribed or delivered.
+    /// Covers the recording queue, which `isTranscribing` alone does not.
+    var isProcessingRecording: Bool {
+        isTranscribing || isExporting || isMeetingCaptureFinalizing
+            || recordingQueue?.isProcessing == true
+    }
     var recordingDuration: TimeInterval = 0
     /// Rolling microphone levels (0…1, oldest first) for live waveforms,
     /// sampled ten times a second while recording.
@@ -201,7 +207,8 @@ final class MacRecorder {
         modelManager: ModelManager,
         flowId: String,
         completionMode: MacRecordingCompletionMode,
-        draftRequestID: UUID? = nil
+        draftRequestID: UUID? = nil,
+        applicationQuery: String? = nil
     ) async {
         guard !isRecording, !isCaptureStarting, !isMeetingCaptureFinalizing else { return }
         isCaptureStarting = true
@@ -220,13 +227,24 @@ final class MacRecorder {
         activeDraftRequestID = draftRequestID
         activeRecordingJobID = UUID()
         do {
-            try await meetingCapture.presentApplicationPicker(
-                delivery: completionMode.recordingJobDelivery,
-                modelID: modelManager.selectedModelId,
-                fallbackModelID: modelManager.preferredFallbackModelID,
-                language: modelManager.selectedLanguage,
-                draftRequestID: draftRequestID
-            )
+            if let applicationQuery {
+                try await meetingCapture.startCapturingApplication(
+                    matching: applicationQuery,
+                    delivery: completionMode.recordingJobDelivery,
+                    modelID: modelManager.selectedModelId,
+                    fallbackModelID: modelManager.preferredFallbackModelID,
+                    language: modelManager.selectedLanguage,
+                    draftRequestID: draftRequestID
+                )
+            } else {
+                try await meetingCapture.presentApplicationPicker(
+                    delivery: completionMode.recordingJobDelivery,
+                    modelID: modelManager.selectedModelId,
+                    fallbackModelID: modelManager.preferredFallbackModelID,
+                    language: modelManager.selectedLanguage,
+                    draftRequestID: draftRequestID
+                )
+            }
             guard !meetingWasInterruptedDuringStart else { return }
             isRecording = true
             isMeetingRecording = true
@@ -292,6 +310,8 @@ final class MacRecorder {
             )
             startDurationTimer()
             CapturePresetStore.selectFlow(id: flowId)
+        } else if AVCaptureDevice.default(for: .audio) == nil {
+            lastError = String(localized: "No microphone found. Connect a microphone, then try again.")
         } else {
             lastError = String(localized: "Could not access the microphone. Check macOS Privacy & Security settings.")
         }

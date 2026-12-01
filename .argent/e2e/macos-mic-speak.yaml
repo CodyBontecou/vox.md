@@ -1,0 +1,41 @@
+# Vox.md for Mac: Speak records from a real microphone, stops, and transcribes.
+#
+# Counterpart to macos-agent-access (Mac with no mic): proves the no-mic guard in
+# AudioRecorder does not block a Mac that has one.
+#
+# Prerequisites:
+# - A Mac WITH an audio input device, and microphone access already allowed for
+#   Vox.md (the test does not answer the system prompt).
+# - A Debug build (`-VoxScreenshotUnlocked` is DEBUG-only and unlocks recording for
+#   this launch), built with ENABLE_HARDENED_RUNTIME=NO so argent can drive it.
+# - Nothing needs to be said: silence ends in "No speech was detected", which still
+#   passes; speech ends in a delivered capture.
+#
+# Side effects: records ~5 s from the microphone; the audio (or its transcript) goes
+# to the selected route, or into the queue as a preserved recording when silent.
+version: 2
+requires:
+  platform: macos
+steps:
+  - echo: Restart Vox.md (debug unlocked); expect the Capture window
+  - launch:
+      macos:
+        app: bontecou.Voxboard
+        args:
+          - -VoxScreenshotUnlocked
+  - await: { visible: { id: mac_capture_record }, timeout: 15000 }
+  - await: { idle: true }
+
+  - echo: Click Speak on a Mac with a microphone; expect recording to start (no crash, no "No microphone found")
+  - tap: { id: mac_capture_record }
+  - await: { visible: { id: mac_capture_recording_pause }, timeout: 5000 }
+  - await: { text: { in: { id: mac_capture_record }, contains: Stop }, timeout: 5000 }
+
+  - echo: Click Stop; expect the recording banner to go away and transcription to finish
+  - tap: { id: mac_capture_record }
+  - await: { hidden: { id: mac_capture_recording_pause }, timeout: 30000 }
+  - await: { text: { in: { id: mac_capture_record }, contains: Speak }, timeout: 60000 }
+  # Completion gate only: a short clip can finish transcribing before a
+  # "banner visible" check runs, so asserting it appeared made replay flaky.
+  # The text was observed live while recording this test.
+  - await: { hidden: { text: Transcribing on this Mac }, timeout: 120000 }
