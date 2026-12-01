@@ -648,6 +648,9 @@ struct CapturePresetEditorView: View {
                 // The route header in the form replaces the bar title.
                 Text(verbatim: "").accessibilityHidden(true)
             }
+            ToolbarItem(placement: .topBarTrailing) {
+                shareRouteButton
+            }
             ToolbarItem(placement: .confirmationAction) {
                 doneButton(height: 36)
             }
@@ -684,10 +687,16 @@ struct CapturePresetEditorView: View {
         }
         .sheet(isPresented: $isEditingDestination) {
             NavigationStack {
+                // An imported Route without a folder yet keeps its shared
+                // note target and formatting (#300).
+                let importSeed = ownedDestination == nil
+                    ? RouteImportDestinationSeed.editorSeed(presetID: flow.id)
+                    : nil
                 CaptureDestinationEditorView(
-                    existing: ownedDestination,
+                    existing: ownedDestination ?? importSeed?.destination,
                     templates: captureEntryTemplates,
-                    fixedName: flow.visibleName ?? String(localized: "Icon-only route")
+                    fixedName: flow.visibleName ?? String(localized: "Icon-only route"),
+                    folderHint: importSeed?.folderHint
                 ) { destination in
                     try await saveOwnedDestination(destination)
                 }
@@ -737,6 +746,7 @@ struct CapturePresetEditorView: View {
                 .buttonStyle(SignalCircleButtonStyle())
                 .accessibilityLabel("Back to routes")
             Spacer()
+            shareRouteButton
             doneButton(height: Geist.ControlHeight.medium)
         }
         .padding(.horizontal, Geist.Spacing.four + 4)
@@ -745,6 +755,37 @@ struct CapturePresetEditorView: View {
     }
 
     private var showsFrontmatterSection: Bool { true }
+
+    // MARK: Share Route (#300)
+
+    /// `https://vox.isolated.tech/r#<payload>`: the route's settings without
+    /// any bookmark, absolute path, URL endpoint or location policy.
+    private var shareRouteURL: URL? {
+        var shared = flow
+        shared.staticFrontmatter = Self.parseFrontmatter(frontmatterText)
+        let route = PortableRoute(
+            preset: shared,
+            destination: ownedDestination,
+            entryTemplates: captureEntryTemplates
+        )
+        return try? PortableRouteLink.shareURL(for: route)
+    }
+
+    @ViewBuilder
+    private var shareRouteButton: some View {
+        if let url = shareRouteURL {
+            ShareLink(
+                item: url,
+                subject: Text("Vox.md Route: \(flow.displayName)"),
+                message: Text("Open this link to add the “\(flow.displayName)” Route to Vox.md.")
+            ) {
+                Image(systemName: "square.and.arrow.up")
+            }
+            .buttonStyle(SignalCircleButtonStyle())
+            .accessibilityLabel("Share Route")
+            .accessibilityIdentifier("route_share")
+        }
+    }
 
     // MARK: Signal route header and overview
 
@@ -1921,6 +1962,7 @@ struct CapturePresetEditorView: View {
         captureDestinations = library.destinations
         captureEntryTemplates = library.entryTemplates
         captureDestinationLoadError = nil
+        RouteImportDestinationSeed.clear(presetID: flow.id)
     }
 
     private func loadCaptureDestinations() async {

@@ -22,6 +22,9 @@ struct VoxboardMacApp: App {
     private var visibilityModeRaw = MacAppVisibilityMode.dockAndMenuBar.rawValue
 
     init() {
+        // `Vox.md <command>` is the agent CLI / MCP server: handle it and exit
+        // before any app setup or AppKit launch (MacAgentCLI.swift).
+        VoxMacEntryPoint.runAgentCommandIfRequested()
         RetiredAnalyticsCleanup.run()
         if let defaults = AppConstants.sharedDefaults { RetiredAnalyticsCleanup.run(defaults: defaults) }
         Geist.registerBundledFonts()
@@ -114,6 +117,15 @@ struct VoxboardMacApp: App {
         _recorder = State(initialValue: recorder)
         _quickCaptureViewModel = State(initialValue: quickCaptureViewModel)
         _windowCoordinator = State(initialValue: windowCoordinator)
+
+        MacAgentController.shared.configure(
+            recorder: recorder,
+            modelManager: modelManager,
+            usageTracker: usage,
+            quickCaptureViewModel: quickCaptureViewModel,
+            windowCoordinator: windowCoordinator,
+            transcriptStore: store
+        )
 
         #if DEBUG
         ReviewPromptManager.shared.applyDebugSeedIfRequested()
