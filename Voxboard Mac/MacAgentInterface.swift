@@ -1,4 +1,5 @@
 import AppKit
+import AVFoundation
 import OSLog
 import Darwin
 import Foundation
@@ -382,7 +383,16 @@ final class MacAgentController {
         }
         defer { quickCaptureViewModel.endCaptureRouteOperation(operation) }
         MacAgentLog.debug("start: microphone permission")
-        guard await AudioRecorder.requestMicrophonePermission() else {
+        // Never wait on a permission dialog the agent cannot see: macOS keeps
+        // it open until a person answers, and the app takes no other agent
+        // requests meanwhile. Ask, return, and let the agent retry.
+        switch AVCaptureDevice.authorizationStatus(for: .audio) {
+        case .authorized:
+            break
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .audio) { _ in }
+            throw MacAgentError.failed("Vox.md is asking for microphone access on the Mac. Click Allow there, then start again.")
+        default:
             throw MacAgentError.failed("Microphone access is off. Allow Vox.md in System Settings → Privacy & Security → Microphone.")
         }
         recorder.lastError = nil
