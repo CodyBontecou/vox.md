@@ -304,6 +304,8 @@ final class MacRecorder {
             )
             startDurationTimer()
             CapturePresetStore.selectFlow(id: flowId)
+        } else if AVCaptureDevice.default(for: .audio) == nil {
+            lastError = String(localized: "No microphone found. Connect a microphone, then try again.")
         } else {
             lastError = String(localized: "Could not access the microphone. Check macOS Privacy & Security settings.")
         }
