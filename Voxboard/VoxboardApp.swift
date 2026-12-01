@@ -462,13 +462,20 @@ struct VoxboardApp: App {
         // activity handler; one confirmation is enough.
         if let current = routeImport, current.route == route { return }
         log.log("[App] Route link — asking to import")
-        routeImport = RouteImportRequest(route: route)
+        presentRouteImport(route)
     }
 
     private func consumePendingRouteImportIfNeeded() {
         guard !showsPurchaseGate, let payload = PortableRouteImportStore.pendingPayload() else { return }
         PortableRouteImportStore.setPendingPayload(nil)
         guard let route = try? PortableRouteCodec.decode(payload) else { return }
+        presentRouteImport(route)
+    }
+
+    /// The composer's keyboard would otherwise stay up over the sheet and
+    /// cover Add Route.
+    private func presentRouteImport(_ route: PortableRoute) {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         routeImport = RouteImportRequest(route: route)
     }
 
