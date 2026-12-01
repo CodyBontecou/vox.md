@@ -114,7 +114,11 @@ nonisolated final class MacAgentSocketServer: @unchecked Sendable {
         guard let path = MacAgentSocket.path, var address = MacAgentSocket.address(for: path) else {
             throw MacAgentError.failed("The agent socket path is unavailable.")
         }
-        unlink(path)
+        // A previous instance leaves its socket file behind; remove it so
+        // bind() can reuse the path. Only one Vox.md instance runs at a time.
+        if unlink(path) != 0, errno != ENOENT {
+            throw MacAgentError.failed("Could not replace the old agent socket (errno \(errno)). Is the App Group container writable?")
+        }
         let fd = socket(AF_UNIX, SOCK_STREAM, 0)
         guard fd >= 0 else { throw MacAgentError.failed("socket() failed: \(errno)") }
         let bound = withUnsafePointer(to: &address) {
