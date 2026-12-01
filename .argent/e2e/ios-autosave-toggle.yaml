@@ -11,9 +11,14 @@
 #   the system alert hides the app's tree).
 #   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault and opens
 #   today's Meetings note.
-# Side effects: the demo seed appends its "Project sync" entry to today's
-#   Meetings note on every launch, and this test appends an "Autosave off
-#   check" entry to it. The run ends with Autosave back on.
+# Side effects: the seed points every route at the "Vox Notes" demo vault
+#   (never run it on a phone whose routes point at a real vault), and appends
+#   its "Project sync" entry to today's Meetings note on every launch.
+#   Turning Autosave off closes that note; turning it back on gives the
+#   "Autosave off check" line its first save into the selected route's file:
+#   with the seeded Meetings route (Meetings/{date}.md) that is the same
+#   daily note, while a route that makes one note per capture would create a
+#   new file in the demo vault instead. The run ends with Autosave back on.
 #   Uninstall the app to reset.
 # Selectors: as in ios-capture-bar-button-labels.yaml, the runner's directive
 #   tree carries none of these SwiftUI ids, so checks stay raw

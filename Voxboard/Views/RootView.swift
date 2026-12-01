@@ -114,11 +114,12 @@ struct RootView: View {
     }
 
     /// Applies the Autosave setting, waiting out any recording or save still
-    /// on the way. A newer setting cancels this task and starts its own.
+    /// on the way (woken by the state that blocks the switch, not a timer).
+    /// A newer setting cancels this task and starts its own.
     private func applyAutosaveSetting(_ enabled: Bool) async {
         while !Task.isCancelled {
             if await quickCaptureViewModel.setLiveNotesEnabled(enabled) { return }
-            try? await Task.sleep(for: .seconds(1))
+            await quickCaptureViewModel.waitUntilLiveNotesModeCanSwitch()
         }
     }
 

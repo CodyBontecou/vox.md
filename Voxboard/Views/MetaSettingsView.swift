@@ -198,7 +198,7 @@ struct MetaSettingsView: View {
             rowDivider
             toggleRow(
                 "Autosave",
-                description: "Save notes to your vault as you type and keep editing the file. Off: notes save when you tap Send.",
+                description: "Save notes to your vault as you type and keep editing the file. Off: notes save when you tap Send. Turning it on saves words already in the composer.",
                 isOn: $autosaveEnabled,
                 identifier: "settings_autosave"
             )
@@ -813,7 +813,7 @@ struct MetaSettingsView: View {
                 .tint(Geist.accent)
                 .accessibilityLabel(title)
                 .accessibilityHint(description)
-                .accessibilityIdentifier(identifier ?? "")
+                .modifier(OptionalAccessibilityIdentifier(identifier: identifier))
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
@@ -1044,5 +1044,19 @@ struct SettingsSignalPageHeader: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Sets an accessibility identifier only when there is one, so rows without
+/// an id don't get an empty one.
+private struct OptionalAccessibilityIdentifier: ViewModifier {
+    let identifier: String?
+
+    func body(content: Content) -> some View {
+        if let identifier {
+            content.accessibilityIdentifier(identifier)
+        } else {
+            content
+        }
     }
 }
