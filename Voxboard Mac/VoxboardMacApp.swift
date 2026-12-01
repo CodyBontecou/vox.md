@@ -4,8 +4,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 import VoxboardShared
 
-/// Launched from `VoxMacEntryPoint` (MacAgentCLI.swift), which handles the
-/// `vox` agent commands before AppKit starts.
+@main
 struct VoxboardMacApp: App {
     @NSApplicationDelegateAdaptor(VoxboardMacAppDelegate.self) private var appDelegate
     @State private var modelManager = ModelManager()
@@ -23,6 +22,9 @@ struct VoxboardMacApp: App {
     private var visibilityModeRaw = MacAppVisibilityMode.dockAndMenuBar.rawValue
 
     init() {
+        // `Vox.md <command>` is the agent CLI / MCP server: handle it and exit
+        // before any app setup or AppKit launch (MacAgentCLI.swift).
+        VoxMacEntryPoint.runAgentCommandIfRequested()
         RetiredAnalyticsCleanup.run()
         if let defaults = AppConstants.sharedDefaults { RetiredAnalyticsCleanup.run(defaults: defaults) }
         Geist.registerBundledFonts()

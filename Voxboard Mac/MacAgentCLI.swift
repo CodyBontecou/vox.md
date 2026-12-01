@@ -1,17 +1,17 @@
 import Foundation
 import SwiftUI
 
-/// Process entry point. `Vox.md <command>` (for example `Vox.md mcp`) runs the
-/// agent CLI and exits without starting AppKit; anything else launches the app.
-@main
-@MainActor
+/// `Vox.md <command>` (for example `Vox.md mcp`) runs the agent CLI and exits
+/// before AppKit starts. Called first thing in `VoxboardMacApp.init()`.
+///
+/// Keep `@main` on the SwiftUI `App`: since Swift 6.2 the `@main` type sets up
+/// the main executor, and a custom entry point left it uninitialized, crashing
+/// SwiftUI's main-actor checks on the first click.
 enum VoxMacEntryPoint {
-    static func main() {
+    static func runAgentCommandIfRequested() {
         let arguments = Array(CommandLine.arguments.dropFirst())
-        if let first = arguments.first, MacAgentCLI.commands.contains(first) {
-            exit(MacAgentCLI.run(arguments))
-        }
-        VoxboardMacApp.main()
+        guard let first = arguments.first, MacAgentCLI.commands.contains(first) else { return }
+        exit(MacAgentCLI.run(arguments))
     }
 }
 
