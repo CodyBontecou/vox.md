@@ -1,0 +1,154 @@
+# Issue #259: the Settings > Debug > View Debug Log sheet reads well on a
+# phone: a header with a close button, a labelled icon bar (Refresh, Copy,
+# Share, Clear) and one card per log entry, with the message split from its
+# timestamp, component tag, calling function and memory figures.
+# Checks: the row opens the sheet, the action bar and a parsed message from the
+# fixture show, and the close button dismisses the sheet back to Settings.
+#
+# Prerequisites: iOS simulator (recorded on an iPhone 17) with a DEBUG build of
+#   Vox.md (bontecou.Voxboard) installed and microphone access granted, and the
+#   synthetic log `.argent/e2e/fixtures/vox-debug-log-sample.log` copied to
+#   `keyboard_debug.log` in the app group container
+#   (`xcrun simctl get_app_container <udid> bontecou.Voxboard groups`).
+#   The app appends its own entries after it on launch, so a replay can open on
+#   newer lines; the fixture check is near the end and the sheet opens scrolled
+#   to the bottom.
+# Side effects: the demo seed appends its "Project sync" entry to today's
+#   Meetings note. The log is not cleared or changed.
+# Selectors: as in ios-audio-filename-timestamp-help.yaml, the runner's
+#   directive tree carries none of these SwiftUI ids, so checks stay raw
+#   `tool: await-ui-element` steps. Coordinate taps (frames from `describe` on
+#   an iPhone 17): the Settings button sits under the full-screen composer field
+#   (the recorder derived that field instead), the Debug Log row resolves only to
+#   a role-only AXScrollArea selector, and the sheet's close button
+#   is not in the runner tree. Each tap is followed by an identity check, so a
+#   mis-hit fails the run. The scroll is a raw swipe run because the Debug
+#   section has no id the runner tree carries; the following check proves where
+#   it landed.
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`).
+version: 2
+requires:
+  platform: ios
+steps:
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - echo: Capture screen. Open Settings. Expect the settings screen
+  # Coordinate tap (fallback, see header). `capture_settings` frame
+  # (0.841,0.080,0.109,0.050).
+  - tap:
+      x: 0.8955
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_routes
+      timeoutMs: 10000
+  - await:
+      idle: true
+  - echo: Settings open. Scroll to the Debug section
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+            durationMs: 150
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+            durationMs: 150
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+            durationMs: 150
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+            durationMs: 150
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+            durationMs: 150
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+            durationMs: 150
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_debug_log
+      timeoutMs: 5000
+  - echo: Open View Debug Log. Expect the action bar and parsed entries
+  # Coordinate tap (fallback, see header). `settings_debug_log` frame
+  # (0.040,0.815,0.920,0.057).
+  - tap:
+      x: 0.5
+      y: 0.8435
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: debugLog.copy
+      timeoutMs: 5000
+  - await:
+      idle: true
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: "Transcription complete: 654 chars"
+      timeoutMs: 5000
+  - echo: Close the sheet. Expect Settings again
+  # Coordinate tap (fallback, see header). `debugLog.done` frame
+  # (0.871,0.094,0.090,0.041).
+  - tap:
+      x: 0.916
+      y: 0.1145
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: debugLog.copy
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_debug_log
+      timeoutMs: 5000

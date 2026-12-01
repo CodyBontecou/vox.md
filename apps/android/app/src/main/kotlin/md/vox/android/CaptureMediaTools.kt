@@ -48,6 +48,20 @@ internal fun documentScanAssetSpecs(
     return result
 }
 
+/**
+ * Runs the ML Kit document scanner setup and returns null when it throws synchronously.
+ * `GmsDocumentScanning.getClient` can throw a NullPointerException from inside ML Kit on some
+ * devices (issue #276, seen on Xiaomi/POCO with Android 16); that must show the "scanner
+ * unavailable" notice instead of crashing the app. Only the asynchronous Task failure was handled
+ * before.
+ */
+internal inline fun <T> documentScannerRequestOrNull(start: () -> T): T? =
+    try {
+        start()
+    } catch (error: RuntimeException) {
+        null
+    }
+
 internal fun scanOcrPayload(recognizedText: String): ScanOcrPayload? {
     val normalized = recognizedText.trim().take(MAX_OCR_CHARACTERS)
     if (normalized.isEmpty()) return null

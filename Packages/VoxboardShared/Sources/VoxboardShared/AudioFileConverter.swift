@@ -197,7 +197,9 @@ public enum AudioFileConverter {
             try Task.checkCancellation()
             let normalized = temporaryDirectory.appendingPathComponent("\(index).wav")
             try convertToWhisperWAVStreaming(inputURL: chunk.url, outputURL: normalized, targetSampleRate: targetSampleRate)
-            let source = try AVAudioFile(forReading: normalized)
+            // Read in the destination's Int16 format: the default Float32
+            // processing format writes raw float bytes into the Int16 file.
+            let source = try AVAudioFile(forReading: normalized, commonFormat: format.commonFormat, interleaved: false)
             let desiredStart = AVAudioFramePosition(max(0, (chunk.startTime * targetSampleRate).rounded()))
             let desiredEnd = AVAudioFramePosition(max(
                 Double(desiredStart),
@@ -252,7 +254,9 @@ public enum AudioFileConverter {
         for (index, url) in inputURLs.enumerated() {
             let normalized = temporaryDirectory.appendingPathComponent("\(index).wav")
             try convertToWhisperWAVStreaming(inputURL: url, outputURL: normalized, targetSampleRate: targetSampleRate)
-            let source = try AVAudioFile(forReading: normalized)
+            // Read in the destination's Int16 format: the default Float32
+            // processing format writes raw float bytes into the Int16 file.
+            let source = try AVAudioFile(forReading: normalized, commonFormat: format.commonFormat, interleaved: false)
             while source.framePosition < source.length {
                 let count = AVAudioFrameCount(min(16_384, source.length - source.framePosition))
                 guard let buffer = AVAudioPCMBuffer(pcmFormat: source.processingFormat, frameCapacity: count) else { throw ConversionError.couldNotCreateBuffer }
