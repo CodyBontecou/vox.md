@@ -110,6 +110,42 @@ final class HardPaywallStoreKitTests: XCTestCase {
         XCTAssertEqual(store.lastRestoreDiagnostics?.syncSucceeded, true)
     }
 
+    /// Support report 2026-12-01: a 2.x customer who bought the original
+    /// €9.99 individual lifetime unlock still saw the paywall after Restore.
+    func testRestoreRecoversIndividualLifetimeIntoFreshLocalState() async throws {
+        let session = try await makeSession()
+        try await session.buyProduct(identifier: VoxboardPurchaseProduct.individual.rawValue)
+        let tracker = makeTracker()
+        XCTAssertFalse(tracker.hasUnlocked)
+        let store = StoreManager(usageTracker: tracker)
+        await store.restorePurchases()
+        XCTAssertTrue(tracker.hasUnlocked, store.errorMessage ?? "Individual Lifetime must restore")
+        XCTAssertNil(store.errorMessage)
+        XCTAssertEqual(store.lastRestoreDiagnostics?.syncSucceeded, true)
+        // The support email footer carries what StoreKit returned.
+        let footer = FeedbackHelper.diagnosticsBlock()
+        XCTAssertTrue(footer.contains("Last restore:"), footer)
+        XCTAssertTrue(footer.contains("bontecou.Voxboard.unlock,verified,recognized,active"), footer)
+    }
+
+    /// Same customer, upgrading in place: 2.x only wrote the `hasUnlocked`
+    /// Boolean, so 3.x starts with legacy classification pending.
+    func testUpgradeFrom2xKeepsIndividualLifetimeAndRestoreSucceeds() async throws {
+        let session = try await makeSession()
+        try await session.buyProduct(identifier: VoxboardPurchaseProduct.individual.rawValue)
+        let suite = "HardPaywallStoreKitTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        addTeardownBlock { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(true, forKey: "hasUnlocked") // the only key 2.x wrote
+        let tracker = UsageTracker(defaults: defaults)
+        let store = StoreManager(usageTracker: tracker)
+        await store.prepareForPurchases()
+        XCTAssertTrue(tracker.hasUnlocked, store.errorMessage ?? "2.x owner must keep access on launch")
+        await store.restorePurchases()
+        XCTAssertTrue(tracker.hasUnlocked, store.errorMessage ?? "2.x owner must keep access after Restore")
+        XCTAssertNil(store.errorMessage)
+    }
+
     func testTrialPurchaseAndRefundThroughStoreManager() async throws {
         let session = try await makeSession()
         let tracker = makeTracker()
