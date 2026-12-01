@@ -105,6 +105,15 @@ public final class AudioRecorder: NSObject, @unchecked Sendable {
             log.log("[AudioRecorder] ❌ Mic permission not authorized")
             return false
         }
+        // A Mac with no audio input (a Mac mini or Mac Studio with nothing
+        // plugged in) still reports an input-node format borrowed from the
+        // output device, and AVAudioEngine then raises an Objective-C
+        // exception while starting. AppKit swallows it mid-task and the app
+        // later crashes in Swift concurrency, so refuse before touching it.
+        guard AVCaptureDevice.default(for: .audio) != nil else {
+            log.log("[AudioRecorder] ❌ No audio input device")
+            return false
+        }
         #endif
 
         // Delete stale recording file
@@ -115,6 +124,12 @@ public final class AudioRecorder: NSObject, @unchecked Sendable {
         let inputNode = engine.inputNode
         let hwFormat = inputNode.outputFormat(forBus: 0)
         log.log("[AudioRecorder] Input node format: \(hwFormat.sampleRate) Hz, \(hwFormat.channelCount) ch")
+        // installTap raises an Objective-C exception for a 0 Hz / 0 channel
+        // format instead of returning an error.
+        guard hwFormat.sampleRate > 0, hwFormat.channelCount > 0 else {
+            log.log("[AudioRecorder] ❌ No audio input device")
+            return false
+        }
 
         // Clear previous buffers and open a durable hardware-format journal.
         // The journal is flushed as microphone buffers arrive, so a crash during

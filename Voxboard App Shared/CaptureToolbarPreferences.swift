@@ -10,6 +10,9 @@ enum CapturePreferenceKeys {
     /// Text captions under the capture screen's bottom-bar buttons (#199).
     /// Absent means on (`CaptureBarButtonLabels.defaultValue`).
     static let showsBarButtonLabels = "capture.bar.showsButtonLabels.v1"
+    /// Captions turned off one by one (#262): comma-separated
+    /// `CaptureButtonLabel` raw values. Absent or empty means all shown.
+    static let hiddenBarButtonLabels = "capture.bar.hiddenButtonLabels.v1"
     /// Persisted default recording result mode ("Add to Draft" vs
     /// "Send Immediately"). Stored as the `CaptureRecordingMode` raw value;
     /// absent means `.draft` (the fresh-install and 2.8 migration default).
@@ -50,6 +53,65 @@ enum CaptureBarButtonLabels {
 
     static func areShown(in defaults: UserDefaults) -> Bool {
         defaults.object(forKey: CapturePreferenceKeys.showsBarButtonLabels) as? Bool ?? defaultValue
+    }
+
+    /// The captions turned off one by one, read from the stored string.
+    /// Unknown names (from a newer build) are ignored.
+    static func hiddenLabels(from stored: String) -> Set<CaptureButtonLabel> {
+        Set(stored.split(separator: ",").compactMap { CaptureButtonLabel(rawValue: String($0)) })
+    }
+
+    /// The stored string for `hidden`, in rail order so it stays stable.
+    static func storedValue(hiding hidden: Set<CaptureButtonLabel>) -> String {
+        CaptureButtonLabel.allCases.filter(hidden.contains).map(\.rawValue).joined(separator: ",")
+    }
+
+    /// A caption shows when labels are on and that one is not turned off.
+    static func isShown(_ label: CaptureButtonLabel, labelsShown: Bool, hiddenStorage: String) -> Bool {
+        labelsShown && !hiddenLabels(from: hiddenStorage).contains(label)
+    }
+
+    static func isShown(_ label: CaptureButtonLabel, in defaults: UserDefaults) -> Bool {
+        isShown(
+            label,
+            labelsShown: areShown(in: defaults),
+            hiddenStorage: defaults.string(forKey: CapturePreferenceKeys.hiddenBarButtonLabels) ?? ""
+        )
+    }
+}
+
+/// One caption under a capture-screen button, each of which can be turned
+/// off on its own in Settings › Capture Bar (#262). Listed top to bottom as
+/// the thumb rail shows them, then the bottom corner.
+enum CaptureButtonLabel: String, CaseIterable, Identifiable {
+    case format
+    case settings
+    case activity
+    case files
+    case attach
+    case play
+    case newNote
+    case send
+    case route
+    case recordNew
+    case speak
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .format: String(localized: "Format")
+        case .settings: String(localized: "Settings")
+        case .activity: String(localized: "Activity")
+        case .files: String(localized: "Files")
+        case .attach: String(localized: "Attach")
+        case .play: String(localized: "Play")
+        case .newNote: String(localized: "New note")
+        case .send: String(localized: "Send")
+        case .route: String(localized: "Route Name")
+        case .recordNew: String(localized: "Record new")
+        case .speak: String(localized: "Speak")
+        }
     }
 }
 
@@ -433,6 +495,18 @@ final class CaptureToolbarPreferences {
         setPinnedActions(pinnedActions(forRoute: routeID).filter { $0 != action }, forRoute: routeID)
     }
 
+    /// Pins `action` on the route's row, or unpins it if it is already there
+    /// (the Quick actions sheet's edit mode). Returns whether it is now pinned.
+    @discardableResult
+    func togglePin(_ action: CaptureToolbarAction, forRoute routeID: String) -> Bool {
+        if isPinned(action, forRoute: routeID) {
+            unpin(action, forRoute: routeID)
+            return false
+        }
+        pin(action, forRoute: routeID)
+        return true
+    }
+
     func movePinnedActions(from source: IndexSet, to destination: Int, forRoute routeID: String) {
         var pins = pinnedActions(forRoute: routeID)
         pins.move(fromOffsets: source, toOffset: destination)
@@ -515,10 +589,18 @@ struct CaptureToolbarSettingsView: View {
                 Toggle("Show Button Labels", isOn: $showsBarButtonLabels)
                     .tint(Geist.Palette.gray1000)
                     .accessibilityIdentifier("capture_show_button_labels")
+                if showsBarButtonLabels {
+                    ForEach(CaptureButtonLabel.allCases) { label in
+                        Toggle(label.title, isOn: labelVisibilityBinding(for: label))
+                            .tint(Geist.Palette.gray1000)
+                            .padding(.leading, Geist.Spacing.four)
+                            .accessibilityIdentifier("capture_show_button_label_\(label.rawValue)")
+                    }
+                }
             } header: {
-                Text("Bottom Bar")
+                Text("Button Labels")
             } footer: {
-                Text("Show a short name under Attach, Speak, New note and Send.")
+                Text("Show a short name under the capture screen’s buttons. Turn off any you don’t need.")
             }
 
             Section {
@@ -666,6 +748,17 @@ struct CaptureToolbarSettingsView: View {
         )
     }
 
+    private func labelVisibilityBinding(for label: CaptureButtonLabel) -> Binding<Bool> {
+        Binding(
+            get: { !CaptureBarButtonLabels.hiddenLabels(from: hiddenBarButtonLabels).contains(label) },
+            set: { isShown in
+                var hidden = CaptureBarButtonLabels.hiddenLabels(from: hiddenBarButtonLabels)
+                if isShown { hidden.remove(label) } else { hidden.insert(label) }
+                hiddenBarButtonLabels = CaptureBarButtonLabels.storedValue(hiding: hidden)
+            }
+        )
+    }
+
     private var voiceConfirmationBinding: Binding<Bool> {
         Binding(
             get: { preferences.confirmsVoiceNotesBeforeAdding },
@@ -696,6 +789,9 @@ struct CaptureToolbarSettingsView: View {
 
     @AppStorage(CapturePreferenceKeys.showsBarButtonLabels)
     private var showsBarButtonLabels = CaptureBarButtonLabels.defaultValue
+
+    @AppStorage(CapturePreferenceKeys.hiddenBarButtonLabels)
+    private var hiddenBarButtonLabels = ""
 
     @AppStorage(CapturePreferenceKeys.thumbLayout)
     private var usesThumbLayout = CaptureThumbLayout.defaultValue

@@ -967,6 +967,7 @@ struct MetaSettingsView: View {
             actionRow("View Debug Log") {
                 showDebugLog = true
             }
+            .accessibilityIdentifier("settings_debug_log")
         }
     }
 
@@ -1033,75 +1034,5 @@ struct SettingsSignalPageHeader: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-// MARK: - Debug Log Viewer
-
-struct SettingsDebugLogView: View {
-    @Environment(\.dismiss) private var dismiss
-    @State private var logText = ""
-
-    var body: some View {
-        NavigationStack {
-            ZStack {
-                Geist.Palette.background100.ignoresSafeArea()
-                ScrollView {
-                    Text(logText.isEmpty ? String(localized: "(empty)") : logText)
-                        .font(.system(.footnote, design: .monospaced))
-                        .foregroundColor(Geist.text)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(16)
-                        .textSelection(.enabled)
-                }
-            }
-            .navigationTitle("")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text("Debug Log")
-                        .font(Geist.heading(.headline))
-                        .foregroundColor(Geist.text)
-                }
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Clear Log") {
-                        KeyboardDebugLog.shared.clear()
-                        logText = String(localized: "(cleared)")
-                    }
-                    .font(Geist.label())
-                    .foregroundColor(Geist.error)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .buttonStyle(.plain)
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: 16) {
-                        Button {
-                            logText = KeyboardDebugLog.shared.read()
-                        } label: {
-                            Text("↺")
-                                .font(Geist.label(.title3))
-                                .foregroundColor(Geist.text)
-                        }
-                        .buttonStyle(.plain)
-                        Button {
-                            UIPasteboard.general.string = logText
-                        } label: {
-                            Text("Copy Log")
-                                .font(Geist.label())
-                                .foregroundColor(Geist.text)
-                        }
-                        .buttonStyle(.plain)
-                        Button("Done") { dismiss() }
-                            .font(Geist.label())
-                            .foregroundColor(Geist.text)
-                            .buttonStyle(.plain)
-                    }
-                }
-            }
-            .toolbarBackground(Geist.bg, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-        }
-        .onAppear { logText = KeyboardDebugLog.shared.read() }
     }
 }

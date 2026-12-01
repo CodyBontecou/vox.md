@@ -211,6 +211,19 @@ public struct TranscriptCaptureDestinationExporter {
     }
 }
 
+/// Whether a capture left pending in the shared Capture inbox will be
+/// delivered by the inbox drains on their own, or needs the person first.
+public enum CaptureRetryDisposition: String, Equatable, Sendable {
+    /// The drains keep the request pending and retry it: the note is busy in
+    /// another app, the delivery quota is reached, shared storage could not
+    /// be read, or another delivery is already in progress.
+    case automatic
+    /// The drain will stop and mark the request failed, or waits for a
+    /// decision: a missing or expired destination, a location decision, an
+    /// unwritable note. The person has to act in Activity first.
+    case needsUser
+}
+
 public enum ConfiguredTranscriptCaptureError: Error, LocalizedError, Sendable {
     case storageUnavailable
     case destinationMissing(UUID)
@@ -218,7 +231,9 @@ public enum ConfiguredTranscriptCaptureError: Error, LocalizedError, Sendable {
     case audioPreparationFailed
     case requestPreparationFailed
     case locationUnavailableCancelled
-    case queuedForRetry(String)
+    /// The request is durably pending in the Capture inbox. `reason` is the
+    /// underlying delivery problem, without any retry wording.
+    case queuedForRetry(String, disposition: CaptureRetryDisposition = .needsUser)
 
     public var errorDescription: String? {
         switch self {
@@ -234,9 +249,22 @@ public enum ConfiguredTranscriptCaptureError: Error, LocalizedError, Sendable {
             return "The voice note could not be prepared for capture. The local transcript and recording were kept for retry."
         case .locationUnavailableCancelled:
             return "The Capture was cancelled because its route requires an origin-time location. The local transcript was kept."
-        case .queuedForRetry(let message):
+        case .queuedForRetry(let message, _):
             return "The voice note is queued for retry because its destination could not be written: \(message)"
         }
+    }
+
+    /// The underlying reason for a queued retry, or the full description.
+    public var reason: String {
+        if case .queuedForRetry(let message, _) = self { return message }
+        return errorDescription ?? ""
+    }
+
+    /// Whether the Capture inbox delivers this on its own. Only a queued
+    /// retry is pending there; every other case never reached the inbox.
+    public var retryDisposition: CaptureRetryDisposition? {
+        if case .queuedForRetry(_, let disposition) = self { return disposition }
+        return nil
     }
 }
 
@@ -499,7 +527,8 @@ public enum ConfiguredTranscriptCaptureDestinationExporter {
             switch try await inbox.state(of: requestID) {
             case .processing:
                 throw ConfiguredTranscriptCaptureError.queuedForRetry(
-                    "This capture is already being delivered."
+                    "This capture is already being delivered.",
+                    disposition: .automatic
                 )
             case .completed:
                 throw ConfiguredTranscriptCaptureError.queuedForRetry(
@@ -541,14 +570,22 @@ public enum ConfiguredTranscriptCaptureDestinationExporter {
         do {
             guard let claimedRequest = try await inbox.claim(requestID: request.id) else {
                 throw ConfiguredTranscriptCaptureError.queuedForRetry(
-                    "This capture is already queued or being delivered."
+                    "This capture is already queued or being delivered.",
+                    disposition: .automatic
                 )
             }
             didClaimRequest = true
             let libraryStore = CaptureLibraryStore(
                 fileURL: captureRootURL.appendingPathComponent(CaptureLibraryStore.defaultFilename)
             )
-            let library = try await CapturePresetRouteLibrary.load(from: libraryStore)
+            let library: CaptureLibraryEnvelope
+            do {
+                library = try await CapturePresetRouteLibrary.load(from: libraryStore)
+            } catch {
+                // The drains treat an unreadable library as a setup error and
+                // leave pending requests pending for the next drain.
+                throw CaptureLibraryUnavailableError(underlying: error)
+            }
             guard let storedDestination = library.destinations.first(where: { $0.id == claimedRequest.destinationID }) else {
                 throw ConfiguredTranscriptCaptureError.destinationMissing(claimedRequest.destinationID)
             }
@@ -611,7 +648,8 @@ public enum ConfiguredTranscriptCaptureDestinationExporter {
                 if didClaimRequest { try? await inbox.returnToPending(requestID: request.id) }
                 NotificationCenter.default.post(name: .captureInboxDecisionRequired, object: request.id)
                 throw ConfiguredTranscriptCaptureError.queuedForRetry(
-                    "Location was unavailable. Open Vox.md to send without location or discard this exact capture."
+                    "Location was unavailable. Open Vox.md to send without location or discard this exact capture.",
+                    disposition: .needsUser
                 )
             }
             // Preserve the exact idempotency key and any staged bytes. Failed
@@ -645,7 +683,25 @@ public enum ConfiguredTranscriptCaptureDestinationExporter {
                case .queuedForRetry = configured {
                 throw configured
             }
-            throw ConfiguredTranscriptCaptureError.queuedForRetry(error.localizedDescription)
+            throw ConfiguredTranscriptCaptureError.queuedForRetry(
+                error.localizedDescription,
+                disposition: retryDisposition(for: error)
+            )
+        }
+    }
+
+    /// Mirrors `CaptureInboxDeliveryService.drain`: the errors it answers by
+    /// returning the request to pending retry on their own; everything else
+    /// is marked failed there (or waits for a decision) until the person acts.
+    public static func retryDisposition(for error: Error) -> CaptureRetryDisposition {
+        switch error {
+        case is CaptureFileBusyError, is CaptureDeliveryQuotaError,
+             is CaptureLibraryUnavailableError, is CancellationError:
+            return .automatic
+        case let configured as ConfiguredTranscriptCaptureError:
+            return configured.retryDisposition ?? .needsUser
+        default:
+            return .needsUser
         }
     }
 
@@ -672,5 +728,14 @@ public enum ConfiguredTranscriptCaptureDestinationExporter {
         default:
             return .fileWrite
         }
+    }
+}
+
+/// Shared Capture storage (the route library) could not be read.
+struct CaptureLibraryUnavailableError: Error, LocalizedError {
+    let underlying: Error
+
+    var errorDescription: String? {
+        "Shared capture storage could not be read: \(underlying.localizedDescription)"
     }
 }

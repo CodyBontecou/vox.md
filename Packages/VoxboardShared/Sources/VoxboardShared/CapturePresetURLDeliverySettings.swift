@@ -116,6 +116,17 @@ public struct CapturePresetURLDeliverySettings: Codable, Equatable, Sendable {
         enabled && hasSavedEndpoint
     }
 
+    /// Whether a Capture on this Route goes only to the URL endpoint.
+    ///
+    /// True for an explicit Remote only Route, and also for a Route that
+    /// delivers to a saved endpoint but has no vault destination at all: the
+    /// endpoint is then its only delivery, so it must not be stranded behind
+    /// "Destination Not Configured". A Route that has a destination (even one
+    /// that is currently missing) keeps writing its vault copy.
+    public func deliversOnlyToURL(hasDestination: Bool) -> Bool {
+        isRemoteOnly || (!hasDestination && canSelectRemoteOnly)
+    }
+
     public var deliveryMode: CaptureRouteDeliveryMode {
         if isRemoteOnly { return .remoteOnly }
         return enabled ? .localAndRemote : .localOnly

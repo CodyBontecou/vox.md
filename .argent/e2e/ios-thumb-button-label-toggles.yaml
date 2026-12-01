@@ -1,0 +1,316 @@
+# Issue #262: each caption under the capture screen's buttons can be turned
+# off on its own in Settings > Capture Bar > Button Labels (under the
+# existing Show Button Labels switch, #199).
+# Checks, in the thumb layout: the rail shows its captions by default;
+# turning off just the Settings and Speak labels hides those two captions
+# while Activity's stays; the run then turns both back on.
+#
+# Prerequisites: iOS simulator (iPhone 17 layout) with a DEBUG build of
+#   Vox.md (bontecou.Voxboard) installed, all button labels on (the default),
+#   and microphone access granted
+#   (`xcrun simctl privacy <udid> grant microphone bontecou.Voxboard`), or the
+#   system alert hides the app's tree.
+#   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault and opens
+#   the Meeting Notes note.
+# Side effects: the demo seed appends its "Project sync" entry to today's
+#   Meetings note on every launch. The run ends with every label back on.
+#   Uninstall the app to reset.
+# Selectors: as in ios-capture-bar-button-labels.yaml, the runner's directive
+#   tree carries none of these SwiftUI ids, so checks stay raw
+#   `tool: await-ui-element` steps, and taps the recorder could only derive as
+#   the editor, the list or a bare role are documented coordinates (frames
+#   from `describe` on an iPhone 17). Every tap is followed by a check, so a
+#   mis-hit fails the run. Captions are hidden from VoiceOver but present in
+#   the ax-service tree, which is what the StaticText checks read.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the demo vault, thumb layout on the right.
+      Expect the Settings and Activity captions in the rail
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - right
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - await:
+      idle: true
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Settings
+        role: StaticText
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Activity
+        role: StaticText
+      timeoutMs: 10000
+  - echo: Open Settings from the rail
+  # Coordinate tap: rail Settings gear `capture_settings`, frame
+  # (0.868,0.194,0.114,0.053). The recorder resolved it to the editor beneath.
+  - tap:
+      x: 0.925
+      y: 0.2205
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_routes
+      timeoutMs: 5000
+  - await:
+      idle: true
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+            durationMs: 120
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+            durationMs: 120
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+            durationMs: 120
+          delayMs: 1500
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.3
+            toX: 0.5
+            toY: 0.6
+            momentum: false
+          delayMs: 800
+        - tool: await-ui-element
+          args:
+            condition: visible
+            selector:
+              identifier: settings_capture_bar
+  # Coordinate tap: `settings_capture_bar` after the fixed scroll above, frame
+  # (0.040,0.244,0.920,0.070). The recorder derived the list's bare role.
+  - tap:
+      x: 0.5
+      y: 0.279
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_show_button_label_settings
+      expectedText: Settings 1
+      textMatch: equals
+      timeoutMs: 5000
+  - await:
+      idle: true
+  - echo: In Capture Bar > Button Labels, turn off just the Settings and Speak labels
+  # Coordinate tap: the switch inside `capture_show_button_label_settings`,
+  # frame (0.040,0.298,0.920,0.059); the recorder derived a bare AXAdjustable.
+  - tap:
+      x: 0.83
+      y: 0.3275
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_show_button_label_settings
+      expectedText: Settings 0
+      textMatch: equals
+      timeoutMs: 5000
+  # Coordinate tap: the switch inside `capture_show_button_label_speak`,
+  # frame (0.040,0.833,0.920,0.059); the recorder derived a bare AXAdjustable.
+  - tap:
+      x: 0.83
+      y: 0.8625
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_show_button_label_speak
+      expectedText: Speak 0
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Back to Settings, then back to Capture. Expect no Settings or Speak
+      caption, Activity caption still shown
+  - tap:
+      id: chevron.backward
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_capture_bar
+      timeoutMs: 5000
+  - await:
+      idle: true
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.3
+            toX: 0.5
+            toY: 0.9
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.3
+            toX: 0.5
+            toY: 0.9
+        - tool: await-ui-element
+          args:
+            condition: visible
+            selector:
+              identifier: signal.back
+            timeoutMs: 3000
+  # Coordinate tap: Settings' back circle `signal.back`, frame
+  # (0.050,0.080,0.109,0.050). The recorder derived the list's bare role.
+  - tap:
+      x: 0.104
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 5000
+  - await:
+      idle: true
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Activity
+        role: StaticText
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: Settings
+        role: StaticText
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: Speak
+        role: StaticText
+      timeoutMs: 5000
+  - echo: Restore. Settings > Capture Bar > turn the Settings and Speak labels back
+      on
+  # Coordinate tap: rail Settings gear `capture_settings`, frame
+  # (0.868,0.194,0.114,0.053). The recorder resolved it to the editor beneath.
+  - tap:
+      x: 0.925
+      y: 0.2205
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_routes
+      timeoutMs: 5000
+  - await:
+      idle: true
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+            durationMs: 120
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+            durationMs: 120
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+            durationMs: 120
+          delayMs: 1500
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.3
+            toX: 0.5
+            toY: 0.6
+            momentum: false
+          delayMs: 800
+        - tool: await-ui-element
+          args:
+            condition: visible
+            selector:
+              identifier: settings_capture_bar
+  # Coordinate tap: `settings_capture_bar` after the fixed scroll above, frame
+  # (0.040,0.244,0.920,0.070). The recorder derived the list's bare role.
+  - tap:
+      x: 0.5
+      y: 0.279
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_show_button_label_settings
+      expectedText: Settings 0
+      textMatch: equals
+      timeoutMs: 5000
+  # Coordinate tap: the switch inside `capture_show_button_label_settings`,
+  # frame (0.040,0.298,0.920,0.059); the recorder derived a bare AXAdjustable.
+  - tap:
+      x: 0.83
+      y: 0.3275
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_show_button_label_settings
+      expectedText: Settings 1
+      textMatch: equals
+      timeoutMs: 5000
+  # Coordinate tap: the switch inside `capture_show_button_label_speak`,
+  # frame (0.040,0.833,0.920,0.059); the recorder derived a bare AXAdjustable.
+  - tap:
+      x: 0.83
+      y: 0.8625
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_show_button_label_speak
+      expectedText: Speak 1
+      textMatch: equals
+      timeoutMs: 5000

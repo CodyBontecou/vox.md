@@ -270,6 +270,44 @@ final class CaptureURLDeliveryIntegrationTests: XCTestCase {
         XCTAssertEqual(ComposerHTTPProtocol.requestCount, 0)
     }
 
+    /// #257: a Route with a saved endpoint and no destination folder is
+    /// endpoint-only even while its Delivery Mode still reads Local + remote.
+    func testEndpointOnlyRouteWithoutDestinationSendsWithoutRemoteOnlyMode() async throws {
+        let fixture = try await makeFixture(
+            maxAttempts: 1, responseStatuses: [200], remoteOnly: true, selectsRemoteOnlyMode: false
+        )
+        XCTAssertEqual(fixture.preset.exportSettings.urlDelivery.deliveryMode, .localAndRemote)
+        XCTAssertTrue(fixture.model.selectedRouteIsRemoteOnly)
+        XCTAssertNil(fixture.model.selectedDestination)
+        XCTAssertEqual(fixture.model.selectedRouteRemoteEndpointHost, "example.invalid")
+        fixture.model.draft.text = "Synthetic endpoint-only capture"
+        let requestID = fixture.model.draft.requestID
+        XCTAssertTrue(fixture.model.canSubmit)
+
+        await fixture.model.submit()
+        for _ in 0..<500 {
+            if fixture.owner.activeIDs.isEmpty { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+
+        XCTAssertNil(fixture.model.errorMessage)
+        XCTAssertEqual(ComposerHTTPProtocol.requestCount, 1)
+        XCTAssertEqual(ComposerHTTPProtocol.lastIdempotencyKey, requestID.uuidString.lowercased())
+        XCTAssertEqual(fixture.model.draft.text, "")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: fixture.vault.path), [])
+        _ = try await historyRecord(requestID, in: fixture.model) { $0.outcome == .delivered }
+    }
+
+    /// A Route with both a destination and a saved endpoint stays
+    /// Local + remote: having an endpoint never drops its vault copy.
+    func testRouteWithDestinationAndEndpointKeepsItsVaultCopy() async throws {
+        let fixture = try await makeFixture()
+        XCTAssertEqual(fixture.preset.exportSettings.urlDelivery.deliveryMode, .localAndRemote)
+        XCTAssertNotNil(fixture.model.selectedDestination)
+        XCTAssertFalse(fixture.model.selectedRouteIsRemoteOnly)
+        XCTAssertNil(fixture.model.selectedRouteRemoteEndpointHost)
+    }
+
     func testNativeKeychainRoundTripAndDeletionForSyntheticAccount() throws {
         let id = UUID().uuidString
         defer { try? URLDeliveryKeychain.deleteCredentials(forID: id) }
@@ -331,7 +369,8 @@ final class CaptureURLDeliveryIntegrationTests: XCTestCase {
     private func makeFixture(
         processor: (any CapturePresetTextProcessing)? = nil, brokenJournal: Bool = false,
         refuseLease: Bool = false, maxAttempts: Int = 2, responseStatuses: [Int] = [503], sleeper: @escaping TranscriptURLDeliverer.Sleeper = { _ in },
-        remoteOnly: Bool = false, urlDeliveryEnabled: Bool = true, pipeline: CapturePipeline = CapturePipeline()
+        remoteOnly: Bool = false, urlDeliveryEnabled: Bool = true, pipeline: CapturePipeline = CapturePipeline(),
+        selectsRemoteOnlyMode: Bool = true
     ) async throws -> Fixture {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("ComposerURL-\(UUID().uuidString)")
         let vault = root.appendingPathComponent("vault")
@@ -353,7 +392,7 @@ final class CaptureURLDeliveryIntegrationTests: XCTestCase {
         preset.postProcessingMode = processor == nil ? .none : .clean
         preset.captureProcessingEnabled = true
         preset.exportSettings.urlDelivery = .init(enabled: true, urlString: "https://example.invalid/ingest", maxAttempts: maxAttempts)
-        if remoteOnly { try preset.exportSettings.urlDelivery.setDeliveryMode(.remoteOnly) }
+        if remoteOnly, selectsRemoteOnlyMode { try preset.exportSettings.urlDelivery.setDeliveryMode(.remoteOnly) }
         if !urlDeliveryEnabled { preset.exportSettings.urlDelivery.enabled = false }
         CapturePresetStore.saveFlows([preset], defaults: defaults, widgetRefresh: .disabled)
         ComposerHTTPProtocol.reset(statuses: responseStatuses)

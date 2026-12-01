@@ -533,8 +533,10 @@ final class TranscriptCaptureDestinationExporterTests: XCTestCase {
                 captureRootURL: captureRoot
             )
             XCTFail("Expected a durable decision")
-        } catch ConfiguredTranscriptCaptureError.queuedForRetry {
-            // Decision-required is intentionally represented as pending.
+        } catch ConfiguredTranscriptCaptureError.queuedForRetry(_, let disposition) {
+            // Decision-required is intentionally represented as pending, but
+            // nothing delivers it until the person decides.
+            XCTAssertEqual(disposition, .needsUser)
         }
 
         let inbox = CaptureInbox(rootDirectoryURL: captureRoot, coordinator: ProcessLocalCaptureFileCoordinator.shared)
@@ -1094,6 +1096,44 @@ final class TranscriptCaptureDestinationExporterTests: XCTestCase {
 
     private func index(of needle: String, in haystack: String) throws -> String.Index {
         try XCTUnwrap(haystack.range(of: needle)?.lowerBound)
+    }
+
+    func test_retryDispositionMatchesWhatTheInboxDrainRetriesOnItsOwn() {
+        let busy = CaptureFileBusyError(
+            requestID: UUID(),
+            fileName: "2026-11-29.md",
+            relativeNotePath: "Vox/2026-11-29.md",
+            reason: .changedDuringWrite
+        )
+        XCTAssertEqual(ConfiguredTranscriptCaptureDestinationExporter.retryDisposition(for: busy), .automatic)
+        XCTAssertEqual(
+            ConfiguredTranscriptCaptureDestinationExporter.retryDisposition(
+                for: CaptureDeliveryQuotaError.limitReached(limit: 1)
+            ),
+            .automatic
+        )
+        XCTAssertEqual(
+            ConfiguredTranscriptCaptureDestinationExporter.retryDisposition(
+                for: CaptureLibraryUnavailableError(underlying: CocoaError(.fileReadCorruptFile))
+            ),
+            .automatic
+        )
+        XCTAssertEqual(
+            ConfiguredTranscriptCaptureDestinationExporter.retryDisposition(
+                for: ConfiguredTranscriptCaptureError.staleDestination("Vault")
+            ),
+            .needsUser
+        )
+        XCTAssertEqual(
+            ConfiguredTranscriptCaptureDestinationExporter.retryDisposition(
+                for: ConfiguredTranscriptCaptureError.destinationMissing(UUID())
+            ),
+            .needsUser
+        )
+        XCTAssertEqual(
+            ConfiguredTranscriptCaptureDestinationExporter.retryDisposition(for: CocoaError(.fileWriteNoPermission)),
+            .needsUser
+        )
     }
 }
 
