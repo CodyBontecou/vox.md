@@ -4,7 +4,16 @@ import Darwin
 import Foundation
 import VoxboardShared
 
-let MacAgentLog = Logger(subsystem: "bontecou.Voxboard", category: "agent")
+/// Agent request tracing. DEBUG builds also echo to stderr (NSLog).
+nonisolated enum MacAgentLog {
+    private static let logger = Logger(subsystem: "bontecou.Voxboard", category: "agent")
+    static func debug(_ message: String) {
+        logger.debug("\(message, privacy: .public)")
+        #if DEBUG
+        NSLog("[agent] %@", message)
+        #endif
+    }
+}
 
 // MARK: - Access
 
