@@ -1364,7 +1364,9 @@ final class MacRecorder {
                 let remoteTurns = diarization.turns.map { turn in
                     TranscriptSpeakerTurn(speaker: turn.speaker + 1, text: turn.text, startTime: turn.startTime, endTime: turn.endTime, role: .remoteAnonymous)
                 }
-                turns = (turns.filter { $0.role == .local } + remoteTurns).sorted { $0.startTime < $1.startTime }
+                turns = (turns.filter { $0.role == .local } + remoteTurns)
+                    .sorted { $0.startTime < $1.startTime }
+                    .mergingAdjacentSpeakerTurns()
             } catch { warnings.append("Remote speaker identification was skipped: \(error.localizedDescription)") }
         }
         let rendered = MeetingTranscriptAssembler.renderedText(from: turns)
@@ -2176,10 +2178,14 @@ final class MacRecorder {
 
     private func startDurationTimer() {
         durationTimer?.invalidate()
+        // Meetings record through ScreenCaptureKit, not `recorder`, and can't
+        // pause, so their duration is wall-clock time since the start.
+        let meetingStartedAt = isMeetingRecording ? Date() : nil
         durationTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                self.recordingDuration = self.recorder.recordingDuration
+                self.recordingDuration = meetingStartedAt.map { Date().timeIntervalSince($0) }
+                    ?? self.recorder.recordingDuration
                 let level: Float = self.isMeetingRecording
                     ? Float(self.meetingCapture.microphoneLevel)
                     : (self.isRecordingPaused ? 0 : self.levelMeter.consumeLevel())
