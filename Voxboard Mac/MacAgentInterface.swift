@@ -386,7 +386,9 @@ final class MacAgentController {
         // Never wait on a permission dialog the agent cannot see: macOS keeps
         // it open until a person answers, and the app takes no other agent
         // requests meanwhile. Ask, return, and let the agent retry.
-        switch AVCaptureDevice.authorizationStatus(for: .audio) {
+        let micStatus = AVCaptureDevice.authorizationStatus(for: .audio)
+        MacAgentLog.debug("start: microphone status \(micStatus.rawValue)")
+        switch micStatus {
         case .authorized:
             break
         case .notDetermined:
@@ -396,10 +398,12 @@ final class MacAgentController {
             throw MacAgentError.failed("Microphone access is off. Allow Vox.md in System Settings → Privacy & Security → Microphone.")
         }
         recorder.lastError = nil
+        MacAgentLog.debug("start: starting \(source.rawValue) on route \(flow.id)")
 
         switch source {
         case .microphone:
             recorder.startRecording(modelManager: modelManager, flowId: flow.id, completionMode: nil)
+            MacAgentLog.debug("start: recorder returned, recording=\(recorder.isRecording) error=\(recorder.lastError ?? "none")")
         case .meeting:
             let query = app?.trimmingCharacters(in: .whitespacesAndNewlines)
             if let query, !query.isEmpty {
