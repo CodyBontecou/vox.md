@@ -1,0 +1,117 @@
+# Device QA (iPhone 13 Pro Max, 2026-11-30) for #239: the thumb-layout rail
+# keeps whole route tiles when room runs short. Left rail, Voice memo open
+# (Play joins the rail) and the Watch "needs attention" card: on this phone
+# the routes scroll in a window of whole tiles (Journal scrolled out) with
+# the selected Meeting Notes in view. Scrolling to Journal and selecting it
+# keeps the DEBUG rail layout check clean (no cut tile, no overlap).
+# Route tiles are matched by their fixed demo names (their ids embed
+# per-install UUIDs).
+#
+# Prerequisites: iPhone with a DEBUG build of Vox.md (bontecou.Voxboard).
+#   `-VoxAdaptiveSeedDemo` makes the in-app "Vox Notes" demo folder the vault
+#   and points every route at it; `-VoxDebugSeedNoteRecording` writes and
+#   opens "Voice memo.md"; `-VoxDebugSeedWatchAttention` seeds one Watch
+#   recording whose delivery failed.
+# Side effects: rewrites "Voice memo.md" (and its .wav) in the demo vault;
+#   leaves Journal selected (the next demo-seeded launch selects Meeting
+#   Notes again).
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch with the demo vault, Voice memo open (Play joins the rail), a Watch
+      recording needing attention, rail on the left. Expect every route tile
+      whole and the rail layout check clean
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedNoteRecording
+          - -VoxDebugSeedWatchAttention
+          - -capture.routes.sideRail.v1
+          - left
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_play_note_recording
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Watch recording needs attention
+        role: StaticText
+      timeoutMs: 15000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_thumb_rail_layout_check
+      expectedText: Rail layout check none
+      textMatch: equals
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Meeting Notes
+      textMatch: equals
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Meeting Notes
+        role: Button
+      timeoutMs: 5000
+  - echo: Routes scroll in a window of whole tiles, Journal (top) scrolled out.
+      Scroll the rail down to Journal and select it; expect the rail to read
+      Journal and the layout check to stay clean
+  - scroll-to:
+      target:
+        text: Journal
+        role: Button
+      direction: up
+      within:
+        id: capture_route_rail
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_thumb_rail_layout_check
+      expectedText: Rail layout check none
+      textMatch: equals
+      timeoutMs: 5000
+  - tap:
+      text: Journal
+      role: Button
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Journal
+      textMatch: equals
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Journal
+        role: Button
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_thumb_rail_layout_check
+      expectedText: Rail layout check none
+      textMatch: equals
+      timeoutMs: 5000

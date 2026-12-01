@@ -1,0 +1,342 @@
+# Device QA (iPhone 13 Pro Max, 2026-11-30) for #244 (full-height Quick
+# actions sheet with Edit) and #236 (the whole thumb-layout bottom bar scrolls
+# as one strip), and the bug found when the two met: pinning the action that
+# made the strip wider than the screen swapped the bar's layout, rebuilt
+# "•••" (which held the sheet) and dropped Edit mode mid-edit, so the next
+# tile tap ran its action and closed the sheet.
+# Covers: Edit pins Bold, Italic, Tag and stays in Edit across the switch to
+#   a scrolling strip (and back when unpinning); a drag that starts on Speak
+#   scrolls the bar and starts no recording; long-pressing Speak opens the
+#   recording details; tapping Speak starts a recording (discarded at once).
+#
+# Prerequisites: physical iPhone (Pro Max width or narrower) with a DEBUG
+#   build of Vox.md (bontecou.Voxboard), microphone permission granted, and
+#   Bold, Italic and Tag not pinned on the demo Meeting Notes route (the
+#   test checks this). `-VoxAdaptiveSeedDemo` makes the in-app "Vox Notes"
+#   demo folder the vault and points every route at it.
+# Side effects: switches Vox to the demo vault (routes included); records a
+#   few seconds of microphone audio and discards it (never saved or sent).
+#   Pins are restored at the end.
+# Selectors: ids throughout, except the commented raw gestures below.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the demo vault, thumb layout, rail on the
+      right. Expect "•••" and Speak in the bottom bar
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - right
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 10000
+  - echo: At rest. Tap "•••"; expect the full-height Quick actions sheet (#244)
+  - tap:
+      id: capture_quick_actions_more
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_sheet_done
+      timeoutMs: 8000
+  - echo: In the sheet. Tap Edit; expect the left Done to go and Bold to read Not
+      pinned
+  - tap:
+      id: capture_quick_actions_sheet_edit
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_quick_actions_sheet_done
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_quick_actions_tile_bold
+      expectedText: Bold Not pinned
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Edit mode. Tap Bold; expect it pinned and Edit mode still on (the bar's
+      strip may switch to scrolling here; before the fix that rebuilt the sheet
+      and reset Edit)
+  - tap:
+      id: capture_quick_actions_tile_bold
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_quick_actions_tile_bold
+      expectedText: Bold Pinned
+      textMatch: equals
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_quick_actions_sheet_done
+      timeoutMs: 3000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_quick_actions_tile_italic
+      expectedText: Italic Not pinned
+      textMatch: equals
+      timeoutMs: 5000
+  - tap:
+      id: capture_quick_actions_tile_italic
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_quick_actions_tile_italic
+      expectedText: Italic Pinned
+      textMatch: equals
+      timeoutMs: 5000
+  - tap:
+      id: capture_quick_actions_tile_tag
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_quick_actions_tile_tag
+      expectedText: Tag Pinned
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Three pinned. Leave Edit, then close the sheet; expect the bar with Bold,
+      Italic and Tag pins
+  - tap:
+      id: capture_quick_actions_sheet_edit
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_sheet_done
+      timeoutMs: 5000
+  - tap:
+      id: capture_quick_actions_sheet_done
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_quick_actions_sheet_done
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 5000
+  - echo: Strip wider than the screen, opened on Speak's end. Drag right starting on
+      Speak, then on the pins; expect the bar to scroll to its start (Speak off
+      screen, Insert timestamp on) and no recording dock
+  # Raw swipes: the drag has to START on Speak (bottom-right corner, rail on
+  # the right) to prove it scrolls the bar instead of tapping; `swipe:` from
+  # an id would start at Speak's centre and has no end-of-screen travel.
+  # Each is followed by id checks (recording dock absent, Speak/timestamp).
+  - tool: gesture-swipe
+    args:
+      fromX: 0.88
+      fromY: 0.905
+      toX: 1
+      toY: 0.905
+      durationMs: 300
+      momentum: false
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_recording_stop_send
+      timeoutMs: 3000
+  - tool: gesture-swipe
+    args:
+      fromX: 0.15
+      fromY: 0.905
+      toX: 0.9
+      toY: 0.905
+      durationMs: 300
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_action_timestamp
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_recording_stop_send
+      timeoutMs: 2000
+  - echo: Bar at its start. Drag it back left; expect Speak back in its corner
+  - tool: gesture-swipe
+    args:
+      fromX: 0.85
+      fromY: 0.905
+      toX: 0.1
+      toY: 0.905
+      durationMs: 300
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_recording_details
+      timeoutMs: 2000
+  - echo: "Long-press Speak (0.9 s, raw touch: no long-press directive keeps a fixed
+      hold); expect the recording details panel and no recording"
+  # Raw touch on Speak's frame centre (0.906, 0.905 on a 428pt-wide phone with
+  # the strip scrolled to Speak's end); the details-panel check after it
+  # fails the run if the press misses.
+  - tool: gesture-custom
+    args:
+      events:
+        - type: Down
+          x: 0.906
+          y: 0.905
+        - type: Up
+          x: 0.906
+          y: 0.905
+          delayMs: 900
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_recording_details
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_recording_stop_send
+      timeoutMs: 2000
+  # Every control in the details panel reports the panel's id (pre-existing
+  # on main), so close it by the close button's label.
+  - tap:
+      text: Hide detailed recording controls
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_recording_details
+      timeoutMs: 5000
+  - echo: Tap Speak; expect a recording to start (recording dock), then discard it
+      straight away so nothing is saved
+  - tap:
+      id: capture_voice_recording
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_recording_discard
+      timeoutMs: 8000
+  - tap:
+      id: capture_recording_discard
+  - tap:
+      text: Discard Recording
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_recording_discard
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 8000
+  - echo: "Clean up: open the sheet, Edit, unpin Tag, Italic and Bold; Edit must
+      stay on as the strip goes back to fitting"
+  - tap:
+      id: capture_quick_actions_more
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_sheet_done
+      timeoutMs: 8000
+  - tap:
+      id: capture_quick_actions_sheet_edit
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_quick_actions_tile_tag
+      expectedText: Tag Pinned
+      textMatch: equals
+      timeoutMs: 5000
+  - tap:
+      id: capture_quick_actions_tile_tag
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_quick_actions_tile_tag
+      expectedText: Tag Not pinned
+      textMatch: equals
+      timeoutMs: 5000
+  - tap:
+      id: capture_quick_actions_tile_italic
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_quick_actions_tile_italic
+      expectedText: Italic Not pinned
+      textMatch: equals
+      timeoutMs: 5000
+  - tap:
+      id: capture_quick_actions_tile_bold
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_quick_actions_tile_bold
+      expectedText: Bold Not pinned
+      textMatch: equals
+      timeoutMs: 5000
+  - tap:
+      id: capture_quick_actions_sheet_edit
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_sheet_done
+      timeoutMs: 5000
+  - tap:
+      id: capture_quick_actions_sheet_done
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 5000

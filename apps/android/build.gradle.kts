@@ -1,3 +1,21 @@
+// AGP's own classpath (the plugins below) pins older guava, BouncyCastle, jose4j and jdom2
+// releases. Raise them to the lowest versions with the current security fixes. Constraints
+// only raise modules that are already on the classpath; they add nothing new.
+buildscript {
+    dependencies {
+        constraints {
+            listOf(
+                "com.google.guava:guava:33.7.2-jre",
+                "org.bouncycastle:bcprov-jdk18on:1.85",
+                "org.bouncycastle:bcpkix-jdk18on:1.85",
+                "org.bouncycastle:bcutil-jdk18on:1.85",
+                "org.bitbucket.b_c:jose4j:0.9.6",
+                "org.jdom:jdom2:2.0.6.1",
+            ).forEach { floor -> classpath(floor) { because("security fix") } }
+        }
+    }
+}
+
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
@@ -18,7 +36,50 @@ fun isOlderVersion(version: String, minimum: String): Boolean {
     return false
 }
 
+// AGP runs lint (also for its annotation extraction) from a detached configuration that
+// dependency constraints and resolution strategies don't reach, and its Android tools modules
+// pin older guava and BouncyCastle releases. Raise those dependencies in the tools modules'
+// metadata instead, so every graph that pulls them in gets the fixed versions.
+@CacheableRule
+abstract class AndroidToolsSecurityFloors : ComponentMetadataRule {
+    override fun execute(context: ComponentMetadataContext) {
+        if (!context.details.id.group.startsWith("com.android.tools")) return
+        context.details.allVariants {
+            withDependencies {
+                forEach { dependency ->
+                    val minimum = minimumFor(dependency.group, dependency.name) ?: return@forEach
+                    val current = dependency.versionConstraint.requiredVersion
+                    if (current.isNotEmpty() && isOlder(current, minimum)) {
+                        dependency.version { require(minimum) }
+                        dependency.because("security fix")
+                    }
+                }
+            }
+        }
+    }
+
+    private fun minimumFor(group: String, name: String): String? = when {
+        group == "com.google.guava" && name == "guava" -> "33.7.2-jre"
+        group == "org.bouncycastle" && name.endsWith("-jdk18on") -> "1.85"
+        group == "org.bitbucket.b_c" && name == "jose4j" -> "0.9.6"
+        group == "org.jdom" && name == "jdom2" -> "2.0.6.1"
+        else -> null
+    }
+
+    private fun isOlder(version: String, minimum: String): Boolean {
+        fun parts(value: String) = value.split('.', '-').map { it.toIntOrNull() ?: 0 }
+        val (a, b) = parts(version) to parts(minimum)
+        for (i in 0 until maxOf(a.size, b.size)) {
+            val diff = a.getOrElse(i) { 0 } - b.getOrElse(i) { 0 }
+            if (diff != 0) return diff < 0
+        }
+        return false
+    }
+}
+
 allprojects {
+    dependencies.components.all<AndroidToolsSecurityFloors>()
+
     dependencyLocking {
         lockAllConfigurations()
         // ScrawlKit is a debug-only development tool from ~/.m2, present on some machines only.
@@ -46,10 +107,12 @@ allprojects {
 
     // ML Kit (vision-internal-vkp) pulls okhttp 3.0.0 into the shipped app, and no 3.x release has
     // the security fix, so raise it to the lowest fixed version (4.9.2) and keep okio consistent.
-    // A constraint only raises a module that is already in a graph; it never adds one.
+    // Annotation processors (kapt) pull an older guava. A constraint only raises a module that
+    // is already in a graph; it never adds one.
     val securityFloors = listOf(
         "com.squareup.okhttp3:okhttp:4.9.2",
         "com.squareup.okio:okio:3.9.1",
+        "com.google.guava:guava:33.7.2-jre",
     )
     val projectDependencies = dependencies
     configurations.configureEach {

@@ -217,7 +217,7 @@ final class TranscriptVoiceSpacingTests: XCTestCase {
             do {
                 _ = try await fixture.export(body)
                 XCTFail("Expected an empty capture to be rejected before writing")
-            } catch ConfiguredTranscriptCaptureError.queuedForRetry(let message) {
+            } catch ConfiguredTranscriptCaptureError.queuedForRetry(let message, _) {
                 XCTAssertEqual(message, CaptureRenderingError.emptyRequest.localizedDescription)
             }
 

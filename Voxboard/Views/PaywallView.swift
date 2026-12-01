@@ -21,6 +21,9 @@ struct PaywallView: View {
     /// Apple's in-app subscription management sheet. Unlike the web link, it shows the
     /// App Store Connect retention messages and retention offers when someone cancels.
     @State private var showsManageSubscriptions = false
+    /// Apple's offer code sheet: a complimentary access code from a shared
+    /// Route link (#300) unlocks through the same entitlement sync.
+    @State private var showsOfferCodeRedemption = false
     private let historyViewModel: QuickCaptureViewModel?
     private let includesOnboarding: Bool
 
@@ -63,6 +66,9 @@ struct PaywallView: View {
             }
         }
         .manageSubscriptionsSheet(isPresented: $showsManageSubscriptions)
+        .offerCodeRedemption(isPresented: $showsOfferCodeRedemption) { _ in
+            Task { await storeManager.syncCurrentEntitlements() }
+        }
         .onChange(of: showsManageSubscriptions) { _, isPresented in
             if !isPresented { Task { await storeManager.syncCurrentEntitlements() } }
         }
@@ -604,6 +610,18 @@ struct PaywallView: View {
             }
             .font(Geist.caption(.caption))
             .foregroundStyle(Geist.muted)
+            Button {
+                showsOfferCodeRedemption = true
+            } label: {
+                Text("Redeem code")
+                    .font(Geist.label(.caption))
+                    .foregroundStyle(Geist.accentText)
+                    .frame(minWidth: 44, minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .disabled(storeManager.isPurchasing || storeManager.isRestoring)
+            .accessibilityLabel(Text("Redeem Offer Code"))
+            .accessibilityIdentifier("paywall.redeemCode")
             if historyViewModel != nil && isAccessGate && dynamicTypeSize.isAccessibilitySize {
                 // The pinned footer leaves history to the toolbar's Library
                 // button; in the scrolling checkout there is room for it.
