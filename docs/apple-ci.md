@@ -1,9 +1,31 @@
 # Apple CI simulator policy
 
+## Where the macOS jobs run (#309)
+
+`swift-package-tests` and `ios-tests` run on the owner's Mac mini when its
+self-hosted runner (labels `self-hosted`, `macOS`, `ARM64`, `vox-mini`) is
+online, and on GitHub's hosted `xcode-27` image otherwise. The `pick-runner`
+job decides, using the `VOX_CI_RUNNER_TOKEN` secret (a fine-grained token for
+this repository with Administration: read) to ask GitHub whether the runner is
+online. Runs from forks and Dependabot never receive that secret, so they
+always use hosted machines and never run on the mini. `macos-build`,
+`watch-build` and `storekit-tests` always run hosted on `xcode-27`.
+
+All Apple jobs use Xcode 27.2 (`scripts/ci/select-xcode.sh` sets
+`DEVELOPER_DIR`, so no `sudo` is needed on the mini). On the mini, `ios-tests`
+first asks the mini's device gate for a simulator slot
+(`scripts/ci/device-slot.sh`, which queues through `devicepool` in the owner's
+account), erases its simulator so it starts as clean as a hosted one, reuses
+one DerivedData folder (`~/ci-derived/vox-ios-tests`), and shuts the simulator
+down and removes `build/` when it finishes.
+
+## Simulator selection
+
 The iOS app-hosted suite runs on an available iPhone whose runtime matches the
 selected Xcode's iOS Simulator SDK **exact version** (with equivalent spellings
-such as 26.5 and 26.5.0). With the pinned Xcode 26.6 this means iOS 26.5, which
-includes the Swift runtime correction shipped in iOS 26.4. Runtime/device
+such as 26.5 and 26.5.0). With the pinned Xcode 27.2 this means iOS 27.2, which
+includes the Swift runtime correction shipped in iOS 26.4 (before #309 the pin
+was Xcode 26.6 with iOS 26.5). Runtime/device
 availability is read from `simctl` JSON rather than from the first phone in its
 human-readable listing. The shared selector from PR #36 records the SDK, runtime
 version and device UDID, and fails rather than silently falling back to an older

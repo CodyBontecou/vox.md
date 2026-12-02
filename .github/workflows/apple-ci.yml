@@ -14,6 +14,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Run the long macOS jobs on the owner's Mac mini when its runner is online,
+  # and on GitHub's hosted `xcode-27` image otherwise (#309). Hosted macOS jobs
+  # were being dropped for lack of capacity. Fork and Dependabot runs never
+  # get the runner token, so they always stay on hosted machines: code from
+  # outside this repository never runs on the mini.
+  pick-runner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      macos: ${{ steps.pick.outputs.macos }}
+      where: ${{ steps.pick.outputs.where }}
+    steps:
+      - name: Choose the Mac mini or hosted macOS
+        id: pick
+        env:
+          RUNNER_TOKEN: ${{ secrets.VOX_CI_RUNNER_TOKEN }}
+          SAME_REPO: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -uo pipefail
+          hosted='"xcode-27"'
+          mini='["self-hosted","macOS","ARM64","vox-mini"]'
+          pick() {
+            echo "macos=$1" >> "$GITHUB_OUTPUT"
+            echo "where=$2" >> "$GITHUB_OUTPUT"
+            echo "macOS jobs run on: $2 ($3)"
+            exit 0
+          }
+          [ "$SAME_REPO" = true ] || pick "$hosted" hosted "pull request from a fork"
+          case "$ACTOR" in dependabot*) pick "$hosted" hosted "Dependabot run" ;; esac
+          [ -n "$RUNNER_TOKEN" ] || pick "$hosted" hosted "no VOX_CI_RUNNER_TOKEN"
+          online=$(curl -fsS --max-time 20 \
+            -H "Authorization: Bearer $RUNNER_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runners?per_page=100" |
+            jq '[.runners[] | select(.status == "online") | select(any(.labels[]; .name == "vox-mini"))] | length') || online=0
+          [ "${online:-0}" -gt 0 ] && pick "$mini" mini "runner online"
+          pick "$hosted" hosted "mini runner offline"
+
   repository-contracts:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -26,15 +65,14 @@ jobs:
         run: ./scripts/test-project-contracts.sh
 
   swift-package-tests:
-    runs-on: macos-26
+    needs: pick-runner
+    runs-on: ${{ fromJSON(needs.pick-runner.outputs.macos) }}
     timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-      - name: Select stable Xcode
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: '26.6'
+      - name: Select Xcode 27.2
+        run: ./scripts/ci/select-xcode.sh 27.2
       - name: Attest toolchain
         run: |
           xcodebuild -version
@@ -47,17 +85,28 @@ jobs:
         run: swift run --package-path Packages/VoxboardShared VoxboardPersistenceFixtures --validate
       - name: Run shared package tests
         run: swift test --package-path Packages/VoxboardShared
+      - name: Remove build output (mini)
+        if: ${{ always() && runner.environment == 'self-hosted' }}
+        run: rm -rf Packages/VoxboardShared/.build
 
   ios-tests:
-    runs-on: macos-26
-    timeout-minutes: 75
+    needs: pick-runner
+    runs-on: ${{ fromJSON(needs.pick-runner.outputs.macos) }}
+    # On the mini the job may first wait (up to 45 min) for a simulator slot.
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-      - name: Select stable Xcode
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: '26.6'
+      - name: Select Xcode 27.2
+        run: ./scripts/ci/select-xcode.sh 27.2
+      - name: Choose the build folder
+        run: |
+          # The mini reuses one DerivedData folder for this job; hosted runs start clean.
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
+            echo "VOX_DERIVED=$HOME/ci-derived/vox-ios-tests" >> "$GITHUB_ENV"
+          else
+            echo "VOX_DERIVED=$RUNNER_TEMP/Voxboard-iOS-Tests" >> "$GITHUB_ENV"
+          fi
       - name: Attest toolchain and project
         run: |
           set -euo pipefail
@@ -80,6 +129,15 @@ jobs:
           python3 scripts/select-issue22-ios-test-simulator.py \
             --github-output "$GITHUB_OUTPUT" \
             --metadata build/logs/ios-simulator.json
+      - name: Reserve a simulator slot and reset the simulator (mini)
+        if: ${{ runner.environment == 'self-hosted' }}
+        run: |
+          set -euo pipefail
+          udid=$(sed -nE 's/.*id=([0-9A-Fa-f-]+).*/\1/p' <<<'${{ steps.simulator.outputs.destination }}')
+          ./scripts/ci/device-slot.sh request "vox-${{ github.run_id }}-${{ github.run_attempt }}-ios-tests" "$udid" 45
+          # Hosted runs get a fresh simulator; erase the mini's CI simulator to match.
+          xcrun simctl shutdown "$udid" 2>/dev/null || true
+          xcrun simctl erase "$udid"
       - name: Run iOS app-hosted tests
         run: |
           set -o pipefail
@@ -92,7 +150,7 @@ jobs:
             -scheme VoxboardTests \
             -configuration Debug \
             -destination '${{ steps.simulator.outputs.destination }}' \
-            -derivedDataPath "$RUNNER_TEMP/Voxboard-iOS-Tests" \
+            -derivedDataPath "$VOX_DERIVED" \
             -resultBundlePath "$PWD/build/test-results/Voxboard-iOS.xcresult" \
             -skip-testing:VoxboardTests/HardPaywallStoreKitTests \
             -disableAutomaticPackageResolution \
@@ -106,7 +164,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           mkdir -p build/logs/app-intents
-          products="$RUNNER_TEMP/Voxboard-iOS-Tests/Build/Products/Debug-iphonesimulator"
+          products="$VOX_DERIVED/Build/Products/Debug-iphonesimulator"
           for bundle in "$products/Voxboard.app" \
                         "$products/Voxboard.app/PlugIns/Voxboard WidgetExtension.appex"; do
             metadata="$bundle/Metadata.appintents/extract.actionsdata"
@@ -123,7 +181,7 @@ jobs:
           found=0
           if [ -f build/logs/ios-tests-started ]; then
             for dir in "$HOME/Library/Logs/DiagnosticReports" \
-                       "$RUNNER_TEMP/Voxboard-iOS-Tests/Logs/DiagnosticReports"; do
+                       "$VOX_DERIVED/Logs/DiagnosticReports"; do
               [ -d "$dir" ] || continue
               while IFS= read -r -d '' ips; do
                 cp "$ips" build/logs/crash-reports/ && found=1
@@ -157,17 +215,21 @@ jobs:
             build/logs/ios-test-tree.json
             build/test-results/Voxboard-iOS.xcresult
           retention-days: 14
+      - name: Shut down the simulator and remove build output (mini)
+        if: ${{ always() && runner.environment == 'self-hosted' }}
+        run: |
+          udid=$(sed -nE 's/.*id=([0-9A-Fa-f-]+).*/\1/p' <<<'${{ steps.simulator.outputs.destination }}')
+          if [ -n "$udid" ]; then xcrun simctl shutdown "$udid" 2>/dev/null || true; fi
+          rm -rf build
 
   macos-build:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-      - name: Select stable Xcode
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: '26.6'
+      - name: Select Xcode 27.2
+        run: ./scripts/ci/select-xcode.sh 27.2
       - name: Build macOS app
         run: |
           set -o pipefail
@@ -194,15 +256,13 @@ jobs:
           retention-days: 14
 
   watch-build:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 75
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-      - name: Select stable Xcode
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: '26.6'
+      - name: Select Xcode 27.2
+        run: ./scripts/ci/select-xcode.sh 27.2
       - name: Select Watch simulator
         id: watch-simulator
         shell: bash
