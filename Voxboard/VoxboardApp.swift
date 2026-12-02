@@ -40,6 +40,11 @@ struct VoxboardApp: App {
         DebugSelfie.install()
         // Store screenshots: start every launch from a clean, unseeded state.
         ScreenshotReset.applyIfRequested()
+        // QA: `--changelog-last-seen <version>` simulates an update for What's New.
+        VoxboardReleaseNotes.applyDebugLaunchOverrides()
+        _defersCaptureInputFocusForReleaseNotes = State(
+            initialValue: VoxboardReleaseNotes.shouldPresentCurrentVersion
+        )
         #endif
 
         // Reconcile AppleLanguages with any stored in-app language override
@@ -287,6 +292,10 @@ struct VoxboardApp: App {
     private var applicationContent: some View {
         rootContent
         .tint(Geist.tint)
+        #if DEBUG
+        // QA: `--force-appearance dark|light` pins the color scheme (e2e light/dark runs).
+        .preferredColorScheme(VoxboardReleaseNotes.debugForcedColorScheme)
+        #endif
         .environment(modelManager)
         .environment(transcriptStore)
         .environment(usageTracker)
