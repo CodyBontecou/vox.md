@@ -7,6 +7,9 @@ enum CapturePreferenceKeys {
     static let firstNoteSaved = "capture.firstNote.saved.v1"
     static let confirmVoiceNoteBeforeAdding = "capture.voice.confirmBeforeAdding.v1"
     static let confirmPresetSend = "capture.voice.confirmPresetSend.v1"
+    /// Live Notes autosave (iOS): the composer saves into the route's file as
+    /// you type. Absent means on. Off is the classic Send-and-clear flow.
+    static let autosave = "capture.liveNotes.autosave.v1"
     /// Text captions under the capture screen's bottom-bar buttons (#199).
     /// Absent means on (`CaptureBarButtonLabels.defaultValue`).
     static let showsBarButtonLabels = "capture.bar.showsButtonLabels.v1"
