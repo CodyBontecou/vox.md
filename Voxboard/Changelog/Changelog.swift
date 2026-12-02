@@ -210,6 +210,8 @@ enum ChangelogParser {
                     skippingRelease = true
                     continue
                 }
+                // The bundled changelogs have no Unreleased section (scripts/check-changelog-versions.py
+                // rejects one); a stray one is still never shown.
                 skippingRelease = header.version.lowercased() == "unreleased"
                 if !skippingRelease {
                     current = ChangelogRelease(version: header.version, date: header.date, sections: [])
