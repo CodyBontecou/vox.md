@@ -3697,7 +3697,9 @@ extension QuickCaptureViewModel {
     /// like New note, and leaves a blank composer; unsaved words that never
     /// reached a file stay in the draft for Send. Returns `false`, changing
     /// nothing, while a recording, its transcripts or a save are still on
-    /// the way; the caller tries again later.
+    /// the way, or while the open note's save did not go through (vault
+    /// unreachable, conflict, failed): closing it then would drop the words
+    /// that never reached the file. The caller tries again later.
     ///
     /// A newer call supersedes one still flushing: the older call then
     /// returns `true` without changing the mode, so a quick off-then-on never
@@ -3722,7 +3724,12 @@ extension QuickCaptureViewModel {
         }
         autoFirstSaveTask?.cancel()
         autoFirstSaveTask = nil
-        if liveNote != nil {
+        if let session = liveNote {
+            // Save first and close only once the save went through; the note
+            // stays open, its words and binding kept, until it does.
+            await session.flush()
+            if isSuperseded { return true }
+            guard liveNote === session, Self.hasSavedEverything(session) else { return false }
             await startNewNote()
             // A newer change took over while the note flushed; it owns the
             // mode. The note is closed either way, so Reopen stays offered.
@@ -3763,22 +3770,39 @@ extension QuickCaptureViewModel {
     /// earlier run (the app quit before the switch finished). The restored
     /// draft is that whole note, so sending it would add the note to itself:
     /// save it into its file and close it, like turning Autosave off.
+    /// When the save can't go through (vault not reachable yet at launch,
+    /// conflict, failed), the note stays open in Live Notes with its words
+    /// and binding; the Autosave setting closes it once it saves.
     private func closeRestoredLiveNote() async {
         guard liveNote == nil, let binding = liveNoteBindingStore?.load() else { return }
         attachLiveNote(binding: binding, text: draft.text)
-        await liveNote?.checkDisk()
+        guard let session = liveNote else { return }
+        await session.checkDisk()
+        await session.flush()
+        guard liveNote === session, Self.hasSavedEverything(session) else {
+            liveNotesEnabled = true
+            return
+        }
         await startNewNote()
         lastClosedNote = nil
     }
 
+    /// Every word in the note reached its file, so closing it loses nothing.
+    private static func hasSavedEverything(_ session: LiveNoteSession) -> Bool {
+        !session.status.needsAttention && !session.hasUnsavedChanges
+    }
+
     /// No recording, transcript or save is mid-flight, so the mode can change
-    /// without a transcript landing in the wrong place.
+    /// without a transcript landing in the wrong place, and the open note's
+    /// save has not stalled (unreachable, conflict, failed), so closing it
+    /// would not drop words that never reached the file.
     var canSwitchLiveNotesMode: Bool {
         liveRecordedTranscriptSessionID == nil
             && liveRecordedTranscriptPreview == nil
             && currentParkedRecordedTranscripts.isEmpty
             && !isSubmitting
             && closingNoteFlush == nil
+            && liveNote?.status.needsAttention != true
     }
 
     /// New note: save and close the open file, then start a blank note.
