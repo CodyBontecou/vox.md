@@ -7,12 +7,31 @@ self-hosted runner (labels `self-hosted`, `macOS`, `ARM64`, `vox-mini`) is
 online, and on GitHub's hosted `xcode-27` image otherwise. The `pick-runner`
 job decides, using the `VOX_CI_RUNNER_TOKEN` secret (a fine-grained token for
 this repository with Administration: read) to ask GitHub whether the runner is
-online. Runs from forks and Dependabot never receive that secret, so they
-always use hosted machines and never run on the mini. `swift-package-tests`,
+online. Runs from forks and Dependabot don't receive that secret, and
+`pick-runner` also checks the PR's head repository and the actor, so this
+workflow sends them to hosted machines. `swift-package-tests`,
 `macos-build`, `watch-build` and `storekit-tests` always run hosted on
 `xcode-27`. `swift-package-tests` stays hosted because its bookmark tests need
 a logged-in (Aqua) session for security-scoped bookmarks, and the mini's runner
 is a background LaunchDaemon with no login session.
+
+### Fork pull requests and the mini
+
+vox.md is a public repository, and a `pull_request` run from a fork uses the
+fork's own copy of `apple-ci.yml`. A fork can therefore set
+`runs-on: [self-hosted, vox-mini]` and skip `pick-runner` entirely, so the
+checks above do not keep outside code off the mini. What does:
+
+- The repository setting **Require approval for all outside collaborators**
+  (Settings → Actions → General → Fork pull request workflows). With it, no
+  fork workflow runs until a maintainer has read the change and approved the
+  run. Check it is set before the mini's runner goes online, and read a fork
+  PR's workflow changes before approving it.
+- Not attaching the runner to this repository at all, if that approval step
+  is not wanted.
+
+The separate `ci-runner` macOS user, with deny rules that keep it out of the
+owners' home folders, is the second line of defence if a run gets through.
 
 All Apple jobs use Xcode 27.2 (`scripts/ci/select-xcode.sh` sets
 `DEVELOPER_DIR`, so no `sudo` is needed on the mini). On the mini, `ios-tests`

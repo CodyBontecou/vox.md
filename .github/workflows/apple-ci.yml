@@ -16,9 +16,14 @@ concurrency:
 jobs:
   # Run `ios-tests` on the owner's Mac mini when its runner is online, and on
   # GitHub's hosted `xcode-27` image otherwise (#309). Hosted macOS jobs were
-  # being dropped for lack of capacity. Fork and Dependabot runs never
-  # get the runner token, so they always stay on hosted machines: code from
-  # outside this repository never runs on the mini.
+  # being dropped for lack of capacity. As written, this workflow sends fork
+  # and Dependabot runs to hosted machines. That is not a security boundary:
+  # a fork's pull_request run uses the fork's copy of this file, which can name
+  # the mini's labels directly. What keeps fork code off the mini is the
+  # repository setting "Require approval for all outside collaborators"
+  # (Settings > Actions > General > Fork pull request workflows); the separate
+  # `ci-runner` user and its deny rules are the second line of defence. See
+  # docs/apple-ci.md.
   pick-runner:
     runs-on: ubuntu-latest
     timeout-minutes: 5
