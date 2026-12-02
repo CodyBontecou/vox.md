@@ -258,6 +258,9 @@ struct CaptureDestinationEditorView: View {
     /// When set, the route is owned and named by a Capture Preset rather than
     /// presented as an independently named destination.
     let fixedName: String?
+    /// The sender's folder name for a Route imported from a share link (#300):
+    /// "Pick the X folder (it may be under Shared)".
+    let folderHint: String?
     let onSave: (CaptureDestination) async throws -> Void
 
     @State private var name: String
@@ -288,11 +291,14 @@ struct CaptureDestinationEditorView: View {
         existing: CaptureDestination?,
         templates: [CaptureEntryTemplate],
         fixedName: String? = nil,
+        folderHint: String? = nil,
         onSave: @escaping (CaptureDestination) async throws -> Void
     ) {
         self.existing = existing
         self.templates = templates
         self.fixedName = fixedName
+        let trimmedHint = folderHint?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.folderHint = trimmedHint?.isEmpty == false ? trimmedHint : nil
         self.onSave = onSave
         _name = State(initialValue: fixedName ?? existing?.name ?? "")
         _rootBookmark = State(initialValue: existing?.rootBookmark ?? Data())
@@ -379,6 +385,12 @@ struct CaptureDestinationEditorView: View {
                             .foregroundStyle(Geist.muted)
                         Image(systemName: "folder")
                     }
+                }
+                if let folderHint, rootBookmark.isEmpty {
+                    Text("Pick the **\(folderHint)** folder (it may be under Shared).")
+                        .font(Geist.caption())
+                        .foregroundStyle(Geist.muted)
+                        .accessibilityIdentifier("destination_folder_hint")
                 }
             }
 
@@ -536,7 +548,9 @@ struct CaptureDestinationEditorView: View {
         .navigationTitle(
             fixedName == nil
                 ? (existing == nil ? String(localized: "Add Destination") : String(localized: "Edit Destination"))
-                : (existing == nil ? String(localized: "Set Up Destination") : String(localized: "Edit Destination"))
+                : (existing == nil || existing?.rootBookmark.isEmpty == true
+                    ? String(localized: "Set Up Destination")
+                    : String(localized: "Edit Destination"))
         )
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -673,13 +687,19 @@ struct CaptureDestinationEditorView: View {
         let didAccess = url.startAccessingSecurityScopedResource()
         defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
         do {
+            let hadFolder = !rootBookmark.isEmpty
             rootBookmark = try url.bookmarkData(
                 options: .minimalBookmark,
                 includingResourceValuesForKeys: nil,
                 relativeTo: nil
             )
+            // A vault template path belongs to the old folder. An imported
+            // Route has no folder yet, so its shared relative path is kept
+            // (Save still checks the file exists in the picked folder).
+            if hadFolder {
+                markdownTemplatePath = nil
+            }
             rootName = url.lastPathComponent
-            markdownTemplatePath = nil
             errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription

@@ -16,6 +16,9 @@ struct AutosaveSettingTests {
         let model: QuickCaptureViewModel
 
         func tearDown() {
+            try? FileManager.default.setAttributes(
+                [.posixPermissions: 0o755], ofItemAtPath: vault.appendingPathComponent("Inbox").path
+            )
             defaults.removePersistentDomain(forName: suite)
             try? FileManager.default.removeItem(at: root)
         }
@@ -240,5 +243,87 @@ struct AutosaveSettingTests {
         let second = try String(contentsOf: fixture.vault.appendingPathComponent("Inbox/Other.md"), encoding: .utf8)
         #expect(first.contains("First close"), "the preset switch's flush finished before switching")
         #expect(second.contains("Second close"))
+    }
+
+    // MARK: A save that doesn't go through keeps the note (#296 review)
+
+    /// The vault folder can't be written: turning Autosave off must not
+    /// close the note and drop the words that never reached the file.
+    @Test func turningOffWithAnUnwritableVaultKeepsTheNote() async throws {
+        let fixture = try await makeFixture()
+        defer { fixture.tearDown() }
+        let model = fixture.model
+        await openEarlierNote(fixture)
+        await model.liveNote?.flush()
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0o555], ofItemAtPath: fixture.vault.appendingPathComponent("Inbox").path
+        )
+        model.draft.text += "Radiator Tuesday\n"
+        model.liveNoteTextDidChange()
+
+        #expect(await model.setLiveNotesEnabled(false) == false, "the switch waits for the save")
+
+        #expect(model.liveNotesEnabled)
+        #expect(model.liveNote?.binding.relativePath == "Inbox/Earlier.md", "the note stays bound")
+        #expect(model.liveNote?.status.needsAttention == true)
+        #expect(model.draft.text.contains("Radiator Tuesday"), "the unsaved words survive")
+        #expect(!model.canSwitchLiveNotesMode, "the setting waits until the note saves")
+    }
+
+    /// Another app changed the file while the editor had unsaved words: the
+    /// conflict keeps the note open instead of closing it.
+    @Test func turningOffWithAConflictKeepsTheNote() async throws {
+        let fixture = try await makeFixture()
+        defer { fixture.tearDown() }
+        let model = fixture.model
+        await openEarlierNote(fixture)
+        await model.liveNote?.flush()
+        try "# Earlier note\nEdited in another app\n".write(
+            to: fixture.vault.appendingPathComponent("Inbox/Earlier.md"), atomically: true, encoding: .utf8
+        )
+        model.draft.text += "Radiator Tuesday\n"
+        model.liveNoteTextDidChange()
+
+        #expect(await model.setLiveNotesEnabled(false) == false, "the switch waits for the conflict")
+
+        for _ in 0..<50 where model.liveNote?.status.needsAttention != true {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(model.liveNotesEnabled)
+        #expect(model.liveNote?.binding.relativePath == "Inbox/Earlier.md", "the note stays bound")
+        if case .conflict = model.liveNote?.status {} else {
+            Issue.record("expected a conflict, got \(String(describing: model.liveNote?.status))")
+        }
+        #expect(model.draft.text.contains("Radiator Tuesday"), "the unsaved words survive")
+        #expect(!model.canSwitchLiveNotesMode)
+        #expect(await model.setLiveNotesEnabled(false) == false)
+        #expect(model.liveNote != nil)
+    }
+
+    /// Autosave off at launch while the bound note's vault can't be reached
+    /// yet: the note stays open with its binding and words, in Live Notes,
+    /// instead of being closed and its unsaved edits dropped.
+    @Test func launchWithAutosaveOffAndAnUnreachableVaultKeepsTheNote() async throws {
+        let fixture = try await makeFixture()
+        defer { fixture.tearDown() }
+        await openEarlierNote(fixture)
+        await fixture.model.liveNote?.flush()
+        fixture.model.draft.text += "Radiator Tuesday\n"
+        await fixture.model.saveDraftNow()
+        try FileManager.default.removeItem(at: fixture.vault)
+
+        let relaunched = QuickCaptureViewModel(
+            captureRootURL: fixture.root, defaults: fixture.defaults, pipeline: CapturePipeline()
+        )
+        relaunched.liveNotesSupported = true
+        relaunched.liveNotesEnabled = false
+        await relaunched.load()
+
+        #expect(relaunched.liveNotesEnabled, "stays in Live Notes until the note can save")
+        #expect(relaunched.liveNote?.binding.relativePath == "Inbox/Earlier.md", "the binding survives")
+        #expect(relaunched.liveNote?.status.needsAttention == true)
+        #expect(relaunched.draft.text.contains("Radiator Tuesday"), "the unsaved words survive")
+        #expect(await relaunched.setLiveNotesEnabled(false) == false)
+        #expect(relaunched.liveNote != nil)
     }
 }

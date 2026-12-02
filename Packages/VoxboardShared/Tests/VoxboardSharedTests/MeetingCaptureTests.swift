@@ -14,6 +14,23 @@ final class MeetingCaptureTests: XCTestCase {
         XCTAssertEqual(turns.last?.speakerLabel, "Speaker 3")
     }
 
+    /// Regression: word-level backend segments rendered one turn per word.
+    func testMeetingAssemblerMergesWordSegmentsIntoSpeakerTurns() {
+        let turns = MeetingTranscriptAssembler.turns(from: [
+            MeetingTimedText(source: .system, text: "Hi", startTime: 1.8, endTime: 2.2),
+            MeetingTimedText(source: .system, text: "everyone,", startTime: 2.3, endTime: 3.0),
+            MeetingTimedText(source: .microphone, text: "Hello", startTime: 3.2, endTime: 3.6),
+            MeetingTimedText(source: .microphone, text: "there.", startTime: 3.7, endTime: 4.0),
+            MeetingTimedText(source: .system, text: "First", startTime: 4.2, endTime: 4.5),
+            MeetingTimedText(source: .system, text: "item.", startTime: 4.6, endTime: 5.0),
+            MeetingTimedText(source: .system, text: "Later.", startTime: 9.0, endTime: 9.5),
+        ])
+        XCTAssertEqual(turns.map(\.text), ["Hi everyone,", "Hello there.", "First item.", "Later."])
+        XCTAssertEqual(turns.map(\.speakerLabel), ["Speaker 2", "You", "Speaker 2", "Speaker 2"])
+        XCTAssertEqual(turns[0].startTime, 1.8)
+        XCTAssertEqual(turns[0].endTime, 3.0)
+    }
+
     func testLegacySpeakerTurnDecodesWithoutRole() throws {
         let json = #"{"id":"00000000-0000-0000-0000-000000000001","speaker":1,"text":"Hello","startTime":0,"endTime":1}"#.data(using: .utf8)!
         let turn = try JSONDecoder().decode(TranscriptSpeakerTurn.self, from: json)
@@ -412,6 +429,40 @@ final class MeetingCaptureTests: XCTestCase {
         for name in ["v2-missing-artifacts", "v2-duplicate-role", "v2-unsafe-filename"] {
             let url = fixtureRoot.appendingPathComponent("negative/recording-jobs/\(name).json")
             XCTAssertThrowsError(try JSONDecoder().decode(RecordingJob.self, from: Data(contentsOf: url)))
+        }
+    }
+
+    /// Regression: chunks were read as Float32 and written into an Int16 file,
+    /// so the stem held raw float bytes (full-scale noise) and transcription
+    /// found no speech. Magnitude-only checks did not catch it.
+    func testMeetingStemsPreserveSampleValues() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let input = root.appendingPathComponent("chunk.wav")
+        let tone: [Float] = (0..<3_200).map { index -> Float in
+            let phase: Double = Double(index) * 2 * Double.pi * 440 / 16_000
+            return Float(sin(phase) * 0.5)
+        }
+        try AudioFileConverter.writeWAV(samples: tone, to: input)
+
+        func samples(_ url: URL) throws -> [Float] {
+            let file = try AVAudioFile(forReading: url)
+            let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length))!
+            try file.read(into: buffer)
+            return Array(UnsafeBufferPointer(start: buffer.floatChannelData![0], count: Int(buffer.frameLength)))
+        }
+
+        let normalized = root.appendingPathComponent("normalized.wav")
+        try AudioFileConverter.normalizeMeetingStem(chunks: [(input, 0, 0.2)], outputURL: normalized)
+        let concatenated = root.appendingPathComponent("concatenated.wav")
+        _ = try AudioFileConverter.concatenateToWhisperWAVStreaming(inputURLs: [input], outputURL: concatenated)
+
+        for (name, output) in [("normalizeMeetingStem", try samples(normalized)), ("concatenate", try samples(concatenated))] {
+            XCTAssertGreaterThanOrEqual(output.count, 3_000, name)
+            for index in stride(from: 100, to: 3_000, by: 97) {
+                XCTAssertEqual(output[index], tone[index], accuracy: 0.01, "\(name) sample \(index)")
+            }
         }
     }
 

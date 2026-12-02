@@ -48,6 +48,12 @@ The Wear app ships inside `md.vox.android` with the phone app. `wear/build.gradl
 
 The Android Release workflow signs both bundles, uploads the phone bundle to `internal`, then uploads the Wear bundle to `wear:internal` with `PLAY_FORM_FACTOR=wear`. Play accepts the Wear track only after Wear OS is enabled under Test and release → Production → Manage form factors, and Wear production releases also need the Wear store listing screenshots and Google's Wear OS review.
 
+## isobot Play release (no bump commit)
+
+`.github/workflows/android-play-release.yml` (Android Play release) is the release path isobot dispatches on `main` with `version_code`, `version_name`, optional `release_notes` (en-US, at most 500 characters; empty uses `play-console/listing/en-US/release-notes/en-US/default.txt`) and an opaque `isobot_id`. It takes the version from those inputs, passed to Gradle as `-PvoxVersionCode`/`-PvoxVersionName` (both or neither; the committed `versionCode`/`versionName` apply when they are unset, so local and tag builds are unchanged, and Wear derives its version from them as above). Phone codes must stay below 1,000,000 because of the Wear offset.
+
+It runs the same qualification and signing as Android Release (shared through `.github/actions/android-release-toolchain` and `.github/actions/android-release-qualification`), uploads the phone bundle to `internal` and the Wear bundle to `wear:internal` as completed releases, syncs listing graphics, then creates the annotated tag `android/v<version_name>` at the dispatched commit (an existing tag is never moved) and retains `play-release.json` as the `play-release` artifact. A tag created by the workflow token does not start Android Release again. Production promotion is not part of this workflow.
+
 Passing this local gate does not constitute a Play release. The Play Console product configuration, app-signing enrollment, Data Safety and foreground-service declarations, internal/closed/staged tracks, rollback, provider repair, purchase repair, and content-recovery drills still require their retained external evidence.
 
 Passing the visual-evidence integrity gate is likewise not human visual approval. The current manifest intentionally remains `captured-unreviewed`; approve it only through a reviewed change that also updates the gate's policy and retained evidence.
