@@ -5,16 +5,20 @@ its What's New sheet: one line of plain text per change, newest version first.
 
 Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 
-- `## [version] - YYYY-MM-DD`, then `### Added`, `### Changed`, `### Fixed`
-  (also `### Removed`, `### Security`). `## [Unreleased]` is never shown in the app.
+- `## [version]`, then `### Added`, `### Changed`, `### Fixed` (also `### Removed`,
+  `### Security`). The date (`## [version] - YYYY-MM-DD`) is optional; add it when the version
+  ships if you like.
+- No `## [Unreleased]` section: write the next release's notes straight under its version
+  heading. The app shows only versions up to the running app's version, so notes for a version
+  that hasn't shipped stay hidden. CI (`scripts/check-changelog-versions.py`) requires an entry
+  for the current app version: the newest `testflight/<version>-*` or `v<version>` tag, or the
+  version of the release-train build being made.
 - Optional media, at most one per entry: an indented line directly under the bullet,
   `![alt text](file.mp4 "video aspect=1:1 duration=0:07 collapsed")`. Flags: `image`,
   `gif` or `video` (else taken from the extension), `collapsed` (closed by default),
   `aspect=W:H`, `duration=M:SS`. The file must ship in the app bundle (Voxboard/ folder).
 - Translations go in `CHANGELOG.<lang>.md` next to this file (for example `CHANGELOG.de.md`);
   English is the fallback.
-
-## [Unreleased]
 
 ## [3.0.5]
 
