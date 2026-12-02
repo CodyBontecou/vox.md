@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" dir="ltr" data-search-section="部分" data-search-guide="指南" data-search-empty="没有与“{query}”匹配的结果">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian URI 构建器：open、new、append 和 daily 链接 | Vox.md</title>
+  <meta name="description" content="在浏览器中运行的免费工具，可为 open、new、daily、unique 和 search 构建编码正确的 obsidian:// 链接，对照 Obsidian Help 检查，并解码你粘贴的任何链接。不会上传任何内容。">
+  <link rel="canonical" href="https://vox.isolated.tech/zh-hans/blog/obsidian-uri-builder/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="供语言模型使用的 Vox.md 文档">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian URI 构建器：open、new、append 和 daily 链接">
+  <meta property="og:description" content="在浏览器中运行的免费工具，可为 open、new、daily、unique 和 search 构建编码正确的 obsidian:// 链接，对照 Obsidian Help 检查，并解码你粘贴的任何链接。不会上传任何内容。">
+  <meta property="og:url" content="https://vox.isolated.tech/zh-hans/blog/obsidian-uri-builder/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-12-02">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian URI 构建器：open、new、append 和 daily 链接">
+  <meta name="twitter:description" content="在浏览器中运行的免费工具，可为 open、new、daily、unique 和 search 构建编码正确的 obsidian:// 链接，对照 Obsidian Help 检查，并解码你粘贴的任何链接。不会上传任何内容。">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidian URI 构建器：open、new、append 和 daily 链接",
+  "description": "在浏览器中运行的免费工具，可为 open、new、daily、unique 和 search 构建编码正确的 obsidian:// 链接，对照 Obsidian Help 检查，并解码你粘贴的任何链接。不会上传任何内容。",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-12-02",
+  "dateModified": "2026-12-02",
+  "mainEntityOfPage": "https://vox.isolated.tech/zh-hans/blog/obsidian-uri-builder/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "zh-Hans",
+  "name": "Obsidian URI 构建器：open、new、append 和 daily 链接 | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/zh-hans/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "指南",
+      "item": "https://vox.isolated.tech/zh-hans/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian URI 构建器：open、new、append 和 daily 链接",
+      "item": "https://vox.isolated.tech/zh-hans/blog/obsidian-uri-builder/"
+    }
+  ],
+  "inLanguage": "zh-Hans",
+  "name": "Obsidian URI 构建器：open、new、append 和 daily 链接 | Vox.md",
+  "description": "在浏览器中运行的免费工具，可为 open、new、daily、unique 和 search 构建编码正确的 obsidian:// 链接，对照 Obsidian Help 检查，并解码你粘贴的任何链接。不会上传任何内容。"
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-uri-builder/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至指南</a>
+<nav aria-label="主导航">
+  <div class="nav-inner">
+    <a href="/zh-hans/" class="logo" aria-label="Vox.md 首页">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/zh-hans/#how">工作原理</a></li>
+      <li><a href="/zh-hans/docs/">文档</a></li>
+      <li><a href="/zh-hans/blog/">指南</a></li>
+      <li><a href="/zh-hans/compare/">比较</a></li>
+      <li><a href="/zh-hans/privacy.html">隐私</a></li>
+      <li><a href="/zh-hans/terms.html">条款</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_zh_hans_c78a05b463c6">下载 Vox.md</a>
+  <details class="language-switcher"><summary>语言</summary><ul><li><a href="/blog/obsidian-uri-builder/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-uri-builder/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-uri-builder/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-uri-builder/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-uri-builder/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-uri-builder/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-uri-builder/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-uri-builder/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-uri-builder/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-uri-builder/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-uri-builder/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-uri-builder/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-uri-builder/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-uri-builder/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-uri-builder/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-uri-builder/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-uri-builder/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-uri-builder/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-uri-builder/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-uri-builder/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-uri-builder/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-uri-builder/" lang="zh-Hans" hreflang="zh-Hans" aria-current="page">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-uri-builder/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">免费工具</div>
+        <h1 class="hero-title">Obsidian URI 构建器：open、new、append 和 daily 链接</h1>
+        <p class="hero-subtitle">填写表单即可得到编码好的 obsidian:// 链接，带有实时警告、测试链接和复制按钮；也可以粘贴链接，逐个参数查看解码结果。包含编码规则，以及何时需要 Advanced URI 插件。</p>
+      </div>
+      <aside class="meta-card" aria-label="关于本指南">
+        <dl>
+          <div><dt>作者：</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>更新于</dt><dd><time datetime="2026-12-02">2026年12月2日</time></dd></div>
+          <div><dt>需要</dt><dd>任何现代浏览器，包括 iPhone 上的 Safari。运行所构建的链接需要 Obsidian。可选：用于 iPhone 或 Mac 的 Vox.md，无需打开 Obsidian 即可记录笔记。</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian URI 构建器：open、new、append 和 daily 链接">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">简短回答</div>
+        <p>Obsidian URI 是一种链接，以 <code>obsidian://</code>开头，后面是一个操作，再接着是编码后的参数。例如， <code>obsidian://open?vault=My%20Vault&amp;file=Projects%2FRoadmap</code> 会打开笔记 <code>Projects/Roadmap</code> ，位于名为“My Vault”的仓库中。空格会变成 <code>%20</code> ，斜杠变成 <code>%2F</code>。要构建链接， <a href="#tool">请使用下面的构建器</a>.</p>
+      </div>
+      <pre class="guide-code" id="default-uri"><code>obsidian://open?vault=My%20Vault&amp;file=Projects%2FRoadmap&amp;paneType=tab</code></pre>
+      <p>构建器遵循以下页面的规则： <a href="https://obsidian.md/help/uri" target="_blank" rel="noopener">Obsidian Help：Obsidian URI</a> ，并在组合不合理时给出警告，例如 <code>heading</code> 却没有 <code>append</code> 或 <code>prepend</code>。它完全在本页中运行：不会上传任何内容，页面也不发出任何网络请求。</p>
+      <nav class="toc" aria-label="本指南中"><div class="toc-title">本指南中</div><ol>
+        <li><a href="#tool">构建或检查链接</a></li>
+        <li><a href="#reference">操作与参数</a></li>
+        <li><a href="#encoding">编码规则与常见错误</a></li>
+        <li><a href="#recipes">用法示例：快捷指令、Mac 启动器、书签</a></li>
+        <li><a href="#advanced">内置 URI 还是 Advanced URI 插件？</a></li>
+        <li><a href="#capture">无需打开 Obsidian 即可采集</a></li>
+        <li><a href="#faq">常见问题</a></li>
+        <li><a href="#sources">来源</a></li>
+      </ol></nav>
+
+      <h2 id="tool">1. 构建或检查链接</h2>
+      <p class="mt-nojs" id="ou-nojs">构建器需要 JavaScript。没有它时，下方的参考和编码部分仍然可用。</p>
+      <div class="ou-tool" id="ou-tool" hidden>
+        <h3 id="ou-presets-title">从预设开始</h3>
+        <div class="ou-presets" id="ou-presets" role="group" aria-labelledby="ou-presets-title"></div>
+        <form class="ou-form" id="ou-form" aria-label="Obsidian URI 构建器">
+          <fieldset class="mt-group">
+            <legend>操作</legend>
+            <label class="mt-field" for="ou-action">操作 <select id="ou-action" name="action">
+              <option value="open">open：打开笔记或仓库</option>
+              <option value="new">new：创建笔记或向笔记追加内容</option>
+              <option value="daily">daily：每日笔记</option>
+              <option value="unique">unique：唯一笔记</option>
+              <option value="search">search：打开搜索</option>
+              <option value="choose-vault">choose-vault：仓库管理器</option>
+            </select></label>
+            <p class="mt-hint" id="ou-action-note" role="status"></p>
+          </fieldset>
+          <fieldset class="mt-group" data-actions="open new daily unique search">
+            <legend>仓库与笔记</legend>
+            <label class="mt-field" for="ou-vault">仓库名称或 ID <input type="text" id="ou-vault" name="vault" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+            <label class="mt-field" data-actions="open new" for="ou-file">File（名称或仓库内路径，.md 可省略） <input type="text" id="ou-file" name="file" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+            <label class="mt-field" data-actions="new daily" for="ou-name">名称（file 会覆盖它） <input type="text" id="ou-name" name="name" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+            <label class="mt-field" data-actions="open new daily" for="ou-path">绝对路径（覆盖 vault 和 file） <input type="text" id="ou-path" name="path" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+            <label class="mt-field" data-actions="open" for="ou-target-heading">笔记中的标题（可选） <input type="text" id="ou-target-heading" name="targetHeading" autocomplete="off" spellcheck="false"></label>
+            <label class="mt-field" data-actions="open" for="ou-target-block">笔记中的块 ID（可选） <input type="text" id="ou-target-block" name="targetBlock" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+            <label class="mt-field" data-actions="search" for="ou-query">搜索查询（可选） <input type="text" id="ou-query" name="query" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          </fieldset>
+          <fieldset class="mt-group" data-actions="new daily unique">
+            <legend>内容</legend>
+            <label class="mt-field" for="ou-content">内容 <textarea id="ou-content" name="content" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></label>
+            <label class="mt-option"><input type="checkbox" name="clipboard"> <span>改用剪贴板（clipboard）</span></label>
+            <label class="mt-option" data-actions="new daily"><input type="checkbox" name="silent"> <span>不打开笔记（silent）</span></label>
+          </fieldset>
+          <fieldset class="mt-group" data-actions="new daily">
+            <legend>写入位置</legend>
+            <label class="mt-option"><input type="checkbox" name="append"> <span><code>append</code></span></label>
+            <label class="mt-option"><input type="checkbox" name="prepend"> <span><code>prepend</code></span></label>
+            <label class="mt-option"><input type="checkbox" name="overwrite"> <span><code>overwrite</code></span></label>
+            <label class="mt-field" for="ou-heading">heading（配合 append 或 prepend） <input type="text" id="ou-heading" name="heading" autocomplete="off" spellcheck="false"></label>
+            <label class="mt-field" for="ou-spacing">spacing（配合 append 或 prepend） <select id="ou-spacing" name="spacing">
+              <option value="">未设置（Obsidian 默认）</option>
+              <option value="auto">auto（空一行，默认）</option>
+              <option value="newline">newline（新的一行）</option>
+              <option value="inline">inline（同一行）</option>
+            </select></label>
+          </fieldset>
+          <fieldset class="mt-group" data-actions="open new daily unique">
+            <legend>附加项</legend>
+            <label class="mt-field" for="ou-panetype"><code>paneType</code> （笔记打开的位置） <select id="ou-panetype" name="paneType">
+              <option value="">未设置（替换最近使用的标签页）</option>
+              <option value="none">none（不改变窗格）</option>
+              <option value="tab">tab（新标签页）</option>
+              <option value="split">split（拆分窗格）</option>
+              <option value="window">window（仅限桌面端）</option>
+            </select></label>
+            <label class="mt-field" data-actions="new daily unique" for="ou-xsuccess">x-success（回调 URL，可选） <input type="text" id="ou-xsuccess" name="xSuccess" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          </fieldset>
+          <fieldset class="mt-group">
+            <legend>输出选项</legend>
+            <label class="mt-field" for="ou-label">Markdown 和 HTML 的链接标签 <input type="text" id="ou-label" name="label" autocomplete="off" value="Open in Obsidian"></label>
+            <label class="mt-option" id="ou-shorthand-wrap" data-actions="open"><input type="checkbox" name="shorthand"> <span>显示简写形式 obsidian://vault/…（带 vault 和 file 的 open）</span></label>
+            <div class="mt-actions"><button type="button" class="btn-secondary" id="ou-clear">清除</button></div>
+          </fieldset>
+        </form>
+        <div class="mt-output-head">
+          <h3 id="ou-output-title">你的链接</h3>
+          <div class="mt-actions">
+            <button type="button" class="btn-primary" id="ou-copy">复制</button>
+            <a class="btn-secondary" id="ou-test" href="obsidian://choose-vault">测试链接</a>
+          </div>
+        </div>
+        <p class="mt-status" id="ou-status" role="status"></p>
+        <pre class="guide-code ou-output" id="ou-output" aria-labelledby="ou-output-title" tabindex="0"><code id="ou-output-code"></code></pre>
+        <ul class="ou-issues" id="ou-warnings" aria-label="警告"></ul>
+        <ul class="ou-notes" id="ou-notes" aria-label="笔记"></ul>
+        <h3 id="ou-md-title">Markdown 链接</h3>
+        <pre class="guide-code ou-output" aria-labelledby="ou-md-title" tabindex="0"><code id="ou-markdown"></code></pre>
+        <h3 id="ou-html-title">HTML 链接</h3>
+        <pre class="guide-code ou-output" aria-labelledby="ou-html-title" tabindex="0"><code id="ou-html"></code></pre>
+
+        <h3 id="ou-parse-title">检查你已有的链接</h3>
+        <label class="mt-field" for="ou-parse-input">粘贴 obsidian:// 链接 <textarea id="ou-parse-input" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></label>
+        <p class="mt-status" id="ou-parse-status" role="status"></p>
+        <div class="docs-table-wrap" id="ou-parse-wrap" hidden>
+          <table class="docs-table">
+            <thead><tr><th>参数</th><th>编码后</th><th>解码后的值</th></tr></thead>
+            <tbody id="ou-parse-body"></tbody>
+          </table>
+        </div>
+        <ul class="ou-issues" id="ou-parse-warnings" aria-label="所粘贴链接的警告"></ul>
+        <div class="mt-actions"><button type="button" class="btn-secondary" id="ou-parse-load">载入构建器</button></div>
+      </div>
+      <div hidden id="ou-messages">
+        <span data-message="copied">已复制到剪贴板。</span>
+        <span data-message="copy-failed">复制失败。请选中文本后自行复制。</span>
+        <span data-message="cleared">已清除。</span>
+        <span data-message="preset-loaded">预设已载入。</span>
+        <span data-message="loaded">已载入构建器。</span>
+        <span data-message="parse-action">操作：{action}</span>
+        <span data-message="parse-none">粘贴以 obsidian:// 开头的链接即可解码。</span>
+        <span data-message="parse-noparams">此链接没有参数。</span>
+        <span data-message="parse-clean">没有警告。该链接符合 Obsidian Help 的规则。</span>
+        <span data-message="not-obsidian">这不是以 obsidian:// 开头的。</span>
+        <span data-message="no-warnings">没有警告。</span>
+        <span data-message="note-daily">daily 操作需要启用“日记”核心插件。</span>
+        <span data-message="note-unique">unique 操作需要启用“唯一笔记创建器”核心插件。</span>
+        <span data-message="note-window">paneType window 仅适用于桌面端。</span>
+        <span data-message="note-success">Obsidian 回传给 x-success 的 file 值仅限桌面端。</span>
+        <span data-message="note-choose">choose-vault 不带参数。</span>
+        <span data-message="note-path">path 是绝对路径，因此会覆盖 vault 和 file。</span>
+        <span data-message="note-file-name">file 会覆盖 name。</span>
+        <span data-message="note-vault">没有仓库时，Obsidian 无法判断你指的是哪个仓库：对于要分享的链接，请加上仓库名称或 ID。</span>
+        <span data-message="warn-heading-mode">heading 只能与 append 或 prepend 一起使用。</span>
+        <span data-message="warn-spacing-mode">spacing 只能与 append 或 prepend 一起使用。</span>
+        <span data-message="warn-both-modes">append 和 prepend 同时设置了。请只选一个。</span>
+        <span data-message="warn-overwrite-mode">overwrite 只在既没有设置 append 也没有设置 prepend 时才生效。</span>
+        <span data-message="warn-content-clipboard">content 和 clipboard 同时设置了。请只选一个。</span>
+        <span data-message="warn-path">path 与 vault 或 file 同时设置了。path 会覆盖它们。</span>
+        <span data-message="warn-two-targets">同时设置了标题和块 ID。请只链接到一个目标。</span>
+        <span data-message="warn-hash-file">file 中含有编码为 %23 的 #。Obsidian 会把 Note%23Heading 当作标题链接。标题请使用 heading 字段。</span>
+        <span data-message="warn-raw-hash">链接中有未编码的 #。其后的所有内容都不属于查询。请把 # 写成 %23。</span>
+        <span data-message="warn-raw-space">链接中有空格。请把空格写成 %20。</span>
+        <span data-message="warn-bad-encoding">某个参数的百分号编码无效，已保持原样。</span>
+        <span data-message="warn-unknown-action">{name} 不是本页列出的操作之一。</span>
+        <span data-message="warn-unknown-param">{name} 不是 Obsidian Help 中此操作的参数。</span>
+        <span data-message="warn-duplicate">{name} 出现了多次。</span>
+        <span data-message="warn-panetype">paneType {name} 不是 none、tab、split 或 window 之一。</span>
+        <span data-message="warn-spacing-value">spacing {name} 不是 auto、newline 或 inline 之一。</span>
+      </div>
+
+      <h2 id="reference">2. 操作与参数</h2>
+      <p>此表依据 <a href="https://obsidian.md/help/uri" target="_blank" rel="noopener">Obsidian Help：Obsidian URI</a>。每个链接的形式都是 <code>obsidian://action?param=value&amp;param=value</code>.</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>操作</th><th>作用</th><th>参数</th></tr></thead>
+          <tbody>
+            <tr><td><code>open</code></td><td>打开仓库，或打开其中的笔记。</td><td><code>vault</code> (名称或 ID), <code>file</code> (名称，或从仓库根目录起的路径， <code>.md</code> 可选), <code>path</code> (绝对路径；覆盖 <code>vault</code> 和 <code>file</code>), <code>paneType</code> (<code>tab</code>, <code>split</code>, <code>window</code>)。标题和块的写法分别是 <code>Note%23Heading</code> 和 <code>Note%23%5EBlock</code>.</td></tr>
+            <tr><td><code>new</code></td><td>创建笔记，或向笔记追加内容。</td><td><code>vault</code>, <code>name</code>, <code>file</code> (覆盖 <code>name</code>), <code>path</code>, <code>content</code> 或 <code>clipboard</code>, <code>silent</code>, <code>append</code>, <code>prepend</code>, <code>overwrite</code>, <code>heading</code>, <code>spacing</code> (<code>auto</code>, <code>newline</code>, <code>inline</code>), <code>paneType</code>, <code>x-success</code>.</td></tr>
+            <tr><td><code>daily</code></td><td>创建或打开每日笔记。需要“日记”核心插件。</td><td>参数与 <code>new</code>.</td></tr>
+            <tr><td><code>unique</code></td><td>创建唯一笔记。需要“唯一笔记创建器”核心插件。</td><td><code>vault</code>, <code>paneType</code>, <code>content</code> 或 <code>clipboard</code>, <code>x-success</code>.</td></tr>
+            <tr><td><code>search</code></td><td>在仓库中打开搜索。</td><td><code>vault</code>，可选 <code>query</code>.</td></tr>
+            <tr><td><code>choose-vault</code></td><td>打开仓库管理器。</td><td>无。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong><code>append</code>, <code>prepend</code>, <code>overwrite</code>.</strong> <code>append</code> 和 <code>prepend</code> 会向现有文件追加内容。 <code>overwrite</code> 会替换它，并且只在既没有设置 <code>append</code> 也没有设置 <code>prepend</code> 时才生效。</li>
+        <li><strong>heading 和 spacing。</strong> 二者都需要 <code>append</code> 或 <code>prepend</code>。根据 Obsidian Help， <code>spacing</code> 默认为 <code>auto</code>.</li>
+        <li><strong><code>x-success</code>.</strong> 回调 URL，用于 <code>new</code> 和 <code>unique</code>。它会收到 <code>name</code>, <code>url</code> 以及（仅限桌面端） <code>file</code>.</li>
+        <li><strong>简写形式。</strong> <code>obsidian://vault/&lt;vault&gt;/&lt;note&gt;</code> 等同于一个 <code>open</code> 链接，带有 <code>vault</code> 和 <code>file</code>.</li>
+        <li><strong>仓库 ID。</strong> Obsidian Help 将其描述为每个仓库文件夹的 16 位随机字符代码，可从仓库切换器的上下文菜单中复制。</li>
+      </ul>
+
+      <h2 id="encoding">3. 编码规则与常见错误</h2>
+      <p>Obsidian Help 指出，值必须经过 URI 编码： <code>/</code> 变为 <code>%2F</code> ，空格变成 <code>%20</code>。构建器使用 <code>encodeURIComponent</code> 对每个值编码，并把字符 <code>! ' ( ) *</code> 也写成百分号编码，这样链接放进 Markdown 链接里也是安全的。两种写法解码后是同一段文本。</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>你想要</th><th>错误写法</th><th>正确写法</th></tr></thead>
+          <tbody>
+            <tr><td>笔记 <code>Projects/Roadmap</code></td><td><code>file=Projects/Roadmap</code></td><td><code>file=Projects%2FRoadmap</code></td></tr>
+            <tr><td>仓库 <code>My Vault</code></td><td><code>vault=My Vault</code></td><td><code>vault=My%20Vault</code></td></tr>
+            <tr><td>标题定位</td><td><code>file=Note#Heading</code></td><td><code>file=Note%23Heading</code></td></tr>
+            <tr><td>搜索 <code>tag:#project</code></td><td><code>query=tag:#project</code></td><td><code>query=tag%3A%23project</code></td></tr>
+            <tr><td>内容 <code>- [ ] Call Sam &amp; Lee</code></td><td><code>content=- [ ] Call Sam &amp; Lee</code></td><td><code>content=-%20%5B%20%5D%20Call%20Sam%20%26%20Lee</code></td></tr>
+            <tr><td>追加到标题下</td><td><code>heading=Inbox</code> 单独使用</td><td><code>append=true&amp;heading=Inbox</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>未编码的 <code>#</code> 的危害最大，因为它后面的所有内容都会被当作链接的片段，而不是参数。值中的原始 <code>&amp;</code> 出现在值中会开启一个新参数。上方的解析器会标出这两种情况。</p>
+
+      <h2 id="recipes">4. 用法示例：快捷指令、Mac 启动器、书签</h2>
+      <h3>iPhone 快捷指令</h3>
+      <p>先构建上面的链接，然后在“快捷指令”App 中添加一个 <strong>Open URLs 操作</strong> 然后将链接粘贴进去。运行快捷指令会打开该链接，从而启动 Obsidian。Obsidian 必须打开才能运行它。对于 <code>new</code>， <code>silent</code> 参数会阻止 Obsidian 打开新笔记。</p>
+      <h3>Mac 启动器</h3>
+      <p>任何能打开 URL 的启动器都可以运行该链接，终端里的 <code>open</code> 命令也可以。请把链接放在单引号里，这样 shell 就不会处理 <code>&amp;</code> 字符：</p>
+      <pre class="guide-code"><code>open 'obsidian://daily?vault=My%20Vault&amp;append=true&amp;content=-%20Call%20Sam'</code></pre>
+      <h3>书签</h3>
+      <p>把链接粘贴为浏览器书签的地址，或在笔记中使用构建器生成的 Markdown 链接。点击它会请求系统打开 Obsidian。使用 <strong>测试链接</strong> 按钮，可在保存链接前先试一下。</p>
+
+      <h2 id="advanced">5. 内置 URI 还是 Advanced URI 插件？</h2>
+      <p>内置操作涵盖打开笔记、创建笔记、在标题下用 append 和 prepend 追加内容、每日笔记与唯一笔记，以及搜索。如果这就是你需要的全部，就不需要任何插件，上面的链接在 Obsidian 中即可使用。</p>
+      <p>该 <a href="https://vinzent03.github.io/obsidian-advanced-uri/" target="_blank" rel="noopener">Advanced URI 插件</a> 是一个独立的社区插件。其文档涵盖导航、写入、命令、书签、设置导航、frontmatter 和搜索等部分，如果需要比上表更多的功能，请查阅那里。其文档网站称该插件已停止维护，并指向较新的文档，源代码位于 <a href="https://github.com/Vinzent03/obsidian-advanced-uri" target="_blank" rel="noopener">GitHub 仓库</a>。它的链接使用自己的参数，因此本构建器不会检查它们。</p>
+
+      <h2 id="capture">6. 无需打开 Obsidian 即可采集</h2>
+      <p>Obsidian URI 需要 Obsidian 打开并运行它，而且该仓库必须是 Obsidian 已知的仓库。 <a href="/zh-hans/docs/#system-integrations">Vox.md</a> 的工作方式不同：它直接把 Markdown 写入仓库文件夹，写在你选定的标题下，或写入滚动的每日笔记，而无需打开 Obsidian。语音在设备上转录。它还注册了自己的 <code>voxboard://</code> 链接，例如 <code>voxboard://capture?text=URL_ENCODED_TEXT</code> 会打开带有该文本的草稿，快捷指令也可以打开它。</p>
+      <p>Vox.md 不会运行 Obsidian URI 或 Obsidian 命令，也不是 Obsidian 插件。如果你需要 Obsidian 做出响应，请使用上面的链接。如果你只需要文本进入正确的笔记，Vox.md 可以替你保存。相关指南： <a href="/zh-hans/blog/append-to-obsidian-daily-note-iphone/">在 iPhone 上向 Obsidian 每日笔记追加内容</a>, <a href="/zh-hans/blog/obsidian-quick-capture-iphone/">在 iPhone 上快速采集到 Obsidian</a>, <a href="/zh-hans/blog/obsidian-daily-note-template/">每日笔记模板生成器</a>, <a href="/zh-hans/blog/obsidian-capture-templates/">捕捉模板</a>，其 <a href="/zh-hans/compare/vox-md-vs-obsidian-quick-capture/">与 Obsidian 自带快速采集的对比</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">无需打开 Obsidian 即可采集到其中</h2>
+        <p>Vox.md 在你的设备上转录，并把 Markdown 保存到 Obsidian 仓库中。录音、转录和采集需要 Vox.md Unlimited：每周或每年订阅（符合条件的账户享 7 天免费试用），或一次性买断（终身）。App Store 会显示你所在地区的价格。</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_zh_hans_c78a05b463c6">无需打开 Obsidian 即可采集到其中</a></p>
+        <p>上面的 URI 构建器无需这款应用也能完整使用。</p>
+      </section>
+
+      <h2 id="faq">7. 常见问题</h2>
+      <h3>Obsidian 关闭时链接还能用吗？</h3>
+      <p>该链接会请求系统打开 Obsidian，从而启动它。Obsidian Help 指出，在 Windows 和 macOS 上，运行一次应用即可注册该协议。Linux 需要一个 <code>obsidian.desktop</code> 文件。</p>
+      <h3>仓库名称还是仓库 ID？</h3>
+      <p>该 <code>vault</code> 参数两者都可以。名称更易读；ID 是可从仓库切换器的上下文菜单复制的 16 位随机字符代码，如果两个仓库可能同名，就应使用 ID。</p>
+      <h3>为什么我在标题下追加失败了？</h3>
+      <p>请检查三点。 <code>heading</code> 需要 <code>append</code> 或 <code>prepend</code>; <code>overwrite</code> 在设置了其中任何一个时会被忽略；并且值中的 <code>#</code> 字符或空格必须编码。请先用测试笔记试一下这个链接。构建器的警告和解析器已涵盖前两点。</p>
+      <h3>iPhone 还是桌面端？</h3>
+      <p>根据 Obsidian Help， <code>paneType=window</code> 仅限桌面端，并且 <code>file</code> 值传给 <code>x-success</code> 的内容也仅限桌面端。本页其余内容没有平台限制。</p>
+      <h3>会上传任何内容吗？</h3>
+      <p>不会。本页中的脚本在你的设备上构建并检查链接，页面不发出任何网络请求。重新加载页面即会清空。</p>
+
+      <h2 id="sources">8. 来源</h2>
+      <ul>
+        <li><a href="https://obsidian.md/help/uri" target="_blank" rel="noopener">Obsidian Help 上的 Obsidian URI 页面</a>，检查日期 2026-12-02。</li>
+        <li><a href="https://vinzent03.github.io/obsidian-advanced-uri/" target="_blank" rel="noopener">Advanced URI 插件文档</a> 及其 <a href="https://github.com/Vinzent03/obsidian-advanced-uri" target="_blank" rel="noopener">GitHub 仓库</a>，检查日期 2026-12-02。</li>
+        <li><a href="https://obsidian.md/help/plugins/daily-notes" target="_blank" rel="noopener">Obsidian Help 上的 Daily notes 页面</a>，检查日期 2026-12-02。</li>
+        <li><a href="https://obsidian.md/help/plugins/unique-note" target="_blank" rel="noopener">Obsidian Help 上的 Unique note creator 页面</a>，检查日期 2026-12-02。</li>
+        <li><a href="/zh-hans/docs/#system-integrations">Vox.md 文档：System Integrations</a>，检查日期 2026-12-02。</li>
+      </ul>
+
+      <nav class="toc" aria-label="相关指南" id="related"><div class="toc-title">继续设置</div><ul>
+        <li><a href="/zh-hans/blog/append-to-obsidian-daily-note-iphone/">在 iPhone 上追加到 Obsidian 每日笔记</a></li>
+        <li><a href="/zh-hans/blog/obsidian-quick-capture-iphone/">在 iPhone 上快速采集到 Obsidian</a></li>
+        <li><a href="/zh-hans/blog/obsidian-daily-note-template/">Obsidian 每日笔记模板生成器</a></li>
+        <li><a href="/zh-hans/blog/obsidian-capture-templates/">路径与模板示例</a></li>
+        <li><a href="/zh-hans/compare/vox-md-vs-obsidian-quick-capture/">Vox.md 与 Obsidian 快速采集对比</a></li>
+      </ul></nav>
+<style>
+.ou-tool:not([hidden]) { display: block; }
+.ou-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 12px 0; }
+.ou-tool [hidden] { display: none; }
+.ou-tool .mt-field input[type="text"], .ou-tool .mt-field textarea, .ou-tool .mt-field select, .ou-tool > .mt-field textarea { font: inherit; font-family: var(--font-mono); font-size: 16px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; width: 100%; box-sizing: border-box; min-height: 44px; }
+.ou-tool input:focus-visible, .ou-tool textarea:focus-visible, .ou-tool select:focus-visible, .ou-output:focus-visible, .ou-presets button:focus-visible, .ou-tool a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ou-tool .mt-option { min-height: 44px; }
+.ou-tool .mt-option input { width: 22px; height: 22px; }
+.ou-tool .mt-actions button, .ou-tool .mt-actions a { font: inherit; font-size: 15px; min-height: 44px; padding: 0 18px; cursor: pointer; display: inline-flex; align-items: center; box-sizing: border-box; }
+.ou-output { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 20rem; overflow: auto; }
+.ou-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.ou-presets button { font: inherit; font-size: 14px; min-height: 44px; padding: 0 14px; cursor: pointer; color: var(--ink); background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; text-align: start; }
+.ou-issues, .ou-notes { padding-inline-start: 1.2em; overflow-wrap: anywhere; }
+.ou-issues li { color: #9a3b00; font-weight: 600; }
+.ou-issues li.ok { color: inherit; font-weight: 400; }
+.ou-parse-cell { font-family: var(--font-mono); overflow-wrap: anywhere; word-break: break-word; }
+</style>
+<script>
+/* Obsidian URI builder and parser. Runs locally: no network requests. */
+(function () {
+  var ACTIONS = {
+    'open': ['vault', 'file', 'path', 'paneType'],
+    'new': ['vault', 'name', 'file', 'path', 'content', 'clipboard', 'silent', 'append', 'prepend', 'overwrite', 'heading', 'spacing', 'paneType', 'x-success', 'x-error'],
+    'daily': ['vault', 'name', 'file', 'path', 'content', 'clipboard', 'silent', 'append', 'prepend', 'overwrite', 'heading', 'spacing', 'paneType', 'x-success', 'x-error'],
+    'unique': ['vault', 'paneType', 'content', 'clipboard', 'x-success', 'x-error'],
+    'search': ['vault', 'query'],
+    'choose-vault': [],
+    'hook-get-address': ['vault', 'x-success', 'x-error']
+  };
+  var PANES = ['none', 'tab', 'split', 'window'];
+  var SPACINGS = ['auto', 'newline', 'inline'];
+  var FLAGS = ['clipboard', 'silent', 'append', 'prepend', 'overwrite'];
+
+  var PRESETS = [
+    { id: 'open-tab', label: 'Open a note in a new tab', o: { action: 'open', vault: 'My Vault', file: 'Projects/Roadmap', paneType: 'tab' } },
+    { id: 'inbox-task', label: 'Append a task under Inbox', o: { action: 'new', vault: 'My Vault', file: 'Inbox', content: '- [ ] Call the dentist', append: true, heading: 'Inbox' } },
+    { id: 'daily-heading', label: 'Append to today’s daily note under a heading', o: { action: 'daily', vault: 'My Vault', content: '- Met Sam about the roadmap', append: true, heading: 'Log' } },
+    { id: 'clipboard-note', label: 'New note from the clipboard, silently', o: { action: 'new', vault: 'My Vault', name: 'Clipped', clipboard: true, silent: true } },
+    { id: 'search-tag', label: 'Search for a tag', o: { action: 'search', vault: 'My Vault', query: 'tag:#project' } }
+  ];
+
+  function enc(v) {
+    return encodeURIComponent(String(v)).replace(/[!'()*]/g, function (c) {
+      return '%' + c.charCodeAt(0).toString(16).toUpperCase();
+    });
+  }
+  function safeDecode(v) {
+    try { return { value: decodeURIComponent(v), ok: true }; } catch (e) { return { value: v, ok: false }; }
+  }
+  function has(map, k) { return Object.prototype.hasOwnProperty.call(map, k) && map[k] !== undefined; }
+  function str(v) { return v === undefined || v === null ? '' : String(v); }
+
+  /* Validate a decoded parameter map for an action. Returns {warnings, notes}; entries are {id, name}. */
+  function check(action, map) {
+    var warnings = [], notes = [];
+    function w(id, name) { warnings.push({ id: id, name: name || '' }); }
+    function n(id) { notes.push({ id: id }); }
+    var known = ACTIONS[action];
+    if (!known) { w('warn-unknown-action', action); return { warnings: warnings, notes: notes }; }
+    Object.keys(map).forEach(function (k) {
+      if (known.indexOf(k) === -1) w('warn-unknown-param', k);
+    });
+    var writes = action === 'new' || action === 'daily';
+    var mode = has(map, 'append') || has(map, 'prepend');
+    if (writes) {
+      if (has(map, 'heading') && !mode) w('warn-heading-mode');
+      if (has(map, 'spacing') && !mode) w('warn-spacing-mode');
+      if (has(map, 'append') && has(map, 'prepend')) w('warn-both-modes');
+      if (has(map, 'overwrite') && mode) w('warn-overwrite-mode');
+      if (has(map, 'name') && has(map, 'file')) n('note-file-name');
+    }
+    if ((writes || action === 'unique') && has(map, 'content') && has(map, 'clipboard')) w('warn-content-clipboard');
+    if (has(map, 'path') && (has(map, 'vault') || has(map, 'file'))) w('warn-path');
+    else if (has(map, 'path')) n('note-path');
+    if (has(map, 'spacing') && SPACINGS.indexOf(map.spacing) === -1) w('warn-spacing-value', map.spacing);
+    if (has(map, 'paneType') && PANES.indexOf(map.paneType) === -1) w('warn-panetype', map.paneType);
+    if (action === 'daily') n('note-daily');
+    if (action === 'unique') n('note-unique');
+    if (action === 'choose-vault') n('note-choose');
+    if (map.paneType === 'window') n('note-window');
+    if (has(map, 'x-success')) n('note-success');
+    if (action !== 'choose-vault' && !has(map, 'vault') && !has(map, 'path')) n('note-vault');
+    return { warnings: warnings, notes: notes };
+  }
+
+  /* Build a link from form-like options. */
+  function build(o) {
+    o = o || {};
+    var action = ACTIONS[o.action] ? o.action : 'open';
+    var known = ACTIONS[action];
+    var map = {}, order = [];
+    function put(k, v) {
+      if (known.indexOf(k) === -1) return;
+      map[k] = v; order.push(k);
+    }
+    var vault = str(o.vault).trim();
+    var file = str(o.file).trim();
+    var name = str(o.name).trim();
+    var path = str(o.path).trim();
+    var extra = [];
+    if (action === 'open') {
+      var th = str(o.targetHeading).trim();
+      var tb = str(o.targetBlock).trim().replace(/^\^/, '');
+      if (file && (th || tb)) file += '#' + (tb ? '^' + tb : th);
+      if (th && tb) extra.push({ id: 'warn-two-targets', name: '' });
+      if (file && !th && !tb && file.indexOf('#') !== -1) extra.push({ id: 'warn-hash-file', name: '' });
+    }
+    if (vault) put('vault', vault);
+    if (file) put('file', file);
+    if (name) put('name', name);
+    if (path) put('path', path);
+    if (str(o.query)) put('query', str(o.query));
+    if (str(o.content)) put('content', str(o.content));
+    FLAGS.forEach(function (f) { if (o[f]) put(f, 'true'); });
+    if (str(o.heading).trim()) put('heading', str(o.heading).trim());
+    if (str(o.spacing)) put('spacing', str(o.spacing));
+    if (str(o.paneType)) put('paneType', str(o.paneType));
+    if (str(o.xSuccess).trim()) put('x-success', str(o.xSuccess).trim());
+    var pairs = order.map(function (k) { return [k, map[k]]; });
+    var query = pairs.map(function (p) { return p[0] + '=' + enc(p[1]); }).join('&');
+    var uri = 'obsidian://' + action + (query ? '?' + query : '');
+    var shorthand = '';
+    if (action === 'open' && vault && file && !path) {
+      shorthand = 'obsidian://vault/' + enc(vault) + '/' + file.split('/').map(enc).join('/');
+    }
+    var result = check(action, map);
+    result.warnings = result.warnings.concat(extra);
+    var label = str(o.label).trim() || 'Open in Obsidian';
+    var shown = o.shorthand && shorthand ? shorthand : uri;
+    var mdLabel = label.replace(/([\\\[\]])/g, '\\$1');
+    var htmlLabel = label.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return {
+      action: action, uri: uri, shorthand: shorthand, output: shown, params: pairs,
+      markdown: '[' + mdLabel + '](' + shown + ')',
+      html: '<a href="' + shown.replace(/&/g, '&amp;') + '">' + htmlLabel + '</a>',
+      warnings: result.warnings, notes: result.notes
+    };
+  }
+
+  /* Decode a link. Returns {ok, action, params: [{key, raw, value}], warnings, notes}. */
+  function parse(input) {
+    var text = str(input).trim();
+    var warnings = [], notes = [];
+    if (!/^obsidian:\/\//i.test(text)) return { ok: false, action: '', params: [], warnings: [{ id: 'not-obsidian', name: '' }], notes: [] };
+    var rest = text.replace(/^obsidian:\/\//i, '');
+    if (/\s/.test(rest)) warnings.push({ id: 'warn-raw-space', name: '' });
+    var hashAt = rest.indexOf('#');
+    if (hashAt !== -1) warnings.push({ id: 'warn-raw-hash', name: '' });
+    var body = hashAt === -1 ? rest : rest.slice(0, hashAt);
+    var q = body.indexOf('?');
+    var head = q === -1 ? body : body.slice(0, q);
+    var queryText = q === -1 ? '' : body.slice(q + 1);
+    var params = [], map = {}, badEncoding = false;
+    function add(key, raw) {
+      var d = safeDecode(raw);
+      if (!d.ok) badEncoding = true;
+      params.push({ key: key, raw: raw, value: d.value });
+      if (has(map, key)) warnings.push({ id: 'warn-duplicate', name: key });
+      map[key] = d.value;
+    }
+    var action = head.replace(/\/+$/, '');
+    if (/^vault\//.test(head)) {
+      /* shorthand: obsidian://vault/<vault>/<file> */
+      var segs = head.slice(6).split('/');
+      var vraw = segs.shift();
+      add('vault', vraw);
+      if (segs.length) add('file', segs.join('/'));
+      action = 'open';
+    } else if (head.charAt(0) === '/') {
+      add('path', head.replace(/^\/+/, '/'));
+      action = 'open';
+    }
+    if (queryText) {
+      queryText.split('&').forEach(function (pair) {
+        if (!pair) return;
+        var eq = pair.indexOf('=');
+        var key = safeDecode(eq === -1 ? pair : pair.slice(0, eq)).value;
+        add(key, eq === -1 ? '' : pair.slice(eq + 1));
+      });
+    }
+    if (badEncoding) warnings.push({ id: 'warn-bad-encoding', name: '' });
+    var checked = check(action, map);
+    return { ok: true, action: action, params: params, map: map, warnings: warnings.concat(checked.warnings), notes: checked.notes };
+  }
+
+  /* Turn a parsed link back into builder options. */
+  function toOptions(parsed) {
+    var m = parsed.map || {};
+    var o = { action: ACTIONS[parsed.action] ? parsed.action : 'open' };
+    ['vault', 'file', 'name', 'path', 'query', 'content', 'heading', 'spacing', 'paneType'].forEach(function (k) { if (has(m, k)) o[k] = m[k]; });
+    if (has(m, 'x-success')) o.xSuccess = m['x-success'];
+    FLAGS.forEach(function (f) { if (has(m, f)) o[f] = true; });
+    return o;
+  }
+
+  var api = { build: build, parse: parse, check: check, toOptions: toOptions, presets: PRESETS, actions: ACTIONS, encode: enc };
+  if (typeof window !== 'undefined') window.voxUri = api;
+
+  var root = document.getElementById('ou-tool');
+  if (!root) return;
+  var form = document.getElementById('ou-form');
+  var code = document.getElementById('ou-output-code');
+  var status = document.getElementById('ou-status');
+  var test = document.getElementById('ou-test');
+
+  function message(id, fill) {
+    var el = document.querySelector('#ou-messages [data-message="' + id + '"]');
+    var text = el ? el.textContent : '';
+    if (fill) Object.keys(fill).forEach(function (k) { text = text.split('{' + k + '}').join(fill[k]); });
+    return text;
+  }
+  function say(text, target) {
+    var el = target || status;
+    el.textContent = '';
+    window.setTimeout(function () { el.textContent = text; }, 30);
+  }
+  function fillList(list, items, emptyId) {
+    list.textContent = '';
+    items.forEach(function (it) {
+      var li = document.createElement('li');
+      li.textContent = message(it.id, { name: it.name });
+      list.appendChild(li);
+    });
+    if (!items.length && emptyId) {
+      var ok = document.createElement('li');
+      ok.className = 'ok';
+      ok.textContent = message(emptyId);
+      list.appendChild(ok);
+    }
+  }
+  function options() {
+    var f = form.elements;
+    var o = {};
+    ['action', 'vault', 'file', 'name', 'path', 'targetHeading', 'targetBlock', 'query', 'content', 'heading', 'spacing', 'paneType', 'xSuccess', 'label'].forEach(function (k) { o[k] = f[k].value; });
+    FLAGS.concat(['shorthand']).forEach(function (k) { o[k] = f[k].checked; });
+    return o;
+  }
+  function setOptions(o) {
+    var f = form.elements;
+    ['action', 'vault', 'file', 'name', 'path', 'targetHeading', 'targetBlock', 'query', 'content', 'heading', 'spacing', 'paneType', 'xSuccess'].forEach(function (k) { f[k].value = o[k] || (k === 'action' ? 'open' : ''); });
+    FLAGS.forEach(function (k) { f[k].checked = !!o[k]; });
+    f.shorthand.checked = false;
+    update();
+  }
+  function applyVisibility() {
+    var action = form.elements.action.value;
+    var els = root.querySelectorAll('[data-actions]');
+    for (var i = 0; i < els.length; i++) {
+      els[i].hidden = els[i].getAttribute('data-actions').split(' ').indexOf(action) === -1;
+    }
+  }
+  function update() {
+    applyVisibility();
+    var r = build(options());
+    code.textContent = r.output;
+    test.setAttribute('href', r.output);
+    document.getElementById('ou-markdown').textContent = r.markdown;
+    document.getElementById('ou-html').textContent = r.html;
+    fillList(document.getElementById('ou-warnings'), r.warnings, 'no-warnings');
+    fillList(document.getElementById('ou-notes'), r.notes);
+    var actionNote = document.getElementById('ou-action-note');
+    var first = r.notes.filter(function (x) { return /^note-(daily|unique|choose)$/.test(x.id); })[0];
+    actionNote.textContent = first ? message(first.id) : '';
+  }
+  function parseUpdate() {
+    var input = document.getElementById('ou-parse-input');
+    var wrap = document.getElementById('ou-parse-wrap');
+    var body = document.getElementById('ou-parse-body');
+    var pst = document.getElementById('ou-parse-status');
+    var list = document.getElementById('ou-parse-warnings');
+    var load = document.getElementById('ou-parse-load');
+    body.textContent = '';
+    if (!input.value.trim()) {
+      pst.textContent = message('parse-none'); wrap.hidden = true; list.textContent = ''; load.hidden = true; return;
+    }
+    var p = parse(input.value);
+    if (!p.ok) {
+      pst.textContent = ''; wrap.hidden = true; load.hidden = true;
+      fillList(list, p.warnings);
+      return;
+    }
+    pst.textContent = message('parse-action', { action: p.action || '(none)' }) + (p.params.length ? '' : ' ' + message('parse-noparams'));
+    wrap.hidden = !p.params.length;
+    p.params.forEach(function (x) {
+      var tr = document.createElement('tr');
+      [x.key, x.raw, x.value].forEach(function (t) {
+        var td = document.createElement('td');
+        td.className = 'ou-parse-cell';
+        td.textContent = t;
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+    fillList(list, p.warnings.concat(p.notes), 'parse-clean');
+    load.hidden = !ACTIONS[p.action];
+  }
+
+  PRESETS.forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = p.label;
+    b.addEventListener('click', function () { setOptions(p.o); say(message('preset-loaded')); });
+    document.getElementById('ou-presets').appendChild(b);
+  });
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+  document.getElementById('ou-clear').addEventListener('click', function () {
+    setOptions({ action: 'open' });
+    say(message('cleared'));
+  });
+  document.getElementById('ou-parse-input').addEventListener('input', parseUpdate);
+  document.getElementById('ou-parse-load').addEventListener('click', function () {
+    var p = parse(document.getElementById('ou-parse-input').value);
+    if (p.ok) { setOptions(toOptions(p)); say(message('loaded')); }
+  });
+  document.getElementById('ou-copy').addEventListener('click', function () {
+    var text = code.textContent;
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      say(message(ok ? 'copied' : 'copy-failed'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  document.getElementById('ou-nojs').hidden = true;
+  root.hidden = false;
+  document.getElementById('ou-parse-load').hidden = true;
+  setOptions(PRESETS[0].o);
+  parseUpdate();
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/zh-hans/">首页</a></li>
+        <li><a href="/zh-hans/docs/">文档</a></li>
+        <li><a href="/zh-hans/blog/">指南</a></li>
+        <li><a href="/zh-hans/compare/">比较</a></li>
+        <li><a href="/zh-hans/privacy.html">隐私</a></li>
+        <li><a href="/zh-hans/terms.html">条款</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">支持</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_zh_hans_c78a05b463c6">App Store</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · 本地笔记快速采集 · 不上传内容。</div>
+    </div>
+  <details class="language-switcher"><summary>语言</summary><ul><li><a href="/blog/obsidian-uri-builder/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-uri-builder/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-uri-builder/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-uri-builder/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-uri-builder/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-uri-builder/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-uri-builder/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-uri-builder/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-uri-builder/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-uri-builder/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-uri-builder/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-uri-builder/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-uri-builder/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-uri-builder/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-uri-builder/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-uri-builder/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-uri-builder/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-uri-builder/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-uri-builder/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-uri-builder/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-uri-builder/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-uri-builder/" lang="zh-Hans" hreflang="zh-Hans" aria-current="page">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-uri-builder/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

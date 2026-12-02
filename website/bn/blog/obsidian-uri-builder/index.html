@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="bn" dir="ltr" data-search-section="অংশ" data-search-guide="গাইড" data-search-empty="“{query}”-এর কোনো ফল নেই">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian URI বিল্ডার: open, new, append ও daily লিংক | Vox.md</title>
+  <meta name="description" content="ব্রাউজারে চলা বিনামূল্যের টুল, যা open, new, daily, unique ও search-এর জন্য সঠিকভাবে এনকোড করা obsidian:// লিংক তৈরি করে, Obsidian Help-এর সঙ্গে মিলিয়ে যাচাই করে এবং আপনার পেস্ট করা যেকোনো লিংক ডিকোড করে। কিছুই আপলোড হয় না।">
+  <link rel="canonical" href="https://vox.isolated.tech/bn/blog/obsidian-uri-builder/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="ভাষা মডেলের জন্য Vox.md নথি">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian URI বিল্ডার: open, new, append ও daily লিংক">
+  <meta property="og:description" content="ব্রাউজারে চলা বিনামূল্যের টুল, যা open, new, daily, unique ও search-এর জন্য সঠিকভাবে এনকোড করা obsidian:// লিংক তৈরি করে, Obsidian Help-এর সঙ্গে মিলিয়ে যাচাই করে এবং আপনার পেস্ট করা যেকোনো লিংক ডিকোড করে। কিছুই আপলোড হয় না।">
+  <meta property="og:url" content="https://vox.isolated.tech/bn/blog/obsidian-uri-builder/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-12-02">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian URI বিল্ডার: open, new, append ও daily লিংক">
+  <meta name="twitter:description" content="ব্রাউজারে চলা বিনামূল্যের টুল, যা open, new, daily, unique ও search-এর জন্য সঠিকভাবে এনকোড করা obsidian:// লিংক তৈরি করে, Obsidian Help-এর সঙ্গে মিলিয়ে যাচাই করে এবং আপনার পেস্ট করা যেকোনো লিংক ডিকোড করে। কিছুই আপলোড হয় না।">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidian URI বিল্ডার: open, new, append ও daily লিংক",
+  "description": "ব্রাউজারে চলা বিনামূল্যের টুল, যা open, new, daily, unique ও search-এর জন্য সঠিকভাবে এনকোড করা obsidian:// লিংক তৈরি করে, Obsidian Help-এর সঙ্গে মিলিয়ে যাচাই করে এবং আপনার পেস্ট করা যেকোনো লিংক ডিকোড করে। কিছুই আপলোড হয় না।",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-12-02",
+  "dateModified": "2026-12-02",
+  "mainEntityOfPage": "https://vox.isolated.tech/bn/blog/obsidian-uri-builder/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "bn",
+  "name": "Obsidian URI বিল্ডার: open, new, append ও daily লিংক | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/bn/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "গাইড",
+      "item": "https://vox.isolated.tech/bn/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian URI বিল্ডার: open, new, append ও daily লিংক",
+      "item": "https://vox.isolated.tech/bn/blog/obsidian-uri-builder/"
+    }
+  ],
+  "inLanguage": "bn",
+  "name": "Obsidian URI বিল্ডার: open, new, append ও daily লিংক | Vox.md",
+  "description": "ব্রাউজারে চলা বিনামূল্যের টুল, যা open, new, daily, unique ও search-এর জন্য সঠিকভাবে এনকোড করা obsidian:// লিংক তৈরি করে, Obsidian Help-এর সঙ্গে মিলিয়ে যাচাই করে এবং আপনার পেস্ট করা যেকোনো লিংক ডিকোড করে। কিছুই আপলোড হয় না।"
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-uri-builder/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">সরাসরি গাইডে যান</a>
+<nav aria-label="প্রধান নেভিগেশন">
+  <div class="nav-inner">
+    <a href="/bn/" class="logo" aria-label="Vox.md হোম">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/bn/#how">যেভাবে কাজ করে</a></li>
+      <li><a href="/bn/docs/">নথি</a></li>
+      <li><a href="/bn/blog/">গাইড</a></li>
+      <li><a href="/bn/compare/">তুলনা করুন</a></li>
+      <li><a href="/bn/privacy.html">গোপনীয়তা</a></li>
+      <li><a href="/bn/terms.html">শর্তাবলি</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_bn_c78a05b463c6">Vox.md ডাউনলোড করুন</a>
+  <details class="language-switcher"><summary>ভাষা</summary><ul><li><a href="/blog/obsidian-uri-builder/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-uri-builder/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-uri-builder/" lang="bn" hreflang="bn" aria-current="page">বাংলা</a></li><li><a href="/de/blog/obsidian-uri-builder/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-uri-builder/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-uri-builder/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-uri-builder/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-uri-builder/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-uri-builder/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-uri-builder/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-uri-builder/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-uri-builder/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-uri-builder/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-uri-builder/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-uri-builder/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-uri-builder/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-uri-builder/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-uri-builder/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-uri-builder/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-uri-builder/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-uri-builder/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-uri-builder/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-uri-builder/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">বিনামূল্যের টুল</div>
+        <h1 class="hero-title">Obsidian URI বিল্ডার: open, new, append ও daily লিংক</h1>
+        <p class="hero-subtitle">ফর্ম পূরণ করে লাইভ সতর্কতা, লিংক পরীক্ষার বোতাম ও কপি বোতামসহ এনকোড করা obsidian:// লিংক পান, অথবা লিংক পেস্ট করে প্যারামিটার ধরে ধরে ডিকোড করা রূপ দেখুন। এতে আছে এনকোডিংয়ের নিয়ম এবং কখন Advanced URI প্লাগইন লাগে।</p>
+      </div>
+      <aside class="meta-card" aria-label="এই গাইড সম্পর্কে">
+        <dl>
+          <div><dt>লিখেছেন</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>হালনাগাদ</dt><dd><time datetime="2026-12-02">২ ডিসেম্বর, ২০২৬</time></dd></div>
+          <div><dt>প্রয়োজন</dt><dd>যেকোনো আধুনিক ব্রাউজার, iPhone-এর Safari-সহ। আপনার তৈরি লিংক চালাতে Obsidian দরকার। ঐচ্ছিক: Obsidian না খুলে নোট ক্যাপচার করতে iPhone বা Mac-এর জন্য Vox.md।</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian URI বিল্ডার: open, new, append ও daily লিংক">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">সংক্ষিপ্ত উত্তর</div>
+        <p>Obsidian URI হলো এমন একটি লিংক যা শুরু হয় <code>obsidian://</code>, তারপর একটি অ্যাকশন, তারপর এনকোড করা প্যারামিটার। যেমন <code>obsidian://open?vault=My%20Vault&amp;file=Projects%2FRoadmap</code> নোটটি খোলে <code>Projects/Roadmap</code> “My Vault” নামের ভল্টে। স্পেস হয়ে যায় <code>%20</code> এবং স্ল্যাশ হয়ে যায় <code>%2F</code>। একটি তৈরি করতে <a href="#tool">নিচের বিল্ডার ব্যবহার করুন</a>.</p>
+      </div>
+      <pre class="guide-code" id="default-uri"><code>obsidian://open?vault=My%20Vault&amp;file=Projects%2FRoadmap&amp;paneType=tab</code></pre>
+      <p>বিল্ডার অনুসরণ করে এই নিয়মগুলো: <a href="https://obsidian.md/help/uri" target="_blank" rel="noopener">Obsidian Help: Obsidian URI </a> এবং কোনো সমন্বয় অর্থবহ না হলে সতর্ক করে, যেমন <code>heading</code> ছাড়া <code>append</code> অথবা <code>prepend</code>। এটি সম্পূর্ণভাবে এই পেজেই চলে: কিছুই আপলোড হয় না এবং পেজ কোনো নেটওয়ার্ক অনুরোধ করে না।</p>
+      <nav class="toc" aria-label="এই গাইডে"><div class="toc-title">এই গাইডে</div><ol>
+        <li><a href="#tool">লিংক তৈরি বা যাচাই করুন</a></li>
+        <li><a href="#reference">অ্যাকশন ও প্যারামিটার</a></li>
+        <li><a href="#encoding">এনকোডিংয়ের নিয়ম ও সাধারণ ভুল</a></li>
+        <li><a href="#recipes">রেসিপি: শর্টকাট, Mac লঞ্চার, বুকমার্ক</a></li>
+        <li><a href="#advanced">বিল্ট-ইন URI নাকি Advanced URI প্লাগইন?</a></li>
+        <li><a href="#capture">Obsidian না খুলে ক্যাপচার</a></li>
+        <li><a href="#faq">প্রশ্ন</a></li>
+        <li><a href="#sources">উৎস</a></li>
+      </ol></nav>
+
+      <h2 id="tool">১. লিংক তৈরি বা যাচাই করুন</h2>
+      <p class="mt-nojs" id="ou-nojs">বিল্ডারের জন্য JavaScript দরকার। এটি ছাড়াও নিচের রেফারেন্স ও এনকোডিং অংশ কাজ করে।</p>
+      <div class="ou-tool" id="ou-tool" hidden>
+        <h3 id="ou-presets-title">একটি প্রিসেট থেকে শুরু করুন</h3>
+        <div class="ou-presets" id="ou-presets" role="group" aria-labelledby="ou-presets-title"></div>
+        <form class="ou-form" id="ou-form" aria-label="Obsidian URI বিল্ডার">
+          <fieldset class="mt-group">
+            <legend>অ্যাকশন</legend>
+            <label class="mt-field" for="ou-action">অ্যাকশন <select id="ou-action" name="action">
+              <option value="open">open: নোট বা ভল্ট খুলুন</option>
+              <option value="new">new: নোট তৈরি করুন বা তাতে যোগ করুন</option>
+              <option value="daily">daily: ডেইলি নোট</option>
+              <option value="unique">unique: একটি ইউনিক নোট</option>
+              <option value="search">search: সার্চ খুলুন</option>
+              <option value="choose-vault">choose-vault: ভল্ট ম্যানেজার</option>
+            </select></label>
+            <p class="mt-hint" id="ou-action-note" role="status"></p>
+          </fieldset>
+          <fieldset class="mt-group" data-actions="open new daily unique search">
+            <legend>ভল্ট ও নোট</legend>
+            <label class="mt-field" for="ou-vault">ভল্টের নাম বা ID <input type="text" id="ou-vault" name="vault" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+            <label class="mt-field" data-actions="open new" for="ou-file">File (নাম বা ভল্ট পাথ, .md ঐচ্ছিক) <input type="text" id="ou-file" name="file" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+            <label class="mt-field" data-actions="new daily" for="ou-name">নাম (file এটিকে ওভাররাইড করে) <input type="text" id="ou-name" name="name" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+            <label class="mt-field" data-actions="open new daily" for="ou-path">অ্যাবসলিউট পাথ (vault ও file-কে ওভাররাইড করে) <input type="text" id="ou-path" name="path" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+            <label class="mt-field" data-actions="open" for="ou-target-heading">নোটের ভেতরের হেডিং (ঐচ্ছিক) <input type="text" id="ou-target-heading" name="targetHeading" autocomplete="off" spellcheck="false"></label>
+            <label class="mt-field" data-actions="open" for="ou-target-block">নোটের ভেতরের ব্লক ID (ঐচ্ছিক) <input type="text" id="ou-target-block" name="targetBlock" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+            <label class="mt-field" data-actions="search" for="ou-query">সার্চ কোয়েরি (ঐচ্ছিক) <input type="text" id="ou-query" name="query" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          </fieldset>
+          <fieldset class="mt-group" data-actions="new daily unique">
+            <legend>বিষয়বস্তু</legend>
+            <label class="mt-field" for="ou-content">বিষয়বস্তু <textarea id="ou-content" name="content" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></label>
+            <label class="mt-option"><input type="checkbox" name="clipboard"> <span>পরিবর্তে ক্লিপবোর্ড ব্যবহার করুন (clipboard)</span></label>
+            <label class="mt-option" data-actions="new daily"><input type="checkbox" name="silent"> <span>নোটটি খুলবেন না (silent)</span></label>
+          </fieldset>
+          <fieldset class="mt-group" data-actions="new daily">
+            <legend>কোথায় যাবে</legend>
+            <label class="mt-option"><input type="checkbox" name="append"> <span><code>append</code></span></label>
+            <label class="mt-option"><input type="checkbox" name="prepend"> <span><code>prepend</code></span></label>
+            <label class="mt-option"><input type="checkbox" name="overwrite"> <span><code>overwrite</code></span></label>
+            <label class="mt-field" for="ou-heading">heading (append বা prepend-এর সঙ্গে) <input type="text" id="ou-heading" name="heading" autocomplete="off" spellcheck="false"></label>
+            <label class="mt-field" for="ou-spacing">spacing (append বা prepend-এর সঙ্গে) <select id="ou-spacing" name="spacing">
+              <option value="">সেট করা নেই (Obsidian-এর ডিফল্ট)</option>
+              <option value="auto">auto (ফাঁকা লাইন, ডিফল্ট)</option>
+              <option value="newline">newline (একটি নতুন লাইন)</option>
+              <option value="inline">inline (একই লাইন)</option>
+            </select></label>
+          </fieldset>
+          <fieldset class="mt-group" data-actions="open new daily unique">
+            <legend>অতিরিক্ত</legend>
+            <label class="mt-field" for="ou-panetype"><code>paneType</code> (নোটটি কোথায় খুলবে) <select id="ou-panetype" name="paneType">
+              <option value="">সেট করা নেই (সর্বশেষ সক্রিয় ট্যাব প্রতিস্থাপন করে)</option>
+              <option value="none">none (প্যানে কোনো পরিবর্তন নেই)</option>
+              <option value="tab">tab (একটি নতুন ট্যাব)</option>
+              <option value="split">split (একটি বিভক্ত প্যান)</option>
+              <option value="window">window (শুধু ডেস্কটপ)</option>
+            </select></label>
+            <label class="mt-field" data-actions="new daily unique" for="ou-xsuccess">x-success (কলব্যাক URL, ঐচ্ছিক) <input type="text" id="ou-xsuccess" name="xSuccess" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          </fieldset>
+          <fieldset class="mt-group">
+            <legend>আউটপুট অপশন</legend>
+            <label class="mt-field" for="ou-label">Markdown ও HTML-এর জন্য লিংকের লেবেল <input type="text" id="ou-label" name="label" autocomplete="off" value="Open in Obsidian"></label>
+            <label class="mt-option" id="ou-shorthand-wrap" data-actions="open"><input type="checkbox" name="shorthand"> <span>obsidian://vault/… শর্টহ্যান্ড রূপ দেখান (vault ও file সহ open)</span></label>
+            <div class="mt-actions"><button type="button" class="btn-secondary" id="ou-clear">মুছুন</button></div>
+          </fieldset>
+        </form>
+        <div class="mt-output-head">
+          <h3 id="ou-output-title">আপনার লিংক</h3>
+          <div class="mt-actions">
+            <button type="button" class="btn-primary" id="ou-copy">কপি করুন</button>
+            <a class="btn-secondary" id="ou-test" href="obsidian://choose-vault">লিংক পরীক্ষা করুন</a>
+          </div>
+        </div>
+        <p class="mt-status" id="ou-status" role="status"></p>
+        <pre class="guide-code ou-output" id="ou-output" aria-labelledby="ou-output-title" tabindex="0"><code id="ou-output-code"></code></pre>
+        <ul class="ou-issues" id="ou-warnings" aria-label="সতর্কতা"></ul>
+        <ul class="ou-notes" id="ou-notes" aria-label="নোট"></ul>
+        <h3 id="ou-md-title">Markdown লিংক</h3>
+        <pre class="guide-code ou-output" aria-labelledby="ou-md-title" tabindex="0"><code id="ou-markdown"></code></pre>
+        <h3 id="ou-html-title">HTML লিংক</h3>
+        <pre class="guide-code ou-output" aria-labelledby="ou-html-title" tabindex="0"><code id="ou-html"></code></pre>
+
+        <h3 id="ou-parse-title">আপনার কাছে থাকা লিংক যাচাই করুন</h3>
+        <label class="mt-field" for="ou-parse-input">একটি obsidian:// লিংক পেস্ট করুন <textarea id="ou-parse-input" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></label>
+        <p class="mt-status" id="ou-parse-status" role="status"></p>
+        <div class="docs-table-wrap" id="ou-parse-wrap" hidden>
+          <table class="docs-table">
+            <thead><tr><th>প্যারামিটার</th><th>এনকোড করা</th><th>ডিকোড করা মান</th></tr></thead>
+            <tbody id="ou-parse-body"></tbody>
+          </table>
+        </div>
+        <ul class="ou-issues" id="ou-parse-warnings" aria-label="পেস্ট করা লিংকের সতর্কতা"></ul>
+        <div class="mt-actions"><button type="button" class="btn-secondary" id="ou-parse-load">বিল্ডারে লোড করুন</button></div>
+      </div>
+      <div hidden id="ou-messages">
+        <span data-message="copied">ক্লিপবোর্ডে কপি হয়েছে।</span>
+        <span data-message="copy-failed">কপি করা যায়নি। টেক্সট নির্বাচন করে নিজে কপি করুন।</span>
+        <span data-message="cleared">মুছে ফেলা হয়েছে।</span>
+        <span data-message="preset-loaded">প্রিসেট লোড হয়েছে।</span>
+        <span data-message="loaded">বিল্ডারে লোড হয়েছে।</span>
+        <span data-message="parse-action">অ্যাকশন: {action}</span>
+        <span data-message="parse-none">ডিকোড করতে obsidian:// দিয়ে শুরু হওয়া একটি লিংক পেস্ট করুন।</span>
+        <span data-message="parse-noparams">এই লিংকে কোনো প্যারামিটার নেই।</span>
+        <span data-message="parse-clean">কোনো সতর্কতা নেই। লিংকটি Obsidian Help-এর নিয়ম মেনে চলে।</span>
+        <span data-message="not-obsidian">এটি obsidian:// দিয়ে শুরু হয়নি।</span>
+        <span data-message="no-warnings">কোনো সতর্কতা নেই।</span>
+        <span data-message="note-daily">daily অ্যাকশনের জন্য Daily notes কোর প্লাগইন চালু থাকতে হবে।</span>
+        <span data-message="note-unique">unique অ্যাকশনের জন্য Unique note creator কোর প্লাগইন চালু থাকতে হবে।</span>
+        <span data-message="note-window">paneType window শুধু ডেস্কটপে কাজ করে।</span>
+        <span data-message="note-success">Obsidian যে file মান x-success-এ ফেরত পাঠায়, তা শুধু ডেস্কটপে পাওয়া যায়।</span>
+        <span data-message="note-choose">choose-vault কোনো প্যারামিটার নেয় না।</span>
+        <span data-message="note-path">path অ্যাবসলিউট, তাই এটি vault ও file-কে ওভাররাইড করে।</span>
+        <span data-message="note-file-name">file, name-কে ওভাররাইড করে।</span>
+        <span data-message="note-vault">ভল্ট ছাড়া Obsidian বুঝতে পারে না আপনি কোন ভল্ট বোঝাচ্ছেন: শেয়ার করা লিংকে ভল্টের নাম বা ID যোগ করুন।</span>
+        <span data-message="warn-heading-mode">heading শুধু append বা prepend-এর সঙ্গে কাজ করে।</span>
+        <span data-message="warn-spacing-mode">spacing শুধু append বা prepend-এর সঙ্গে কাজ করে।</span>
+        <span data-message="warn-both-modes">append ও prepend দুটোই সেট করা আছে। একটি বেছে নিন।</span>
+        <span data-message="warn-overwrite-mode">overwrite শুধু তখনই প্রযোজ্য যখন append ও prepend কোনোটিই সেট করা নেই।</span>
+        <span data-message="warn-content-clipboard">content ও clipboard দুটোই সেট করা আছে। একটি বেছে নিন।</span>
+        <span data-message="warn-path">path একই সঙ্গে vault বা file-এর সঙ্গে সেট করা আছে। path সেগুলোকে ওভাররাইড করে।</span>
+        <span data-message="warn-two-targets">হেডিং ও ব্লক ID দুটোই সেট করা আছে। একটি টার্গেটে লিংক করুন।</span>
+        <span data-message="warn-hash-file">file-এ একটি # আছে, যা %23 হিসেবে এনকোড করা। Obsidian Note%23Heading-কে হেডিং লিংক হিসেবে পড়ে। হেডিংয়ের জন্য heading ফিল্ড ব্যবহার করুন।</span>
+        <span data-message="warn-raw-hash">লিংকে একটি এনকোড না করা # আছে। এর পরের সবকিছু কোয়েরির অংশ নয়। # লিখুন %23 হিসেবে।</span>
+        <span data-message="warn-raw-space">লিংকে একটি স্পেস আছে। স্পেস লিখুন %20 হিসেবে।</span>
+        <span data-message="warn-bad-encoding">একটি প্যারামিটারের পার্সেন্ট এনকোডিং অবৈধ, তাই এটি যেমন লেখা ছিল তেমনই রাখা হয়েছে।</span>
+        <span data-message="warn-unknown-action">{name} এই পেজের অ্যাকশনগুলোর কোনোটি নয়।</span>
+        <span data-message="warn-unknown-param">Obsidian Help অনুযায়ী {name} এই অ্যাকশনের প্যারামিটার নয়।</span>
+        <span data-message="warn-duplicate">{name} একাধিকবার আছে।</span>
+        <span data-message="warn-panetype">paneType {name} none, tab, split বা window-এর কোনোটিই নয়।</span>
+        <span data-message="warn-spacing-value">spacing {name} auto, newline বা inline-এর কোনোটিই নয়।</span>
+      </div>
+
+      <h2 id="reference">২. অ্যাকশন ও প্যারামিটার</h2>
+      <p>এই টেবিলটি অনুসরণ করে <a href="https://obsidian.md/help/uri" target="_blank" rel="noopener">Obsidian Help: Obsidian URI </a>। প্রতিটি লিংকের রূপ <code>obsidian://action?param=value&amp;param=value</code>.</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>অ্যাকশন</th><th>এটি কী করে</th><th>প্যারামিটার</th></tr></thead>
+          <tbody>
+            <tr><td><code>open</code></td><td>একটি ভল্ট, বা তার ভেতরের একটি নোট খোলে।</td><td><code>vault</code> (নাম বা ID), <code>file</code> (ভল্টের রুট থেকে নাম বা পাথ, <code>.md</code> ঐচ্ছিক), <code>path</code> (অ্যাবসলিউট; ওভাররাইড করে <code>vault</code> এবং <code>file</code>), <code>paneType</code> (<code>tab</code>, <code>split</code>, <code>window</code>)। হেডিং ও ব্লক নির্দেশ করা হয় <code>Note%23Heading</code> এবং <code>Note%23%5EBlock</code>.</td></tr>
+            <tr><td><code>new</code></td><td>একটি নোট তৈরি করে, অথবা তাতে যোগ করে।</td><td><code>vault</code>, <code>name</code>, <code>file</code> (ওভাররাইড করে <code>name</code>), <code>path</code>, <code>content</code> অথবা <code>clipboard</code>, <code>silent</code>, <code>append</code>, <code>prepend</code>, <code>overwrite</code>, <code>heading</code>, <code>spacing</code> (<code>auto</code>, <code>newline</code>, <code>inline</code>), <code>paneType</code>, <code>x-success</code>.</td></tr>
+            <tr><td><code>daily</code></td><td>ডেইলি নোট তৈরি করে বা খোলে। Daily notes কোর প্লাগইন দরকার।</td><td>একই প্যারামিটার, যেমন <code>new</code>.</td></tr>
+            <tr><td><code>unique</code></td><td>একটি ইউনিক নোট তৈরি করে। Unique note creator কোর প্লাগইন দরকার।</td><td><code>vault</code>, <code>paneType</code>, <code>content</code> অথবা <code>clipboard</code>, <code>x-success</code>.</td></tr>
+            <tr><td><code>search</code></td><td>একটি ভল্টে সার্চ খোলে।</td><td><code>vault</code>, ঐচ্ছিক <code>query</code>.</td></tr>
+            <tr><td><code>choose-vault</code></td><td>ভল্ট ম্যানেজার খোলে।</td><td>নেই।</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong><code>append</code>, <code>prepend</code>, <code>overwrite</code>.</strong> <code>append</code> এবং <code>prepend</code> বিদ্যমান ফাইলে যোগ করে। <code>overwrite</code> এটিকে প্রতিস্থাপন করে, এবং শুধু তখনই প্রযোজ্য যখন সেট করা নেই <code>append</code> বা <code>prepend</code> সেট করা আছে।</li>
+        <li><strong>heading ও spacing।</strong> দুটোর জন্যই দরকার <code>append</code> অথবা <code>prepend</code>। Obsidian Help অনুযায়ী <code>spacing</code> ডিফল্ট হলো <code>auto</code>.</li>
+        <li><strong><code>x-success</code>.</strong> এর জন্য একটি কলব্যাক URL: <code>new</code> এবং <code>unique</code>। এটি পায় <code>name</code>, <code>url</code> এবং শুধু ডেস্কটপে, <code>file</code>.</li>
+        <li><strong>শর্টহ্যান্ড।</strong> <code>obsidian://vault/&lt;vault&gt;/&lt;note&gt;</code> একটির মতোই <code>open</code> লিংক, যেখানে <code>vault</code> এবং <code>file</code>.</li>
+        <li><strong>ভল্ট ID।</strong> Obsidian Help-এর বর্ণনায় এটি প্রতিটি ভল্ট ফোল্ডারের জন্য একটি এলোমেলো ১৬ অক্ষরের কোড, যা ভল্ট সুইচারের কনটেক্সট মেনু থেকে কপি করা যায়।</li>
+      </ul>
+
+      <h2 id="encoding">৩. এনকোডিংয়ের নিয়ম ও সাধারণ ভুল</h2>
+      <p>Obsidian Help বলছে মান অবশ্যই URI এনকোড করা হতে হবে: <code>/</code> হয়ে যায় <code>%2F</code> এবং স্পেস হয়ে যায় <code>%20</code>। বিল্ডার ব্যবহার করে <code>encodeURIComponent</code> প্রতিটি মানের জন্য, এবং এই অক্ষরগুলোও লেখে <code>! ' ( ) *</code> পার্সেন্ট কোড হিসেবেও লেখে, যাতে Markdown লিংকের ভেতরে লিংকটি নিরাপদ থাকে। দুই রূপই একই টেক্সটে ডিকোড হয়।</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>আপনি চান</th><th>ভুল</th><th>সঠিক</th></tr></thead>
+          <tbody>
+            <tr><td>নোট <code>Projects/Roadmap</code></td><td><code>file=Projects/Roadmap</code></td><td><code>file=Projects%2FRoadmap</code></td></tr>
+            <tr><td>ভল্ট <code>My Vault</code></td><td><code>vault=My Vault</code></td><td><code>vault=My%20Vault</code></td></tr>
+            <tr><td>হেডিং টার্গেট</td><td><code>file=Note#Heading</code></td><td><code>file=Note%23Heading</code></td></tr>
+            <tr><td>সার্চ <code>tag:#project</code></td><td><code>query=tag:#project</code></td><td><code>query=tag%3A%23project</code></td></tr>
+            <tr><td>বিষয়বস্তু <code>- [ ] Call Sam &amp; Lee</code></td><td><code>content=- [ ] Call Sam &amp; Lee</code></td><td><code>content=-%20%5B%20%5D%20Call%20Sam%20%26%20Lee</code></td></tr>
+            <tr><td>হেডিংয়ের নিচে append</td><td><code>heading=Inbox</code> একা</td><td><code>append=true&amp;heading=Inbox</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>এনকোড না করা <code>#</code> সবচেয়ে ক্ষতিকর, কারণ এর পরের সবকিছু প্যারামিটার নয়, লিংকের ফ্র্যাগমেন্ট হিসেবে গণ্য হয়। মানের ভেতরে একটি সরাসরি <code>&amp;</code> মানের ভেতরে থাকলে নতুন প্যারামিটার শুরু হয়ে যায়। উপরের পার্সার দুটোই চিহ্নিত করে।</p>
+
+      <h2 id="recipes">৪. রেসিপি: শর্টকাট, Mac লঞ্চার, বুকমার্ক</h2>
+      <h3>iPhone শর্টকাট</h3>
+      <p>উপরে লিংক তৈরি করুন, তারপর Shortcuts অ্যাপে একটি <strong>Open URLs অ্যাকশন</strong> এবং লিঙ্কটি তাতে পেস্ট করুন। শর্টকাট চালালে লিঙ্কটি খোলে, যা Obsidian চালু করে। এটি চালাতে Obsidian-কে খুলতে হবে। এর জন্য <code>new</code>, এবং <code>silent</code> প্যারামিটার Obsidian-কে নতুন নোটটি খুলতে দেয় না।</p>
+      <h3>Mac লঞ্চার</h3>
+      <p>URL খুলতে পারে এমন যেকোনো লঞ্চার লিংকটি চালাতে পারে, Terminal-এর <code>open</code> কমান্ড দিয়ে। লিংকটি একক উদ্ধৃতি চিহ্নের ভেতরে রাখুন, যাতে শেল <code>&amp;</code> একা:</p>
+      <pre class="guide-code"><code>open 'obsidian://daily?vault=My%20Vault&amp;append=true&amp;content=-%20Call%20Sam'</code></pre>
+      <h3>বুকমার্ক</h3>
+      <p>লিংকটি ব্রাউজার বুকমার্কের ঠিকানা হিসেবে পেস্ট করুন, অথবা নোটের ভেতরে বিল্ডারের Markdown লিংক ব্যবহার করুন। এতে ক্লিক করলে আপনার সিস্টেম Obsidian খুলতে বলে। ব্যবহার করুন <strong>লিংক পরীক্ষা করুন</strong> বোতাম ব্যবহার করে সংরক্ষণের আগে লিংক পরীক্ষা করে দেখুন।</p>
+
+      <h2 id="advanced">৫. বিল্ট-ইন URI নাকি Advanced URI প্লাগইন?</h2>
+      <p>বিল্ট-ইন অ্যাকশনগুলো নোট খোলা, নোট তৈরি, হেডিংয়ের নিচে append ও prepend দিয়ে যোগ করা, ডেইলি ও ইউনিক নোট এবং সার্চ কভার করে। এটুকুই দরকার হলে কোনো প্লাগইন লাগে না, এবং উপরের লিংকগুলো Obsidian-এ নিজেই কাজ করে।</p>
+      <p>এই <a href="https://vinzent03.github.io/obsidian-advanced-uri/" target="_blank" rel="noopener">Advanced URI প্লাগইন</a> একটি আলাদা কমিউনিটি প্লাগইন। এর ডকুমেন্টেশনে নেভিগেশন, লেখা, কমান্ড, বুকমার্ক, সেটিংস নেভিগেশন, ফ্রন্টম্যাটার ও সার্চ নিয়ে অংশ আছে; উপরের টেবিলের বেশি কিছু লাগলে সেখানে দেখুন। এর ডক্স সাইট বলছে এটি বন্ধ করে দেওয়া হয়েছে এবং নতুন ডকুমেন্টেশনের দিকে নির্দেশ করে; এর সোর্স আছে <a href="https://github.com/Vinzent03/obsidian-advanced-uri" target="_blank" rel="noopener">GitHub </a>। এর লিংক নিজস্ব প্যারামিটার ব্যবহার করে, তাই এই বিল্ডার সেগুলো যাচাই করে না।</p>
+
+      <h2 id="capture">৬. Obsidian না খুলে ক্যাপচার</h2>
+      <p>একটি Obsidian URI চালাতে Obsidian-কে খুলতে হয়, এবং ভল্টটি Obsidian-এর জানা থাকতে হবে। <a href="/bn/docs/#system-integrations">Vox.md</a> ভিন্নভাবে কাজ করে: এটি Obsidian না খুলে সরাসরি ভল্ট ফোল্ডারে Markdown লেখে, আপনার বেছে নেওয়া হেডিংয়ের নিচে বা চলমান ডেইলি নোটে। ভয়েস ডিভাইসেই ট্রান্সক্রাইব হয়। এটি নিজস্ব <code>voxboard://</code> লিংকও নিবন্ধন করে: যেমন <code>voxboard://capture?text=URL_ENCODED_TEXT</code> সেই টেক্সট সহ একটি খসড়া খোলে, এবং একটি শর্টকাট তা খুলতে পারে।</p>
+      <p>Vox.md Obsidian URI বা Obsidian কমান্ড চালায় না, এবং এটি কোনো Obsidian প্লাগইন নয়। Obsidian-কে সাড়া দিতে হলে উপরের লিংকগুলো ব্যবহার করুন। শুধু সঠিক নোটে টেক্সট রাখাই দরকার হলে Vox.md তা আপনার জন্য সংরক্ষণ করতে পারে। সম্পর্কিত গাইড: <a href="/bn/blog/append-to-obsidian-daily-note-iphone/">iPhone-এ Obsidian ডেইলি নোটে append করুন</a>, <a href="/bn/blog/obsidian-quick-capture-iphone/">iPhone-এ Obsidian দ্রুত ক্যাপচার</a>, <a href="/bn/blog/obsidian-daily-note-template/">ডেইলি নোট টেমপ্লেট জেনারেটর</a>, <a href="/bn/blog/obsidian-capture-templates/">ক্যাপচার টেমপ্লেট</a>, এবং <a href="/bn/compare/vox-md-vs-obsidian-quick-capture/">Obsidian-এর নিজস্ব কুইক ক্যাপচারের সঙ্গে তুলনা</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Obsidian না খুলে তাতে ক্যাপচার করুন</h2>
+        <p>Vox.md আপনার ডিভাইসেই ট্রান্সক্রাইব করে এবং Markdown আপনার Obsidian ভল্টে সেভ করে। রেকর্ডিং, ট্রান্সক্রিপশন ও ক্যাপচারের জন্য Vox.md Unlimited লাগে: যোগ্য অ্যাকাউন্টের জন্য ৭ দিনের বিনামূল্যে ট্রায়ালসহ সাপ্তাহিক বা বার্ষিক সাবস্ক্রিপশন, অথবা একবারের লাইফটাইম ক্রয়। App Store আপনার স্থানীয় মূল্য দেখায়।</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_bn_c78a05b463c6">Obsidian না খুলে তাতে ক্যাপচার করুন</a></p>
+        <p>উপরের URI বিল্ডার অ্যাপ ছাড়াই পুরোপুরি কাজ করে।</p>
+      </section>
+
+      <h2 id="faq">৭. প্রশ্ন</h2>
+      <h3>Obsidian বন্ধ থাকলে কি লিংক কাজ করে?</h3>
+      <p>লিংকটি আপনার সিস্টেমকে Obsidian খুলতে বলে, ফলে সেটি চালু হয়। Obsidian Help বলছে, Windows ও macOS-এ অ্যাপটি একবার চালালে প্রটোকল নিবন্ধিত হয়। Linux-এ দরকার একটি <code>obsidian.desktop</code> ফাইলে।</p>
+      <h3>ভল্টের নাম নাকি ভল্ট ID?</h3>
+      <p>এই <code>vault</code> প্যারামিটার দুটোর যেকোনোটি নেয়। নাম পড়তে সহজ; ID হলো সেই এলোমেলো ১৬ অক্ষরের কোড, যা ভল্ট সুইচারের কনটেক্সট মেনু থেকে কপি করা যায়। দুটি ভল্টের নাম এক হতে পারলে ID-ই ব্যবহার করুন।</p>
+      <h3>হেডিংয়ের নিচে append কেন ব্যর্থ হলো?</h3>
+      <p>তিনটি জিনিস দেখুন। <code>heading</code> এর জন্য দরকার <code>append</code> অথবা <code>prepend</code>; <code>overwrite</code> দুটোর কোনোটি সেট থাকলে উপেক্ষা করা হয়; এবং <code>#</code> অক্ষর বা স্পেস এনকোড করতে হবে। আগে একটি টেস্ট নোটে লিংকটি পরীক্ষা করুন। বিল্ডারের সতর্কতা ও পার্সার প্রথম দুটো ধরে দেয়।</p>
+      <h3>iPhone নাকি ডেস্কটপ?</h3>
+      <p>Obsidian Help অনুযায়ী, <code>paneType=window</code> শুধু ডেস্কটপে পাওয়া যায়, এবং <code>file</code> মান, যা পাঠানো হয় <code>x-success</code> শুধু ডেস্কটপে পাওয়া যায়। এই পেজের বাকি সবকিছু কোনো প্ল্যাটফর্ম সীমাবদ্ধতা ছাড়াই বর্ণনা করা হয়েছে।</p>
+      <h3>কিছু কি আপলোড হয়?</h3>
+      <p>না। এই পেজের একটি স্ক্রিপ্ট আপনার ডিভাইসেই লিংক তৈরি ও যাচাই করে, এবং পেজ কোনো নেটওয়ার্ক অনুরোধ করে না। পেজ রিলোড করলে সব মুছে যায়।</p>
+
+      <h2 id="sources">৮. উৎস</h2>
+      <ul>
+        <li><a href="https://obsidian.md/help/uri" target="_blank" rel="noopener">Obsidian Help-এর Obsidian URI পেজ</a>, যাচাই করা হয়েছে ২০২৬-১২-০২।</li>
+        <li><a href="https://vinzent03.github.io/obsidian-advanced-uri/" target="_blank" rel="noopener">Advanced URI প্লাগইনের ডকুমেন্টেশন</a> এবং এর <a href="https://github.com/Vinzent03/obsidian-advanced-uri" target="_blank" rel="noopener">GitHub রিপোজিটরি</a>, যাচাই করা হয়েছে ২০২৬-১২-০২।</li>
+        <li><a href="https://obsidian.md/help/plugins/daily-notes" target="_blank" rel="noopener">Obsidian Help-এর Daily notes পেজ</a>, যাচাই করা হয়েছে ২০২৬-১২-০২।</li>
+        <li><a href="https://obsidian.md/help/plugins/unique-note" target="_blank" rel="noopener">Obsidian Help-এর Unique note creator পেজ</a>, যাচাই করা হয়েছে ২০২৬-১২-০২।</li>
+        <li><a href="/bn/docs/#system-integrations">Vox.md ডকস: System Integrations</a>, যাচাই করা হয়েছে ২০২৬-১২-০২।</li>
+      </ul>
+
+      <nav class="toc" aria-label="সম্পর্কিত গাইড" id="related"><div class="toc-title">সেটআপ চালিয়ে যান</div><ul>
+        <li><a href="/bn/blog/append-to-obsidian-daily-note-iphone/">iPhone-এ Obsidian ডেইলি নোটে যোগ করুন</a></li>
+        <li><a href="/bn/blog/obsidian-quick-capture-iphone/">iPhone-এ Obsidian দ্রুত ক্যাপচার</a></li>
+        <li><a href="/bn/blog/obsidian-daily-note-template/">Obsidian দৈনিক নোট টেমপ্লেট জেনারেটর</a></li>
+        <li><a href="/bn/blog/obsidian-capture-templates/">পাথ ও টেমপ্লেটের রেসিপি</a></li>
+        <li><a href="/bn/compare/vox-md-vs-obsidian-quick-capture/">Vox.md বনাম Obsidian কুইক ক্যাপচার</a></li>
+      </ul></nav>
+<style>
+.ou-tool:not([hidden]) { display: block; }
+.ou-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 12px 0; }
+.ou-tool [hidden] { display: none; }
+.ou-tool .mt-field input[type="text"], .ou-tool .mt-field textarea, .ou-tool .mt-field select, .ou-tool > .mt-field textarea { font: inherit; font-family: var(--font-mono); font-size: 16px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; width: 100%; box-sizing: border-box; min-height: 44px; }
+.ou-tool input:focus-visible, .ou-tool textarea:focus-visible, .ou-tool select:focus-visible, .ou-output:focus-visible, .ou-presets button:focus-visible, .ou-tool a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ou-tool .mt-option { min-height: 44px; }
+.ou-tool .mt-option input { width: 22px; height: 22px; }
+.ou-tool .mt-actions button, .ou-tool .mt-actions a { font: inherit; font-size: 15px; min-height: 44px; padding: 0 18px; cursor: pointer; display: inline-flex; align-items: center; box-sizing: border-box; }
+.ou-output { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 20rem; overflow: auto; }
+.ou-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.ou-presets button { font: inherit; font-size: 14px; min-height: 44px; padding: 0 14px; cursor: pointer; color: var(--ink); background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; text-align: start; }
+.ou-issues, .ou-notes { padding-inline-start: 1.2em; overflow-wrap: anywhere; }
+.ou-issues li { color: #9a3b00; font-weight: 600; }
+.ou-issues li.ok { color: inherit; font-weight: 400; }
+.ou-parse-cell { font-family: var(--font-mono); overflow-wrap: anywhere; word-break: break-word; }
+</style>
+<script>
+/* Obsidian URI builder and parser. Runs locally: no network requests. */
+(function () {
+  var ACTIONS = {
+    'open': ['vault', 'file', 'path', 'paneType'],
+    'new': ['vault', 'name', 'file', 'path', 'content', 'clipboard', 'silent', 'append', 'prepend', 'overwrite', 'heading', 'spacing', 'paneType', 'x-success', 'x-error'],
+    'daily': ['vault', 'name', 'file', 'path', 'content', 'clipboard', 'silent', 'append', 'prepend', 'overwrite', 'heading', 'spacing', 'paneType', 'x-success', 'x-error'],
+    'unique': ['vault', 'paneType', 'content', 'clipboard', 'x-success', 'x-error'],
+    'search': ['vault', 'query'],
+    'choose-vault': [],
+    'hook-get-address': ['vault', 'x-success', 'x-error']
+  };
+  var PANES = ['none', 'tab', 'split', 'window'];
+  var SPACINGS = ['auto', 'newline', 'inline'];
+  var FLAGS = ['clipboard', 'silent', 'append', 'prepend', 'overwrite'];
+
+  var PRESETS = [
+    { id: 'open-tab', label: 'Open a note in a new tab', o: { action: 'open', vault: 'My Vault', file: 'Projects/Roadmap', paneType: 'tab' } },
+    { id: 'inbox-task', label: 'Append a task under Inbox', o: { action: 'new', vault: 'My Vault', file: 'Inbox', content: '- [ ] Call the dentist', append: true, heading: 'Inbox' } },
+    { id: 'daily-heading', label: 'Append to today’s daily note under a heading', o: { action: 'daily', vault: 'My Vault', content: '- Met Sam about the roadmap', append: true, heading: 'Log' } },
+    { id: 'clipboard-note', label: 'New note from the clipboard, silently', o: { action: 'new', vault: 'My Vault', name: 'Clipped', clipboard: true, silent: true } },
+    { id: 'search-tag', label: 'Search for a tag', o: { action: 'search', vault: 'My Vault', query: 'tag:#project' } }
+  ];
+
+  function enc(v) {
+    return encodeURIComponent(String(v)).replace(/[!'()*]/g, function (c) {
+      return '%' + c.charCodeAt(0).toString(16).toUpperCase();
+    });
+  }
+  function safeDecode(v) {
+    try { return { value: decodeURIComponent(v), ok: true }; } catch (e) { return { value: v, ok: false }; }
+  }
+  function has(map, k) { return Object.prototype.hasOwnProperty.call(map, k) && map[k] !== undefined; }
+  function str(v) { return v === undefined || v === null ? '' : String(v); }
+
+  /* Validate a decoded parameter map for an action. Returns {warnings, notes}; entries are {id, name}. */
+  function check(action, map) {
+    var warnings = [], notes = [];
+    function w(id, name) { warnings.push({ id: id, name: name || '' }); }
+    function n(id) { notes.push({ id: id }); }
+    var known = ACTIONS[action];
+    if (!known) { w('warn-unknown-action', action); return { warnings: warnings, notes: notes }; }
+    Object.keys(map).forEach(function (k) {
+      if (known.indexOf(k) === -1) w('warn-unknown-param', k);
+    });
+    var writes = action === 'new' || action === 'daily';
+    var mode = has(map, 'append') || has(map, 'prepend');
+    if (writes) {
+      if (has(map, 'heading') && !mode) w('warn-heading-mode');
+      if (has(map, 'spacing') && !mode) w('warn-spacing-mode');
+      if (has(map, 'append') && has(map, 'prepend')) w('warn-both-modes');
+      if (has(map, 'overwrite') && mode) w('warn-overwrite-mode');
+      if (has(map, 'name') && has(map, 'file')) n('note-file-name');
+    }
+    if ((writes || action === 'unique') && has(map, 'content') && has(map, 'clipboard')) w('warn-content-clipboard');
+    if (has(map, 'path') && (has(map, 'vault') || has(map, 'file'))) w('warn-path');
+    else if (has(map, 'path')) n('note-path');
+    if (has(map, 'spacing') && SPACINGS.indexOf(map.spacing) === -1) w('warn-spacing-value', map.spacing);
+    if (has(map, 'paneType') && PANES.indexOf(map.paneType) === -1) w('warn-panetype', map.paneType);
+    if (action === 'daily') n('note-daily');
+    if (action === 'unique') n('note-unique');
+    if (action === 'choose-vault') n('note-choose');
+    if (map.paneType === 'window') n('note-window');
+    if (has(map, 'x-success')) n('note-success');
+    if (action !== 'choose-vault' && !has(map, 'vault') && !has(map, 'path')) n('note-vault');
+    return { warnings: warnings, notes: notes };
+  }
+
+  /* Build a link from form-like options. */
+  function build(o) {
+    o = o || {};
+    var action = ACTIONS[o.action] ? o.action : 'open';
+    var known = ACTIONS[action];
+    var map = {}, order = [];
+    function put(k, v) {
+      if (known.indexOf(k) === -1) return;
+      map[k] = v; order.push(k);
+    }
+    var vault = str(o.vault).trim();
+    var file = str(o.file).trim();
+    var name = str(o.name).trim();
+    var path = str(o.path).trim();
+    var extra = [];
+    if (action === 'open') {
+      var th = str(o.targetHeading).trim();
+      var tb = str(o.targetBlock).trim().replace(/^\^/, '');
+      if (file && (th || tb)) file += '#' + (tb ? '^' + tb : th);
+      if (th && tb) extra.push({ id: 'warn-two-targets', name: '' });
+      if (file && !th && !tb && file.indexOf('#') !== -1) extra.push({ id: 'warn-hash-file', name: '' });
+    }
+    if (vault) put('vault', vault);
+    if (file) put('file', file);
+    if (name) put('name', name);
+    if (path) put('path', path);
+    if (str(o.query)) put('query', str(o.query));
+    if (str(o.content)) put('content', str(o.content));
+    FLAGS.forEach(function (f) { if (o[f]) put(f, 'true'); });
+    if (str(o.heading).trim()) put('heading', str(o.heading).trim());
+    if (str(o.spacing)) put('spacing', str(o.spacing));
+    if (str(o.paneType)) put('paneType', str(o.paneType));
+    if (str(o.xSuccess).trim()) put('x-success', str(o.xSuccess).trim());
+    var pairs = order.map(function (k) { return [k, map[k]]; });
+    var query = pairs.map(function (p) { return p[0] + '=' + enc(p[1]); }).join('&');
+    var uri = 'obsidian://' + action + (query ? '?' + query : '');
+    var shorthand = '';
+    if (action === 'open' && vault && file && !path) {
+      shorthand = 'obsidian://vault/' + enc(vault) + '/' + file.split('/').map(enc).join('/');
+    }
+    var result = check(action, map);
+    result.warnings = result.warnings.concat(extra);
+    var label = str(o.label).trim() || 'Open in Obsidian';
+    var shown = o.shorthand && shorthand ? shorthand : uri;
+    var mdLabel = label.replace(/([\\\[\]])/g, '\\$1');
+    var htmlLabel = label.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return {
+      action: action, uri: uri, shorthand: shorthand, output: shown, params: pairs,
+      markdown: '[' + mdLabel + '](' + shown + ')',
+      html: '<a href="' + shown.replace(/&/g, '&amp;') + '">' + htmlLabel + '</a>',
+      warnings: result.warnings, notes: result.notes
+    };
+  }
+
+  /* Decode a link. Returns {ok, action, params: [{key, raw, value}], warnings, notes}. */
+  function parse(input) {
+    var text = str(input).trim();
+    var warnings = [], notes = [];
+    if (!/^obsidian:\/\//i.test(text)) return { ok: false, action: '', params: [], warnings: [{ id: 'not-obsidian', name: '' }], notes: [] };
+    var rest = text.replace(/^obsidian:\/\//i, '');
+    if (/\s/.test(rest)) warnings.push({ id: 'warn-raw-space', name: '' });
+    var hashAt = rest.indexOf('#');
+    if (hashAt !== -1) warnings.push({ id: 'warn-raw-hash', name: '' });
+    var body = hashAt === -1 ? rest : rest.slice(0, hashAt);
+    var q = body.indexOf('?');
+    var head = q === -1 ? body : body.slice(0, q);
+    var queryText = q === -1 ? '' : body.slice(q + 1);
+    var params = [], map = {}, badEncoding = false;
+    function add(key, raw) {
+      var d = safeDecode(raw);
+      if (!d.ok) badEncoding = true;
+      params.push({ key: key, raw: raw, value: d.value });
+      if (has(map, key)) warnings.push({ id: 'warn-duplicate', name: key });
+      map[key] = d.value;
+    }
+    var action = head.replace(/\/+$/, '');
+    if (/^vault\//.test(head)) {
+      /* shorthand: obsidian://vault/<vault>/<file> */
+      var segs = head.slice(6).split('/');
+      var vraw = segs.shift();
+      add('vault', vraw);
+      if (segs.length) add('file', segs.join('/'));
+      action = 'open';
+    } else if (head.charAt(0) === '/') {
+      add('path', head.replace(/^\/+/, '/'));
+      action = 'open';
+    }
+    if (queryText) {
+      queryText.split('&').forEach(function (pair) {
+        if (!pair) return;
+        var eq = pair.indexOf('=');
+        var key = safeDecode(eq === -1 ? pair : pair.slice(0, eq)).value;
+        add(key, eq === -1 ? '' : pair.slice(eq + 1));
+      });
+    }
+    if (badEncoding) warnings.push({ id: 'warn-bad-encoding', name: '' });
+    var checked = check(action, map);
+    return { ok: true, action: action, params: params, map: map, warnings: warnings.concat(checked.warnings), notes: checked.notes };
+  }
+
+  /* Turn a parsed link back into builder options. */
+  function toOptions(parsed) {
+    var m = parsed.map || {};
+    var o = { action: ACTIONS[parsed.action] ? parsed.action : 'open' };
+    ['vault', 'file', 'name', 'path', 'query', 'content', 'heading', 'spacing', 'paneType'].forEach(function (k) { if (has(m, k)) o[k] = m[k]; });
+    if (has(m, 'x-success')) o.xSuccess = m['x-success'];
+    FLAGS.forEach(function (f) { if (has(m, f)) o[f] = true; });
+    return o;
+  }
+
+  var api = { build: build, parse: parse, check: check, toOptions: toOptions, presets: PRESETS, actions: ACTIONS, encode: enc };
+  if (typeof window !== 'undefined') window.voxUri = api;
+
+  var root = document.getElementById('ou-tool');
+  if (!root) return;
+  var form = document.getElementById('ou-form');
+  var code = document.getElementById('ou-output-code');
+  var status = document.getElementById('ou-status');
+  var test = document.getElementById('ou-test');
+
+  function message(id, fill) {
+    var el = document.querySelector('#ou-messages [data-message="' + id + '"]');
+    var text = el ? el.textContent : '';
+    if (fill) Object.keys(fill).forEach(function (k) { text = text.split('{' + k + '}').join(fill[k]); });
+    return text;
+  }
+  function say(text, target) {
+    var el = target || status;
+    el.textContent = '';
+    window.setTimeout(function () { el.textContent = text; }, 30);
+  }
+  function fillList(list, items, emptyId) {
+    list.textContent = '';
+    items.forEach(function (it) {
+      var li = document.createElement('li');
+      li.textContent = message(it.id, { name: it.name });
+      list.appendChild(li);
+    });
+    if (!items.length && emptyId) {
+      var ok = document.createElement('li');
+      ok.className = 'ok';
+      ok.textContent = message(emptyId);
+      list.appendChild(ok);
+    }
+  }
+  function options() {
+    var f = form.elements;
+    var o = {};
+    ['action', 'vault', 'file', 'name', 'path', 'targetHeading', 'targetBlock', 'query', 'content', 'heading', 'spacing', 'paneType', 'xSuccess', 'label'].forEach(function (k) { o[k] = f[k].value; });
+    FLAGS.concat(['shorthand']).forEach(function (k) { o[k] = f[k].checked; });
+    return o;
+  }
+  function setOptions(o) {
+    var f = form.elements;
+    ['action', 'vault', 'file', 'name', 'path', 'targetHeading', 'targetBlock', 'query', 'content', 'heading', 'spacing', 'paneType', 'xSuccess'].forEach(function (k) { f[k].value = o[k] || (k === 'action' ? 'open' : ''); });
+    FLAGS.forEach(function (k) { f[k].checked = !!o[k]; });
+    f.shorthand.checked = false;
+    update();
+  }
+  function applyVisibility() {
+    var action = form.elements.action.value;
+    var els = root.querySelectorAll('[data-actions]');
+    for (var i = 0; i < els.length; i++) {
+      els[i].hidden = els[i].getAttribute('data-actions').split(' ').indexOf(action) === -1;
+    }
+  }
+  function update() {
+    applyVisibility();
+    var r = build(options());
+    code.textContent = r.output;
+    test.setAttribute('href', r.output);
+    document.getElementById('ou-markdown').textContent = r.markdown;
+    document.getElementById('ou-html').textContent = r.html;
+    fillList(document.getElementById('ou-warnings'), r.warnings, 'no-warnings');
+    fillList(document.getElementById('ou-notes'), r.notes);
+    var actionNote = document.getElementById('ou-action-note');
+    var first = r.notes.filter(function (x) { return /^note-(daily|unique|choose)$/.test(x.id); })[0];
+    actionNote.textContent = first ? message(first.id) : '';
+  }
+  function parseUpdate() {
+    var input = document.getElementById('ou-parse-input');
+    var wrap = document.getElementById('ou-parse-wrap');
+    var body = document.getElementById('ou-parse-body');
+    var pst = document.getElementById('ou-parse-status');
+    var list = document.getElementById('ou-parse-warnings');
+    var load = document.getElementById('ou-parse-load');
+    body.textContent = '';
+    if (!input.value.trim()) {
+      pst.textContent = message('parse-none'); wrap.hidden = true; list.textContent = ''; load.hidden = true; return;
+    }
+    var p = parse(input.value);
+    if (!p.ok) {
+      pst.textContent = ''; wrap.hidden = true; load.hidden = true;
+      fillList(list, p.warnings);
+      return;
+    }
+    pst.textContent = message('parse-action', { action: p.action || '(none)' }) + (p.params.length ? '' : ' ' + message('parse-noparams'));
+    wrap.hidden = !p.params.length;
+    p.params.forEach(function (x) {
+      var tr = document.createElement('tr');
+      [x.key, x.raw, x.value].forEach(function (t) {
+        var td = document.createElement('td');
+        td.className = 'ou-parse-cell';
+        td.textContent = t;
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+    fillList(list, p.warnings.concat(p.notes), 'parse-clean');
+    load.hidden = !ACTIONS[p.action];
+  }
+
+  PRESETS.forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = p.label;
+    b.addEventListener('click', function () { setOptions(p.o); say(message('preset-loaded')); });
+    document.getElementById('ou-presets').appendChild(b);
+  });
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+  document.getElementById('ou-clear').addEventListener('click', function () {
+    setOptions({ action: 'open' });
+    say(message('cleared'));
+  });
+  document.getElementById('ou-parse-input').addEventListener('input', parseUpdate);
+  document.getElementById('ou-parse-load').addEventListener('click', function () {
+    var p = parse(document.getElementById('ou-parse-input').value);
+    if (p.ok) { setOptions(toOptions(p)); say(message('loaded')); }
+  });
+  document.getElementById('ou-copy').addEventListener('click', function () {
+    var text = code.textContent;
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      say(message(ok ? 'copied' : 'copy-failed'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  document.getElementById('ou-nojs').hidden = true;
+  root.hidden = false;
+  document.getElementById('ou-parse-load').hidden = true;
+  setOptions(PRESETS[0].o);
+  parseUpdate();
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/bn/">হোম</a></li>
+        <li><a href="/bn/docs/">নথি</a></li>
+        <li><a href="/bn/blog/">গাইড</a></li>
+        <li><a href="/bn/compare/">তুলনা করুন</a></li>
+        <li><a href="/bn/privacy.html">গোপনীয়তা</a></li>
+        <li><a href="/bn/terms.html">শর্তাবলি</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">সহায়তা</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_bn_c78a05b463c6">App Store</a></li>
+      </ul>
+      <div class="footer-copy">© ২০২৬ Vox.md · স্থানীয় নোটের দ্রুত ক্যাপচার · বিষয়বস্তু আপলোড নেই।</div>
+    </div>
+  <details class="language-switcher"><summary>ভাষা</summary><ul><li><a href="/blog/obsidian-uri-builder/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-uri-builder/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-uri-builder/" lang="bn" hreflang="bn" aria-current="page">বাংলা</a></li><li><a href="/de/blog/obsidian-uri-builder/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-uri-builder/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-uri-builder/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-uri-builder/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-uri-builder/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-uri-builder/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-uri-builder/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-uri-builder/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-uri-builder/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-uri-builder/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-uri-builder/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-uri-builder/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-uri-builder/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-uri-builder/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-uri-builder/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-uri-builder/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-uri-builder/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-uri-builder/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-uri-builder/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-uri-builder/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

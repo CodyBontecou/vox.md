@@ -340,6 +340,7 @@ tags:
       <p>由于它们读取文件名，因此即使你为另一天创建笔记，也会匹配该笔记的日期。最后一个参数中的格式必须与你的文件名格式一致。如果日期格式含有斜杠，生成器会使用最后一个斜杠之后的部分，也就是文件名。请参阅 Templater <a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">date 模块</a>使用核心模板。有关设置、完整命令列表和更多示例，请阅读 <a href="/zh-hans/blog/obsidian-templater/">Obsidian Templater 速查表</a>.</p>
 
       <h2 id="capture">5. 用 iPhone 或 Mac 添加到今天的笔记</h2>
+      <p>如果想改用链接向今天的笔记添加内容， <a href="/zh-hans/blog/obsidian-uri-builder/">Obsidian URI 构建器</a> 生成一个 <code>obsidian://daily</code> 链接，其中带有 append 和标题。</p>
       <p>模板给笔记定下结构。Vox.md 可以在一天中向其中添加内容：说出或输入一个想法，它就会保存到当天的笔记中。语音在你的设备上转录。在采集预设中，选择 <strong>滚动笔记</strong> 配合 <strong>每日</strong> 周期，路径类似 <code>Journal/{period}.md</code>。在每日周期下， <code>{period}</code> 解析为日期，例如 <code>2026-11-21</code>.</p>
       <p>选择 <strong>头条</strong> 位置，以及模板中的标题，例如 <code>## Inbox</code>，新条目会添加在其下方。如果缺少该标题，请选择 <strong>显示错误</strong> 或 <strong>创建标题</strong>。添加条目前缀，例如 <code>- </code> ，使每次采集成为一个列表项；生成器中的收件箱章节使用同样的项目符号。</p>
       <p>Vox.md 向文件写入时不会应用你的 Obsidian 模板。如果你想使用模板，请先在 Obsidian 中打开今天的笔记，再发送采集内容。路径必须指向 Obsidian 使用的文件，因此请保持 <code>YYYY-MM-DD</code> 文件名，除非你已确认两者匹配。 <a href="/zh-hans/blog/append-to-obsidian-daily-note-iphone/">将文字和语音添加到 Obsidian 每日笔记</a> 介绍了完整设置，而 <a href="/zh-hans/docs/#presets">路线参考</a> 列出了这些选项。</p>
