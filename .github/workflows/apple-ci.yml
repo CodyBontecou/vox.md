@@ -14,9 +14,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Run `ios-tests` on the owner's Mac mini when its runner is online, and on
-  # GitHub's hosted `xcode-27` image otherwise (#309). Hosted macOS jobs were
-  # being dropped for lack of capacity. As written, this workflow sends fork
+  # Run `ios-tests`, `macos-build` and `watch-build` on the owner's Mac mini
+  # when its runner is online, and on GitHub's hosted `xcode-27` image
+  # otherwise (#309). Hosted macOS jobs were being dropped for lack of
+  # capacity. The mini has one runner, so its jobs run one after another. As written, this workflow sends fork
   # and Dependabot runs to hosted machines. That is not a security boundary:
   # a fork's pull_request run uses the fork's copy of this file, which can name
   # the mini's labels directly. What keeps fork code off the mini is the
@@ -44,7 +45,7 @@ jobs:
           pick() {
             echo "macos=$1" >> "$GITHUB_OUTPUT"
             echo "where=$2" >> "$GITHUB_OUTPUT"
-            echo "ios-tests runs on: $2 ($3)"
+            echo "mini-eligible macOS jobs run on: $2 ($3)"
             exit 0
           }
           [ "$SAME_REPO" = true ] || pick "$hosted" hosted "pull request from a fork"
@@ -238,13 +239,23 @@ jobs:
           rm -rf build
 
   macos-build:
-    runs-on: xcode-27
-    timeout-minutes: 60
+    needs: pick-runner
+    runs-on: ${{ fromJSON(needs.pick-runner.outputs.macos) }}
+    # On the mini the job may first wait for ios-tests or watch-build (one runner).
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Select Xcode 27.2
         run: ./scripts/ci/select-xcode.sh 27.2
+      - name: Choose the build folder
+        run: |
+          # The mini reuses one DerivedData folder for this job; hosted runs start clean.
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
+            echo "VOX_DERIVED=$HOME/ci-derived/vox-macos-build" >> "$GITHUB_ENV"
+          else
+            echo "VOX_DERIVED=$RUNNER_TEMP/Voxboard-macOS" >> "$GITHUB_ENV"
+          fi
       - name: Build macOS app
         run: |
           set -o pipefail
@@ -254,7 +265,7 @@ jobs:
             -scheme 'Voxboard Mac' \
             -configuration Debug \
             -destination 'platform=macOS' \
-            -derivedDataPath "$RUNNER_TEMP/Voxboard-macOS" \
+            -derivedDataPath "$VOX_DERIVED" \
             -disableAutomaticPackageResolution \
             -onlyUsePackageVersionsFromResolvedFile \
             CODE_SIGNING_ALLOWED=NO \
@@ -269,15 +280,31 @@ jobs:
           name: voxboard-macos-build-diagnostics
           path: build/logs/macos-build.log
           retention-days: 14
+      - name: Remove build output (mini)
+        if: ${{ always() && runner.environment == 'self-hosted' }}
+        run: rm -rf build
 
   watch-build:
-    runs-on: xcode-27
-    timeout-minutes: 75
+    needs: pick-runner
+    runs-on: ${{ fromJSON(needs.pick-runner.outputs.macos) }}
+    # On the mini the job may first wait for the other mini jobs (one runner)
+    # and then up to 45 min for a simulator slot.
+    timeout-minutes: 150
     steps:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Select Xcode 27.2
         run: ./scripts/ci/select-xcode.sh 27.2
+      - name: Choose the build folders
+        run: |
+          # The mini reuses one DerivedData folder per build; hosted runs start clean.
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
+            base="$HOME/ci-derived"
+          else
+            base="$RUNNER_TEMP"
+          fi
+          echo "VOX_DERIVED_TESTS=$base/vox-watch-tests" >> "$GITHUB_ENV"
+          echo "VOX_DERIVED_BUILD=$base/vox-watch-build" >> "$GITHUB_ENV"
       - name: Select Watch simulator
         id: watch-simulator
         shell: bash
@@ -302,9 +329,13 @@ jobs:
                           print(d["udid"]); sys.exit(0)
           sys.exit(1)
           EOF
-          ) || { echo "::error::No available Apple Watch simulator for watchOS SDK $sdk"; exit 1; }
+          ) || { echo "::error::No available Apple Watch simulator for watchOS SDK $sdk (on the mini: install the watchOS $sdk simulator runtime)"; exit 1; }
           echo "Using watchOS $sdk simulator $udid"
           echo "destination=platform=watchOS Simulator,id=$udid" >> "$GITHUB_OUTPUT"
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - name: Reserve a simulator slot (mini)
+        if: ${{ runner.environment == 'self-hosted' }}
+        run: ./scripts/ci/device-slot.sh request "vox-${{ github.run_id }}-${{ github.run_attempt }}-watch-build" "${{ steps.watch-simulator.outputs.udid }}" 45
       - name: Run Watch codec tests
         run: |
           set -o pipefail
@@ -314,7 +345,7 @@ jobs:
             -scheme 'Voxboard Watch Tests' \
             -configuration Debug \
             -destination '${{ steps.watch-simulator.outputs.destination }}' \
-            -derivedDataPath "$RUNNER_TEMP/Voxboard-Watch-Tests" \
+            -derivedDataPath "$VOX_DERIVED_TESTS" \
             -resultBundlePath "$PWD/build/test-results/Voxboard-Watch.xcresult" \
             -disableAutomaticPackageResolution \
             -onlyUsePackageVersionsFromResolvedFile \
@@ -332,7 +363,7 @@ jobs:
             -scheme 'Voxboard Watch' \
             -configuration Debug \
             -destination 'generic/platform=watchOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/Voxboard-Watch" \
+            -derivedDataPath "$VOX_DERIVED_BUILD" \
             -disableAutomaticPackageResolution \
             -onlyUsePackageVersionsFromResolvedFile \
             CODE_SIGNING_ALLOWED=NO \
@@ -350,6 +381,12 @@ jobs:
             build/logs/watch-tests.log
             build/test-results/Voxboard-Watch.xcresult
           retention-days: 14
+      - name: Shut down the simulator and remove build output (mini)
+        if: ${{ always() && runner.environment == 'self-hosted' }}
+        run: |
+          udid='${{ steps.watch-simulator.outputs.udid }}'
+          if [ -n "$udid" ]; then xcrun simctl shutdown "$udid" 2>/dev/null || true; fi
+          rm -rf build
 
   # Apply the checked-in StoreKit test plan before host-app startup so a clean
   # simulator cannot bind StoreKit to Sandbox before SKTestSession begins.
