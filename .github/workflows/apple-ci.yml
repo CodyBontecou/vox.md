@@ -268,17 +268,27 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          device_line=$(xcrun simctl list devices available watchOS | grep -E 'Apple Watch' | head -n 1 || true)
-          if [[ -z "$device_line" ]]; then
-            echo '::error::No available watchOS Simulator device found'
-            exit 1
-          fi
-          udid=$(sed -nE 's/.*\(([0-9A-Fa-f-]+)\).*/\1/p' <<<"$device_line")
-          if [[ -z "$udid" ]]; then
-            echo "::error::Could not parse Watch simulator UDID from: $device_line"
-            exit 1
-          fi
-          echo "Using simulator: $device_line"
+          # Pick an Apple Watch whose watchOS runtime matches the selected
+          # Xcode's watchOS Simulator SDK; the first listed watch can belong to
+          # a runtime this Xcode cannot test on (seen on the xcode-27 image).
+          sdk=$(xcrun --sdk watchsimulator --show-sdk-version)
+          xcrun simctl list runtimes --json > "$RUNNER_TEMP/watch-runtimes.json"
+          xcrun simctl list devices available --json > "$RUNNER_TEMP/watch-devices.json"
+          udid=$(python3 - "$sdk" "$RUNNER_TEMP/watch-runtimes.json" "$RUNNER_TEMP/watch-devices.json" <<'EOF'
+          import json, sys
+          def v(x):
+              p = tuple(int(n) for n in x.split("."))
+              return p + (0,) * (3 - len(p))
+          sdk, runtimes, devices = sys.argv[1], json.load(open(sys.argv[2]))["runtimes"], json.load(open(sys.argv[3]))["devices"]
+          for r in runtimes:
+              if r.get("identifier", "").startswith("com.apple.CoreSimulator.SimRuntime.watchOS-") and r.get("isAvailable") and v(r["version"]) == v(sdk):
+                  for d in devices.get(r["identifier"], []):
+                      if d.get("isAvailable") and d.get("name", "").startswith("Apple Watch"):
+                          print(d["udid"]); sys.exit(0)
+          sys.exit(1)
+          EOF
+          ) || { echo "::error::No available Apple Watch simulator for watchOS SDK $sdk"; exit 1; }
+          echo "Using watchOS $sdk simulator $udid"
           echo "destination=platform=watchOS Simulator,id=$udid" >> "$GITHUB_OUTPUT"
       - name: Run Watch codec tests
         run: |
