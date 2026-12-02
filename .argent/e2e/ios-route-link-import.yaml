@@ -1,0 +1,145 @@
+# Issue #300: a shared Route link imports the Route and asks for its folder.
+#
+# Contract:
+#  - Opening voxboard://route-import?d=<payload> (what the https://vox.isolated.tech/r
+#    page's "Open in Vox.md" button opens) shows the Add Route sheet with the route
+#    name and "Pick the Team Notes folder (it may be under Shared)".
+#  - Add Route saves the Route with no destination, selects it in the composer and
+#    opens the Files folder picker right away.
+#  - Cancelling the picker leaves the sheet on "Destination Not Configured" with the
+#    folder hint and Choose Folder; Later returns to the composer on the new Route,
+#    whose path reads "Set up destination".
+#
+# Prerequisites: iOS simulator (iPhone 17 size) with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed and microphone access already granted (accept the
+#   prompt once; a system alert hides the app's tree). `-VoxScreenshotReset` wipes app
+#   data, `--localization-screenshot` skips the first-run paywall and
+#   `-VoxAdaptiveSeedDemo` installs the demo vault and starter routes.
+# Payload: a synthetic Route ("Shared Standup", daily note Standups/{period}.md,
+#   folder hint "Team Notes") encoded as base64url JSON, schema version 1.
+# Side effects: resets the app's data on every run and adds the "Shared Standup"
+#   Route. No folder is picked and nothing is written to a vault.
+# Selectors: the runner's directive tree lacks the system "Open in Vox.md?" alert,
+#   the import sheet and the Files picker (as with the composer in
+#   capture-route-label-suffix.yaml), so checks stay raw `tool: await-ui-element`
+#   steps on accessibility ids, and taps are coordinates for an iPhone 17 simulator,
+#   each commented with the element it hits.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG, reset, unlocked, demo routes). Expect the composer
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - --localization-screenshot
+          - 01-quick-capture
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_route_pill_selected
+      timeoutMs: 20000
+  - await: { idle: true }
+  - echo: Composer shown. Open a shared "Shared Standup" Route link
+      (voxboard://route-import, synthetic route, folder hint Team Notes). Expect
+      iOS to ask to open it in Vox.md
+  - tool: open-url
+    args:
+      url: voxboard://route-import?d=eyJzY2hlbWFWZXJzaW9uIjoxLCJvcmlnaW5JRCI6ImN1c3RvbS1lMmUtc2hhcmVkLXN0YW5kdXAiLCJmb2xkZXJIaW50IjoiVGVhbSBOb3RlcyIsInJvdXRlIjp7Im5hbWUiOiJTaGFyZWQgU3RhbmR1cCIsInN5bWJvbE5hbWUiOiJwZXJzb24uMiIsInN0YXRpY0Zyb250bWF0dGVyIjp7InR5cGUiOiJzdGFuZHVwIn0sInRyYW5zY3JpcHRQcm9wZXJ0eU5hbWUiOiIiLCJpbmNsdWRlVHJhbnNjcmlwdEluQm9keSI6dHJ1ZSwibWV0YWRhdGFTY29wZSI6ImRvY3VtZW50IiwicG9zdFByb2Nlc3NpbmdNb2RlIjoiY2xlYW4iLCJjdXN0b21Qb3N0UHJvY2Vzc2luZ0luc3RydWN0aW9uIjoiIiwic3BlYWtlckRpYXJpemF0aW9uRW5hYmxlZCI6ZmFsc2UsImNhcHR1cmVQcm9jZXNzaW5nRW5hYmxlZCI6ZmFsc2UsImdlbmVyYXRlSW1hZ2VBbHRUZXh0IjpmYWxzZSwiY2FwdHVyZVByb2Nlc3NpbmdTY29wZSI6ImJvdGgiLCJjYXB0dXJlUHJvbXB0IjoiIiwiYXVkaW9TYXZlTW9kZSI6Im9mZiIsImF1ZGlvRmlsZW5hbWVUZW1wbGF0ZSI6IiIsImF0dGFjaG1lbnRzRm9sZGVyTmFtZSI6ImF0dGFjaG1lbnRzIiwidHJhbnNjcmlwdGlvbkVuYWJsZWQiOnRydWUsInlhbWxQcm9wZXJ0aWVzIjpbXSwiZW1iZWRBdWRpb0luTWFya2Rvd24iOmZhbHNlLCJhdWRpb0VtYmVkUGxhY2VtZW50IjoiYm90dG9tIn0sImRlc3RpbmF0aW9uIjp7Im5vdGVUYXJnZXQiOnsia2luZCI6InJvbGxpbmdOb3RlIiwicGF0aFRlbXBsYXRlIjoiU3RhbmR1cHMve3BlcmlvZH0ubWQiLCJwZXJpb2QiOiJkYWlseSJ9LCJwbGFjZW1lbnQiOnsia2luZCI6ImFwcGVuZCJ9LCJlbnRyeVByZWZpeCI6IiIsImVudHJ5U3VmZml4IjoiIiwiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJyZXRyeVByb3RlY3Rpb25FbmFibGVkIjpmYWxzZX19
+  # "Open" in the system "Open in “Vox.md”?" alert (no id; outside the app's tree).
+  - tool: gesture-tap
+    args:
+      x: 0.684
+      y: 0.5425
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_import_add
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_import_folder_hint
+      expectedText: Team Notes
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_import_name
+      expectedText: Shared Standup
+      timeoutMs: 5000
+  - await: { idle: true }
+  - echo: Add Route sheet shows the route name and the Team Notes folder hint. Tap
+      Add Route; expect the folder picker to open right away
+  # Add Route (id route_import_add), the first full-width button on the sheet.
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.5655
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: DOCPicker.actionButton
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: The folder picker opened right after Add Route. Cancel it; expect the
+      Destination Not Configured step with the folder hint
+  # Cancel (X) in the Files picker's top bar.
+  - tool: gesture-tap
+    args:
+      x: 0.3535
+      y: 0.1255
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_import_destination_prompt
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_import_folder_hint
+      expectedText: Pick the Team Notes folder
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_import_choose_folder
+      timeoutMs: 5000
+  - await: { idle: true }
+  - echo: Folder step shows Destination Not Configured and the Team Notes hint. Tap
+      Later; expect the composer on Shared Standup with no destination yet
+  # Later (id route_import_later), the second button on the folder step.
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.4385
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_pill_selected
+      expectedText: Shared Standup
+      textMatch: equals
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_path
+      expectedText: Set up destination
+      timeoutMs: 10000

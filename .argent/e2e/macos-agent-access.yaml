@@ -1,0 +1,59 @@
+# Vox.md for Mac: Speak on a Mac with no microphone, and the Agent access switch.
+#
+# Prerequisites:
+# - A Mac with NO audio input device (the Mac mini dev host). On a Mac with a
+#   microphone, Speak starts a real recording and step "No microphone found" fails.
+# - A Debug build (`-VoxScreenshotUnlocked` is DEBUG-only and unlocks recording for
+#   this launch). Build with ENABLE_HARDENED_RUNTIME=NO so argent can drive it.
+# - Agent access starts OFF (Settings → General).
+#
+# Regression covered: clicking Speak with no input device raised an Objective-C
+# exception inside AVAudioEngine, which AppKit swallowed mid-task; the app then
+# crashed in swift_task_isCurrentExecutor on the next redraw.
+#
+# Side effects: shows the "No microphone found" banner in Capture; turns Agent
+# access on and back off (ends OFF); leaves the Settings window open.
+version: 2
+requires:
+  platform: macos
+steps:
+  - echo: Restart Vox.md (debug unlocked); expect the Capture window
+  - launch:
+      macos:
+        app: bontecou.Voxboard
+        args:
+          - -VoxScreenshotUnlocked
+  - await: { visible: { id: mac_capture_record }, timeout: 15000 }
+  - await: { idle: true }
+
+  - echo: Click Speak on a Mac with no microphone; expect an error, not a crash
+  - tap: { id: mac_capture_record }
+  - await: { visible: { text: No microphone found }, timeout: 5000 }
+
+  - echo: Open Settings > General; expect the Agent access checkbox (off)
+  - tool: menu-bar
+    args:
+      action: choose
+      path:
+        - Vox.md
+        - Settings…
+  # Kept raw: the Settings window is not in the runner's leaf-only tree.
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: com_apple_SwiftUI_Settings_window
+      timeoutMs: 10000
+  # The window title is also "General", so match the tab button by role too.
+  - tap: { text: General, role: button }
+  - await: { visible: { id: agent-access-toggle }, timeout: 5000 }
+  - await: { idle: true }
+  - assert: { text: { in: { id: agent-access-toggle }, contains: transcripts 0 } }
+
+  - echo: Turn Agent access on; expect the checkbox checked
+  - tap: { id: agent-access-toggle }
+  - await: { text: { in: { id: agent-access-toggle }, contains: transcripts 1 }, timeout: 5000 }
+
+  - echo: Turn Agent access back off (restore state); expect the checkbox unchecked
+  - tap: { id: agent-access-toggle }
+  - await: { text: { in: { id: agent-access-toggle }, contains: transcripts 0 }, timeout: 5000 }
