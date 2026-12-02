@@ -213,7 +213,19 @@ jobs:
             build/logs/ios-simulator.json
             build/logs/ios-test-summary.json
             build/logs/ios-test-tree.json
-            build/test-results/Voxboard-iOS.xcresult
+          retention-days: 14
+      # The result bundle is large (coverage). From the mini's home uplink it
+      # stalled the upload for 30 min and failed a green run (#310), so the mini
+      # uploads it only when tests fail, and a stalled upload there is a warning.
+      # The summary and test tree above already record a passing run.
+      - name: Upload iOS result bundle
+        if: ${{ !cancelled() && (failure() || runner.environment != 'self-hosted') }}
+        continue-on-error: ${{ runner.environment == 'self-hosted' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: voxboard-ios-test-results-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/test-results/Voxboard-iOS.xcresult
+          if-no-files-found: ignore
           retention-days: 14
       - name: Shut down the simulator and remove build output (mini)
         if: ${{ always() && runner.environment == 'self-hosted' }}
