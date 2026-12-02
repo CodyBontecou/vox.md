@@ -2,14 +2,17 @@
 
 ## Where the macOS jobs run (#309)
 
-`swift-package-tests` and `ios-tests` run on the owner's Mac mini when its
+`ios-tests` runs on the owner's Mac mini when its
 self-hosted runner (labels `self-hosted`, `macOS`, `ARM64`, `vox-mini`) is
 online, and on GitHub's hosted `xcode-27` image otherwise. The `pick-runner`
 job decides, using the `VOX_CI_RUNNER_TOKEN` secret (a fine-grained token for
 this repository with Administration: read) to ask GitHub whether the runner is
 online. Runs from forks and Dependabot never receive that secret, so they
-always use hosted machines and never run on the mini. `macos-build`,
-`watch-build` and `storekit-tests` always run hosted on `xcode-27`.
+always use hosted machines and never run on the mini. `swift-package-tests`,
+`macos-build`, `watch-build` and `storekit-tests` always run hosted on
+`xcode-27`. `swift-package-tests` stays hosted because its bookmark tests need
+a logged-in (Aqua) session for security-scoped bookmarks, and the mini's runner
+is a background LaunchDaemon with no login session.
 
 All Apple jobs use Xcode 27.2 (`scripts/ci/select-xcode.sh` sets
 `DEVELOPER_DIR`, so no `sudo` is needed on the mini). On the mini, `ios-tests`

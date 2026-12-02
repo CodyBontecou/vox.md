@@ -65,8 +65,9 @@ jobs:
         run: ./scripts/test-project-contracts.sh
 
   swift-package-tests:
-    needs: pick-runner
-    runs-on: ${{ fromJSON(needs.pick-runner.outputs.macos) }}
+    # Hosted only: the bookmark tests need a logged-in (Aqua) session for
+    # security-scoped bookmarks, which the mini's background runner lacks.
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - name: Checkout
@@ -85,9 +86,6 @@ jobs:
         run: swift run --package-path Packages/VoxboardShared VoxboardPersistenceFixtures --validate
       - name: Run shared package tests
         run: swift test --package-path Packages/VoxboardShared
-      - name: Remove build output (mini)
-        if: ${{ always() && runner.environment == 'self-hosted' }}
-        run: rm -rf Packages/VoxboardShared/.build
 
   ios-tests:
     needs: pick-runner
