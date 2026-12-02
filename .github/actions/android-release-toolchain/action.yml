@@ -1,0 +1,59 @@
+name: Android release toolchain
+description: >-
+  Installs the exact governed toolchain the Android release jobs build with: a task-owned Android
+  SDK under RUNNER_TEMP, Temurin 21, Rust 1.97.1 with the Android targets, cargo-ndk 4.1.2, and the
+  hash-checked command-line tools with the pinned SDK, NDK and CMake packages. Shared by
+  android-release.yml and android-play-release.yml so the two release paths cannot drift.
+runs:
+  using: composite
+  steps:
+    - name: Use a task-owned Android SDK
+      shell: bash
+      run: |
+        echo "ANDROID_HOME=$RUNNER_TEMP/android-sdk" >> "$GITHUB_ENV"
+        echo "ANDROID_SDK_ROOT=$RUNNER_TEMP/android-sdk" >> "$GITHUB_ENV"
+
+    - name: Select exact Temurin JDK
+      uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.4
+      with:
+        distribution: temurin
+        java-version: '21'
+
+    - name: Install exact governed Rust and Android targets
+      uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+      with:
+        toolchain: 1.97.1
+        targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android
+
+    - name: Install exact cargo-ndk
+      shell: bash
+      run: cargo +1.97.1 install cargo-ndk --version 4.1.2 --locked
+
+    - name: Install exact Android command-line tools and SDK packages
+      shell: bash
+      run: |
+        set -euo pipefail
+        archive="$RUNNER_TEMP/commandlinetools-linux-15859902_latest.zip"
+        extracted="$RUNNER_TEMP/android-command-line-tools-22.0"
+        curl --fail --location --proto '=https' --tlsv1.2 \
+          --output "$archive" \
+          'https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip'
+        printf '%s  %s\n' \
+          '4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583' \
+          "$archive" | sha256sum --check --strict
+        rm -rf "$ANDROID_SDK_ROOT" "$extracted"
+        mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools/22.0" "$extracted"
+        unzip -q "$archive" -d "$extracted"
+        mv "$extracted/cmdline-tools/"* "$ANDROID_SDK_ROOT/cmdline-tools/22.0/"
+        sdkmanager="$ANDROID_SDK_ROOT/cmdline-tools/22.0/bin/sdkmanager"
+        test -x "$sdkmanager"
+        yes | "$sdkmanager" --sdk_root="$ANDROID_SDK_ROOT" --licenses >/dev/null || true
+        "$sdkmanager" --sdk_root="$ANDROID_SDK_ROOT" \
+          'platforms;android-37.0' \
+          'build-tools;36.0.0' \
+          'ndk;27.1.12297006' \
+          'cmake;3.22.1'
+        ndk_path="$ANDROID_SDK_ROOT/ndk/27.1.12297006"
+        test -f "$ndk_path/source.properties"
+        echo "ANDROID_NDK_HOME=$ndk_path" >> "$GITHUB_ENV"
+        echo "ANDROID_NDK_ROOT=$ndk_path" >> "$GITHUB_ENV"

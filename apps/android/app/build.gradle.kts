@@ -12,6 +12,23 @@ val releaseSigningEnvironment = mapOf(
 )
 val hasCompleteReleaseSigning = releaseSigningEnvironment.values.all { !it.isNullOrBlank() }
 
+// Optional release-version override; see defaultConfig. Both properties or neither.
+data class ReleaseVersionOverride(val code: Int?, val name: String?)
+val releaseVersionOverride = run {
+    val code = providers.gradleProperty("voxVersionCode").orNull?.takeIf { it.isNotBlank() }
+    val name = providers.gradleProperty("voxVersionName").orNull?.takeIf { it.isNotBlank() }
+    check((code == null) == (name == null)) { "set both voxVersionCode and voxVersionName, or neither" }
+    if (code != null && name != null) {
+        val parsed = requireNotNull(code.toIntOrNull()?.takeIf { it in 1 until 1_000_000 }) {
+            "voxVersionCode must be an integer from 1 to 999999 (Wear adds 1,000,000): $code"
+        }
+        require(Regex("""\d+\.\d+\.\d+""").matches(name)) { "voxVersionName must be MAJOR.MINOR.PATCH: $name" }
+        ReleaseVersionOverride(parsed, name)
+    } else {
+        ReleaseVersionOverride(null, null)
+    }
+}
+
 val physicalProvenance by tasks.registering(Exec::class) {
     val script = rootProject.file("scripts/physical_capture_provenance.py")
     inputs.file(script)
@@ -34,6 +51,11 @@ android {
         applicationId = "md.vox.android"
         versionCode = 10
         versionName = "3.0.4"
+        // The Android Play release workflow sets the version from its inputs
+        // (-PvoxVersionCode / -PvoxVersionName) instead of a bump commit. Unset, the committed
+        // values above apply, so local and tag-release builds are unchanged.
+        releaseVersionOverride.code?.let { versionCode = it }
+        releaseVersionOverride.name?.let { versionName = it }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     packaging.jniLibs.excludes += setOf(
