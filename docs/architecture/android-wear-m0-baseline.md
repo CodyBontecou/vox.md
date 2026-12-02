@@ -58,7 +58,7 @@ The initial M0 commit records `b50167a` as its parent. Fixture provenance record
 | Apple Watch app and widget | watchOS 10.0 | `Voxboard Watch` shared scheme |
 | `VoxboardShared` Swift package | iOS 17, macOS 14, watchOS 10 | `Packages/VoxboardShared/Package.swift` |
 
-The implementation baseline is validated with Xcode 26.6 (build 17F113) and Swift 6.3.3. CI uses the hosted `macos-26` image and explicitly selects Xcode 26.6; changing that pin requires a reviewed baseline update. Simulator builds disable signing; they do not validate App Groups, distribution profiles, microphone/background behavior, StoreKit accounts, or physical-device execution.
+The implementation baseline is validated with Xcode 26.6 (build 17F113) and Swift 6.3.3. Since #309 Apple CI selects Xcode 27.2 (build 27B52) instead, on the owner's Mac mini runner or GitHub's hosted `xcode-27` image (see `docs/apple-ci.md`); changing that pin requires a reviewed baseline update. The governed Rust XCFramework evidence job in `core-rust-ci.yml` still pins Xcode 26.6. Simulator builds disable signing; they do not validate App Groups, distribution profiles, microphone/background behavior, StoreKit accounts, or physical-device execution.
 
 ## M0 verification surfaces
 
