@@ -19,12 +19,16 @@ val wearVersionCodeOffset = 1_000_000
 val phoneBuildScript = providers.fileContents(
     rootProject.layout.projectDirectory.file("app/build.gradle.kts"),
 ).asText.get()
-val phoneVersionCode = requireNotNull(
-    Regex("""(?m)^\s*versionCode = (\d+)""").find(phoneBuildScript),
-) { "phone versionCode not found in app/build.gradle.kts" }.groupValues[1].toInt()
-val phoneVersionName = requireNotNull(
-    Regex("""(?m)^\s*versionName = "([^"]+)"""").find(phoneBuildScript),
-) { "phone versionName not found in app/build.gradle.kts" }.groupValues[1]
+// The Android Play release workflow passes the phone version as -PvoxVersionCode/-PvoxVersionName
+// (app/build.gradle.kts validates them); those win over the committed phone values.
+val phoneVersionCode = providers.gradleProperty("voxVersionCode").orNull?.takeIf { it.isNotBlank() }?.toInt()
+    ?: requireNotNull(
+        Regex("""(?m)^\s*versionCode = (\d+)""").find(phoneBuildScript),
+    ) { "phone versionCode not found in app/build.gradle.kts" }.groupValues[1].toInt()
+val phoneVersionName = providers.gradleProperty("voxVersionName").orNull?.takeIf { it.isNotBlank() }
+    ?: requireNotNull(
+        Regex("""(?m)^\s*versionName = "([^"]+)"""").find(phoneBuildScript),
+    ) { "phone versionName not found in app/build.gradle.kts" }.groupValues[1]
 check(phoneVersionCode in 1 until wearVersionCodeOffset) {
     "phone versionCode $phoneVersionCode must stay below $wearVersionCodeOffset"
 }
