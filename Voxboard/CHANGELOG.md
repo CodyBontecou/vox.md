@@ -16,6 +16,26 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 
 ## [Unreleased]
 
+## [3.0.5]
+
+### Added
+
+- Spatial Audio: record High and Lossless audio in Spatial Audio with the iPhone's built-in microphones.
+- Record High and Lossless audio through high-quality AirPods, with an optional Natural sound mode for Mono recordings.
+- Turn off Transcribe Recordings on a route to save the audio only, without a transcript.
+- Record into a new note with one tap from the Speak button.
+- The app icon has dark and tinted versions for your Home Screen.
+
+### Changed
+
+- The route rail beside the record controls replaces the route pills in the top bar.
+- Stereo and Spatial Audio record from the iPhone's microphones even when AirPods are connected.
+
+### Fixed
+
+- Recordings made from the note screen now use the route's Audio Filename Template.
+- A new Spatial Audio take shows its audio player as soon as the file is ready.
+
 ## [3.0.4] - 2026-11-21
 
 ### Added
@@ -42,12 +62,6 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 ### Changed
 
 - Refined Signal design, plus translation, accessibility and reliability fixes.
-
-## [2.14] - 2026-10-30
-
-### Changed
-
-- New Capture and transcription require paid access. Choose Individual or Family: weekly, yearly, or lifetime. Eligible subscriptions include a seven-day free trial, then renew automatically at the displayed price until canceled in Apple Account settings. Existing purchases remain valid. Viewing and exporting existing history require no new purchase.
 
 ## [2.13] - 2026-10-29
 
