@@ -1,7 +1,7 @@
-# Issue #258 / PR #264: on iPhone the capture bar floats on Liquid Glass and
-# the note runs beneath it. The editor now reaches under the bar, so anything
+# Issue #258 / PR #264: on iPhone the capture bar hovers over the note (no
+# panel or frame) and the note runs beneath it. The editor now reaches under the bar, so anything
 # overlaid at the editor's bottom edge must be lifted clear of the bar. The
-# classic route side rail once was not: its route tiles sat under the glass
+# classic route side rail once was not: its route tiles sat under the bar
 # and the bar swallowed their taps. This test taps the two lowest tiles
 # (Inbox, then Meeting Notes, the one right above the bar) and checks the rail
 # switches each time, so a rail that slides back under the bar fails the run.
@@ -62,11 +62,11 @@ steps:
       timeoutMs: 10000
   - await: { idle: true, stableFor: 400, timeout: 9000 }
   - echo: Tap Inbox, the second-lowest tile; expect the rail value Inbox
-  # Coordinate: Inbox's frame on iPhone 17 is (0.881,0.669,0.109,0.050); the
-  # glass bar's first row starts at y 0.788.
+  # Coordinate: Inbox's frame on iPhone 17 is (0.881,0.627,0.109,0.050); the
+  # hovering bar's first row starts at y 0.788 and its fade 36pt above that.
   - tap:
       x: 0.935
-      y: 0.694
+      y: 0.652
   - tool: await-ui-element
     args:
       condition: text
@@ -78,10 +78,10 @@ steps:
   - await: { idle: true, stableFor: 400, timeout: 9000 }
   - echo: Tap Meeting Notes, the tile right above the bar; expect the rail value
       Meeting Notes (the bar must not take the tap)
-  # Coordinate: Meeting Notes' frame on iPhone 17 is (0.881,0.719,0.109,0.050).
+  # Coordinate: Meeting Notes' frame on iPhone 17 is (0.881,0.678,0.109,0.050).
   - tap:
       x: 0.935
-      y: 0.744
+      y: 0.703
   - tool: await-ui-element
     args:
       condition: text

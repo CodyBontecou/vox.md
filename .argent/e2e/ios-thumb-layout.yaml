@@ -104,14 +104,14 @@ steps:
       rail value Journal
   # Coordinate: the Journal tile (four demo routes, rail on the right).
   # Route tile ids embed per-install UUIDs and a `text:` tap finds no
-  # element, so this stays a coordinate. On iPhone 17 (2026-12-01, main and
-  # #258 alike), at rest with the rail's captions dropped for room (#239),
-  # Journal's frame is (0.861,0.637,0.129,0.053) on a fresh install, when an
-  # "Appending to" line sits above the path, and (0.861,0.664,0.129,0.053)
-  # on a rerun ("Editing" the existing note). 0.677 is inside both.
+  # element, so this stays a coordinate. On iPhone 17 (2026-12-01, #258:
+  # the rail rests above the hovering bar's fade), at rest with the rail's
+  # captions dropped for room (#239), Journal's frame is
+  # (0.861,0.623,0.129,0.053) on a rerun ("Editing" the existing note) and
+  # one "Appending to" line higher on a fresh install. 0.636 is inside both.
   - tap:
       x: 0.925
-      y: 0.677
+      y: 0.636
   - tool: await-ui-element
     args:
       condition: text

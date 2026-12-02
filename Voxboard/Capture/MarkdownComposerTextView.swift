@@ -152,7 +152,7 @@ struct MarkdownComposerTextView: UIViewRepresentable {
     /// capture header): the text starts below it and scrolls up beneath it.
     var topContentInset: CGFloat = 0
     /// Room for a bar that floats over the bottom of the editor (the iPhone
-    /// glass capture bar): the last line can scroll up clear of it.
+    /// hovering capture bar): the last line can scroll up clear of it.
     var bottomContentInset: CGFloat = 0
     /// Extra room on a physical side edge (left/right only) for controls that
     /// float over the editor, like the phone route rail, so text and task

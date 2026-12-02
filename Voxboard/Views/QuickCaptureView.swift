@@ -198,7 +198,7 @@ struct QuickCaptureView: View {
     /// iPhone: the floating header's height (the editor's top inset) and
     /// whether the writer is scrolling text beneath it.
     @State private var floatingChromeHeight: CGFloat = 0
-    /// Height of the glass bottom bar the phone editor scrolls beneath.
+    /// Height of the hovering bottom bar the phone editor scrolls beneath.
     @State private var floatingControlsHeight: CGFloat = 0
     @State private var floatingChromeState = QuickCaptureFloatingChrome.State()
     /// True while an on-screen keyboard (or the ••• panel in its place) is up.
@@ -327,7 +327,7 @@ struct QuickCaptureView: View {
         floatsCaptureHeader ? floatingChromeHeight : 0
     }
 
-    /// The editor's bottom inset: room for the glass bar floating over it,
+    /// The editor's bottom inset: room for the bar hovering over it,
     /// so the last line can scroll up clear of the bar.
     private var composerBottomInset: CGFloat {
         floatsCaptureHeader ? floatingControlsHeight : 0
@@ -467,7 +467,7 @@ struct QuickCaptureView: View {
                     }
                 )
                 .padding(.horizontal, Geist.Spacing.one)
-                // Rests above the glass bar the editor runs beneath.
+                // Rests above the hovering bar the editor runs beneath.
                 .padding(.bottom, composerBottomInset)
                 .transition(.opacity)
             }
@@ -2418,7 +2418,7 @@ struct QuickCaptureView: View {
             .background {
                 if floatsCaptureHeader {
                     // Phone: the note keeps moving beneath the bar.
-                    CaptureGlassBarBackground()
+                    CaptureHoverBarBackground()
                 } else {
                     Geist.bg
                 }
@@ -2470,7 +2470,7 @@ struct QuickCaptureView: View {
                 isInline: isInline,
                 isResting: isResting,
                 usesRingedControls: usesThumbLayout && !isInline,
-                sitsOnGlass: floatsCaptureHeader && !isInline,
+                hoversOverNote: floatsCaptureHeader && !isInline,
                 placesControlsLeading: !isInline && Self.quickActionsPlaceControlsLeading(
                     usesThumbLayout: usesThumbLayout,
                     railIsTrailing: railIsTrailing
@@ -3602,7 +3602,7 @@ struct QuickCaptureView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, Geist.Spacing.two)
-            // Phone: the strip rides on the bottom bar's glass.
+            // Phone: the strip hovers over the note with the bottom bar.
             .background(floatsCaptureHeader ? Color.clear : Geist.bg)
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Capture attachments")

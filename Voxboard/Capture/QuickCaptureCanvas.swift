@@ -85,12 +85,13 @@ struct QuickCaptureCanvas: View {
     /// scrolls beneath it (`QuickCaptureFloatingChrome`).
     var floatingChrome: QuickCaptureFloatingChrome.State? = nil
     var floatingChromeHeightChanged: (CGFloat) -> Void = { _ in }
-    /// iPhone: the bottom bar (with any attachments) floats over the editor
-    /// on glass, and the note keeps running beneath it. The bar stays in the
+    /// iPhone: the bottom bar (with any attachments) hovers over the
+    /// editor, and the note keeps running beneath it. The bar stays in the
     /// keyboard-aware safe area; the editor only ignores the room it takes.
     var floatsControls = false
-    /// How far the floating bar covers the editor's bottom edge: the bar
-    /// plus, with the keyboard away, the home-indicator strip under it.
+    /// How far the floating bar covers the editor's bottom edge: the bar,
+    /// the fade above it, and, with the keyboard away, the home-indicator
+    /// strip under it.
     var controlsCoverChanged: (CGFloat) -> Void = { _ in }
     @State private var workspaceMaxY: CGFloat = 0
     @State private var bottomBarMinY: CGFloat = 0
@@ -150,7 +151,9 @@ struct QuickCaptureCanvas: View {
 
     private func reportControlsCover() {
         guard floatsControls else { return }
-        controlsCoverChanged(max(0, workspaceMaxY - bottomBarMinY))
+        // The fade above the bar counts too, so the last line and the rails
+        // rest clear of it, not washed by it.
+        controlsCoverChanged(max(0, workspaceMaxY - bottomBarMinY) + CaptureHoverBarBackground.fadeLead)
     }
 
     private var topStack: some View {
@@ -241,53 +244,41 @@ struct QuickCaptureScrollEdgeBackdrop: View {
     }
 }
 
-/// The iPhone capture bar's ground: Liquid Glass (iOS 26+) so the note shows
-/// through as it scrolls beneath, with a dark tint that keeps the bar's
-/// controls legible over text. Earlier systems get a tinted material.
-struct CaptureGlassBarBackground: View {
-    static let cornerRadius: CGFloat = 28
-    static let tint = 0.35
-    /// Light mode: the regular glass frosts almost to opaque over a light
-    /// page (#264 review), so light mode uses the clear glass under a page
-    /// wash that fades the note beneath the bar's controls. (A tint on the
-    /// clear glass barely shows, so the wash is its own layer on top.)
-    static let lightWash = 0.65
-    @Environment(\.colorScheme) private var colorScheme
-
-    private var shape: UnevenRoundedRectangle {
-        UnevenRoundedRectangle(
-            topLeadingRadius: Self.cornerRadius,
-            topTrailingRadius: Self.cornerRadius,
-            style: .continuous
-        )
-    }
+/// The iPhone capture bar's ground. The bar hovers over the note with no
+/// panel, border or frame (#264 owner review): the note scrolls visibly
+/// beneath it, and only a soft, edgeless fade in the page colour sits under
+/// the controls so their labels stay readable over text.
+struct CaptureHoverBarBackground: View {
+    /// Page-colour opacity under the controls. The note stays visible
+    /// through it, faded enough that the path line and captions read.
+    static let wash = 0.78
+    /// The fade starts this far above the bar, so it has no visible edge and
+    /// the path line at the bar's top already sits on the wash.
+    static let fadeLead: CGFloat = 36
 
     var body: some View {
-        Group {
-            if #available(iOS 26, *) {
-                if colorScheme == .light {
-                    Color.clear
-                        .glassEffect(.clear, in: shape)
-                        .overlay(shape.fill(Geist.bg.opacity(Self.lightWash)))
-                } else {
-                    Color.clear
-                        .glassEffect(.regular.tint(Geist.bg.opacity(Self.tint)), in: shape)
-                }
-            } else {
-                shape
-                    .fill(.ultraThinMaterial)
-                    .overlay(shape.fill(Geist.bg.opacity(colorScheme == .light ? 0.35 : 0.55)))
-                    .overlay(shape.stroke(.white.opacity(0.12), lineWidth: 0.5))
+        // Taps between the bar's buttons stay on the bar instead of landing
+        // in the note beneath it. Only the bar's own frame catches them.
+        Color.clear
+            .contentShape(Rectangle())
+            .onTapGesture {}
+            .background(alignment: .top) {
+                LinearGradient(
+                    stops: [
+                        .init(color: Geist.bg.opacity(0), location: 0),
+                        .init(color: Geist.bg.opacity(Self.wash), location: 0.3),
+                        .init(color: Geist.bg.opacity(Self.wash), location: 1),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .padding(.top, -Self.fadeLead)
+                .allowsHitTesting(false)
             }
-        }
-        // Down past the home indicator when the keyboard is away; behind
-        // the keys when it is up.
-        .ignoresSafeArea(.container, edges: .bottom)
-        // Taps between the bar's buttons stay on the bar instead of
-        // landing in the note beneath it.
-        .contentShape(shape)
-        .onTapGesture {}
-        .accessibilityHidden(true)
+            // Down past the home indicator when the keyboard is away; behind
+            // the keys when it is up.
+            .ignoresSafeArea(.container, edges: .bottom)
+            .accessibilityHidden(true)
     }
 }
 

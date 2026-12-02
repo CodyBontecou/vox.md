@@ -244,7 +244,7 @@ final class QuickCaptureRenderingTests: XCTestCase {
         XCTAssertTrue(originalComposer === find("composer", in: host.view))
     }
 
-    /// #258: on iPhone the bottom bar floats on glass and the note keeps
+    /// #258: on iPhone the bottom bar hovers over the note, which keeps
     /// running beneath it; the attachments ride on the bar.
     func testFloatingControlsLetTheEditorRunBeneathTheBar() async throws {
         var reportedHeight: CGFloat = 0
@@ -263,10 +263,13 @@ final class QuickCaptureRenderingTests: XCTestCase {
         let controlsFrame = controls.convert(controls.bounds, to: window)
         let attachmentsFrame = attachments.convert(attachments.bounds, to: window)
         XCTAssertGreaterThanOrEqual(composerFrame.maxY, controlsFrame.maxY - 1,
-            "The note must keep running beneath the glass bar")
+            "The note must keep running beneath the hovering bar")
         XCTAssertLessThanOrEqual(attachmentsFrame.maxY, controlsFrame.minY + 1,
             "Attachments sit on the bar, above its controls")
-        XCTAssertEqual(reportedHeight, composerFrame.maxY - attachmentsFrame.minY, accuracy: 1,
+        XCTAssertEqual(
+            reportedHeight,
+            composerFrame.maxY - attachmentsFrame.minY + CaptureHoverBarBackground.fadeLead,
+            accuracy: 1,
             "The editor's bottom inset must cover everything the bar hides: attachments, controls and the strip below them")
     }
 
