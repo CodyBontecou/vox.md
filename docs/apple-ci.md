@@ -2,16 +2,20 @@
 
 ## Where the macOS jobs run (#309)
 
-`ios-tests` runs on the owner's Mac mini when its
+`ios-tests`, `macos-build` and `watch-build` run on the owner's Mac mini when its
 self-hosted runner (labels `self-hosted`, `macOS`, `ARM64`, `vox-mini`) is
-online, and on GitHub's hosted `xcode-27` image otherwise. The `pick-runner`
+online, and on GitHub's hosted `xcode-27` image otherwise. The mini has one
+runner, so these jobs run there one after another (about 25 minutes in all). The `pick-runner`
 job decides, using the `VOX_CI_RUNNER_TOKEN` secret (a fine-grained token for
 this repository with Administration: read) to ask GitHub whether the runner is
 online. Runs from forks and Dependabot don't receive that secret, and
 `pick-runner` also checks the PR's head repository and the actor, so this
-workflow sends them to hosted machines. `swift-package-tests`,
-`macos-build`, `watch-build` and `storekit-tests` always run hosted on
-`xcode-27`. `swift-package-tests` stays hosted because its bookmark tests need
+workflow sends them to hosted machines. `swift-package-tests` and
+`storekit-tests` always run hosted on `xcode-27`. On the mini, `watch-build`
+needs the watchOS simulator runtime matching Xcode's watchOS SDK and an Apple
+Watch simulator for it in the `ci-runner` account; it reserves a slot through
+the device gate like `ios-tests`, and both Mac builds reuse DerivedData under
+`~/ci-derived/`. `swift-package-tests` stays hosted because its bookmark tests need
 a logged-in (Aqua) session for security-scoped bookmarks, and the mini's runner
 is a background LaunchDaemon with no login session.
 
