@@ -81,6 +81,9 @@ public final class UsageTracker {
 
     /// Source-compatible paid-state check used throughout the app and extensions.
     public var hasUnlocked: Bool { accessLevel.hasUnlimitedAccess }
+    /// Permanent access that does not depend on a StoreKit entitlement, e.g.
+    /// for owners of the original paid app. Persisted, so it works offline.
+    public var hasGrandfatheredAccess: Bool { permanentAccessLevel.hasUnlimitedAccess }
     public var hasFamilyAccess: Bool { accessLevel.includesFamilySharing }
     public var isEligibleForFamilyUpgrade: Bool {
         accessLevel == .individual

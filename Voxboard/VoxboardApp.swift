@@ -296,6 +296,7 @@ struct VoxboardApp: App {
 
     private var applicationContent: some View {
         rootContent
+        .earlySupporterUnlockBanner(isPresented: Bindable(storeManager).showsEarlySupporterUnlock)
         .tint(Geist.tint)
         #if DEBUG
         // QA: `--force-appearance dark|light` pins the color scheme (e2e light/dark runs).
