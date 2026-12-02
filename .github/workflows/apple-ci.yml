@@ -14,9 +14,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Run the long macOS jobs on the owner's Mac mini when its runner is online,
-  # and on GitHub's hosted `xcode-27` image otherwise (#309). Hosted macOS jobs
-  # were being dropped for lack of capacity. Fork and Dependabot runs never
+  # Run `ios-tests` on the owner's Mac mini when its runner is online, and on
+  # GitHub's hosted `xcode-27` image otherwise (#309). Hosted macOS jobs were
+  # being dropped for lack of capacity. Fork and Dependabot runs never
   # get the runner token, so they always stay on hosted machines: code from
   # outside this repository never runs on the mini.
   pick-runner:
@@ -39,7 +39,7 @@ jobs:
           pick() {
             echo "macos=$1" >> "$GITHUB_OUTPUT"
             echo "where=$2" >> "$GITHUB_OUTPUT"
-            echo "macOS jobs run on: $2 ($3)"
+            echo "ios-tests runs on: $2 ($3)"
             exit 0
           }
           [ "$SAME_REPO" = true ] || pick "$hosted" hosted "pull request from a fork"
