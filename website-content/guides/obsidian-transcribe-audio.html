@@ -1,0 +1,111 @@
+<!--{
+  "slug": "obsidian-transcribe-audio",
+  "title": "Transcribe audio in Obsidian, privately: recorder, plugins, or on-device",
+  "description": "Obsidian's core Audio recorder records but doesn't transcribe. Compare cloud-API plugins, local plugins and an on-device app that writes into your vault, sorted by where your audio goes.",
+  "subtitle": "What the built-in recorder does, three ways to get text, and exactly what leaves your device in each.",
+  "eyebrow": "Obsidian · Audio transcription · Privacy",
+  "requirements": "Obsidian plugins: see each plugin page. Vox.md: iPhone, iPad, Mac or Apple Watch.",
+  "published": "2026-12-01",
+  "modified": "2026-12-01",
+  "image": "/screenshots/00-capture-light.png"
+}-->
+      <div class="answer-box" id="short-answer">
+        <div class="label">The short answer</div>
+        <p>Obsidian’s core <strong>Audio recorder</strong> records audio and embeds it in a note; its Help page doesn’t describe any transcription. To get text you need a community plugin (one that calls a cloud API, or one that runs a model on your device) or an app that writes into your vault. If privacy matters, pick a local option.</p>
+      </div>
+      <p>Every statement about Obsidian or a plugin below links to its own page and was checked on 2026-12-01. Plugin listings change and these are third-party projects, so check them before you install.</p>
+      <nav class="toc" aria-label="In this guide">
+        <div class="toc-title">In this guide</div>
+        <ol>
+          <li><a href="#audio-recorder">What Obsidian’s Audio recorder does</a></li>
+          <li><a href="#three-ways">Three ways to get a transcript</a></li>
+          <li><a href="#cloud-plugins">Plugins that send audio to an API</a></li>
+          <li><a href="#local-plugins">Plugins that run on your device</a></li>
+          <li><a href="#vox-md">Record outside Obsidian, transcribe on device</a></li>
+          <li><a href="#privacy">What leaves your device</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="audio-recorder">What Obsidian’s Audio recorder does</h2>
+      <p>Audio recorder is a core plugin. Turn it on in <code>Settings → Core plugins</code>, then open the Command palette and run <code>Audio recorder: Start recording audio</code>. Run <code>Audio recorder: Stop recording audio</code> to finish. Per the <a href="https://obsidian.md/help/plugins/audio-recorder">Audio recorder Help page</a>, Obsidian “saves the recorded audio file to your vault and embeds it at the end of the active note”. Recordings stay in the vault after you remove the embed; delete the file itself in the File explorer.</p>
+      <p>Where the file lands follows <code>Settings → Files &amp; Links → Default location for new attachments</code>. Per the <a href="https://obsidian.md/help/attachments">Attachments Help page</a>, attachments are added to the root of your vault by default.</p>
+      <p>That Help page says nothing about transcription, and it doesn’t state which audio format the recorder writes. Check the extension of your own recording. For what Obsidian can open, see the audio formats in its <a href="https://obsidian.md/help/file-formats">accepted file formats</a> list (checked 2026-12-01).</p>
+
+      <h2 id="three-ways">Three ways to get a transcript</h2>
+      <p>Sorted by where the audio goes. “Not stated” means the source page we checked doesn’t say. The table makes no accuracy or speed claim.</p>
+      <p class="guide-table-hint">On a small screen, swipe the table sideways.</p>
+      <div class="guide-comparison" role="region" aria-label="Ways to transcribe audio for Obsidian; scroll horizontally on small screens" tabindex="0">
+        <table class="comparison">
+          <caption>Ways to transcribe audio for Obsidian, checked 2026-12-01</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Cloud-API plugin (example: Whisper by nikdanilov)</th><th scope="col">Local plugin (example: Offline Whisper)</th><th scope="col">Vox.md</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Where audio is processed</th><td>The API provider you configure (OpenAI, Groq, Azure or another Whisper-compatible API)</td><td>On your device, after a model download</td><td>On your device, after any model download</td></tr>
+            <tr><th scope="row">API key</th><td>Yes, added in the plugin’s settings</td><td>Not stated</td><td>No</td></tr>
+            <tr><th scope="row">Platforms</th><td>Desktop and mobile</td><td>Desktop (whisper.cpp) and mobile (WebAssembly)</td><td>iPhone, iPad, Mac, Apple Watch</td></tr>
+            <tr><th scope="row">Works on files already in the vault</th><td>Not stated</td><td>Not stated</td><td>Not automatically; import the file into Vox.md</td></tr>
+            <tr><th scope="row">Runs inside Obsidian</th><td>Yes, a plugin</td><td>Yes, a plugin</td><td>No, a separate app that writes into the vault folder</td></tr>
+            <tr><th scope="row">Source</th><td><a href="https://github.com/nikdanilov/whisper-obsidian-plugin">README on GitHub</a></td><td><a href="https://community.obsidian.md/plugins/offline-whisper">Plugin page</a></td><td><a href="../../docs/#models">Models</a>, <a href="../../docs/#presets">Routes</a>, <a href="../../docs/#mac">Mac</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="cloud-plugins">Plugins that send audio to an API</h2>
+      <p>The <a href="https://github.com/nikdanilov/whisper-obsidian-plugin">Whisper plugin by nikdanilov</a> is one example. Its README says it “Works with OpenAI, Groq, Azure, or any other Whisper-compatible API”, that it works on desktop and mobile, and that you add an API key in its settings. With a plugin like this, your audio goes to the provider whose API you configure, and that provider’s terms apply to it.</p>
+
+      <h2 id="local-plugins">Plugins that run on your device</h2>
+      <p>The <a href="https://community.obsidian.md/plugins/offline-whisper">Offline Whisper plugin page</a> says it transcribes speech to text locally using Whisper models, uses whisper.cpp on desktop and transformers.js running via WebAssembly on mobile, “processes all audio data locally”, and is meant to work entirely offline after the initial model download.</p>
+      <p>Plugin listings change and these are third-party projects, so read the current page and its permissions yourself. This guide gives no ranking of plugins.</p>
+
+      <h2 id="vox-md">Record outside Obsidian, transcribe on device, write into the vault</h2>
+      <p>Vox.md is not an Obsidian plugin. It is an app for iPhone, iPad, Mac and Apple Watch that transcribes on the device and writes a Markdown file into a folder you choose, such as your vault. Obsidian then shows the file like any other note.</p>
+      <ol>
+        <li><strong>Set up a Route</strong> that points at your vault folder. See <a href="../../docs/#presets">Routes</a> in the docs, or <a href="../voice-notes-to-obsidian-iphone/">save iPhone voice notes to Obsidian</a> for the step-by-step.</li>
+        <li><strong>Record</strong> on iPhone, iPad, Mac or Apple Watch.</li>
+        <li><strong>Transcribe locally</strong> with Automatic (Apple Speech, on a supported iOS 26 device and language), Whisper or Parakeet. See <a href="../../docs/#models">Models</a>, and <a href="../../compare/whisper-vs-parakeet/">Whisper vs Parakeet</a> for choosing.</li>
+        <li><strong>Choose the output</strong>: a new note, a rolling daily note, or beneath a heading. For the daily-note setup see <a href="../append-to-obsidian-daily-note-iphone/">append to an Obsidian daily note</a>.</li>
+        <li><strong>Optionally keep the audio</strong> and embed it in the note with Obsidian syntax such as <code>![[recording.m4a]]</code>.</li>
+        <li><strong>Optionally add speaker labels.</strong> Identify Speakers adds anonymous, best-effort labels.</li>
+      </ol>
+      <h3>Importing a file you already have</h3>
+      <p>On iPhone and iPad use <strong>Import audio or video</strong>; on Mac use <strong>Import Audio…</strong>. The docs say imports accept audio or movie files. In practice that means formats Apple’s system frameworks can open, such as M4A, MP3, WAV, MP4 and MOV. If your recording came from Obsidian’s recorder, check its file extension first; this guide doesn’t claim that every format Obsidian can play will import. Vox.md doesn’t read files from inside your vault by itself: you pick the file. See <a href="../transcribe-audio-file-mac/">transcribe an audio file on Mac</a> for the Mac steps.</p>
+      <h3>Who should stay with a plugin</h3>
+      <ul>
+        <li><strong>Windows, Linux or Android users.</strong> Vox.md runs on Apple devices only.</li>
+        <li><strong>Anyone who wants text without leaving Obsidian.</strong> Vox.md gives no live transcript into an open Obsidian note, and it isn’t a plugin. If you want to transcribe files already in your vault from inside Obsidian, look at the plugin pages above.</li>
+      </ul>
+      <p>The Obsidian-specific setups for Vox.md continue in <a href="../offline-transcription-iphone-markdown/">offline transcription on iPhone</a>, <a href="../transcribe-meetings-mac-obsidian/">Mac meetings into Obsidian</a>, <a href="../obsidian-meeting-notes-template/">the meeting notes template</a> and <a href="../record-and-transcribe-lectures/">recording lectures</a>.</p>
+
+      <h2 id="privacy">What leaves your device</h2>
+      <ul>
+        <li><strong>Cloud-API plugin:</strong> the audio goes to the API provider you configured, under that provider’s terms.</li>
+        <li><strong>Local plugin:</strong> per its page, audio is processed locally; the one-time model download is the network step.</li>
+        <li><strong>Vox.md:</strong> transcription runs on the device and capture content isn’t sent to Vox.md servers. The one-time model download comes from Hugging Face directly or through FluidAudio. The Vox.md keyboard, and its Full Access setting, are not part of this workflow. See the <a href="../../privacy.html">privacy policy</a>.</li>
+        <li><strong>Vault sync:</strong> if your vault syncs through iCloud or Obsidian Sync, that service syncs the transcript, and the audio if you kept it, under its own terms.</li>
+      </ul>
+
+      <h2 id="faq">FAQ</h2>
+      <h3>Does Obsidian transcribe audio on its own?</h3>
+      <p>The <a href="https://obsidian.md/help/plugins/audio-recorder">Audio recorder Help page</a> describes recording and embedding only; it doesn’t describe any transcription.</p>
+      <h3>Can I transcribe on iPhone without an API key?</h3>
+      <p>Yes with Vox.md: transcription runs on the iPhone with Automatic, Whisper or Parakeet and needs no API key. See <a href="../offline-transcription-iphone-markdown/">offline transcription on iPhone</a>.</p>
+      <h3>Where do Obsidian recordings go?</h3>
+      <p>Into your vault, following your “Default location for new attachments” setting. The default is the vault root.</p>
+      <h3>Do I need an Obsidian plugin for Vox.md?</h3>
+      <p>No. Vox.md writes Markdown files into the folder you choose, and Obsidian reads them.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Record on iPhone or Mac, transcribe on the device, save to your vault.</h2>
+        <p>Set up a Route, make a short test recording, and open the note in Obsidian. The <a href="../../docs/">docs</a> cover setup.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener">Download Vox.md free</a></p>
+        <p>7-day free trial for eligible accounts · no account required</p>
+      </section>
+      <nav class="toc" aria-label="Related guides">
+        <div class="toc-title">Continue</div>
+        <ul>
+          <li><a href="../voice-notes-to-obsidian-iphone/">Save iPhone voice notes to Obsidian</a></li>
+          <li><a href="../transcribe-audio-file-mac/">Transcribe an audio file on Mac</a></li>
+          <li><a href="../../compare/whisper-vs-parakeet/">Whisper vs Parakeet</a></li>
+          <li><a href="../obsidian-quick-capture-iphone/">iPhone capture methods for Obsidian</a></li>
+        </ul>
+      </nav>
