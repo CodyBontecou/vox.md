@@ -54,6 +54,133 @@ final class CaptureImageDescriptionTests: XCTestCase {
         XCTAssertEqual(output.voxProcessingState, .applied)
     }
 
+    // MARK: Image-only captures (a photo with no words)
+
+    private func textRoute(altText: Bool = false) -> CapturePresetProfile {
+        CapturePresetProfile(id: "notes", name: "Notes", symbolName: "doc", postProcessingMode: .clean,
+                             captureProcessingEnabled: true, generateImageAltText: altText)
+    }
+
+    func test_imageOnlyContentIgnoresEmptyTranscriptsAndAttachments() throws {
+        let image = try asset()
+        let audio = try asset("take.m4a")
+        let file = try asset("doc.pdf")
+        XCTAssertTrue(CaptureImageOnlyContent.isImageOnly([.image(image, altText: nil)]))
+        XCTAssertTrue(CaptureImageOnlyContent.isImageOnly([.text("  \n"), .image(image, altText: nil)]))
+        XCTAssertTrue(CaptureImageOnlyContent.isImageOnly([.audio(audio, transcript: " "), .image(image, altText: nil)]))
+        XCTAssertTrue(CaptureImageOnlyContent.isImageOnly([.retainedAudio(audio, embedPlacement: .bottom), .file(file),
+                                                           .sketch(drawing: file, preview: image, altText: nil)]))
+        XCTAssertFalse(CaptureImageOnlyContent.isImageOnly([.text("Receipt"), .image(image, altText: nil)]))
+        XCTAssertFalse(CaptureImageOnlyContent.isImageOnly([.audio(audio, transcript: "lunch"), .image(image, altText: nil)]))
+        XCTAssertFalse(CaptureImageOnlyContent.isImageOnly([.url(URL(string: "https://vox.md")!, title: nil),
+                                                            .image(image, altText: nil)]))
+        XCTAssertFalse(CaptureImageOnlyContent.isImageOnly([.text("words")]))
+        XCTAssertFalse(CaptureImageOnlyContent.isImageOnly([]))
+        XCTAssertNil(CaptureImageOnlyContent.firstDescription(in: [
+            .image(image, altText: "Screenshot", altTextOrigin: .placeholder), .image(image, altText: nil)
+        ]))
+    }
+
+    func test_imageOnlyCaptureIsDescribedAndTitledWhenRouteProcessesText() async throws {
+        let image = try asset()
+        let profile = textRoute()
+        let payloads: [CapturePayload] = [.image(image, altText: nil)]
+        XCTAssertFalse(profile.processesImages, "Image Alt Text is off for this Route")
+        XCTAssertEqual(profile.processingState(for: payloads), .pending)
+        let request = CaptureRequest(source: .app, destinationID: UUID(), payloads: payloads, voxProfile: profile,
+                                     voxProcessingState: profile.processingState(for: payloads),
+                                     imageDescriptionLocaleIdentifier: "en")
+        XCTAssertEqual(request.imageDescriptionLocaleIdentifier, "en")
+        let describer = ImageDescriberFixture(output: "A whiteboard sketch of a capture pipeline.")
+        let titler = RecordingTextProcessor()
+
+        let output = await CapturePresetRequestProcessor(textProcessor: titler, imageDescriber: describer)
+            .process(request, assetRootURL: URL(fileURLWithPath: "/tmp/image-only-root"))
+
+        XCTAssertEqual(output.payloads, [
+            .image(image, altText: "A whiteboard sketch of a capture pipeline.", altTextOrigin: .generated)
+        ], "the description becomes the image's alt text and no text payload is added")
+        let inputs = await titler.inputs
+        XCTAssertEqual(inputs, ["A whiteboard sketch of a capture pipeline."])
+        XCTAssertEqual(output.frontmatter["title"], "Capture pipeline sketch")
+        XCTAssertEqual(output.frontmatter["category"], "idea")
+        XCTAssertEqual(output.frontmatter["tags"], "[whiteboard]")
+        XCTAssertEqual(output.voxProcessingState, .applied)
+
+        let markdown = try CaptureMarkdownRenderer().render(output, for: CaptureDestination(
+            name: "Vox", rootBookmark: Data([1]), rootName: "Vault", noteTarget: .newNote(pathTemplate: "{date}")
+        ))
+        XCTAssertTrue(markdown.contains("![A whiteboard sketch of a capture pipeline.]("), markdown)
+    }
+
+    func test_imageWithWordsKeepsAltTextOffAndTitlesFromTheWords() async throws {
+        let image = try asset()
+        let audio = try asset("take.m4a")
+        let profile = textRoute()
+        let payloads: [CapturePayload] = [.audio(audio, transcript: "Lunch receipt"), .image(image, altText: nil)]
+        let request = CaptureRequest(source: .app, destinationID: UUID(), payloads: payloads, voxProfile: profile,
+                                     voxProcessingState: profile.processingState(for: payloads),
+                                     imageDescriptionLocaleIdentifier: "en")
+        XCTAssertNil(request.imageDescriptionLocaleIdentifier)
+        let describer = ImageDescriberFixture()
+        let titler = RecordingTextProcessor()
+
+        let output = await CapturePresetRequestProcessor(textProcessor: titler, imageDescriber: describer)
+            .process(request, assetRootURL: URL(fileURLWithPath: "/tmp/image-only-root"))
+
+        let describeCalls = await describer.calls
+        XCTAssertTrue(describeCalls.isEmpty)
+        XCTAssertEqual(output.payloads[1], .image(image, altText: nil))
+        let inputs = await titler.inputs
+        XCTAssertEqual(inputs, ["Lunch receipt"])
+    }
+
+    func test_imageOnlyCaptureIsLeftAloneWhenRouteDoesNotProcess() async throws {
+        let image = try asset()
+        let off = CapturePresetProfile(id: "raw", name: "Raw", symbolName: "doc", postProcessingMode: .clean,
+                                       captureProcessingEnabled: false)
+        let payloads: [CapturePayload] = [.image(image, altText: nil)]
+        XCTAssertEqual(off.processingState(for: payloads), .applied)
+        let request = CaptureRequest(source: .app, destinationID: UUID(), payloads: payloads, voxProfile: off,
+                                     voxProcessingState: off.processingState(for: payloads))
+        let describer = ImageDescriberFixture()
+        let output = await CapturePresetRequestProcessor(textProcessor: ForbiddenTextProcessor(), imageDescriber: describer)
+            .process(request, assetRootURL: URL(fileURLWithPath: "/tmp/image-only-root"))
+        XCTAssertEqual(output, request)
+        let calls = await describer.calls
+        XCTAssertTrue(calls.isEmpty)
+    }
+
+    func test_imageOnlyCaptureStillDeliversWhenNoDescriptionComesBack() async throws {
+        let image = try asset()
+        let profile = textRoute()
+        let payloads: [CapturePayload] = [.image(image, altText: nil)]
+        let request = CaptureRequest(source: .app, destinationID: UUID(), payloads: payloads, voxProfile: profile,
+                                     voxProcessingState: profile.processingState(for: payloads),
+                                     imageDescriptionLocaleIdentifier: "en")
+        let output = await CapturePresetRequestProcessor(
+            textProcessor: ForbiddenTextProcessor(),
+            imageDescriber: ImageDescriberFixture(fails: true)
+        ).process(request, assetRootURL: URL(fileURLWithPath: "/tmp/image-only-root"))
+        XCTAssertEqual(output.payloads, payloads)
+        XCTAssertNil(output.frontmatter["title"])
+        XCTAssertEqual(output.voxProcessingState, .applied)
+    }
+
+    func test_imageOnlyRequestJournaledWithoutLocaleIsStillDescribed() async throws {
+        let image = try asset()
+        let profile = textRoute()
+        var request = CaptureRequest(source: .app, destinationID: UUID(), payloads: [.image(image, altText: nil)],
+                                     voxProfile: profile, voxProcessingState: .pending)
+        request.imageDescriptionLocaleIdentifier = nil
+        let describer = ImageDescriberFixture()
+        let output = await CapturePresetRequestProcessor(textProcessor: RecordingTextProcessor(), imageDescriber: describer)
+            .process(request, assetRootURL: URL(fileURLWithPath: "/tmp/image-only-root"))
+        let calls = await describer.calls
+        XCTAssertEqual(calls.map(\.locale), [Locale.current.identifier])
+        XCTAssertEqual(output.frontmatter["title"], "Capture pipeline sketch")
+    }
+
     func test_processImagePayloadsCanPrepareDraftPreviewWithoutFullRequest() async throws {
         let image = try asset()
         let supplied = try asset("supplied.png")
@@ -248,5 +375,19 @@ private struct ForbiddenTextProcessor: CapturePresetTextProcessing {
     func process(text: String, profile: CapturePresetProfile) async throws -> CapturePresetTextProcessingResult {
         XCTFail("Image-only processing must not rewrite text")
         return CapturePresetTextProcessingResult(text: "wrong")
+    }
+}
+
+private actor RecordingTextProcessor: CapturePresetTextProcessing {
+    private(set) var inputs: [String] = []
+
+    func process(text: String, profile: CapturePresetProfile) async throws -> CapturePresetTextProcessingResult {
+        inputs.append(text)
+        return CapturePresetTextProcessingResult(
+            text: "rewritten: " + text,
+            title: "Capture pipeline sketch",
+            tags: ["whiteboard"],
+            category: "idea"
+        )
     }
 }

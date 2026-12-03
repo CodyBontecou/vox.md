@@ -121,7 +121,12 @@ public struct CapturePresetRequestProcessor: Sendable {
             }
         }
 
-        if let assetRootURL, let locale = request.imageDescriptionLocaleIdentifier {
+        let isImageOnly = CaptureImageOnlyContent.isImageOnly(resolved.payloads)
+        // Requests journaled before image-only captures were described carry
+        // no locale; describe them in the current one.
+        let imageLocale = request.imageDescriptionLocaleIdentifier
+            ?? (isImageOnly && profile.processesText ? Locale.current.identifier : nil)
+        if let assetRootURL, let locale = imageLocale {
             guard let processedPayloads = await processImagePayloads(
                 resolved.payloads,
                 profile: profile,
@@ -133,6 +138,21 @@ public struct CapturePresetRequestProcessor: Sendable {
             resolved.payloads = processedPayloads
         }
         guard !Task.isCancelled else { return request }
+        // An image-only capture has no words to title it by. Title it, as a
+        // text capture would be, from what its image shows. Only the title,
+        // tags and category are used: the description stays the image's alt
+        // text and no text is added to the note.
+        if isImageOnly, profile.processesText, generatedTitle == nil,
+           let description = CaptureImageOnlyContent.firstDescription(in: resolved.payloads) {
+            let result = await processText(description, profile: profile, deadline: deadline)
+            guard !Task.isCancelled else { return request }
+            mergeMetadata(
+                result,
+                title: &generatedTitle,
+                category: &generatedCategory,
+                tags: &generatedTags
+            )
+        }
         if resolved.frontmatter["title"] == nil, let generatedTitle = nonEmpty(generatedTitle) {
             resolved.frontmatter["title"] = generatedTitle
         }
@@ -174,7 +194,7 @@ public struct CapturePresetRequestProcessor: Sendable {
         deadline: TimeInterval,
         onDescribingImages: (@Sendable () async -> Void)? = nil
     ) async -> [CapturePayload]? {
-        guard profile.processesImages, let imageDescriber else { return payloads }
+        guard profile.describesImages(in: payloads), let imageDescriber else { return payloads }
         var resolved = payloads
         let imageDeadline = min(deadline, ProcessInfo.processInfo.systemUptime + imageStageTimeout)
         var announced = false

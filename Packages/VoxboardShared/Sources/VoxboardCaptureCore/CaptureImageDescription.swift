@@ -21,6 +21,52 @@ public enum CaptureImageDescription {
     }
 }
 
+/// A capture with images and no words: a photo, sketch or scan with no typed
+/// text, link, transcript or recognized text. An empty transcript (silence, a
+/// failed recording) counts as no words.
+public enum CaptureImageOnlyContent {
+    public static func isImageOnly(_ payloads: [CapturePayload]) -> Bool {
+        var hasImage = false
+        for payload in payloads {
+            switch payload {
+            case .image, .sketch:
+                hasImage = true
+            case .text(let text):
+                if hasWords(text) { return false }
+            case .audio(_, let transcript):
+                if hasWords(transcript) { return false }
+            case .scannedDocument(_, _, let extractedText):
+                if hasWords(extractedText) { return false }
+            case .url:
+                return false
+            case .retainedAudio, .file:
+                continue
+            }
+        }
+        return hasImage
+    }
+
+    /// The first image text that says what the capture shows: a generated or
+    /// supplied description, never a placeholder label such as "Screenshot".
+    public static func firstDescription(in payloads: [CapturePayload]) -> String? {
+        for payload in payloads {
+            switch payload {
+            case .image(_, let text, let origin), .sketch(_, _, let text, let origin):
+                guard origin != .placeholder,
+                      let text = CaptureImageDescription.validated(text) else { continue }
+                return text
+            case .text, .url, .audio, .retainedAudio, .file, .scannedDocument:
+                continue
+            }
+        }
+        return nil
+    }
+
+    private static func hasWords(_ text: String?) -> Bool {
+        text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+    }
+}
+
 public extension CapturePresetProfile {
     var processesText: Bool {
         captureProcessingEnabled && postProcessingMode != .none
@@ -29,7 +75,16 @@ public extension CapturePresetProfile {
 
     var processesImages: Bool { captureProcessingEnabled && generateImageAltText }
 
+    /// Whether the images in `payloads` are described. With Image Alt Text off,
+    /// a capture that has only images still gets one when the Route processes
+    /// text: its description is the only text the note can be titled and found
+    /// by.
+    func describesImages(in payloads: [CapturePayload]) -> Bool {
+        processesImages || (processesText && CaptureImageOnlyContent.isImageOnly(payloads))
+    }
+
     func processingState(for payloads: [CapturePayload]) -> CapturePresetProcessingState {
+        let describesImages = describesImages(in: payloads)
         let pending = payloads.contains { payload in
             switch payload {
             case .text, .scannedDocument:
@@ -37,7 +92,7 @@ public extension CapturePresetProfile {
             case .audio:
                 return processesText && captureProcessingScope.appliesToVoice
             case .image(_, let text, let origin), .sketch(_, _, let text, let origin):
-                return processesImages && CaptureAltTextOrigin.needsDescription(text: text, origin: origin)
+                return describesImages && CaptureAltTextOrigin.needsDescription(text: text, origin: origin)
             case .url, .retainedAudio, .file:
                 return false
             }
