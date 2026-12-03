@@ -45,6 +45,25 @@ class ReleaseBoundaryTests(unittest.TestCase):
             release.fetch_once, release.time.sleep = original_once, original_sleep
 
 
+    def test_sitemap_url_that_redirects_is_rejected(self):
+        class Response:
+            status = 200
+            headers = {}
+            def __init__(self, final): self.final = final
+            def geturl(self): return self.final
+            def read(self): return b'ok'
+            def __enter__(self): return self
+            def __exit__(self, *_): return False
+        original = release.urlopen
+        try:
+            release.urlopen = lambda request, timeout: Response('https://site.test/privacy')
+            with self.assertRaisesRegex(ValueError, 'Unexpected redirect'):
+                release.fetch_once('https://site.test/privacy.html')
+            self.assertEqual(release.fetch_once('https://site.test/privacy'), ({}, b'ok'))
+        finally:
+            release.urlopen = original
+
+
 class RetryTests(unittest.TestCase):
     def fake_time(self):
         now = [0.0]

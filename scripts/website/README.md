@@ -50,7 +50,9 @@ A changed source can require translation review even if adjacent string IDs do
 not change. Inline text segments should be reviewed in page context.
 
 URLs use lowercase BCP-47 prefixes (`/pt-br/blog/<slug>/`, `/zh-hant/docs/`),
-while English retains its existing paths and legal `.html` canonicals. The
+while English keeps its existing paths. Page URLs never end in `.html`
+(`/privacy`, `/ja/terms`): Cloudflare Pages answers `/page.html` with a 308 to
+`/page`, and Search Console drops sitemap URLs that redirect. The
 former hand-maintained `/zh-hans/` home uses the same generator. Assets and
 sample code stay shared. Plain-link nav/footer switchers target the equivalent
 page; canonical, reciprocal hreflang, social metadata, JSON-LD language, sitemap
@@ -97,6 +99,11 @@ article schema and breadcrumbs. The download-link pass also updates App Store an
 The check command runs the renderer and download-link tests, rejects stale
 generated guides and checks all deployed HTML
 for metadata, local links and assets, anchor targets and sitemap coverage.
+It also requires every sitemap URL to be a page's self-referencing canonical,
+and every internal page link to name a canonical URL (no `.html`, no
+`index.html`, directories with a trailing slash), so no link or sitemap entry
+goes through a redirect. After publishing, `.github/scripts/check-pages-release.py`
+fails if any live sitemap URL redirects instead of answering 200.
 
 When adding a guide, also add contextual links to the blog index and relevant
 product/docs sections, add its entry to the blog's JSON-LD and the sitemap,

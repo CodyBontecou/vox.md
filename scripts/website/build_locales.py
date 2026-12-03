@@ -54,8 +54,9 @@ def route(relative):
     s = str(relative)
     if s.endswith('index.html'):
         return '/' + s[:-10]
-    # Preserve existing legal .html canonicals; other top-level pages are extensionless.
-    if Path(s).name in {'about.html', 'contact.html', 'developers.html', '404.html'}:
+    # Cloudflare Pages 308-redirects /page.html to /page, so canonicals, sitemap
+    # URLs and internal links use the extensionless URL that answers 200.
+    if s.endswith('.html'):
         s = s[:-5]
     return '/' + s
 
