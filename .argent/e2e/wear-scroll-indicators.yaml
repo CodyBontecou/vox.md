@@ -1,0 +1,79 @@
+# Walks every scrollable Vox.md Wear OS screen (Wear App Quality: scrollbars, Play rejection
+# 2026-11-30, issue #322): Speak to… list -> recording fold (scrolled below the fold) -> result
+# fold -> Speak to… with a saved recording -> Saved recordings queue (scrolled).
+# Each of these screens draws a Wear Compose PositionIndicator on its right edge. The indicator is
+# decorative (no accessibility node), so this test proves the scrollable screens are reached and
+# scroll; WearRecorderUiInstrumentationTest.everyScrollableWatchScreenShowsAScrollIndicator asserts
+# the indicator itself on all four screens. Indicators auto-hide ~2 s after scrolling stops.
+#
+# Prerequisites: Wear debug APK installed (./gradlew -p apps/android :wear:assembleDebug), fresh
+#   app data (`adb shell pm clear md.vox.android`) and RECORD_AUDIO + POST_NOTIFICATIONS granted.
+#   Recorded on the isobot-api35 job emulator (1080x2400) because no round Wear AVD was available;
+#   on a round Wear device (e.g. vox-wear-os5-large-round) the same steps apply.
+# Side effects: records a short clip that stays in the watch queue (no phone pairing). Clear with
+#   `adb shell pm clear md.vox.android` and re-grant the permissions.
+# The android-devtools tree stops refreshing after scrolling a static fold screen, so the test does
+#   not tap Done/Back after a scroll; it restarts the app to leave the result screen instead.
+version: 2
+requires:
+  platform: android
+steps:
+  - echo: Restart Vox.md on Wear. Expect the Speak to… preset list
+  - launch: md.vox.android
+  - await:
+      visible:
+        text: Speak to…
+      timeout: 10000
+  - await: { idle: true }
+  - echo: On Speak to…. Tap Daily to record. Expect the recording screen (scrollable fold) with its Stop edge button
+  - tap:
+      text: Start Watch recording
+  - await:
+      visible:
+        text: Stop Watch recording
+      timeout: 10000
+  - echo: Recording (scroll indicator on the right edge). Scroll below the fold. Expect Cancel
+  - scroll-to:
+      target:
+        text: Cancel and delete
+  - await:
+      visible:
+        text: Cancel and delete
+      timeout: 5000
+  - echo: Below the fold. Tap Stop. Expect the result screen (scrollable fold) with Speak again
+  - tap:
+      text: Stop
+  - await:
+      visible:
+        text: Speak again
+      timeout: 15000
+  - echo: Restart (drops the in-memory result screen). Expect Speak to… with the saved-recording status card
+  - launch: md.vox.android
+  - await:
+      visible:
+        text: Speak to…
+      timeout: 10000
+  - await: { idle: true }
+  - echo: On Speak to… (scrollable list, indicator on the right). Tap the saved-recording status card. Expect the Saved recordings queue
+  - tap:
+      text: Saved
+  - await:
+      visible:
+        text: Saved recordings
+      timeout: 10000
+  - await: { idle: true }
+  - echo: On Saved recordings. Drag the queue list slowly (indicator shows while scrolling). Expect Back still visible
+  # Raw slow drag kept on purpose: it keeps the list scrolling long enough to show the indicator,
+  # and the short queue has no off-screen target for scroll-to.
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.75
+      toX: 0.5
+      toY: 0.6
+      durationMs: 3000
+      momentum: false
+  - await:
+      visible:
+        text: Back
+      timeout: 5000
