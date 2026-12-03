@@ -203,9 +203,11 @@ class CatalogValidationTests(unittest.TestCase):
 
 
 class RenderingTests(unittest.TestCase):
-    def test_url_scheme_preserves_legal_canonicals_and_lowercases_prefixes(self):
+    def test_url_scheme_drops_html_extensions_and_lowercases_prefixes(self):
         self.assertEqual(locales.localized(locales.route('blog/guide/index.html'),'pt-BR'),'/pt-br/blog/guide/')
-        self.assertEqual(locales.localized(locales.route('privacy.html'),'zh-Hant'),'/zh-hant/privacy.html')
+        # Pages redirects /privacy.html to /privacy; canonicals must not redirect.
+        self.assertEqual(locales.localized(locales.route('privacy.html'),'zh-Hant'),'/zh-hant/privacy')
+        self.assertEqual(locales.route('terms.html'),'/terms')
         self.assertEqual(locales.localized(locales.route('contact.html'),'ar'),'/ar/contact')
 
     def test_rtl_links_metadata_switchers_and_literal_samples(self):
