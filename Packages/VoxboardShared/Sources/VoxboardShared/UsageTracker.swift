@@ -303,8 +303,8 @@ public final class UsageTracker {
     /// full `UsageTracker` instance.
     public static var staticIsAtLimit: Bool {
         #if DEBUG
-        // `-VoxScreenshotUnlocked` unlocks this launch's deliveries too, so a
-        // fresh simulator can save notes in e2e tests. Nothing is persisted.
+        // Same in-process unlock as `accessLevel`, so a DEBUG QA run can
+        // deliver captures (the capture quota reads this, not `accessLevel`).
         if debugScreenshotUnlocked { return false }
         #endif
         let defaults = AppConstants.sharedDefaults

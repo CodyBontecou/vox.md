@@ -4580,12 +4580,12 @@ extension QuickCaptureViewModel {
     /// edited or removed meanwhile, a failed description or no model leaves
     /// `![[photo.jpg]]` as it is. The note's title and frontmatter don't change.
     private func describeLiveNoteImages(_ images: [LiveNoteImageEmbed], session: LiveNoteSession, vaultRoot: URL) {
+        // As for an image-only capture (#330): Image Alt Text on, or a route
+        // that processes typed text on device. The images are described on
+        // their own, so the processor applies the same rule to them.
         guard !images.isEmpty,
-              var profile = draft.voxProfileSnapshot ?? selectedVoxProfile,
-              profile.processesText || profile.processesImages else { return }
-        // The processor describes only when alt text is on; a route that
-        // processes text describes the photos in its notes too.
-        profile.generateImageAltText = true
+              let profile = draft.voxProfileSnapshot ?? selectedVoxProfile,
+              profile.processesImages || profile.describesImageOnlyCaptures else { return }
         let payloads = images.compactMap { image -> CapturePayload? in
             guard let asset = try? CaptureAssetReference(
                 relativePath: image.path,

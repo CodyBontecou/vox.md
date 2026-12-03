@@ -8,14 +8,20 @@
 # Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
 #   installed, microphone access already granted, and Apple Intelligence on
 #   the host (simulators use the host's on-device model; without it the embed
-#   stays `![[…]]` and the last check fails).
+#   stays `![[…]]` and the last check fails). On a fresh simulator, answer the
+#   notification and microphone prompts once first: system alerts hide the
+#   app's tree. Start from a composer with no unsaved staged attachment (an
+#   interrupted ios-image-only-capture-note run can leave one): New note
+#   would save it first and replace the composer while the marker is typed.
 #   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault and starter
 #   routes; `-VoxAdaptiveSeedInbox` selects Inbox (one note per capture, Clean
 #   prose on device). `-VoxScreenshotUnlocked` gives access, including note
-#   saves on a fresh install. `-VoxDebugStagePhoto` adds a synthetic landscape
-#   photo the way the photo picker does, once the open note contains
-#   `-VoxDebugStagePhotoAfter Zqphoto` and has no embed yet, so the photo lands
-#   in the note this run starts, never in one restored from an earlier run.
+#   saves on a fresh install. `-VoxDebugStagePhotoInNote Zqphoto` adds a
+#   synthetic landscape photo the way the photo picker does, once the open
+#   note contains "Zqphoto" and has no embed yet, so the photo lands in the
+#   note this run starts, never in one restored from an earlier run. (Not
+#   `-VoxDebugStagePhoto`: that one stages a photo-only draft for
+#   ios-image-only-capture-note.yaml.)
 # Side effects: switching to Inbox closes today's Meetings note if it was open;
 #   when the seed's sample text is still an unsaved draft, New note saves it
 #   to the Inbox first. Each run adds a "Zqphoto from the walk" note and a
@@ -48,8 +54,7 @@ steps:
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveSeedInbox
           - -VoxAdaptiveNoAutofocus
-          - -VoxDebugStagePhoto
-          - -VoxDebugStagePhotoAfter
+          - -VoxDebugStagePhotoInNote
           - Zqphoto
   - tool: await-ui-element
     args:

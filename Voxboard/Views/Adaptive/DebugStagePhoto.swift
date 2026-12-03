@@ -4,23 +4,21 @@ import UniformTypeIdentifiers
 import VoxboardShared
 
 #if DEBUG
-/// DEBUG only. `-VoxDebugStagePhoto`: once a note is open in the composer
-/// (Live Notes), adds a synthetic photo to it the way the photo picker does,
-/// so e2e tests can check what happens to photos added to an open note
-/// without the system picker or the owner's photos.
-/// `-VoxDebugStagePhotoAfter <marker>` waits until the open note contains
-/// `<marker>` and no embed yet, so a test adds the photo to the note it just
-/// started, not to one restored from an earlier run.
+/// DEBUG only. `-VoxDebugStagePhotoInNote <marker>`: once a note is open in
+/// the composer (Live Notes) and contains `<marker>` but no embed yet, adds a
+/// synthetic photo to it the way the photo picker does. E2e tests use it to
+/// check photos added to an open note (#332) without the system picker or the
+/// owner's photos; the marker keeps the photo out of a note restored from an
+/// earlier run. (`-VoxDebugStagePhoto`, #330, instead stages a photo-only
+/// draft in a blank composer; see `AdaptiveDebugSeed`.)
 @MainActor
 enum DebugStagePhoto {
-    private static let argument = "-VoxDebugStagePhoto"
+    private static let markerKey = "VoxDebugStagePhotoInNote"
 
     static func applyIfRequested(to viewModel: QuickCaptureViewModel) async {
-        guard ProcessInfo.processInfo.arguments.contains(argument) else { return }
-        let marker = UserDefaults.standard.string(forKey: "VoxDebugStagePhotoAfter")
+        guard let marker = UserDefaults.standard.string(forKey: markerKey), !marker.isEmpty else { return }
         func isReady() -> Bool {
             guard viewModel.liveNote != nil else { return false }
-            guard let marker, !marker.isEmpty else { return true }
             let text = viewModel.draft.text
             return text.localizedCaseInsensitiveContains(marker) && !text.contains("![")
         }
@@ -30,7 +28,7 @@ enum DebugStagePhoto {
             try? await Task.sleep(for: .milliseconds(500))
         }
         guard isReady(), let data = samplePhoto() else {
-            print("[DebugStagePhoto] no open note; nothing staged")
+            print("[DebugStagePhoto] no open note holding the marker; nothing staged")
             return
         }
         await viewModel.stageImage(

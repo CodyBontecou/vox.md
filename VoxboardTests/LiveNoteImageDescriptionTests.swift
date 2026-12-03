@@ -158,6 +158,34 @@ struct LiveNoteImageDescriptionTests {
         #expect(await describer.requests.isEmpty)
     }
 
+    @Test func aRouteThatProcessesOnlyVoiceIsNotDescribed() async throws {
+        let describer = LiveNoteImageDescriber(result: "A cat on a windowsill.")
+        var voiceOnly = Self.processing
+        voiceOnly.captureProcessingScope = .voiceOnly
+        let fixture = try await makeFixture(profile: voiceOnly, describer: describer)
+        defer { fixture.tearDown() }
+
+        await stagePhoto(fixture.model)
+        await fixture.model.liveNoteImageDescriptionTask?.value
+
+        #expect(fixture.model.draft.text.contains("![[photo.png]]"))
+        #expect(await describer.requests.isEmpty)
+    }
+
+    @Test func imageAltTextOnDescribesWithoutTextProcessing() async throws {
+        let describer = LiveNoteImageDescriber(result: "A cat on a windowsill.")
+        var altText = Self.processing
+        altText.postProcessingMode = .none
+        altText.generateImageAltText = true
+        let fixture = try await makeFixture(profile: altText, describer: describer)
+        defer { fixture.tearDown() }
+
+        await stagePhoto(fixture.model)
+        await fixture.model.liveNoteImageDescriptionTask?.value
+
+        #expect(fixture.model.draft.text.contains("![A cat on a windowsill.](attachments/photo.png)"))
+    }
+
     @Test func noModelLeavesTheEmbed() async throws {
         let fixture = try await makeFixture(describer: nil)
         defer { fixture.tearDown() }
