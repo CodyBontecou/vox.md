@@ -75,8 +75,17 @@ class CaptureImageDescriptionTest {
     }
 
     @Test
+    fun `voice only routes leave an image only capture alone`() = immediate {
+        val voiceOnly = processing.copy(processingScope = CaptureProcessingScope.VOICE_ONLY)
+        assertFalse(voiceOnly.describesImageOnlyCaptures)
+        assertEquals(emptyMap<String, String?>(), describe(voiceOnly, isImageOnly = true) { _, _ -> error("not called") })
+        val textOnly = processing.copy(processingScope = CaptureProcessingScope.TEXT_ONLY)
+        assertEquals(mapOf(photo.id to "described", audio.id to null), describe(textOnly, isImageOnly = true) { _, _ -> "described" })
+    }
+
+    @Test
     fun `a photo added to an open note stays a raw embed`() = immediate {
-        val result = describe(processing, isImageOnly = true, appendsToOpenNote = true) { _, _ -> error("not called") }
+        val result = describe(processing, isImageOnly = true, targetsNote = true) { _, _ -> error("not called") }
         assertEquals(emptyMap<String, String?>(), result)
     }
 
@@ -99,13 +108,13 @@ class CaptureImageDescriptionTest {
     private suspend fun describe(
         preset: CapturePreset,
         isImageOnly: Boolean,
-        appendsToOpenNote: Boolean = false,
+        targetsNote: Boolean = false,
         describer: suspend (ByteArray, String) -> String?,
     ): Map<String, String?> = describeCaptureImages(
         attachments = listOf(photo, audio),
         preset = preset,
         isImageOnly = isImageOnly,
-        appendsToOpenNote = appendsToOpenNote,
+        targetsNote = targetsNote,
         imageBytes = { ByteArray(4) },
         describe = describer,
     )

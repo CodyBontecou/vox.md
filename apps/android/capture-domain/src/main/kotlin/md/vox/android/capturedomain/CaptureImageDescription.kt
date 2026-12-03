@@ -15,13 +15,21 @@ val CapturePreset.processesText: Boolean
     get() = processingEnabled && processingMode != CaptureProcessingMode.NONE
 
 /**
+ * Whether an image-only capture is described with Image Alt Text off. The description stands in
+ * for typed text, so a Route that processes voice only leaves it alone. Mirrors iOS
+ * `describesImageOnlyCaptures`.
+ */
+val CapturePreset.describesImageOnlyCaptures: Boolean
+    get() = processesText && processingScope != CaptureProcessingScope.VOICE_ONLY
+
+/**
  * Whether a capture's images are described on device. With Image Alt Text off, a capture that
  * has only images is still described when the Route processes text: the description is the only
- * text the note can be found by. A photo added to a note that is already open
- * ([appendsToOpenNote]) stays a raw embed, as on iOS.
+ * text the note can be found by. A capture sent to a specific note ([targetsNote]: a photo added
+ * to the open note, or a note picked in the route picker) stays a raw embed.
  */
-fun CapturePreset.describesImages(isImageOnly: Boolean, appendsToOpenNote: Boolean = false): Boolean =
-    generateImageAltText || (processesText && isImageOnly && !appendsToOpenNote)
+fun CapturePreset.describesImages(isImageOnly: Boolean, targetsNote: Boolean = false): Boolean =
+    generateImageAltText || (describesImageOnlyCaptures && isImageOnly && !targetsNote)
 
 /**
  * Describes each image attachment that should be described, keyed by attachment ID. A failed or
@@ -31,11 +39,11 @@ suspend fun describeCaptureImages(
     attachments: List<CaptureAttachment>,
     preset: CapturePreset,
     isImageOnly: Boolean,
-    appendsToOpenNote: Boolean,
+    targetsNote: Boolean,
     imageBytes: (Int) -> ByteArray,
     describe: suspend (ByteArray, String) -> String?,
 ): Map<String, String?> {
-    if (!preset.describesImages(isImageOnly, appendsToOpenNote)) return emptyMap()
+    if (!preset.describesImages(isImageOnly, targetsNote)) return emptyMap()
     return attachments.withIndex().associate { (index, attachment) ->
         attachment.id to if (attachment.isImage) {
             try {

@@ -680,13 +680,13 @@ class AndroidCaptureRepository(
         } else draft.attachments
         val deliveryAssets = packagedAssets.zip(deliveryAttachments).map { (asset, attachment) -> asset.copy(fileName = attachment.vaultFileName) }
         // A photo-only capture on a Route that processes text is described even with Image Alt
-        // Text off, so the note says what it holds. A photo added to an open note (Live Notes
-        // routes it to that file) stays a raw embed.
+        // Text off, so the note says what it holds. A capture sent to a specific note (a photo
+        // added to the open note, or a note picked in the route picker) stays a raw embed.
         val imageDescriptions = describeCaptureImages(
             attachments = draft.attachments,
             preset = preset,
             isImageOnly = CaptureImageOnlyContent.isImageOnly(normalizedText, normalizedURL, draft.attachments),
-            appendsToOpenNote = draft.routeOverride?.relativeNotePath != null,
+            targetsNote = draft.routeOverride?.relativeNotePath != null,
             imageBytes = { index -> packagedAssets[index].bytes },
             describe = generateImageAltText,
         )
