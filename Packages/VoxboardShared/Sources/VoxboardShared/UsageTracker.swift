@@ -302,6 +302,11 @@ public final class UsageTracker {
     /// Cheap check suitable for use in the keyboard extension without creating a
     /// full `UsageTracker` instance.
     public static var staticIsAtLimit: Bool {
+        #if DEBUG
+        // `-VoxScreenshotUnlocked` unlocks this launch's deliveries too, so a
+        // fresh simulator can save notes in e2e tests. Nothing is persisted.
+        if debugScreenshotUnlocked { return false }
+        #endif
         let defaults = AppConstants.sharedDefaults
         if let expiration = defaults?.object(forKey: storeAccessExpirationKey) as? Date,
            expiration <= Date() {

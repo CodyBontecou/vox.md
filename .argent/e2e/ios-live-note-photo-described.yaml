@@ -1,0 +1,90 @@
+# A photo added to a note that is already open is described on device (iOS,
+# #332). With Live Notes, an attachment goes straight into the open note as
+# `![[photo-….jpg]]`; on a route that processes captures on device the app
+# then describes it and rewrites that embed to
+# `![description](attachments/photo-….jpg)`. Daily notes got bare image links
+# before this.
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed, microphone access already granted, and Apple Intelligence on
+#   the host (simulators use the host's on-device model; without it the embed
+#   stays `![[…]]` and the last check fails).
+#   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault and starter
+#   routes; `-VoxAdaptiveSeedInbox` selects Inbox (one note per capture, Clean
+#   prose on device). `-VoxScreenshotUnlocked` gives access, including note
+#   saves on a fresh install. `-VoxDebugStagePhoto` adds a synthetic landscape
+#   photo the way the photo picker does, once the open note contains
+#   `-VoxDebugStagePhotoAfter Zqphoto` and has no embed yet, so the photo lands
+#   in the note this run starts, never in one restored from an earlier run.
+# Side effects: switching to Inbox closes today's Meetings note if it was open;
+#   when the seed's sample text is still an unsaved draft, New note saves it
+#   to the Inbox first. Each run adds a "Zqphoto from the walk" note and a
+#   photo-<uuid>.jpg attachment to the demo vault. Uninstall the app to reset.
+# Selectors: as in ios-live-note-location-keeps-scroll.yaml, the runner's
+#   directive tree lacks the composer status, route and text ids, so waits stay
+#   raw `tool: await-ui-element` steps. New note is a documented coordinate
+#   tap: the recorder resolved it to the full-screen "Toolbar" group.
+#   The final check matches "](attachments/photo-", which only the described
+#   form `![…](attachments/photo-….jpg)` contains (the bare embed is
+#   `![[photo-….jpg]]`), in a composer that shows only this run's new note.
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`).
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the demo vault on the Inbox route (on-device
+      processing on); the photo hook waits for a note holding Zqphoto. Expect
+      Inbox selected
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - NO
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveSeedInbox
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugStagePhoto
+          - -VoxDebugStagePhotoAfter
+          - Zqphoto
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_pill_selected
+      expectedText: Inbox
+      timeoutMs: 20000
+  - echo: Tap New note for a blank composer (closes any note restored from an
+      earlier run)
+  # New note (capture_new_note), keyboard hidden: frame (0.829,0.863,0.129,0.059)
+  # on a 6.3-inch iPhone simulator (iPhone 17).
+  - tap:
+      x: 0.893
+      y: 0.892
+  - echo: Type the marker so the first save opens a new Inbox note. Expect Saved
+  - tap:
+      id: quick_capture_text
+  - tool: keyboard
+    args:
+      text: Zqphoto from the walk
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 30000
+  - echo: The hook adds a photo to the open note. Expect its embed rewritten on
+      device to ![description](attachments/photo-....jpg)
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: "](attachments/photo-"
+      timeoutMs: 90000

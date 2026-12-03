@@ -1,24 +1,35 @@
 import Foundation
 import UIKit
 import UniformTypeIdentifiers
+import VoxboardShared
 
 #if DEBUG
 /// DEBUG only. `-VoxDebugStagePhoto`: once a note is open in the composer
 /// (Live Notes), adds a synthetic photo to it the way the photo picker does,
 /// so e2e tests can check what happens to photos added to an open note
 /// without the system picker or the owner's photos.
+/// `-VoxDebugStagePhotoAfter <marker>` waits until the open note contains
+/// `<marker>` and no embed yet, so a test adds the photo to the note it just
+/// started, not to one restored from an earlier run.
 @MainActor
 enum DebugStagePhoto {
     private static let argument = "-VoxDebugStagePhoto"
 
     static func applyIfRequested(to viewModel: QuickCaptureViewModel) async {
         guard ProcessInfo.processInfo.arguments.contains(argument) else { return }
-        // Wait (up to a minute) for the first save to open the note.
-        for _ in 0..<120 {
-            if viewModel.liveNote != nil { break }
+        let marker = UserDefaults.standard.string(forKey: "VoxDebugStagePhotoAfter")
+        func isReady() -> Bool {
+            guard viewModel.liveNote != nil else { return false }
+            guard let marker, !marker.isEmpty else { return true }
+            let text = viewModel.draft.text
+            return text.localizedCaseInsensitiveContains(marker) && !text.contains("![")
+        }
+        // Wait (up to two minutes) for the first save to open the note.
+        for _ in 0..<240 {
+            if isReady() { break }
             try? await Task.sleep(for: .milliseconds(500))
         }
-        guard viewModel.liveNote != nil, let data = samplePhoto() else {
+        guard isReady(), let data = samplePhoto() else {
             print("[DebugStagePhoto] no open note; nothing staged")
             return
         }
