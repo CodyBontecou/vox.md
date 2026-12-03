@@ -1,0 +1,151 @@
+# What's New changelog sheet, Android (apps/android/CHANGELOG.android.md).
+#
+# Covers: the sheet after an update, the per-item media toggle and the viewer's Media switch
+# (turning it on clears per-item overrides) and collapsing/expanding a version, on the
+# debug-only media fixture (src/debug/changelog-fixture: 9.9.0 -> 9.9.1, the Android
+# changelog has no media); "Full changelog" (All versions with 9.9.0); Continue marking the
+# version seen; then the real Android changelog: a relaunch shows the installed version's
+# notes, the already-seen 1.1.1 shows nothing, and Settings > Feedback > What's New lists
+# only versions up to the running 1.1.1 (3.0.x hidden: version gating); the same sheets
+# forced dark (status bar icons follow the forced appearance).
+#
+# Prerequisites: the owner's Pixel 7 (Wi-Fi serial from `myphone id pixel`) with a debug
+#   build of md.vox.android, onboarding done and the Vox QA vault (its composer reopens the
+#   QA note focused, so the keyboard is up on Capture); English UI.
+#   `launch:` cannot pass Android intent extras, so setup uses the debug-only link
+#   md.vox.android://debug-changelog?version=…&lastSeen=…&appearance=…&media=reset&fixture=media|none
+#   (app/src/debug/AndroidManifest.xml, VoxReleaseNotes.debugOverrides). It is setup, not
+#   navigation; every screen change is still driven through the UI.
+# Side effects: writes vox-settings `changelog.lastSeenVersion` and resets
+#   `changelog.mediaPreference`; the last step marks the installed version as seen and
+#   returns to the system appearance, so a normal launch afterwards shows no sheet.
+#   Leaves the app on Settings.
+# Selectors: test tags exposed as resource ids (changelog.*, settings_whats_new,
+#   capture-*). No coordinate taps or raw gestures.
+version: 2
+requires:
+  platform: android
+steps:
+  - echo: Restart Vox.md (debug). A real launch What's New sheet may or may not be
+      up, depending on the phone's last-seen version
+  - launch: md.vox.android
+  - echo: "Setup, not navigation: the debug-only md.vox.android://debug-changelog
+      link loads the media fixture and pretends Vox.md 9.9.1 updated from 9.9.0, in
+      light mode, with the Media switch reset (Android launch: cannot pass intent
+      extras). Expect the What's new sheet with 9.9.1 and its video open"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-changelog?version=9.9.1&lastSeen=9.9.0&appearance=light&media=reset&fixture=media
+  - await: { visible: { id: changelog.version.9.9.1 }, timeout: 20000 }
+  - await: { idle: true }
+  - await: { text: { in: { id: changelog.title }, contains: What's new } }
+  - await: { visible: { id: changelog.media.9.9.1.0.0 } }
+
+  - echo: Media is open by author default. Tap Hide video; expect the video gone and
+      the toggle to read Show video
+  - tap: { id: changelog.mediaToggle.9.9.1.0.0 }
+  - await: { hidden: { id: changelog.media.9.9.1.0.0 } }
+  - await: { text: { in: { id: changelog.mediaToggle.9.9.1.0.0 }, contains: Show video } }
+
+  - echo: Flip the Media switch off then on; turning it on clears the per-item
+      override, so the video opens again
+  - tap: { id: changelog.mediaSwitch }
+  - tap: { id: changelog.mediaSwitch }
+  - await: { visible: { id: changelog.media.9.9.1.0.0 } }
+  - await: { text: { in: { id: changelog.mediaToggle.9.9.1.0.0 }, contains: Hide video } }
+
+  - echo: Tap the 9.9.1 version header to collapse it; expect its entries gone. Tap
+      again to expand
+  - tap: { id: changelog.version.9.9.1 }
+  - await: { hidden: { id: changelog.mediaToggle.9.9.1.0.0 } }
+  - tap: { id: changelog.version.9.9.1 }
+  - await: { visible: { id: changelog.mediaToggle.9.9.1.0.0 } }
+
+  - echo: Tap Full changelog; expect All versions with older releases (9.9.0)
+  - tap: { id: changelog.fullChangelog }
+  - await: { text: { in: { id: changelog.title }, contains: All versions } }
+  - await: { idle: true }
+  - echo: Collapse 9.9.1 so the older 9.9.0 release comes into view
+  - tap: { id: changelog.version.9.9.1 }
+  - await: { visible: { id: changelog.version.9.9.0 } }
+
+  - echo: Tap Continue; expect the sheet dismissed and the capture screen
+  - tap: { id: changelog.continue }
+  - await: { hidden: { id: changelog.title } }
+  - await: { visible: { id: capture-speak }, timeout: 10000 }
+  - await: { idle: true }
+
+  - echo: "Restart (the fixture and fake version end with the process), then setup:
+      the real Android changelog, pretending 1.1.1 updated from 1.1.0. Expect the
+      launch sheet with 1.1.1, title What's new"
+  - launch: md.vox.android
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-changelog?version=1.1.1&lastSeen=1.1.0&fixture=none
+  - await: { visible: { id: changelog.version.1.1.1 }, timeout: 20000 }
+  - await: { text: { in: { id: changelog.title }, contains: What's new } }
+  - await: { idle: true }
+  - echo: Continue; the keyboard stays down while the sheet is up (composer focus is
+      deferred until the sheet is dismissed)
+  - tap: { id: changelog.continue }
+  - await: { hidden: { id: changelog.title }, timeout: 10000 }
+  - echo: "Setup: pretend to be 1.1.1 again without touching last-seen; 1.1.1 is
+      already seen, so expect no sheet and the capture screen"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-changelog?version=1.1.1
+  - await: { hidden: { id: changelog.title }, timeout: 10000 }
+  - await: { visible: { id: capture-speak }, timeout: 10000 }
+
+  - echo: After the sheet, the QA note takes its deferred focus with the keyboard up.
+      Hide the keyboard; expect the capture header with Settings
+  - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
+  - echo: Open Settings; expect the Settings screen, then scroll to the What's New row
+  - tap: { id: capture-settings }
+  - await: { visible: { text: Capture Destination }, timeout: 10000 }
+  - await: { idle: true }
+  - scroll-to: { target: { id: settings_whats_new } }
+  - await: { visible: { id: settings_whats_new }, timeout: 10000 }
+
+  - echo: Settings > Feedback > What's New; expect the All versions sheet with the
+      running 1.1.1 on top and nothing newer (3.0.4 hidden)
+  - tap: { id: settings_whats_new }
+  - await: { text: { in: { id: changelog.title }, contains: All versions }, timeout: 10000 }
+  - await: { idle: true }
+  - await: { visible: { id: changelog.version.1.1.1 } }
+  - assert: { hidden: { id: changelog.version.3.0.4 } }
+  - echo: Continue closes the full changelog; expect Settings with the What's New
+      row again
+  - tap: { id: changelog.continue }
+  - await: { hidden: { id: changelog.title }, timeout: 10000 }
+  - await: { visible: { id: settings_whats_new }, timeout: 10000 }
+
+  - echo: "Setup: the debug link again loads the fixture and simulates the 9.9.0 to
+      9.9.1 update, now forced dark. Expect the What's new sheet in dark with the
+      video open"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-changelog?version=9.9.1&lastSeen=9.9.0&appearance=dark&media=reset&fixture=media
+  - await: { text: { in: { id: changelog.title }, contains: What's new }, timeout: 20000 }
+  - await: { idle: true }
+  - await: { visible: { id: changelog.media.9.9.1.0.0 } }
+  - echo: Continue; expect Settings (dark) with the What's New row, then open the
+      full changelog in dark
+  - tap: { id: changelog.continue }
+  - await: { hidden: { id: changelog.title }, timeout: 10000 }
+  - await: { visible: { id: settings_whats_new }, timeout: 10000 }
+  - tap: { id: settings_whats_new }
+  - await: { text: { in: { id: changelog.title }, contains: All versions }, timeout: 10000 }
+  - await: { idle: true }
+
+  - echo: "Continue, then restore: the debug link marks the installed version seen,
+      clears the fake version and returns to the system appearance. Expect
+      Settings and no sheet"
+  - tap: { id: changelog.continue }
+  - await: { hidden: { id: changelog.title }, timeout: 10000 }
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-changelog?version=current&lastSeen=current&appearance=system&media=reset&fixture=none
+  - await: { visible: { id: settings_whats_new }, timeout: 10000 }
+  - assert: { hidden: { id: changelog.title } }

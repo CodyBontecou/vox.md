@@ -63,6 +63,9 @@ enum AdaptiveDebugSeed {
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedEndpointOnlyRoute") {
             seedEndpointOnlyRoute(viewModel: viewModel)
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedUnconfiguredRoute") {
+            seedUnconfiguredRoute(viewModel: viewModel)
+        }
         if ProcessInfo.processInfo.arguments.contains("-VoxAdaptiveSeedLibrary") {
             await seedLibrary(viewModel: viewModel)
         }
@@ -196,6 +199,26 @@ enum AdaptiveDebugSeed {
             route.name = name
             route.captureDestinationID = nil
             route.exportSettings.urlDelivery = .init(enabled: true, urlString: "https://example.invalid/ingest")
+            flows.append(route)
+            CapturePresetStore.saveFlows(flows)
+            viewModel.refreshVoxProfiles()
+        }
+        if let route = viewModel.voxProfiles.first(where: { $0.name == name }) {
+            _ = viewModel.selectVox(route.id)
+        }
+    }
+
+    /// DEBUG only. `-VoxDebugSeedUnconfiguredRoute`: adds (once) a Route
+    /// with no destination folder and no endpoint, and selects it, so the
+    /// capture screen keeps its "Destination Not Configured" banner. Used by
+    /// the #256 e2e test (the thumb rail beside the banner).
+    private static func seedUnconfiguredRoute(viewModel: QuickCaptureViewModel) {
+        let name = "Unconfigured"
+        var flows = CapturePresetStore.loadFlows()
+        if !flows.contains(where: { $0.name == name }) {
+            var route = CapturePresetStore.makeCustomFlow()
+            route.name = name
+            route.captureDestinationID = nil
             flows.append(route)
             CapturePresetStore.saveFlows(flows)
             viewModel.refreshVoxProfiles()

@@ -1,14 +1,14 @@
 # Hard paywall and subscription pricing
 
-## Current US prices (checked 2026-11-26)
+## Current US prices (updated 2026-11-30)
 
-Verified live in App Store Connect and the Google Play Publisher API (US storefront) on 2026-11-26. Prices were raised in the stores after launch, so the 2026-10-29 targets and launch prices later in this document are history, not the live catalog.
+Verified live in App Store Connect and the Google Play Publisher API (US storefront) on 2026-11-26. On 2026-11-30 the owner lowered the lifetime prices in both stores to $49.99 Individual and $99.99 Family; the weekly, yearly and upgrade prices did not change. Prices were raised in the stores after launch, so the 2026-10-29 targets and launch prices later in this document are history, not the live catalog.
 
 | Access | Weekly | Yearly | Lifetime |
 | --- | ---: | ---: | ---: |
-| Apple Individual | $2.99 | $29.99 | $79.99 |
-| Apple Family Sharing | $4.99 | $49.99 | $129.99 |
-| Google Play | $2.99 | $29.99 | $79.99 |
+| Apple Individual | $2.99 | $29.99 | $49.99 |
+| Apple Family Sharing | $4.99 | $49.99 | $99.99 |
+| Google Play | $2.99 | $29.99 | $49.99 |
 
 The Apple Family lifetime upgrade (`bontecou.Voxboard.familyUpgrade`) is $49.99. Store prices are authoritative; check the stores again before quoting these elsewhere.
 
@@ -84,7 +84,7 @@ Required order:
 6. Record release version/builds, storefront/platform checks, timestamps, and purchase/restore evidence. Ask the owner for a separate go-ahead to change existing lifetime/upgrade prices after reviewing that evidence. Do not treat gate completion as automatic permission.
 7. Only then apply and verify approved US lifetime targets ($49.99 Individual, $89.99 Family, $39.99 upgrade) and separately approved regional overrides. Capture fresh before/after schedules and retain rollback evidence. If the subscription release is delayed, unavailable, or fails production verification, stop and leave all existing prices unchanged.
 
-As of 2026-11-26 the live US lifetime prices are $79.99 Individual, $129.99 Family, and $49.99 upgrade, not the targets in step 7. Start any further price change from the live prices, not from these targets.
+As of 2026-11-30 the live US lifetime prices are $49.99 Individual, $99.99 Family, and $49.99 upgrade, not the targets in step 7. Start any further price change from the live prices, not from these targets.
 
 ## Verification
 

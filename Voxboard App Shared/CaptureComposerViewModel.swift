@@ -62,6 +62,13 @@ final class QuickCaptureViewModel {
     /// When on, the composer saves into the preset's file by itself and
     /// keeps editing it (iOS). Off keeps the classic Send-and-clear flow.
     var liveNotesEnabled = false
+    /// The host offers Live Notes at all (iOS), whatever the Autosave
+    /// setting says. With Autosave off at launch, a note still bound from an
+    /// earlier run is then closed during load instead of restored.
+    @ObservationIgnored var liveNotesSupported = false
+    /// Bumped by every Autosave change, so a slower earlier change that is
+    /// still flushing never applies after a newer one.
+    @ObservationIgnored private var liveNotesModeGeneration = 0
     /// The first save is waiting because the vault folder is unreachable.
     var liveNoteFirstSaveBlocked = false
     /// Append presets: the entry this capture added inside the whole file,
@@ -73,6 +80,11 @@ final class QuickCaptureViewModel {
     /// frontmatter (e.g. location metadata) or earlier entries, and the
     /// editor scrolled up there (#204). A new value per binding.
     private(set) var liveNoteBoundCaret: LiveNoteBoundCaret?
+    /// The open note was reloaded from disk (changed in another app or on
+    /// another device). The editor maps its caret from `oldText` to
+    /// `newText` so typing continues beside the same words; keeping the
+    /// bare offset put new words in the wrong place in the file.
+    private(set) var liveNoteExternalReload: LiveNoteTextReplacement?
     @ObservationIgnored private var autoFirstSaveTask: Task<Void, Never>?
     /// Live preview embeds: the open note's vault, kept in security scope
     /// while the note is open, and resolved embed files by target.
@@ -507,7 +519,11 @@ final class QuickCaptureViewModel {
             draft.preserveCaptureStart(from: persistedDraft)
             historyRecords = (try? await historyStore?.list()) ?? []
             errorMessage = nil
-            await restoreLiveNoteIfNeeded()
+            if liveNotesEnabled {
+                await restoreLiveNoteIfNeeded()
+            } else if liveNotesSupported {
+                await closeRestoredLiveNote()
+            }
             return true
         } catch {
             errorMessage = error.localizedDescription
@@ -2348,6 +2364,7 @@ final class QuickCaptureViewModel {
                     destinationID: submittedDestinationID,
                     submittedDraft: submittedDraft,
                     presetID: submittedVoxProfile?.id,
+                    presetPlacementOverride: submittedVoxProfile?.capturePlacementOverride,
                     draftStore: draftStore
                 )
                 destinations = library.destinations
@@ -3533,6 +3550,7 @@ extension QuickCaptureViewModel {
         destinationID: UUID,
         submittedDraft: CaptureDraft,
         presetID: String?,
+        presetPlacementOverride: CapturePlacement?,
         draftStore: CaptureDraftStore
     ) async throws {
         let relativePath = historyRelativeNotePath(for: receipt, destinationID: destinationID)
@@ -3567,20 +3585,24 @@ extension QuickCaptureViewModel {
         let continuesRecordings = runningPreview != nil || liveRecordedTranscriptSessionID != nil
             || !parkedPreviews.isEmpty
         // Words typed or dictated while the first save was running.
-        let rebased = editedDraft.rebased(afterSubmitting: submittedDraft)
-        var remainder = rebased.hasCaptureContent ? rebased.text : ""
-        if continuesRecordings, remainder == editedDraft.text,
-           !submittedDraft.text.isEmpty, editedDraft.text.hasPrefix(submittedDraft.text) {
-            // Dictation joins the saved words with a space, not a new line;
-            // keep only what came after them rather than the whole text again.
-            remainder = String(editedDraft.text.dropFirst(submittedDraft.text.count))
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-        }
+        let typed = Self.typedDuringFirstSave(editedDraft: editedDraft, submittedDraft: submittedDraft)
         let fileText = snapshot?.text ?? receipt.renderedEntry ?? submittedDraft.text
-        var editorText = fileText
-        if !remainder.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            editorText += (editorText.hasSuffix("\n") ? "\n" : "\n\n") + remainder
-        }
+        // Words typed during the save continue this entry: they go right
+        // after it, which for a Top (prepend) preset is the top of the file,
+        // not the end of it. Same order as delivery: the draft's placement,
+        // then the preset's, then the route's.
+        let placement = submittedDraft.placementOverride
+            ?? presetPlacementOverride
+            ?? destinations.first(where: { $0.id == destinationID })?.placement
+        let entryIsAtTop = placement == .prepend
+        let placed = Self.placingTypedRemainder(
+            typed.text,
+            joinsEntryLine: typed.joinsEntryLine,
+            in: fileText,
+            renderedEntry: receipt.renderedEntry,
+            entryIsAtTop: entryIsAtTop
+        )
+        var editorText = placed.text
         var next = CaptureDraft(voxID: presetID, destinationSelectionMode: .inherited)
         // Takes already in the note stay de-duplicated on a queue retry.
         next.appliedRecordingTranscriptIDs = draft.appliedRecordingTranscriptIDs
@@ -3591,29 +3613,34 @@ extension QuickCaptureViewModel {
                 continued.append(id)
             }
             next.continuedRequestIDs = Array(continued.prefix(16))
-            // Their words go after everything else, as typed words do.
+            // Their words follow the words typed during the save: at the end
+            // of the file for append presets, and with the new entry at the
+            // top for Top presets, so one thought isn't split across the file.
+            var insertion: Int? = entryIsAtTop ? placed.caretOffset : nil
             for index in parkedPreviews.indices {
-                editorText = parkedPreviews[index].preview.reattach(to: editorText)
+                editorText = parkedPreviews[index].preview.reattach(to: editorText, atUTF16Offset: insertion)
+                if insertion != nil, let caret = parkedPreviews[index].preview.caretOffset { insertion = caret }
             }
             if var preview = runningPreview {
-                editorText = preview.reattach(to: editorText)
+                editorText = preview.reattach(to: editorText, atUTF16Offset: insertion)
+                if insertion != nil, let caret = preview.caretOffset { insertion = caret }
                 runningPreview = preview
             }
             parkedRecordedTranscripts = parkedPreviews
             liveRecordedTranscriptPreview = runningPreview
-            recordedTranscriptInsertionOffset = nil
-            recordedTranscriptCaretOffset = runningPreview?.caretOffset
+            // A recording with no words yet starts where the others end.
+            recordedTranscriptInsertionOffset = insertion
+            recordedTranscriptCaretOffset = runningPreview?.caretOffset ?? insertion
         }
         next.text = editorText
         draft = next
         // The successor is in place; waiting saves now write it.
         finishDraftReplacement()
         // Same update as the text, so the editor never shows the stale caret.
-        liveNoteBoundCaret = LiveNoteBoundCaret(utf16Offset: Self.boundNoteCaretOffset(
-            editorText: editorText,
-            fileText: fileText,
-            renderedEntry: receipt.renderedEntry
-        ))
+        // With recording previews, the caret follows their words.
+        liveNoteBoundCaret = LiveNoteBoundCaret(utf16Offset: editorText == placed.text
+            ? placed.caretOffset
+            : (entryIsAtTop ? (recordedTranscriptCaretOffset ?? placed.caretOffset) : (editorText as NSString).length))
         try await draftStore.save(draft)
         // Highlight the entry only when the file holds more than it (daily
         // notes, fixed notes): a new note *is* the entry.
@@ -3638,23 +3665,92 @@ extension QuickCaptureViewModel {
         )
     }
 
-    /// The caret after the first save loads the whole file: the end of the
-    /// editor when words typed during the save were appended after the file,
-    /// otherwise just past this capture's entry in the file (the last match,
-    /// as append presets add at the end), else the end of the file.
-    nonisolated static func boundNoteCaretOffset(
-        editorText: String,
-        fileText: String,
-        renderedEntry: String?
-    ) -> Int {
-        let editorEnd = (editorText as NSString).length
-        let fileEnd = (fileText as NSString).length
-        guard editorEnd == fileEnd else { return editorEnd }
+    /// What the writer added while the first save ran, from the draft as
+    /// it is now (recording previews already taken out) and the draft that
+    /// was saved. Words that continue the saved line (no new line between)
+    /// join the entry's last line as typed; words after a new line start a
+    /// new paragraph. Only the words after the saved text count, so they are
+    /// never written twice. Trailing spaces and new lines are kept, so the
+    /// next keystroke doesn't join the previous word.
+    nonisolated static func typedDuringFirstSave(
+        editedDraft: CaptureDraft,
+        submittedDraft: CaptureDraft
+    ) -> (text: String, joinsEntryLine: Bool) {
+        let current = editedDraft.text
+        let saved = submittedDraft.text
+        guard !saved.isEmpty, current.hasPrefix(saved) else {
+            // The saved words were edited during the save: keep everything,
+            // as its own paragraph, rather than lose a keystroke.
+            let rebased = editedDraft.rebased(afterSubmitting: submittedDraft)
+            return (rebased.hasCaptureContent ? rebased.text : "", false)
+        }
+        let suffix = String(current.dropFirst(saved.count))
+        guard !suffix.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return ("", false) }
+        if suffix.first?.isNewline == true {
+            return (String(suffix.drop(while: { $0.isWhitespace || $0.isNewline })), false)
+        }
+        return (suffix, true)
+    }
+
+    /// The editor text after the first save: the file, with words typed
+    /// during the save inserted just after this capture's entry, and the
+    /// caret after them (or after the entry when nothing was typed).
+    /// The entry is the first match below the frontmatter for a Top preset
+    /// (it is written right below it) and the last match otherwise; when it
+    /// can't be found, the words go at the end. `joinsEntryLine` words are
+    /// inserted exactly as typed, continuing the entry's last line; others
+    /// start a new paragraph.
+    nonisolated static func placingTypedRemainder(
+        _ remainder: String,
+        joinsEntryLine: Bool = false,
+        in fileText: String,
+        renderedEntry: String?,
+        entryIsAtTop: Bool
+    ) -> (text: String, caretOffset: Int) {
+        let file = fileText as NSString
         let entry = renderedEntry?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        guard !entry.isEmpty else { return fileEnd }
-        let range = (fileText as NSString).range(of: entry, options: .backwards)
-        guard range.location != NSNotFound else { return fileEnd }
-        return range.location + range.length
+        var entryEnd = file.length
+        var foundEntry = false
+        if !entry.isEmpty {
+            let bodyStart = entryIsAtTop ? leadingFrontmatterLength(in: fileText) : 0
+            let searchRange = NSRange(location: bodyStart, length: file.length - bodyStart)
+            let range = file.range(of: entry, options: entryIsAtTop ? [] : .backwards, range: searchRange)
+            if range.location != NSNotFound {
+                entryEnd = range.upperBound
+                foundEntry = true
+            }
+        }
+        guard !remainder.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return (fileText, entryEnd)
+        }
+        let before = file.substring(to: entryEnd)
+        let after = file.substring(from: entryEnd)
+        let inserted: String
+        if joinsEntryLine, foundEntry {
+            inserted = remainder
+        } else {
+            // At the very end, keep the old join: one blank line after the file.
+            let separator = after.isEmpty && before.hasSuffix("\n")
+                ? (before.hasSuffix("\n\n") ? "" : "\n")
+                : "\n\n"
+            inserted = separator + String(remainder.drop(while: { $0.isWhitespace || $0.isNewline }))
+        }
+        return (before + inserted + after, entryEnd + (inserted as NSString).length)
+    }
+
+    /// UTF-16 length of a leading YAML frontmatter block (`---` lines and
+    /// everything between), or 0 when the file has none.
+    nonisolated static func leadingFrontmatterLength(in text: String) -> Int {
+        guard text.hasPrefix("---\n") || text.hasPrefix("---\r\n") else { return 0 }
+        let ns = text as NSString
+        var location = ns.range(of: "\n").upperBound
+        while location < ns.length {
+            let line = ns.lineRange(for: NSRange(location: location, length: 0))
+            let content = ns.substring(with: line).trimmingCharacters(in: .newlines)
+            if content == "---" { return line.upperBound }
+            location = line.upperBound
+        }
+        return 0
     }
 
     private func attachLiveNote(binding: LiveNoteBinding, text: String) {
@@ -3663,7 +3759,10 @@ extension QuickCaptureViewModel {
         }
         session.applyExternalText = { [weak self] text in
             guard let self else { return }
+            let oldText = self.draft.text
             self.draft.text = text
+            // Same update as the text, so the editor never types at the stale offset.
+            self.liveNoteExternalReload = LiveNoteTextReplacement(oldText: oldText, newText: text)
             Task { try? await self.persistDurableDraft() }
         }
         let store = liveNoteBindingStore
@@ -3679,6 +3778,119 @@ extension QuickCaptureViewModel {
         guard liveNotesEnabled, liveNote == nil, let binding = liveNoteBindingStore?.load() else { return }
         attachLiveNote(binding: binding, text: draft.text)
         await liveNote?.checkDisk()
+    }
+
+    /// The Autosave setting: switches between Live Notes and the classic
+    /// Send-and-clear flow. Turning it off saves and closes the open note,
+    /// like New note, and leaves a blank composer; unsaved words that never
+    /// reached a file stay in the draft for Send. Returns `false`, changing
+    /// nothing, while a recording, its transcripts or a save are still on
+    /// the way, or while the open note's save did not go through (vault
+    /// unreachable, conflict, failed): closing it then would drop the words
+    /// that never reached the file. The caller tries again later.
+    ///
+    /// A newer call supersedes one still flushing: the older call then
+    /// returns `true` without changing the mode, so a quick off-then-on never
+    /// ends with Autosave off while the setting shows it on.
+    @discardableResult
+    func setLiveNotesEnabled(_ enabled: Bool) async -> Bool {
+        liveNotesModeGeneration += 1
+        let generation = liveNotesModeGeneration
+        var isSuperseded: Bool { generation != liveNotesModeGeneration || Task.isCancelled }
+        // Load first: it restores an open note, which turning off must close.
+        await load()
+        if isSuperseded { return true }
+        guard enabled != liveNotesEnabled else { return true }
+        guard canSwitchLiveNotesMode else { return false }
+        if enabled {
+            liveNotesEnabled = true
+            await restoreLiveNoteIfNeeded()
+            // Words typed while Autosave was off get their first save now,
+            // as the setting's description says.
+            scheduleAutoFirstSave()
+            return true
+        }
+        autoFirstSaveTask?.cancel()
+        autoFirstSaveTask = nil
+        if let session = liveNote {
+            // Save first and close only once the save went through; the note
+            // stays open, its words and binding kept, until it does.
+            await session.flush()
+            if isSuperseded { return true }
+            guard liveNote === session, Self.hasSavedEverything(session) else { return false }
+            await startNewNote()
+            // A newer change took over while the note flushed; it owns the
+            // mode. The note is closed either way, so Reopen stays offered.
+            if isSuperseded { return true }
+            guard liveNote == nil else { return false }
+        }
+        // Reopen would bind a file again.
+        lastClosedNote = nil
+        // Send mode has no first save to block; turning Autosave back on
+        // checks the folder again before saving.
+        liveNoteFirstSaveBlocked = false
+        liveNotesEnabled = false
+        return true
+    }
+
+    /// Suspends until `canSwitchLiveNotesMode` may have turned true, or the
+    /// calling task is cancelled. Wakes on the properties that block a mode
+    /// switch instead of polling.
+    func waitUntilLiveNotesModeCanSwitch() async {
+        while !canSwitchLiveNotesMode, !Task.isCancelled {
+            let wake = OneShotWake()
+            await withTaskCancellationHandler {
+                await withCheckedContinuation { continuation in
+                    wake.arm(continuation)
+                    withObservationTracking {
+                        _ = canSwitchLiveNotesMode
+                    } onChange: {
+                        wake.fire()
+                    }
+                }
+            } onCancel: {
+                wake.fire()
+            }
+        }
+    }
+
+    /// Autosave was off at launch while a note was still bound from an
+    /// earlier run (the app quit before the switch finished). The restored
+    /// draft is that whole note, so sending it would add the note to itself:
+    /// save it into its file and close it, like turning Autosave off.
+    /// When the save can't go through (vault not reachable yet at launch,
+    /// conflict, failed), the note stays open in Live Notes with its words
+    /// and binding; the Autosave setting closes it once it saves.
+    private func closeRestoredLiveNote() async {
+        guard liveNote == nil, let binding = liveNoteBindingStore?.load() else { return }
+        attachLiveNote(binding: binding, text: draft.text)
+        guard let session = liveNote else { return }
+        await session.checkDisk()
+        await session.flush()
+        guard liveNote === session, Self.hasSavedEverything(session) else {
+            liveNotesEnabled = true
+            return
+        }
+        await startNewNote()
+        lastClosedNote = nil
+    }
+
+    /// Every word in the note reached its file, so closing it loses nothing.
+    private static func hasSavedEverything(_ session: LiveNoteSession) -> Bool {
+        !session.status.needsAttention && !session.hasUnsavedChanges
+    }
+
+    /// No recording, transcript or save is mid-flight, so the mode can change
+    /// without a transcript landing in the wrong place, and the open note's
+    /// save has not stalled (unreachable, conflict, failed), so closing it
+    /// would not drop words that never reached the file.
+    var canSwitchLiveNotesMode: Bool {
+        liveRecordedTranscriptSessionID == nil
+            && liveRecordedTranscriptPreview == nil
+            && currentParkedRecordedTranscripts.isEmpty
+            && !isSubmitting
+            && closingNoteFlush == nil
+            && liveNote?.status.needsAttention != true
     }
 
     /// New note: save and close the open file, then start a blank note.
@@ -3707,6 +3919,7 @@ extension QuickCaptureViewModel {
         )
         liveNote = nil
         liveNoteHighlightedEntry = nil
+        liveNoteExternalReload = nil
         releaseEmbedScope()
         liveNoteBindingStore?.save(nil)
         let presetID = draft.voxID
@@ -3749,14 +3962,18 @@ extension QuickCaptureViewModel {
         routePendingTakes(toClosingNote: session.binding)
         liveNote = nil
         liveNoteHighlightedEntry = nil
+        liveNoteExternalReload = nil
         releaseEmbedScope()
         liveNoteBindingStore?.save(nil)
         let closedDraftID = draft.id
         let draftStore = self.draftStore
         let flush = Task { await session.flush() }
         closingNoteFlush = flush
-        Task {
+        Task { [weak self] in
             await flush.value
+            // Cleared like New note does: the Autosave setting waits for no
+            // close in flight, and never applied after a preset switch.
+            if self?.closingNoteFlush == flush { self?.closingNoteFlush = nil }
             try? await draftStore?.complete(draftID: closedDraftID)
         }
         draft = CaptureDraft(voxID: draft.voxID, destinationSelectionMode: .inherited)
@@ -3972,6 +4189,7 @@ extension QuickCaptureViewModel {
         var opened = binding
         opened.savedVersion = snapshot.version
         liveNoteHighlightedEntry = nil
+        liveNoteExternalReload = nil
         if let draftStore {
             try? await draftStore.complete(draftID: draft.id)
         }
@@ -4339,6 +4557,56 @@ struct LiveNoteBoundCaret: Equatable {
     let utf16Offset: Int
 }
 
+/// The composer's text replaced from disk; see `liveNoteExternalReload`.
+/// Keeps only where the texts differ (UTF-16 offsets), not the texts
+/// themselves, so holding the latest reload costs nothing and comparing two
+/// values is cheap. Values are equal only when they are the same reload.
+struct LiveNoteTextReplacement: Equatable {
+    let id = UUID()
+    /// UTF-16 lengths of the text before and after the reload.
+    let oldLength: Int
+    let newLength: Int
+    /// Shared leading units, and the end of the changed span in each text.
+    private let prefix: Int
+    private let oldChangeEnd: Int
+    private let newChangeEnd: Int
+
+    init(oldText: String, newText: String) {
+        let old = Array(oldText.utf16), new = Array(newText.utf16)
+        var prefix = 0
+        let limit = min(old.count, new.count)
+        while prefix < limit, old[prefix] == new[prefix] { prefix += 1 }
+        var suffix = 0
+        while suffix < limit - prefix,
+              old[old.count - 1 - suffix] == new[new.count - 1 - suffix] { suffix += 1 }
+        // Never split a surrogate pair.
+        if prefix > 0, prefix < new.count, UTF16.isTrailSurrogate(new[prefix]) { prefix -= 1 }
+        if suffix > 0, new.count - suffix > 0, UTF16.isTrailSurrogate(new[new.count - suffix]) { suffix -= 1 }
+        oldLength = old.count
+        newLength = new.count
+        self.prefix = prefix
+        oldChangeEnd = old.count - suffix
+        newChangeEnd = new.count - suffix
+    }
+
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
+
+    /// Maps a selection in the old text to the same place in the new text:
+    /// text before the change keeps its offset, text after it shifts by the
+    /// change's length, and a caret inside the changed span goes to its end.
+    func mapping(_ selection: NSRange) -> NSRange {
+        func map(_ offset: Int) -> Int {
+            let offset = min(max(offset, 0), oldLength)
+            if offset <= prefix { return offset }
+            if offset >= oldChangeEnd { return offset - oldChangeEnd + newChangeEnd }
+            return newChangeEnd
+        }
+        let start = map(selection.location)
+        let end = map(selection.location + selection.length)
+        return NSRange(location: start, length: max(0, end - start))
+    }
+}
+
 /// The capture view's mode line: "New note", "Editing <title>" or
 /// "Appending to <title>" (#201).
 enum CaptureNoteMode: Equatable, Sendable {
@@ -4412,5 +4680,33 @@ struct ClosedNoteRouteStore {
         }
         guard let data = try? JSONEncoder().encode(routes) else { return }
         try? data.write(to: fileURL, options: .atomic)
+    }
+}
+
+/// Resumes a continuation once, from whichever comes first: an observation
+/// change or task cancellation (which may run on another thread).
+private final class OneShotWake: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Void, Never>?
+    private var fired = false
+
+    func arm(_ continuation: CheckedContinuation<Void, Never>) {
+        lock.lock()
+        if fired {
+            lock.unlock()
+            continuation.resume()
+            return
+        }
+        self.continuation = continuation
+        lock.unlock()
+    }
+
+    func fire() {
+        lock.lock()
+        fired = true
+        let continuation = self.continuation
+        self.continuation = nil
+        lock.unlock()
+        continuation?.resume()
     }
 }

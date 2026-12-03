@@ -96,6 +96,12 @@ internal data class LiveNoteEditorUpdate(
     val entryRange: LiveNoteRange? = null,
     /** Where to put the caret; null keeps it (clamped). Opened files start at the end. */
     val caret: Int? = null,
+    /**
+     * The file changed elsewhere and was reloaded: map the editor's selection from
+     * this text to `text`, so typing continues beside the same words instead of at
+     * the stale offset (which then points at different text).
+     */
+    val reloadedFrom: String? = null,
 )
 
 internal enum class LiveNoteEventKind { RELOADED, SAVED_COPY }
@@ -850,7 +856,7 @@ internal class CaptureViewModel private constructor(
                     if (session.localText != savedText) state.copy(liveNote = session.copy(binding = binding, isUnreachable = false))
                     else state.copy(
                         liveNote = session.copy(binding = binding, localText = outcome.text, isUnreachable = false, conflict = null, highlight = null),
-                        liveNoteEditor = nextEditor(outcome.text, null),
+                        liveNoteEditor = nextEditor(outcome.text, null, reloadedFrom = savedText),
                         liveNoteEvents = (listOf(LiveNoteEvent(System.currentTimeMillis(), LiveNoteEventKind.RELOADED, binding.location.title, binding.location.relativePath)) + state.liveNoteEvents).take(20),
                     )
                 }
@@ -881,7 +887,7 @@ internal class CaptureViewModel private constructor(
                 when (outcome) {
                     is LiveNoteSyncOutcome.Reloaded -> state.copy(
                         liveNote = cleared.copy(binding = outcome.binding, localText = outcome.text, highlight = null),
-                        liveNoteEditor = nextEditor(outcome.text, null),
+                        liveNoteEditor = nextEditor(outcome.text, null, reloadedFrom = state.liveNote.localText),
                     )
                     is LiveNoteSyncOutcome.Saved -> state.copy(
                         liveNote = cleared.copy(binding = outcome.binding, localText = conflict.mine, isUnreachable = false),
@@ -1076,9 +1082,14 @@ internal class CaptureViewModel private constructor(
         runCatching { repository.saveLiveNoteSession(session) }
     }
 
-    private fun nextEditor(text: String, range: LiveNoteRange?, caret: Int? = null): LiveNoteEditorUpdate {
+    private fun nextEditor(
+        text: String,
+        range: LiveNoteRange?,
+        caret: Int? = null,
+        reloadedFrom: String? = null,
+    ): LiveNoteEditorUpdate {
         editorRevision += 1
-        return LiveNoteEditorUpdate(editorRevision, text, range, caret)
+        return LiveNoteEditorUpdate(editorRevision, text, range, caret, reloadedFrom)
     }
 
     fun refresh(reconcile: Boolean = false) {

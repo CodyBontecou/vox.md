@@ -19,6 +19,7 @@ struct MetaSettingsView: View {
     @State private var showPaywall = false
     @State private var showDebugLog = false
     @State private var showsFeedbackFallback = false
+    @State private var showsChangelog = false
 #if os(iOS)
     @State private var showMailCompose = false
 #endif
@@ -37,6 +38,7 @@ struct MetaSettingsView: View {
     @State private var surfaceRevision = 0
     @State private var vocabularyRevision = 0
     @State private var showsWatchSetup = false
+    @AppStorage(CapturePreferenceKeys.autosave) private var autosaveEnabled = true
     private let watchSetupHandoff = WatchSetupHandoffRouter.shared
 
     var body: some View {
@@ -194,6 +196,13 @@ struct MetaSettingsView: View {
             ) {
                 CapturePresetSettingsView()
             }
+            rowDivider
+            toggleRow(
+                "Autosave",
+                description: "Save notes to your vault as you type and keep editing the file. Off: notes save when you tap Send. Turning it on saves words already in the composer.",
+                isOn: $autosaveEnabled,
+                identifier: "settings_autosave"
+            )
         }
     }
 
@@ -786,7 +795,8 @@ struct MetaSettingsView: View {
     private func toggleRow(
         _ title: LocalizedStringKey,
         description: LocalizedStringKey,
-        isOn: Binding<Bool>
+        isOn: Binding<Bool>,
+        identifier: String? = nil
     ) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
@@ -804,6 +814,7 @@ struct MetaSettingsView: View {
                 .tint(Geist.accent)
                 .accessibilityLabel(title)
                 .accessibilityHint(description)
+                .modifier(OptionalAccessibilityIdentifier(identifier: identifier))
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
@@ -952,6 +963,21 @@ struct MetaSettingsView: View {
             actionRow("Send Feedback", action: sendFeedback)
                 .accessibilityLabel("Send Feedback")
                 .accessibilityHint("Opens an email draft to contact support with app diagnostics")
+
+            rowDivider
+
+            actionRow("What's New") { showsChangelog = true }
+                .accessibilityLabel("What's New")
+                .accessibilityHint("Shows the changelog for every version")
+                .accessibilityIdentifier("settings_whats_new")
+        }
+        .sheet(isPresented: $showsChangelog) {
+            ChangelogSheet(
+                appName: "Vox.md",
+                launchReleases: [],
+                allReleases: VoxboardReleaseNotes.allReleases,
+                startsWithAllVersions: true
+            )
         }
     }
 
@@ -1034,5 +1060,19 @@ struct SettingsSignalPageHeader: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Sets an accessibility identifier only when there is one, so rows without
+/// an id don't get an empty one.
+private struct OptionalAccessibilityIdentifier: ViewModifier {
+    let identifier: String?
+
+    func body(content: Content) -> some View {
+        if let identifier {
+            content.accessibilityIdentifier(identifier)
+        } else {
+            content
+        }
     }
 }

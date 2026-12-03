@@ -13,6 +13,10 @@ public final class UsageTracker {
     #if DEBUG
     /// `-VoxScreenshotUnlocked` (DEBUG only): see `accessLevel`.
     static let debugScreenshotUnlocked = ProcessInfo.processInfo.arguments.contains("-VoxScreenshotUnlocked")
+    /// In-memory unlock for this process only (screenshots and QA). It never
+    /// reaches the App Group: `persist()` writes `entitledAccessLevel`, so the
+    /// keyboard extension and later launches keep the real entitlement.
+    var debugForcesUnlockedAccess = UsageTracker.debugScreenshotUnlocked
     #endif
 
     public static let freeMinutesLimit: Double = 0
@@ -50,8 +54,16 @@ public final class UsageTracker {
         #if DEBUG
         // App Store screenshots: show the unlocked app for this launch only.
         // Nothing is purchased or persisted, and Release builds ignore the flag.
-        if Self.debugScreenshotUnlocked { return .individual }
+        if debugForcesUnlockedAccess {
+            return VoxboardAccessLevel.highest(entitledAccessLevel, .individual)
+        }
         #endif
+        return entitledAccessLevel
+    }
+
+    /// The real entitlement, without the DEBUG screenshot override. Everything that
+    /// is written to defaults derives from this, never from `accessLevel`.
+    private var entitledAccessLevel: VoxboardAccessLevel {
         if let storeAccessExpiration, storeAccessExpiration <= Date() {
             return VoxboardAccessLevel.highest(permanentAccessLevel, lifetimeStoreAccess)
         }
@@ -69,6 +81,9 @@ public final class UsageTracker {
 
     /// Source-compatible paid-state check used throughout the app and extensions.
     public var hasUnlocked: Bool { accessLevel.hasUnlimitedAccess }
+    /// Permanent access that does not depend on a StoreKit entitlement, e.g.
+    /// for owners of the original paid app. Persisted, so it works offline.
+    public var hasGrandfatheredAccess: Bool { permanentAccessLevel.hasUnlimitedAccess }
     public var hasFamilyAccess: Bool { accessLevel.includesFamilySharing }
     public var isEligibleForFamilyUpgrade: Bool {
         accessLevel == .individual
@@ -167,7 +182,7 @@ public final class UsageTracker {
     /// Grants grandfathered access that does not depend on a StoreKit entitlement.
     public func grantPermanentIndividualAccess() {
         permanentAccessLevel = VoxboardAccessLevel.highest(permanentAccessLevel, .individual)
-        storedAccessLevel = VoxboardAccessLevel.highest(accessLevel, .individual)
+        storedAccessLevel = VoxboardAccessLevel.highest(entitledAccessLevel, .individual)
         isLegacyAccessClassificationPending = false
         persist()
     }
@@ -178,7 +193,7 @@ public final class UsageTracker {
     public func completeLegacyAccessClassification(isOriginalPaidAppOwner: Bool) {
         if isOriginalPaidAppOwner {
             permanentAccessLevel = VoxboardAccessLevel.highest(permanentAccessLevel, .individual)
-            storedAccessLevel = VoxboardAccessLevel.highest(accessLevel, .individual)
+            storedAccessLevel = VoxboardAccessLevel.highest(entitledAccessLevel, .individual)
         }
         isLegacyAccessClassificationPending = false
         persist()
@@ -189,7 +204,7 @@ public final class UsageTracker {
     public func applyVerifiedPurchase(_ product: VoxboardPurchaseProduct) {
         // Subscription access must include its verified expiration via reconciliation.
         guard !product.isSubscription else { return }
-        storedAccessLevel = VoxboardAccessLevel.highest(accessLevel, product.grantedAccessLevel)
+        storedAccessLevel = VoxboardAccessLevel.highest(entitledAccessLevel, product.grantedAccessLevel)
         if product == .individual {
             hasCurrentIndividualStoreEntitlement = true
         }
@@ -222,7 +237,7 @@ public final class UsageTracker {
         }
         let reconciledAccess = VoxboardAccessLevel.highest(permanentAccessLevel, storeAccess)
         if isLegacyAccessClassificationPending,
-           accessLevel == .individual,
+           entitledAccessLevel == .individual,
            reconciledAccess == .free {
             // Preserve the old entitlement provisionally if the receipt is not
             // available yet. A completed modern-app classification will clear it.
@@ -317,9 +332,11 @@ public final class UsageTracker {
             isLegacyAccessClassificationPending,
             forKey: Self.legacyAccessClassificationPendingKey
         )
-        // Keep the legacy mirror for extensions and older app builds.
-        defaults?.set(hasUnlocked, forKey: Self.hasUnlockedKey)
-        if hasUnlocked || storeAccessExpiration != nil { hasHadUnlimitedAccess = true }
+        // Keep the legacy mirror for extensions and older app builds. It mirrors the
+        // real entitlement: a DEBUG in-memory unlock must not leak into it.
+        let persistedUnlocked = entitledAccessLevel.hasUnlimitedAccess
+        defaults?.set(persistedUnlocked, forKey: Self.hasUnlockedKey)
+        if persistedUnlocked || storeAccessExpiration != nil { hasHadUnlimitedAccess = true }
         if hasHadUnlimitedAccess {
             defaults?.set(true, forKey: Self.hasHadUnlimitedAccessKey)
         }
