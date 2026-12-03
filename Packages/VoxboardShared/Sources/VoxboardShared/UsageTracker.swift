@@ -302,6 +302,11 @@ public final class UsageTracker {
     /// Cheap check suitable for use in the keyboard extension without creating a
     /// full `UsageTracker` instance.
     public static var staticIsAtLimit: Bool {
+        #if DEBUG
+        // Same in-process unlock as `accessLevel`, so a DEBUG QA run can
+        // deliver captures (the capture quota reads this, not `accessLevel`).
+        if debugScreenshotUnlocked { return false }
+        #endif
         let defaults = AppConstants.sharedDefaults
         if let expiration = defaults?.object(forKey: storeAccessExpirationKey) as? Date,
            expiration <= Date() {
