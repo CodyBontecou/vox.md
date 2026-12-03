@@ -21,8 +21,14 @@ enum AdaptiveDebugSeed {
     }
 
     static func applyIfRequested(to viewModel: QuickCaptureViewModel) async {
-        guard isRequested else { return }
-        await apply(to: viewModel)
+        if isRequested {
+            await apply(to: viewModel)
+        } else if ProcessInfo.processInfo.arguments.contains("-VoxDebugStagePhoto") {
+            // Without the demo seed: stage the photo on the app's own routes
+            // and vault (device QA where the routes must not be repointed).
+            try? await Task.sleep(for: .seconds(2))
+            await stagePhotoOnly(viewModel: viewModel)
+        }
     }
 
     /// The seed itself, also used directly by hosted snapshot tests.
