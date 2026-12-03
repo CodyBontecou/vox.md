@@ -85,6 +85,9 @@ final class QuickCaptureViewModel {
     /// `newText` so typing continues beside the same words; keeping the
     /// bare offset put new words in the wrong place in the file.
     private(set) var liveNoteExternalReload: LiveNoteTextReplacement?
+    /// Describes photos and sketches embedded into the open note, one batch
+    /// after another, after the embed has already autosaved.
+    @ObservationIgnored private(set) var liveNoteImageDescriptionTask: Task<Void, Never>?
     @ObservationIgnored private var autoFirstSaveTask: Task<Void, Never>?
     /// Live preview embeds: the open note's vault, kept in security scope
     /// while the note is open, and resolved embed files by target.
@@ -1743,6 +1746,9 @@ final class QuickCaptureViewModel {
     }
 
     private func describeStagedImagesIfNeeded(payloads: [CapturePayload]) async {
+        // An open note already took the attachment into the vault; that embed
+        // is described there (`describeLiveNoteImages`), not in the draft.
+        let payloads = payloads.filter { draft.additionalPayloads.contains($0) }
         guard payloads.contains(where: Self.imagePayloadNeedsDescription) else { return }
         let routeOperation = holdCaptureRoute()
         defer {
@@ -4478,6 +4484,7 @@ extension QuickCaptureViewModel {
         let attachmentsFolder = folder.isEmpty ? "attachments" : folder
         var lines: [String] = []
         var embedded: [CapturePayload] = []
+        var toDescribe: [LiveNoteImageEmbed] = []
         for payload in draft.additionalPayloads {
             switch payload {
             case .url(let url, let title):
@@ -4494,7 +4501,16 @@ extension QuickCaptureViewModel {
                     to: root.appendingPathComponent(attachmentsFolder, isDirectory: true)
                 )
                 guard names.count == assets.count else { continue }
-                lines += names.map { "![[\($0)]]" }
+                var embeds = names.map { "![[\($0)]]" }
+                if let image = Self.liveNoteImageEmbed(payload, names: names, embeds: embeds, folder: attachmentsFolder) {
+                    if let described = CaptureImageDescription.markdownEmbed(path: image.path, description: image.altText),
+                       image.altTextOrigin == .generated {
+                        embeds[image.index] = described
+                    } else if CaptureAltTextOrigin.needsDescription(text: image.altText, origin: image.altTextOrigin) {
+                        toDescribe.append(image)
+                    }
+                }
+                lines += embeds
                 if case .scannedDocument(_, _, let extracted?) = payload, !extracted.isEmpty {
                     lines.append(extracted)
                 }
@@ -4514,6 +4530,106 @@ extension QuickCaptureViewModel {
         draft.text = text
         embedURLCache = [:]
         scheduleDraftSave()
+        describeLiveNoteImages(toDescribe, session: liveNote, vaultRoot: root)
+    }
+
+    /// A photo or sketch preview just embedded into the open note.
+    struct LiveNoteImageEmbed {
+        /// The embed line written for it, e.g. `![[photo.jpg]]`.
+        var embed: String
+        /// Its index among the payload's embed lines.
+        var index: Int
+        /// The file in the vault, relative to the vault root.
+        var path: String
+        var contentTypeIdentifier: String
+        var altText: String?
+        var altTextOrigin: CaptureAltTextOrigin?
+    }
+
+    nonisolated private static func liveNoteImageEmbed(
+        _ payload: CapturePayload,
+        names: [String],
+        embeds: [String],
+        folder: String
+    ) -> LiveNoteImageEmbed? {
+        let index: Int, asset: CaptureAssetReference, altText: String?, origin: CaptureAltTextOrigin?
+        switch payload {
+        case .image(let image, let text, let textOrigin):
+            index = 0; asset = image; altText = text; origin = textOrigin
+        case .sketch(_, let preview, let text, let textOrigin):
+            index = 1; asset = preview; altText = text; origin = textOrigin
+        case .text, .url, .audio, .retainedAudio, .file, .scannedDocument:
+            // Scanned documents keep their extracted text instead.
+            return nil
+        }
+        guard names.indices.contains(index) else { return nil }
+        return LiveNoteImageEmbed(
+            embed: embeds[index],
+            index: index,
+            path: "\(folder)/\(names[index])",
+            contentTypeIdentifier: asset.contentTypeIdentifier,
+            altText: altText,
+            altTextOrigin: origin
+        )
+    }
+
+    /// On a route that processes captures on device, describes each image
+    /// just embedded into the open note and rewrites its embed to
+    /// `![description](attachments/photo.jpg)`. Runs after the embed has
+    /// autosaved, so attaching never waits on the model; an embed the user
+    /// edited or removed meanwhile, a failed description or no model leaves
+    /// `![[photo.jpg]]` as it is. The note's title and frontmatter don't change.
+    private func describeLiveNoteImages(_ images: [LiveNoteImageEmbed], session: LiveNoteSession, vaultRoot: URL) {
+        guard !images.isEmpty,
+              var profile = draft.voxProfileSnapshot ?? selectedVoxProfile,
+              profile.processesText || profile.processesImages else { return }
+        // The processor describes only when alt text is on; a route that
+        // processes text describes the photos in its notes too.
+        profile.generateImageAltText = true
+        let payloads = images.compactMap { image -> CapturePayload? in
+            guard let asset = try? CaptureAssetReference(
+                relativePath: image.path,
+                originalFilename: (image.path as NSString).lastPathComponent,
+                contentTypeIdentifier: image.contentTypeIdentifier
+            ) else { return nil }
+            return .image(asset, altText: image.altText, altTextOrigin: image.altTextOrigin)
+        }
+        guard payloads.count == images.count else { return }
+        let processor = requestProcessor
+        let previous = liveNoteImageDescriptionTask
+        liveNoteImageDescriptionTask = Task { [weak self] in
+            await previous?.value
+            let described = await processor.processImagePayloads(
+                payloads,
+                profile: profile,
+                assetRootURL: vaultRoot,
+                localeIdentifier: Locale.current.identifier
+            )
+            guard !Task.isCancelled, let self, self.liveNote === session else { return }
+            var text = self.draft.text
+            for (image, payload) in zip(images, described) {
+                guard case .image(_, let altText, .generated) = payload,
+                      let embed = CaptureImageDescription.markdownEmbed(path: image.path, description: altText),
+                      let updated = Self.replacingLiveNoteEmbedLine(image.embed, with: embed, in: text) else { continue }
+                text = updated
+            }
+            guard text != self.draft.text else { return }
+            let oldText = self.draft.text
+            self.draft.text = text
+            // Keep the caret beside the same words while the line changes.
+            self.liveNoteExternalReload = LiveNoteTextReplacement(oldText: oldText, newText: text)
+            self.scheduleDraftSave()
+        }
+    }
+
+    /// Replaces the one line that is exactly `embed`; nil when the user
+    /// edited, moved into a line or removed it, or it appears more than once.
+    nonisolated static func replacingLiveNoteEmbedLine(_ embed: String, with replacement: String, in text: String) -> String? {
+        var lines = text.components(separatedBy: "\n")
+        let matches = lines.indices.filter { lines[$0] == embed }
+        guard matches.count == 1 else { return nil }
+        lines[matches[0]] = replacement
+        return lines.joined(separator: "\n")
     }
 
     /// Copies staged files into the vault, never overwriting: a taken name
