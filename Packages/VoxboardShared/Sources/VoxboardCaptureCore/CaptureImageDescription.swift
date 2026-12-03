@@ -80,7 +80,14 @@ public extension CapturePresetProfile {
     /// text: its description is the only text the note can be titled and found
     /// by.
     func describesImages(in payloads: [CapturePayload]) -> Bool {
-        processesImages || (processesText && CaptureImageOnlyContent.isImageOnly(payloads))
+        processesImages || (describesImageOnlyCaptures && CaptureImageOnlyContent.isImageOnly(payloads))
+    }
+
+    /// Whether an image-only capture is described and titled from its
+    /// description with Image Alt Text off. The description stands in for
+    /// typed text, so a Route that processes voice only leaves it alone.
+    var describesImageOnlyCaptures: Bool {
+        processesText && captureProcessingScope.appliesToTypedText
     }
 
     func processingState(for payloads: [CapturePayload]) -> CapturePresetProcessingState {

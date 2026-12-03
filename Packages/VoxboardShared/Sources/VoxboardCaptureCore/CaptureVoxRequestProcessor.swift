@@ -125,7 +125,7 @@ public struct CapturePresetRequestProcessor: Sendable {
         // Requests journaled before image-only captures were described carry
         // no locale; describe them in the current one.
         let imageLocale = request.imageDescriptionLocaleIdentifier
-            ?? (isImageOnly && profile.processesText ? Locale.current.identifier : nil)
+            ?? (isImageOnly && profile.describesImageOnlyCaptures ? Locale.current.identifier : nil)
         if let assetRootURL, let locale = imageLocale {
             guard let processedPayloads = await processImagePayloads(
                 resolved.payloads,
@@ -142,7 +142,7 @@ public struct CapturePresetRequestProcessor: Sendable {
         // text capture would be, from what its image shows. Only the title,
         // tags and category are used: the description stays the image's alt
         // text and no text is added to the note.
-        if isImageOnly, profile.processesText, generatedTitle == nil,
+        if isImageOnly, profile.describesImageOnlyCaptures, generatedTitle == nil,
            let description = CaptureImageOnlyContent.firstDescription(in: resolved.payloads) {
             let result = await processText(description, profile: profile, deadline: deadline)
             guard !Task.isCancelled else { return request }

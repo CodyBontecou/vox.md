@@ -151,6 +151,26 @@ final class CaptureImageDescriptionTests: XCTestCase {
         XCTAssertTrue(calls.isEmpty)
     }
 
+    func test_imageOnlyCaptureIsLeftAloneWhenRouteProcessesVoiceOnly() async throws {
+        let image = try asset()
+        let voiceOnly = CapturePresetProfile(id: "voice", name: "Voice", symbolName: "mic", postProcessingMode: .clean,
+                                             captureProcessingEnabled: true, captureProcessingScope: .voiceOnly)
+        let payloads: [CapturePayload] = [.image(image, altText: nil)]
+        XCTAssertFalse(voiceOnly.describesImages(in: payloads))
+        XCTAssertEqual(voiceOnly.processingState(for: payloads), .applied)
+        var request = CaptureRequest(source: .app, destinationID: UUID(), payloads: payloads, voxProfile: voiceOnly,
+                                     voxProcessingState: .pending, imageDescriptionLocaleIdentifier: "en")
+        XCTAssertNil(request.imageDescriptionLocaleIdentifier)
+        request.imageDescriptionLocaleIdentifier = nil
+        let describer = ImageDescriberFixture()
+        let output = await CapturePresetRequestProcessor(textProcessor: ForbiddenTextProcessor(), imageDescriber: describer)
+            .process(request, assetRootURL: URL(fileURLWithPath: "/tmp/image-only-root"))
+        let calls = await describer.calls
+        XCTAssertTrue(calls.isEmpty)
+        XCTAssertEqual(output.payloads, payloads)
+        XCTAssertNil(output.frontmatter["title"])
+    }
+
     func test_imageOnlyCaptureStillDeliversWhenNoDescriptionComesBack() async throws {
         let image = try asset()
         let profile = textRoute()
