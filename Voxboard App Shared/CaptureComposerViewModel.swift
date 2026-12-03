@@ -62,6 +62,13 @@ final class QuickCaptureViewModel {
     /// When on, the composer saves into the preset's file by itself and
     /// keeps editing it (iOS). Off keeps the classic Send-and-clear flow.
     var liveNotesEnabled = false
+    /// The host offers Live Notes at all (iOS), whatever the Autosave
+    /// setting says. With Autosave off at launch, a note still bound from an
+    /// earlier run is then closed during load instead of restored.
+    @ObservationIgnored var liveNotesSupported = false
+    /// Bumped by every Autosave change, so a slower earlier change that is
+    /// still flushing never applies after a newer one.
+    @ObservationIgnored private var liveNotesModeGeneration = 0
     /// The first save is waiting because the vault folder is unreachable.
     var liveNoteFirstSaveBlocked = false
     /// Append presets: the entry this capture added inside the whole file,
@@ -507,7 +514,11 @@ final class QuickCaptureViewModel {
             draft.preserveCaptureStart(from: persistedDraft)
             historyRecords = (try? await historyStore?.list()) ?? []
             errorMessage = nil
-            await restoreLiveNoteIfNeeded()
+            if liveNotesEnabled {
+                await restoreLiveNoteIfNeeded()
+            } else if liveNotesSupported {
+                await closeRestoredLiveNote()
+            }
             return true
         } catch {
             errorMessage = error.localizedDescription
@@ -3681,6 +3692,119 @@ extension QuickCaptureViewModel {
         await liveNote?.checkDisk()
     }
 
+    /// The Autosave setting: switches between Live Notes and the classic
+    /// Send-and-clear flow. Turning it off saves and closes the open note,
+    /// like New note, and leaves a blank composer; unsaved words that never
+    /// reached a file stay in the draft for Send. Returns `false`, changing
+    /// nothing, while a recording, its transcripts or a save are still on
+    /// the way, or while the open note's save did not go through (vault
+    /// unreachable, conflict, failed): closing it then would drop the words
+    /// that never reached the file. The caller tries again later.
+    ///
+    /// A newer call supersedes one still flushing: the older call then
+    /// returns `true` without changing the mode, so a quick off-then-on never
+    /// ends with Autosave off while the setting shows it on.
+    @discardableResult
+    func setLiveNotesEnabled(_ enabled: Bool) async -> Bool {
+        liveNotesModeGeneration += 1
+        let generation = liveNotesModeGeneration
+        var isSuperseded: Bool { generation != liveNotesModeGeneration || Task.isCancelled }
+        // Load first: it restores an open note, which turning off must close.
+        await load()
+        if isSuperseded { return true }
+        guard enabled != liveNotesEnabled else { return true }
+        guard canSwitchLiveNotesMode else { return false }
+        if enabled {
+            liveNotesEnabled = true
+            await restoreLiveNoteIfNeeded()
+            // Words typed while Autosave was off get their first save now,
+            // as the setting's description says.
+            scheduleAutoFirstSave()
+            return true
+        }
+        autoFirstSaveTask?.cancel()
+        autoFirstSaveTask = nil
+        if let session = liveNote {
+            // Save first and close only once the save went through; the note
+            // stays open, its words and binding kept, until it does.
+            await session.flush()
+            if isSuperseded { return true }
+            guard liveNote === session, Self.hasSavedEverything(session) else { return false }
+            await startNewNote()
+            // A newer change took over while the note flushed; it owns the
+            // mode. The note is closed either way, so Reopen stays offered.
+            if isSuperseded { return true }
+            guard liveNote == nil else { return false }
+        }
+        // Reopen would bind a file again.
+        lastClosedNote = nil
+        // Send mode has no first save to block; turning Autosave back on
+        // checks the folder again before saving.
+        liveNoteFirstSaveBlocked = false
+        liveNotesEnabled = false
+        return true
+    }
+
+    /// Suspends until `canSwitchLiveNotesMode` may have turned true, or the
+    /// calling task is cancelled. Wakes on the properties that block a mode
+    /// switch instead of polling.
+    func waitUntilLiveNotesModeCanSwitch() async {
+        while !canSwitchLiveNotesMode, !Task.isCancelled {
+            let wake = OneShotWake()
+            await withTaskCancellationHandler {
+                await withCheckedContinuation { continuation in
+                    wake.arm(continuation)
+                    withObservationTracking {
+                        _ = canSwitchLiveNotesMode
+                    } onChange: {
+                        wake.fire()
+                    }
+                }
+            } onCancel: {
+                wake.fire()
+            }
+        }
+    }
+
+    /// Autosave was off at launch while a note was still bound from an
+    /// earlier run (the app quit before the switch finished). The restored
+    /// draft is that whole note, so sending it would add the note to itself:
+    /// save it into its file and close it, like turning Autosave off.
+    /// When the save can't go through (vault not reachable yet at launch,
+    /// conflict, failed), the note stays open in Live Notes with its words
+    /// and binding; the Autosave setting closes it once it saves.
+    private func closeRestoredLiveNote() async {
+        guard liveNote == nil, let binding = liveNoteBindingStore?.load() else { return }
+        attachLiveNote(binding: binding, text: draft.text)
+        guard let session = liveNote else { return }
+        await session.checkDisk()
+        await session.flush()
+        guard liveNote === session, Self.hasSavedEverything(session) else {
+            liveNotesEnabled = true
+            return
+        }
+        await startNewNote()
+        lastClosedNote = nil
+    }
+
+    /// Every word in the note reached its file, so closing it loses nothing.
+    private static func hasSavedEverything(_ session: LiveNoteSession) -> Bool {
+        !session.status.needsAttention && !session.hasUnsavedChanges
+    }
+
+    /// No recording, transcript or save is mid-flight, so the mode can change
+    /// without a transcript landing in the wrong place, and the open note's
+    /// save has not stalled (unreachable, conflict, failed), so closing it
+    /// would not drop words that never reached the file.
+    var canSwitchLiveNotesMode: Bool {
+        liveRecordedTranscriptSessionID == nil
+            && liveRecordedTranscriptPreview == nil
+            && currentParkedRecordedTranscripts.isEmpty
+            && !isSubmitting
+            && closingNoteFlush == nil
+            && liveNote?.status.needsAttention != true
+    }
+
     /// New note: save and close the open file, then start a blank note.
     func startNewNote() async {
         autoFirstSaveTask?.cancel()
@@ -3755,8 +3879,11 @@ extension QuickCaptureViewModel {
         let draftStore = self.draftStore
         let flush = Task { await session.flush() }
         closingNoteFlush = flush
-        Task {
+        Task { [weak self] in
             await flush.value
+            // Cleared like New note does: the Autosave setting waits for no
+            // close in flight, and never applied after a preset switch.
+            if self?.closingNoteFlush == flush { self?.closingNoteFlush = nil }
             try? await draftStore?.complete(draftID: closedDraftID)
         }
         draft = CaptureDraft(voxID: draft.voxID, destinationSelectionMode: .inherited)
@@ -4412,5 +4539,33 @@ struct ClosedNoteRouteStore {
         }
         guard let data = try? JSONEncoder().encode(routes) else { return }
         try? data.write(to: fileURL, options: .atomic)
+    }
+}
+
+/// Resumes a continuation once, from whichever comes first: an observation
+/// change or task cancellation (which may run on another thread).
+private final class OneShotWake: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Void, Never>?
+    private var fired = false
+
+    func arm(_ continuation: CheckedContinuation<Void, Never>) {
+        lock.lock()
+        if fired {
+            lock.unlock()
+            continuation.resume()
+            return
+        }
+        self.continuation = continuation
+        lock.unlock()
+    }
+
+    func fire() {
+        lock.lock()
+        fired = true
+        let continuation = self.continuation
+        self.continuation = nil
+        lock.unlock()
+        continuation?.resume()
     }
 }
