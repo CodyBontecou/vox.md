@@ -202,18 +202,11 @@ public struct CaptureMarkdownRenderer: Sendable {
     }
 
     private func imageEmbed(path: String, altText: String?, origin: CaptureAltTextOrigin?) -> String {
-        guard origin == .generated, let text = CaptureImageDescription.validated(altText) else {
+        guard origin == .generated,
+              let embed = CaptureImageDescription.markdownEmbed(path: path, description: altText) else {
             return obsidianEmbed(path: path, alias: nonEmpty(altText))
         }
-        let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~/")
-        let encodedPath = path.addingPercentEncoding(withAllowedCharacters: allowed) ?? path
-        // Alt text is literal prose, including any Markdown punctuation or entity names.
-        let label = text.reduce(into: "") { result, character in
-            if character == "&" { result.append("&amp;"); return }
-            if "\\`*_[]<>!".contains(character) { result.append("\\") }
-            result.append(character)
-        }
-        return "![\(label)](\(encodedPath))"
+        return embed
     }
 
     private func obsidianEmbed(path: String, alias: String? = nil) -> String {

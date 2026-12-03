@@ -99,7 +99,10 @@ struct RootView: View {
         }
         .task(id: autosaveEnabled) { await applyAutosaveSetting(autosaveEnabled) }
         #if DEBUG
-        .task { await AdaptiveDebugSeed.applyIfRequested(to: quickCaptureViewModel) }
+        .task {
+            await AdaptiveDebugSeed.applyIfRequested(to: quickCaptureViewModel)
+            await DebugStagePhoto.applyIfRequested(to: quickCaptureViewModel)
+        }
         .transformEnvironment(\.defersCaptureInputFocusForReleaseNotes) { defers in
             // `-VoxAdaptiveNoAutofocus`: keep the keyboard down for screenshots.
             if AdaptiveDebugSeed.suppressesAutofocus { defers = true }

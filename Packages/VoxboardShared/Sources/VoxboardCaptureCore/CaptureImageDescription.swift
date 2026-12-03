@@ -19,6 +19,21 @@ public enum CaptureImageDescription {
               !text.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains) else { return nil }
         return text
     }
+
+    /// `![description](path)`: the embed written for a generated description.
+    /// Nil when the description is not valid alt text.
+    public static func markdownEmbed(path: String, description: String?) -> String? {
+        guard let text = validated(description) else { return nil }
+        let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~/")
+        let encodedPath = path.addingPercentEncoding(withAllowedCharacters: allowed) ?? path
+        // Alt text is literal prose, including any Markdown punctuation or entity names.
+        let label = text.reduce(into: "") { result, character in
+            if character == "&" { result.append("&amp;"); return }
+            if "\\`*_[]<>!".contains(character) { result.append("\\") }
+            result.append(character)
+        }
+        return "![\(label)](\(encodedPath))"
+    }
 }
 
 /// A capture with images and no words: a photo, sketch or scan with no typed
