@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr" data-search-section="섹션" data-search-guide="가이드" data-search-empty="“{query}” 검색 결과 없음">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian에 바로 기록하는 Drafts 앱 대안: Vox.md 비교 | Vox.md</title>
+  <meta name="description" content="Drafts는 초안을 자체 CloudKit 데이터베이스에 보관하고 액션으로 텍스트를 전달합니다. Vox.md는 각 캡처를 Obsidian vault나 파일 폴더에 Markdown 파일로 기록합니다. 확인 날짜가 있는 Drafts 공식 문서 인용, 결정 표, Drafts를 계속 써야 하는 경우를 다룹니다.">
+  <link rel="canonical" href="https://vox.isolated.tech/ko/compare/drafts-app-alternative/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="언어 모델용 Vox.md 문서">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian에 바로 기록하는 Drafts 앱 대안: Vox.md 비교">
+  <meta property="og:description" content="Drafts는 초안을 자체 CloudKit 데이터베이스에 보관하고 액션으로 텍스트를 전달합니다. Vox.md는 각 캡처를 Obsidian vault나 파일 폴더에 Markdown 파일로 기록합니다. 확인 날짜가 있는 Drafts 공식 문서 인용, 결정 표, Drafts를 계속 써야 하는 경우를 다룹니다.">
+  <meta property="og:url" content="https://vox.isolated.tech/ko/compare/drafts-app-alternative/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-03">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian에 바로 기록하는 Drafts 앱 대안: Vox.md 비교">
+  <meta name="twitter:description" content="Drafts는 초안을 자체 CloudKit 데이터베이스에 보관하고 액션으로 텍스트를 전달합니다. Vox.md는 각 캡처를 Obsidian vault나 파일 폴더에 Markdown 파일로 기록합니다. 확인 날짜가 있는 Drafts 공식 문서 인용, 결정 표, Drafts를 계속 써야 하는 경우를 다룹니다.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Obsidian에 바로 기록하는 Drafts 앱 대안: Vox.md 비교",
+  "description": "Drafts는 초안을 자체 CloudKit 데이터베이스에 보관하고 액션으로 텍스트를 전달합니다. Vox.md는 각 캡처를 Obsidian vault나 파일 폴더에 Markdown 파일로 기록합니다. 확인 날짜가 있는 Drafts 공식 문서 인용, 결정 표, Drafts를 계속 써야 하는 경우를 다룹니다.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-03",
+  "dateModified": "2026-12-03",
+  "mainEntityOfPage": "https://vox.isolated.tech/ko/compare/drafts-app-alternative/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "ko",
+  "name": "Obsidian에 바로 기록하는 Drafts 앱 대안: Vox.md 비교 | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/ko/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "비교",
+      "item": "https://vox.isolated.tech/ko/compare/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian에 바로 기록하는 Drafts 앱 대안: Vox.md 비교",
+      "item": "https://vox.isolated.tech/ko/compare/drafts-app-alternative/"
+    }
+  ],
+  "inLanguage": "ko",
+  "name": "Obsidian에 바로 기록하는 Drafts 앱 대안: Vox.md 비교 | Vox.md",
+  "description": "Drafts는 초안을 자체 CloudKit 데이터베이스에 보관하고 액션으로 텍스트를 전달합니다. Vox.md는 각 캡처를 Obsidian vault나 파일 폴더에 Markdown 파일로 기록합니다. 확인 날짜가 있는 Drafts 공식 문서 인용, 결정 표, Drafts를 계속 써야 하는 경우를 다룹니다."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/compare/drafts-app-alternative/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">가이드로 건너뛰기</a>
+<nav aria-label="주 탐색">
+  <div class="nav-inner">
+    <a href="/ko/" class="logo" aria-label="Vox.md 홈">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/ko/#how">작동 방식</a></li>
+      <li><a href="/ko/docs/">문서</a></li>
+      <li><a href="/ko/blog/">가이드</a></li>
+      <li><a href="/ko/compare/">비교</a></li>
+      <li><a href="/ko/privacy.html">개인정보 보호</a></li>
+      <li><a href="/ko/terms.html">약관</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_ko_d0a0e473b323">Vox.md 다운로드</a>
+  <details class="language-switcher"><summary>언어</summary><ul><li><a href="/compare/drafts-app-alternative/" lang="en" hreflang="en">English</a></li><li><a href="/ar/compare/drafts-app-alternative/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/compare/drafts-app-alternative/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/compare/drafts-app-alternative/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/compare/drafts-app-alternative/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/compare/drafts-app-alternative/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/compare/drafts-app-alternative/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/compare/drafts-app-alternative/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/compare/drafts-app-alternative/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/compare/drafts-app-alternative/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/compare/drafts-app-alternative/" lang="ko" hreflang="ko" aria-current="page">한국어</a></li><li><a href="/nl/compare/drafts-app-alternative/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/compare/drafts-app-alternative/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/compare/drafts-app-alternative/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/compare/drafts-app-alternative/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/compare/drafts-app-alternative/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/compare/drafts-app-alternative/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/compare/drafts-app-alternative/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/compare/drafts-app-alternative/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/compare/drafts-app-alternative/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/compare/drafts-app-alternative/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/compare/drafts-app-alternative/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/compare/drafts-app-alternative/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">비교</div>
+        <h1 class="hero-title">Obsidian에 바로 기록하는 Drafts 앱 대안: Vox.md 비교</h1>
+        <p class="hero-subtitle">Drafts가 Obsidian으로 텍스트를 보내는 방법, Vox.md의 방식, 결정 표, 그리고 Drafts를 계속 써야 하는 경우의 솔직한 목록입니다.</p>
+      </div>
+      <aside class="meta-card" aria-label="이 가이드 소개">
+        <dl>
+          <div><dt>작성자</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>업데이트</dt><dd><time datetime="2026-12-03">2026년 12월 3일</time></dd></div>
+          <div><dt>범위</dt><dd>Vox.md: iOS/iPadOS 17.6 이상, macOS 14 이상, watchOS 10 이상. Apple Speech에는 지원되는 iOS 26 기기가 필요합니다. 키보드에는 Allow Full Access가 필요합니다.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian에 바로 기록하는 Drafts 앱 대안: Vox.md 비교">
+    <div class="article-container article-body">
+<div class="answer-box" id="quick-answer-box"><div class="label">짧은 답변</div>
+        <p>Drafts는 받은편지함 앱입니다. 텍스트가 Drafts에 있고 액션이 다른 앱으로 보냅니다. Vox.md는 각 캡처를 Obsidian vault나 파일 폴더에 바로 Markdown 파일로 기록합니다. 노트가 최종적으로 놓일 곳으로 고르세요. 여러 곳이라면 Drafts를, vault라면 Vox.md가 한 단계를 줄여 줍니다.</p>
+      </div>
+      <p>이 페이지는 Vox.md가 게시한 것이므로 비교의 한쪽 의견으로 읽어 주세요. Drafts에 대한 모든 설명은 Drafts 문서 페이지, Drafts Directory 페이지, Drafts 포럼 또는 Obsidian 도움말에서 가져왔으며, 각각 아래에 링크되어 있고 2026-12-03에 확인했습니다. 해당 페이지에 없는 내용은 추측하지 않고 그렇게 밝힙니다. 속도나 정확도 테스트는 하지 않았습니다. Vox.md에 대한 설명은 다음을 따릅니다: <a href="/ko/docs/">문서</a> 및 <a href="https://vox.isolated.tech/llms.txt">llms.txt</a>.</p>
+      <nav class="toc" aria-label="이 비교에서"><div class="toc-title">이 비교에서</div><ol>
+        <li><a href="#how-drafts-sends-to-obsidian">Drafts가 Obsidian으로 텍스트를 보내는 방법</a></li>
+        <li><a href="#how-vox-md-writes-to-obsidian">Vox.md가 Obsidian에 기록하는 방법</a></li>
+        <li><a href="#voice">음성 및 받아쓰기</a></li>
+        <li><a href="#comparison-table">선택 가이드 표</a></li>
+        <li><a href="#who-should-stay">Drafts를 계속 써야 하는 경우</a></li>
+        <li><a href="#who-vox-md-fits">Vox.md가 맞는 경우</a></li>
+        <li><a href="#switching">Drafts에서 옮기기</a></li>
+        <li><a href="#faq">자주 묻는 질문</a></li>
+      </ol></nav>
+
+      <h2 id="how-drafts-sends-to-obsidian">Drafts가 Obsidian으로 텍스트를 보내는 방법</h2>
+      <p>2026-12-03 확인:</p>
+      <ul>
+        <li><strong>Drafts는 초안을 파일이 아니라 자체 데이터베이스에 저장합니다.</strong> 해당 <a href="https://docs.getdrafts.com/docs/settings/sync.html">Drafts sync 페이지</a> 에서는 “Drafts syncs using CloudKit(Drafts는 CloudKit으로 동기화)”과 “It does not sync via files(파일을 통해 동기화하지 않음)”라고 합니다. 또한 “can export and import to files in iCloud Drive, but content in Drafts is not directly visible in iCloud Drive(iCloud Drive의 파일로 내보내고 가져올 수 있지만 Drafts의 내용은 iCloud Drive에서 직접 보이지 않음)”라고 덧붙입니다. 따라서 무언가가 기록하기 전까지 초안은 vault 안의 Markdown 파일이 아닙니다.</li>
+        <li><strong>액션이 보내는 일을 합니다.</strong> 해당 <a href="https://forums.getdrafts.com/t/using-obsidian-with-drafts/11221">Drafts 포럼 가이드</a> (2021-09-21 첫 게시)에서는 두 가지를 설명합니다. URL 기반 액션은 새 파일을 만들며, 가이드에 “Obsidian app must opened to complete the action(액션을 완료하려면 앱을 열어야 함)”이라고 되어 있고 기존 파일은 업데이트할 수 없다고도 합니다. 파일 기반 액션은 Folder Bookmarks를 통해 vault 폴더에 기록하므로 “No need to launch Obsidian to add content to a vault(vault에 내용을 추가하려고 실행할 필요 없음)”이며, 파일에 덧붙이기, 앞에 추가, 업데이트를 할 수 있습니다.</li>
+        <li><strong>커뮤니티 액션.</strong> 디렉터리에는 커뮤니티 회원이 만든 Obsidian 액션이 있습니다. 예: <a href="https://directory.getdrafts.com/a/2F1">URL로 Obsidian Vault에 추가</a> 및 <a href="https://directory.getdrafts.com/a/1jt">태그와 함께 Obsidian으로 보내기</a>. 둘 다 다음을 만듭니다: <code>obsidian://new</code> 링크로, 초안의 제목을 노트 이름으로, 본문을 내용으로 사용하며, 둘 다 파일 자체를 기록하지는 않습니다. 해당 페이지에는 마지막 업데이트가 각각 약 4년 전, 5년 넘게 전이라고 나와 있습니다. 두 번째는 자리 표시자 vault 이름이 하드코딩되어 있어 직접 수정해야 합니다. <a href="https://obsidian.md/help/Extending+Obsidian/Obsidian+URI">Obsidian URI 문서</a> 에서 설명합니다: <code>new</code> 에 <code>name</code>, <code>content</code>, <code>append</code> 및 <code>silent</code> (“새 노트를 열고 싶지 않다면”).</li>
+        <li><strong>나만의 액션을 만들려면 Pro가 필요합니다.</strong> 해당 <a href="https://docs.getdrafts.com/draftspro">Drafts Pro 페이지</a> 에서는 “Create and Edit Actions”를 Pro 기능으로 나열하며, Drafts는 초안 만들기, 편집, 동기화와 앱에 설치되었거나 디렉터리에서 받은 액션 실행이 무료라고 합니다.</li>
+      </ul>
+      <p>결과: 올바른 액션을 설정하면 Drafts는 Obsidian으로 텍스트를 안정적으로 보내지만, 직접 관리해야 하는 추가 단계입니다. 현재 특정 액션이 얼마나 잘 작동하는지는 주장하지 않습니다.</p>
+
+      <h2 id="how-vox-md-writes-to-obsidian">Vox.md가 Obsidian에 기록하는 방법</h2>
+      <p>Vox.md에는 보낼 수 있는 자체 받은편지함이 없습니다. vault 폴더나 쓰기 가능한 파일 폴더를 고르면 각 캡처가 표준 Markdown으로 그곳에 기록됩니다. Obsidian 플러그인도 계정도 필요 없습니다.</p>
+      <ul>
+        <li><strong>Route.</strong> Route(캡처 프리셋)가 대상을 정합니다. 새 노트, 계속 이어지는 일간·주간·월간·분기·연간 노트, 또는 기존 Markdown 노트입니다. 위치는 맨 위, 맨 아래, 또는 레벨 1~6 제목 아래입니다. 참조: <a href="/ko/docs/#presets">문서의 루트</a>.</li>
+        <li><strong>템플릿과 메타데이터.</strong> 앞뒤에 붙이는 텍스트, 재사용 가능한 Entry Templates, vault 템플릿 파일과 경로 토큰, 그리고 노트 단위 프런트매터 또는 항목별 인라인 필드로 된 고정 메타데이터. 레시피는 다음에 있습니다: <a href="/ko/blog/obsidian-capture-templates/">Obsidian 캡처 템플릿</a>.</li>
+        <li><strong>첨부 파일.</strong> 사진, 파일, 문서 스캔, 스케치가 노트와 함께 저장됩니다. 참조: <a href="/ko/blog/save-links-photos-obsidian-iphone/">링크, 사진, 스캔을 Obsidian에 저장</a>.</li>
+        <li><strong>데일리 노트.</strong> <a href="/ko/blog/append-to-obsidian-daily-note-iphone/">iPhone에서 Obsidian 데일리 노트에 추가하기</a> 에서 파일 이름과 제목을 일치시키는 방법을 안내합니다.</li>
+      </ul>
+      <p>방법을 더 폭넓게 보려면 다음을 참조하세요: <a href="/ko/blog/obsidian-quick-capture-iphone/">iPhone에서 Obsidian으로 빠르게 캡처</a> 및 <a href="/ko/compare/vox-md-vs-obsidian-quick-capture/">Vox.md와 Obsidian 빠른 캡처 비교</a>.</p>
+
+      <h2 id="voice">음성 및 받아쓰기</h2>
+      <p><strong>Drafts의 경우.</strong> 해당 <a href="https://docs.getdrafts.com/docs/editor/dictation.html">받아쓰기 페이지</a> (2026-12-03 확인)에서는 받아쓰기가 “uses Apple’s system speech APIs(Apple의 시스템 음성 API를 사용)”하고, Siri 받아쓰기가 지원하는 모든 언어를 지원하며, “Often a network is required to dictate(받아쓰기에 네트워크가 필요한 경우가 많음)”라고 합니다. 최신 기기는 일부 언어에서 오프라인 받아쓰기를 지원하지만 전부는 아니라고도 합니다. 이 페이지에는 받아쓰기에 Pro가 필요하다는 내용이 없으므로 여기서도 그렇게 주장하지 않습니다. Apple Watch에서는 <a href="https://docs.getdrafts.com/docs/extensions/applewatch.html">Drafts Watch 페이지</a> 에서는 받아쓰기에 연결된 휴대폰 또는 네트워크가 필요하다고 합니다.</p>
+      <p><strong>Vox.md.</strong> 텍스트 변환은 기기에서 실행됩니다. 자동은 지원되는 iOS 26 기기와 언어에서 Apple Speech를 사용하며, 대신 Whisper나 Parakeet 모델을 내려받을 수도 있습니다(한 번만 내려받으면 되며 연결이 필요). Route 처리 모드에는 Keep Original, Clean Prose, Todo Checklist, Meeting Notes가 있습니다. iOS 키보드는 어떤 앱에도 받아쓰기할 수 있지만 Apple의 Allow Full Access 설정이 필요합니다. 참조: <a href="/ko/docs/#models">모델</a>, <a href="/ko/docs/#keyboard">키보드</a> 및 <a href="/ko/blog/voice-notes-to-obsidian-iphone/">iPhone에서 Obsidian으로 음성 노트 보내기</a>. 음성 중심의 다른 비교는 다음을 참조하세요: <a href="/ko/compare/superwhisper-alternative/">Superwhisper 대안</a> 페이지.</p>
+
+      <h2 id="comparison-table">선택 가이드 표</h2>
+      <p>Drafts의 모든 칸은 2026-12-03에 링크된 페이지와 대조해 확인했습니다. “Not stated”는 해당 페이지에서 찾지 못했다는 뜻입니다. Vox.md 열은 해당 문서를 따릅니다.</p>
+      <p class="guide-table-hint">작은 화면에서는 표를 옆으로 스와이프하세요.</p>
+      <div class="guide-comparison" role="region" aria-label="Drafts와 Vox.md 비교. 작은 화면에서는 가로로 스크롤하세요" tabindex="0">
+        <table class="comparison">
+          <caption>Drafts와 Vox.md, Drafts 칸은 2026-12-03 확인</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Drafts(해당 페이지 기준)</th><th scope="col">Vox.md</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">캡처가 저장되는 위치</th><td>CloudKit 데이터베이스. “It does not sync via files(파일을 통해 동기화하지 않음)”(<a href="https://docs.getdrafts.com/docs/settings/sync.html">sync 페이지</a>, 2026-12-03 확인)</td><td>선택한 vault 또는 파일 폴더의 Markdown 파일</td></tr>
+            <tr><th scope="row">Obsidian까지의 경로</th><td>액션 실행: URL 액션 또는 파일 액션(<a href="https://forums.getdrafts.com/t/using-obsidian-with-drafts/11221">포럼 가이드</a>, 2026-12-03 확인)</td><td>캡처가 곧 파일입니다. Route가 노트, 데일리 노트 또는 제목을 지정합니다</td></tr>
+            <tr><th scope="row">Obsidian을 열어 두어야 하나요?</th><td>URL 액션: 예(포럼 가이드 기준). 파일 액션: 아니요(2026-12-03 확인)</td><td>플러그인도 Obsidian 실행도 필요 없이 파일을 기록합니다</td></tr>
+            <tr><th scope="row">나만의 액션 만들기</th><td>Pro(<a href="https://docs.getdrafts.com/draftspro">Pro 페이지</a>, 2026-12-03 확인)</td><td>해당 없음: 액션이 없습니다. 단축어와 <code>voxboard://</code> 자동화를 위한 딥링크</td></tr>
+            <tr><th scope="row">음성 엔진과 오프라인</th><td>Apple의 시스템 음성 API. “Often a network is required(네트워크가 필요한 경우가 많음)”. 오프라인은 최신 기기의 일부 언어에서만 가능(<a href="https://docs.getdrafts.com/docs/editor/dictation.html">받아쓰기 페이지</a>, 2026-12-03 확인)</td><td>기기에서 Apple Speech(지원되는 iOS 26 기기) 또는 내려받은 Whisper나 Parakeet 모델</td></tr>
+            <tr><th scope="row">Apple Watch</th><td>캡처와 받은편지함용 Watch 앱. 받아쓰기에는 연결된 휴대폰 또는 네트워크가 필요(<a href="https://docs.getdrafts.com/docs/extensions/applewatch.html">Watch 페이지</a>, 2026-12-03 확인)</td><td>Watch에서 로컬로 녹음하고, iPhone이 텍스트로 변환해 노트를 기록합니다</td></tr>
+            <tr><th scope="row">Mac</th><td>메뉴 막대 캡처 창이 있는 Mac 앱(<a href="https://docs.getdrafts.com/docs/extensions/capture-window.html">캡처 창 페이지</a>, 2026-12-03 확인)</td><td>캡처 작업 공간과 메뉴 막대를 갖춘 Mac 보조 앱</td></tr>
+            <tr><th scope="row">iPad</th><td>Pro 구독 하나로 iPhone, iPad, Mac, Apple Watch를 모두 지원(<a href="https://docs.getdrafts.com/draftspro">Pro 페이지</a>, 2026-12-03 확인)</td><td>예</td></tr>
+            <tr><th scope="row">사진, 스캔, 파일, 스케치</th><td>위 페이지에는 명시되지 않음(2026-12-03 확인)</td><td>노트 옆에 첨부 파일로 저장</td></tr>
+            <tr><th scope="row">다른 서비스로 보내는 액션</th><td>디렉터리를 통한 대규모 액션 생태계. 여기서는 항목별로 다루지 않음(2026-12-03 확인)</td><td>파일 기록 외에는 없으며, 단축어와 URL 스킴이 있습니다</td></tr>
+            <tr><th scope="row">무료 등급</th><td>“Drafts is free to use(Drafts는 무료로 사용 가능)”이며, 초안 만들기, 편집, 동기화와 설치된 액션 또는 디렉터리 액션 실행이 무제한입니다(<a href="https://docs.getdrafts.com/draftspro">Pro 페이지</a>, 2026-12-03 확인)</td><td>iPhone, iPad, Mac에는 무료 캡처 플랜이 없습니다. 해당 계정에는 주간 및 연간 플랜에 7일 무료 체험이 있습니다</td></tr>
+            <tr><th scope="row">가격</th><td>Pro: 연 $19.99 USD(7일 체험 포함) 또는 월 $1.99 USD(<a href="https://docs.getdrafts.com/draftspro">Pro 페이지</a>, 2026-12-03 확인)</td><td>주간, 연간 또는 일회성 Lifetime. 개인용 미국 가격: 주 $2.99, 연 $29.99, Lifetime $49.99. 정확한 가격은 App Store 기준</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>이 비교는 각 앱이 무엇을 중심으로 만들어졌는지에 관한 것이며, 어느 쪽이 더 낫다는 것이 아닙니다.</p>
+
+      <section class="cta" aria-labelledby="mid-cta">
+        <h2 id="mid-cta">vault에 바로 캡처</h2>
+        <p>vault에 바로 캡처하세요. Vox.md를 7일간 무료로 사용해 보세요.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ko_d0a0e473b323">Vox.md를 7일 동안 무료로 사용해 보세요</a></p>
+      </section>
+
+      <h2 id="who-should-stay">Drafts를 계속 써야 하는 경우</h2>
+      <ul>
+        <li><strong>여러 대상에 텍스트를 보내는 경우.</strong> 이메일, Things, Reminders, 소셜 게시물: Drafts는 액션을 중심으로 만들어졌습니다. Vox.md는 파일을 기록하며 해당 서비스로 보내지 않습니다.</li>
+        <li><strong>나만의 액션을 직접 스크립트로 작성하는 경우.</strong> 액션 만들기와 편집은 Pro 기능이며, 많은 사람이 Drafts를 쓰는 이유입니다. Vox.md에는 이에 해당하는 기능이 없습니다.</li>
+        <li><strong>무료 텍스트 받은편지함이 필요한 경우.</strong> Drafts는 초안 만들기, 편집, 동기화가 무료입니다. Vox.md에는 체험 기간 외 무료 플랜이 없습니다.</li>
+        <li><strong>가격도 중요합니다.</strong> Drafts Pro는 Pro 페이지 기준 연 $19.99 또는 월 $1.99입니다. Vox.md 플랜과 비교해 보세요.</li>
+        <li><strong>Obsidian 연결은 이미 작동합니다.</strong> 파일 액션이 원하는 방식으로 vault에 기록한다면 얻을 것이 거의 없습니다.</li>
+      </ul>
+
+      <h2 id="who-vox-md-fits">Vox.md가 맞는 경우</h2>
+      <ul>
+        <li>Obsidian이나 Markdown 폴더에 노트를 보관하며, 각 캡처가 추가 단계 없이 파일로 도착하길 원하는 경우.</li>
+        <li>Apple Speech, Whisper 또는 Parakeet으로 음성을 기기에서 텍스트로 변환하길 원하는 경우.</li>
+        <li>사진, 스캔, 파일, 스케치를 캡처하고 노트 옆에 저장하길 원하는 경우.</li>
+        <li>Apple Watch 음성 노트를 iPhone을 거쳐 vault로 전달하길 원하는 경우. 참조: <a href="/ko/blog/apple-watch-obsidian-voice-notes/">Apple Watch 음성 노트를 Obsidian으로</a>.</li>
+      </ul>
+      <p>제한 사항: Vox.md에는 Drafts 같은 액션이 없습니다. Apple Speech에는 지원되는 iOS 26 기기와 언어가 필요합니다. 키보드에는 Allow Full Access가 필요합니다. Apple 플랫폼 전용입니다. 체험 기간 이후 녹음과 캡처에는 유료 플랜이 필요합니다.</p>
+
+      <h2 id="switching">Drafts에서 옮기기</h2>
+      <ol>
+        <li><strong>먼저 백업하세요.</strong> 해당 <a href="https://docs.getdrafts.com/docs/settings/backups.html">Drafts Backups 페이지</a> (2026-12-03 확인)에서는 백업이 다음 위치에 저장된다고 합니다: <code>Drafts/Backups</code> iCloud Drive의 폴더에 다음 형식으로 <code>.draftsExport</code> 파일이며 내부적으로는 JSON입니다. 선택한 초안을 JSON으로 내보내는 방법도 문서화되어 있습니다. Drafts가 Markdown 파일을 내보낸다는 페이지는 찾지 못했으므로, 이 내보내기는 그대로 vault에 넣을 수 있는 노트가 아닙니다.</li>
+        <li><strong>텍스트를 vault에 넣기.</strong> JSON을 다른 도구와 함께 쓰거나, 중요한 초안을 직접 복사하거나, 디렉터리의 파일 기반 액션을 실행하세요(디렉터리 액션 실행은 Pro 페이지 기준 무료입니다. <a href="https://forums.getdrafts.com/t/using-obsidian-with-drafts/11221">포럼 가이드</a> vault 폴더에 기록하는 파일 액션을 설명합니다).</li>
+        <li><strong>Vox.md Route를 설정하세요.</strong> vault를 고르고 받은편지함 노트나 데일리 노트를 대상으로 하는 Route를 만든 뒤 캡처 하나를 확인하세요. 참조: <a href="/ko/docs/#presets">루트</a> 및 <a href="/ko/docs/#system-integrations">시스템 통합</a>.</li>
+      </ol>
+      <p>둘 다 쓰는 것도 괜찮습니다. 다른 곳으로 보내는 것은 Drafts에, vault에 두어야 할 것은 Vox.md에 맡기세요.</p>
+
+      <h2 id="faq">자주 묻는 질문</h2>
+      <h3>Drafts는 Obsidian을 열지 않고 기록할 수 있나요?</h3>
+      <p>출처: <a href="https://forums.getdrafts.com/t/using-obsidian-with-drafts/11221">Drafts 포럼 가이드</a> (2026-12-03 확인) 파일 기반 액션은 Obsidian을 실행하지 않고 vault 폴더에 기록하지만, URL 기반 액션은 Obsidian 앱을 열어야 합니다. 모든 커뮤니티 액션이 파일 기반인 것은 아닙니다.</p>
+      <h3>Vox.md에 Obsidian 플러그인이 필요한가요?</h3>
+      <p>아니요. Vox.md는 선택한 폴더에 표준 Markdown 파일을 기록하며 플러그인이나 계정이 필요 없습니다.</p>
+      <h3>Vox.md에 Drafts 같은 액션이 있나요?</h3>
+      <p>아니요. 파일을 기록합니다. 자동화는 단축어와 <code>voxboard://</code> 딥링크. 참조: <a href="/ko/docs/#system-integrations">시스템 통합</a>.</p>
+      <h3>받아쓰기는 오프라인으로 되나요?</h3>
+      <p>Drafts: 최신 기기의 일부 언어에서만 가능하며, 받아쓰기 페이지에 따르면 “often a network is required(네트워크가 필요한 경우가 많음)”. Vox.md: 텍스트 변환은 Apple Speech, Whisper 또는 Parakeet으로 기기에서 실행됩니다. Whisper와 Parakeet은 모델을 한 번 내려받아야 합니다.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">vault에 바로 캡처</h2>
+        <p>vault에 바로 캡처하세요. Vox.md를 7일간 무료로 사용해 보세요.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ko_d0a0e473b323">Vox.md를 7일 동안 무료로 사용해 보세요</a></p>
+      </section>
+      <nav class="toc" aria-label="관련 가이드"><div class="toc-title">계속</div><ul>
+        <li><a href="/ko/blog/obsidian-quick-capture-iphone/">iPhone에서 Obsidian으로 빠르게 캡처</a></li>
+        <li><a href="/ko/compare/vox-md-vs-obsidian-quick-capture/">Vox.md와 Obsidian 빠른 캡처 비교</a></li>
+        <li><a href="/ko/blog/voice-notes-to-obsidian-iphone/">iPhone에서 Obsidian으로 음성 메모</a></li>
+        <li><a href="/ko/blog/append-to-obsidian-daily-note-iphone/">Obsidian 일일 노트에 추가</a></li>
+        <li><a href="/ko/blog/apple-watch-obsidian-voice-notes/">Apple Watch 음성 노트를 Obsidian으로</a></li>
+        <li><a href="/ko/blog/obsidian-capture-templates/">Obsidian 캡처 템플릿</a></li>
+        <li><a href="/ko/blog/save-links-photos-obsidian-iphone/">링크, 사진, 스캔을 Obsidian에 저장</a></li>
+        <li><a href="/ko/compare/superwhisper-alternative/">Superwhisper 대안</a></li>
+        <li><a href="/ko/docs/#presets">문서의 루트</a></li>
+        <li><a href="/ko/docs/#system-integrations">문서의 시스템 통합</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ko/">홈</a></li>
+        <li><a href="/ko/docs/">문서</a></li>
+        <li><a href="/ko/blog/">가이드</a></li>
+        <li><a href="/ko/compare/">비교</a></li>
+        <li><a href="/ko/privacy.html">개인정보 보호</a></li>
+        <li><a href="/ko/terms.html">약관</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">지원</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ko_d0a0e473b323">App Store</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · 로컬 노트용 빠른 캡처 · 콘텐츠 업로드 없음.</div>
+    </div>
+  <details class="language-switcher"><summary>언어</summary><ul><li><a href="/compare/drafts-app-alternative/" lang="en" hreflang="en">English</a></li><li><a href="/ar/compare/drafts-app-alternative/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/compare/drafts-app-alternative/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/compare/drafts-app-alternative/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/compare/drafts-app-alternative/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/compare/drafts-app-alternative/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/compare/drafts-app-alternative/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/compare/drafts-app-alternative/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/compare/drafts-app-alternative/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/compare/drafts-app-alternative/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/compare/drafts-app-alternative/" lang="ko" hreflang="ko" aria-current="page">한국어</a></li><li><a href="/nl/compare/drafts-app-alternative/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/compare/drafts-app-alternative/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/compare/drafts-app-alternative/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/compare/drafts-app-alternative/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/compare/drafts-app-alternative/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/compare/drafts-app-alternative/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/compare/drafts-app-alternative/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/compare/drafts-app-alternative/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/compare/drafts-app-alternative/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/compare/drafts-app-alternative/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/compare/drafts-app-alternative/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/compare/drafts-app-alternative/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

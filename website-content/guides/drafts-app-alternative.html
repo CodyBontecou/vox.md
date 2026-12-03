@@ -1,0 +1,136 @@
+<!--{
+  "slug": "drafts-app-alternative",
+  "title": "Drafts app alternative that writes straight into Obsidian: Vox.md compared",
+  "description": "Drafts keeps drafts in its own CloudKit database and sends text on through actions. Vox.md writes each capture as a Markdown file in your Obsidian vault or Files folder. Drafts’ own docs cited with check dates, a decision table, and who should stay with Drafts.",
+  "subtitle": "How Drafts gets text into Obsidian, how Vox.md does it, a decision table, and an honest list of who should keep Drafts.",
+  "eyebrow": "Compare",
+  "requirements": "Vox.md: iOS/iPadOS 17.6 or later, macOS 14 or later, watchOS 10 or later. Apple Speech needs a supported iOS 26 device. The keyboard needs Allow Full Access.",
+  "published": "2026-12-03",
+  "modified": "2026-12-03",
+  "image": "/screenshots/00-capture-light.png",
+  "section": "compare",
+  "fact_label": "Scope"
+}-->
+<div class="answer-box" id="quick-answer-box"><div class="label">The short answer</div>
+        <p>Drafts is an inbox app: your text lives in Drafts, and actions send it on to other apps. Vox.md writes each capture as a Markdown file in your Obsidian vault or Files folder right away. Pick by where you want the note to end up: if it is many places, stay with Drafts; if it is your vault, Vox.md saves a step.</p>
+      </div>
+      <p>This page is published by Vox.md, so read it as one side of the comparison. Every statement about Drafts comes from a Drafts documentation page, a Drafts Directory page, the Drafts forum or the Obsidian help, each linked below and checked on 2026-12-03. Where those pages do not say something, this page says so and does not guess. We ran no speed or accuracy tests. Statements about Vox.md follow the <a href="../../docs/">documentation</a> and <a href="https://vox.isolated.tech/llms.txt">llms.txt</a>.</p>
+      <nav class="toc" aria-label="In this comparison"><div class="toc-title">In this comparison</div><ol>
+        <li><a href="#how-drafts-sends-to-obsidian">How Drafts gets text into Obsidian</a></li>
+        <li><a href="#how-vox-md-writes-to-obsidian">How Vox.md writes to Obsidian</a></li>
+        <li><a href="#voice">Voice and dictation</a></li>
+        <li><a href="#comparison-table">Decision table</a></li>
+        <li><a href="#who-should-stay">Who should stay with Drafts</a></li>
+        <li><a href="#who-vox-md-fits">Who Vox.md fits</a></li>
+        <li><a href="#switching">Moving from Drafts</a></li>
+        <li><a href="#faq">Questions</a></li>
+      </ol></nav>
+
+      <h2 id="how-drafts-sends-to-obsidian">How Drafts gets text into Obsidian</h2>
+      <p>Checked 2026-12-03:</p>
+      <ul>
+        <li><strong>Drafts stores drafts in its own database, not as files.</strong> The <a href="https://docs.getdrafts.com/docs/settings/sync.html">Drafts sync page</a> says “Drafts syncs using CloudKit” and “It does not sync via files.” It adds that Drafts “can export and import to files in iCloud Drive, but content in Drafts is not directly visible in iCloud Drive.” So a draft is not a Markdown file in your vault until something writes it there.</li>
+        <li><strong>Actions do the sending.</strong> The <a href="https://forums.getdrafts.com/t/using-obsidian-with-drafts/11221">Drafts forum guide</a> (first posted 2021-09-21) describes two kinds. URL-based actions create new files, and the guide says “Obsidian app must opened to complete the action”; it also says they cannot update existing files. File-based actions write into a vault folder through Folder Bookmarks, so “No need to launch Obsidian to add content to a vault,” and they can append, prepend and update files.</li>
+        <li><strong>Community actions.</strong> The Directory has Obsidian actions made by community members, for example <a href="https://directory.getdrafts.com/a/2F1">Add to Obsidian Vault via URL</a> and <a href="https://directory.getdrafts.com/a/1jt">Send to Obsidian with Tags</a>. Both build an <code>obsidian://new</code> link with the draft’s title as the note name and its body as the content, and neither writes a file itself. Their pages say they were last updated almost 4 years ago and over 5 years ago. The second hardcodes a placeholder vault name you must edit. The <a href="https://obsidian.md/help/Extending+Obsidian/Obsidian+URI">Obsidian URI documentation</a> describes <code>new</code> with <code>name</code>, <code>content</code>, <code>append</code> and <code>silent</code> (“if you don’t want to open the new note”).</li>
+        <li><strong>Building your own actions needs Pro.</strong> The <a href="https://docs.getdrafts.com/draftspro">Drafts Pro page</a> lists “Create and Edit Actions” as a Pro feature and says Drafts is free for creating, editing and syncing drafts and running actions installed with the app or from the Directory.</li>
+      </ul>
+      <p>The result: Drafts gets text into Obsidian reliably if you set up the right action, and it is an extra step you maintain. We make no claim about how well any given action works today.</p>
+
+      <h2 id="how-vox-md-writes-to-obsidian">How Vox.md writes to Obsidian</h2>
+      <p>Vox.md has no inbox of its own to send from. You pick a vault folder or any writable Files folder, and each capture is written there as standard Markdown. No Obsidian plugin or account is needed.</p>
+      <ul>
+        <li><strong>Routes.</strong> A Route (capture preset) sets the destination: a new note, a rolling daily, weekly, monthly, quarterly or yearly note, or an existing Markdown note. Placement is the top, the bottom, or beneath a heading of level 1 to 6. See <a href="../../docs/#presets">Routes in the docs</a>.</li>
+        <li><strong>Templates and metadata.</strong> Prefix and suffix text, reusable Entry Templates, vault template files and path tokens, plus static metadata as note-level frontmatter or per-entry inline fields. Recipes are in <a href="../../blog/obsidian-capture-templates/">Obsidian capture templates</a>.</li>
+        <li><strong>Attachments.</strong> Photos, files, document scans and sketches are saved with the note. See <a href="../../blog/save-links-photos-obsidian-iphone/">save links, photos and scans to Obsidian</a>.</li>
+        <li><strong>Daily notes.</strong> <a href="../../blog/append-to-obsidian-daily-note-iphone/">Append to an Obsidian daily note on iPhone</a> walks through matching filenames and headings.</li>
+      </ul>
+      <p>For a wider look at methods, see <a href="../../blog/obsidian-quick-capture-iphone/">quick capture into Obsidian on iPhone</a> and <a href="../vox-md-vs-obsidian-quick-capture/">Vox.md vs Obsidian Quick Capture</a>.</p>
+
+      <h2 id="voice">Voice and dictation</h2>
+      <p><strong>Drafts.</strong> Its <a href="https://docs.getdrafts.com/docs/editor/dictation.html">dictation page</a> (checked 2026-12-03) says dictation “uses Apple’s system speech APIs,” that it supports any language supported by Siri dictation, and that “Often a network is required to dictate.” It says newer devices support offline dictation in some languages but not all. The page does not say dictation needs Pro, so this page does not claim that. On Apple Watch, the <a href="https://docs.getdrafts.com/docs/extensions/applewatch.html">Drafts Watch page</a> says dictation needs a connected phone or network.</p>
+      <p><strong>Vox.md.</strong> Transcription runs on the device. Automatic uses Apple Speech on a supported iOS 26 device and language; you can instead download Whisper or Parakeet models (a one-time download that needs a connection). Route processing modes include Keep Original, Clean Prose, Todo Checklist and Meeting Notes. The iOS keyboard dictates into any app but requires Apple’s Allow Full Access setting. See <a href="../../docs/#models">models</a>, <a href="../../docs/#keyboard">keyboard</a> and <a href="../../blog/voice-notes-to-obsidian-iphone/">voice notes to Obsidian on iPhone</a>. For another voice-first comparison, see the <a href="../superwhisper-alternative/">Superwhisper alternative</a> page.</p>
+
+      <h2 id="comparison-table">Decision table</h2>
+      <p>Every Drafts cell was checked on 2026-12-03 against the page linked in it. “Not stated” means we found nothing on those pages. The Vox.md column follows its documentation.</p>
+      <p class="guide-table-hint">On a small screen, swipe the table sideways.</p>
+      <div class="guide-comparison" role="region" aria-label="Drafts and Vox.md comparison; scroll horizontally on small screens" tabindex="0">
+        <table class="comparison">
+          <caption>Drafts and Vox.md, Drafts cells checked 2026-12-03</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Drafts (per its pages)</th><th scope="col">Vox.md</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Where captures are stored</th><td>CloudKit database; “It does not sync via files” (<a href="https://docs.getdrafts.com/docs/settings/sync.html">sync page</a>, checked 2026-12-03)</td><td>Markdown files in the vault or Files folder you pick</td></tr>
+            <tr><th scope="row">Path to Obsidian</th><td>Run an action: a URL action or a file action (<a href="https://forums.getdrafts.com/t/using-obsidian-with-drafts/11221">forum guide</a>, checked 2026-12-03)</td><td>The capture is the file; a Route sets note, daily note or heading</td></tr>
+            <tr><th scope="row">Needs Obsidian open?</th><td>URL actions: yes, per the forum guide. File actions: no (checked 2026-12-03)</td><td>No plugin and no Obsidian launch; it writes files</td></tr>
+            <tr><th scope="row">Create your own actions</th><td>Pro (<a href="https://docs.getdrafts.com/draftspro">Pro page</a>, checked 2026-12-03)</td><td>Not applicable: no actions. Shortcuts and <code>voxboard://</code> deep links for automation</td></tr>
+            <tr><th scope="row">Voice engine and offline</th><td>Apple’s system speech APIs; “Often a network is required”; offline only in some languages on newer devices (<a href="https://docs.getdrafts.com/docs/editor/dictation.html">dictation page</a>, checked 2026-12-03)</td><td>On the device with Apple Speech (supported iOS 26 devices), or downloaded Whisper or Parakeet models</td></tr>
+            <tr><th scope="row">Apple Watch</th><td>Watch app for capture and inbox; dictation needs a connected phone or network (<a href="https://docs.getdrafts.com/docs/extensions/applewatch.html">Watch page</a>, checked 2026-12-03)</td><td>Records locally on the Watch; the iPhone transcribes and writes the note</td></tr>
+            <tr><th scope="row">Mac</th><td>Mac app with a menu-bar capture window (<a href="https://docs.getdrafts.com/docs/extensions/capture-window.html">capture window page</a>, checked 2026-12-03)</td><td>Mac companion with capture workspace and menu bar</td></tr>
+            <tr><th scope="row">iPad</th><td>One Pro subscription covers iPhone, iPad, Mac and Apple Watch (<a href="https://docs.getdrafts.com/draftspro">Pro page</a>, checked 2026-12-03)</td><td>Yes</td></tr>
+            <tr><th scope="row">Photos, scans, files, sketches</th><td>Not stated on the pages above (checked 2026-12-03)</td><td>Saved as attachments next to the note</td></tr>
+            <tr><th scope="row">Actions to other services</th><td>Large action ecosystem via the Directory; not itemised here (checked 2026-12-03)</td><td>None beyond writing files, plus Shortcuts and the URL scheme</td></tr>
+            <tr><th scope="row">Free tier</th><td>“Drafts is free to use,” with unlimited creating, editing and syncing of drafts and running installed or Directory actions (<a href="https://docs.getdrafts.com/draftspro">Pro page</a>, checked 2026-12-03)</td><td>No free capture plan on iPhone, iPad or Mac; 7-day free trial on the weekly and yearly plans for eligible accounts</td></tr>
+            <tr><th scope="row">Price</th><td>Pro: $19.99 USD per year (with a 7-day trial) or $1.99 USD per month (<a href="https://docs.getdrafts.com/draftspro">Pro page</a>, checked 2026-12-03)</td><td>Weekly, yearly or one-time lifetime. US prices for Individual: $2.99 a week, $29.99 a year, $49.99 lifetime; the App Store is authoritative</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The comparison is about what each app is built around, not which is better.</p>
+
+      <section class="cta" aria-labelledby="mid-cta">
+        <h2 id="mid-cta">Capture straight into your vault</h2>
+        <p>Capture straight into your vault: try Vox.md free for 7 days.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener">Try Vox.md free for 7 days</a></p>
+      </section>
+
+      <h2 id="who-should-stay">Who should stay with Drafts</h2>
+      <ul>
+        <li><strong>You send text to many destinations.</strong> Email, Things, Reminders, social posts: Drafts is built around actions. Vox.md writes files and does not send to those services.</li>
+        <li><strong>You script your own actions.</strong> Creating and editing actions is a Pro feature, and it is the reason many people use Drafts. Vox.md has no equivalent.</li>
+        <li><strong>You want a free text inbox.</strong> Drafts is free for creating, editing and syncing drafts. Vox.md has no free plan beyond the trial.</li>
+        <li><strong>Price matters.</strong> Drafts Pro is $19.99 a year or $1.99 a month per its Pro page; compare it with the Vox.md plans.</li>
+        <li><strong>Your Obsidian bridge already works.</strong> If a file action writes to your vault the way you want, there is little to gain.</li>
+      </ul>
+
+      <h2 id="who-vox-md-fits">Who Vox.md fits</h2>
+      <ul>
+        <li>You keep notes in Obsidian or a Markdown folder and want each capture to arrive as a file with no extra step.</li>
+        <li>You want voice transcribed on the device, with Apple Speech, Whisper or Parakeet.</li>
+        <li>You capture photos, scans, files and sketches and want them stored next to the note.</li>
+        <li>You want Apple Watch voice notes delivered through the iPhone to a vault. See <a href="../../blog/apple-watch-obsidian-voice-notes/">Apple Watch voice notes to Obsidian</a>.</li>
+      </ul>
+      <p>Limits: Vox.md has no Drafts-style actions; Apple Speech needs a supported iOS 26 device and language; the keyboard needs Allow Full Access; Apple platforms only; recording and Capture need a paid plan after the trial.</p>
+
+      <h2 id="switching">Moving from Drafts</h2>
+      <ol>
+        <li><strong>Back up first.</strong> The <a href="https://docs.getdrafts.com/docs/settings/backups.html">Drafts Backups page</a> (checked 2026-12-03) says backups are saved to a <code>Drafts/Backups</code> folder in iCloud Drive as <code>.draftsExport</code> files, which are JSON internally. It also documents exporting selected drafts as JSON. We found no page that says Drafts exports Markdown files, so those exports are not notes you can drop into a vault as they are.</li>
+        <li><strong>Get the text into the vault.</strong> Use the JSON with another tool, copy important drafts by hand, or run a file-based action from the Directory (running Directory actions is free per the Pro page; the <a href="https://forums.getdrafts.com/t/using-obsidian-with-drafts/11221">forum guide</a> describes file actions that write into a vault folder).</li>
+        <li><strong>Set up a Vox.md Route.</strong> Choose your vault, make a Route that targets your inbox note or daily note, and check one capture. See <a href="../../docs/#presets">Routes</a> and <a href="../../docs/#system-integrations">system integrations</a>.</li>
+      </ol>
+      <p>Running both is fine: keep Drafts for what it sends elsewhere and use Vox.md for what belongs in the vault.</p>
+
+      <h2 id="faq">Questions</h2>
+      <h3>Can Drafts write to Obsidian without opening it?</h3>
+      <p>Per the <a href="https://forums.getdrafts.com/t/using-obsidian-with-drafts/11221">Drafts forum guide</a> (checked 2026-12-03), file-based actions write into a vault folder without launching Obsidian, while URL-based actions need the Obsidian app opened. Not every community action is file-based.</p>
+      <h3>Does Vox.md need an Obsidian plugin?</h3>
+      <p>No. Vox.md writes standard Markdown files to a folder you pick, and needs no plugin or account.</p>
+      <h3>Does Vox.md have Drafts-style actions?</h3>
+      <p>No. It writes files. Automation goes through Shortcuts and <code>voxboard://</code> deep links; see <a href="../../docs/#system-integrations">system integrations</a>.</p>
+      <h3>Is dictation offline?</h3>
+      <p>Drafts: only in some languages on newer devices, and “often a network is required,” per its dictation page. Vox.md: transcription runs on the device with Apple Speech, Whisper or Parakeet; Whisper and Parakeet need a one-time model download.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Capture straight into your vault</h2>
+        <p>Capture straight into your vault: try Vox.md free for 7 days.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener">Try Vox.md free for 7 days</a></p>
+      </section>
+      <nav class="toc" aria-label="Related guides"><div class="toc-title">Continue</div><ul>
+        <li><a href="../../blog/obsidian-quick-capture-iphone/">Quick capture into Obsidian on iPhone</a></li>
+        <li><a href="../vox-md-vs-obsidian-quick-capture/">Vox.md vs Obsidian Quick Capture</a></li>
+        <li><a href="../../blog/voice-notes-to-obsidian-iphone/">Voice notes to Obsidian on iPhone</a></li>
+        <li><a href="../../blog/append-to-obsidian-daily-note-iphone/">Append to an Obsidian daily note</a></li>
+        <li><a href="../../blog/apple-watch-obsidian-voice-notes/">Apple Watch voice notes to Obsidian</a></li>
+        <li><a href="../../blog/obsidian-capture-templates/">Obsidian capture templates</a></li>
+        <li><a href="../../blog/save-links-photos-obsidian-iphone/">Save links, photos and scans to Obsidian</a></li>
+        <li><a href="../superwhisper-alternative/">Superwhisper alternative</a></li>
+        <li><a href="../../docs/#presets">Routes in the docs</a></li>
+        <li><a href="../../docs/#system-integrations">System integrations in the docs</a></li>
+      </ul></nav>

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" dir="ltr" data-search-section="段落" data-search-guide="指南" data-search-empty="沒有與“{query}”匹配的結果">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>直接寫入 Obsidian 的 Drafts App 替代品：Vox.md 比較 | Vox.md</title>
+  <meta name="description" content="Drafts 把草稿保存在自己的 CloudKit 資料庫中，並透過動作把文字傳送出去。Vox.md 把每次擷取作為 Markdown 檔案寫入你的 Obsidian 保管庫或「檔案」資料夾。Drafts 自家文件附帶查證日期、一張決策表，以及誰應該繼續使用 Drafts。">
+  <link rel="canonical" href="https://vox.isolated.tech/zh-hant/compare/drafts-app-alternative/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="供語言模型使用的 Vox.md 文件">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="直接寫入 Obsidian 的 Drafts App 替代品：Vox.md 比較">
+  <meta property="og:description" content="Drafts 把草稿保存在自己的 CloudKit 資料庫中，並透過動作把文字傳送出去。Vox.md 把每次擷取作為 Markdown 檔案寫入你的 Obsidian 保管庫或「檔案」資料夾。Drafts 自家文件附帶查證日期、一張決策表，以及誰應該繼續使用 Drafts。">
+  <meta property="og:url" content="https://vox.isolated.tech/zh-hant/compare/drafts-app-alternative/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-03">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="直接寫入 Obsidian 的 Drafts App 替代品：Vox.md 比較">
+  <meta name="twitter:description" content="Drafts 把草稿保存在自己的 CloudKit 資料庫中，並透過動作把文字傳送出去。Vox.md 把每次擷取作為 Markdown 檔案寫入你的 Obsidian 保管庫或「檔案」資料夾。Drafts 自家文件附帶查證日期、一張決策表，以及誰應該繼續使用 Drafts。">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "直接寫入 Obsidian 的 Drafts App 替代品：Vox.md 比較",
+  "description": "Drafts 把草稿保存在自己的 CloudKit 資料庫中，並透過動作把文字傳送出去。Vox.md 把每次擷取作為 Markdown 檔案寫入你的 Obsidian 保管庫或「檔案」資料夾。Drafts 自家文件附帶查證日期、一張決策表，以及誰應該繼續使用 Drafts。",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-03",
+  "dateModified": "2026-12-03",
+  "mainEntityOfPage": "https://vox.isolated.tech/zh-hant/compare/drafts-app-alternative/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "zh-Hant",
+  "name": "直接寫入 Obsidian 的 Drafts App 替代品：Vox.md 比較 | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/zh-hant/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "對比",
+      "item": "https://vox.isolated.tech/zh-hant/compare/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "直接寫入 Obsidian 的 Drafts App 替代品：Vox.md 比較",
+      "item": "https://vox.isolated.tech/zh-hant/compare/drafts-app-alternative/"
+    }
+  ],
+  "inLanguage": "zh-Hant",
+  "name": "直接寫入 Obsidian 的 Drafts App 替代品：Vox.md 比較 | Vox.md",
+  "description": "Drafts 把草稿保存在自己的 CloudKit 資料庫中，並透過動作把文字傳送出去。Vox.md 把每次擷取作為 Markdown 檔案寫入你的 Obsidian 保管庫或「檔案」資料夾。Drafts 自家文件附帶查證日期、一張決策表，以及誰應該繼續使用 Drafts。"
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/compare/drafts-app-alternative/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/compare/drafts-app-alternative/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至指南</a>
+<nav aria-label="主導航">
+  <div class="nav-inner">
+    <a href="/zh-hant/" class="logo" aria-label="Vox.md 首頁">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/zh-hant/#how">工作原理</a></li>
+      <li><a href="/zh-hant/docs/">文件</a></li>
+      <li><a href="/zh-hant/blog/">指南</a></li>
+      <li><a href="/zh-hant/compare/">比較</a></li>
+      <li><a href="/zh-hant/privacy.html">隱私</a></li>
+      <li><a href="/zh-hant/terms.html">條款</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_zh_hant_d0a0e473b323">下載 Vox.md</a>
+  <details class="language-switcher"><summary>語言</summary><ul><li><a href="/compare/drafts-app-alternative/" lang="en" hreflang="en">English</a></li><li><a href="/ar/compare/drafts-app-alternative/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/compare/drafts-app-alternative/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/compare/drafts-app-alternative/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/compare/drafts-app-alternative/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/compare/drafts-app-alternative/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/compare/drafts-app-alternative/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/compare/drafts-app-alternative/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/compare/drafts-app-alternative/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/compare/drafts-app-alternative/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/compare/drafts-app-alternative/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/compare/drafts-app-alternative/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/compare/drafts-app-alternative/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/compare/drafts-app-alternative/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/compare/drafts-app-alternative/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/compare/drafts-app-alternative/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/compare/drafts-app-alternative/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/compare/drafts-app-alternative/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/compare/drafts-app-alternative/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/compare/drafts-app-alternative/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/compare/drafts-app-alternative/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/compare/drafts-app-alternative/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/compare/drafts-app-alternative/" lang="zh-Hant" hreflang="zh-Hant" aria-current="page">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">比較</div>
+        <h1 class="hero-title">直接寫入 Obsidian 的 Drafts App 替代品：Vox.md 比較</h1>
+        <p class="hero-subtitle">Drafts 如何把文字送入 Obsidian，Vox.md 如何做到，一張決策表，以及一份坦率的、誰應該保留 Drafts 的清單。</p>
+      </div>
+      <aside class="meta-card" aria-label="關於本指南">
+        <dl>
+          <div><dt>作者：</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>更新於</dt><dd><time datetime="2026-12-03">2026 年 12 月 3 日</time></dd></div>
+          <div><dt>範圍</dt><dd>Vox.md:iOS/iPadOS 17.6 或更新版本、macOS 14 或更新版本、watchOS 10 或更新版本。Apple Speech 需要支援的 iOS 26 裝置。鍵盤需要 Allow Full Access。</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="直接寫入 Obsidian 的 Drafts App 替代品：Vox.md 比較">
+    <div class="article-container article-body">
+<div class="answer-box" id="quick-answer-box"><div class="label">簡短回答</div>
+        <p>Drafts 是收件匣式 App：你的文字存放在 Drafts 中，由動作把它傳送到其他 App。Vox.md 會立即把每次擷取作為 Markdown 檔案寫入你的 Obsidian 保管庫或「檔案」資料夾。依你希望筆記最終落在哪裡來選擇：如果是很多地方，就繼續使用 Drafts；如果是你的保管庫，Vox.md 能省一步。</p>
+      </div>
+      <p>本頁由 Vox.md 發布，請把它當作比較的一方來閱讀。關於 Drafts 的每一項說法都來自 Drafts 文件頁面、Drafts Directory 頁面、Drafts 論壇或 Obsidian 說明，下方均附有連結，並於 2026-12-03 查證。這些頁面沒有說明的地方，本頁會如實說明，不作猜測。我們沒有做速度或準確度測試。關於 Vox.md 的說法依據 <a href="/zh-hant/docs/">文件</a> 和 <a href="https://vox.isolated.tech/llms.txt">llms.txt</a>.</p>
+      <nav class="toc" aria-label="本次對比中"><div class="toc-title">本次對比中</div><ol>
+        <li><a href="#how-drafts-sends-to-obsidian">Drafts 如何把文字送進 Obsidian</a></li>
+        <li><a href="#how-vox-md-writes-to-obsidian">Vox.md 如何寫入 Obsidian</a></li>
+        <li><a href="#voice">語音與聽寫</a></li>
+        <li><a href="#comparison-table">決策表</a></li>
+        <li><a href="#who-should-stay">誰應該繼續使用 Drafts</a></li>
+        <li><a href="#who-vox-md-fits">Vox.md 適合誰</a></li>
+        <li><a href="#switching">從 Drafts 遷移</a></li>
+        <li><a href="#faq">常見問題</a></li>
+      </ol></nav>
+
+      <h2 id="how-drafts-sends-to-obsidian">Drafts 如何把文字送進 Obsidian</h2>
+      <p>2026-12-03 查證：</p>
+      <ul>
+        <li><strong>Drafts 把草稿存放在自己的資料庫中，而不是作為檔案。</strong> 該 <a href="https://docs.getdrafts.com/docs/settings/sync.html">Drafts 同步頁面</a> 稱「Drafts 使用 CloudKit 同步」以及「它不透過檔案同步」。還補充說 Drafts「可以匯出和匯入 iCloud Drive 中的檔案，但 Drafts 中的內容在 iCloud Drive 中不直接可見」。所以除非有東西把草稿寫進去，否則它不是你保管庫裡的 Markdown 檔案。</li>
+        <li><strong>由動作負責傳送。</strong> 該 <a href="https://forums.getdrafts.com/t/using-obsidian-with-drafts/11221">Drafts 論壇指南</a> (首發於 2021-09-21)介紹了兩種類型。以 URL 為基礎的動作會建立新檔案，指南稱「必須開啟 Obsidian App 才能完成該動作」；它還說這類動作無法更新現有檔案。以檔案為基礎的動作透過 Folder Bookmarks 寫入保管庫資料夾，因此「無需啟動 Obsidian 即可向保管庫加入內容」，而且它們可以附加、前置和更新檔案。</li>
+        <li><strong>社群動作。</strong> Directory 中有社群成員製作的 Obsidian 動作，例如 <a href="https://directory.getdrafts.com/a/2F1">透過 URL 加入 Obsidian 保管庫</a> 和 <a href="https://directory.getdrafts.com/a/1jt">帶標籤傳送到 Obsidian</a>。兩者都會建立 <code>obsidian://new</code> 連結，以草稿標題作為筆記名稱、內文作為內容，兩者都不會自己寫入檔案。它們的頁面顯示分別在將近 4 年前和 5 年多前最後更新。第二個寫死了一個預留的保管庫名稱，你必須自行修改。 <a href="https://obsidian.md/help/Extending+Obsidian/Obsidian+URI">Obsidian URI 文件</a> 介紹了 <code>new</code> 配合 <code>name</code>, <code>content</code>, <code>append</code> 和 <code>silent</code> (「如果你不想開啟新筆記」)。</li>
+        <li><strong>建立自己的動作需要 Pro。</strong> 該 <a href="https://docs.getdrafts.com/draftspro">Drafts Pro 頁面</a> 將「建立和編輯動作」列為 Pro 功能，並稱 Drafts 可免費建立、編輯和同步草稿，以及執行隨 App 安裝或來自 Directory 的動作。</li>
+      </ul>
+      <p>結果：只要設定了合適的動作，Drafts 就能可靠地把文字送入 Obsidian，但這是需要你維護的額外一步。我們不對任何特定動作如今運作得多好作出斷言。</p>
+
+      <h2 id="how-vox-md-writes-to-obsidian">Vox.md 如何寫入 Obsidian</h2>
+      <p>Vox.md 沒有自己的收件匣可供傳送。你選擇一個保管庫資料夾或任何可寫入的「檔案」資料夾，每次擷取都會以標準 Markdown 寫入其中。不需要 Obsidian 外掛程式或帳號。</p>
+      <ul>
+        <li><strong>路線。</strong> 路線（擷取預設）決定目的地：新筆記、滾動的每日、每週、每月、每季或每年筆記，或現有的 Markdown 筆記。位置可以是頂端、底端，或 1 到 6 級標題之下。請見 <a href="/zh-hant/docs/#presets">文件中的路線</a>.</li>
+        <li><strong>範本與中繼資料。</strong> 前綴和後綴文字、可重複使用的項目範本、保管庫範本檔案和路徑標記，以及作為筆記層級 frontmatter 或逐項行內欄位的靜態中繼資料。做法見 <a href="/zh-hant/blog/obsidian-capture-templates/">Obsidian 擷取範本</a>.</li>
+        <li><strong>附件。</strong> 照片、檔案、文件掃描檔和草圖會隨筆記一起儲存。請見 <a href="/zh-hant/blog/save-links-photos-obsidian-iphone/">把連結、照片和掃描檔儲存到 Obsidian</a>.</li>
+        <li><strong>每日筆記。</strong> <a href="/zh-hant/blog/append-to-obsidian-daily-note-iphone/">在 iPhone 上追加到 Obsidian 每日筆記</a> 介紹了如何比對檔名和標題。</li>
+      </ul>
+      <p>想更全面了解各種方法，請見 <a href="/zh-hant/blog/obsidian-quick-capture-iphone/">在 iPhone 上快速擷取到 Obsidian</a> 和 <a href="/zh-hant/compare/vox-md-vs-obsidian-quick-capture/">Vox.md 與 Obsidian 快速擷取</a>.</p>
+
+      <h2 id="voice">語音與聽寫</h2>
+      <p><strong>Drafts。</strong> 其 <a href="https://docs.getdrafts.com/docs/editor/dictation.html">聽寫頁面</a> (2026-12-03 查證)稱聽寫「使用 Apple 的系統語音 API」，支援 Siri 聽寫支援的任何語言，而且「聽寫通常需要網路」。它還說較新的裝置在部分語言中支援離線聽寫，但並非全部。該頁面沒有說聽寫需要 Pro，所以本頁也不做此斷言。在 Apple Watch 上， <a href="https://docs.getdrafts.com/docs/extensions/applewatch.html">Drafts Watch 頁面</a> 稱聽寫需要連線的手機或網路。</p>
+      <p><strong>Vox.md。</strong> 轉錄在裝置上執行。自動模式在支援的 iOS 26 裝置和語言上使用 Apple Speech；你也可以改為下載 Whisper 或 Parakeet 模型（一次性下載，需要連線）。路線的處理模式包括保留原文、整理行文、待辦清單和會議筆記。iOS 鍵盤可在任何 App 中聽寫，但需要 Apple 的允許完全取用設定。請見 <a href="/zh-hant/docs/#models">模型</a>, <a href="/zh-hant/docs/#keyboard">鍵盤</a> 和 <a href="/zh-hant/blog/voice-notes-to-obsidian-iphone/">在 iPhone 上用語音記筆記到 Obsidian</a>。如需另一份以語音為先的比較，請見 <a href="/zh-hant/compare/superwhisper-alternative/">Superwhisper 替代方案</a> 頁面。</p>
+
+      <h2 id="comparison-table">決策表</h2>
+      <p>每個 Drafts 儲存格都已於 2026-12-03 對照其中連結的頁面查證。「未說明」表示我們在這些頁面上沒有找到相關內容。Vox.md 一欄依據其文件。</p>
+      <p class="guide-table-hint">在小螢幕上，請左右滑動表格。</p>
+      <div class="guide-comparison" role="region" aria-label="Drafts 與 Vox.md 比較；小螢幕上請橫向捲動" tabindex="0">
+        <table class="comparison">
+          <caption>Drafts 與 Vox.md，Drafts 儲存格於 2026-12-03 查證</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Drafts（依其頁面所述）</th><th scope="col">Vox.md</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">擷取內容存放在哪裡</th><td>CloudKit 資料庫；「它不透過檔案同步」 (<a href="https://docs.getdrafts.com/docs/settings/sync.html">同步頁面</a>，2026-12-03 查證)</td><td>你所選保管庫或「檔案」資料夾中的 Markdown 檔案</td></tr>
+            <tr><th scope="row">通往 Obsidian 的路徑</th><td>執行動作：URL 動作或檔案動作 (<a href="https://forums.getdrafts.com/t/using-obsidian-with-drafts/11221">論壇指南</a>，2026-12-03 查證)</td><td>擷取本身就是檔案；路線決定筆記、每日筆記或標題</td></tr>
+            <tr><th scope="row">需要開啟 Obsidian 嗎？</th><td>URL 動作：是，依據論壇指南。檔案動作：否（2026-12-03 查證）</td><td>不需外掛程式，也不需啟動 Obsidian；直接寫檔案</td></tr>
+            <tr><th scope="row">建立你自己的動作</th><td>需要 Pro (<a href="https://docs.getdrafts.com/draftspro">Pro 頁面</a>，2026-12-03 查證)</td><td>不適用：沒有動作。Shortcuts 和 <code>voxboard://</code> 用於自動化的深層連結</td></tr>
+            <tr><th scope="row">語音引擎與離線</th><td>Apple 的系統語音 API；「通常需要網路」；僅在較新裝置的部分語言中可離線 (<a href="https://docs.getdrafts.com/docs/editor/dictation.html">聽寫頁面</a>，2026-12-03 查證)</td><td>在裝置上使用 Apple Speech（支援的 iOS 26 裝置），或已下載的 Whisper 或 Parakeet 模型</td></tr>
+            <tr><th scope="row">Apple Watch</th><td>用於擷取和收件匣的 Watch App；聽寫需要連線的手機或網路 (<a href="https://docs.getdrafts.com/docs/extensions/applewatch.html">Watch 頁面</a>，2026-12-03 查證)</td><td>在 Watch 上本機錄音；iPhone 轉錄並寫入筆記</td></tr>
+            <tr><th scope="row">Mac</th><td>帶選單列擷取視窗的 Mac App (<a href="https://docs.getdrafts.com/docs/extensions/capture-window.html">擷取視窗頁面</a>，2026-12-03 查證)</td><td>帶擷取工作區和選單列的 Mac 配套 App</td></tr>
+            <tr><th scope="row">iPad</th><td>一份 Pro 訂閱涵蓋 iPhone、iPad、Mac 和 Apple Watch (<a href="https://docs.getdrafts.com/draftspro">Pro 頁面</a>，2026-12-03 查證)</td><td>是</td></tr>
+            <tr><th scope="row">照片、掃描檔、檔案、草圖</th><td>上述頁面未說明（2026-12-03 查證）</td><td>作為附件儲存在筆記旁</td></tr>
+            <tr><th scope="row">傳送到其他服務的動作</th><td>透過 Directory 提供龐大的動作生態；此處未逐項列出（2026-12-03 查證）</td><td>除寫入檔案外沒有，另有 Shortcuts 和 URL scheme</td></tr>
+            <tr><th scope="row">免費層級</th><td>「Drafts 可免費使用」，可無限建立、編輯和同步草稿，並執行已安裝或來自 Directory 的動作 (<a href="https://docs.getdrafts.com/draftspro">Pro 頁面</a>，2026-12-03 查證)</td><td>iPhone、iPad 或 Mac 上沒有免費擷取方案；符合資格的帳號在每週和每年方案上有 7 天免費試用</td></tr>
+            <tr><th scope="row">價格</th><td>Pro：每年 $19.99 USD（含 7 天試用）或每月 $1.99 USD (<a href="https://docs.getdrafts.com/draftspro">Pro 頁面</a>，2026-12-03 查證)</td><td>每週、每年或一次性終身。Individual 的美國價格：每週 $2.99，每年 $29.99，終身 $49.99；以 App Store 為準</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>這項比較關乎每個 App 圍繞什麼而建構，而不是哪個更好。</p>
+
+      <section class="cta" aria-labelledby="mid-cta">
+        <h2 id="mid-cta">直接擷取到你的保管庫</h2>
+        <p>直接擷取到你的保管庫：免費試用 Vox.md 7 天。</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_zh_hant_d0a0e473b323">免費試用 Vox.md 7 天</a></p>
+      </section>
+
+      <h2 id="who-should-stay">誰應該繼續使用 Drafts</h2>
+      <ul>
+        <li><strong>你要把文字傳送到許多目的地。</strong> 電子郵件、Things、Reminders、社群貼文：Drafts 圍繞動作建構。Vox.md 寫入檔案，不會傳送到這些服務。</li>
+        <li><strong>你自己撰寫動作指令碼。</strong> 建立和編輯動作是 Pro 功能，也是許多人使用 Drafts 的原因。Vox.md 沒有對應功能。</li>
+        <li><strong>你想要一個免費的文字收件匣。</strong> Drafts 可免費建立、編輯和同步草稿。Vox.md 除試用外沒有免費方案。</li>
+        <li><strong>價格很重要。</strong> 依其 Pro 頁面，Drafts Pro 為每年 $19.99 或每月 $1.99；請與 Vox.md 方案比較。</li>
+        <li><strong>你的 Obsidian 橋接已經可用。</strong> 如果某個檔案動作已經按你想要的方式寫入保管庫，那麼換用的收益不大。</li>
+      </ul>
+
+      <h2 id="who-vox-md-fits">Vox.md 適合誰</h2>
+      <ul>
+        <li>你在 Obsidian 或某個 Markdown 資料夾中保存筆記，希望每次擷取都以檔案形式送達，不需要額外步驟。</li>
+        <li>你希望語音在裝置上使用 Apple Speech、Whisper 或 Parakeet 轉錄。</li>
+        <li>你會擷取照片、掃描檔、檔案和草圖，並希望它們存放在筆記旁邊。</li>
+        <li>你希望 Apple Watch 語音筆記透過 iPhone 送達保管庫。請見 <a href="/zh-hant/blog/apple-watch-obsidian-voice-notes/">Apple Watch 語音筆記到 Obsidian</a>.</li>
+      </ul>
+      <p>限制：Vox.md 沒有 Drafts 式的動作；Apple Speech 需要支援的 iOS 26 裝置和語言；鍵盤需要允許完全取用；僅限 Apple 平台；試用期結束後，錄音和擷取需要付費方案。</p>
+
+      <h2 id="switching">從 Drafts 遷移</h2>
+      <ol>
+        <li><strong>先備份。</strong> 該 <a href="https://docs.getdrafts.com/docs/settings/backups.html">Drafts 備份頁面</a> (2026-12-03 查證)稱備份儲存到 <code>Drafts/Backups</code> iCloud Drive 中的資料夾，格式為 <code>.draftsExport</code> 檔案，其內部是 JSON。它還介紹了將所選草稿匯出為 JSON。我們沒有找到任何頁面說 Drafts 會匯出 Markdown 檔案，所以這些匯出內容並不是可以原樣放進保管庫的筆記。</li>
+        <li><strong>把文字送進保管庫。</strong> 將 JSON 用於其他工具，手動複製重要草稿，或從 Directory 執行以檔案為基礎的動作（依 Pro 頁面，執行 Directory 動作是免費的； <a href="https://forums.getdrafts.com/t/using-obsidian-with-drafts/11221">論壇指南</a> 介紹了寫入保管庫資料夾的檔案動作）。</li>
+        <li><strong>設定一個 Vox.md 路線。</strong> 選擇你的保管庫，建立一個指向收件匣筆記或每日筆記的路線，並檢查一次擷取。請見 <a href="/zh-hant/docs/#presets">路線</a> 和 <a href="/zh-hant/docs/#system-integrations">系統整合</a>.</li>
+      </ol>
+      <p>兩者並用也可以：Drafts 用於它傳往別處的內容，Vox.md 用於應存入保管庫的內容。</p>
+
+      <h2 id="faq">常見問題</h2>
+      <h3>Drafts 能在不開啟 Obsidian 的情況下寫入它嗎？</h3>
+      <p>依據 <a href="https://forums.getdrafts.com/t/using-obsidian-with-drafts/11221">Drafts 論壇指南</a> (2026-12-03 查證)，以檔案為基礎的動作無需啟動 Obsidian 即可寫入保管庫資料夾，而以 URL 為基礎的動作需要開啟 Obsidian App。並非每個社群動作都以檔案為基礎。</p>
+      <h3>Vox.md 需要 Obsidian 外掛程式嗎？</h3>
+      <p>不需要。Vox.md 將標準 Markdown 檔案寫入你選擇的資料夾，不需要外掛程式或帳號。</p>
+      <h3>Vox.md 有 Drafts 式的動作嗎？</h3>
+      <p>沒有。它寫入檔案。自動化透過 Shortcuts 和 <code>voxboard://</code> 深層連結；請見 <a href="/zh-hant/docs/#system-integrations">系統整合</a>.</p>
+      <h3>聽寫可以離線嗎？</h3>
+      <p>Drafts：僅在較新裝置的部分語言中可離線，而且依其聽寫頁面，「通常需要網路」。Vox.md：轉錄在裝置上使用 Apple Speech、Whisper 或 Parakeet 執行；Whisper 和 Parakeet 需要一次性下載模型。</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">直接擷取到你的保管庫</h2>
+        <p>直接擷取到你的保管庫：免費試用 Vox.md 7 天。</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_zh_hant_d0a0e473b323">免費試用 Vox.md 7 天</a></p>
+      </section>
+      <nav class="toc" aria-label="相關指南"><div class="toc-title">繼續</div><ul>
+        <li><a href="/zh-hant/blog/obsidian-quick-capture-iphone/">在 iPhone 上快速擷取到 Obsidian</a></li>
+        <li><a href="/zh-hant/compare/vox-md-vs-obsidian-quick-capture/">Vox.md 與 Obsidian 快速擷取</a></li>
+        <li><a href="/zh-hant/blog/voice-notes-to-obsidian-iphone/">iPhone 上的語音筆記到 Obsidian</a></li>
+        <li><a href="/zh-hant/blog/append-to-obsidian-daily-note-iphone/">追加到 Obsidian 每日筆記</a></li>
+        <li><a href="/zh-hant/blog/apple-watch-obsidian-voice-notes/">Apple Watch 語音筆記到 Obsidian</a></li>
+        <li><a href="/zh-hant/blog/obsidian-capture-templates/">Obsidian 擷取範本</a></li>
+        <li><a href="/zh-hant/blog/save-links-photos-obsidian-iphone/">將連結、照片和掃描檔存入 Obsidian</a></li>
+        <li><a href="/zh-hant/compare/superwhisper-alternative/">Superwhisper 替代方案</a></li>
+        <li><a href="/zh-hant/docs/#presets">文件中的路線</a></li>
+        <li><a href="/zh-hant/docs/#system-integrations">文件中的系統整合</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/zh-hant/">首頁</a></li>
+        <li><a href="/zh-hant/docs/">文件</a></li>
+        <li><a href="/zh-hant/blog/">指南</a></li>
+        <li><a href="/zh-hant/compare/">比較</a></li>
+        <li><a href="/zh-hant/privacy.html">隱私</a></li>
+        <li><a href="/zh-hant/terms.html">條款</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">支援</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_zh_hant_d0a0e473b323">App Store</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · 本地筆記快速擷取 · 不上傳內容。</div>
+    </div>
+  <details class="language-switcher"><summary>語言</summary><ul><li><a href="/compare/drafts-app-alternative/" lang="en" hreflang="en">English</a></li><li><a href="/ar/compare/drafts-app-alternative/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/compare/drafts-app-alternative/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/compare/drafts-app-alternative/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/compare/drafts-app-alternative/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/compare/drafts-app-alternative/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/compare/drafts-app-alternative/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/compare/drafts-app-alternative/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/compare/drafts-app-alternative/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/compare/drafts-app-alternative/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/compare/drafts-app-alternative/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/compare/drafts-app-alternative/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/compare/drafts-app-alternative/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/compare/drafts-app-alternative/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/compare/drafts-app-alternative/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/compare/drafts-app-alternative/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/compare/drafts-app-alternative/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/compare/drafts-app-alternative/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/compare/drafts-app-alternative/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/compare/drafts-app-alternative/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/compare/drafts-app-alternative/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/compare/drafts-app-alternative/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/compare/drafts-app-alternative/" lang="zh-Hant" hreflang="zh-Hant" aria-current="page">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
