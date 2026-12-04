@@ -421,7 +421,8 @@ struct PaywallView: View {
                 }
             }
 
-            if let error = storeManager.errorMessage {
+            // While the restore alert is up it already says what went wrong.
+            if let error = storeManager.errorMessage, storeManager.restoreOutcome == nil {
                 VStack(alignment: .leading, spacing: 12) {
                     Label(error, systemImage: "exclamationmark.triangle")
                         .font(Geist.caption())

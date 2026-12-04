@@ -248,6 +248,8 @@ final class StoreManager {
         guard !isPurchasing, !isRestoring else { return }
         purchasingProductID = purchaseProduct.rawValue
         defer { purchasingProductID = nil }
+        // A new purchase replaces the last restore result, so its own errors show.
+        restoreOutcome = nil
         // Persisted access can be stale after reinstall, refund, or a Family
         // Sharing change. Verify and reconcile before deciding which price applies.
         await verifyAppTransactionIfNeeded()

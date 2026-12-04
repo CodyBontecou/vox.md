@@ -5268,7 +5268,9 @@ struct MacPaywallView: View {
                     .frame(maxWidth: 440)
             }
 
-            if let error = storeManager.errorMessage {
+            // A restore result already says what went wrong (here or in the
+            // Account rows above); don't repeat it as an error.
+            if let error = storeManager.errorMessage, storeManager.restoreOutcome == nil {
                 Text(error)
                     .font(Geist.caption())
                     .foregroundColor(MacBrand.attention)

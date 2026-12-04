@@ -128,6 +128,12 @@ final class HardPaywallStoreKitTests: XCTestCase {
         await store.restorePurchases()
         XCTAssertEqual(store.restoreOutcome, .nothingFound)
         XCTAssertFalse(tracker.hasUnlocked)
+        // The paywall hides errorMessage while a restore result is shown, so
+        // a new purchase must clear it for its own errors to appear.
+        try await session.setSimulatedError(SKTestFailures.Purchase.generic(.userCancelled), forAPI: .purchase)
+        await store.purchase(.individualWeekly)
+        XCTAssertNil(store.restoreOutcome)
+        try await session.setSimulatedError(nil, forAPI: .purchase)
     }
 
     func testRestoreReportsRestoredLifetime() async throws {

@@ -119,6 +119,8 @@ final class MacStoreManager {
         guard !isPurchasing, !isRestoring else { return }
         purchasingProductID = purchaseProduct.rawValue
         defer { purchasingProductID = nil }
+        // A new purchase replaces the last restore result, so its own errors show.
+        restoreOutcome = nil
         // Resolve reinstall, refund, and Family Sharing changes before applying
         // the discounted-upgrade eligibility rule.
         await syncCurrentEntitlements()
