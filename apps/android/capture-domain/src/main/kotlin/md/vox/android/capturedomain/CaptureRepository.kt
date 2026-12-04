@@ -450,8 +450,6 @@ data class CaptureDrainSummary(
     val retryable: Int,
     val needsPermission: Int,
     val blocked: Int,
-    /** Captures still queued for automatic delivery after the pass (not waiting on the person). */
-    val remaining: Int = 0,
 )
 
 data class ActivityDay(
