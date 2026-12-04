@@ -78,6 +78,20 @@ struct PaywallView: View {
             }
         }
         .task { await storeManager.prepareForPurchases() }
+        // Restore always reports what it found (#307), on whichever page the
+        // person is, even when access doesn't change.
+        .alert(
+            storeManager.restoreOutcome?.title ?? "",
+            isPresented: Binding(
+                get: { storeManager.restoreOutcome != nil },
+                set: { if !$0 { storeManager.restoreOutcome = nil } }
+            ),
+            presenting: storeManager.restoreOutcome
+        ) { _ in
+            Button("OK", role: .cancel) {}
+        } message: { outcome in
+            Text(outcome.message)
+        }
         .onChange(of: usageTracker.hasUnlocked) { _, unlocked in
             if unlocked {
                 introductionCompleted = true

@@ -498,6 +498,7 @@ struct MetaSettingsView: View {
     }
 
     private var planTitle: String {
+        if usageTracker.hasBetaBuildAccessOnly { return String(localized: "TestFlight Beta") }
         if entitlementProducts.contains(where: { $0 == .individualYearly || $0 == .familyYearly }) {
             return String(localized: "Vox.md Yearly")
         }
@@ -509,6 +510,9 @@ struct MetaSettingsView: View {
     }
 
     private var planDetail: String {
+        if usageTracker.hasBetaBuildAccessOnly {
+            return String(localized: "Unlimited is free in beta builds")
+        }
         let family = usageTracker.hasFamilyAccess
             ? String(localized: "Family Sharing on")
             : String(localized: "Family Sharing off")

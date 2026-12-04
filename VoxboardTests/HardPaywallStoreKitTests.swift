@@ -96,6 +96,9 @@ final class HardPaywallStoreKitTests: XCTestCase {
         await store.restorePurchases()
         XCTAssertFalse(tracker.hasUnlocked)
         XCTAssertNotNil(store.errorMessage)
+        if case .failed = store.restoreOutcome {} else {
+            XCTFail("A failed restore must report its failure, got \(String(describing: store.restoreOutcome))")
+        }
         XCTAssertEqual(store.lastRestoreDiagnostics?.syncSucceeded, false)
     }
 
@@ -108,6 +111,33 @@ final class HardPaywallStoreKitTests: XCTestCase {
         await store.restorePurchases()
         XCTAssertTrue(tracker.hasFamilyAccess, store.errorMessage ?? "Family Lifetime must restore")
         XCTAssertEqual(store.lastRestoreDiagnostics?.syncSucceeded, true)
+    }
+
+    /// #307: only sandbox (TestFlight) installs skip the paywall. A non-sandbox
+    /// install, here local StoreKit, keeps it for non-purchasers, and Restore
+    /// reports that nothing was found instead of ending silently.
+    func testNonSandboxBuildKeepsPaywallAndRestoreReportsNothingFound() async throws {
+        let session = try await makeSession()
+        defer { withExtendedLifetime(session) {} }
+        let tracker = makeTracker()
+        let store = StoreManager(usageTracker: tracker)
+        await store.prepareForPurchases()
+        XCTAssertFalse(tracker.hasBetaBuildAccess)
+        XCTAssertFalse(tracker.hasUnlocked)
+        XCTAssertTrue(tracker.isAtLimit)
+        await store.restorePurchases()
+        XCTAssertEqual(store.restoreOutcome, .nothingFound)
+        XCTAssertFalse(tracker.hasUnlocked)
+    }
+
+    func testRestoreReportsRestoredLifetime() async throws {
+        let session = try await makeSession()
+        try await session.buyProduct(identifier: VoxboardPurchaseProduct.individual.rawValue)
+        let tracker = makeTracker()
+        let store = StoreManager(usageTracker: tracker)
+        await store.restorePurchases()
+        XCTAssertEqual(store.restoreOutcome, .restored, store.errorMessage ?? "")
+        XCTAssertTrue(tracker.hasUnlocked)
     }
 
     func testTrialPurchaseAndRefundThroughStoreManager() async throws {
