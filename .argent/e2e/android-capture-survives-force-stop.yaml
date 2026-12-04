@@ -2,8 +2,8 @@
 # with New and force-stopping Vox.md about half a second later left the capture mid-delivery
 # with its worker lease in Room. Nothing released the lease, so the capture read as busy for
 # ten minutes and stayed "Saving…" across relaunches (seen on API 35 emulators during
-# back-to-back e2e runs). Now launch releases leases no live worker holds and the drain
-# finishes the capture.
+# back-to-back e2e runs). Now a lease no worker in the live process holds is taken over,
+# and the drain enqueued on launch finishes the capture.
 #
 # Contract:
 #  - The force-stop lands while the capture is still in the app's durable queue (the

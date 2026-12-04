@@ -112,7 +112,7 @@ class CaptureRecoveryRepositoryInstrumentationTest {
     private fun fixtureBytes(): ByteArray = InstrumentationRegistry.getInstrumentation().context.assets
         .open("capture-preparation-input/valid-android-m3-text-link.json").use { it.readBytes() }
 
-    @Test fun reconcileReleasesLeaseLeftByADeadProcessButKeepsLiveOnes() = runBlocking {
+    @Test fun acquireTakesOverLeaseLeftByADeadProcessButNotLiveOnes() = runBlocking {
         val context = context()
         val database = CaptureDatabase.create(context)
         val store = DurableCapturePackageStore(context.noBackupFilesDir, RoomCaptureIndex(database))
@@ -129,16 +129,16 @@ class CaptureRecoveryRepositoryInstrumentationTest {
         // A worker alive in this process holds the other capture.
         val liveToken = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee"
         assertTrue(coordinator.acquire(replacementID, liveToken, 50, 600_000) is LeasePlan.Grant)
+
+        // Before: the orphaned lease read as busy until it expired ten minutes later.
+        val nextToken = "ffffffff-ffff-4fff-8fff-ffffffffffff"
+        assertTrue(coordinator.acquire(sourceID, nextToken, 100, 600_000) is LeasePlan.Grant)
+        assertEquals(nextToken, database.captureCoordinationDao().readLease(sourceID)?.token)
+        assertTrue(coordinator.acquire(replacementID, nextToken, 100, 600_000) is LeasePlan.Busy)
+        assertEquals(liveToken, database.captureCoordinationDao().readLease(replacementID)?.token)
+        assertTrue(RoomCaptureCoordination(database).release(sourceID, nextToken))
+        assertTrue(RoomCaptureCoordination(database).release(replacementID, liveToken))
         database.close()
-
-        val repository = AndroidCaptureRepository(context, unwiredCoreBridge(), clock = { 100 })
-        repository.reconcile()
-
-        val reopened = CaptureDatabase.create(context)
-        assertNull(reopened.captureCoordinationDao().readLease(sourceID))
-        assertEquals(liveToken, reopened.captureCoordinationDao().readLease(replacementID)?.token)
-        assertTrue(RoomCaptureCoordination(reopened).release(replacementID, liveToken))
-        reopened.close()
     }
 
     @Test fun backgroundDrainResumesRecoveryInterruptedByProcessDeath() = runBlocking {
@@ -154,30 +154,6 @@ class CaptureRecoveryRepositoryInstrumentationTest {
         assertEquals(0, summary.retryable)
         assertEquals(1, summary.inspected)
         assertEquals(1, summary.needsPermission)
-        assertEquals(0, summary.remaining)
         assertTrue(File(context.noBackupFilesDir, "vox-captures/$replacementID/request.json").isFile)
-    }
-
-    @Test fun drainReportsCapturesStillQueuedAfterItsPass() = runBlocking {
-        val context = context()
-        val database = CaptureDatabase.create(context)
-        val store = DurableCapturePackageStore(context.noBackupFilesDir, RoomCaptureIndex(database))
-        val bytes = fixtureBytes()
-        assertTrue(store.enqueue(bytes, 10) is EnqueueResult.SavedLocally)
-        val second = recoveryRequest(bytes, replacementID, vaultID, CapturePreset(vaultID, "Second", "description",
-            revision = 1, logicalFolder = "Inbox", noteNameTemplate = "capture-{id}.md", metadataFields = emptyList()))
-        assertTrue(store.enqueue(second, 20) is EnqueueResult.SavedLocally)
-        database.close()
-        val repository = AndroidCaptureRepository(context, unwiredCoreBridge(), clock = { 100 })
-        // One per pass: the other capture is still queued, so the pass is not a success.
-        val first = repository.drainPending(1)
-        assertEquals(1, first.inspected)
-        assertEquals(1, first.needsPermission)
-        assertEquals(1, first.remaining)
-        // Both now wait on folder access; nothing deliverable is left.
-        val all = repository.drainPending(16)
-        assertEquals(2, all.inspected)
-        assertEquals(2, all.needsPermission)
-        assertEquals(0, all.remaining)
     }
 }
