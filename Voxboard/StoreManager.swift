@@ -433,6 +433,9 @@ final class StoreManager {
             observations: observations
         )
         lastRestoreDiagnostics = diagnostics
+        // Privacy-safe (no account or transaction IDs); the support email
+        // footer includes it so a failed restore can be diagnosed from one email.
+        UserDefaults.standard.set(diagnostics.summary, forKey: FeedbackHelper.lastRestoreSummaryKey)
         KeyboardDebugLog.shared.log("[StoreManager] Restore diagnostics \(diagnostics.summary)")
     }
 
