@@ -326,4 +326,93 @@ struct AutosaveSettingTests {
         #expect(await relaunched.setLiveNotesEnabled(false) == false)
         #expect(relaunched.liveNote != nil)
     }
+
+    // MARK: New note keeps a note whose save doesn't go through (#311)
+
+    /// The vault folder can't be written: New note must not close the note
+    /// and complete its draft, dropping the words that never reached the file.
+    @Test func newNoteWithAnUnwritableVaultKeepsTheNote() async throws {
+        let fixture = try await makeFixture()
+        defer { fixture.tearDown() }
+        let model = fixture.model
+        await openEarlierNote(fixture)
+        await model.liveNote?.flush()
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0o555], ofItemAtPath: fixture.vault.appendingPathComponent("Inbox").path
+        )
+        model.draft.text += "Radiator Tuesday\n"
+        model.liveNoteTextDidChange()
+        let draftID = model.draft.id
+
+        await model.startNewNote()
+
+        #expect(model.liveNote?.binding.relativePath == "Inbox/Earlier.md", "the note stays bound")
+        #expect(model.liveNote?.status.needsAttention == true)
+        #expect(model.lastClosedNote == nil, "nothing was closed")
+        #expect(model.draft.id == draftID, "the draft is not completed")
+        #expect(model.draft.text.contains("Radiator Tuesday"), "the unsaved words survive")
+
+        // Once the vault is writable again, New note saves and closes it.
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0o755], ofItemAtPath: fixture.vault.appendingPathComponent("Inbox").path
+        )
+        await model.startNewNote()
+        #expect(model.liveNote == nil)
+        #expect(model.lastClosedNote?.binding.relativePath == "Inbox/Earlier.md")
+        let saved = try String(contentsOf: fixture.vault.appendingPathComponent("Inbox/Earlier.md"), encoding: .utf8)
+        #expect(saved.contains("Radiator Tuesday"))
+    }
+
+    /// Another app changed the file while the editor had unsaved words: New
+    /// note leaves the conflict open instead of closing the note.
+    @Test func newNoteWithAConflictKeepsTheNote() async throws {
+        let fixture = try await makeFixture()
+        defer { fixture.tearDown() }
+        let model = fixture.model
+        await openEarlierNote(fixture)
+        await model.liveNote?.flush()
+        try "# Earlier note\nEdited in another app\n".write(
+            to: fixture.vault.appendingPathComponent("Inbox/Earlier.md"), atomically: true, encoding: .utf8
+        )
+        model.draft.text += "Radiator Tuesday\n"
+        model.liveNoteTextDidChange()
+
+        await model.startNewNote()
+
+        #expect(model.liveNote?.binding.relativePath == "Inbox/Earlier.md", "the note stays bound")
+        if case .conflict = model.liveNote?.status {} else {
+            Issue.record("expected a conflict, got \(String(describing: model.liveNote?.status))")
+        }
+        #expect(model.lastClosedNote == nil)
+        #expect(model.draft.text.contains("Radiator Tuesday"), "the unsaved words survive")
+    }
+
+    /// Opening another file closes the open one first; when that save fails,
+    /// the open note stays instead of being replaced.
+    @Test func openingAnotherFileWithAnUnwritableVaultKeepsTheOpenNote() async throws {
+        let fixture = try await makeFixture()
+        defer { fixture.tearDown() }
+        let model = fixture.model
+        try "# Other note\n".write(
+            to: fixture.vault.appendingPathComponent("Inbox/Other.md"), atomically: true, encoding: .utf8
+        )
+        await openEarlierNote(fixture)
+        await model.liveNote?.flush()
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0o555], ofItemAtPath: fixture.vault.appendingPathComponent("Inbox").path
+        )
+        model.draft.text += "Radiator Tuesday\n"
+        model.liveNoteTextDidChange()
+
+        await model.openLiveNote(binding: LiveNoteBinding(
+            destinationID: fixture.destination.id,
+            relativePath: "Inbox/Other.md",
+            savedVersion: VaultNoteVersion(sha256: ""),
+            entryRequestID: nil,
+            presetID: nil
+        ))
+
+        #expect(model.liveNote?.binding.relativePath == "Inbox/Earlier.md", "the open note stays")
+        #expect(model.draft.text.contains("Radiator Tuesday"), "the unsaved words survive")
+    }
 }

@@ -3900,12 +3900,16 @@ extension QuickCaptureViewModel {
     }
 
     /// New note: save and close the open file, then start a blank note.
+    /// When the save can't go through (vault unreachable, conflict, file
+    /// missing, failed), the note stays open with its words and binding.
     func startNewNote() async {
         autoFirstSaveTask?.cancel()
         autoFirstSaveTask = nil
         // A first save already writing (slow on iCloud) binds the note; then
-        // it is closed like any open note.
+        // it is closed like any open note. A cancelled caller stops waiting
+        // and leaves everything as it is (Task.sleep throws at once then).
         while isSubmitting, isAutoFirstSaveInFlight {
+            guard !Task.isCancelled else { return }
             try? await Task.sleep(for: .milliseconds(50))
         }
         if liveNote == nil, hasDurableCaptureContent {
@@ -3913,11 +3917,12 @@ extension QuickCaptureViewModel {
             guard liveNote != nil else { return }
         }
         guard let session = liveNote else { return }
+        // Save before anything changes, so a note that can't be saved keeps
+        // its unfinished takes too. Live words are already in the file while
+        // recording, so this writes nothing a normal autosave wouldn't.
+        guard await flushClosingNote(session) else { return }
         routePendingTakes(toClosingNote: session.binding)
-        let flush = Task { await session.flush() }
-        closingNoteFlush = flush
-        await flush.value
-        if closingNoteFlush == flush { closingNoteFlush = nil }
+        guard await flushClosingNote(session) else { return }
         lastClosedNote = ClosedLiveNote(
             binding: session.binding,
             presetName: selectedVoxProfile?.name ?? "",
@@ -3934,6 +3939,17 @@ extension QuickCaptureViewModel {
         }
         draft = CaptureDraft(voxID: presetID, destinationSelectionMode: .inherited)
         try? await persistDurableDraft()
+    }
+
+    /// Writes the open note before it closes. `false` when words are still
+    /// not in its file or another note took its place meanwhile: closing it
+    /// then would lose them.
+    private func flushClosingNote(_ session: LiveNoteSession) async -> Bool {
+        let flush = Task { await session.flush() }
+        closingNoteFlush = flush
+        await flush.value
+        if closingNoteFlush == flush { closingNoteFlush = nil }
+        return liveNote === session && !session.hasUnsavedChanges
     }
 
     /// Record new note is offered once there is a note to leave: an open
@@ -4186,7 +4202,12 @@ extension QuickCaptureViewModel {
     func openLiveNote(binding: LiveNoteBinding) async {
         if let liveNote, liveNote.binding.relativePath == binding.relativePath,
            liveNote.binding.destinationID == binding.destinationID { return }
-        if liveNote != nil { await startNewNote(); lastClosedNote = nil }
+        if liveNote != nil {
+            await startNewNote()
+            // The open note couldn't be saved: it stays, with its words.
+            guard liveNote == nil else { return }
+            lastClosedNote = nil
+        }
         guard let rootURL = vaultRootURL(destinationID: binding.destinationID),
               let snapshot = await Self.readVaultNote(rootURL: rootURL, relativePath: binding.relativePath) else {
             errorMessage = String(localized: "Vox.md can't open that file right now.")
