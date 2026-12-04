@@ -1,0 +1,94 @@
+# TestFlight beta unlock (#307, #348, #361). A sandbox (TestFlight) install
+# unlocks Vox.md Unlimited: the app opens to the capture screen, Settings ›
+# Account shows the "TestFlight Beta" plan with a View Plans row, and View
+# Plans still opens the full paywall (plans, purchase button, Restore) so App
+# Review can reach the in-app purchases. Closing it returns to Settings.
+#
+# Prerequisites: a physical iPhone with a TestFlight build of Vox.md
+#   (bontecou.Voxboard) 3.0.5 (202612041457) or later installed from the
+#   "Public beta" group, past TestFlight's first-launch "What to Test" sheet
+#   and the app's one-time "What's new" sheet. Any Apple ID; no purchase
+#   needed. Does not pass on Xcode/simulator builds (local StoreKit keeps the
+#   paywall by design).
+#   Run: argent e2e run ios-testflight-beta-unlock --platform ios --device <phone id>
+# Side effects: none. It opens Settings and the paywall and buys nothing.
+# Restore Purchases is not tapped: on a device it can ask for the Apple ID
+#   password, which a replay can't answer. Check it by hand.
+# Selectors: raw `tool: await-ui-element` checks, as in the repo's other iOS
+#   tests. No coordinate taps.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch the TestFlight build of Vox.md. Expect the capture screen, not the
+      paywall
+  - launch: bontecou.Voxboard
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: quick_capture_text
+      timeoutMs: 20000
+  - await: { idle: true }
+  - tap:
+      id: capture_hide_keyboard
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+  - echo: Open Settings. Expect Account to show the TestFlight Beta plan and a View
+      Plans row
+  - tap:
+      id: capture_settings
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_routes
+  - await: { idle: true }
+  - scroll-to:
+      target:
+        id: settings.betaViewPlansButton
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: TestFlight Beta
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings.betaViewPlansButton
+  - echo: Tap View Plans. Expect the paywall with its title and Restore button
+      (reachable for App Review in sandbox builds)
+  - tap:
+      id: settings.betaViewPlansButton
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: paywall.title
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: paywall.purchase
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: paywall.restore
+  - tap:
+      id: xmark
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: paywall.title
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings.betaViewPlansButton
