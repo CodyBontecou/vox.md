@@ -55,6 +55,7 @@ final class MarkdownRichBlocksTests: XCTestCase {
         try Data([1]).write(to: root.appendingPathComponent("Inbox/clip.wav"))
         try Data([1]).write(to: root.appendingPathComponent("Inbox/local.png"))
         try Data([1]).write(to: root.appendingPathComponent("Deep/Media/far.mp4"))
+        try Data([1]).write(to: root.appendingPathComponent("attachments/My Photo.jpg"))
 
         func resolve(_ target: String) -> String? {
             QuickCaptureViewModel.resolveEmbed(target, noteRelativePath: "Inbox/Note.md", rootURL: root, attachmentsFolder: "attachments")?
@@ -64,6 +65,9 @@ final class MarkdownRichBlocksTests: XCTestCase {
         XCTAssertEqual(resolve("local.png"), "Inbox/local.png", "then the note's folder")
         XCTAssertEqual(resolve("far.mp4"), "Deep/Media/far.mp4", "then anywhere in the vault by name")
         XCTAssertNil(resolve("missing.wav"))
+        // `![…](attachments/My%20Photo.jpg)`, as described images are written: the target is decoded first.
+        let encoded = MarkdownRichBlocks.embeds(in: "![A photo](attachments/My%20Photo.jpg)" as NSString)
+        XCTAssertEqual(encoded.first.flatMap { resolve($0.target) }, "attachments/My Photo.jpg")
         XCTAssertNil(resolve("../outside.wav"))
     }
 }

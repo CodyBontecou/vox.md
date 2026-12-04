@@ -204,17 +204,13 @@ public struct CaptureMarkdownRenderer: Sendable {
     private func imageEmbed(path: String, altText: String?, origin: CaptureAltTextOrigin?) -> String {
         guard origin == .generated,
               let embed = CaptureImageDescription.markdownEmbed(path: path, description: altText) else {
-            return obsidianEmbed(path: path, alias: nonEmpty(altText))
+            return CaptureImageDescription.obsidianEmbed(path: path, alias: altText)
         }
         return embed
     }
 
-    private func obsidianEmbed(path: String, alias: String? = nil) -> String {
-        let path = path.replacingOccurrences(of: "]", with: "\\]")
-        if let alias {
-            return "![[\(path)|\(escapeObsidianAlias(alias))]]"
-        }
-        return "![[\(path)]]"
+    private func obsidianEmbed(path: String) -> String {
+        CaptureImageDescription.obsidianEmbed(path: path)
     }
 
     private func obsidianLink(path: String, alias: String) -> String {
