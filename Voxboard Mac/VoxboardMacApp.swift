@@ -495,6 +495,10 @@ struct VoxboardMacApp: App {
 
     private func handleURL(_ url: URL) {
         guard url.scheme?.lowercased() == AppConstants.urlScheme else { return }
+        if PortableRouteLink.isRouteLink(url) {
+            handleRouteLink(url)
+            return
+        }
         switch url.host?.lowercased() {
         case "capture", "capture-request":
             do {
@@ -514,6 +518,30 @@ struct VoxboardMacApp: App {
             windowCoordinator.showMain(.navigate(.capture))
         default:
             break
+        }
+    }
+
+    /// Route links (#355): decode, then ask before importing. A bad link shows
+    /// an alert and changes nothing.
+    private func handleRouteLink(_ url: URL) {
+        let route: PortableRoute
+        do {
+            guard let payload = PortableRouteLink.payload(from: url) else {
+                throw PortableRouteError.malformed
+            }
+            route = try PortableRouteCodec.decode(payload)
+        } catch {
+            NSApp.activate(ignoringOtherApps: true)
+            let alert = NSAlert()
+            alert.messageText = String(localized: "Route Link Can't Be Opened")
+            alert.informativeText = error.localizedDescription
+            alert.runModal()
+            return
+        }
+        let quickCaptureViewModel = quickCaptureViewModel
+        MacRouteImportWindowController.shared.present(route) { presetID in
+            await quickCaptureViewModel.refreshLibrary()
+            _ = quickCaptureViewModel.selectVox(presetID)
         }
     }
 
