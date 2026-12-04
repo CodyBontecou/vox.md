@@ -547,10 +547,9 @@ struct QuickCaptureView: View {
                     thumbPathLine
                 }
                 .padding(.horizontal, Geist.Spacing.two)
-                // The whole row scrolls sideways as one strip (#236): Speak
-                // and Record new ride with the pins, "•••" and Hide keyboard.
-                // The strip pads its own ends so the controls scroll out
-                // to the screen edge.
+                // Speak stays in its corner and "•••" at the other end
+                // (#280); Record new, Hide keyboard and the pins scroll
+                // between them as one strip (#236).
                 thumbScrollingBar
             }
             .padding(.top, Geist.Spacing.one)
@@ -569,24 +568,16 @@ struct QuickCaptureView: View {
         quickActionsToolbar(
             isInline: false,
             isResting: !composerIsFocused,
-            cornerAccessory: thumbCornerControls,
+            cornerAccessory: thumbSpeakCorner,
+            cornerCompanion: thumbSecondaryCornerControl,
             accessoryCaptionInset: thumbCornerHasCaption ? 14 : 0
         )
     }
 
-    /// Record new (with a note open) and Speak; Speak takes the outer corner.
-    private var thumbCornerControls: CaptureViewSection {
+    /// Speak, pinned in the outer corner under the rail (#280).
+    private var thumbSpeakCorner: CaptureViewSection {
         CaptureViewSection {
-            HStack(alignment: .bottom, spacing: Geist.Spacing.one) {
-                ForEach(Self.thumbCornerItems(railIsTrailing: railIsTrailing), id: \.self) { item in
-                    switch item {
-                    case .speak:
-                        CaptureThumbRailItem(control: voiceCaptureButton, caption: thumbSpeakCaption)
-                    case .recordNew:
-                        thumbSecondaryCornerControl
-                    }
-                }
-            }
+            CaptureThumbRailItem(control: voiceCaptureButton, caption: thumbSpeakCaption)
         }
     }
 
@@ -1787,16 +1778,9 @@ struct QuickCaptureView: View {
             }
             .frame(minWidth: 36, minHeight: 36)
             .contentShape(Capsule(style: .continuous))
-            .modifier(SpeakPressGestures(
-                scrollsWithBar: usesThumbLayout,
-                isPressed: $isSpeakPressed,
-                press: voiceCaptureGesture,
-                tap: handleVoiceCaptureTap,
-                longPress: {
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                    presentVoiceCaptureDetails()
-                }
-            ))
+            // Speak no longer scrolls with the thumb bar (#280), so it keeps
+            // the zero-distance press everywhere.
+            .gesture(voiceCaptureGesture)
             .accessibilityElement()
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel(recordingStatusTitle)
@@ -2431,6 +2415,7 @@ struct QuickCaptureView: View {
         isInline: Bool,
         isResting: Bool = false,
         cornerAccessory: CaptureViewSection? = nil,
+        cornerCompanion: CaptureViewSection? = nil,
         accessoryCaptionInset: CGFloat = 0
     ) -> CaptureViewSection {
         CaptureViewSection {
@@ -2468,6 +2453,7 @@ struct QuickCaptureView: View {
                     railIsTrailing: railIsTrailing
                 ),
                 cornerAccessory: cornerAccessory,
+                cornerCompanion: cornerCompanion,
                 accessoryCaptionInset: accessoryCaptionInset
             )
         }
@@ -2524,21 +2510,14 @@ struct QuickCaptureView: View {
         usesThumbLayout && !railIsTrailing
     }
 
-    enum ThumbCornerItem: Hashable {
-        /// Record new, or Save (queue) while the vault is offline.
-        case speak, recordNew
-    }
-
-    /// Speak takes the outer corner, under the rail.
-    static func thumbCornerItems(railIsTrailing: Bool) -> [ThumbCornerItem] {
-        railIsTrailing ? [.recordNew, .speak] : [.speak, .recordNew]
-    }
-
     enum ThumbStripItem: Hashable {
+        /// `recordNew`: Record new, or Save (queue) while the vault is offline.
         case speak, recordNew, hideKeyboard, more, divider, pins
     }
 
-    /// The thumb layout's scrolling bottom bar, start to end (#236 on #252).
+    /// The thumb layout's bottom bar, start to end: Speak pinned in the
+    /// corner under the rail, "•••" pinned at the other end, the rest
+    /// scrolling between them (#236, #280).
     static func thumbStripOrder(railIsTrailing: Bool) -> [ThumbStripItem] {
         let placesLeading = quickActionsPlaceControlsLeading(
             usesThumbLayout: true, railIsTrailing: railIsTrailing
@@ -2546,10 +2525,8 @@ struct QuickCaptureView: View {
         return CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: placesLeading)
             .flatMap { slot -> [ThumbStripItem] in
                 switch slot {
-                case .corner:
-                    return thumbCornerItems(railIsTrailing: railIsTrailing).map {
-                        $0 == .speak ? .speak : .recordNew
-                    }
+                case .corner: return [.speak]
+                case .companion: return [.recordNew]
                 case .hideKeyboard: return [.hideKeyboard]
                 case .more: return [.more]
                 case .divider: return [.divider]
@@ -5275,29 +5252,4 @@ private struct FileExportToastView: View {
 private struct NoteRecordingProbeID: Equatable {
     let notePath: String?
     let text: String
-}
-
-/// Speak's press handling. In the thumb layout Speak rides in the scrolling
-/// bottom bar (#236), so it takes a tap and a long press that both give way
-/// once the finger moves: a drag that starts on Speak scrolls the bar and no
-/// longer counts as a tap, so it never starts a recording. Elsewhere Speak
-/// keeps the zero-distance drag, where releasing after any drag still taps.
-private struct SpeakPressGestures<Press: Gesture>: ViewModifier {
-    let scrollsWithBar: Bool
-    @Binding var isPressed: Bool
-    let press: Press
-    let tap: () -> Void
-    let longPress: () -> Void
-
-    func body(content: Content) -> some View {
-        if scrollsWithBar {
-            content
-                .onTapGesture(perform: tap)
-                .onLongPressGesture(minimumDuration: 0.5, perform: longPress) { pressing in
-                    isPressed = pressing
-                }
-        } else {
-            content.gesture(press)
-        }
-    }
 }

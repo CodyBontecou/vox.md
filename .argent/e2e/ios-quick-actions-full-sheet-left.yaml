@@ -1,5 +1,5 @@
-# Thumb layout (phone), Route Rail on the LEFT, at rest: the mirrored row puts
-# "•••" next to Record new, and it opens the same full-height "Quick actions"
+# Thumb layout (phone), Route Rail on the LEFT, at rest: the mirrored bar pins
+# "•••" at its right end, opposite Speak (#280), and it opens the same full-height "Quick actions"
 # sheet as with the rail on the right (#244, with #252's mirrored row).
 # Covers: open the sheet; Edit marks tiles Pinned / Not pinned and tapping one
 # toggles it: unpin Bullet and Tag, pin Bold, the ON THE BAR row updates live;
@@ -65,11 +65,12 @@ steps:
       selector:
         identifier: capture_quick_action_bold
       timeoutMs: 5000
-  - echo: At rest, rail left. Tap ••• (beside Record new); expect the full-height
+  - echo: At rest, rail left. Tap ••• (right end of the bar); expect the full-height
       Quick actions sheet
-  # Coordinate: "•••" (capture_quick_actions_more), mirrored next to Record new with the rail on the left.
+  # Coordinate: "•••" (capture_quick_actions_more), pinned at the right end
+  # of the bottom bar, opposite Speak (#280); it never scrolls.
   - tap:
-      x: 0.445
+      x: 0.923
       y: 0.904
   - tool: await-ui-element
     args:
@@ -196,7 +197,7 @@ steps:
       (appended in their original order)"
   # Coordinate: "•••" again, as above.
   - tap:
-      x: 0.445
+      x: 0.923
       y: 0.904
   - tool: await-ui-element
     args:

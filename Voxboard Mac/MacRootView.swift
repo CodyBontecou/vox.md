@@ -4188,13 +4188,19 @@ struct MacSettingsView: View {
                         }
                     }
                 }
-                if let message = storeManager.errorMessage {
+                if let outcome = storeManager.restoreOutcome {
+                    // Restore always reports what it found (#307).
+                    formRow("") {
+                        MacRestoreOutcomeView(outcome: outcome)
+                    }
+                } else if let message = storeManager.errorMessage {
                     formRow("") {
                         Text(message).font(Geist.caption()).foregroundStyle(MacBrand.attention)
                     }
                 }
                 GeistDivider().padding(.vertical, 8)
-                MacPaywallView(context: .settings, embeddedInSettings: true)
+                // The Account rows above already show the restore result.
+                MacPaywallView(context: .settings, embeddedInSettings: true, showsRestoreOutcome: false)
                     .frame(maxWidth: 680)
                     .frame(maxWidth: .infinity)
             }
@@ -4205,7 +4211,10 @@ struct MacSettingsView: View {
     }
 
     private var planFallbackName: String {
-        switch usageTracker.accessLevel {
+        if usageTracker.hasBetaBuildAccessOnly {
+            return String(localized: "TestFlight Beta (Unlimited is free in beta builds)")
+        }
+        return switch usageTracker.accessLevel {
         case .free: String(localized: "Free")
         case .individual: String(localized: "Vox.md Individual")
         case .family: String(localized: "Vox.md Family")
@@ -5164,6 +5173,7 @@ struct MacPaywallView: View {
     let context: PaywallContext
     var isAccessGate = false
     fileprivate let presentation: MacPaywallPresentation
+    private var showsRestoreOutcome = true
 
     init(context: PaywallContext = .settings, isAccessGate: Bool = false,
          historyViewModel: QuickCaptureViewModel? = nil) {
@@ -5175,10 +5185,12 @@ struct MacPaywallView: View {
 
     fileprivate init(
         context: PaywallContext,
-        embeddedInSettings: Bool
+        embeddedInSettings: Bool,
+        showsRestoreOutcome: Bool = true
     ) {
         self.context = context
         self.presentation = embeddedInSettings ? .embeddedSettings : .modal
+        self.showsRestoreOutcome = showsRestoreOutcome
     }
 
     @ViewBuilder
@@ -5250,7 +5262,15 @@ struct MacPaywallView: View {
             .frame(maxWidth: 440)
             .disabled(storeManager.isRestoring || storeManager.isPurchasing)
 
-            if let error = storeManager.errorMessage {
+            if let outcome = storeManager.restoreOutcome, showsRestoreOutcome {
+                // Restore always reports what it found (#307).
+                MacRestoreOutcomeView(outcome: outcome)
+                    .frame(maxWidth: 440)
+            }
+
+            // A restore result already says what went wrong (here or in the
+            // Account rows above); don't repeat it as an error.
+            if let error = storeManager.errorMessage, storeManager.restoreOutcome == nil {
                 Text(error)
                     .font(Geist.caption())
                     .foregroundColor(MacBrand.attention)
@@ -5556,4 +5576,20 @@ private func relativeDate(_ date: Date) -> String {
     f.dateStyle = .short
     f.timeStyle = .none
     return f.string(from: date)
+}
+
+/// The result of Restore Purchases, shown next to the button (#307).
+private struct MacRestoreOutcomeView: View {
+    let outcome: PurchaseRestoreOutcome
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(outcome.title).font(Geist.label(.callout))
+            Text(outcome.message).font(Geist.caption())
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(outcome.isSuccess ? Geist.text : MacBrand.attention)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("restore.outcome")
+    }
 }
