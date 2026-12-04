@@ -2061,6 +2061,7 @@ final class QuickCaptureViewModel {
         draft.additionalPayloads.append(.url(url, title: title))
         await saveDraftNow()
         await embedPendingAttachmentsInLiveNote()
+        scheduleAttachmentFirstSave()
     }
 
     func removePayload(at index: Int) async {
@@ -2925,6 +2926,10 @@ final class QuickCaptureViewModel {
         }
         // Live Notes: an open note takes attachments straight into the vault.
         await embedPendingAttachmentsInLiveNote()
+        // A recording's own audio follows its transcript, which saves the note.
+        if recordingAudioDeliveryID == nil {
+            scheduleAttachmentFirstSave()
+        }
     }
 
     private func attachmentsFitInputBudget(_ payloads: [CapturePayload]) -> Bool {
@@ -3514,7 +3519,45 @@ extension QuickCaptureViewModel {
         return .seconds(4)
     }
 
-    func scheduleAutoFirstSave() {
+    /// An attachment is a finished action, not a pause in typing: a new note
+    /// holding only a photo is written soon after it is added (#303), so the
+    /// file shows up in the vault without typing a word. AI presets keep their
+    /// longer wait for the words that usually follow.
+    nonisolated static func attachmentFirstSaveDelay(processesWithAI: Bool) -> Duration {
+        processesWithAI ? .seconds(4) : .milliseconds(400)
+    }
+
+    private var selectedRouteProcessesWithAI: Bool {
+        guard let profile = selectedVoxProfile else { return false }
+        return profile.captureProcessingEnabled && profile.postProcessingMode != .none
+    }
+
+    /// A new note got an attachment: schedule its first save. An open note
+    /// already took the attachment into the vault.
+    func scheduleAttachmentFirstSave() {
+        guard liveNote == nil else { return }
+        scheduleAutoFirstSave(
+            after: Self.attachmentFirstSaveDelay(processesWithAI: selectedRouteProcessesWithAI)
+        )
+    }
+
+    /// Whether the composer holds a new note not yet written to the vault,
+    /// so Save can write it now instead of waiting for the autosave.
+    var canSaveNewLiveNoteNow: Bool {
+        liveNotesEnabled && liveNote == nil && !selectedRouteIsRemoteOnly
+            && !isSubmitting && !hasLiveRecordedTranscriptPreview && canSubmit
+    }
+
+    /// Save on a new note: writes the first save now (#303). Later edits
+    /// keep autosaving to the file.
+    func saveNewLiveNoteNow() async {
+        guard canSaveNewLiveNoteNow else { return }
+        autoFirstSaveTask?.cancel()
+        autoFirstSaveTask = nil
+        await performAutoFirstSave()
+    }
+
+    func scheduleAutoFirstSave(after explicitDelay: Duration? = nil) {
         autoFirstSaveTask?.cancel()
         autoFirstSaveTask = nil
         // A Remote-only Route has no note to keep editing; it sends only on
@@ -3524,7 +3567,7 @@ extension QuickCaptureViewModel {
             liveNoteFirstSaveBlocked = false
             return
         }
-        let delay = firstSaveDelay
+        let delay = explicitDelay ?? firstSaveDelay
         autoFirstSaveTask = Task { [weak self] in
             try? await Task.sleep(for: delay)
             guard !Task.isCancelled, let self else { return }
@@ -3532,10 +3575,23 @@ extension QuickCaptureViewModel {
         }
     }
 
+    /// Short-lived work that holds the route while an attachment lands.
+    private var attachmentWorkIsPending: Bool {
+        isProcessingMedia || isDescribingImages || isResolvingLocation || !routeOperationIDs.isEmpty
+    }
+
     private func performAutoFirstSave() async {
         autoFirstSaveTask = nil
         guard liveNotesEnabled, liveNote == nil, !isSubmitting, !selectedRouteIsRemoteOnly,
-              !hasLiveRecordedTranscriptPreview, canSubmit else { return }
+              !hasLiveRecordedTranscriptPreview else { return }
+        guard canSubmit else {
+            // Media still staging or being described: nothing else would
+            // schedule the save again, so try once that work settles.
+            if draft.hasCaptureContent, attachmentWorkIsPending {
+                scheduleAutoFirstSave(after: .milliseconds(500))
+            }
+            return
+        }
         guard let destination = selectedDestination,
               Self.reachableRootURL(for: destination) != nil else {
             // Keep the words in the durable draft; retry when the app becomes
