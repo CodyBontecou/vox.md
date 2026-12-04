@@ -78,11 +78,30 @@ struct PaywallView: View {
             }
         }
         .task { await storeManager.prepareForPurchases() }
+        // Restore always reports what it found (#307), on whichever page the
+        // person is, even when access doesn't change.
+        .alert(
+            storeManager.restoreOutcome?.title ?? "",
+            isPresented: Binding(
+                get: { storeManager.restoreOutcome != nil },
+                set: { if !$0 { storeManager.restoreOutcome = nil } }
+            ),
+            presenting: storeManager.restoreOutcome
+        ) { _ in
+            Button("OK", role: .cancel) {}
+        } message: { outcome in
+            Text(outcome.message)
+        }
         .onChange(of: usageTracker.hasUnlocked) { _, unlocked in
             if unlocked {
                 introductionCompleted = true
                 if !isAccessGate { dismiss() }
             }
+        }
+        // In a beta build `hasUnlocked` is already true, so a sandbox purchase
+        // (e.g. by App Review) only shows up as a new real entitlement (#307).
+        .onChange(of: usageTracker.hasEntitledUnlimitedAccess) { _, entitled in
+            if entitled && !isAccessGate { dismiss() }
         }
     }
 
@@ -407,7 +426,8 @@ struct PaywallView: View {
                 }
             }
 
-            if let error = storeManager.errorMessage {
+            // While the restore alert is up it already says what went wrong.
+            if let error = storeManager.errorMessage, storeManager.restoreOutcome == nil {
                 VStack(alignment: .leading, spacing: 12) {
                     Label(error, systemImage: "exclamationmark.triangle")
                         .font(Geist.caption())
