@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko" dir="ltr" data-search-section="섹션" data-search-guide="가이드" data-search-empty="“{query}” 검색 결과 없음">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iPhone에서 Obsidian 동기화: iCloud, Obsidian Sync 또는 Git (그리고 보관함의 위치) | Vox.md</title>
+  <meta name="description" content="iPhone에서 Obsidian Sync, iCloud Drive, Working Copy를 이용한 Git 중에서 선택하고, 파일 앱에서 보관함을 찾고, 나타나지 않는 보관함을 고치고, 다른 앱에서 노트를 추가하는 방법.">
+  <link rel="canonical" href="https://vox.isolated.tech/ko/blog/obsidian-sync-iphone/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="언어 모델용 Vox.md 문서">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="iPhone에서 Obsidian 동기화: iCloud, Obsidian Sync 또는 Git (그리고 보관함의 위치)">
+  <meta property="og:description" content="iPhone에서 Obsidian Sync, iCloud Drive, Working Copy를 이용한 Git 중에서 선택하고, 파일 앱에서 보관함을 찾고, 나타나지 않는 보관함을 고치고, 다른 앱에서 노트를 추가하는 방법.">
+  <meta property="og:url" content="https://vox.isolated.tech/ko/blog/obsidian-sync-iphone/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-04">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="iPhone에서 Obsidian 동기화: iCloud, Obsidian Sync 또는 Git (그리고 보관함의 위치)">
+  <meta name="twitter:description" content="iPhone에서 Obsidian Sync, iCloud Drive, Working Copy를 이용한 Git 중에서 선택하고, 파일 앱에서 보관함을 찾고, 나타나지 않는 보관함을 고치고, 다른 앱에서 노트를 추가하는 방법.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "iPhone에서 Obsidian 동기화: iCloud, Obsidian Sync 또는 Git (그리고 보관함의 위치)",
+  "description": "iPhone에서 Obsidian Sync, iCloud Drive, Working Copy를 이용한 Git 중에서 선택하고, 파일 앱에서 보관함을 찾고, 나타나지 않는 보관함을 고치고, 다른 앱에서 노트를 추가하는 방법.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-04",
+  "dateModified": "2026-12-04",
+  "mainEntityOfPage": "https://vox.isolated.tech/ko/blog/obsidian-sync-iphone/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "ko",
+  "name": "iPhone에서 Obsidian 동기화: iCloud, Obsidian Sync 또는 Git (그리고 보관함의 위치) | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/ko/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "가이드",
+      "item": "https://vox.isolated.tech/ko/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "iPhone에서 Obsidian 동기화: iCloud, Obsidian Sync 또는 Git (그리고 보관함의 위치)",
+      "item": "https://vox.isolated.tech/ko/blog/obsidian-sync-iphone/"
+    }
+  ],
+  "inLanguage": "ko",
+  "name": "iPhone에서 Obsidian 동기화: iCloud, Obsidian Sync 또는 Git (그리고 보관함의 위치) | Vox.md",
+  "description": "iPhone에서 Obsidian Sync, iCloud Drive, Working Copy를 이용한 Git 중에서 선택하고, 파일 앱에서 보관함을 찾고, 나타나지 않는 보관함을 고치고, 다른 앱에서 노트를 추가하는 방법."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-sync-iphone/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">가이드로 건너뛰기</a>
+<nav aria-label="주 탐색">
+  <div class="nav-inner">
+    <a href="/ko/" class="logo" aria-label="Vox.md 홈">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/ko/#how">작동 방식</a></li>
+      <li><a href="/ko/docs/">문서</a></li>
+      <li><a href="/ko/blog/">가이드</a></li>
+      <li><a href="/ko/compare/">비교</a></li>
+      <li><a href="/ko/privacy">개인정보 보호</a></li>
+      <li><a href="/ko/terms">약관</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_ko_7e498a0bbbcd">Vox.md 다운로드</a>
+  <details class="language-switcher"><summary>언어</summary><ul><li><a href="/blog/obsidian-sync-iphone/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-sync-iphone/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-sync-iphone/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-sync-iphone/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-sync-iphone/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-sync-iphone/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-sync-iphone/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-sync-iphone/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-sync-iphone/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-sync-iphone/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-sync-iphone/" lang="ko" hreflang="ko" aria-current="page">한국어</a></li><li><a href="/nl/blog/obsidian-sync-iphone/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-sync-iphone/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-sync-iphone/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-sync-iphone/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-sync-iphone/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-sync-iphone/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-sync-iphone/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-sync-iphone/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-sync-iphone/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-sync-iphone/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-sync-iphone/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-sync-iphone/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · iPhone 동기화 · 파일 앱</div>
+        <h1 class="hero-title">iPhone에서 Obsidian 동기화: iCloud, Obsidian Sync 또는 Git (그리고 보관함의 위치)</h1>
+        <p class="hero-subtitle">Obsidian 도움말에 근거한 비교표, 방식별로 iPhone에서 보관함 폴더가 있는 위치, 보관함이 사라졌을 때 확인할 사항.</p>
+      </div>
+      <aside class="meta-card" aria-label="이 가이드 소개">
+        <dl>
+          <div><dt>작성자</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>업데이트</dt><dd><time datetime="2026-12-04">2026년 12월 4일</time></dd></div>
+          <div><dt>필요 조건</dt><dd>iPhone의 Obsidian. Vox.md: iPhone · iOS 17.6 이상</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="iPhone에서 Obsidian 동기화: iCloud, Obsidian Sync 또는 Git (그리고 보관함의 위치)">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer">
+        <div class="label">짧은 답변</div>
+        <p>Obsidian Sync와 iCloud Drive는 Obsidian이 iPhone용으로 가장 먼저 나열하는 두 가지 옵션입니다. Working Copy를 통한 Git은 무료이지만 수동이며, 직접 커밋하고 푸시해야 합니다. 보관함마다 <strong>한</strong> 가지 동기화 방식만 사용하세요. iCloud 보관함은 다음 위치에 있습니다: <code>iCloud Drive/Obsidian/[Your Vault Name]</code>; Obsidian Sync로 동기화하는 로컬 보관함은 다음 위치에 있습니다: <code>On My iPhone → Obsidian</code>.</p>
+      </div>
+      <p>아래 동기화 방식에 관한 모든 사실은 Obsidian 도움말 또는 Apple 지원으로 연결되며 2026-12-04에 확인했습니다. 이 페이지들은 바뀔 수 있으니 세부 사항에 의존하기 전에 확인하세요.</p>
+      <nav class="toc" aria-label="이 가이드에서">
+        <div class="toc-title">이 가이드에서</div>
+        <ol>
+          <li><a href="#options">iPhone에서 Obsidian을 동기화하는 네 가지 방법</a></li>
+          <li><a href="#compare">선택 가이드 표</a></li>
+          <li><a href="#icloud">iCloud 보관함 설정하기</a></li>
+          <li><a href="#obsidian-sync">Obsidian Sync 설정하기</a></li>
+          <li><a href="#git">Working Copy를 이용한 Git</a></li>
+          <li><a href="#one-method">동기화 서비스를 섞지 마세요</a></li>
+          <li><a href="#find-vault">파일 앱에서 보관함 찾기</a></li>
+          <li><a href="#troubleshooting">보관함이 보이지 않거나 파일이 없음</a></li>
+          <li><a href="#other-apps">다른 앱에서 동기화된 보관함에 노트 추가하기</a></li>
+          <li><a href="#faq">자주 묻는 질문</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="options">iPhone에서 Obsidian을 동기화하는 네 가지 방법</h2>
+      <p>Obsidian 도움말 페이지 <a href="https://obsidian.md/help/sync-notes">기기 간에 노트 동기화하기</a> 에서는 옵션을 이렇게 묶어 설명합니다.</p>
+      <ul>
+        <li><strong>Obsidian Sync 서비스.</strong> Obsidian의 자체 서비스입니다. 페이지에는 Windows, macOS, Linux, iOS, Android용으로 나와 있으며, iPhone과 iPad 동기화 항목에서 가장 먼저 나오는 옵션입니다.</li>
+        <li><strong>iCloud Drive 동기화.</strong> 이 페이지에 따르면 iCloud는 iOS와 macOS 사이에서 보관함을 동기화할 수 있습니다. 반면 Windows의 iCloud Drive는 파일 중복이나 손상을 일으킬 수 있다고 경고합니다.</li>
+        <li><strong>Working Copy를 이용한 Git.</strong> Working Copy는 복제, 커밋, 푸시를 할 수 있는 iOS용 Git 클라이언트입니다. 페이지에서는 Git으로 보관함을 동기화하는 데 잘 맞지만 일부 기능은 유료 앱 내 구입이 필요하고 공식 지원되지는 않는다고 합니다.</li>
+        <li><strong>기타 서비스.</strong> 이 페이지에 따르면 Dropbox, Google Drive, OneDrive, Syncthing은 iOS에서 공식 지원되지 않습니다. 일부 사용자는 Remotely Save나 LiveSync 같은 플러그인을 쓰지만, Obsidian은 결과가 다를 수 있다고 말합니다.</li>
+      </ul>
+
+      <h2 id="compare">선택 가이드 표</h2>
+      <p>Obsidian Sync 가격은 다음을 참고하세요: <a href="https://obsidian.md/pricing">Obsidian 가격 페이지</a>. 이 가이드는 가격을 싣지 않습니다. 표에서는 안정성이나 속도에 대해 어떤 주장도 하지 않습니다.</p>
+      <p class="guide-table-hint">작은 화면에서는 표를 옆으로 스와이프하세요.</p>
+      <div class="guide-comparison" role="region" aria-label="iPhone에서 Obsidian을 동기화하는 방법. 작은 화면에서는 가로로 스크롤하세요" tabindex="0">
+        <table class="comparison">
+          <caption>iPhone에서 Obsidian 보관함을 동기화하는 방법, 2026-12-04 확인</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Obsidian Sync 서비스</th><th scope="col">iCloud Drive</th><th scope="col">Working Copy를 이용한 Git</th><th scope="col">Dropbox, Google Drive, OneDrive 및 Syncthing</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">비용 모델</th><td>Obsidian의 유료 서비스. 다음을 참고하세요: <a href="https://obsidian.md/pricing">요금</a></td><td>Apple iCloud의 일부입니다. 다음을 참고하세요: <a href="https://support.apple.com/guide/iphone/set-up-icloud-drive-iphbbcf8827d/ios">Apple 지원</a></td><td>원하는 Git 호스팅. Working Copy는 일부 기능에 유료 앱 내 구입이 있습니다</td><td>서비스에 따라 다름. iOS에서 공식 지원되지 않음</td></tr>
+            <tr><th scope="row">자동 또는 수동</th><td>Obsidian의 동기화 서비스. Obsidian에서 설정</td><td>iCloud가 보관함 폴더를 동기화합니다. 폴더는 다운로드된 상태로 유지하세요</td><td>수동: Working Copy에서 직접 커밋하고 푸시</td><td>다양함. 서드파티 도구나 플러그인에 따라 다름</td></tr>
+            <tr><th scope="row">도움말 페이지에 나온 플랫폼</th><td>Windows, macOS, Linux, iOS 및 Android</td><td>macOS, iOS, iPadOS. Windows 경고</td><td>iOS(Working Copy). Git 필요</td><td>iOS에서 공식 지원되지 않음</td></tr>
+            <tr><th scope="row">버전 기록</th><td>해당 <a href="https://obsidian.md/help/sync">Sync 도움말 페이지</a> 에서 노트의 이전 버전을 보거나 복원하는 방법을 설명합니다</td><td>Obsidian 페이지에 나와 있지 않음</td><td>Git 커밋 기록(Git 자체의 기능)</td><td>Obsidian 페이지에 나와 있지 않음</td></tr>
+            <tr><th scope="row">iPhone에서 보관함이 있는 위치</th><td>로컬 보관함, <code>On My iPhone → Obsidian</code></td><td><code>iCloud Drive/Obsidian/[Your Vault Name]</code></td><td>Obsidian의 빈 보관함에 연결된 Working Copy 저장소</td><td>설정에 따라 다릅니다</td></tr>
+            <tr><th scope="row">원본</th><td><a href="https://obsidian.md/help/sync/setup">Sync 설정</a>, <a href="https://obsidian.md/help/sync/switch">Sync로 전환</a></td><td><a href="https://obsidian.md/help/sync-notes">노트 동기화</a></td><td><a href="https://obsidian.md/help/sync-notes">노트 동기화</a></td><td><a href="https://obsidian.md/help/sync-notes">노트 동기화</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="icloud">iPhone에서 iCloud 보관함 설정하기</h2>
+      <p>출처: <a href="https://obsidian.md/help/sync-notes">Obsidian Help 페이지</a>, 다음에서 iCloud Drive를 켭니다: <code>Settings → [Your Name] → iCloud → iCloud Drive</code>. 그런 다음:</p>
+      <ol>
+        <li>Obsidian에서 보관함을 만들고 이름을 입력합니다.</li>
+        <li>다음을 켭니다: <strong>iCloud에 저장</strong>.</li>
+        <li>탭하세요: <strong>만들기</strong>.</li>
+      </ol>
+      <p>Obsidian은 보관함이 다음에 저장되어 있는지 확인하라고 안내합니다: <code>iCloud Drive/Obsidian/[Your Vault Name]</code> 그리고 앱 아이콘이 없는 일반 폴더는 사용하지 마세요. 다른 위치의 보관함은 동기화 문제가 생길 수 있습니다. 보관함 폴더는 다운로드된 상태로 유지하세요. Obsidian은 이것이 선택 사항이지만 로딩 속도를 빠르게 유지하려면 강력히 권장된다고 설명합니다. 다른 macOS 또는 iOS 기기에서는 Obsidian을 열고 보관함 전환기로 이동해 다음을 선택합니다: <strong>폴더를 보관함으로 열기</strong>. Windows도 사용한다면 다음의 Windows 경고를 읽어 보세요: <a href="#options">첫 번째 섹션</a>.</p>
+
+      <h2 id="obsidian-sync">iPhone에서 Obsidian Sync 설정하기</h2>
+      <p>Obsidian Sync는 휴대폰의 로컬 보관함과 함께 작동합니다. 새 기기에서는 <a href="https://obsidian.md/help/sync/setup">Obsidian Sync 설정하기</a> 에서는 보관함 전환기를 열고 다음을 선택합니다: <strong>Obsidian Sync 설정</strong>로 Obsidian 계정에 로그인하고, 2단계 인증을 사용한다면 코드를 입력하고, 원격 보관함을 선택한 다음 다음을 탭합니다: <strong>연결</strong>를 선택하고, 로컬 보관함의 이름을 정한 다음 다음을 탭합니다: <strong>만들기</strong>.</p>
+      <p>현재 보관함이 iCloud, OneDrive, Dropbox 또는 다른 동기화 폴더에 있다면 Obsidian은 먼저 전환하라고 안내합니다. <a href="https://obsidian.md/help/sync/switch">Obsidian Sync로 전환</a> 페이지에서는 Obsidian Sync를 클라우드 저장 서비스와 함께 쓰는 것을 권장하지 않는다고 합니다. iCloud 보관함을 옮기는 iOS 및 iPadOS 단계는 다음과 같습니다:</p>
+      <ol>
+        <li>보관함을 백업하세요. 동기화 서비스는 백업이 아닙니다.</li>
+        <li>기기에 새 보관함을 만들되 다음을 끕니다: <strong>iCloud Drive에 저장</strong> 를 끕니다.</li>
+        <li>Sync를 일시 중지하려면 모든 기기에서 Obsidian을 강제 종료합니다.</li>
+        <li>파일 앱에서 다음 아래의 보관함 폴더를 길게 누릅니다: <code>iCloud Drive → Obsidian</code> 을 열고 다음을 선택하세요: <strong>이동</strong>.</li>
+        <li>다음 위치로 옮기세요: <code>On My iPhone → Obsidian</code> 로 이동하고 보이는지 확인한 다음 다음을 탭합니다: <strong>복사</strong>.</li>
+        <li>다음으로 돌아갑니다: <code>iCloud Drive → Obsidian</code> 로 돌아가 이전 보관함 폴더를 삭제합니다.</li>
+      </ol>
+      <p>Obsidian에 따르면 이렇게 하면 앱을 다시 열었을 때 구름 아이콘 대신 보관함 아이콘이 보여야 합니다.</p>
+
+      <h2 id="git">Working Copy를 이용한 Git</h2>
+      <p>Obsidian 페이지는 Working Copy를 iOS용 Git 클라이언트로 설명합니다. 안내하는 설정 단계는 복제한 저장소 폴더를 Obsidian의 빈 보관함에 연결하는 것입니다. 동기화는 자동이 아닙니다. 변경 사항은 직접 복제, 커밋, 푸시하고, 다른 기기의 변경 사항을 받으려면 풀해야 합니다. Obsidian은 공식 지원되지는 않지만 많은 사용자가 써 왔다고 말합니다. 다음을 참고하세요: <a href="https://obsidian.md/help/sync-notes">기기 간에 노트 동기화하기</a> 에서 Obsidian 쪽을 확인하고, 설정은 Working Copy 자체 문서를 참고하세요.</p>
+
+      <h2 id="one-method">동기화 서비스를 섞지 마세요</h2>
+      <p>Obsidian 페이지에는 “Avoid mixing sync services”(동기화 서비스를 섞지 마세요)라는 섹션이 있습니다. 데이터 충돌이나 손상을 막기 위해, 예를 들어 Obsidian Sync와 iCloud를 동시에 쓰는 것처럼 같은 보관함을 여러 서비스에서 동기화하지 말라는 내용입니다. 이 가이드는 그런 일이 어떻게, 얼마나 자주 일어나는지에 대해 이 설명 외에는 아무 말도 하지 않습니다. 방식을 바꾸고 싶다면 먼저 백업하고 다음을 따르세요: <a href="https://obsidian.md/help/sync/switch">Obsidian Sync로 전환</a>.</p>
+
+      <h2 id="find-vault">파일 앱에서 보관함 찾기</h2>
+      <ul>
+        <li><strong>iCloud 보관함:</strong> 파일 → 둘러보기 → iCloud Drive → Obsidian → 보관함 이름. Obsidian에 따르면 이곳이 iCloud 보관함의 올바른 위치입니다.</li>
+        <li><strong>로컬 보관함(예: Obsidian Sync 사용 시):</strong> 파일 → 둘러보기 → 나의 iPhone → Obsidian → 보관함 이름.</li>
+        <li><strong>Git 보관함:</strong> 보관함이 Working Copy 저장소 폴더에 연결되어 있습니다. 저장소가 어디에 있는지는 Working Copy에서 확인하세요.</li>
+      </ul>
+      <p>Apple 가이드: <a href="https://support.apple.com/guide/iphone/set-up-icloud-drive-iphbbcf8827d/ios">iCloud Drive 설정하기</a> 에서 파일 앱의 iCloud 부분을 다룹니다.</p>
+
+      <h2 id="troubleshooting">보관함이 보이지 않거나 파일이 없음</h2>
+      <p>이 확인 사항은 Obsidian 도움말에 근거합니다. 다른 증상에 대한 포럼 보고도 많지만, 확정된 원인이 아닌 사용자 보고로 받아들이세요.</p>
+      <ul>
+        <li><strong>iCloud 보관함이 다음 위치에 없습니다: <code>iCloud Drive/Obsidian</code>.</strong> Obsidian에 따르면 다른 위치의 보관함은 동기화 문제가 생길 수 있으며, 앱 아이콘이 없는 일반 폴더는 사용하지 말아야 합니다. 파일에서 경로를 확인하세요.</li>
+        <li><strong>노트가 느리게 로드되거나 휴대폰에서 파일이 사라집니다.</strong> Obsidian은 보관함 폴더를 다운로드된 상태로 유지하라고 권장합니다. 파일 앱에서 보관함 폴더가 iCloud에만 있도록 오프로드되지 않았는지 확인하세요.</li>
+        <li><strong>Obsidian Sync를 켰을 때 보관함이 이미 iCloud에 있었습니다.</strong> 위의 <a href="#obsidian-sync">전환 단계</a> 에 따라 다음 위치로 옮기세요: <code>On My iPhone → Obsidian</code>.</li>
+        <li><strong>Obsidian Sync가 보관함 위치에 대해 경고합니다.</strong> Obsidian에 따르면 이동 후에는 경고가 사라져야 합니다.</li>
+      </ul>
+
+      <h2 id="other-apps">다른 앱에서 동기화된 보관함에 노트 추가하기</h2>
+      <p>보관함에 쓰는 앱이 꼭 Obsidian만일 필요는 없습니다. iOS 파일 선택기로 파일을 저장하는 앱이라면, 그 선택기에서 보관함 폴더를 선택할 수 있고 앱에 쓰기가 허용되어 있는 경우 Markdown을 추가할 수 있습니다. 짐작하지 말고 선택기에서 확인하세요. 거기서 보관함을 선택할 수 없다면 그 대상은 아직 준비되지 않은 것입니다.</p>
+      <p>Vox.md는 이 방식으로 작동합니다. 선택한 보관함 폴더에 일반 Markdown과 첨부 파일을 씁니다. 그러면 보관함 자체의 동기화(iCloud, Obsidian Sync 또는 Git)가 노트를 다른 기기로 전달합니다. Vox.md는 Obsidian Sync 서비스에 연결하지 않고, 계정이 없으며, Obsidian 플러그인도 필요하지 않습니다.</p>
+      <ol>
+        <li>Vox.md에서 캡처 프리셋을 선택하고 다음을 탭합니다: <strong>목적지 설정</strong>.</li>
+        <li>파일 선택기에서 보관함 폴더를 선택합니다.</li>
+        <li>다음 중에서 선택: <strong>새 노트</strong>, <strong>롤링 노트</strong> (예: 데일리 노트) 또는 <strong>기존 노트</strong>.</li>
+      </ol>
+      <p>전체 안내는 다음을 참고하세요 <a href="/ko/blog/voice-notes-to-obsidian-iphone/">iPhone 음성 노트를 Obsidian에 저장</a>, <a href="/ko/blog/obsidian-quick-capture-iphone/">Obsidian용 iPhone 캡처 방법</a> 및 <a href="/ko/blog/append-to-obsidian-daily-note-iphone/">데일리 노트에 추가하기</a>. 설정과 해결 방법은 다음을 참고하세요: <a href="/ko/docs/#getting-started">시작하기</a> 및 <a href="/ko/docs/#troubleshooting">문제 해결</a> 문서를 참고하세요. 녹음과 전사는 기기에서 이루어집니다. 다음을 참고하세요: <a href="/ko/blog/offline-transcription-iphone-markdown/">iPhone에서의 오프라인 전사</a>.</p>
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Vox.md로 iPhone에서 동기화된 보관함에 캡처하기</h2>
+        <p>파일 선택기에서 보관함 폴더를 고르고 짧은 테스트 캡처를 보낸 다음, Obsidian에 노트가 나타나는지 확인하세요.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ko_7e498a0bbbcd">Vox.md 무료 다운로드</a></p>
+        <p>대상 계정은 7일 무료 체험 · 계정 불필요</p>
+      </section>
+
+      <h2 id="faq">자주 묻는 질문</h2>
+      <h3>iCloud 동기화는 무료인가요?</h3>
+      <p>Obsidian 도움말 페이지는 iCloud 방식의 가격을 제시하지 않습니다. iCloud 자체는 Apple의 서비스이므로 요금제는 다음에서 확인하세요: <a href="https://support.apple.com/guide/iphone/set-up-icloud-drive-iphbbcf8827d/ios">Apple 지원</a>.</p>
+      <h3>Obsidian Sync와 iCloud를 함께 사용할 수 있나요?</h3>
+      <p>아니요. Obsidian은 Obsidian Sync와 iCloud를 동시에 쓰는 것처럼 같은 보관함을 여러 서비스에서 동기화하지 말라고 안내합니다.</p>
+      <h3>iCloud 보관함이 왜 보이지 않나요?</h3>
+      <p>Obsidian 도움말에 따르면 다음 위치에 있는지 확인하세요: <code>iCloud Drive/Obsidian/[Your Vault Name]</code> 앱 아이콘이 없는 일반 폴더에는 있지 않아야 합니다.</p>
+      <h3>보관함에 캡처하려면 플러그인이 필요한가요?</h3>
+      <p>아니요. Vox.md는 파일에서 선택한 폴더에 Markdown 파일을 씁니다.</p>
+      <nav class="toc" aria-label="관련 가이드">
+        <div class="toc-title">계속</div>
+        <ul>
+          <li><a href="/ko/blog/voice-notes-to-obsidian-iphone/">iPhone 음성 노트를 Obsidian에 저장</a></li>
+          <li><a href="/ko/blog/obsidian-quick-capture-iphone/">Obsidian용 iPhone 캡처 방법</a></li>
+          <li><a href="/ko/blog/append-to-obsidian-daily-note-iphone/">Obsidian 일일 노트에 추가</a></li>
+          <li><a href="/ko/blog/obsidian-daily-note-template/">Obsidian 데일리 노트 템플릿</a></li>
+        </ul>
+      </nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ko/">홈</a></li>
+        <li><a href="/ko/docs/">문서</a></li>
+        <li><a href="/ko/blog/">가이드</a></li>
+        <li><a href="/ko/compare/">비교</a></li>
+        <li><a href="/ko/privacy">개인정보 보호</a></li>
+        <li><a href="/ko/terms">약관</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">지원</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ko_7e498a0bbbcd">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · 로컬 노트용 빠른 캡처 · 콘텐츠 업로드 없음.</div>
+    </div>
+  <details class="language-switcher"><summary>언어</summary><ul><li><a href="/blog/obsidian-sync-iphone/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-sync-iphone/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-sync-iphone/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-sync-iphone/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-sync-iphone/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-sync-iphone/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-sync-iphone/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-sync-iphone/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-sync-iphone/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-sync-iphone/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-sync-iphone/" lang="ko" hreflang="ko" aria-current="page">한국어</a></li><li><a href="/nl/blog/obsidian-sync-iphone/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-sync-iphone/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-sync-iphone/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-sync-iphone/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-sync-iphone/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-sync-iphone/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-sync-iphone/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-sync-iphone/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-sync-iphone/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-sync-iphone/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-sync-iphone/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-sync-iphone/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

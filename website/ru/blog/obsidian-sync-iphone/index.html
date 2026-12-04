@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr" data-search-section="Раздел" data-search-guide="Руководство" data-search-empty="Ничего не найдено по запросу «{query}»">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Синхронизация Obsidian на iPhone: iCloud, Obsidian Sync или Git (и где находится хранилище) | Vox.md</title>
+  <meta name="description" content="Выберите между Obsidian Sync, iCloud Drive и Git через Working Copy на iPhone, найдите хранилище в приложении «Файлы», исправьте хранилище, которое не отображается, и добавляйте заметки из других приложений.">
+  <link rel="canonical" href="https://vox.isolated.tech/ru/blog/obsidian-sync-iphone/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Документация Vox.md для языковых моделей">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Синхронизация Obsidian на iPhone: iCloud, Obsidian Sync или Git (и где находится хранилище)">
+  <meta property="og:description" content="Выберите между Obsidian Sync, iCloud Drive и Git через Working Copy на iPhone, найдите хранилище в приложении «Файлы», исправьте хранилище, которое не отображается, и добавляйте заметки из других приложений.">
+  <meta property="og:url" content="https://vox.isolated.tech/ru/blog/obsidian-sync-iphone/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-04">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Синхронизация Obsidian на iPhone: iCloud, Obsidian Sync или Git (и где находится хранилище)">
+  <meta name="twitter:description" content="Выберите между Obsidian Sync, iCloud Drive и Git через Working Copy на iPhone, найдите хранилище в приложении «Файлы», исправьте хранилище, которое не отображается, и добавляйте заметки из других приложений.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Синхронизация Obsidian на iPhone: iCloud, Obsidian Sync или Git (и где находится хранилище)",
+  "description": "Выберите между Obsidian Sync, iCloud Drive и Git через Working Copy на iPhone, найдите хранилище в приложении «Файлы», исправьте хранилище, которое не отображается, и добавляйте заметки из других приложений.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-04",
+  "dateModified": "2026-12-04",
+  "mainEntityOfPage": "https://vox.isolated.tech/ru/blog/obsidian-sync-iphone/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "ru",
+  "name": "Синхронизация Obsidian на iPhone: iCloud, Obsidian Sync или Git (и где находится хранилище) | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/ru/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Руководства",
+      "item": "https://vox.isolated.tech/ru/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Синхронизация Obsidian на iPhone: iCloud, Obsidian Sync или Git (и где находится хранилище)",
+      "item": "https://vox.isolated.tech/ru/blog/obsidian-sync-iphone/"
+    }
+  ],
+  "inLanguage": "ru",
+  "name": "Синхронизация Obsidian на iPhone: iCloud, Obsidian Sync или Git (и где находится хранилище) | Vox.md",
+  "description": "Выберите между Obsidian Sync, iCloud Drive и Git через Working Copy на iPhone, найдите хранилище в приложении «Файлы», исправьте хранилище, которое не отображается, и добавляйте заметки из других приложений."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-sync-iphone/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Перейти к руководству</a>
+<nav aria-label="Основная навигация">
+  <div class="nav-inner">
+    <a href="/ru/" class="logo" aria-label="Главная Vox.md">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/ru/#how">Как это работает</a></li>
+      <li><a href="/ru/docs/">Документация</a></li>
+      <li><a href="/ru/blog/">Руководства</a></li>
+      <li><a href="/ru/compare/">Сравнить</a></li>
+      <li><a href="/ru/privacy">Конфиденциальность</a></li>
+      <li><a href="/ru/terms">Условия</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_ru_7e498a0bbbcd">Скачать Vox.md</a>
+  <details class="language-switcher"><summary>Язык</summary><ul><li><a href="/blog/obsidian-sync-iphone/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-sync-iphone/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-sync-iphone/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-sync-iphone/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-sync-iphone/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-sync-iphone/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-sync-iphone/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-sync-iphone/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-sync-iphone/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-sync-iphone/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-sync-iphone/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-sync-iphone/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-sync-iphone/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-sync-iphone/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-sync-iphone/" lang="ru" hreflang="ru" aria-current="page">Русский</a></li><li><a href="/ta/blog/obsidian-sync-iphone/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-sync-iphone/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-sync-iphone/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-sync-iphone/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-sync-iphone/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-sync-iphone/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-sync-iphone/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-sync-iphone/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · синхронизация на iPhone · приложение «Файлы»</div>
+        <h1 class="hero-title">Синхронизация Obsidian на iPhone: iCloud, Obsidian Sync или Git (и где находится хранилище)</h1>
+        <p class="hero-subtitle">Таблица выбора по справке Obsidian: где находится папка хранилища на iPhone при каждом способе и что проверить, если она пропала.</p>
+      </div>
+      <aside class="meta-card" aria-label="Об этом руководстве">
+        <dl>
+          <div><dt>Автор:</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Обновлено</dt><dd><time datetime="2026-12-04">4 декабря 2026 г.</time></dd></div>
+          <div><dt>Требуется</dt><dd>Obsidian на iPhone. Vox.md: iPhone · iOS 17.6+</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Синхронизация Obsidian на iPhone: iCloud, Obsidian Sync или Git (и где находится хранилище)">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer">
+        <div class="label">Короткий ответ</div>
+        <p>Obsidian Sync и iCloud Drive — два варианта, которые Obsidian указывает первыми для iPhone. Git через Working Copy бесплатен, но работает вручную: commit и push вы делаете сами. Используйте <strong>один</strong> способ синхронизации на одно хранилище. Хранилище iCloud находится в <code>iCloud Drive/Obsidian/[Your Vault Name]</code>; локальное хранилище, которое вы синхронизируете через Obsidian Sync, находится в <code>On My iPhone → Obsidian</code>.</p>
+      </div>
+      <p>Каждый факт о способах синхронизации ниже ведёт на справку Obsidian или поддержку Apple и проверен 2026-12-04. Эти страницы меняются, поэтому проверяйте их, прежде чем полагаться на деталь.</p>
+      <nav class="toc" aria-label="В этом руководстве">
+        <div class="toc-title">В этом руководстве</div>
+        <ol>
+          <li><a href="#options">Четыре способа синхронизировать Obsidian на iPhone</a></li>
+          <li><a href="#compare">Таблица выбора</a></li>
+          <li><a href="#icloud">Настройка хранилища iCloud</a></li>
+          <li><a href="#obsidian-sync">Настройка Obsidian Sync</a></li>
+          <li><a href="#git">Git через Working Copy</a></li>
+          <li><a href="#one-method">Не смешивайте сервисы синхронизации</a></li>
+          <li><a href="#find-vault">Найдите своё хранилище в приложении «Файлы»</a></li>
+          <li><a href="#troubleshooting">Хранилище не отображается или файлы отсутствуют</a></li>
+          <li><a href="#other-apps">Добавление заметок в синхронизируемое хранилище из других приложений</a></li>
+          <li><a href="#faq">Вопросы и ответы</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="options">Четыре способа синхронизировать Obsidian на iPhone</h2>
+      <p>страница справки Obsidian <a href="https://obsidian.md/help/sync-notes">Синхронизация заметок между устройствами</a> группирует варианты так.</p>
+      <ul>
+        <li><strong>Вариант Obsidian Sync.</strong> Собственный сервис Obsidian. На странице он указан для Windows, macOS, Linux, iOS и Android и стоит первым в разделе о синхронизации на iPhone и iPad.</li>
+        <li><strong>Вариант iCloud Drive.</strong> На странице сказано, что iCloud может синхронизировать хранилища между iOS и macOS. Там же предупреждают, что iCloud Drive в Windows может привести к дублированию или повреждению файлов.</li>
+        <li><strong>Git через Working Copy.</strong> Working Copy — клиент Git для iOS, который клонирует, коммитит и отправляет изменения. На странице сказано, что он хорошо подходит для синхронизации хранилищ через Git, хотя для некоторых функций нужна платная покупка в приложении, и что официально он не поддерживается.</li>
+        <li><strong>Другие сервисы.</strong> На странице сказано, что Dropbox, Google Drive, OneDrive и Syncthing в iOS официально не поддерживаются. Некоторые пользователи применяют плагины, например Remotely Save или LiveSync; Obsidian сообщает, что результаты могут отличаться.</li>
+      </ul>
+
+      <h2 id="compare">Таблица выбора</h2>
+      <p>О стоимости Obsidian Sync см. <a href="https://obsidian.md/pricing">страница цен Obsidian</a>; в этом руководстве цена не указана. Таблица ничего не утверждает о надёжности или скорости.</p>
+      <p class="guide-table-hint">На маленьком экране прокрутите таблицу вбок.</p>
+      <div class="guide-comparison" role="region" aria-label="Способы синхронизации Obsidian на iPhone; на маленьких экранах прокрутите таблицу по горизонтали" tabindex="0">
+        <table class="comparison">
+          <caption>Способы синхронизации хранилища Obsidian на iPhone, проверено 2026-12-04</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Сервис Obsidian Sync</th><th scope="col">iCloud Drive</th><th scope="col">Git через Working Copy</th><th scope="col">Dropbox, Google Drive, OneDrive и Syncthing</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Модель затрат</th><td>Платный сервис Obsidian; см. <a href="https://obsidian.md/pricing">страницы тарифов</a></td><td>Часть iCloud от Apple; см. <a href="https://support.apple.com/guide/iphone/set-up-icloud-drive-iphbbcf8827d/ios">Поддержка Apple</a></td><td>Git-хостинг на ваш выбор; у Working Copy есть платная покупка в приложении для некоторых функций</td><td>Зависит от сервиса; в iOS официально не поддерживается</td></tr>
+            <tr><th scope="row">Автоматически или вручную</th><td>Собственный сервис синхронизации Obsidian; настраивается в Obsidian</td><td>iCloud синхронизирует папку хранилища; держите папку загруженной</td><td>Вручную: вы делаете commit и push в Working Copy</td><td>По-разному; зависит от сторонних инструментов или плагинов</td></tr>
+            <tr><th scope="row">Платформы, указанные на странице справки</th><td>Windows, macOS, Linux, iOS и Android</td><td>macOS, iOS, iPadOS; предупреждение о Windows</td><td>iOS (Working Copy); требуется Git</td><td>Официально не поддерживается в iOS</td></tr>
+            <tr><th scope="row">История версий</th><td>Эта <a href="https://obsidian.md/help/sync">страница справки Sync</a> описывает просмотр и восстановление предыдущих версий заметки</td><td>На странице Obsidian не указано</td><td>История коммитов Git (возможность самого Git)</td><td>На странице Obsidian не указано</td></tr>
+            <tr><th scope="row">Где находится хранилище на iPhone</th><td>Локальное хранилище, <code>On My iPhone → Obsidian</code></td><td><code>iCloud Drive/Obsidian/[Your Vault Name]</code></td><td>Репозиторий Working Copy, связанный с пустым хранилищем в Obsidian</td><td>Зависит от настройки</td></tr>
+            <tr><th scope="row">Источник</th><td><a href="https://obsidian.md/help/sync/setup">Настройка Sync</a>, <a href="https://obsidian.md/help/sync/switch">Переход на Sync</a></td><td><a href="https://obsidian.md/help/sync-notes">Синхронизация заметок</a></td><td><a href="https://obsidian.md/help/sync-notes">Синхронизация заметок</a></td><td><a href="https://obsidian.md/help/sync-notes">Синхронизация заметок</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="icloud">Настройка хранилища iCloud на iPhone</h2>
+      <p>Согласно <a href="https://obsidian.md/help/sync-notes">Obsidian Help страница</a>, включите iCloud Drive в <code>Settings → [Your Name] → iCloud → iCloud Drive</code>. Затем:</p>
+      <ol>
+        <li>В Obsidian создайте хранилище и введите имя.</li>
+        <li>Включите <strong>Хранить в iCloud</strong>.</li>
+        <li>Нажмите <strong>Создать</strong>.</li>
+      </ol>
+      <p>Obsidian советует убедиться, что хранилище находится в <code>iCloud Drive/Obsidian/[Your Vault Name]</code> а не обычную папку без значка приложения; хранилище в другом месте может иметь проблемы с синхронизацией. Держите папку хранилища загруженной: Obsidian называет это необязательным, но настоятельно рекомендуемым для быстрой загрузки. На другом устройстве с macOS или iOS откройте Obsidian, перейдите в переключатель хранилищ и выберите <strong>Открыть папку как хранилище</strong>. Если вы также используете Windows, прочитайте предупреждение о Windows в <a href="#options">первом разделе</a>.</p>
+
+      <h2 id="obsidian-sync">Настройка Obsidian Sync на iPhone</h2>
+      <p>Obsidian Sync работает с локальным хранилищем на телефоне. На новом устройстве <a href="https://obsidian.md/help/sync/setup">Настройка Obsidian Sync</a> предлагает открыть переключатель хранилищ, выбрать <strong>Настроить Obsidian Sync</strong>, войдите в учётную запись Obsidian, введите код 2FA, если он у вас включён, выберите удалённое хранилище и нажмите <strong>Подключить</strong>, назовите локальное хранилище и нажмите <strong>Создать</strong>.</p>
+      <p>Если ваше текущее хранилище находится в iCloud, OneDrive, Dropbox или другой синхронизируемой папке, Obsidian советует сначала перейти. На его странице <a href="https://obsidian.md/help/sync/switch">Переход на Obsidian Sync</a> сказано, что Obsidian Sync не рекомендуется использовать вместе с облачными хранилищами. Шаги для iOS и iPadOS при переносе хранилища из iCloud такие:</p>
+      <ol>
+        <li>Сделайте резервную копию хранилища. Сервис синхронизации — не резервная копия.</li>
+        <li>Создайте на устройстве новое хранилище, отключив параметр <strong>Сохранять в iCloud Drive</strong> отключено.</li>
+        <li>Принудительно закройте Obsidian на всех устройствах, чтобы приостановить Sync.</li>
+        <li>В приложении «Файлы» нажмите и удерживайте папку хранилища в <code>iCloud Drive → Obsidian</code> и выберите <strong>Переместить</strong>.</li>
+        <li>Переместите его в <code>On My iPhone → Obsidian</code> и убедитесь, что она видна, затем нажмите <strong>Копировать</strong>.</li>
+        <li>Вернитесь в <code>iCloud Drive → Obsidian</code> и удалите старую папку хранилища.</li>
+      </ol>
+      <p>Obsidian сообщает, что после этого при повторном открытии приложения вместо значка облака должен быть значок хранилища.</p>
+
+      <h2 id="git">Git через Working Copy</h2>
+      <p>Страница Obsidian описывает Working Copy как клиент Git для iOS. Указанный шаг настройки — связать папку клонированного репозитория с пустым хранилищем в Obsidian. Синхронизация не автоматическая: вы сами клонируете, коммитите и отправляете изменения, а чтобы получить изменения с других устройств, делаете pull. Obsidian сообщает, что это официально не поддерживается, хотя многие пользователи так делают. См. <a href="https://obsidian.md/help/sync-notes">Синхронизация заметок между устройствами</a> для настроек на стороне Obsidian и собственную документацию Working Copy для его параметров.</p>
+
+      <h2 id="one-method">Не смешивайте сервисы синхронизации</h2>
+      <p>На странице Obsidian есть раздел «Не смешивайте сервисы синхронизации»: в нём сказано не синхронизировать одно хранилище через несколько сервисов, например одновременно через Obsidian Sync и iCloud, чтобы избежать конфликтов данных или их повреждения. Как и как часто это происходит, в этом руководстве не говорится ничего сверх этого утверждения. Если хотите сменить способ, сначала сделайте резервную копию и следуйте странице <a href="https://obsidian.md/help/sync/switch">Переход на Obsidian Sync</a>.</p>
+
+      <h2 id="find-vault">Найдите своё хранилище в приложении «Файлы»</h2>
+      <ul>
+        <li><strong>Хранилище iCloud:</strong> Файлы → Обзор → iCloud Drive → Obsidian → имя вашего хранилища. Obsidian сообщает, что именно здесь должно находиться хранилище iCloud.</li>
+        <li><strong>Локальное хранилище (например, с Obsidian Sync):</strong> Файлы → Обзор → На iPhone → Obsidian → имя вашего хранилища.</li>
+        <li><strong>Хранилище Git:</strong> хранилище связано с папкой репозитория Working Copy; посмотрите в Working Copy, где он хранит репозиторий.</li>
+      </ul>
+      <p>Руководство Apple по <a href="https://support.apple.com/guide/iphone/set-up-icloud-drive-iphbbcf8827d/ios">настройка iCloud Drive</a> описывает часть приложения «Файлы», связанную с iCloud.</p>
+
+      <h2 id="troubleshooting">Хранилище не отображается или файлы отсутствуют</h2>
+      <p>Эти проверки взяты из справки Obsidian. На форумах есть сообщения о многих других симптомах; считайте их отзывами пользователей, а не подтверждёнными причинами.</p>
+      <ul>
+        <li><strong>Хранилище iCloud не находится в <code>iCloud Drive/Obsidian</code>.</strong> Obsidian сообщает, что у хранилища в другом месте могут быть проблемы с синхронизацией и что не следует использовать обычную папку без значка приложения. Проверьте путь в «Файлах».</li>
+        <li><strong>Заметки загружаются медленно или файлы отсутствуют на телефоне.</strong> Obsidian рекомендует держать папку хранилища загруженной. В «Файлах» проверьте, что папка хранилища не выгружена и не осталась только в iCloud.</li>
+        <li><strong>Хранилище уже было в iCloud, когда вы включили Obsidian Sync.</strong> Следуйте <a href="#obsidian-sync">шагам переноса</a> выше, чтобы переместить его в <code>On My iPhone → Obsidian</code>.</li>
+        <li><strong>Obsidian Sync предупреждает о расположении хранилища.</strong> Obsidian сообщает, что после переноса предупреждение должно исчезнуть.</li>
+      </ul>
+
+      <h2 id="other-apps">Добавление заметок в синхронизируемое хранилище из других приложений</h2>
+      <p>Obsidian не обязан быть единственным приложением, которое пишет в ваше хранилище. Любое приложение, сохраняющее файлы через выбор файлов iOS, может добавлять в него Markdown, если папку хранилища можно выбрать в этом окне и приложению разрешена запись. Проверяйте в окне выбора, а не предполагайте: если хранилище там выбрать нельзя, это место назначения не готово.</p>
+      <p>Vox.md работает именно так. Он записывает обычный Markdown и вложения в выбранную вами папку хранилища. Собственная синхронизация хранилища (iCloud, Obsidian Sync или Git) затем доставляет заметку на другие ваши устройства. Vox.md не подключается к сервису Obsidian Sync, не требует аккаунта и не нуждается в плагине Obsidian.</p>
+      <ol>
+        <li>В Vox.md выберите Capture Preset и нажмите <strong>Определите место назначения</strong>.</li>
+        <li>В выборе файлов выберите папку своего хранилища.</li>
+        <li>Выберите <strong>Новая нота</strong>, <strong>Ролинг нота</strong> (например, ежедневную заметку) или <strong>существующая запись</strong>.</li>
+      </ol>
+      <p>Полное руководство см. <a href="/ru/blog/voice-notes-to-obsidian-iphone/">сохраняйте голосовые заметки iPhone в Obsidian</a>, <a href="/ru/blog/obsidian-quick-capture-iphone/">Способы записи на iPhone для Obsidian</a> и <a href="/ru/blog/append-to-obsidian-daily-note-iphone/">добавление в ежедневную заметку</a>. Настройку и решения проблем см. в разделах <a href="/ru/docs/#getting-started">начало работы</a> и <a href="/ru/docs/#troubleshooting">устранение неполадок</a> в документации. Запись и расшифровка работают на устройстве; см. <a href="/ru/blog/offline-transcription-iphone-markdown/">офлайн-расшифровка на iPhone</a>.</p>
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Записывайте в синхронизируемое хранилище с iPhone через Vox.md</h2>
+        <p>Выберите папку хранилища в выборе файлов, отправьте короткую тестовую запись и проверьте, что заметка появилась в Obsidian.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ru_7e498a0bbbcd">Скачать Vox.md бесплатно</a></p>
+        <p>7 дней бесплатно для подходящих аккаунтов · без регистрации</p>
+      </section>
+
+      <h2 id="faq">Вопросы и ответы</h2>
+      <h3>Бесплатна ли синхронизация через iCloud?</h3>
+      <p>На странице справки Obsidian цена для способа с iCloud не указана. Сам iCloud — сервис Apple; свой тариф проверьте в <a href="https://support.apple.com/guide/iphone/set-up-icloud-drive-iphbbcf8827d/ios">Поддержка Apple</a>.</p>
+      <h3>Можно ли использовать Obsidian Sync и iCloud вместе?</h3>
+      <p>Нет. Obsidian советует не синхронизировать одно и то же хранилище через несколько сервисов, например через Obsidian Sync и iCloud одновременно.</p>
+      <h3>Почему не появляется моё хранилище iCloud?</h3>
+      <p>По справке Obsidian проверьте, что оно находится в <code>iCloud Drive/Obsidian/[Your Vault Name]</code> а не в обычной папке без значка приложения.</p>
+      <h3>Нужен ли плагин, чтобы записывать в хранилище?</h3>
+      <p>Не с Vox.md. Он записывает файлы Markdown в папку, которую вы выбираете через «Файлы».</p>
+      <nav class="toc" aria-label="Другие руководства">
+        <div class="toc-title">Продолжить</div>
+        <ul>
+          <li><a href="/ru/blog/voice-notes-to-obsidian-iphone/">Сохраняйте голосовые заметки iPhone в Obsidian</a></li>
+          <li><a href="/ru/blog/obsidian-quick-capture-iphone/">Способы записи на iPhone для Obsidian</a></li>
+          <li><a href="/ru/blog/append-to-obsidian-daily-note-iphone/">Добавляйте записи в ежедневную заметку Obsidian</a></li>
+          <li><a href="/ru/blog/obsidian-daily-note-template/">шаблон ежедневной заметки Obsidian</a></li>
+        </ul>
+      </nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ru/">Главная</a></li>
+        <li><a href="/ru/docs/">Документация</a></li>
+        <li><a href="/ru/blog/">Руководства</a></li>
+        <li><a href="/ru/compare/">Сравнить</a></li>
+        <li><a href="/ru/privacy">Конфиденциальность</a></li>
+        <li><a href="/ru/terms">Условия</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Поддержка</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ru_7e498a0bbbcd">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Быстрый захват в локальные заметки · Без загрузки содержимого на сервер.</div>
+    </div>
+  <details class="language-switcher"><summary>Язык</summary><ul><li><a href="/blog/obsidian-sync-iphone/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-sync-iphone/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-sync-iphone/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-sync-iphone/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-sync-iphone/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-sync-iphone/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-sync-iphone/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-sync-iphone/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-sync-iphone/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-sync-iphone/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-sync-iphone/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-sync-iphone/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-sync-iphone/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-sync-iphone/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-sync-iphone/" lang="ru" hreflang="ru" aria-current="page">Русский</a></li><li><a href="/ta/blog/obsidian-sync-iphone/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-sync-iphone/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-sync-iphone/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-sync-iphone/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-sync-iphone/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-sync-iphone/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-sync-iphone/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-sync-iphone/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
