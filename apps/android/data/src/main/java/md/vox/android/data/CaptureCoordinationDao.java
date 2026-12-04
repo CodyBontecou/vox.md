@@ -10,6 +10,7 @@ public interface CaptureCoordinationDao {
  @Insert(onConflict=OnConflictStrategy.REPLACE) void putLease(CaptureLeaseEntity lease);
  @Query("DELETE FROM capture_lease WHERE requestID=:requestID AND token=:token") int releaseLease(String requestID, String token);
  @Query("DELETE FROM capture_lease WHERE expiresAtEpochMillis<=:now") int clearExpired(long now);
+ @Query("SELECT * FROM capture_lease ORDER BY requestID") List<CaptureLeaseEntity> allLeases();
  @Query("SELECT * FROM lease_clock WHERE singletonID=1") LeaseClockEntity readClock();
  @Insert(onConflict=OnConflictStrategy.REPLACE) void putClock(LeaseClockEntity clock);
  @Query("SELECT * FROM installation_identity WHERE singletonID=1") InstallationIdentityEntity readInstallation();

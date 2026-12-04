@@ -827,7 +827,16 @@ internal class CaptureViewModel private constructor(
             val pending = session.pending
             if (pending != null) {
                 val location = runCatching { repository.committedNoteLocation(pending.requestID) }.getOrNull()
-                if (location != null) bindPending(pending, location)
+                if (location != null) {
+                    bindPending(pending, location)
+                } else if (!mutableState.value.isSending) {
+                    // Not in the vault yet, e.g. the app was killed mid-write: resume it now
+                    // rather than leave the pill saving until a background drain.
+                    val result = runCatching { repository.retry(pending.requestID) }.getOrNull()
+                    if (result != null && mutableState.value.liveNote.pending?.requestID == pending.requestID) {
+                        completeFirstWrite(result)
+                    }
+                }
                 return@launch
             }
             if (session.binding == null) return@launch
@@ -958,7 +967,9 @@ internal class CaptureViewModel private constructor(
     private suspend fun finishParked(item: md.vox.android.capturedomain.LiveNoteParked): Boolean {
         val (binding, text) = item.binding?.let { it to item.localText } ?: run {
             val pending = item.pending ?: return true
-            val location = repository.committedNoteLocation(pending.requestID) ?: return false
+            val location = repository.committedNoteLocation(pending.requestID)
+                ?: deliverInterruptedFirstWrite(pending.requestID)
+                ?: return false
             val file = (liveNotes.read(location) as? LiveNoteReadResult.Found)?.file ?: return false
             val bound = LiveNoteSync.bindFirstWrite(pending, file, item.localText)
             if (!bound.needsSave) return true
@@ -970,6 +981,12 @@ internal class CaptureViewModel private constructor(
             is LiveNoteSyncOutcome.Conflicted -> LiveNoteSync.saveCopy(liveNotes, binding, outcome.conflict) is LiveNoteSyncOutcome.Saved
             LiveNoteSyncOutcome.Unreachable -> false
         }
+    }
+
+    /** Drives a parked note's first write that a process death left queued; its file when delivered. */
+    private suspend fun deliverInterruptedFirstWrite(requestID: String): LiveNoteLocation? {
+        val result = runCatching { repository.retry(requestID) }.getOrNull() as? CaptureSubmitResult.Delivered ?: return null
+        return result.noteLocation ?: runCatching { repository.committedNoteLocation(requestID) }.getOrNull()
     }
 
     fun dismissLiveNoteToast() {

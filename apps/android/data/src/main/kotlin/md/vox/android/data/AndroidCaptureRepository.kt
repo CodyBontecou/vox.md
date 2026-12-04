@@ -862,6 +862,9 @@ class AndroidCaptureRepository(
 
     /** Foreground refresh and WorkManager must recover the same durable decisions. */
     private fun reconcileOnWorker(): Int {
+        // A capture interrupted by process death keeps its lease in Room. Release it so the
+        // capture resumes from its last durable journal state instead of reading as busy.
+        runCatching { coordination.releaseOrphanedLeases() }
         val waiting = reconcileCaptureRecoveries(store, recoveryIntents, replacements())
         compactCompletedPackages()
         // Replay the quota-release crash window after a durably journaled discard.
@@ -921,15 +924,33 @@ class AndroidCaptureRepository(
         var retryable = waitingRecoveries
         var needsPermission = 0
         var blocked = 0
+        // Captures this pass settled: delivered, or now waiting on the person (permission,
+        // limit, unreadable package). Another pass would land in the same place.
+        val settled = mutableSetOf<String>()
         pending.forEach { item ->
             when (retryOnWorker(item.requestID)) {
-                is CaptureSubmitResult.Delivered -> delivered += 1
-                is CaptureSubmitResult.NeedsPermission, CaptureSubmitResult.DestinationRequired -> needsPermission += 1
+                is CaptureSubmitResult.Delivered -> {
+                    delivered += 1
+                    settled += item.requestID
+                }
+                is CaptureSubmitResult.NeedsPermission, CaptureSubmitResult.DestinationRequired -> {
+                    needsPermission += 1
+                    settled += item.requestID
+                }
                 is CaptureSubmitResult.SavedForRetry -> retryable += 1
-                is CaptureSubmitResult.InvalidInput, is CaptureSubmitResult.LimitReached -> blocked += 1
+                is CaptureSubmitResult.InvalidInput, is CaptureSubmitResult.LimitReached -> {
+                    blocked += 1
+                    settled += item.requestID
+                }
             }
         }
-        CaptureDrainSummary(pending.size, delivered, retryable, needsPermission, blocked)
+        // What is actually left: past the per-run limit, admitted during this pass, or still
+        // in flight. Success must mean nothing deliverable is queued.
+        val completed = completions.all().mapTo(mutableSetOf(), CaptureCompletion::requestID)
+        val remaining = index.all().count { row ->
+            row.state.canResumeAutomatically() && row.requestID !in settled && row.requestID !in completed
+        }
+        CaptureDrainSummary(pending.size, delivered, retryable, needsPermission, blocked, remaining)
     }
 
     private fun CaptureState.canResumeAutomatically(): Boolean = when (this) {
