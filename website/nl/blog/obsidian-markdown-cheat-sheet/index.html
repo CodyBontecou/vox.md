@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="nl" dir="ltr" data-search-section="Sectie" data-search-guide="Handleiding" data-search-empty="Geen resultaten voor ‘{query}’">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian Markdown-spiekbrief: elke syntaxis met kopieerknoppen | Vox.md</title>
+  <meta name="description" content="Obsidian-opmaak en -syntaxis in één tabel met kopieerknoppen: vet, markeren, wikilinks, kop- en bloklinks, insluitingen, voetnoten, opmerkingen, formules, Mermaid, tags. Geeft aan wat alleen voor Obsidian geldt.">
+  <link rel="canonical" href="https://vox.isolated.tech/nl/blog/obsidian-markdown-cheat-sheet/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-documentatie voor taalmodellen">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian Markdown-spiekbrief: elke syntaxis met kopieerknoppen">
+  <meta property="og:description" content="Obsidian-opmaak en -syntaxis in één tabel met kopieerknoppen: vet, markeren, wikilinks, kop- en bloklinks, insluitingen, voetnoten, opmerkingen, formules, Mermaid, tags. Geeft aan wat alleen voor Obsidian geldt.">
+  <meta property="og:url" content="https://vox.isolated.tech/nl/blog/obsidian-markdown-cheat-sheet/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-04">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian Markdown-spiekbrief: elke syntaxis met kopieerknoppen">
+  <meta name="twitter:description" content="Obsidian-opmaak en -syntaxis in één tabel met kopieerknoppen: vet, markeren, wikilinks, kop- en bloklinks, insluitingen, voetnoten, opmerkingen, formules, Mermaid, tags. Geeft aan wat alleen voor Obsidian geldt.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidian Markdown-spiekbrief: elke syntaxis met kopieerknoppen",
+  "description": "Obsidian-opmaak en -syntaxis in één tabel met kopieerknoppen: vet, markeren, wikilinks, kop- en bloklinks, insluitingen, voetnoten, opmerkingen, formules, Mermaid, tags. Geeft aan wat alleen voor Obsidian geldt.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-04",
+  "dateModified": "2026-12-04",
+  "mainEntityOfPage": "https://vox.isolated.tech/nl/blog/obsidian-markdown-cheat-sheet/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "nl",
+  "name": "Obsidian Markdown-spiekbrief: elke syntaxis met kopieerknoppen | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/nl/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Handleidingen",
+      "item": "https://vox.isolated.tech/nl/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian Markdown-spiekbrief: elke syntaxis met kopieerknoppen",
+      "item": "https://vox.isolated.tech/nl/blog/obsidian-markdown-cheat-sheet/"
+    }
+  ],
+  "inLanguage": "nl",
+  "name": "Obsidian Markdown-spiekbrief: elke syntaxis met kopieerknoppen | Vox.md",
+  "description": "Obsidian-opmaak en -syntaxis in één tabel met kopieerknoppen: vet, markeren, wikilinks, kop- en bloklinks, insluitingen, voetnoten, opmerkingen, formules, Mermaid, tags. Geeft aan wat alleen voor Obsidian geldt."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-markdown-cheat-sheet/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Naar de handleiding</a>
+<nav aria-label="Hoofdnavigatie">
+  <div class="nav-inner">
+    <a href="/nl/" class="logo" aria-label="Vox.md-startpagina">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/nl/#how">Zo werkt het</a></li>
+      <li><a href="/nl/docs/">Documentatie</a></li>
+      <li><a href="/nl/blog/">Handleidingen</a></li>
+      <li><a href="/nl/compare/">Vergelijken</a></li>
+      <li><a href="/nl/privacy">Privacy</a></li>
+      <li><a href="/nl/terms">Voorwaarden</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_nl_10b597d829ae">Vox.md downloaden</a>
+  <details class="language-switcher"><summary>Taal</summary><ul><li><a href="/blog/obsidian-markdown-cheat-sheet/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-markdown-cheat-sheet/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-markdown-cheat-sheet/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-markdown-cheat-sheet/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-markdown-cheat-sheet/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-markdown-cheat-sheet/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-markdown-cheat-sheet/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-markdown-cheat-sheet/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-markdown-cheat-sheet/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-markdown-cheat-sheet/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-markdown-cheat-sheet/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-markdown-cheat-sheet/" lang="nl" hreflang="nl" aria-current="page">Nederlands</a></li><li><a href="/pl/blog/obsidian-markdown-cheat-sheet/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-markdown-cheat-sheet/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-markdown-cheat-sheet/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-markdown-cheat-sheet/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-markdown-cheat-sheet/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-markdown-cheat-sheet/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-markdown-cheat-sheet/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-markdown-cheat-sheet/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-markdown-cheat-sheet/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · Markdown · Gids</div>
+        <h1 class="hero-title">Obsidian Markdown-spiekbrief: elke syntaxis met kopieerknoppen</h1>
+        <p class="hero-subtitle">Eén kopieerbare tabel voor elk Obsidian-opmaakelement, gemarkeerd als alleen Obsidian of standaard Markdown, plus oplossingen voor syntaxis die niet wordt weergegeven.</p>
+      </div>
+      <aside class="meta-card" aria-label="Over deze handleiding">
+        <dl>
+          <div><dt>Door</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Bijgewerkt</dt><dd><time datetime="2026-12-04">4 december 2026</time></dd></div>
+          <div><dt>Vereist</dt><dd>Obsidian op desktop of mobiel. Optioneel: Vox.md voor iPhone of Mac om notities met spraak of tekst vast te leggen.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian Markdown-spiekbrief: elke syntaxis met kopieerknoppen">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer">
+        <div class="label">Het korte antwoord</div>
+        <p>Obsidian gebruikt standaard Markdown (CommonMark en GitHub Flavored Markdown, plus LaTeX voor formules) en voegt er een eigen syntaxis aan toe: <code>[[wikilinks]]</code>, <code>![[embeds]]</code>, <code>==highlights==</code>, <code>%%comments%%</code>, blok-ID’s en callouts. De vijf snippets die mensen het vaakst opzoeken staan hieronder. Elke snippet op deze pagina heeft een kopieerknop, en de <a href="#full-table">volledige tabel</a> geeft aan welke syntaxis alleen Obsidian begrijpt.</p>
+        <div class="snip-block"><pre class="guide-code"><code>**bold** and *italic* and ==highlight==</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>[[Note name#Heading]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>![[image.png|300]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>This is an %%inline%% comment.</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>$e^{2i\pi} = 1$</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+      </div>
+      <p>De syntaxis op deze pagina komt uit <a href="https://obsidian.md/help/syntax" target="_blank" rel="noopener">Basisopmaak</a>, <a href="https://obsidian.md/help/advanced-syntax" target="_blank" rel="noopener">Geavanceerde opmaaksyntaxis</a>, <a href="https://obsidian.md/help/links" target="_blank" rel="noopener">Interne links</a>, <a href="https://obsidian.md/help/embeds" target="_blank" rel="noopener">Pagina over bestanden insluiten</a> en <a href="https://obsidian.md/help/tags" target="_blank" rel="noopener">Labels</a> in Obsidian Help, gecontroleerd op 04-12-2026. Die pagina’s veranderen, dus controleer ze op nieuwe dingen. De kopieerknoppen hebben JavaScript nodig en doen geen netwerkverzoeken; zonder JavaScript kun je de code nog steeds selecteren.</p>
+      <nav class="toc" id="toc" aria-label="In deze handleiding"><div class="toc-title">In deze handleiding</div><ol>
+        <li><a href="#basic">Basisopmaak</a></li>
+        <li><a href="#lists">Lijsten en taken</a></li>
+        <li><a href="#links">Links en blok-ID&#x27;s</a></li>
+        <li><a href="#embeds">Insluitingen</a></li>
+        <li><a href="#advanced">Voetnoten, opmerkingen, formules, Mermaid, tabellen en callouts</a></li>
+        <li><a href="#tags-properties">Tags en eigenschappen</a></li>
+        <li><a href="#full-table">De volledige referentietabel</a></li>
+        <li><a href="#not-rendering">Waarom wordt mijn syntaxis niet weergegeven?</a></li>
+        <li><a href="#capture">Vastleggen in deze formaten vanaf iPhone of Mac</a></li>
+        <li><a href="#faq">Vragen</a></li>
+      </ol></nav>
+
+      <h2 id="basic">1. Basisopmaak</h2>
+      <p>Alles hier is standaard Markdown, behalve markeren. Obsidian Help noemt de vormen voor vet, cursief en markeren samen:</p>
+      <div class="snip-block"><pre class="guide-code"><code>**Bold text**
+*Italic text*
+***Bold and italic text***
+~~Striked out text~~
+==Highlighted text==</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+      <p><code>__Bold text__</code> en <code>_Italic text_</code> werken ook. Om de tekens te tonen in plaats van op te maken, escape je ze met een backslash, bijvoorbeeld <code>\*not italic\*</code>.</p>
+      <p>Koppen gebruiken één tot zes <code>#</code> -tekens. Inline code gebruikt backticks. Een codeblok gebruikt drie backticks of drie tildes, en een taalnaam na het openende hek zet syntaxismarkering aan:</p>
+      <div class="snip-block"><pre class="guide-code"><code>```js
+function fancyAlert(arg) { ... }
+```</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+      <p>Een citaatblok begint elke regel met <code>&gt; </code>, en een horizontale lijn is <code>---</code>.</p>
+      <h3 id="line-breaks">Regeleinden</h3>
+      <p>Een lege regel scheidt alinea’s. Volgens Obsidian Help voegen twee spaties aan het einde of <code>Shift+Enter</code> voegen een regeleinde toe binnen een alinea, en <code>&lt;br&gt;</code> werkt ook. Met Strict line breaks ingeschakeld (Settings → Editor) voegt één enter de regels samen, voegen twee spaties aan het einde een regeleinde toe en begint een dubbele enter een nieuwe alinea.</p>
+
+      <h2 id="lists">2. Lijsten en taken</h2>
+      <div class="snip-block"><pre class="guide-code"><code>- Bullet
+  - Nested bullet
+
+1. First
+2. Second
+
+- [ ] To do
+- [x] Done</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+      <p>Druk op <code>Tab</code> of <code>Shift+Tab</code> om een lijstitem in of uit te laten springen. Takenlijsten zijn GitHub Flavored Markdown. Bouw een langere lijst met de <a href="/nl/blog/markdown-checklist-maker/">Markdown-checklistmaker</a>, en vind taken in je hele vault met de <a href="/nl/blog/obsidian-tasks-query-builder/">Tasks-querybuilder</a>.</p>
+
+      <h2 id="links">3. Links en blok-ID&#x27;s</h2>
+      <p>Interne links gebruiken dubbele vierkante haken. Obsidian Help toont deze vormen:</p>
+      <div class="snip-block"><pre class="guide-code"><code>[[Three laws of motion]]
+[[Artificial Intelligence|AI]]
+[[About Obsidian#Links are first-class citizens]]
+[[#Preview a linked file]]
+[[Help and support#Questions and advice#Report bugs and request features]]
+[[2023-01-01#^37066d]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+      <ul>
+        <li><code>|</code> bepaalt de tekst die de link toont.</li>
+        <li><code>#</code> linkt naar een kop. Herhaal <code>#</code> om geneste koppen te volgen. Begin met <code>#</code> alleen om naar een kop in dezelfde notitie te linken.</li>
+        <li><code>#^</code> linkt naar een blok via de ID.</li>
+        <li>Tijdens het typen <code>[[## header]]</code> zoekt in koppen en <code>[[^^block]]</code> zoekt blokken in de hele vault.</li>
+      </ul>
+      <h3 id="block-ids">Blok-ID’s</h3>
+      <p>Om naar een blok te linken, geef je het een ID. Voeg bij een alinea een spatie en <code>^id</code> aan het einde van de regel. Zet bij een lijst, citaat, callout of tabel de <code>^id</code> op een eigen regel, met een lege regel ervoor en erna. ID’s mogen Latijnse letters, cijfers en streepjes bevatten.</p>
+      <div class="snip-block"><pre class="guide-code"><code>The quick purple gem dashes through the paragraph. ^37066d
+
+&gt; A block quote.
+
+^quote-of-the-day</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+      <h3 id="markdown-links">Markdown-links en spaties</h3>
+      <p>De standaardvorm werkt ook. Een spatie in het adres moet worden geschreven als <code>%20</code>:</p>
+      <div class="snip-block"><pre class="guide-code"><code>[Obsidian Help](https://help.obsidian.md)
+[Three laws of motion](Three%20laws%20of%20motion.md)</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+      <p>Obsidian Help zegt ook dat je een URL tussen punthaken kunt zetten in plaats van te coderen, en het voorbeeld is een <code>obsidian://</code> -adres: <code>[My Note](&lt;obsidian://open?vault=MainVault&amp;file=My Note.md&gt;)</code>. Om die adressen te bouwen, gebruik de <a href="/nl/blog/obsidian-uri-builder/">Obsidian URI-bouwer</a>; het behandelt ook links van buiten Obsidian.</p>
+
+      <h2 id="embeds">4. Insluitingen</h2>
+      <p>Zet <code>!</code> voor een interne link om de inhoud ter plekke te tonen. De insluiting blijft actueel als de bron verandert.</p>
+      <div class="snip-block"><pre class="guide-code"><code>![[Internal links]]
+![[Internal links#Heading]]
+![[Internal links#^blockid]]
+![[image.jpg]]
+![[image.jpg|300]]
+![[image.jpg|640x480]]
+![[Document.pdf#page=3]]
+![[Document.pdf#page=3&amp;height=400]]
+![[file.ogg]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+      <ul>
+        <li>Een afbeeldingsbreedte van <code>|100</code> behoudt de verhoudingen; <code>|640x480</code> stelt breedte en hoogte in.</li>
+        <li>Voor een PDF, <code>#page=3</code> opent pagina 3 en <code>#height=400</code> stelt de hoogte van de viewer in. Verbind ze met <code>&amp;</code>.</li>
+        <li>Geef een lijst een blok-ID en sluit dat blok in.</li>
+        <li>Een webafbeelding gebruikt Markdown-syntaxis: <code>![Alt text|100](https://example.com/photo.jpg)</code>.</li>
+      </ul>
+      <p>Audio-insluitingen passen goed bij spraaknotities. Het voorbeeld van Obsidian Help is <code>![[file.ogg]]</code>. Vox.md kan de bronaudio als bijlage naast een transcript bewaren (zie <a href="/nl/blog/voice-notes-to-obsidian-iphone/">spraaknotities naar Obsidian op iPhone</a>); op de pagina Embed files staat welke audioformaten Obsidian afspeelt.</p>
+
+      <h2 id="advanced">5. Voetnoten, opmerkingen, formules, Mermaid, tabellen en callouts</h2>
+      <h3 id="footnotes">Voetnoten</h3>
+      <div class="snip-block"><pre class="guide-code"><code>This is a simple footnote[^1].
+
+[^1]: This is the referenced text.
+
+This one is inline.^[This is an inline footnote.]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+      <p>Obsidian Help zegt dat benoemde voetnoten zoals <code>[^note]</code> nog steeds als cijfers verschijnen, en dat inline voetnoten alleen in Reading view werken.</p>
+      <h3 id="comments">Opmerkingen</h3>
+      <div class="snip-block"><pre class="guide-code"><code>This is an %%inline%% comment.
+
+%%
+This is a block comment.
+Block comments can span multiple lines.
+%%</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+      <p>Opmerkingen zijn alleen zichtbaar in de bewerkweergave. Om tekst ook in andere apps te verbergen, gebruik <code>&lt;!-- --&gt;</code>.</p>
+      <h3 id="math">Formules (LaTeX)</h3>
+      <p>Obsidian geeft formules weer met MathJax en LaTeX-notatie. Zet een uitdrukking tussen enkele dollartekens voor inline, of tussen dubbele dollartekens voor een blok.</p>
+      <div class="snip-block"><pre class="guide-code"><code>This is an inline math expression $e^{2i\pi} = 1$.
+
+$$
+\begin{vmatrix}a &amp; b\\ c &amp; d \end{vmatrix}=ad-bc
+$$</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+      <p>Zie de <a href="https://www.mathjax.org/" target="_blank" rel="noopener">MathJax-documentatie</a> voor de notatie.</p>
+      <h3 id="mermaid">Mermaid-diagrammen</h3>
+      <p>Een codeblok met de taal <code>mermaid</code> geeft een diagram weer. De syntaxis staat in de <a href="https://mermaid.js.org/" target="_blank" rel="noopener">Mermaid-documentatie</a>.</p>
+      <div class="snip-block"><pre class="guide-code"><code>```mermaid
+graph TD
+  Idea --&gt; Note
+  Note --&gt; Link
+```</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+      <h3 id="tables">Tabellen</h3>
+      <div class="snip-block"><pre class="guide-code"><code>| First name | Last name |
+| ---------- | --------- |
+| Max | Planck |
+| Marie | Curie |</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+      <p>Dubbele punten in de scheidingsrij bepalen de uitlijning (<code>:--</code>, <code>:--:</code>, <code>--:</code>). Escape in een tabel een verticale streep met een backslash, bijvoorbeeld <code>[[Note\|alias]]</code>. Gebruik voor grotere tabellen de <a href="/nl/blog/markdown-table-maker/">Markdown-tabelmaker</a>.</p>
+      <h3 id="callouts">Callout-boxen</h3>
+      <div class="snip-block"><pre class="guide-code"><code>&gt; [!info] Title
+&gt; Callout text.</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+      <p>Een citaat waarvan de eerste regel <code>[!type]</code> wordt een callout. Alle typen, inklappen en nesten staan in de <a href="/nl/blog/obsidian-callout-generator/">callout-generator</a>.</p>
+
+      <h2 id="tags-properties">6. Tags en eigenschappen</h2>
+      <div class="snip-block"><pre class="guide-code"><code>#inbox
+#inbox/to-read</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+      <p>Volgens Obsidian Help mag een tag letters, cijfers, underscores, streepjes en schuine strepen bevatten en heeft hij minstens één niet-numeriek teken nodig, dus <code>#1984</code> is ongeldig en <code>#y1984</code> is geldig. Tags zijn niet hoofdlettergevoelig. Een schuine streep bouwt een hiërarchie, en zoeken op een bovenliggende tag vindt ook de onderliggende tags.</p>
+      <p>Eigenschappen zijn een YAML-blok helemaal bovenaan een notitie. Tags horen in de <code>tags</code> -eigenschap als lijst:</p>
+      <div class="snip-block"><pre class="guide-code"><code>---
+tags:
+  - inbox
+aliases:
+  - Doggo
+---</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div>
+      <p>De <a href="/nl/blog/obsidian-properties-generator/">eigenschappengenerator</a> bouwt en controleert dit blok. Om notities op tag of eigenschap op te sommen, zie de <a href="/nl/blog/obsidian-dataview-query-builder/">Dataview-querybuilder</a>, en om deze blokken automatisch te vullen, de <a href="/nl/blog/obsidian-templater/">Templater-gids</a>.</p>
+
+      <h2 id="full-table">7. De volledige referentietabel</h2>
+      <p>De <strong>Soort</strong> -kolom geeft aan waar de syntaxis werkt. “Alleen Obsidian” betekent dat het geen onderdeel is van CommonMark of GFM, en dat andere Markdown-apps het als gewone tekst kunnen tonen (volgens <a href="https://obsidian.md/help/obsidian-flavored-markdown" target="_blank" rel="noopener">Pagina over Obsidian Flavored Markdown</a>). “Standaard Markdown” is <a href="https://spec.commonmark.org/" target="_blank" rel="noopener">CommonMark-specificatie</a>; “GFM” staat in de <a href="https://github.github.com/gfm/" target="_blank" rel="noopener">GFM-specificatie</a>. “Extensie”-syntaxis is gangbaar maar staat niet in CommonMark. Scroll de tabel op een smal scherm opzij.</p>
+      <div class="docs-table-wrap"><table class="docs-table snip-table">
+<thead><tr><th>Opmaakelement</th><th>Syntaxis (kopiëren)</th><th>Soort</th><th>Wordt weergegeven als</th></tr></thead><tbody>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Basisopmaak</th></tr>
+<tr><td>Hoofd</td><td><div class="snip"><code class="snip-code">## Heading 2</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Standaard-Markdown</td><td>Een kop van niveau 2. Eén tot zes #-tekens bepalen het niveau.</td></tr>
+<tr><td>Vet</td><td><div class="snip"><code class="snip-code">**Bold text**</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Standaard-Markdown</td><td>Vetgedrukte tekst</td></tr>
+<tr><td>Cursief</td><td><div class="snip"><code class="snip-code">*Italic text*</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Standaard-Markdown</td><td>Cursieve tekst</td></tr>
+<tr><td>Vet en cursief</td><td><div class="snip"><code class="snip-code">***Bold and italic text***</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Standaard-Markdown</td><td>Vetgedrukte en cursieve tekst</td></tr>
+<tr><td>Doorhalen</td><td><div class="snip"><code class="snip-code">~~Striked out text~~</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>GFM-extensie</td><td>Tekst met een streep erdoor</td></tr>
+<tr><td>Markering</td><td><div class="snip"><code class="snip-code">==Highlighted text==</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>Gemarkeerde tekst. Andere apps tonen de gelijktekens.</td></tr>
+<tr><td>Code in de regel</td><td><div class="snip"><code class="snip-code">`code`</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Standaard-Markdown</td><td>Tekst met vaste breedte</td></tr>
+<tr><td>Codeblok</td><td><div class="snip"><code class="snip-code">```js
+function fancyAlert(arg) { ... }
+```</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Standaard-Markdown</td><td>Een codeblok, gemarkeerd voor de taal na het openende hek.</td></tr>
+<tr><td>Citaatblok</td><td><div class="snip"><code class="snip-code">&gt; A quote</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Standaard-Markdown</td><td>Een ingesprongen citaat</td></tr>
+<tr><td>Horizontale lijn</td><td><div class="snip"><code class="snip-code">---</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Standaard-Markdown</td><td>Een horizontale lijn</td></tr>
+<tr><td>Regeleinde</td><td><div class="snip"><code class="snip-code">line one&lt;br&gt;line two</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Standaard-Markdown</td><td>Twee regels in één alinea. Twee spaties aan het einde werken ook.</td></tr>
+<tr><td>Een teken escapen</td><td><div class="snip"><code class="snip-code">\*Not italic\*</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Standaard-Markdown</td><td>*Niet cursief*, met zichtbare sterretjes</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Lijsten en taken</th></tr>
+<tr><td>Lijst met opsommingstekens</td><td><div class="snip"><code class="snip-code">- First item
+- Second item</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Standaard-Markdown</td><td>Een lijst met opsommingstekens</td></tr>
+<tr><td>Genummerde lijst</td><td><div class="snip"><code class="snip-code">1. First item
+2. Second item</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Standaard-Markdown</td><td>Een genummerde lijst</td></tr>
+<tr><td>Geneste lijst</td><td><div class="snip"><code class="snip-code">- Parent
+  - Child</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Standaard-Markdown</td><td>Een lijst met een ingesprongen onderliggend item</td></tr>
+<tr><td>Takenlijst</td><td><div class="snip"><code class="snip-code">- [ ] To do
+- [x] Done</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>GFM-extensie</td><td>Selectievakjes: één leeg, één aangevinkt</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Links en blok-ID&#x27;s</th></tr>
+<tr><td>Link naar een notitie</td><td><div class="snip"><code class="snip-code">[[Three laws of motion]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>Een link naar de notitie met die naam</td></tr>
+<tr><td>Link met eigen tekst</td><td><div class="snip"><code class="snip-code">[[Artificial Intelligence|AI]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>Een link die “AI” toont</td></tr>
+<tr><td>Link naar een kop</td><td><div class="snip"><code class="snip-code">[[About Obsidian#Links are first-class citizens]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>Een link naar die kop in de notitie</td></tr>
+<tr><td>Link naar een kop in deze notitie</td><td><div class="snip"><code class="snip-code">[[#Preview a linked file]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>Een link naar een kop in dezelfde notitie</td></tr>
+<tr><td>Link naar een blok</td><td><div class="snip"><code class="snip-code">[[2023-01-01#^37066d]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>Een link naar het blok met die ID</td></tr>
+<tr><td>Blok-ID</td><td><div class="snip"><code class="snip-code">The quick purple gem dashes through the paragraph. ^37066d</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>De alinea. De ID is niet zichtbaar in Reading view.</td></tr>
+<tr><td>Markdown-link naar het web</td><td><div class="snip"><code class="snip-code">[Obsidian Help](https://help.obsidian.md)</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Standaard-Markdown</td><td>Een link die “Obsidian Help” toont</td></tr>
+<tr><td>Markdown-link naar een notitie</td><td><div class="snip"><code class="snip-code">[Three laws of motion](Three%20laws%20of%20motion.md)</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Standaard-Markdown</td><td>Een link naar een notitie waarvan de naam spaties bevat</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Insluitingen</th></tr>
+<tr><td>Een notitie insluiten</td><td><div class="snip"><code class="snip-code">![[Internal links]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>De hele notitie, ter plekke getoond</td></tr>
+<tr><td>Een kop insluiten</td><td><div class="snip"><code class="snip-code">![[Internal links#Heading]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>Alleen de inhoud onder die kop</td></tr>
+<tr><td>Een blok insluiten</td><td><div class="snip"><code class="snip-code">![[Internal links#^blockid]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>Alleen dat blok</td></tr>
+<tr><td>Een afbeelding insluiten</td><td><div class="snip"><code class="snip-code">![[image.jpg]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>De afbeelding</td></tr>
+<tr><td>Een afbeelding insluiten, breedte instellen</td><td><div class="snip"><code class="snip-code">![[image.jpg|300]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>De afbeelding, 300 breed, oorspronkelijke verhoudingen behouden</td></tr>
+<tr><td>Een afbeelding insluiten, breedte en hoogte</td><td><div class="snip"><code class="snip-code">![[image.jpg|640x480]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>De afbeelding op 640 bij 480</td></tr>
+<tr><td>Een webafbeelding insluiten, breedte instellen</td><td><div class="snip"><code class="snip-code">![Alt text|100](https://example.com/photo.jpg)</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>Een webafbeelding, 100 breed</td></tr>
+<tr><td>Een PDF-pagina insluiten</td><td><div class="snip"><code class="snip-code">![[Document.pdf#page=3]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>De PDF, geopend op pagina 3</td></tr>
+<tr><td>Een PDF-pagina en hoogte insluiten</td><td><div class="snip"><code class="snip-code">![[Document.pdf#page=3&amp;height=400]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>De PDF op pagina 3, viewer 400 hoog</td></tr>
+<tr><td>Audio insluiten</td><td><div class="snip"><code class="snip-code">![[file.ogg]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>Een audiospeler</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Voetnoten, opmerkingen, formules, diagrammen, tabellen, callouts</th></tr>
+<tr><td>Voetnoot</td><td><div class="snip"><code class="snip-code">A claim[^1].
+
+[^1]: The source.</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Extensie, niet in CommonMark</td><td>Een genummerde markering en een voetnoot onderaan</td></tr>
+<tr><td>Inline voetnoot</td><td><div class="snip"><code class="snip-code">A claim.^[The source.]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Extensie, niet in CommonMark</td><td>Een voetnoot. Werkt alleen in Reading view.</td></tr>
+<tr><td>Inline opmerking</td><td><div class="snip"><code class="snip-code">This is an %%inline%% comment.</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>De tekst zonder de opmerking in Reading view</td></tr>
+<tr><td>Blokopmerking</td><td><div class="snip"><code class="snip-code">%%
+This is a block comment.
+It can span lines.
+%%</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>Niets in Reading view</td></tr>
+<tr><td>Verborgen opmerking voor andere apps</td><td><div class="snip"><code class="snip-code">&lt;!-- hidden text --&gt;</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Standaard-Markdown</td><td>Niets, in Obsidian en in apps die HTML-opmerkingen ondersteunen</td></tr>
+<tr><td>Inline formule</td><td><div class="snip"><code class="snip-code">$e^{2i\pi} = 1$</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Extensie, niet in CommonMark</td><td>Een formule binnen de regel</td></tr>
+<tr><td>Formuleblok</td><td><div class="snip"><code class="snip-code">$$
+\begin{vmatrix}a &amp; b\\ c &amp; d \end{vmatrix}=ad-bc
+$$</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Extensie, niet in CommonMark</td><td>Een formule op zichzelf</td></tr>
+<tr><td>Mermaid-diagram</td><td><div class="snip"><code class="snip-code">```mermaid
+graph TD
+  Idea --&gt; Note
+  Note --&gt; Link
+```</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Extensie, niet in CommonMark</td><td>Een stroomdiagram</td></tr>
+<tr><td>Tabel</td><td><div class="snip"><code class="snip-code">| First name | Last name |
+| ---------- | --------- |
+| Max | Planck |
+| Marie | Curie |</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>GFM-extensie</td><td>Een tabel met een koprij</td></tr>
+<tr><td>Uitlijning van tabelkolommen</td><td><div class="snip"><code class="snip-code">Left | Center | Right
+:-- | :--: | --:
+A | B | C</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>GFM-extensie</td><td>Een tabel met uitgelijnde kolommen</td></tr>
+<tr><td>Verticale streep in een tabelcel</td><td><div class="snip"><code class="snip-code">| Link | Image |
+| -- | -- |
+| [[Note\|alias]] | ![[image.jpg\|200]] |</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>Een tabel waarvan de cellen een link met alias en een afbeelding met opgegeven grootte bevatten</td></tr>
+<tr><td>Callout-box</td><td><div class="snip"><code class="snip-code">&gt; [!info] Title
+&gt; Callout text.</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>Een opgemaakt kader met een titel</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Tags en eigenschappen</th></tr>
+<tr><td>Tag</td><td><div class="snip"><code class="snip-code">#inbox</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>Een aanklikbare tag</td></tr>
+<tr><td>Geneste tag</td><td><div class="snip"><code class="snip-code">#inbox/to-read</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Alleen Obsidian</td><td>Een tag binnen een hiërarchie</td></tr>
+<tr><td>Eigenschappen</td><td><div class="snip"><code class="snip-code">---
+tags:
+  - inbox
+aliases:
+  - Doggo
+---</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiëren</button></div></td><td>Extensie, niet in CommonMark</td><td>Een eigenschappenpaneel bovenaan de notitie</td></tr>
+</tbody></table></div>
+
+      <h2 id="not-rendering">8. Waarom wordt mijn syntaxis niet weergegeven?</h2>
+      <ul>
+        <li><strong>Een lijst of tabel wordt als gewone tekst getoond.</strong> Laat er een lege regel voor staan. Volgens CommonMark kan een genummerde lijst een alinea alleen onderbreken als die met 1 begint, en volgens de GFM-specificatie eindigt een tabel bij de eerste lege regel of het begin van een ander blok, dus een lege regel ervoor is de veilige gewoonte. Een blok-ID op een lijst, citaat, callout of tabel heeft ook lege regels eromheen nodig.</li>
+        <li><strong>Een tabelcel breekt bij een verticale streep.</strong> Escape het als <code>\|</code>, zoals in <code>[[Note\|alias]]</code> of <code>![[image.jpg\|200]]</code>.</li>
+        <li><strong>Markeringen, wikilinks of opmerkingen zien er elders verkeerd uit.</strong> Ze zijn specifiek voor Obsidian. Andere apps tonen ze mogelijk <code>==text==</code>, <code>[[Note]]</code> en <code>%%comment%%</code> als gewone tekst. Gebruik <code>&lt;!-- --&gt;</code> om tekst overal te verbergen.</li>
+        <li><strong>Een koplink leidt nergens heen.</strong> Typ de link als <code>[[Note#</code> en kies de kop uit de suggesties, of zoek met <code>[[## header]]</code>, zodat de tekst bij de kop past. Pas de link aan als je de kop hernoemt.</li>
+        <li><strong>Het wordt in de ene weergave getoond, maar in de andere niet.</strong> Inline voetnoten werken alleen in Reading view. Opmerkingen zijn alleen zichtbaar in de bewerkweergave, en een niet gesloten <code>%%</code> -blokopmerking verbergt de rest van de notitie in Reading view. Obsidian Help zegt ook dat Source mode en Live Preview codemarkering verschillend kunnen weergeven.</li>
+        <li><strong>Markdown in HTML blijft gewone tekst.</strong> Obsidian geeft Markdown niet weer binnen <code>&lt;div&gt;</code>, <code>&lt;span&gt;</code>, <code>&lt;table&gt;</code> of andere HTML-tags.</li>
+        <li><strong>Regels lopen in elkaar over.</strong> Reading view voegt enkele regeleinden samen, tenzij je twee spaties aan het einde toevoegt, <code>&lt;br&gt;</code> of zet Strict line breaks uit.</li>
+        <li><strong>“1.” wordt een lijst.</strong> Escape de punt: <code>1\. text</code>.</li>
+        <li><strong>Een tag wordt geweigerd.</strong> Een tag die alleen uit cijfers bestaat is ongeldig; voeg een letter toe.</li>
+      </ul>
+
+      <h2 id="capture">9. Vastleggen in deze formaten vanaf iPhone of Mac</h2>
+      <p>Vox.md slaat tekst en transcripties van spraak op het apparaat op als gewone Markdown-notities in de vaultmap die je kiest, dus alles op deze pagina geldt ook voor die notities. Deze pagina beweert niet dat Vox.md deze opmaak voor je toevoegt: voeg de syntaxis achteraf toe in Obsidian, of plak hem vanaf hier. Voor de installatie, zie <a href="/nl/blog/voice-notes-to-obsidian-iphone/">iPhone-spraaknotities in Obsidian opslaan</a> en <a href="/nl/blog/obsidian-quick-capture-iphone/">Opnamemethoden op iPhone voor Obsidian</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Direct vastleggen in Markdown met Vox.md</h2>
+        <p>Vox.md transcribeert op je apparaat en slaat Markdown op in je Obsidian-kluis. Opnemen, transcriberen en vastleggen vragen Vox.md Unlimited: een wekelijks of jaarlijks abonnement met 7 dagen gratis proefperiode voor in aanmerking komende accounts, of een eenmalige levenslange aankoop. De App Store toont je lokale prijs.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_nl_10b597d829ae">Vox.md gratis downloaden</a></p>
+        <p>De spiekbrief hierboven werkt volledig zonder de app.</p>
+      </section>
+
+      <h2 id="faq">10. Vragen</h2>
+      <h3>Gebruikt Obsidian standaard Markdown?</h3>
+      <p>Ja. Obsidian Help zegt dat het CommonMark, GitHub Flavored Markdown en LaTeX ondersteunt, en een eigen syntaxis toevoegt, zoals interne links, opmerkingen en markeringen.</p>
+      <h3>Hoe markeer ik tekst?</h3>
+      <p>Zet het tussen dubbele gelijktekens: <code>==Highlighted text==</code>. Het is specifiek voor Obsidian, dus andere apps tonen mogelijk de gelijktekens.</p>
+      <h3>Hoe voeg ik een opmerking toe die niet getoond wordt?</h3>
+      <p>Gebruik <code>%%comment%%</code> inline, of zet <code>%%</code> op een regel voor en na een blok. Het is alleen zichtbaar in de bewerkweergave. Gebruik <code>&lt;!-- --&gt;</code> om tekst ook in andere apps te verbergen.</p>
+      <h3>Hoe link ik naar een kop?</h3>
+      <p>Schrijven <code>[[Note name#Heading text]]</code>. Gebruik <code>[[#Heading text]]</code> voor een kop in dezelfde notitie, en <code>[[Note#^block-id]]</code> voor een blok.</p>
+      <h3>Ondersteunt Obsidian LaTeX?</h3>
+      <p>Ja, via MathJax: <code>$...$</code> inline en <code>$$...$$</code> voor een blok.</p>
+      <h3>Wat zijn de sneltoetsen voor vet en cursief?</h3>
+      <p>De pagina Editing shortcuts van Obsidian Help noemt <code>Cmd+B</code> voor vet en <code>Cmd+I</code> voor cursief op macOS. Er staan geen equivalenten voor Windows of Linux in de lijst; bekijk daar de lijst met sneltoetsen in de instellingen.</p>
+
+      <nav class="toc" aria-label="Gerelateerde handleidingen" id="related"><div class="toc-title">Doorgaan</div><ul>
+        <li><a href="/nl/blog/obsidian-callout-generator/">Obsidian callout-generator</a></li>
+        <li><a href="/nl/blog/markdown-table-maker/">Markdown-tabelmaker</a></li>
+        <li><a href="/nl/blog/markdown-checklist-maker/">Markdown-checklistmaker</a></li>
+        <li><a href="/nl/blog/obsidian-properties-generator/">Obsidian-propertiesgenerator</a></li>
+        <li><a href="/nl/blog/obsidian-dataview-query-builder/">Dataview-querybuilder</a></li>
+        <li><a href="/nl/blog/obsidian-tasks-query-builder/">Tasks-querybuilder</a></li>
+        <li><a href="/nl/blog/obsidian-templater/">Templater-sjablonen</a></li>
+        <li><a href="/nl/blog/obsidian-uri-builder/">Obsidian URI-bouwer</a></li>
+        <li><a href="/nl/blog/obsidian-quick-capture-iphone/">Opnamemethoden op iPhone voor Obsidian</a></li>
+      </ul></nav>
+<style>
+.snip { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0; }
+.snip-code { display: block; flex: 1 1 auto; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.snip-table .snip-code { min-width: 14rem; }
+.snip-block { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; }
+.snip-block .guide-code { flex: 1 1 auto; min-width: 0; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.snip-copy { font: inherit; font-size: 14px; min-height: 44px; min-width: 44px; padding: 0 12px; cursor: pointer; }
+.snip-copy[hidden] { display: none; }
+.snip-table { min-width: 44rem; }
+.snip-table .snip-group th { text-align: start; background: var(--card); }
+.snip-table td, .snip-table th { vertical-align: top; }
+.snip-status { position: fixed; inset-inline-start: 12px; bottom: 12px; padding: 8px 14px; background: var(--ink); color: var(--paper); border-radius: 10px; z-index: 20; }
+.snip-status[hidden] { display: none; }
+</style>
+<p class="snip-status" id="snip-status" role="status" hidden></p>
+<div hidden id="snip-messages">
+  <span data-message="copied">Gekopieerd naar het klembord.</span>
+  <span data-message="copy-failed">Kopiëren mislukt. Selecteer de tekst en kopieer hem zelf.</span>
+</div>
+<script>
+/* Copy buttons for every snippet. Runs locally: no network requests. */
+(function () {
+  var status = document.getElementById('snip-status');
+  var timer = null;
+  function message(name) {
+    var el = document.querySelector('#snip-messages [data-message="' + name + '"]');
+    return el ? el.textContent : '';
+  }
+  function say(text) {
+    status.hidden = false;
+    status.textContent = '';
+    window.setTimeout(function () { status.textContent = text; }, 30);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(function () { status.hidden = true; }, 2500);
+  }
+  function fallback(code) {
+    var range = document.createRange();
+    range.selectNodeContents(code);
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    say(message(ok ? 'copied' : 'copy-failed'));
+  }
+  function copy(button) {
+    var holder = button.parentNode;
+    var code = holder.querySelector('code');
+    if (!code) return;
+    var text = code.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, function () { fallback(code); });
+    } else {
+      fallback(code);
+    }
+  }
+  var buttons = document.querySelectorAll('.snip-copy');
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].hidden = false;
+    buttons[i].addEventListener('click', function (event) { copy(event.currentTarget); });
+  }
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/nl/">Startpagina</a></li>
+        <li><a href="/nl/docs/">Documentatie</a></li>
+        <li><a href="/nl/blog/">Handleidingen</a></li>
+        <li><a href="/nl/compare/">Vergelijken</a></li>
+        <li><a href="/nl/privacy">Privacy</a></li>
+        <li><a href="/nl/terms">Voorwaarden</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Ondersteuning</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_nl_10b597d829ae">App Store</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Snel vastleggen voor lokale notities · Geen inhoud uploaden.</div>
+    </div>
+  <details class="language-switcher"><summary>Taal</summary><ul><li><a href="/blog/obsidian-markdown-cheat-sheet/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-markdown-cheat-sheet/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-markdown-cheat-sheet/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-markdown-cheat-sheet/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-markdown-cheat-sheet/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-markdown-cheat-sheet/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-markdown-cheat-sheet/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-markdown-cheat-sheet/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-markdown-cheat-sheet/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-markdown-cheat-sheet/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-markdown-cheat-sheet/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-markdown-cheat-sheet/" lang="nl" hreflang="nl" aria-current="page">Nederlands</a></li><li><a href="/pl/blog/obsidian-markdown-cheat-sheet/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-markdown-cheat-sheet/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-markdown-cheat-sheet/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-markdown-cheat-sheet/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-markdown-cheat-sheet/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-markdown-cheat-sheet/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-markdown-cheat-sheet/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-markdown-cheat-sheet/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-markdown-cheat-sheet/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

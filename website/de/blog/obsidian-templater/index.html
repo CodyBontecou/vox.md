@@ -386,6 +386,8 @@ Next: [[2026-11-30]]</code></pre>
       <h3>Eine Eingabeaufforderung gibt zurück <code>null</code></h3>
       <p>Abbrechen <code>tp.system.prompt</code> gibt zurück <code>null</code> es sei denn, du setzt <code>throw_on_cancel</code>. Behandle das in einem Ausführungsbefehl, wenn der Rest der Vorlage einen Wert braucht.</p>
 
+      <p>Du schreibst einen Template-Body? Die <a href="/de/blog/obsidian-markdown-cheat-sheet/">Obsidian-Markdown-Spickzettel</a> nennt das Markdown, das du darin verwenden kannst.</p>
+
       <h2 id="capture">7. Captures zu Templater-Notizen vom iPhone oder Mac hinzufügen</h2>
       <p>Eine Vorlage gibt einer Notiz ihre Form. Vox.md kann ihr dann Text oder Sprache vom iPhone, iPad oder Mac hinzufügen. Sprache wird auf dem Gerät transkribiert, und der Text wird einer bestehenden Markdown-Notiz hinzugefügt: einer fortlaufenden Tagesnotiz oder unter einer gewählten Überschrift. Eine Route kann auch eine Vorlagendatei aus deinem Vault, ein Entry Template, oder Präfix- und Suffixtext mit Vox.md-Token verwenden, wie <code>{location}</code>. Die <a href="/de/docs/#presets">Referenz zu Routen</a> listet die Optionen auf.</p>
       <p><strong>Vox.md schreibt reines Markdown. Es führt keine Templater-Befehle aus.</strong> Wenn Vox.md eine Datei erstellt, die <code>&lt;% %&gt;</code> -Befehle enthält, führt Vox.md sie nicht aus, und diese Seite behauptet nicht, dass Templater von Vox.md geschriebene Dateien verarbeitet. Ein sicheres Vorgehen ist, Obsidian und Templater die Tagesnotiz erstellen zu lassen und die Vox.md-Route dann auf diese bestehende Notiz und Überschrift zu richten, etwa <code>## Inbox</code>.</p>

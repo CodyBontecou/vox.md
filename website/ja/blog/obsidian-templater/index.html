@@ -386,6 +386,8 @@ Next: [[2026-11-30]]</code></pre>
       <h3>プロンプトは次を返します: <code>null</code></h3>
       <p>キャンセル <code>tp.system.prompt</code> は次を返します: <code>null</code> 次を設定しない限り <code>throw_on_cancel</code>。テンプレートの残りに値が必要な場合は、実行コマンドで処理してください。</p>
 
+      <p>テンプレート本文を書いていますか? <a href="/ja/blog/obsidian-markdown-cheat-sheet/">Obsidian Markdown チートシート</a> には、使える Markdown の一覧があります。</p>
+
       <h2 id="capture">7. iPhone や Mac から Templater のノートにキャプチャを追加</h2>
       <p>テンプレートはノートの形を決めます。Vox.md は iPhone、iPad、Mac からそこにテキストや音声を追加できます。音声はデバイス上で文字起こしされ、テキストは既存の Markdown ノート(継続的なデイリーノート、または選んだ見出しの下)に追加されます。Route では vault 内のテンプレートファイル、Entry Template、または次のような Vox.md トークンによる前後のテキストも使えます: <code>{location}</code>。この <a href="/ja/docs/#presets">ルートのリファレンス</a> に各オプションが載っています。</p>
       <p><strong>Vox.md はプレーンな Markdown を書き込みます。Templater のコマンドは実行しません。</strong> Vox.md が次を含むファイルを作成した場合: <code>&lt;% %&gt;</code> commands を含むファイルを Vox.md は実行せず、このページも Templater が Vox.md の書き込んだファイルを処理するとは主張しません。安全な方法は、Obsidian と Templater にデイリーノートを作成させ、その既存のノートと見出しに Vox.md の Route を向けることです。例: <code>## Inbox</code>.</p>

@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-search-section="القسم" data-search-guide="دليل" data-search-empty="لا نتائج لـ «{query}»">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ورقة مرجعية لـ Obsidian Markdown: كل صيغة مع أزرار نسخ | Vox.md</title>
+  <meta name="description" content="تنسيق Obsidian وصيغته في جدول واحد مع أزرار نسخ: الغامق، التمييز، الروابط الويكية، روابط العناوين والكتل، التضمينات، الحواشي، التعليقات، الرياضيات، Mermaid، الوسوم. يحدد ما هو خاص بـ Obsidian.">
+  <link rel="canonical" href="https://vox.isolated.tech/ar/blog/obsidian-markdown-cheat-sheet/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="وثائق Vox.md للنماذج اللغوية">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="ورقة مرجعية لـ Obsidian Markdown: كل صيغة مع أزرار نسخ">
+  <meta property="og:description" content="تنسيق Obsidian وصيغته في جدول واحد مع أزرار نسخ: الغامق، التمييز، الروابط الويكية، روابط العناوين والكتل، التضمينات، الحواشي، التعليقات، الرياضيات، Mermaid، الوسوم. يحدد ما هو خاص بـ Obsidian.">
+  <meta property="og:url" content="https://vox.isolated.tech/ar/blog/obsidian-markdown-cheat-sheet/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-04">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ورقة مرجعية لـ Obsidian Markdown: كل صيغة مع أزرار نسخ">
+  <meta name="twitter:description" content="تنسيق Obsidian وصيغته في جدول واحد مع أزرار نسخ: الغامق، التمييز، الروابط الويكية، روابط العناوين والكتل، التضمينات، الحواشي، التعليقات، الرياضيات، Mermaid، الوسوم. يحدد ما هو خاص بـ Obsidian.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "ورقة مرجعية لـ Obsidian Markdown: كل صيغة مع أزرار نسخ",
+  "description": "تنسيق Obsidian وصيغته في جدول واحد مع أزرار نسخ: الغامق، التمييز، الروابط الويكية، روابط العناوين والكتل، التضمينات، الحواشي، التعليقات، الرياضيات، Mermaid، الوسوم. يحدد ما هو خاص بـ Obsidian.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-04",
+  "dateModified": "2026-12-04",
+  "mainEntityOfPage": "https://vox.isolated.tech/ar/blog/obsidian-markdown-cheat-sheet/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "ar",
+  "name": "ورقة مرجعية لـ Obsidian Markdown: كل صيغة مع أزرار نسخ | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/ar/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "الأدلة",
+      "item": "https://vox.isolated.tech/ar/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "ورقة مرجعية لـ Obsidian Markdown: كل صيغة مع أزرار نسخ",
+      "item": "https://vox.isolated.tech/ar/blog/obsidian-markdown-cheat-sheet/"
+    }
+  ],
+  "inLanguage": "ar",
+  "name": "ورقة مرجعية لـ Obsidian Markdown: كل صيغة مع أزرار نسخ | Vox.md",
+  "description": "تنسيق Obsidian وصيغته في جدول واحد مع أزرار نسخ: الغامق، التمييز، الروابط الويكية، روابط العناوين والكتل، التضمينات، الحواشي، التعليقات، الرياضيات، Mermaid، الوسوم. يحدد ما هو خاص بـ Obsidian."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-markdown-cheat-sheet/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">تجاوز إلى الدليل</a>
+<nav aria-label="التنقل الرئيسي">
+  <div class="nav-inner">
+    <a href="/ar/" class="logo" aria-label="رئيسية Vox.md">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/ar/#how">كيف يعمل</a></li>
+      <li><a href="/ar/docs/">الوثائق</a></li>
+      <li><a href="/ar/blog/">الأدلة</a></li>
+      <li><a href="/ar/compare/">قارن</a></li>
+      <li><a href="/ar/privacy">الخصوصية</a></li>
+      <li><a href="/ar/terms">الشروط</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_ar_10b597d829ae">نزّل Vox.md</a>
+  <details class="language-switcher"><summary>اللغة</summary><ul><li><a href="/blog/obsidian-markdown-cheat-sheet/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-markdown-cheat-sheet/" lang="ar" hreflang="ar" aria-current="page">العربية</a></li><li><a href="/bn/blog/obsidian-markdown-cheat-sheet/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-markdown-cheat-sheet/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-markdown-cheat-sheet/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-markdown-cheat-sheet/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-markdown-cheat-sheet/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-markdown-cheat-sheet/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-markdown-cheat-sheet/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-markdown-cheat-sheet/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-markdown-cheat-sheet/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-markdown-cheat-sheet/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-markdown-cheat-sheet/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-markdown-cheat-sheet/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-markdown-cheat-sheet/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-markdown-cheat-sheet/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-markdown-cheat-sheet/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-markdown-cheat-sheet/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-markdown-cheat-sheet/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-markdown-cheat-sheet/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-markdown-cheat-sheet/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · Markdown · دليل</div>
+        <h1 class="hero-title">ورقة مرجعية لـ Obsidian Markdown: كل صيغة مع أزرار نسخ</h1>
+        <p class="hero-subtitle">جدول واحد قابل للنسخ لكل عناصر تنسيق Obsidian، موسوم بأنه خاص بـ Obsidian أو Markdown قياسي، مع حلول للصيغ التي لا تُعرض.</p>
+      </div>
+      <aside class="meta-card" aria-label="حول هذا الدليل">
+        <dl>
+          <div><dt>بقلم</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>حُدّث</dt><dd><time datetime="2026-12-04">4 ديسمبر 2026</time></dd></div>
+          <div><dt>يتطلب</dt><dd>Obsidian على سطح المكتب أو الجوال. اختياري: Vox.md على iPhone أو Mac لالتقاط الملاحظات بالصوت أو النص.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="ورقة مرجعية لـ Obsidian Markdown: كل صيغة مع أزرار نسخ">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer">
+        <div class="label">الإجابة المختصرة</div>
+        <p>يستخدم Obsidian صيغة Markdown القياسية (CommonMark وGitHub Flavored Markdown، إضافة إلى LaTeX للرياضيات) ويضيف صيغته الخاصة فوقها: <code>[[wikilinks]]</code>, <code>![[embeds]]</code>, <code>==highlights==</code>, <code>%%comments%%</code>، ومعرّفات الكتل والتنبيهات. تجد أدناه المقتطفات الخمسة الأكثر بحثاً. لكل مقتطف في هذه الصفحة زر نسخ، و <a href="#full-table">الجدول الكامل</a> يحدد الصيغ التي يفهمها Obsidian وحده.</p>
+        <div class="snip-block"><pre class="guide-code"><code>**bold** and *italic* and ==highlight==</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>[[Note name#Heading]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>![[image.png|300]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>This is an %%inline%% comment.</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>$e^{2i\pi} = 1$</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+      </div>
+      <p>مصدر الصيغ في هذه الصفحة هو <a href="https://obsidian.md/help/syntax" target="_blank" rel="noopener">صيغة التنسيق الأساسية</a>, <a href="https://obsidian.md/help/advanced-syntax" target="_blank" rel="noopener">صيغة التنسيق المتقدمة</a>, <a href="https://obsidian.md/help/links" target="_blank" rel="noopener">الروابط الداخلية</a>, <a href="https://obsidian.md/help/embeds" target="_blank" rel="noopener">صفحة تضمين الملفات</a> و <a href="https://obsidian.md/help/tags" target="_blank" rel="noopener">الوسوم</a> في Obsidian Help، جرى التحقق منها في 2026-12-04. تتغير تلك الصفحات، فراجعها بحثاً عن أي جديد. تحتاج أزرار النسخ إلى JavaScript ولا تجري أي طلبات شبكة؛ ومن دونه يمكنك تحديد الشيفرة.</p>
+      <nav class="toc" id="toc" aria-label="في هذا الدليل"><div class="toc-title">في هذا الدليل</div><ol>
+        <li><a href="#basic">التنسيق الأساسي</a></li>
+        <li><a href="#lists">القوائم والمهام</a></li>
+        <li><a href="#links">الروابط ومعرّفات الكتل</a></li>
+        <li><a href="#embeds">التضمينات</a></li>
+        <li><a href="#advanced">الحواشي والتعليقات والرياضيات ومخططات Mermaid والجداول والتنبيهات</a></li>
+        <li><a href="#tags-properties">الوسوم والخصائص</a></li>
+        <li><a href="#full-table">جدول المرجع الكامل</a></li>
+        <li><a href="#not-rendering">لماذا لا تُعرض صيغتي؟</a></li>
+        <li><a href="#capture">الالتقاط إلى هذه الصيغ من iPhone أو Mac</a></li>
+        <li><a href="#faq">أسئلة</a></li>
+      </ol></nav>
+
+      <h2 id="basic">1. التنسيق الأساسي</h2>
+      <p>كل ما هنا بصيغة Markdown القياسية عدا التمييز. يسرد Obsidian Help صيغ الغامق والمائل والتمييز معاً:</p>
+      <div class="snip-block"><pre class="guide-code"><code>**Bold text**
+*Italic text*
+***Bold and italic text***
+~~Striked out text~~
+==Highlighted text==</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+      <p><code>__Bold text__</code> و <code>_Italic text_</code> تعمل أيضاً. لإظهار الأحرف بدلاً من التنسيق، اسبقها بشرطة مائلة عكسية، مثلاً <code>\*not italic\*</code>.</p>
+      <p>تستخدم العناوين من واحد إلى ستة <code>#</code> من الأحرف. تستخدم الشيفرة المضمنة علامات الاقتباس العكسية. وتستخدم كتلة الشيفرة ثلاث علامات عكسية أو ثلاث علامات موجة، واسم اللغة بعد السياج الافتتاحي يفعّل تمييز الصيغة:</p>
+      <div class="snip-block"><pre class="guide-code"><code>```js
+function fancyAlert(arg) { ... }
+```</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+      <p>يبدأ الاقتباس كل سطر بـ <code>&gt; </code>، والخط الأفقي هو <code>---</code>.</p>
+      <h3 id="line-breaks">فواصل الأسطر</h3>
+      <p>سطر فارغ يفصل بين الفقرات. وفقاً لـ Obsidian Help، تضيف مسافتان في آخر السطر أو <code>Shift+Enter</code> تضيف فاصل سطر داخل الفقرة، و <code>&lt;br&gt;</code> يعمل أيضًا. عند تفعيل Strict line breaks (Settings → Editor)، يؤدي سطر جديد واحد إلى دمج الأسطر، ويضيف فراغان في نهاية السطر فاصلًا، ويبدأ سطران جديدان فقرة جديدة.</p>
+
+      <h2 id="lists">2. القوائم والمهام</h2>
+      <div class="snip-block"><pre class="guide-code"><code>- Bullet
+  - Nested bullet
+
+1. First
+2. Second
+
+- [ ] To do
+- [x] Done</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+      <p>اضغط <code>Tab</code> أو <code>Shift+Tab</code> لإزاحة عنصر القائمة أو إلغاء إزاحته. قوائم المهام هي من GitHub Flavored Markdown. أنشئ قائمة أطول باستخدام <a href="/ar/blog/markdown-checklist-maker/">أداة قوائم المراجعة في Markdown</a>، وابحث عن المهام في أنحاء مخزنك باستخدام <a href="/ar/blog/obsidian-tasks-query-builder/">منشئ استعلامات المهام</a>.</p>
+
+      <h2 id="links">3. الروابط ومعرّفات الكتل</h2>
+      <p>تستخدم الروابط الداخلية أقواساً مربعة مزدوجة. يعرض Obsidian Help هذه الصيغ:</p>
+      <div class="snip-block"><pre class="guide-code"><code>[[Three laws of motion]]
+[[Artificial Intelligence|AI]]
+[[About Obsidian#Links are first-class citizens]]
+[[#Preview a linked file]]
+[[Help and support#Questions and advice#Report bugs and request features]]
+[[2023-01-01#^37066d]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+      <ul>
+        <li><code>|</code> يحدد النص الذي يعرضه الرابط.</li>
+        <li><code>#</code> يرتبط بعنوان. كرّر <code>#</code> لتتبع العناوين المتداخلة. ابدأ بـ <code>#</code> وحده للارتباط بعنوان في الملاحظة نفسها.</li>
+        <li><code>#^</code> يرتبط بكتلة عبر معرّفها.</li>
+        <li>أثناء الكتابة، <code>[[## header]]</code> يبحث في العناوين و <code>[[^^block]]</code> يبحث عن الكتل في أنحاء المخزن.</li>
+      </ul>
+      <h3 id="block-ids">معرّفات الكتل</h3>
+      <p>للارتباط بكتلة، امنحها معرّفاً. بالنسبة إلى الفقرة، أضف مسافة ثم <code>^id</code> في نهاية السطر. بالنسبة إلى قائمة أو اقتباس أو تنبيه أو جدول، ضع <code>^id</code> في سطر مستقل مع سطر فارغ قبله وبعده. يمكن أن يتكون المعرّف من أحرف لاتينية وأرقام وشرطات.</p>
+      <div class="snip-block"><pre class="guide-code"><code>The quick purple gem dashes through the paragraph. ^37066d
+
+&gt; A block quote.
+
+^quote-of-the-day</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+      <h3 id="markdown-links">روابط Markdown والمسافات</h3>
+      <p>الصيغة القياسية تعمل أيضاً. يجب كتابة المسافة في العنوان بالشكل <code>%20</code>:</p>
+      <div class="snip-block"><pre class="guide-code"><code>[Obsidian Help](https://help.obsidian.md)
+[Three laws of motion](Three%20laws%20of%20motion.md)</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+      <p>يذكر Obsidian Help أيضاً أنه يمكنك وضع الرابط بين قوسين زاويين بدلاً من ترميزه، ومثاله هو <code>obsidian://</code> العنوان: <code>[My Note](&lt;obsidian://open?vault=MainVault&amp;file=My Note.md&gt;)</code>. لإنشاء تلك العناوين، استخدم <a href="/ar/blog/obsidian-uri-builder/">منشئ روابط Obsidian URI</a>؛ كما يغطي الروابط من خارج Obsidian.</p>
+
+      <h2 id="embeds">4. التضمينات</h2>
+      <p>ضع <code>!</code> قبل رابط داخلي لعرض محتواه في موضعه. يبقى التضمين محدّثاً عند تغيّر المصدر.</p>
+      <div class="snip-block"><pre class="guide-code"><code>![[Internal links]]
+![[Internal links#Heading]]
+![[Internal links#^blockid]]
+![[image.jpg]]
+![[image.jpg|300]]
+![[image.jpg|640x480]]
+![[Document.pdf#page=3]]
+![[Document.pdf#page=3&amp;height=400]]
+![[file.ogg]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+      <ul>
+        <li>عرض الصورة <code>|100</code> يحافظ على النسب؛ <code>|640x480</code> يحدد العرض والارتفاع.</li>
+        <li>بالنسبة إلى ملف PDF، <code>#page=3</code> يفتح الصفحة 3 و <code>#height=400</code> يحدد ارتفاع العارض. اربطهما بـ <code>&amp;</code>.</li>
+        <li>بالنسبة إلى القائمة، أضف إليها معرّف كتلة وضمّن تلك الكتلة.</li>
+        <li>تستخدم صورة الويب صيغة Markdown: <code>![Alt text|100](https://example.com/photo.jpg)</code>.</li>
+      </ul>
+      <p>تناسب تضمينات الصوت الملاحظات الصوتية تماماً. مثال Obsidian Help هو <code>![[file.ogg]]</code>. يمكن لـ Vox.md الاحتفاظ بالصوت المصدر كمرفق بجانب النص المفرّغ (راجع <a href="/ar/blog/voice-notes-to-obsidian-iphone/">الملاحظات الصوتية إلى Obsidian على iPhone</a>); راجع صفحة Embed files لمعرفة صيغ الصوت التي يشغّلها Obsidian.</p>
+
+      <h2 id="advanced">5. الحواشي والتعليقات والرياضيات ومخططات Mermaid والجداول والتنبيهات</h2>
+      <h3 id="footnotes">الحواشي</h3>
+      <div class="snip-block"><pre class="guide-code"><code>This is a simple footnote[^1].
+
+[^1]: This is the referenced text.
+
+This one is inline.^[This is an inline footnote.]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+      <p>يذكر Obsidian Help أن الحواشي المسمّاة مثل <code>[^note]</code> تظهر كأرقام، وأن الحواشي المضمنة في السطر تعمل في Reading view فقط.</p>
+      <h3 id="comments">تعليقات</h3>
+      <div class="snip-block"><pre class="guide-code"><code>This is an %%inline%% comment.
+
+%%
+This is a block comment.
+Block comments can span multiple lines.
+%%</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+      <p>التعليقات ظاهرة في وضع التحرير فقط. لإخفاء النص في التطبيقات الأخرى أيضاً، استخدم <code>&lt;!-- --&gt;</code>.</p>
+      <h3 id="math">الرياضيات (LaTeX)</h3>
+      <p>يعرض Obsidian الرياضيات باستخدام MathJax وترميز LaTeX. ضع التعبير بين علامتي دولار مفردتين لعرضه ضمن السطر، أو بين علامتي دولار مزدوجتين لعرضه ككتلة.</p>
+      <div class="snip-block"><pre class="guide-code"><code>This is an inline math expression $e^{2i\pi} = 1$.
+
+$$
+\begin{vmatrix}a &amp; b\\ c &amp; d \end{vmatrix}=ad-bc
+$$</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+      <p>راجع <a href="https://www.mathjax.org/" target="_blank" rel="noopener">وثائق MathJax</a> لمعرفة الصيغة.</p>
+      <h3 id="mermaid">مخططات Mermaid</h3>
+      <p>كتلة شيفرة بلغة <code>mermaid</code> يعرض مخططاً. الصيغة موجودة في <a href="https://mermaid.js.org/" target="_blank" rel="noopener">وثائق Mermaid</a>.</p>
+      <div class="snip-block"><pre class="guide-code"><code>```mermaid
+graph TD
+  Idea --&gt; Note
+  Note --&gt; Link
+```</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+      <h3 id="tables">الجداول</h3>
+      <div class="snip-block"><pre class="guide-code"><code>| First name | Last name |
+| ---------- | --------- |
+| Max | Planck |
+| Marie | Curie |</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+      <p>تحدد النقطتان الرأسيتان في صف الفاصل المحاذاة (<code>:--</code>, <code>:--:</code>, <code>--:</code>). داخل الجدول، اسبق الشرطة العمودية بشرطة مائلة عكسية، مثلاً <code>[[Note\|alias]]</code>. للجداول الأكبر، استخدم <a href="/ar/blog/markdown-table-maker/">أداة جداول Markdown</a>.</p>
+      <h3 id="callouts">مربعات التنبيه (Callouts)</h3>
+      <div class="snip-block"><pre class="guide-code"><code>&gt; [!info] Title
+&gt; Callout text.</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+      <p>اقتباس سطره الأول <code>[!type]</code> يتحول إلى تنبيه. جميع الأنواع والطي والتداخل موجودة في <a href="/ar/blog/obsidian-callout-generator/">مولّد callout</a>.</p>
+
+      <h2 id="tags-properties">6. الوسوم والخصائص</h2>
+      <div class="snip-block"><pre class="guide-code"><code>#inbox
+#inbox/to-read</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+      <p>وفقاً لـ Obsidian Help، يمكن أن يحتوي الوسم على أحرف وأرقام وشرطات سفلية وواصلات وشرطات مائلة، ويحتاج إلى حرف واحد غير رقمي على الأقل، لذا <code>#1984</code> غير صالح، و <code>#y1984</code> صالح. الوسوم غير حساسة لحالة الأحرف. تبني الشرطة المائلة تسلسلاً هرمياً، والبحث عن وسم أب يطابق أبناءه أيضاً.</p>
+      <p>الخصائص كتلة YAML في أعلى الملاحظة تماماً. تُوضع الوسوم في <code>tags</code> كقائمة:</p>
+      <div class="snip-block"><pre class="guide-code"><code>---
+tags:
+  - inbox
+aliases:
+  - Doggo
+---</code></pre><button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div>
+      <p>إن <a href="/ar/blog/obsidian-properties-generator/">مولّد الخصائص</a> ينشئ هذه الكتلة ويتحقق منها. لعرض الملاحظات بحسب الوسم أو الخاصية، راجع <a href="/ar/blog/obsidian-dataview-query-builder/">منشئ استعلامات Dataview</a>، ولملء هذه الكتل تلقائياً، <a href="/ar/blog/obsidian-templater/">دليل Templater</a>.</p>
+
+      <h2 id="full-table">7. جدول المرجع الكامل</h2>
+      <p>إن <strong>النوع</strong> يوضح مكان عمل الصيغة. تعني “خاص بـ Obsidian” أنها ليست جزءاً من CommonMark أو GFM، وقد تعرضها تطبيقات Markdown الأخرى كنص عادي (بحسب <a href="https://obsidian.md/help/obsidian-flavored-markdown" target="_blank" rel="noopener">صفحة Obsidian Flavored Markdown</a>). “Markdown القياسي” هو <a href="https://spec.commonmark.org/" target="_blank" rel="noopener">مواصفة CommonMark</a>؛ و“GFM” موجودة في <a href="https://github.github.com/gfm/" target="_blank" rel="noopener">مواصفات GFM</a>. صيغة “الامتداد” شائعة لكنها ليست في CommonMark. على الشاشة الضيقة، مرّر الجدول جانبياً.</p>
+      <div class="docs-table-wrap"><table class="docs-table snip-table">
+<thead><tr><th>عنصر التنسيق</th><th>الصيغة (للنسخ)</th><th>النوع</th><th>يُعرض كـ</th></tr></thead><tbody>
+<tr class="snip-group"><th colspan="4" scope="colgroup">التنسيق الأساسي</th></tr>
+<tr><td>الرؤية</td><td><div class="snip"><code class="snip-code">## Heading 2</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>Markdown قياسي</td><td>عنوان من المستوى 2. يحدد عدد من حرف # واحد إلى ستة المستوى.</td></tr>
+<tr><td>غامق</td><td><div class="snip"><code class="snip-code">**Bold text**</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>Markdown قياسي</td><td>نص غامق</td></tr>
+<tr><td>مائل</td><td><div class="snip"><code class="snip-code">*Italic text*</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>Markdown قياسي</td><td>نص مائل</td></tr>
+<tr><td>غامق ومائل</td><td><div class="snip"><code class="snip-code">***Bold and italic text***</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>Markdown قياسي</td><td>نص غامق ومائل</td></tr>
+<tr><td>يتوسطه خط</td><td><div class="snip"><code class="snip-code">~~Striked out text~~</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>امتداد GFM</td><td>نص يتوسطه خط</td></tr>
+<tr><td>تمييز</td><td><div class="snip"><code class="snip-code">==Highlighted text==</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>نص مميّز. تعرض التطبيقات الأخرى علامتي يساوي.</td></tr>
+<tr><td>شيفرة ضمن السطر</td><td><div class="snip"><code class="snip-code">`code`</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>Markdown قياسي</td><td>نص بخط أحادي المسافة</td></tr>
+<tr><td>كتلة شيفرة</td><td><div class="snip"><code class="snip-code">```js
+function fancyAlert(arg) { ... }
+```</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>Markdown قياسي</td><td>كتلة شيفرة، مميّزة بحسب اللغة الواردة بعد السياج الافتتاحي.</td></tr>
+<tr><td>اقتباس</td><td><div class="snip"><code class="snip-code">&gt; A quote</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>Markdown قياسي</td><td>اقتباس مُزاح</td></tr>
+<tr><td>خط أفقي فاصل</td><td><div class="snip"><code class="snip-code">---</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>Markdown قياسي</td><td>خط أفقي</td></tr>
+<tr><td>فاصل سطر</td><td><div class="snip"><code class="snip-code">line one&lt;br&gt;line two</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>Markdown قياسي</td><td>سطران في فقرة واحدة. تعمل مسافتان في آخر السطر أيضاً.</td></tr>
+<tr><td>تجاهل حرف</td><td><div class="snip"><code class="snip-code">\*Not italic\*</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>Markdown قياسي</td><td>*ليس مائلاً* مع بقاء النجمتين ظاهرتين</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">القوائم والمهام</th></tr>
+<tr><td>قائمة نقطية</td><td><div class="snip"><code class="snip-code">- First item
+- Second item</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>Markdown قياسي</td><td>قائمة نقطية</td></tr>
+<tr><td>قائمة مرقّمة</td><td><div class="snip"><code class="snip-code">1. First item
+2. Second item</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>Markdown قياسي</td><td>قائمة مرقّمة</td></tr>
+<tr><td>قائمة متداخلة</td><td><div class="snip"><code class="snip-code">- Parent
+  - Child</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>Markdown قياسي</td><td>قائمة بعنصر فرعي مُزاح</td></tr>
+<tr><td>قائمة مهام</td><td><div class="snip"><code class="snip-code">- [ ] To do
+- [x] Done</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>امتداد GFM</td><td>مربعات اختيار: واحد فارغ وآخر محدد</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">الروابط ومعرّفات الكتل</th></tr>
+<tr><td>رابط إلى ملاحظة</td><td><div class="snip"><code class="snip-code">[[Three laws of motion]]</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>رابط إلى الملاحظة التي تحمل ذلك الاسم</td></tr>
+<tr><td>رابط بنص مخصص</td><td><div class="snip"><code class="snip-code">[[Artificial Intelligence|AI]]</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>رابط يعرض “AI”</td></tr>
+<tr><td>رابط إلى عنوان</td><td><div class="snip"><code class="snip-code">[[About Obsidian#Links are first-class citizens]]</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>رابط إلى ذلك العنوان في الملاحظة</td></tr>
+<tr><td>رابط إلى عنوان في هذه الملاحظة</td><td><div class="snip"><code class="snip-code">[[#Preview a linked file]]</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>رابط إلى عنوان في الملاحظة نفسها</td></tr>
+<tr><td>رابط إلى كتلة</td><td><div class="snip"><code class="snip-code">[[2023-01-01#^37066d]]</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>رابط إلى الكتلة ذات ذلك المعرّف</td></tr>
+<tr><td>معرّف الكتلة</td><td><div class="snip"><code class="snip-code">The quick purple gem dashes through the paragraph. ^37066d</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>الفقرة. المعرّف غير ظاهر في Reading view.</td></tr>
+<tr><td>رابط Markdown إلى الويب</td><td><div class="snip"><code class="snip-code">[Obsidian Help](https://help.obsidian.md)</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>Markdown قياسي</td><td>رابط يعرض “Obsidian Help”</td></tr>
+<tr><td>رابط Markdown إلى ملاحظة</td><td><div class="snip"><code class="snip-code">[Three laws of motion](Three%20laws%20of%20motion.md)</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>Markdown قياسي</td><td>رابط إلى ملاحظة يحتوي اسمها على مسافات</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">التضمينات</th></tr>
+<tr><td>تضمين ملاحظة</td><td><div class="snip"><code class="snip-code">![[Internal links]]</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>الملاحظة كاملة، معروضة في موضعها</td></tr>
+<tr><td>تضمين عنوان</td><td><div class="snip"><code class="snip-code">![[Internal links#Heading]]</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>المحتوى الواقع تحت ذلك العنوان فقط</td></tr>
+<tr><td>تضمين كتلة</td><td><div class="snip"><code class="snip-code">![[Internal links#^blockid]]</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>تلك الكتلة فقط</td></tr>
+<tr><td>تضمين صورة</td><td><div class="snip"><code class="snip-code">![[image.jpg]]</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>الصورة</td></tr>
+<tr><td>تضمين صورة مع تحديد العرض</td><td><div class="snip"><code class="snip-code">![[image.jpg|300]]</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>الصورة بعرض 300 مع الحفاظ على النسب الأصلية</td></tr>
+<tr><td>تضمين صورة مع العرض والارتفاع</td><td><div class="snip"><code class="snip-code">![[image.jpg|640x480]]</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>الصورة بحجم 640 × 480</td></tr>
+<tr><td>تضمين صورة ويب مع تحديد العرض</td><td><div class="snip"><code class="snip-code">![Alt text|100](https://example.com/photo.jpg)</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>صورة ويب بعرض 100</td></tr>
+<tr><td>تضمين صفحة من ملف PDF</td><td><div class="snip"><code class="snip-code">![[Document.pdf#page=3]]</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>ملف PDF مفتوحاً على الصفحة 3</td></tr>
+<tr><td>تضمين صفحة PDF والارتفاع</td><td><div class="snip"><code class="snip-code">![[Document.pdf#page=3&amp;height=400]]</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>ملف PDF في الصفحة 3، بارتفاع عارض 400</td></tr>
+<tr><td>تضمين صوت</td><td><div class="snip"><code class="snip-code">![[file.ogg]]</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>مشغّل صوت</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">الحواشي والتعليقات والرياضيات والمخططات والجداول والتنبيهات</th></tr>
+<tr><td>حاشية</td><td><div class="snip"><code class="snip-code">A claim[^1].
+
+[^1]: The source.</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>امتداد، غير موجود في CommonMark</td><td>علامة مرقّمة وحاشية في الأسفل</td></tr>
+<tr><td>حاشية ضمن السطر</td><td><div class="snip"><code class="snip-code">A claim.^[The source.]</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>امتداد، غير موجود في CommonMark</td><td>حاشية. تعمل في Reading view فقط.</td></tr>
+<tr><td>تعليق ضمن السطر</td><td><div class="snip"><code class="snip-code">This is an %%inline%% comment.</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>النص دون التعليق في Reading view</td></tr>
+<tr><td>تعليق كتلة</td><td><div class="snip"><code class="snip-code">%%
+This is a block comment.
+It can span lines.
+%%</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>لا شيء في Reading view</td></tr>
+<tr><td>تعليق مخفي عن التطبيقات الأخرى</td><td><div class="snip"><code class="snip-code">&lt;!-- hidden text --&gt;</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>Markdown قياسي</td><td>لا شيء، في Obsidian وفي التطبيقات التي تدعم تعليقات HTML</td></tr>
+<tr><td>رياضيات ضمن السطر</td><td><div class="snip"><code class="snip-code">$e^{2i\pi} = 1$</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>امتداد، غير موجود في CommonMark</td><td>معادلة داخل السطر</td></tr>
+<tr><td>رياضيات ككتلة</td><td><div class="snip"><code class="snip-code">$$
+\begin{vmatrix}a &amp; b\\ c &amp; d \end{vmatrix}=ad-bc
+$$</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>امتداد، غير موجود في CommonMark</td><td>معادلة في سطر مستقل</td></tr>
+<tr><td>مخطط Mermaid</td><td><div class="snip"><code class="snip-code">```mermaid
+graph TD
+  Idea --&gt; Note
+  Note --&gt; Link
+```</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>امتداد، غير موجود في CommonMark</td><td>مخطط انسيابي</td></tr>
+<tr><td>جدول</td><td><div class="snip"><code class="snip-code">| First name | Last name |
+| ---------- | --------- |
+| Max | Planck |
+| Marie | Curie |</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>امتداد GFM</td><td>جدول بصف رأس</td></tr>
+<tr><td>محاذاة أعمدة الجدول</td><td><div class="snip"><code class="snip-code">Left | Center | Right
+:-- | :--: | --:
+A | B | C</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>امتداد GFM</td><td>جدول بأعمدة محاذاة</td></tr>
+<tr><td>شرطة عمودية داخل خلية جدول</td><td><div class="snip"><code class="snip-code">| Link | Image |
+| -- | -- |
+| [[Note\|alias]] | ![[image.jpg\|200]] |</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>جدول تحتوي خلاياه على رابط بنص بديل وصورة بحجم محدد</td></tr>
+<tr><td>مربع التنبيه (Callout)</td><td><div class="snip"><code class="snip-code">&gt; [!info] Title
+&gt; Callout text.</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>مربع منسّق بعنوان</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">الوسوم والخصائص</th></tr>
+<tr><td>وسم</td><td><div class="snip"><code class="snip-code">#inbox</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>وسم قابل للنقر</td></tr>
+<tr><td>وسم متداخل</td><td><div class="snip"><code class="snip-code">#inbox/to-read</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>خاص بـ Obsidian</td><td>وسم داخل تسلسل هرمي</td></tr>
+<tr><td>الخصائص</td><td><div class="snip"><code class="snip-code">---
+tags:
+  - inbox
+aliases:
+  - Doggo
+---</code> <button type="button" class="btn-secondary snip-copy" hidden>نسخ</button></div></td><td>امتداد، غير موجود في CommonMark</td><td>لوحة خصائص في أعلى الملاحظة</td></tr>
+</tbody></table></div>
+
+      <h2 id="not-rendering">8. لماذا لا تُعرض صيغتي؟</h2>
+      <ul>
+        <li><strong>قائمة أو جدول يظهر كنص عادي.</strong> اترك سطراً فارغاً قبله. تنص CommonMark على أن القائمة المرقّمة لا تقاطع فقرة إلا إذا بدأت من 1، وتنص مواصفات GFM على أن الجدول ينتهي عند أول سطر فارغ أو عند بداية كتلة أخرى، لذا فترك سطر فارغ قبله عادة آمنة. ويحتاج معرّف الكتلة على قائمة أو اقتباس أو تنبيه أو جدول إلى أسطر فارغة حوله أيضاً.</li>
+        <li><strong>خلية الجدول تنقطع عند شرطة عمودية.</strong> هرّبه على هيئة <code>\|</code>، كما في <code>[[Note\|alias]]</code> أو <code>![[image.jpg\|200]]</code>.</li>
+        <li><strong>التمييز أو الروابط الويكية أو التعليقات تبدو خاطئة في مكان آخر.</strong> هي خاصة بـ Obsidian. قد تعرض التطبيقات الأخرى <code>==text==</code>, <code>[[Note]]</code> و <code>%%comment%%</code> كنص عادي. استخدم <code>&lt;!-- --&gt;</code> لإخفاء النص في كل مكان.</li>
+        <li><strong>رابط العنوان لا يؤدي إلى أي مكان.</strong> اكتب الرابط بالشكل <code>[[Note#</code> واختر العنوان من الاقتراحات، أو ابحث بـ <code>[[## header]]</code>، ليطابق النص العنوان. عدّل الرابط إذا غيّرت اسم العنوان.</li>
+        <li><strong>تُعرض في أحد العرضين دون الآخر.</strong> الحواشي المضمنة في السطر تعمل في Reading view فقط. والتعليقات ظاهرة في وضع التحرير فقط، وأي تعليق غير مغلق <code>%%</code> من التعليقات يخفي بقية الملاحظة في Reading view. ويذكر Obsidian Help أيضاً أن Source mode وLive Preview قد يعرضان تمييز الشيفرة بشكل مختلف.</li>
+        <li><strong>Markdown داخل HTML يبقى نصاً عادياً.</strong> لا يعرض Obsidian صيغة Markdown داخل <code>&lt;div&gt;</code>, <code>&lt;span&gt;</code>, <code>&lt;table&gt;</code> أو وسوم HTML الأخرى.</li>
+        <li><strong>الأسطر تلتصق ببعضها.</strong> يدمج Reading view الأسطر المفردة ما لم تضف مسافتين في آخر السطر، <code>&lt;br&gt;</code> أو عطّل Strict line breaks.</li>
+        <li><strong>“1.” تتحول إلى قائمة.</strong> اسبق النقطة بشرطة مائلة عكسية: <code>1\. text</code>.</li>
+        <li><strong>وسم مرفوض.</strong> الوسم المكوّن من أرقام فقط غير صالح؛ أضف حرفاً.</li>
+      </ul>
+
+      <h2 id="capture">9. الالتقاط إلى هذه الصيغ من iPhone أو Mac</h2>
+      <p>يحفظ Vox.md النصوص والنسخ الصوتية المنجزة على الجهاز كملاحظات Markdown عادية في مجلد المخزن الذي تختاره، لذا ينطبق كل ما في هذه الصفحة عليها. لا تدّعي هذه الصفحة أن Vox.md يضيف أياً من هذا التنسيق نيابةً عنك: أضف الصيغة في Obsidian لاحقاً أو الصقها من هنا. للإعداد، راجع <a href="/ar/blog/voice-notes-to-obsidian-iphone/">احفظ ملاحظات iPhone الصوتية في Obsidian</a> و <a href="/ar/blog/obsidian-quick-capture-iphone/">طرق التقاط الصوت على iPhone لـ Obsidian</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">التقط مباشرة إلى Markdown مع Vox.md</h2>
+        <p>يُفرّغ Vox.md الصوت على جهازك ويحفظ Markdown في مستودع Obsidian لديك. يتطلب التسجيل والتفريغ الصوتي والالتقاط Vox.md Unlimited: اشتراكًا أسبوعيًا أو سنويًا مع فترة تجريبية مجانية لمدة 7 أيام للحسابات المؤهلة، أو شراءً لمرة واحدة مدى الحياة. يعرض App Store سعرك المحلي.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ar_10b597d829ae">نزّل Vox.md مجانًا</a></p>
+        <p>الورقة المرجعية أعلاه تعمل بالكامل دون التطبيق.</p>
+      </section>
+
+      <h2 id="faq">10. أسئلة</h2>
+      <h3>هل يستخدم Obsidian صيغة Markdown القياسية؟</h3>
+      <p>نعم. يذكر Obsidian Help أنه يدعم CommonMark وGitHub Flavored Markdown وLaTeX، ويضيف صيغته الخاصة مثل الروابط الداخلية والتعليقات والتمييز.</p>
+      <h3>كيف أميّز النص؟</h3>
+      <p>ضعه بين علامتي يساوي مزدوجتين: <code>==Highlighted text==</code>. وهو خاص بـ Obsidian، لذا قد تعرض التطبيقات الأخرى علامتي يساوي.</p>
+      <h3>كيف أضيف تعليقاً لا يظهر؟</h3>
+      <p>استخدم <code>%%comment%%</code> ضمن السطر، أو ضع <code>%%</code> في سطر قبل الكتلة وبعدها. وهو ظاهر في وضع التحرير فقط. استخدم <code>&lt;!-- --&gt;</code> لإخفاء النص في التطبيقات الأخرى أيضاً.</p>
+      <h3>كيف أرتبط بعنوان؟</h3>
+      <p>اكتب <code>[[Note name#Heading text]]</code>. استخدم <code>[[#Heading text]]</code> للارتباط بعنوان في الملاحظة نفسها، و <code>[[Note#^block-id]]</code> لكتلة.</p>
+      <h3>هل يدعم Obsidian صيغة LaTeX؟</h3>
+      <p>نعم، عبر MathJax: <code>$...$</code> ضمن السطر و <code>$$...$$</code> لكتلة.</p>
+      <h3>ما اختصارات الغامق والمائل؟</h3>
+      <p>تسرد صفحة Editing shortcuts في Obsidian Help <code>Cmd+B</code> للغامق و <code>Cmd+I</code> للخط المائل على macOS. لا تذكر الصفحة مكافئات Windows أو Linux؛ راجع قائمة الاختصارات في Settings هناك.</p>
+
+      <nav class="toc" aria-label="أدلة ذات صلة" id="related"><div class="toc-title">متابعة</div><ul>
+        <li><a href="/ar/blog/obsidian-callout-generator/">مولّد callout في Obsidian</a></li>
+        <li><a href="/ar/blog/markdown-table-maker/">أداة جداول Markdown</a></li>
+        <li><a href="/ar/blog/markdown-checklist-maker/">أداة قوائم المراجعة في Markdown</a></li>
+        <li><a href="/ar/blog/obsidian-properties-generator/">مولّد خصائص Obsidian</a></li>
+        <li><a href="/ar/blog/obsidian-dataview-query-builder/">منشئ استعلامات Dataview</a></li>
+        <li><a href="/ar/blog/obsidian-tasks-query-builder/">منشئ استعلامات المهام</a></li>
+        <li><a href="/ar/blog/obsidian-templater/">قوالب Templater</a></li>
+        <li><a href="/ar/blog/obsidian-uri-builder/">منشئ روابط Obsidian URI</a></li>
+        <li><a href="/ar/blog/obsidian-quick-capture-iphone/">طرق التقاط الصوت على iPhone لـ Obsidian</a></li>
+      </ul></nav>
+<style>
+.snip { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0; }
+.snip-code { display: block; flex: 1 1 auto; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.snip-table .snip-code { min-width: 14rem; }
+.snip-block { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; }
+.snip-block .guide-code { flex: 1 1 auto; min-width: 0; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.snip-copy { font: inherit; font-size: 14px; min-height: 44px; min-width: 44px; padding: 0 12px; cursor: pointer; }
+.snip-copy[hidden] { display: none; }
+.snip-table { min-width: 44rem; }
+.snip-table .snip-group th { text-align: start; background: var(--card); }
+.snip-table td, .snip-table th { vertical-align: top; }
+.snip-status { position: fixed; inset-inline-start: 12px; bottom: 12px; padding: 8px 14px; background: var(--ink); color: var(--paper); border-radius: 10px; z-index: 20; }
+.snip-status[hidden] { display: none; }
+</style>
+<p class="snip-status" id="snip-status" role="status" hidden></p>
+<div hidden id="snip-messages">
+  <span data-message="copied">تم النسخ إلى الحافظة.</span>
+  <span data-message="copy-failed">فشل النسخ. حدّد النص وانسخه بنفسك.</span>
+</div>
+<script>
+/* Copy buttons for every snippet. Runs locally: no network requests. */
+(function () {
+  var status = document.getElementById('snip-status');
+  var timer = null;
+  function message(name) {
+    var el = document.querySelector('#snip-messages [data-message="' + name + '"]');
+    return el ? el.textContent : '';
+  }
+  function say(text) {
+    status.hidden = false;
+    status.textContent = '';
+    window.setTimeout(function () { status.textContent = text; }, 30);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(function () { status.hidden = true; }, 2500);
+  }
+  function fallback(code) {
+    var range = document.createRange();
+    range.selectNodeContents(code);
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    say(message(ok ? 'copied' : 'copy-failed'));
+  }
+  function copy(button) {
+    var holder = button.parentNode;
+    var code = holder.querySelector('code');
+    if (!code) return;
+    var text = code.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, function () { fallback(code); });
+    } else {
+      fallback(code);
+    }
+  }
+  var buttons = document.querySelectorAll('.snip-copy');
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].hidden = false;
+    buttons[i].addEventListener('click', function (event) { copy(event.currentTarget); });
+  }
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ar/">الرئيسية</a></li>
+        <li><a href="/ar/docs/">الوثائق</a></li>
+        <li><a href="/ar/blog/">الأدلة</a></li>
+        <li><a href="/ar/compare/">قارن</a></li>
+        <li><a href="/ar/privacy">الخصوصية</a></li>
+        <li><a href="/ar/terms">الشروط</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">الدعم</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ar_10b597d829ae">App Store</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · التقاط سريع للملاحظات المحلية · لا رفع للمحتوى.</div>
+    </div>
+  <details class="language-switcher"><summary>اللغة</summary><ul><li><a href="/blog/obsidian-markdown-cheat-sheet/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-markdown-cheat-sheet/" lang="ar" hreflang="ar" aria-current="page">العربية</a></li><li><a href="/bn/blog/obsidian-markdown-cheat-sheet/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-markdown-cheat-sheet/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-markdown-cheat-sheet/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-markdown-cheat-sheet/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-markdown-cheat-sheet/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-markdown-cheat-sheet/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-markdown-cheat-sheet/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-markdown-cheat-sheet/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-markdown-cheat-sheet/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-markdown-cheat-sheet/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-markdown-cheat-sheet/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-markdown-cheat-sheet/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-markdown-cheat-sheet/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-markdown-cheat-sheet/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-markdown-cheat-sheet/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-markdown-cheat-sheet/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-markdown-cheat-sheet/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-markdown-cheat-sheet/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-markdown-cheat-sheet/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

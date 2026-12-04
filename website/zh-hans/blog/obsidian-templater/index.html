@@ -386,6 +386,8 @@ Next: [[2026-11-30]]</code></pre>
       <h3>提示返回 <code>null</code></h3>
       <p>取消 <code>tp.system.prompt</code> 返回 <code>null</code> 除非你设置 <code>throw_on_cancel</code>。如果模板的其余部分需要一个值，请在执行命令中处理。</p>
 
+      <p>正在编写模板正文? <a href="/zh-hans/blog/obsidian-markdown-cheat-sheet/">Obsidian Markdown 速查表</a> 列出了可以放入其中的 Markdown。</p>
+
       <h2 id="capture">7. 从 iPhone 或 Mac 向 Templater 笔记添加捕获</h2>
       <p>模板赋予笔记结构。之后 Vox.md 可以从 iPhone、iPad 或 Mac 向其添加文字或语音。语音在设备上转录，文字会添加到现有的 Markdown 笔记中：持续追加的每日笔记，或所选标题之下。Route 还可以使用库中的模板文件、Entry Template，或带有 Vox.md 标记的前缀和后缀文本，例如 <code>{location}</code>。该 <a href="/zh-hans/docs/#presets">路线参考</a> 列出了这些选项。</p>
       <p><strong>Vox.md 写入纯 Markdown，不会运行 Templater 命令。</strong> 如果 Vox.md 创建的文件包含 <code>&lt;% %&gt;</code> 命令，Vox.md 不会运行它们，本页也不声称 Templater 会处理 Vox.md 写入的文件。一种安全的做法是让 Obsidian 和 Templater 创建每日笔记，然后把 Vox.md Route 指向那篇现有笔记和标题，例如 <code>## Inbox</code>.</p>

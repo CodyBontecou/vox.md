@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-search-section="セクション" data-search-guide="ガイド記事" data-search-empty="「{query}」に一致する結果はありません">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian Markdown チートシート: コピーボタン付きの全構文 | Vox.md</title>
+  <meta name="description" content="Obsidian の書式と構文をコピーボタン付きの1つの表にまとめました。太字、ハイライト、ウィキリンク、見出しとブロックのリンク、埋め込み、脚注、コメント、数式、Mermaid、タグを網羅し、Obsidian 専用の構文も示します。">
+  <link rel="canonical" href="https://vox.isolated.tech/ja/blog/obsidian-markdown-cheat-sheet/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="言語モデル向けの Vox.md ドキュメント">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian Markdown チートシート: コピーボタン付きの全構文">
+  <meta property="og:description" content="Obsidian の書式と構文をコピーボタン付きの1つの表にまとめました。太字、ハイライト、ウィキリンク、見出しとブロックのリンク、埋め込み、脚注、コメント、数式、Mermaid、タグを網羅し、Obsidian 専用の構文も示します。">
+  <meta property="og:url" content="https://vox.isolated.tech/ja/blog/obsidian-markdown-cheat-sheet/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-04">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian Markdown チートシート: コピーボタン付きの全構文">
+  <meta name="twitter:description" content="Obsidian の書式と構文をコピーボタン付きの1つの表にまとめました。太字、ハイライト、ウィキリンク、見出しとブロックのリンク、埋め込み、脚注、コメント、数式、Mermaid、タグを網羅し、Obsidian 専用の構文も示します。">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidian Markdown チートシート: コピーボタン付きの全構文",
+  "description": "Obsidian の書式と構文をコピーボタン付きの1つの表にまとめました。太字、ハイライト、ウィキリンク、見出しとブロックのリンク、埋め込み、脚注、コメント、数式、Mermaid、タグを網羅し、Obsidian 専用の構文も示します。",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-04",
+  "dateModified": "2026-12-04",
+  "mainEntityOfPage": "https://vox.isolated.tech/ja/blog/obsidian-markdown-cheat-sheet/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "ja",
+  "name": "Obsidian Markdown チートシート: コピーボタン付きの全構文 | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/ja/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "ガイド",
+      "item": "https://vox.isolated.tech/ja/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian Markdown チートシート: コピーボタン付きの全構文",
+      "item": "https://vox.isolated.tech/ja/blog/obsidian-markdown-cheat-sheet/"
+    }
+  ],
+  "inLanguage": "ja",
+  "name": "Obsidian Markdown チートシート: コピーボタン付きの全構文 | Vox.md",
+  "description": "Obsidian の書式と構文をコピーボタン付きの1つの表にまとめました。太字、ハイライト、ウィキリンク、見出しとブロックのリンク、埋め込み、脚注、コメント、数式、Mermaid、タグを網羅し、Obsidian 専用の構文も示します。"
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-markdown-cheat-sheet/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">ガイド本文へ</a>
+<nav aria-label="メインナビゲーション">
+  <div class="nav-inner">
+    <a href="/ja/" class="logo" aria-label="Vox.md ホーム">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/ja/#how">動作の仕組み</a></li>
+      <li><a href="/ja/docs/">ドキュメント</a></li>
+      <li><a href="/ja/blog/">ガイド</a></li>
+      <li><a href="/ja/compare/">比較する</a></li>
+      <li><a href="/ja/privacy">プライバシー</a></li>
+      <li><a href="/ja/terms">利用規約</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_ja_10b597d829ae">Vox.md をダウンロード</a>
+  <details class="language-switcher"><summary>言語</summary><ul><li><a href="/blog/obsidian-markdown-cheat-sheet/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-markdown-cheat-sheet/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-markdown-cheat-sheet/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-markdown-cheat-sheet/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-markdown-cheat-sheet/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-markdown-cheat-sheet/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-markdown-cheat-sheet/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-markdown-cheat-sheet/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-markdown-cheat-sheet/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-markdown-cheat-sheet/" lang="ja" hreflang="ja" aria-current="page">日本語</a></li><li><a href="/ko/blog/obsidian-markdown-cheat-sheet/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-markdown-cheat-sheet/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-markdown-cheat-sheet/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-markdown-cheat-sheet/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-markdown-cheat-sheet/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-markdown-cheat-sheet/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-markdown-cheat-sheet/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-markdown-cheat-sheet/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-markdown-cheat-sheet/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-markdown-cheat-sheet/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-markdown-cheat-sheet/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · Markdown · ガイド</div>
+        <h1 class="hero-title">Obsidian Markdown チートシート: コピーボタン付きの全構文</h1>
+        <p class="hero-subtitle">Obsidian のすべての書式要素をコピーできる1つの表にまとめ、Obsidian 専用か標準 Markdown かを示し、正しく表示されない構文の対処も載せています。</p>
+      </div>
+      <aside class="meta-card" aria-label="このガイドについて">
+        <dl>
+          <div><dt>作成者</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>更新日</dt><dd><time datetime="2026-12-04">2026年12月4日</time></dd></div>
+          <div><dt>必要条件</dt><dd>デスクトップまたはモバイルの Obsidian。任意: 音声やテキストでノートをキャプチャする iPhone / Mac 用の Vox.md。</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian Markdown チートシート: コピーボタン付きの全構文">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer">
+        <div class="label">短く答えると</div>
+        <p>Obsidian は標準の Markdown(CommonMark と GitHub Flavored Markdown、数式には LaTeX)を使い、その上に独自の構文を加えています: <code>[[wikilinks]]</code>, <code>![[embeds]]</code>, <code>==highlights==</code>, <code>%%comments%%</code>、ブロック ID、コールアウト。よく検索される5つのスニペットを以下に示します。このページのスニペットにはすべてコピーボタンがあり、 <a href="#full-table">完全版の表</a> は、Obsidian だけが解釈する構文を示します。</p>
+        <div class="snip-block"><pre class="guide-code"><code>**bold** and *italic* and ==highlight==</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>[[Note name#Heading]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>![[image.png|300]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>This is an %%inline%% comment.</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>$e^{2i\pi} = 1$</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+      </div>
+      <p>このページの構文の出典: <a href="https://obsidian.md/help/syntax" target="_blank" rel="noopener">基本的な書式の構文</a>, <a href="https://obsidian.md/help/advanced-syntax" target="_blank" rel="noopener">高度な書式構文</a>, <a href="https://obsidian.md/help/links" target="_blank" rel="noopener">内部リンク</a>, <a href="https://obsidian.md/help/embeds" target="_blank" rel="noopener">ファイルの埋め込みのページ</a> と <a href="https://obsidian.md/help/tags" target="_blank" rel="noopener">タグ</a> (Obsidian Help、2026-12-04 確認)。これらのページは変更されるため、新しい内容は各自で確認してください。コピーボタンには JavaScript が必要ですが、ネットワークリクエストは行いません。JavaScript が無効でも、コードは選択できます。</p>
+      <nav class="toc" id="toc" aria-label="このガイドの内容"><div class="toc-title">このガイドの内容</div><ol>
+        <li><a href="#basic">基本の書式</a></li>
+        <li><a href="#lists">リストとタスク</a></li>
+        <li><a href="#links">リンクとブロック ID</a></li>
+        <li><a href="#embeds">埋め込み</a></li>
+        <li><a href="#advanced">脚注、コメント、数式、Mermaid、表、コールアウト</a></li>
+        <li><a href="#tags-properties">タグとプロパティ</a></li>
+        <li><a href="#full-table">完全なリファレンス表</a></li>
+        <li><a href="#not-rendering">構文が正しく表示されないのはなぜ?</a></li>
+        <li><a href="#capture">iPhone や Mac からこれらの形式でキャプチャ</a></li>
+        <li><a href="#faq">よくある質問</a></li>
+      </ol></nav>
+
+      <h2 id="basic">1. 基本の書式</h2>
+      <p>ここにあるものは、ハイライト以外はすべて標準の Markdown です。Obsidian Help では、太字、斜体、ハイライトの書式がまとめて紹介されています:</p>
+      <div class="snip-block"><pre class="guide-code"><code>**Bold text**
+*Italic text*
+***Bold and italic text***
+~~Striked out text~~
+==Highlighted text==</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+      <p><code>__Bold text__</code> と <code>_Italic text_</code> も使えます。書式にせず文字をそのまま表示するには、バックスラッシュでエスケープします。例: <code>\*not italic\*</code>.</p>
+      <p>見出しには、次を1〜6個使います: <code>#</code> 文字。インラインコードにはバッククォートを使います。コードブロックにはバッククォート3つまたはチルダ3つを使い、開始フェンスの後に言語名を書くとシンタックスハイライトが有効になります:</p>
+      <div class="snip-block"><pre class="guide-code"><code>```js
+function fancyAlert(arg) { ... }
+```</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+      <p>ブロック引用は、各行の先頭に次を付けます: <code>&gt; </code>、水平線は <code>---</code>.</p>
+      <h3 id="line-breaks">改行</h3>
+      <p>空行は段落を区切ります。Obsidian Help によると、行末の半角スペース2つ、または <code>Shift+Enter</code> は段落内で改行し、 <code>&lt;br&gt;</code> でも使えます。Strict line breaks をオンにすると(Settings → Editor)、1 回の改行は行がつながり、行末に半角スペース 2 つで改行、2 回の改行で新しい段落になります。</p>
+
+      <h2 id="lists">2. リストとタスク</h2>
+      <div class="snip-block"><pre class="guide-code"><code>- Bullet
+  - Nested bullet
+
+1. First
+2. Second
+
+- [ ] To do
+- [x] Done</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+      <p>押す: <code>Tab</code> または <code>Shift+Tab</code> でリスト項目のインデントを増減できます。タスクリストは GitHub Flavored Markdown です。長いリストは次で作成できます: <a href="/ja/blog/markdown-checklist-maker/">Markdown チェックリストメーカー</a>。Vault 全体のタスクは次で検索できます: <a href="/ja/blog/obsidian-tasks-query-builder/">Tasks クエリビルダー</a>.</p>
+
+      <h2 id="links">3. リンクとブロック ID</h2>
+      <p>内部リンクには二重の角括弧を使います。Obsidian Help には次の形式が載っています:</p>
+      <div class="snip-block"><pre class="guide-code"><code>[[Three laws of motion]]
+[[Artificial Intelligence|AI]]
+[[About Obsidian#Links are first-class citizens]]
+[[#Preview a linked file]]
+[[Help and support#Questions and advice#Report bugs and request features]]
+[[2023-01-01#^37066d]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+      <ul>
+        <li><code>|</code> は、リンクに表示するテキストを指定します。</li>
+        <li><code>#</code> は見出しへのリンクです。次を繰り返すと <code>#</code> を使うと、入れ子の見出しをたどれます。まず次から始めます: <code>#</code> だけを書くと、同じノート内の見出しにリンクします。</li>
+        <li><code>#^</code> は、ID でブロックにリンクします。</li>
+        <li>入力中に <code>[[## header]]</code> は見出しを検索し、 <code>[[^^block]]</code> は、Vault 全体のブロックを検索します。</li>
+      </ul>
+      <h3 id="block-ids">ブロック ID</h3>
+      <p>ブロックにリンクするには、ID を付けます。段落の場合は、スペースを1つ空けて <code>^id</code> を行末に付けます。リスト、引用、コールアウト、表の場合は、次を置きます: <code>^id</code> を、前後に空行を入れた独立した行に書きます。ID にはラテン文字、数字、ダッシュを使えます。</p>
+      <div class="snip-block"><pre class="guide-code"><code>The quick purple gem dashes through the paragraph. ^37066d
+
+&gt; A block quote.
+
+^quote-of-the-day</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+      <h3 id="markdown-links">Markdown リンクとスペース</h3>
+      <p>標準の形式も使えます。アドレス内のスペースは、次のように書く必要があります: <code>%20</code>:</p>
+      <div class="snip-block"><pre class="guide-code"><code>[Obsidian Help](https://help.obsidian.md)
+[Three laws of motion](Three%20laws%20of%20motion.md)</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+      <p>Obsidian Help によると、URL をエンコードする代わりに山括弧で囲むこともでき、その例は次のとおりです: <code>obsidian://</code> アドレス: <code>[My Note](&lt;obsidian://open?vault=MainVault&amp;file=My Note.md&gt;)</code>。これらのアドレスを作成するには、次を使います: <a href="/ja/blog/obsidian-uri-builder/">Obsidian URI ビルダー</a>。Obsidian の外からのリンクも扱います。</p>
+
+      <h2 id="embeds">4. 埋め込み</h2>
+      <p>タスクの末尾に <code>!</code> を内部リンクの前に付けると、その内容がその場に表示されます。元が変更されても、埋め込みは常に最新の状態に保たれます。</p>
+      <div class="snip-block"><pre class="guide-code"><code>![[Internal links]]
+![[Internal links#Heading]]
+![[Internal links#^blockid]]
+![[image.jpg]]
+![[image.jpg|300]]
+![[image.jpg|640x480]]
+![[Document.pdf#page=3]]
+![[Document.pdf#page=3&amp;height=400]]
+![[file.ogg]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+      <ul>
+        <li>画像の幅 <code>|100</code> は縦横比を保ちます。 <code>|640x480</code> は幅と高さを指定します。</li>
+        <li>PDF の場合、 <code>#page=3</code> は3ページ目を開き、 <code>#height=400</code> はビューアの高さを指定します。両方を次でつなぎます: <code>&amp;</code>.</li>
+        <li>リストの場合は、ブロック ID を付けて、そのブロックを埋め込みます。</li>
+        <li>Web 上の画像には Markdown 構文を使います: <code>![Alt text|100](https://example.com/photo.jpg)</code>.</li>
+      </ul>
+      <p>音声の埋め込みは、ボイスノートにぴったりです。Obsidian Help の例は次のとおりです: <code>![[file.ogg]]</code>。Vox.md は、元の音声を文字起こしの隣に添付ファイルとして残せます(参照: <a href="/ja/blog/voice-notes-to-obsidian-iphone/">iPhone で Obsidian に音声ノートを送る</a>)。Obsidian で再生できる音声形式は、「ファイルの埋め込み」ページで確認してください。</p>
+
+      <h2 id="advanced">5. 脚注、コメント、数式、Mermaid、表、コールアウト</h2>
+      <h3 id="footnotes">脚注</h3>
+      <div class="snip-block"><pre class="guide-code"><code>This is a simple footnote[^1].
+
+[^1]: This is the referenced text.
+
+This one is inline.^[This is an inline footnote.]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+      <p>Obsidian Help によると、名前付き脚注(例: <code>[^note]</code> は番号のまま表示されること、またインライン脚注は Reading view でのみ機能することも述べています。</p>
+      <h3 id="comments">コメント</h3>
+      <div class="snip-block"><pre class="guide-code"><code>This is an %%inline%% comment.
+
+%%
+This is a block comment.
+Block comments can span multiple lines.
+%%</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+      <p>コメントは編集ビューでのみ表示されます。他のアプリでもテキストを隠すには、次を使います: <code>&lt;!-- --&gt;</code>.</p>
+      <h3 id="math">数式 (LaTeX)</h3>
+      <p>Obsidian は MathJax と LaTeX 記法で数式を表示します。式を1つのドル記号で囲むとインライン、2つのドル記号で囲むとブロックになります。</p>
+      <div class="snip-block"><pre class="guide-code"><code>This is an inline math expression $e^{2i\pi} = 1$.
+
+$$
+\begin{vmatrix}a &amp; b\\ c &amp; d \end{vmatrix}=ad-bc
+$$</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+      <p>次を参照してください。 <a href="https://www.mathjax.org/" target="_blank" rel="noopener">MathJax のドキュメント</a> で記法を確認できます。</p>
+      <h3 id="mermaid">Mermaid 図</h3>
+      <p>言語を指定したコードブロック: <code>mermaid</code> は図を表示します。構文は次にあります: <a href="https://mermaid.js.org/" target="_blank" rel="noopener">Mermaid ドキュメント</a>.</p>
+      <div class="snip-block"><pre class="guide-code"><code>```mermaid
+graph TD
+  Idea --&gt; Note
+  Note --&gt; Link
+```</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+      <h3 id="tables">表</h3>
+      <div class="snip-block"><pre class="guide-code"><code>| First name | Last name |
+| ---------- | --------- |
+| Max | Planck |
+| Marie | Curie |</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+      <p>区切り行のコロンで配置を指定します(<code>:--</code>, <code>:--:</code>, <code>--:</code>)。表の中でパイプを使うには、バックスラッシュでエスケープします。例: <code>[[Note\|alias]]</code>。大きな表には、次を使います: <a href="/ja/blog/markdown-table-maker/">Markdown 表メーカー</a>.</p>
+      <h3 id="callouts">コールアウトボックス</h3>
+      <div class="snip-block"><pre class="guide-code"><code>&gt; [!info] Title
+&gt; Callout text.</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+      <p>最初の行が次で始まる引用: <code>[!type]</code> はコールアウトになります。すべてのタイプ、折りたたみ、入れ子については、次を参照してください: <a href="/ja/blog/obsidian-callout-generator/">コールアウトジェネレーター</a>.</p>
+
+      <h2 id="tags-properties">6. タグとプロパティ</h2>
+      <div class="snip-block"><pre class="guide-code"><code>#inbox
+#inbox/to-read</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+      <p>Obsidian Help によると、タグには英字、数字、アンダースコア、ハイフン、スラッシュを使え、数字以外の文字が少なくとも1つ必要です。そのため <code>#1984</code> は無効で、 <code>#y1984</code> は有効です。タグは大文字と小文字を区別しません。スラッシュで階層を作れ、親タグを検索すると子タグも一致します。</p>
+      <p>プロパティは、ノートの先頭にある YAML ブロックです。タグは次に入れます: <code>tags</code> プロパティをリストにする場合:</p>
+      <div class="snip-block"><pre class="guide-code"><code>---
+tags:
+  - inbox
+aliases:
+  - Doggo
+---</code></pre><button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div>
+      <p>この <a href="/ja/blog/obsidian-properties-generator/">プロパティジェネレーター</a> は、このブロックを作成して検証します。タグやプロパティでノートを一覧表示するには、次を参照してください: <a href="/ja/blog/obsidian-dataview-query-builder/">Dataview クエリビルダー</a>。これらのブロックを自動で埋めるには、次を使います: <a href="/ja/blog/obsidian-templater/">Templater ガイド</a>.</p>
+
+      <h2 id="full-table">7. 完全なリファレンス表</h2>
+      <p>この <strong>種類</strong> 列は、その構文が使える場所を示します。「Obsidian 専用」は CommonMark にも GFM にも含まれないことを意味し、他の Markdown アプリではプレーンテキストとして表示される場合があります(参照: <a href="https://obsidian.md/help/obsidian-flavored-markdown" target="_blank" rel="noopener">Obsidian Flavored Markdown のページ</a>)。「標準 Markdown」は <a href="https://spec.commonmark.org/" target="_blank" rel="noopener">CommonMark の仕様</a>。「GFM」は次にあります: <a href="https://github.github.com/gfm/" target="_blank" rel="noopener">GFM 仕様</a>。「拡張」構文は広く使われていますが、CommonMark には含まれません。画面が狭い場合は、表を横にスクロールしてください。</p>
+      <div class="docs-table-wrap"><table class="docs-table snip-table">
+<thead><tr><th>書式要素</th><th>構文(コピー)</th><th>種類</th><th>表示結果</th></tr></thead><tbody>
+<tr class="snip-group"><th colspan="4" scope="colgroup">基本の書式</th></tr>
+<tr><td>ヘッド</td><td><div class="snip"><code class="snip-code">## Heading 2</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>標準の Markdown</td><td>レベル2の見出し。# の数(1〜6個)でレベルが決まります。</td></tr>
+<tr><td>太字</td><td><div class="snip"><code class="snip-code">**Bold text**</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>標準の Markdown</td><td>太字のテキスト</td></tr>
+<tr><td>斜体</td><td><div class="snip"><code class="snip-code">*Italic text*</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>標準の Markdown</td><td>斜体のテキスト</td></tr>
+<tr><td>太字と斜体</td><td><div class="snip"><code class="snip-code">***Bold and italic text***</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>標準の Markdown</td><td>太字と斜体のテキスト</td></tr>
+<tr><td>取り消し線</td><td><div class="snip"><code class="snip-code">~~Striked out text~~</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>GFM の拡張</td><td>取り消し線付きのテキスト</td></tr>
+<tr><td>ハイライト</td><td><div class="snip"><code class="snip-code">==Highlighted text==</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>ハイライトされたテキスト。他のアプリでは等号が表示されます。</td></tr>
+<tr><td>インラインコード</td><td><div class="snip"><code class="snip-code">`code`</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>標準の Markdown</td><td>等幅テキスト</td></tr>
+<tr><td>コードブロック</td><td><div class="snip"><code class="snip-code">```js
+function fancyAlert(arg) { ... }
+```</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>標準の Markdown</td><td>開始フェンスの後の言語に合わせてハイライトされたコードブロック。</td></tr>
+<tr><td>ブロック引用</td><td><div class="snip"><code class="snip-code">&gt; A quote</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>標準の Markdown</td><td>インデントした引用</td></tr>
+<tr><td>水平線</td><td><div class="snip"><code class="snip-code">---</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>標準の Markdown</td><td>水平線</td></tr>
+<tr><td>改行</td><td><div class="snip"><code class="snip-code">line one&lt;br&gt;line two</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>標準の Markdown</td><td>1つの段落内の2行。末尾の半角スペース2つでも同じになります。</td></tr>
+<tr><td>文字をエスケープする</td><td><div class="snip"><code class="snip-code">\*Not italic\*</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>標準の Markdown</td><td>アスタリスクが見える、斜体ではないテキスト</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">リストとタスク</th></tr>
+<tr><td>箇条書きリスト</td><td><div class="snip"><code class="snip-code">- First item
+- Second item</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>標準の Markdown</td><td>箇条書きリスト</td></tr>
+<tr><td>番号付きリスト</td><td><div class="snip"><code class="snip-code">1. First item
+2. Second item</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>標準の Markdown</td><td>番号付きリスト</td></tr>
+<tr><td>入れ子のリスト</td><td><div class="snip"><code class="snip-code">- Parent
+  - Child</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>標準の Markdown</td><td>インデントした子項目を持つリスト</td></tr>
+<tr><td>タスクリスト</td><td><div class="snip"><code class="snip-code">- [ ] To do
+- [x] Done</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>GFM の拡張</td><td>チェックボックス: 空のものと、チェック済みのもの</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">リンクとブロック ID</th></tr>
+<tr><td>ノートへのリンク</td><td><div class="snip"><code class="snip-code">[[Three laws of motion]]</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>その名前のノートへのリンク</td></tr>
+<tr><td>表示テキストを指定したリンク</td><td><div class="snip"><code class="snip-code">[[Artificial Intelligence|AI]]</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>「AI」と表示されるリンク</td></tr>
+<tr><td>見出しへのリンク</td><td><div class="snip"><code class="snip-code">[[About Obsidian#Links are first-class citizens]]</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>ノート内のその見出しへのリンク</td></tr>
+<tr><td>このノート内の見出しへのリンク</td><td><div class="snip"><code class="snip-code">[[#Preview a linked file]]</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>同じノート内の見出しへのリンク</td></tr>
+<tr><td>ブロックへのリンク</td><td><div class="snip"><code class="snip-code">[[2023-01-01#^37066d]]</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>その ID のブロックへのリンク</td></tr>
+<tr><td>ブロック ID</td><td><div class="snip"><code class="snip-code">The quick purple gem dashes through the paragraph. ^37066d</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>その段落。ID は Reading view では表示されません。</td></tr>
+<tr><td>Web への Markdown リンク</td><td><div class="snip"><code class="snip-code">[Obsidian Help](https://help.obsidian.md)</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>標準の Markdown</td><td>「Obsidian Help」と表示されるリンク</td></tr>
+<tr><td>ノートへの Markdown リンク</td><td><div class="snip"><code class="snip-code">[Three laws of motion](Three%20laws%20of%20motion.md)</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>標準の Markdown</td><td>名前にスペースを含むノートへのリンク</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">埋め込み</th></tr>
+<tr><td>ノートを埋め込む</td><td><div class="snip"><code class="snip-code">![[Internal links]]</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>ノート全体をその場に表示</td></tr>
+<tr><td>見出しを埋め込む</td><td><div class="snip"><code class="snip-code">![[Internal links#Heading]]</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>その見出しの下の内容のみ</td></tr>
+<tr><td>ブロックを埋め込む</td><td><div class="snip"><code class="snip-code">![[Internal links#^blockid]]</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>そのブロックのみ</td></tr>
+<tr><td>画像を埋め込む</td><td><div class="snip"><code class="snip-code">![[image.jpg]]</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>画像</td></tr>
+<tr><td>画像を埋め込み、幅を指定</td><td><div class="snip"><code class="snip-code">![[image.jpg|300]]</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>幅 300 の画像(元の縦横比を維持)</td></tr>
+<tr><td>画像を埋め込み、幅と高さを指定</td><td><div class="snip"><code class="snip-code">![[image.jpg|640x480]]</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>640 × 480 の画像</td></tr>
+<tr><td>Web 画像を埋め込み、幅を指定</td><td><div class="snip"><code class="snip-code">![Alt text|100](https://example.com/photo.jpg)</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>幅 100 の Web 画像</td></tr>
+<tr><td>PDF のページを埋め込む</td><td><div class="snip"><code class="snip-code">![[Document.pdf#page=3]]</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>3ページ目を開いた PDF</td></tr>
+<tr><td>PDF のページと高さを指定して埋め込む</td><td><div class="snip"><code class="snip-code">![[Document.pdf#page=3&amp;height=400]]</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>3ページ目の PDF、ビューアの高さ 400</td></tr>
+<tr><td>音声を埋め込む</td><td><div class="snip"><code class="snip-code">![[file.ogg]]</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>音声プレーヤー</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">脚注、コメント、数式、図、表、コールアウト</th></tr>
+<tr><td>脚注</td><td><div class="snip"><code class="snip-code">A claim[^1].
+
+[^1]: The source.</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>拡張構文。CommonMark には含まれない</td><td>番号付きの印と、末尾の脚注</td></tr>
+<tr><td>インライン脚注</td><td><div class="snip"><code class="snip-code">A claim.^[The source.]</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>拡張構文。CommonMark には含まれない</td><td>脚注。Reading view でのみ機能します。</td></tr>
+<tr><td>インラインコメント</td><td><div class="snip"><code class="snip-code">This is an %%inline%% comment.</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>Reading view ではコメントのないテキスト</td></tr>
+<tr><td>ブロックコメント</td><td><div class="snip"><code class="snip-code">%%
+This is a block comment.
+It can span lines.
+%%</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>Reading view では何も表示されない</td></tr>
+<tr><td>他のアプリ向けの非表示コメント</td><td><div class="snip"><code class="snip-code">&lt;!-- hidden text --&gt;</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>標準の Markdown</td><td>何も表示されない(Obsidian でも、HTML コメントに対応するアプリでも)</td></tr>
+<tr><td>インライン数式</td><td><div class="snip"><code class="snip-code">$e^{2i\pi} = 1$</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>拡張構文。CommonMark には含まれない</td><td>行内の数式</td></tr>
+<tr><td>ブロック数式</td><td><div class="snip"><code class="snip-code">$$
+\begin{vmatrix}a &amp; b\\ c &amp; d \end{vmatrix}=ad-bc
+$$</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>拡張構文。CommonMark には含まれない</td><td>単独の数式</td></tr>
+<tr><td>Mermaid 図</td><td><div class="snip"><code class="snip-code">```mermaid
+graph TD
+  Idea --&gt; Note
+  Note --&gt; Link
+```</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>拡張構文。CommonMark には含まれない</td><td>フローチャート</td></tr>
+<tr><td>表</td><td><div class="snip"><code class="snip-code">| First name | Last name |
+| ---------- | --------- |
+| Max | Planck |
+| Marie | Curie |</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>GFM の拡張</td><td>見出し行のある表</td></tr>
+<tr><td>表の列の配置</td><td><div class="snip"><code class="snip-code">Left | Center | Right
+:-- | :--: | --:
+A | B | C</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>GFM の拡張</td><td>列を揃えた表</td></tr>
+<tr><td>表のセル内のパイプ</td><td><div class="snip"><code class="snip-code">| Link | Image |
+| -- | -- |
+| [[Note\|alias]] | ![[image.jpg\|200]] |</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>別名付きリンクとサイズ指定の画像を含むセルの表</td></tr>
+<tr><td>コールアウトボックス</td><td><div class="snip"><code class="snip-code">&gt; [!info] Title
+&gt; Callout text.</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>タイトル付きのスタイル付きボックス</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">タグとプロパティ</th></tr>
+<tr><td>タグ</td><td><div class="snip"><code class="snip-code">#inbox</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>クリックできるタグ</td></tr>
+<tr><td>入れ子のタグ</td><td><div class="snip"><code class="snip-code">#inbox/to-read</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>Obsidian 専用</td><td>階層内のタグ</td></tr>
+<tr><td>プロパティ</td><td><div class="snip"><code class="snip-code">---
+tags:
+  - inbox
+aliases:
+  - Doggo
+---</code> <button type="button" class="btn-secondary snip-copy" hidden>コピー</button></div></td><td>拡張構文。CommonMark には含まれない</td><td>ノート上部のプロパティパネル</td></tr>
+</tbody></table></div>
+
+      <h2 id="not-rendering">8. 構文が正しく表示されないのはなぜ?</h2>
+      <ul>
+        <li><strong>リストや表がプレーンテキストとして表示される。</strong> 前に空行を入れてください。CommonMark では、番号付きリストが段落を中断できるのは 1 から始まる場合のみとされ、GFM 仕様では、表は最初の空行か別のブロックの開始で終わるとされています。そのため、前に空行を入れるのが安全です。リスト、引用、コールアウト、表のブロック ID も、前後に空行が必要です。</li>
+        <li><strong>表のセルがパイプで区切られてしまう。</strong> 次のようにエスケープします: <code>\|</code>(例: <code>[[Note\|alias]]</code> または <code>![[image.jpg\|200]]</code>.</li>
+        <li><strong>ハイライト、ウィキリンク、コメントが他の環境で正しく表示されない。</strong> これらは Obsidian 固有の構文です。他のアプリでは次のように表示されることがあります: <code>==text==</code>, <code>[[Note]]</code> と <code>%%comment%%</code> がプレーンテキストとして表示されます。次を使います: <code>&lt;!-- --&gt;</code> を使うと、どこでもテキストを隠せます。</li>
+        <li><strong>見出しリンクがどこにも移動しない。</strong> リンクを次のように入力します: <code>[[Note#</code> と入力して候補から見出しを選ぶか、次で検索します: <code>[[## header]]</code>。これでテキストが見出しと一致します。見出しの名前を変更した場合は、リンクも編集してください。</li>
+        <li><strong>一方のビューでは表示されるのに、もう一方では表示されない。</strong> インライン脚注は Reading view でのみ機能します。コメントは編集ビューでのみ表示され、閉じられていない <code>%%</code> ブロックコメントは、Reading view でノートの残りを隠します。Obsidian Help によると、Source mode と Live Preview ではコードのハイライトの表示が異なる場合があります。</li>
+        <li><strong>HTML の中の Markdown はプレーンのまま。</strong> Obsidian は、次の内部の Markdown を表示しません: <code>&lt;div&gt;</code>, <code>&lt;span&gt;</code>, <code>&lt;table&gt;</code> などの HTML タグ。</li>
+        <li><strong>行がつながってしまう。</strong> Reading view では、行末に半角スペース2つを付けない限り単一の改行は無視されます。 <code>&lt;br&gt;</code> を使うか、Strict line breaks をオフにします。</li>
+        <li><strong>「1.」がリストになってしまう。</strong> ピリオドをエスケープします: <code>1\. text</code>.</li>
+        <li><strong>タグが拒否される。</strong> 数字だけのタグは無効です。文字を1つ加えてください。</li>
+      </ul>
+
+      <h2 id="capture">9. iPhone や Mac からこれらの形式でキャプチャ</h2>
+      <p>Vox.md は、テキストとデバイス上での音声文字起こしを、選択した Vault フォルダにプレーンな Markdown ノートとして保存するため、このページの内容はすべて当てはまります。このページは、Vox.md がこれらの書式を自動で追加するとは述べていません。構文は後から Obsidian で追加するか、ここから貼り付けてください。セットアップについては、次を参照してください: <a href="/ja/blog/voice-notes-to-obsidian-iphone/">iPhone の音声メモを Obsidian に保存</a> と <a href="/ja/blog/obsidian-quick-capture-iphone/">Obsidian 向けの iPhone 録音方法</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Vox.md で Markdown に直接キャプチャ</h2>
+        <p>Vox.md は端末上で文字起こしし、Markdown を Obsidian の保管庫に保存します。録音、文字起こし、キャプチャには Vox.md Unlimited が必要です。週間または年間のサブスクリプション(対象アカウントは7日間の無料トライアル付き)か、買い切りのライフタイム購入のどちらかです。価格は App Store にお住まいの地域の金額で表示されます。</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ja_10b597d829ae">Vox.md を無料でダウンロード</a></p>
+        <p>上のチートシートは、アプリがなくても完全に使えます。</p>
+      </section>
+
+      <h2 id="faq">10. よくある質問</h2>
+      <h3>Obsidian は標準の Markdown を使っていますか?</h3>
+      <p>はい。Obsidian Help によると、CommonMark、GitHub Flavored Markdown、LaTeX に対応し、内部リンク、コメント、ハイライトなど独自の構文を加えています。</p>
+      <h3>テキストをハイライトするには?</h3>
+      <p>等号を2つで囲みます: <code>==Highlighted text==</code>。Obsidian 固有の構文のため、他のアプリでは等号が表示されることがあります。</p>
+      <h3>表示されないコメントを追加するには?</h3>
+      <p>使用 <code>%%comment%%</code> をインラインで使うか、次を置きます: <code>%%</code> をブロックの前後の行に置きます。編集ビューでのみ表示されます。次を使います: <code>&lt;!-- --&gt;</code> を使うと、他のアプリでもテキストを隠せます。</p>
+      <h3>見出しにリンクするには?</h3>
+      <p>書き込み <code>[[Note name#Heading text]]</code>。次を使います: <code>[[#Heading text]]</code> は同じノート内の見出し、 <code>[[Note#^block-id]]</code> はブロック用です。</p>
+      <h3>Obsidian は LaTeX に対応していますか?</h3>
+      <p>はい、MathJax を通じて対応しています: <code>$...$</code> はインライン、 <code>$$...$$</code> はブロック用です。</p>
+      <h3>太字と斜体のショートカットは?</h3>
+      <p>Obsidian Help の Editing shortcuts ページには、次が載っています: <code>Cmd+B</code> は太字、 <code>Cmd+I</code> がイタリックの macOS 用ショートカットです。Windows や Linux のものは載っていないので、そちらでは Settings のホットキー一覧を確認してください。</p>
+
+      <nav class="toc" aria-label="関連ガイド" id="related"><div class="toc-title">続ける</div><ul>
+        <li><a href="/ja/blog/obsidian-callout-generator/">Obsidian コールアウトジェネレーター</a></li>
+        <li><a href="/ja/blog/markdown-table-maker/">Markdown 表メーカー</a></li>
+        <li><a href="/ja/blog/markdown-checklist-maker/">Markdown チェックリストメーカー</a></li>
+        <li><a href="/ja/blog/obsidian-properties-generator/">Obsidian プロパティジェネレーター</a></li>
+        <li><a href="/ja/blog/obsidian-dataview-query-builder/">Dataview クエリビルダー</a></li>
+        <li><a href="/ja/blog/obsidian-tasks-query-builder/">Tasks クエリビルダー</a></li>
+        <li><a href="/ja/blog/obsidian-templater/">Templater テンプレート</a></li>
+        <li><a href="/ja/blog/obsidian-uri-builder/">Obsidian URI ビルダー</a></li>
+        <li><a href="/ja/blog/obsidian-quick-capture-iphone/">Obsidian 向けの iPhone 録音方法</a></li>
+      </ul></nav>
+<style>
+.snip { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0; }
+.snip-code { display: block; flex: 1 1 auto; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.snip-table .snip-code { min-width: 14rem; }
+.snip-block { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; }
+.snip-block .guide-code { flex: 1 1 auto; min-width: 0; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.snip-copy { font: inherit; font-size: 14px; min-height: 44px; min-width: 44px; padding: 0 12px; cursor: pointer; }
+.snip-copy[hidden] { display: none; }
+.snip-table { min-width: 44rem; }
+.snip-table .snip-group th { text-align: start; background: var(--card); }
+.snip-table td, .snip-table th { vertical-align: top; }
+.snip-status { position: fixed; inset-inline-start: 12px; bottom: 12px; padding: 8px 14px; background: var(--ink); color: var(--paper); border-radius: 10px; z-index: 20; }
+.snip-status[hidden] { display: none; }
+</style>
+<p class="snip-status" id="snip-status" role="status" hidden></p>
+<div hidden id="snip-messages">
+  <span data-message="copied">クリップボードにコピーしました。</span>
+  <span data-message="copy-failed">コピーに失敗しました。テキストを選択して手動でコピーしてください。</span>
+</div>
+<script>
+/* Copy buttons for every snippet. Runs locally: no network requests. */
+(function () {
+  var status = document.getElementById('snip-status');
+  var timer = null;
+  function message(name) {
+    var el = document.querySelector('#snip-messages [data-message="' + name + '"]');
+    return el ? el.textContent : '';
+  }
+  function say(text) {
+    status.hidden = false;
+    status.textContent = '';
+    window.setTimeout(function () { status.textContent = text; }, 30);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(function () { status.hidden = true; }, 2500);
+  }
+  function fallback(code) {
+    var range = document.createRange();
+    range.selectNodeContents(code);
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    say(message(ok ? 'copied' : 'copy-failed'));
+  }
+  function copy(button) {
+    var holder = button.parentNode;
+    var code = holder.querySelector('code');
+    if (!code) return;
+    var text = code.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, function () { fallback(code); });
+    } else {
+      fallback(code);
+    }
+  }
+  var buttons = document.querySelectorAll('.snip-copy');
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].hidden = false;
+    buttons[i].addEventListener('click', function (event) { copy(event.currentTarget); });
+  }
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ja/">ホーム</a></li>
+        <li><a href="/ja/docs/">ドキュメント</a></li>
+        <li><a href="/ja/blog/">ガイド</a></li>
+        <li><a href="/ja/compare/">比較する</a></li>
+        <li><a href="/ja/privacy">プライバシー</a></li>
+        <li><a href="/ja/terms">利用規約</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">サポート</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ja_10b597d829ae">App Store</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · ローカルノートにクイックキャプチャ · コンテンツのアップロードなし。</div>
+    </div>
+  <details class="language-switcher"><summary>言語</summary><ul><li><a href="/blog/obsidian-markdown-cheat-sheet/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-markdown-cheat-sheet/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-markdown-cheat-sheet/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-markdown-cheat-sheet/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-markdown-cheat-sheet/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-markdown-cheat-sheet/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-markdown-cheat-sheet/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-markdown-cheat-sheet/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-markdown-cheat-sheet/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-markdown-cheat-sheet/" lang="ja" hreflang="ja" aria-current="page">日本語</a></li><li><a href="/ko/blog/obsidian-markdown-cheat-sheet/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-markdown-cheat-sheet/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-markdown-cheat-sheet/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-markdown-cheat-sheet/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-markdown-cheat-sheet/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-markdown-cheat-sheet/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-markdown-cheat-sheet/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-markdown-cheat-sheet/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-markdown-cheat-sheet/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-markdown-cheat-sheet/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-markdown-cheat-sheet/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

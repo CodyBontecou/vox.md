@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="vi" dir="ltr" data-search-section="Mục" data-search-guide="Hướng dẫn" data-search-empty="Không khớp “{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bảng tra nhanh Markdown của Obsidian: mọi cú pháp kèm nút sao chép | Vox.md</title>
+  <meta name="description" content="Định dạng và cú pháp Obsidian trong một bảng kèm nút sao chép: đậm, tô sáng, wikilink, liên kết tiêu đề và khối, nhúng, chú thích cuối trang, bình luận, công thức toán, Mermaid, thẻ. Đánh dấu phần chỉ có ở Obsidian.">
+  <link rel="canonical" href="https://vox.isolated.tech/vi/blog/obsidian-markdown-cheat-sheet/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Tài liệu Vox.md về mô hình ngôn ngữ">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Bảng tra nhanh Markdown của Obsidian: mọi cú pháp kèm nút sao chép">
+  <meta property="og:description" content="Định dạng và cú pháp Obsidian trong một bảng kèm nút sao chép: đậm, tô sáng, wikilink, liên kết tiêu đề và khối, nhúng, chú thích cuối trang, bình luận, công thức toán, Mermaid, thẻ. Đánh dấu phần chỉ có ở Obsidian.">
+  <meta property="og:url" content="https://vox.isolated.tech/vi/blog/obsidian-markdown-cheat-sheet/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-04">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Bảng tra nhanh Markdown của Obsidian: mọi cú pháp kèm nút sao chép">
+  <meta name="twitter:description" content="Định dạng và cú pháp Obsidian trong một bảng kèm nút sao chép: đậm, tô sáng, wikilink, liên kết tiêu đề và khối, nhúng, chú thích cuối trang, bình luận, công thức toán, Mermaid, thẻ. Đánh dấu phần chỉ có ở Obsidian.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Bảng tra nhanh Markdown của Obsidian: mọi cú pháp kèm nút sao chép",
+  "description": "Định dạng và cú pháp Obsidian trong một bảng kèm nút sao chép: đậm, tô sáng, wikilink, liên kết tiêu đề và khối, nhúng, chú thích cuối trang, bình luận, công thức toán, Mermaid, thẻ. Đánh dấu phần chỉ có ở Obsidian.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-04",
+  "dateModified": "2026-12-04",
+  "mainEntityOfPage": "https://vox.isolated.tech/vi/blog/obsidian-markdown-cheat-sheet/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "vi",
+  "name": "Bảng tra nhanh Markdown của Obsidian: mọi cú pháp kèm nút sao chép | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/vi/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Hướng dẫn",
+      "item": "https://vox.isolated.tech/vi/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Bảng tra nhanh Markdown của Obsidian: mọi cú pháp kèm nút sao chép",
+      "item": "https://vox.isolated.tech/vi/blog/obsidian-markdown-cheat-sheet/"
+    }
+  ],
+  "inLanguage": "vi",
+  "name": "Bảng tra nhanh Markdown của Obsidian: mọi cú pháp kèm nút sao chép | Vox.md",
+  "description": "Định dạng và cú pháp Obsidian trong một bảng kèm nút sao chép: đậm, tô sáng, wikilink, liên kết tiêu đề và khối, nhúng, chú thích cuối trang, bình luận, công thức toán, Mermaid, thẻ. Đánh dấu phần chỉ có ở Obsidian."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-markdown-cheat-sheet/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Đến hướng dẫn</a>
+<nav aria-label="Điều hướng chính">
+  <div class="nav-inner">
+    <a href="/vi/" class="logo" aria-label="trang chủ Vox.md">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/vi/#how">Cách hoạt động</a></li>
+      <li><a href="/vi/docs/">Tài liệu</a></li>
+      <li><a href="/vi/blog/">Hướng dẫn</a></li>
+      <li><a href="/vi/compare/">So sánh</a></li>
+      <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+      <li><a href="/vi/terms">Điều khoản</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_vi_10b597d829ae">Tải Vox.md</a>
+  <details class="language-switcher"><summary>Ngôn ngữ</summary><ul><li><a href="/blog/obsidian-markdown-cheat-sheet/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-markdown-cheat-sheet/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-markdown-cheat-sheet/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-markdown-cheat-sheet/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-markdown-cheat-sheet/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-markdown-cheat-sheet/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-markdown-cheat-sheet/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-markdown-cheat-sheet/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-markdown-cheat-sheet/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-markdown-cheat-sheet/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-markdown-cheat-sheet/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-markdown-cheat-sheet/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-markdown-cheat-sheet/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-markdown-cheat-sheet/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-markdown-cheat-sheet/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-markdown-cheat-sheet/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-markdown-cheat-sheet/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-markdown-cheat-sheet/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-markdown-cheat-sheet/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-markdown-cheat-sheet/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-markdown-cheat-sheet/" lang="vi" hreflang="vi" aria-current="page">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · Markdown · Hướng dẫn</div>
+        <h1 class="hero-title">Bảng tra nhanh Markdown của Obsidian: mọi cú pháp kèm nút sao chép</h1>
+        <p class="hero-subtitle">Một bảng có thể sao chép cho mọi thành phần định dạng của Obsidian, ghi nhãn chỉ có ở Obsidian hoặc Markdown chuẩn, cùng cách khắc phục cú pháp không hiển thị.</p>
+      </div>
+      <aside class="meta-card" aria-label="Về hướng dẫn này">
+        <dl>
+          <div><dt>Bởi</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Cập nhật</dt><dd><time datetime="2026-12-04">4 tháng 12, 2026</time></dd></div>
+          <div><dt>Yêu cầu</dt><dd>Obsidian trên máy tính hoặc thiết bị di động. Tùy chọn: Vox.md cho iPhone hoặc Mac để ghi nhanh ghi chú bằng giọng nói hoặc văn bản.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Bảng tra nhanh Markdown của Obsidian: mọi cú pháp kèm nút sao chép">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer">
+        <div class="label">Trả lời ngắn</div>
+        <p>Obsidian dùng Markdown chuẩn (CommonMark và GitHub Flavored Markdown, cùng LaTeX cho công thức toán) và bổ sung cú pháp riêng: <code>[[wikilinks]]</code>, <code>![[embeds]]</code>, <code>==highlights==</code>, <code>%%comments%%</code>, ID khối và callout. Năm đoạn mã được tra cứu nhiều nhất nằm bên dưới. Mọi đoạn mã trên trang này đều có nút sao chép, và <a href="#full-table">bảng đầy đủ</a> đánh dấu cú pháp nào chỉ Obsidian hiểu.</p>
+        <div class="snip-block"><pre class="guide-code"><code>**bold** and *italic* and ==highlight==</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>[[Note name#Heading]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>![[image.png|300]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>This is an %%inline%% comment.</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>$e^{2i\pi} = 1$</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+      </div>
+      <p>Cú pháp trên trang này lấy từ <a href="https://obsidian.md/help/syntax" target="_blank" rel="noopener">Cú pháp định dạng cơ bản</a>, <a href="https://obsidian.md/help/advanced-syntax" target="_blank" rel="noopener">Cú pháp định dạng nâng cao</a>, <a href="https://obsidian.md/help/links" target="_blank" rel="noopener">Liên kết nội bộ</a>, <a href="https://obsidian.md/help/embeds" target="_blank" rel="noopener">Trang nhúng tệp</a> và <a href="https://obsidian.md/help/tags" target="_blank" rel="noopener">Thẻ</a> trong Obsidian Help, kiểm tra ngày 2026-12-04. Các trang đó có thể thay đổi, nên hãy kiểm tra xem có gì mới. Các nút sao chép cần JavaScript và không gửi yêu cầu mạng nào; nếu không có JavaScript, bạn vẫn có thể bôi chọn mã.</p>
+      <nav class="toc" id="toc" aria-label="Trong hướng dẫn này"><div class="toc-title">Trong hướng dẫn này</div><ol>
+        <li><a href="#basic">Định dạng cơ bản</a></li>
+        <li><a href="#lists">Danh sách và công việc</a></li>
+        <li><a href="#links">Liên kết và ID khối</a></li>
+        <li><a href="#embeds">Nhúng</a></li>
+        <li><a href="#advanced">Chú thích cuối trang, bình luận, công thức toán, Mermaid, bảng và callout</a></li>
+        <li><a href="#tags-properties">Thẻ và thuộc tính</a></li>
+        <li><a href="#full-table">Bảng tham chiếu đầy đủ</a></li>
+        <li><a href="#not-rendering">Vì sao cú pháp của tôi không hiển thị?</a></li>
+        <li><a href="#capture">Ghi nhanh vào các định dạng này từ iPhone hoặc Mac</a></li>
+        <li><a href="#faq">Câu hỏi</a></li>
+      </ol></nav>
+
+      <h2 id="basic">1. Định dạng cơ bản</h2>
+      <p>Mọi thứ ở đây đều là Markdown chuẩn, trừ tô sáng. Obsidian Help liệt kê các dạng đậm, nghiêng và tô sáng cùng nhau:</p>
+      <div class="snip-block"><pre class="guide-code"><code>**Bold text**
+*Italic text*
+***Bold and italic text***
+~~Striked out text~~
+==Highlighted text==</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+      <p><code>__Bold text__</code> và <code>_Italic text_</code> cũng dùng được. Để hiển thị nguyên các ký tự thay vì định dạng, hãy thoát chúng bằng dấu gạch chéo ngược, ví dụ <code>\*not italic\*</code>.</p>
+      <p>Tiêu đề dùng từ một đến sáu <code>#</code> ký tự. Mã nội tuyến dùng dấu backtick. Khối mã dùng ba dấu backtick hoặc ba dấu ngã, và tên ngôn ngữ sau hàng rào mở sẽ bật tô sáng cú pháp:</p>
+      <div class="snip-block"><pre class="guide-code"><code>```js
+function fancyAlert(arg) { ... }
+```</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+      <p>Khối trích dẫn bắt đầu mỗi dòng bằng <code>&gt; </code>, còn đường kẻ ngang là <code>---</code>.</p>
+      <h3 id="line-breaks">Ngắt dòng</h3>
+      <p>Một dòng trống ngăn cách các đoạn văn. Theo Obsidian Help, hai dấu cách ở cuối dòng hoặc <code>Shift+Enter</code> thêm ngắt dòng trong một đoạn văn, và <code>&lt;br&gt;</code> cũng được. Khi bật Strict line breaks (Settings → Editor), một lần xuống dòng sẽ nối các dòng lại, hai dấu cách ở cuối dòng sẽ thêm ngắt dòng, và xuống dòng hai lần sẽ bắt đầu đoạn mới.</p>
+
+      <h2 id="lists">2. Danh sách và công việc</h2>
+      <div class="snip-block"><pre class="guide-code"><code>- Bullet
+  - Nested bullet
+
+1. First
+2. Second
+
+- [ ] To do
+- [x] Done</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+      <p>Nhấn <code>Tab</code> hoặc <code>Shift+Tab</code> để thụt lề hoặc bỏ thụt lề một mục trong danh sách. Danh sách công việc thuộc GitHub Flavored Markdown. Tạo danh sách dài hơn bằng <a href="/vi/blog/markdown-checklist-maker/">Trình tạo danh sách kiểm Markdown</a>, và tìm công việc trong toàn bộ vault bằng <a href="/vi/blog/obsidian-tasks-query-builder/">Trình tạo truy vấn công việc</a>.</p>
+
+      <h2 id="links">3. Liên kết và ID khối</h2>
+      <p>Liên kết nội bộ dùng hai cặp dấu ngoặc vuông. Obsidian Help nêu các dạng sau:</p>
+      <div class="snip-block"><pre class="guide-code"><code>[[Three laws of motion]]
+[[Artificial Intelligence|AI]]
+[[About Obsidian#Links are first-class citizens]]
+[[#Preview a linked file]]
+[[Help and support#Questions and advice#Report bugs and request features]]
+[[2023-01-01#^37066d]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+      <ul>
+        <li><code>|</code> đặt văn bản mà liên kết hiển thị.</li>
+        <li><code>#</code> liên kết tới một tiêu đề. Lặp lại <code>#</code> để theo dõi các tiêu đề lồng nhau. Bắt đầu bằng <code>#</code> riêng lẻ để liên kết tới tiêu đề trong cùng ghi chú.</li>
+        <li><code>#^</code> liên kết tới một khối theo ID của nó.</li>
+        <li>Khi đang gõ, <code>[[## header]]</code> tìm tiêu đề và <code>[[^^block]]</code> tìm các khối trong toàn bộ vault.</li>
+      </ul>
+      <h3 id="block-ids">ID khối</h3>
+      <p>Để liên kết tới một khối, hãy gán ID cho nó. Với đoạn văn, thêm một dấu cách và <code>^id</code> ở cuối dòng. Với danh sách, trích dẫn, callout hoặc bảng, hãy đặt <code>^id</code> trên một dòng riêng, có một dòng trống ở trước và sau. ID có thể gồm chữ cái Latin, chữ số và dấu gạch ngang.</p>
+      <div class="snip-block"><pre class="guide-code"><code>The quick purple gem dashes through the paragraph. ^37066d
+
+&gt; A block quote.
+
+^quote-of-the-day</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+      <h3 id="markdown-links">Liên kết Markdown và dấu cách</h3>
+      <p>Dạng chuẩn cũng dùng được. Dấu cách trong địa chỉ phải được viết là <code>%20</code>:</p>
+      <div class="snip-block"><pre class="guide-code"><code>[Obsidian Help](https://help.obsidian.md)
+[Three laws of motion](Three%20laws%20of%20motion.md)</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+      <p>Obsidian Help cũng nói bạn có thể đặt URL trong dấu ngoặc nhọn thay vì mã hóa nó, và ví dụ của trang là một <code>obsidian://</code> địa chỉ: <code>[My Note](&lt;obsidian://open?vault=MainVault&amp;file=My Note.md&gt;)</code>. Để tạo các địa chỉ đó, hãy dùng <a href="/vi/blog/obsidian-uri-builder/">Trình tạo URI Obsidian</a>; trang đó cũng nói về liên kết từ bên ngoài Obsidian.</p>
+
+      <h2 id="embeds">4. Nhúng</h2>
+      <p>Đặt <code>!</code> trước một liên kết nội bộ để hiển thị nội dung ngay tại chỗ. Phần nhúng luôn cập nhật khi nguồn thay đổi.</p>
+      <div class="snip-block"><pre class="guide-code"><code>![[Internal links]]
+![[Internal links#Heading]]
+![[Internal links#^blockid]]
+![[image.jpg]]
+![[image.jpg|300]]
+![[image.jpg|640x480]]
+![[Document.pdf#page=3]]
+![[Document.pdf#page=3&amp;height=400]]
+![[file.ogg]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+      <ul>
+        <li>Chiều rộng ảnh là <code>|100</code> giữ nguyên tỷ lệ; <code>|640x480</code> đặt chiều rộng và chiều cao.</li>
+        <li>Với PDF, <code>#page=3</code> mở trang 3 và <code>#height=400</code> đặt chiều cao khung xem. Nối chúng bằng <code>&amp;</code>.</li>
+        <li>Với danh sách, hãy gắn ID khối cho nó rồi nhúng khối đó.</li>
+        <li>Ảnh trên web dùng cú pháp Markdown: <code>![Alt text|100](https://example.com/photo.jpg)</code>.</li>
+      </ul>
+      <p>Nhúng âm thanh rất hợp với ghi chú giọng nói. Ví dụ của Obsidian Help là <code>![[file.ogg]]</code>. Vox.md có thể giữ âm thanh gốc làm tệp đính kèm bên cạnh bản phiên âm (xem <a href="/vi/blog/voice-notes-to-obsidian-iphone/">ghi chú giọng nói vào Obsidian trên iPhone</a>); xem trang Nhúng tệp để biết các định dạng âm thanh Obsidian phát được.</p>
+
+      <h2 id="advanced">5. Chú thích cuối trang, bình luận, công thức toán, Mermaid, bảng và callout</h2>
+      <h3 id="footnotes">Chú thích cuối trang</h3>
+      <div class="snip-block"><pre class="guide-code"><code>This is a simple footnote[^1].
+
+[^1]: This is the referenced text.
+
+This one is inline.^[This is an inline footnote.]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+      <p>Obsidian Help cho biết các chú thích có tên như <code>[^note]</code> vẫn hiển thị thành số, và chú thích nội tuyến chỉ hoạt động trong Reading view.</p>
+      <h3 id="comments">Bình luận</h3>
+      <div class="snip-block"><pre class="guide-code"><code>This is an %%inline%% comment.
+
+%%
+This is a block comment.
+Block comments can span multiple lines.
+%%</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+      <p>Bình luận chỉ hiện trong chế độ chỉnh sửa. Để ẩn văn bản cả trong các ứng dụng khác, hãy dùng <code>&lt;!-- --&gt;</code>.</p>
+      <h3 id="math">Công thức toán (LaTeX)</h3>
+      <p>Obsidian hiển thị công thức toán bằng MathJax và ký pháp LaTeX. Đặt biểu thức giữa một cặp dấu đô la để hiển thị nội tuyến, hoặc giữa hai cặp dấu đô la để tạo khối.</p>
+      <div class="snip-block"><pre class="guide-code"><code>This is an inline math expression $e^{2i\pi} = 1$.
+
+$$
+\begin{vmatrix}a &amp; b\\ c &amp; d \end{vmatrix}=ad-bc
+$$</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+      <p>Xem <a href="https://www.mathjax.org/" target="_blank" rel="noopener">Tài liệu MathJax</a> để xem cú pháp.</p>
+      <h3 id="mermaid">Sơ đồ Mermaid</h3>
+      <p>Khối mã với ngôn ngữ <code>mermaid</code> hiển thị một sơ đồ. Cú pháp có trong <a href="https://mermaid.js.org/" target="_blank" rel="noopener">Tài liệu Mermaid</a>.</p>
+      <div class="snip-block"><pre class="guide-code"><code>```mermaid
+graph TD
+  Idea --&gt; Note
+  Note --&gt; Link
+```</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+      <h3 id="tables">Bảng</h3>
+      <div class="snip-block"><pre class="guide-code"><code>| First name | Last name |
+| ---------- | --------- |
+| Max | Planck |
+| Marie | Curie |</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+      <p>Dấu hai chấm ở hàng phân cách đặt kiểu căn lề (<code>:--</code>, <code>:--:</code>, <code>--:</code>). Trong bảng, hãy thoát dấu gạch đứng bằng dấu gạch chéo ngược, ví dụ <code>[[Note\|alias]]</code>. Với bảng lớn hơn, hãy dùng <a href="/vi/blog/markdown-table-maker/">Công cụ tạo bảng Markdown</a>.</p>
+      <h3 id="callouts">Các hộp callout</h3>
+      <div class="snip-block"><pre class="guide-code"><code>&gt; [!info] Title
+&gt; Callout text.</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+      <p>Trích dẫn có dòng đầu tiên là <code>[!type]</code> trở thành callout. Tất cả các loại, thu gọn và lồng nhau đều có trong <a href="/vi/blog/obsidian-callout-generator/">trình tạo callout</a>.</p>
+
+      <h2 id="tags-properties">6. Thẻ và thuộc tính</h2>
+      <div class="snip-block"><pre class="guide-code"><code>#inbox
+#inbox/to-read</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+      <p>Theo Obsidian Help, thẻ có thể chứa chữ cái, chữ số, dấu gạch dưới, dấu gạch ngang và dấu gạch chéo, đồng thời cần ít nhất một ký tự không phải số, nên <code>#1984</code> không hợp lệ và <code>#y1984</code> là hợp lệ. Thẻ không phân biệt hoa thường. Dấu gạch chéo tạo cấp bậc, và tìm thẻ cha cũng khớp với các thẻ con.</p>
+      <p>Thuộc tính là một khối YAML ở ngay đầu ghi chú. Thẻ được đặt trong <code>tags</code> thuộc tính dạng danh sách:</p>
+      <div class="snip-block"><pre class="guide-code"><code>---
+tags:
+  - inbox
+aliases:
+  - Doggo
+---</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div>
+      <p>Phần <a href="/vi/blog/obsidian-properties-generator/">trình tạo thuộc tính</a> tạo và kiểm tra khối này. Để liệt kê ghi chú theo thẻ hoặc thuộc tính, xem <a href="/vi/blog/obsidian-dataview-query-builder/">Trình tạo truy vấn Dataview</a>, và để tự động điền các khối này, hãy xem <a href="/vi/blog/obsidian-templater/">Hướng dẫn Templater</a>.</p>
+
+      <h2 id="full-table">7. Bảng tham chiếu đầy đủ</h2>
+      <p>Phần <strong>Kiểu</strong> cho biết cú pháp hoạt động ở đâu. “Chỉ có ở Obsidian” nghĩa là không thuộc CommonMark hay GFM, và các ứng dụng Markdown khác có thể hiển thị nó dưới dạng văn bản thường (theo <a href="https://obsidian.md/help/obsidian-flavored-markdown" target="_blank" rel="noopener">Trang Obsidian Flavored Markdown</a>). “Markdown chuẩn” là <a href="https://spec.commonmark.org/" target="_blank" rel="noopener">Đặc tả CommonMark</a>; “GFM” nằm trong <a href="https://github.github.com/gfm/" target="_blank" rel="noopener">Đặc tả GFM</a>. Cú pháp “Phần mở rộng” khá phổ biến nhưng không thuộc CommonMark. Trên màn hình hẹp, hãy cuộn bảng sang ngang.</p>
+      <div class="docs-table-wrap"><table class="docs-table snip-table">
+<thead><tr><th>Phần tử định dạng</th><th>Cú pháp (sao chép)</th><th>Kiểu</th><th>Hiển thị thành</th></tr></thead><tbody>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Định dạng cơ bản</th></tr>
+<tr><td>hướng dẫn</td><td><div class="snip"><code class="snip-code">## Heading 2</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Markdown tiêu chuẩn</td><td>Tiêu đề cấp 2. Từ một đến sáu ký tự # quyết định cấp.</td></tr>
+<tr><td>Đậm</td><td><div class="snip"><code class="snip-code">**Bold text**</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Markdown tiêu chuẩn</td><td>Chữ đậm</td></tr>
+<tr><td>Nghiêng</td><td><div class="snip"><code class="snip-code">*Italic text*</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Markdown tiêu chuẩn</td><td>Chữ nghiêng</td></tr>
+<tr><td>Đậm và nghiêng</td><td><div class="snip"><code class="snip-code">***Bold and italic text***</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Markdown tiêu chuẩn</td><td>Chữ đậm và nghiêng</td></tr>
+<tr><td>Gạch ngang chữ</td><td><div class="snip"><code class="snip-code">~~Striked out text~~</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Phần mở rộng GFM</td><td>Văn bản có gạch ngang</td></tr>
+<tr><td>Tô sáng</td><td><div class="snip"><code class="snip-code">==Highlighted text==</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Văn bản được tô sáng. Các ứng dụng khác hiển thị các dấu bằng.</td></tr>
+<tr><td>Mã nội tuyến</td><td><div class="snip"><code class="snip-code">`code`</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Markdown tiêu chuẩn</td><td>Văn bản monospace</td></tr>
+<tr><td>Khối mã</td><td><div class="snip"><code class="snip-code">```js
+function fancyAlert(arg) { ... }
+```</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Markdown tiêu chuẩn</td><td>Khối mã, được tô sáng theo ngôn ngữ ghi sau hàng rào mở.</td></tr>
+<tr><td>Khối trích dẫn</td><td><div class="snip"><code class="snip-code">&gt; A quote</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Markdown tiêu chuẩn</td><td>Trích dẫn thụt lề</td></tr>
+<tr><td>Đường kẻ ngang</td><td><div class="snip"><code class="snip-code">---</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Markdown tiêu chuẩn</td><td>Đường kẻ ngang</td></tr>
+<tr><td>Ngắt dòng</td><td><div class="snip"><code class="snip-code">line one&lt;br&gt;line two</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Markdown tiêu chuẩn</td><td>Hai dòng trong một đoạn văn. Hai dấu cách ở cuối dòng cũng được.</td></tr>
+<tr><td>Thoát một ký tự</td><td><div class="snip"><code class="snip-code">\*Not italic\*</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Markdown tiêu chuẩn</td><td>*Không nghiêng* và vẫn thấy các dấu sao</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Danh sách và công việc</th></tr>
+<tr><td>Danh sách dấu đầu dòng</td><td><div class="snip"><code class="snip-code">- First item
+- Second item</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Markdown tiêu chuẩn</td><td>Danh sách dấu đầu dòng</td></tr>
+<tr><td>Danh sách đánh số</td><td><div class="snip"><code class="snip-code">1. First item
+2. Second item</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Markdown tiêu chuẩn</td><td>Danh sách đánh số</td></tr>
+<tr><td>Danh sách lồng nhau</td><td><div class="snip"><code class="snip-code">- Parent
+  - Child</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Markdown tiêu chuẩn</td><td>Danh sách có mục con thụt lề</td></tr>
+<tr><td>Danh sách công việc</td><td><div class="snip"><code class="snip-code">- [ ] To do
+- [x] Done</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Phần mở rộng GFM</td><td>Hộp kiểm: một ô trống, một ô đã chọn</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Liên kết và ID khối</th></tr>
+<tr><td>Liên kết tới ghi chú</td><td><div class="snip"><code class="snip-code">[[Three laws of motion]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Liên kết tới ghi chú có tên đó</td></tr>
+<tr><td>Liên kết với văn bản tùy chỉnh</td><td><div class="snip"><code class="snip-code">[[Artificial Intelligence|AI]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Liên kết hiển thị “AI”</td></tr>
+<tr><td>Liên kết tới tiêu đề</td><td><div class="snip"><code class="snip-code">[[About Obsidian#Links are first-class citizens]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Liên kết tới tiêu đề đó trong ghi chú</td></tr>
+<tr><td>Liên kết tới một tiêu đề trong ghi chú này</td><td><div class="snip"><code class="snip-code">[[#Preview a linked file]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Liên kết tới tiêu đề trong cùng ghi chú</td></tr>
+<tr><td>Liên kết tới khối</td><td><div class="snip"><code class="snip-code">[[2023-01-01#^37066d]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Liên kết tới khối có ID đó</td></tr>
+<tr><td>ID khối</td><td><div class="snip"><code class="snip-code">The quick purple gem dashes through the paragraph. ^37066d</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Đoạn văn. ID không hiển thị trong Reading view.</td></tr>
+<tr><td>Liên kết Markdown tới web</td><td><div class="snip"><code class="snip-code">[Obsidian Help](https://help.obsidian.md)</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Markdown tiêu chuẩn</td><td>Liên kết hiển thị “Obsidian Help”</td></tr>
+<tr><td>Liên kết Markdown tới ghi chú</td><td><div class="snip"><code class="snip-code">[Three laws of motion](Three%20laws%20of%20motion.md)</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Markdown tiêu chuẩn</td><td>Liên kết tới ghi chú có tên chứa dấu cách</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Nhúng</th></tr>
+<tr><td>Nhúng một ghi chú</td><td><div class="snip"><code class="snip-code">![[Internal links]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Toàn bộ ghi chú, hiển thị ngay tại chỗ</td></tr>
+<tr><td>Nhúng một tiêu đề</td><td><div class="snip"><code class="snip-code">![[Internal links#Heading]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Chỉ phần nội dung dưới tiêu đề đó</td></tr>
+<tr><td>Nhúng một khối</td><td><div class="snip"><code class="snip-code">![[Internal links#^blockid]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Chỉ khối đó</td></tr>
+<tr><td>Nhúng ảnh</td><td><div class="snip"><code class="snip-code">![[image.jpg]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Hình ảnh</td></tr>
+<tr><td>Nhúng ảnh, đặt chiều rộng</td><td><div class="snip"><code class="snip-code">![[image.jpg|300]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Ảnh rộng 300, giữ nguyên tỷ lệ gốc</td></tr>
+<tr><td>Nhúng ảnh, chiều rộng và chiều cao</td><td><div class="snip"><code class="snip-code">![[image.jpg|640x480]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Ảnh kích thước 640 x 480</td></tr>
+<tr><td>Nhúng ảnh web, đặt chiều rộng</td><td><div class="snip"><code class="snip-code">![Alt text|100](https://example.com/photo.jpg)</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Ảnh web rộng 100</td></tr>
+<tr><td>Nhúng một trang PDF</td><td><div class="snip"><code class="snip-code">![[Document.pdf#page=3]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>PDF, mở ở trang 3</td></tr>
+<tr><td>Nhúng một trang PDF và chiều cao</td><td><div class="snip"><code class="snip-code">![[Document.pdf#page=3&amp;height=400]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>PDF ở trang 3, khung xem cao 400</td></tr>
+<tr><td>Nhúng âm thanh</td><td><div class="snip"><code class="snip-code">![[file.ogg]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Trình phát âm thanh</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Chú thích cuối trang, bình luận, công thức toán, sơ đồ, bảng, callout</th></tr>
+<tr><td>Chú thích cuối trang</td><td><div class="snip"><code class="snip-code">A claim[^1].
+
+[^1]: The source.</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Phần mở rộng, không thuộc CommonMark</td><td>Dấu đánh số và chú thích ở cuối trang</td></tr>
+<tr><td>Chú thích nội tuyến</td><td><div class="snip"><code class="snip-code">A claim.^[The source.]</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Phần mở rộng, không thuộc CommonMark</td><td>Chú thích cuối trang. Chỉ hoạt động trong Reading view.</td></tr>
+<tr><td>Bình luận nội tuyến</td><td><div class="snip"><code class="snip-code">This is an %%inline%% comment.</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Văn bản không có bình luận trong Reading view</td></tr>
+<tr><td>Bình luận khối</td><td><div class="snip"><code class="snip-code">%%
+This is a block comment.
+It can span lines.
+%%</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Không hiển thị gì trong Reading view</td></tr>
+<tr><td>Bình luận ẩn cho các ứng dụng khác</td><td><div class="snip"><code class="snip-code">&lt;!-- hidden text --&gt;</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Markdown tiêu chuẩn</td><td>Không hiển thị gì, trong Obsidian và trong các ứng dụng hỗ trợ bình luận HTML</td></tr>
+<tr><td>Công thức toán nội tuyến</td><td><div class="snip"><code class="snip-code">$e^{2i\pi} = 1$</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Phần mở rộng, không thuộc CommonMark</td><td>Công thức nằm trong dòng</td></tr>
+<tr><td>Công thức toán dạng khối</td><td><div class="snip"><code class="snip-code">$$
+\begin{vmatrix}a &amp; b\\ c &amp; d \end{vmatrix}=ad-bc
+$$</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Phần mở rộng, không thuộc CommonMark</td><td>Công thức trên một dòng riêng</td></tr>
+<tr><td>Sơ đồ Mermaid</td><td><div class="snip"><code class="snip-code">```mermaid
+graph TD
+  Idea --&gt; Note
+  Note --&gt; Link
+```</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Phần mở rộng, không thuộc CommonMark</td><td>Lưu đồ</td></tr>
+<tr><td>Bảng</td><td><div class="snip"><code class="snip-code">| First name | Last name |
+| ---------- | --------- |
+| Max | Planck |
+| Marie | Curie |</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Phần mở rộng GFM</td><td>Bảng có hàng tiêu đề</td></tr>
+<tr><td>Căn lề cột trong bảng</td><td><div class="snip"><code class="snip-code">Left | Center | Right
+:-- | :--: | --:
+A | B | C</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Phần mở rộng GFM</td><td>Bảng có các cột được căn lề</td></tr>
+<tr><td>Dấu gạch đứng trong ô bảng</td><td><div class="snip"><code class="snip-code">| Link | Image |
+| -- | -- |
+| [[Note\|alias]] | ![[image.jpg\|200]] |</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Bảng có ô chứa liên kết kèm bí danh và ảnh có kích thước</td></tr>
+<tr><td>Hộp callout</td><td><div class="snip"><code class="snip-code">&gt; [!info] Title
+&gt; Callout text.</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Hộp có kiểu dáng và tiêu đề</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Thẻ và thuộc tính</th></tr>
+<tr><td>Thẻ</td><td><div class="snip"><code class="snip-code">#inbox</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Thẻ có thể nhấp</td></tr>
+<tr><td>Thẻ lồng nhau</td><td><div class="snip"><code class="snip-code">#inbox/to-read</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Chỉ có ở Obsidian</td><td>Thẻ trong một cấp bậc</td></tr>
+<tr><td>Thuộc tính</td><td><div class="snip"><code class="snip-code">---
+tags:
+  - inbox
+aliases:
+  - Doggo
+---</code> <button type="button" class="btn-secondary snip-copy" hidden>Sao chép</button></div></td><td>Phần mở rộng, không thuộc CommonMark</td><td>Bảng thuộc tính ở đầu ghi chú</td></tr>
+</tbody></table></div>
+
+      <h2 id="not-rendering">8. Vì sao cú pháp của tôi không hiển thị?</h2>
+      <ul>
+        <li><strong>Danh sách hoặc bảng hiển thị thành văn bản thường.</strong> Hãy để một dòng trống ở phía trước. CommonMark nói rằng danh sách có thứ tự chỉ có thể ngắt một đoạn văn nếu bắt đầu từ 1, và đặc tả GFM nói rằng bảng kết thúc ở dòng trống đầu tiên hoặc khi một khối khác bắt đầu, nên chừa dòng trống ở trước là thói quen an toàn. ID khối trên danh sách, trích dẫn, callout hoặc bảng cũng cần có dòng trống xung quanh.</li>
+        <li><strong>Ô trong bảng bị ngắt ở dấu gạch đứng.</strong> Escape nó thành <code>\|</code>, như trong <code>[[Note\|alias]]</code> hoặc <code>![[image.jpg\|200]]</code>.</li>
+        <li><strong>Tô sáng, wikilink hoặc bình luận hiển thị sai ở nơi khác.</strong> Chúng là cú pháp riêng của Obsidian. Các ứng dụng khác có thể hiển thị <code>==text==</code>, <code>[[Note]]</code> và <code>%%comment%%</code> dưới dạng văn bản thường. Dùng <code>&lt;!-- --&gt;</code> để ẩn văn bản ở mọi nơi.</li>
+        <li><strong>Liên kết tiêu đề không dẫn đến đâu.</strong> Gõ liên kết dưới dạng <code>[[Note#</code> và chọn tiêu đề từ các gợi ý, hoặc tìm bằng <code>[[## header]]</code>, để văn bản khớp với tiêu đề. Hãy sửa liên kết nếu bạn đổi tên tiêu đề.</li>
+        <li><strong>Hiển thị đúng ở chế độ này nhưng không đúng ở chế độ kia.</strong> Chú thích cuối trang nội tuyến chỉ hoạt động trong Reading view. Bình luận chỉ hiện trong chế độ chỉnh sửa, và <code>%%</code> bình luận khối sẽ ẩn phần còn lại của ghi chú trong Reading view. Obsidian Help cũng nói rằng Source mode và Live Preview có thể hiển thị tô sáng mã khác nhau.</li>
+        <li><strong>Markdown bên trong HTML vẫn là văn bản thường.</strong> Obsidian không hiển thị Markdown bên trong <code>&lt;div&gt;</code>, <code>&lt;span&gt;</code>, <code>&lt;table&gt;</code> hoặc các thẻ HTML khác.</li>
+        <li><strong>Các dòng dính vào nhau.</strong> Reading view gộp các dấu xuống dòng đơn trừ khi bạn thêm hai dấu cách ở cuối dòng, <code>&lt;br&gt;</code> hoặc tắt Strict line breaks.</li>
+        <li><strong>“1.” biến thành danh sách.</strong> Thoát dấu chấm: <code>1\. text</code>.</li>
+        <li><strong>Thẻ bị từ chối.</strong> Thẻ chỉ gồm chữ số là không hợp lệ; hãy thêm một chữ cái.</li>
+      </ul>
+
+      <h2 id="capture">9. Ghi nhanh vào các định dạng này từ iPhone hoặc Mac</h2>
+      <p>Vox.md lưu văn bản và bản phiên âm giọng nói trên thiết bị dưới dạng ghi chú Markdown thường trong thư mục vault bạn chọn, nên mọi thứ trên trang này đều áp dụng cho chúng. Trang này không khẳng định Vox.md tự thêm các định dạng này: hãy thêm cú pháp trong Obsidian sau đó, hoặc dán từ trang này. Về cách thiết lập, xem <a href="/vi/blog/voice-notes-to-obsidian-iphone/">lưu ghi chú giọng nói iPhone vào Obsidian</a> và <a href="/vi/blog/obsidian-quick-capture-iphone/">Các cách thu âm trên iPhone cho Obsidian</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Ghi nhanh thẳng vào Markdown với Vox.md</h2>
+        <p>Vox.md chép lời ngay trên thiết bị của bạn và lưu Markdown vào kho Obsidian. Ghi âm, chép lời và ghi nhanh cần Vox.md Unlimited: gói đăng ký hằng tuần hoặc hằng năm với 7 ngày dùng thử miễn phí cho tài khoản đủ điều kiện, hoặc mua một lần trọn đời. App Store hiển thị giá theo khu vực của bạn.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_vi_10b597d829ae">Tải Vox.md miễn phí</a></p>
+        <p>Bảng tra nhanh ở trên hoạt động đầy đủ mà không cần ứng dụng.</p>
+      </section>
+
+      <h2 id="faq">10. Câu hỏi thường gặp</h2>
+      <h3>Obsidian có dùng Markdown chuẩn không?</h3>
+      <p>Có. Obsidian Help cho biết nó hỗ trợ CommonMark, GitHub Flavored Markdown và LaTeX, đồng thời bổ sung cú pháp riêng như liên kết nội bộ, bình luận và tô sáng.</p>
+      <h3>Làm thế nào để tô sáng văn bản?</h3>
+      <p>Bao quanh bằng hai dấu bằng: <code>==Highlighted text==</code>. Đây là cú pháp riêng của Obsidian, nên các ứng dụng khác có thể hiển thị các dấu bằng.</p>
+      <h3>Làm thế nào để thêm bình luận không hiển thị?</h3>
+      <p>Dùng <code>%%comment%%</code> nội tuyến, hoặc đặt <code>%%</code> trên một dòng ở trước và sau một khối. Chỉ hiện trong chế độ chỉnh sửa. Dùng <code>&lt;!-- --&gt;</code> để ẩn văn bản cả trong các ứng dụng khác.</p>
+      <h3>Làm thế nào để liên kết tới một tiêu đề?</h3>
+      <p>Ghi <code>[[Note name#Heading text]]</code>. Dùng <code>[[#Heading text]]</code> cho tiêu đề trong cùng ghi chú, và <code>[[Note#^block-id]]</code> cho một khối.</p>
+      <h3>Obsidian có hỗ trợ LaTeX không?</h3>
+      <p>Có, thông qua MathJax: <code>$...$</code> nội tuyến và <code>$$...$$</code> cho một khối.</p>
+      <h3>Phím tắt cho chữ đậm và chữ nghiêng là gì?</h3>
+      <p>Trang Editing shortcuts của Obsidian Help liệt kê <code>Cmd+B</code> cho chữ đậm và <code>Cmd+I</code> cho chữ nghiêng trên macOS. Trang đó không liệt kê phím tắt tương đương trên Windows hay Linux; hãy xem danh sách phím tắt trong Settings ở đó.</p>
+
+      <nav class="toc" aria-label="Hướng dẫn liên quan" id="related"><div class="toc-title">Tiếp tục</div><ul>
+        <li><a href="/vi/blog/obsidian-callout-generator/">Trình tạo callout Obsidian</a></li>
+        <li><a href="/vi/blog/markdown-table-maker/">Công cụ tạo bảng Markdown</a></li>
+        <li><a href="/vi/blog/markdown-checklist-maker/">Trình tạo danh sách kiểm Markdown</a></li>
+        <li><a href="/vi/blog/obsidian-properties-generator/">Trình tạo thuộc tính Obsidian</a></li>
+        <li><a href="/vi/blog/obsidian-dataview-query-builder/">Trình tạo truy vấn Dataview</a></li>
+        <li><a href="/vi/blog/obsidian-tasks-query-builder/">Trình tạo truy vấn công việc</a></li>
+        <li><a href="/vi/blog/obsidian-templater/">Mẫu Templater</a></li>
+        <li><a href="/vi/blog/obsidian-uri-builder/">Trình tạo URI Obsidian</a></li>
+        <li><a href="/vi/blog/obsidian-quick-capture-iphone/">Các cách thu âm trên iPhone cho Obsidian</a></li>
+      </ul></nav>
+<style>
+.snip { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0; }
+.snip-code { display: block; flex: 1 1 auto; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.snip-table .snip-code { min-width: 14rem; }
+.snip-block { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; }
+.snip-block .guide-code { flex: 1 1 auto; min-width: 0; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.snip-copy { font: inherit; font-size: 14px; min-height: 44px; min-width: 44px; padding: 0 12px; cursor: pointer; }
+.snip-copy[hidden] { display: none; }
+.snip-table { min-width: 44rem; }
+.snip-table .snip-group th { text-align: start; background: var(--card); }
+.snip-table td, .snip-table th { vertical-align: top; }
+.snip-status { position: fixed; inset-inline-start: 12px; bottom: 12px; padding: 8px 14px; background: var(--ink); color: var(--paper); border-radius: 10px; z-index: 20; }
+.snip-status[hidden] { display: none; }
+</style>
+<p class="snip-status" id="snip-status" role="status" hidden></p>
+<div hidden id="snip-messages">
+  <span data-message="copied">Đã sao chép vào clipboard.</span>
+  <span data-message="copy-failed">Sao chép không thành công. Hãy chọn văn bản và tự sao chép.</span>
+</div>
+<script>
+/* Copy buttons for every snippet. Runs locally: no network requests. */
+(function () {
+  var status = document.getElementById('snip-status');
+  var timer = null;
+  function message(name) {
+    var el = document.querySelector('#snip-messages [data-message="' + name + '"]');
+    return el ? el.textContent : '';
+  }
+  function say(text) {
+    status.hidden = false;
+    status.textContent = '';
+    window.setTimeout(function () { status.textContent = text; }, 30);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(function () { status.hidden = true; }, 2500);
+  }
+  function fallback(code) {
+    var range = document.createRange();
+    range.selectNodeContents(code);
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    say(message(ok ? 'copied' : 'copy-failed'));
+  }
+  function copy(button) {
+    var holder = button.parentNode;
+    var code = holder.querySelector('code');
+    if (!code) return;
+    var text = code.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, function () { fallback(code); });
+    } else {
+      fallback(code);
+    }
+  }
+  var buttons = document.querySelectorAll('.snip-copy');
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].hidden = false;
+    buttons[i].addEventListener('click', function (event) { copy(event.currentTarget); });
+  }
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/vi/">Trang chủ</a></li>
+        <li><a href="/vi/docs/">Tài liệu</a></li>
+        <li><a href="/vi/blog/">Hướng dẫn</a></li>
+        <li><a href="/vi/compare/">So sánh</a></li>
+        <li><a href="/vi/privacy">Quyền riêng tư</a></li>
+        <li><a href="/vi/terms">Điều khoản</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Hỗ trợ</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_vi_10b597d829ae">App Store</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Ghi nhanh cho ghi chú cục bộ · Không tải nội dung lên.</div>
+    </div>
+  <details class="language-switcher"><summary>Ngôn ngữ</summary><ul><li><a href="/blog/obsidian-markdown-cheat-sheet/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-markdown-cheat-sheet/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-markdown-cheat-sheet/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-markdown-cheat-sheet/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-markdown-cheat-sheet/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-markdown-cheat-sheet/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-markdown-cheat-sheet/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-markdown-cheat-sheet/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-markdown-cheat-sheet/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-markdown-cheat-sheet/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-markdown-cheat-sheet/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-markdown-cheat-sheet/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-markdown-cheat-sheet/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-markdown-cheat-sheet/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-markdown-cheat-sheet/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-markdown-cheat-sheet/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-markdown-cheat-sheet/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-markdown-cheat-sheet/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-markdown-cheat-sheet/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-markdown-cheat-sheet/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-markdown-cheat-sheet/" lang="vi" hreflang="vi" aria-current="page">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
