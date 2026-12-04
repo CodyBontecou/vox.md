@@ -402,6 +402,14 @@ struct MetaSettingsView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settings.familyUpgradeButton")
+                } else if usageTracker.hasBetaBuildAccessOnly {
+                    // Beta builds unlock Unlimited, and App Review runs in the
+                    // same sandbox: keep the plans and purchases reachable (#307).
+                    Button { showPaywall = true } label: {
+                        planRowLabel(value: String(localized: "View Plans"), showsChevron: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("settings.betaViewPlansButton")
                 } else {
                     planRowLabel(value: nil, showsChevron: false)
                         .accessibilityElement(children: .combine)

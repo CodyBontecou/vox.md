@@ -98,6 +98,11 @@ struct PaywallView: View {
                 if !isAccessGate { dismiss() }
             }
         }
+        // In a beta build `hasUnlocked` is already true, so a sandbox purchase
+        // (e.g. by App Review) only shows up as a new real entitlement (#307).
+        .onChange(of: usageTracker.hasEntitledUnlimitedAccess) { _, entitled in
+            if entitled && !isAccessGate { dismiss() }
+        }
     }
 
     private var plans: some View {
