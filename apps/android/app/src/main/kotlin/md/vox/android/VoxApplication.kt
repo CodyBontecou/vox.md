@@ -30,6 +30,7 @@ class VoxApplication : Application(), Configuration.Provider {
         )
         URLDeliveryWorker.schedule(this)
         CaptureDrainWorker.schedule(this)
+        CaptureDrainWorker.scheduleOnLaunch(this)
         RecordingRetentionWorker.scheduleSweep(this)
     }
 }
