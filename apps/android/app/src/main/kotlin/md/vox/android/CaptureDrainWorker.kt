@@ -39,7 +39,9 @@ class CaptureDrainWorker(
     }
 }
 
-internal fun shouldRetryCaptureDrain(summary: CaptureDrainSummary): Boolean = summary.retryable > 0
+/** Success only when nothing the drain should deliver is still queued. */
+internal fun shouldRetryCaptureDrain(summary: CaptureDrainSummary): Boolean =
+    summary.retryable > 0 || summary.remaining > 0
 
 class VoxWorkerFactory(
     private val repository: () -> CaptureRepository,

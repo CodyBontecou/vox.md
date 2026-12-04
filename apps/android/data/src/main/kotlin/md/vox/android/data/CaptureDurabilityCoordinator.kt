@@ -37,6 +37,10 @@ internal class CaptureDurabilityCoordinator(
             if (leases.isCurrent(requestID, token, now) is LeasePlan.Current) action() else null
         }
 
+    /** Process death clears only Room ownership; the journal resumes from its last durable state. */
+    fun releaseOrphanedLeases(): Int =
+        store.withRootMutationLock { leases.releaseOrphaned() }
+
     /** Expiry clears only Room ownership. It never appends a journal event. */
     fun clearExpiredLeases(nowEpochMillis: Long): LeaseClearResult =
         store.withRootMutationLock { leases.clearExpired(nowEpochMillis) }
