@@ -339,6 +339,13 @@ final class CaptureImageDescriptionTests: XCTestCase {
         XCTAssertThrowsError(try SecureCaptureFileIO.read(relativePath: "photo.png", rootURL: root, maximumByteCount: 2))
         XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("photo.png")), bytes)
     }
+
+    func testObsidianEmbedEscapesTheAlias() {
+        XCTAssertEqual(CaptureImageDescription.obsidianEmbed(path: "attachments/a.png"), "![[attachments/a.png]]")
+        XCTAssertEqual(CaptureImageDescription.obsidianEmbed(path: "a.png", alias: "  "), "![[a.png]]")
+        XCTAssertEqual(CaptureImageDescription.obsidianEmbed(path: "a].png", alias: "x|y]z\nw"),
+                       "![[a\\].png|x\\|y\\]z w]]")
+    }
 }
 
 private actor ImageDescriberFixture: CaptureImageDescribing {

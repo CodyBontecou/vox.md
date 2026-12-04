@@ -4506,6 +4506,12 @@ extension QuickCaptureViewModel {
                     if let described = CaptureImageDescription.markdownEmbed(path: image.path, description: image.altText),
                        image.altTextOrigin == .generated {
                         embeds[image.index] = described
+                    } else if image.altTextOrigin == .provided {
+                        // Keep the user's own text, as a saved capture does: `![[photo.jpg|My caption]]`.
+                        embeds[image.index] = CaptureImageDescription.obsidianEmbed(
+                            path: names[image.index],
+                            alias: image.altText
+                        )
                     } else if CaptureAltTextOrigin.needsDescription(text: image.altText, origin: image.altTextOrigin) {
                         toDescribe.append(image)
                     }

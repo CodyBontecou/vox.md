@@ -209,6 +209,26 @@ struct LiveNoteImageDescriptionTests {
         #expect(await describer.requests.count == 1)
     }
 
+    @Test func providedAltTextIsKeptAndNotDescribed() async throws {
+        let describer = LiveNoteImageDescriber(result: "A cat on a windowsill.")
+        let fixture = try await makeFixture(describer: describer)
+        defer { fixture.tearDown() }
+        let model = fixture.model
+
+        await model.stageImage(
+            data: Data([1, 2, 3]), filename: "photo.png", contentTypeIdentifier: "public.png",
+            altText: "My cat | asleep"
+        )
+        await model.liveNoteImageDescriptionTask?.value
+
+        #expect(model.draft.text.contains("![[photo.png|My cat \\| asleep]]"), "\(model.draft.text)")
+        #expect(!model.draft.text.contains("![[photo.png]]"))
+        #expect(!model.draft.text.contains("A cat on a windowsill."))
+        #expect(await describer.requests.isEmpty)
+        await model.liveNote?.flush()
+        #expect(try fixture.noteOnDisk().contains("![[photo.png|My cat \\| asleep]]"))
+    }
+
     @Test func embedLineReplacement() {
         let text = "intro\n\n![[a.png]]\n\n![[b.png]]\n"
         #expect(QuickCaptureViewModel.replacingLiveNoteEmbedLine("![[a.png]]", with: "![A](attachments/a.png)", in: text)
