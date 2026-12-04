@@ -547,10 +547,10 @@ struct QuickCaptureView: View {
                     thumbPathLine
                 }
                 .padding(.horizontal, Geist.Spacing.two)
-                // The whole row scrolls sideways as one strip (#236): Speak
-                // and Record new ride with the pins, "•••" and Hide keyboard.
-                // The strip pads its own ends so the controls scroll out
-                // to the screen edge.
+                // Speak and Record new stay pinned in their corner (#312);
+                // the pins, "•••" and Hide keyboard scroll sideways beside
+                // them as one strip (#236). The strip pads its own ends so
+                // the controls scroll out to the screen edge.
                 thumbScrollingBar
             }
             .padding(.top, Geist.Spacing.one)
@@ -2538,7 +2538,8 @@ struct QuickCaptureView: View {
         case speak, recordNew, hideKeyboard, more, divider, pins
     }
 
-    /// The thumb layout's scrolling bottom bar, start to end (#236 on #252).
+    /// The thumb layout's bottom bar, start to end (#236 on #252). Speak and
+    /// Record new are pinned at their end (#312); the rest scrolls.
     static func thumbStripOrder(railIsTrailing: Bool) -> [ThumbStripItem] {
         let placesLeading = quickActionsPlaceControlsLeading(
             usesThumbLayout: true, railIsTrailing: railIsTrailing
@@ -5277,10 +5278,11 @@ private struct NoteRecordingProbeID: Equatable {
     let text: String
 }
 
-/// Speak's press handling. In the thumb layout Speak rides in the scrolling
-/// bottom bar (#236), so it takes a tap and a long press that both give way
-/// once the finger moves: a drag that starts on Speak scrolls the bar and no
-/// longer counts as a tap, so it never starts a recording. Elsewhere Speak
+/// Speak's press handling. In the thumb layout Speak sits pinned beside the
+/// scrolling bottom bar (#236, #312), so it takes a tap and a long press that
+/// both give way once the finger moves: a swipe that starts on Speak, aimed
+/// at the strip next to it, no longer counts as a tap, so it never starts a
+/// recording. Elsewhere Speak
 /// keeps the zero-distance drag, where releasing after any drag still taps.
 private struct SpeakPressGestures<Press: Gesture>: ViewModifier {
     let scrollsWithBar: Bool
