@@ -28,6 +28,11 @@ enum CapturePreferenceKeys {
     /// edge, Speak in the bottom corner, no header. Absent means on
     /// (`CaptureThumbLayout.defaultValue`).
     static let thumbLayout = "capture.layout.thumbRail.v1"
+    /// Document scan output (#352): PDF page size (`DocumentScanPageSize` raw
+    /// value), JPEG quality (0...1) and whether recognized text is added.
+    static let scanPageSize = "capture.scan.pageSize.v1"
+    static let scanJPEGQuality = "capture.scan.jpegQuality.v1"
+    static let scanRecognizesText = "capture.scan.recognizesText.v1"
     /// Pre-3.0 rail keys, read once to restore the rail for users who had it open.
     static let legacyPresetQuickAccessRailExpanded = "capture.presets.quickAccess.railExpanded.v1"
     static let legacyPresetQuickAccessRailSide = "capture.presets.quickAccess.railSide.v1"
@@ -724,6 +729,28 @@ struct CaptureToolbarSettingsView: View {
             }
 
             Section {
+                Picker("Page Size", selection: $scanPageSize) {
+                    ForEach(DocumentScanPageSize.allCases) { size in
+                        Text(size.title).tag(size.rawValue)
+                    }
+                }
+                .accessibilityIdentifier("capture_scan_page_size")
+                Picker("JPEG Quality", selection: $scanJPEGQuality) {
+                    ForEach(DocumentScanOptions.jpegQualityChoices, id: \.self) { quality in
+                        Text(verbatim: "\(Int((quality * 100).rounded()))%").tag(quality)
+                    }
+                }
+                .accessibilityIdentifier("capture_scan_jpeg_quality")
+                Toggle("Recognize Text", isOn: $scanRecognizesText)
+                    .tint(Geist.Palette.gray1000)
+                    .accessibilityIdentifier("capture_scan_recognize_text")
+            } header: {
+                Text("Scans")
+            } footer: {
+                Text("Exact Size makes each PDF page match the scanned document with no border; Letter and A4 center it on a page with a margin. Turn off Recognize Text to keep recognized text out of the note.")
+            }
+
+            Section {
                 Button("Reset Quick Actions", role: .destructive) {
                     preferences.reset()
                 }
@@ -798,6 +825,15 @@ struct CaptureToolbarSettingsView: View {
 
     @AppStorage(CapturePreferenceKeys.thumbLayout)
     private var usesThumbLayout = CaptureThumbLayout.defaultValue
+
+    @AppStorage(CapturePreferenceKeys.scanPageSize)
+    private var scanPageSize = DocumentScanPageSize.letter.rawValue
+
+    @AppStorage(CapturePreferenceKeys.scanJPEGQuality)
+    private var scanJPEGQuality = Double(DocumentScanOptions.defaultJPEGQuality)
+
+    @AppStorage(CapturePreferenceKeys.scanRecognizesText)
+    private var scanRecognizesText = true
 
     private var presetSendConfirmationBinding: Binding<Bool> {
         Binding(
