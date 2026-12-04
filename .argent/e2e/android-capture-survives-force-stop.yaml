@@ -1,0 +1,78 @@
+# A capture interrupted by process death finishes on the next launch (#232). Closing a note
+# with New and force-stopping Vox.md about half a second later left the capture mid-delivery
+# with its worker lease in Room. Nothing released the lease, so the capture read as busy for
+# ten minutes and stayed "Saving…" across relaunches (seen on API 35 emulators during
+# back-to-back e2e runs). Now launch releases leases no live worker holds and the drain
+# finishes the capture.
+#
+# Contract:
+#  - The force-stop lands while the capture is still in the app's durable queue (the
+#    type-close-and-kill step fails otherwise, so a pass always exercised the interruption).
+#  - After relaunch, with no user action, the note with the typed words is written to the
+#    vault's Inbox within 90 s.
+#  - Activity then lists it as saved, not as "Saving <words>." (what the pre-fix build shows).
+#
+# Prerequisites: debug md.vox.android (run-as reads its queue) with onboarding finished on
+#   the "Vox QA" folder (/sdcard/Vox QA, granted through SAF); Inbox is the selected route
+#   and the composer is on a blank Inbox note; English UI; a free capture left (the free
+#   allowance is 10 per install) or unlimited access. Name the emulator for the scripts in
+#   .argent/e2e/.vox-e2e-android-device (see scripts/vox-android.mjs).
+# Side effects: adds 3000 empty filler-*.txt files to /sdcard/Vox QA/Inbox once (a large
+#   folder makes delivery take ~1 s, so the kill reliably lands mid-delivery), writes one
+#   Inbox/<timestamp>.md note, force-stops the app.
+# Coordinate exception: type-close-and-kill types, taps New and kills in one on-device
+#   shell, tapping New at its layout position; see the script's header for why.
+version: 2
+requires:
+  platform: android
+vars:
+  NOTE_TEXT: Force stop keeps this capture
+steps:
+  - script:
+      path: scripts/android-capture-process-death.mjs
+      timeout: 120000
+      env:
+        STEP: seed
+  - script:
+      path: scripts/android-capture-process-death.mjs
+      env:
+        STEP: mark
+  - echo: Restart Vox.md; expect the capture composer on a blank Inbox note
+  - launch: md.vox.android
+  - await: { visible: { id: capture-editor }, timeout: 20000 }
+  - await: { idle: true }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" } }
+  - echo: Blank Inbox note; focus the editor, then type the note, tap New and
+      force-stop 0.5 s later; expect the capture still in the app's queue
+  - tap: { text: Capture Text }
+  - script:
+      path: scripts/android-capture-process-death.mjs
+      env:
+        STEP: type-close-and-kill
+        TEXT: "{{var:NOTE_TEXT}}"
+  - echo: Relaunch after the force-stop; expect the composer, then the interrupted
+      capture written to the vault without any user action
+  - launch: md.vox.android
+  - await: { visible: { id: capture-editor }, timeout: 20000 }
+  - await: { idle: true }
+  - script:
+      path: scripts/android-capture-process-death.mjs
+      timeout: 100000
+      env:
+        STEP: verify
+        TEXT: "{{var:NOTE_TEXT}}"
+        TIMEOUT_MS: "90000"
+  - echo: Note is in the vault; tap Done to show the header tools; expect the
+      Activity button
+  - tap: { text: Done }
+  - await: { visible: { id: capture-activity } }
+  - echo: Open Activity; expect no capture still Saving (the interrupted one shows
+      as saved)
+  - tap: { text: Activity }
+  - await: { visible: { id: activity-library } }
+  - await: { idle: true }
+  - await: { visible: { text: Capture saved } }
+  # No visible-first step: on the fixed build the row never reads "Saving …" by the time
+  # Activity opens. On the pre-fix build this exact row text was visible here (the run
+  # already fails at verify there); the check guards a stale history in the UI.
+  - await: { hidden: { text: Saving Force stop keeps this capture } }

@@ -27,15 +27,26 @@ class CaptureDrainWorker(
 
     companion object {
         private const val UNIQUE_NAME = "capture-durable-drain-v1"
+        private const val LAUNCH_UNIQUE_NAME = "capture-durable-drain-launch-v1"
         private const val MAX_ITEMS_PER_RUN = 16
 
         fun schedule(context: Context) {
-            val request = OneTimeWorkRequestBuilder<CaptureDrainWorker>()
-                .setConstraints(Constraints.Builder().setRequiresStorageNotLow(true).build())
-                .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
-                .build()
-            WorkManager.getInstance(context).enqueueUniqueWork(UNIQUE_NAME, ExistingWorkPolicy.KEEP, request)
+            WorkManager.getInstance(context).enqueueUniqueWork(UNIQUE_NAME, ExistingWorkPolicy.KEEP, request())
         }
+
+        /**
+         * App launch: drain now. The regular drain may be waiting out a long retry backoff
+         * (KEEP leaves it there), and captures a process death interrupted should resume on
+         * the next launch, not hours later. REPLACE only ever replaces an earlier launch drain.
+         */
+        fun scheduleOnLaunch(context: Context) {
+            WorkManager.getInstance(context).enqueueUniqueWork(LAUNCH_UNIQUE_NAME, ExistingWorkPolicy.REPLACE, request())
+        }
+
+        private fun request() = OneTimeWorkRequestBuilder<CaptureDrainWorker>()
+            .setConstraints(Constraints.Builder().setRequiresStorageNotLow(true).build())
+            .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+            .build()
     }
 }
 
