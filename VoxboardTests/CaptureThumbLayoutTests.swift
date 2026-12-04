@@ -162,8 +162,9 @@ final class CaptureThumbLayoutTests: XCTestCase {
         )
     }
 
-    /// #236 on #252: the whole bottom bar scrolls as one strip. Speak keeps
-    /// the outer corner under the rail, and the rest mirrors with the rail.
+    /// #236 on #252: the bottom bar's controls scroll as one strip. Speak
+    /// keeps the outer corner under the rail, and the rest mirrors with the
+    /// rail.
     func testBottomBarStripOrderFollowsTheRail() {
         XCTAssertEqual(
             QuickCaptureView.thumbStripOrder(railIsTrailing: false),
@@ -181,5 +182,21 @@ final class CaptureThumbLayoutTests: XCTestCase {
             CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: false),
             [.pins, .divider, .more, .hideKeyboard, .corner]
         )
+    }
+
+    /// #312: Speak and Record new (the corner) are pinned outside the
+    /// scrolling strip, on either side, and never appear in it again.
+    func testCornerIsPinnedOutsideTheScrollingStrip() {
+        XCTAssertEqual(
+            CaptureEditorToolbar.scrollingSlots(placesControlsLeading: true),
+            [.hideKeyboard, .more, .divider, .pins]
+        )
+        XCTAssertEqual(
+            CaptureEditorToolbar.scrollingSlots(placesControlsLeading: false),
+            [.pins, .divider, .more, .hideKeyboard]
+        )
+        for leading in [true, false] {
+            XCTAssertFalse(CaptureEditorToolbar.scrollingSlots(placesControlsLeading: leading).contains(.corner))
+        }
     }
 }

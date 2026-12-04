@@ -1,0 +1,123 @@
+# #312: Speak is pinned outside the bottom bar's sliding strip. Thumb layout
+# (phone), rail on the left: scroll the strip ("•••" and the pins) to its
+# end, check Speak and Record new are still in their corner, then tap Speak
+# and check it starts a recording; stop it and expect the idle composer.
+#
+# Prerequisites: iOS simulator (iPhone-size, e.g. iPhone 17, so the strip is
+#   wider than what the corner leaves) with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed. The one-time microphone and
+#   speech-recognition prompts answered "Allow" once on this simulator (the
+#   settings-permissions grant below does not always suppress them).
+#   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault and opens
+#   its "Project sync" note, so Record new shows beside Speak.
+# Side effects: one more "Project sync" entry in today's Meetings note per run
+#   (demo seed), and one short recording into the demo note (queued for
+#   transcription on simulators without Apple Speech).
+# Selectors: checks use stable ids through raw `tool: await-ui-element` (the
+#   runner's native tree does not carry the composer's SwiftUI ids). The
+#   swipes are raw coordinates along the bottom bar's chips row (y 0.905).
+#   Coordinate taps: Speak (capture_voice_recording) at its pinned corner and
+#   the dock's Stop (capture_recording_stop_send), centres from `describe` on
+#   iPhone 17; the runner cannot resolve those ids. Each tap is followed by a
+#   check that the expected state appeared.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Grant the microphone, then launch Vox.md (DEBUG) with the demo vault,
+      thumb layout, rail on the left. Expect Speak and Record new in the corner
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - left
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_speak_record_new_note
+      timeoutMs: 15000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_quick_action_tag
+      timeoutMs: 3000
+  - echo: Swipe the strip left to its end. Expect the last pin (Tag) to show
+      and Speak and Record new to stay put
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args: { fromX: 0.9, fromY: 0.905, toX: 0.45, toY: 0.905, durationMs: 300 }
+        - tool: gesture-swipe
+          args: { fromX: 0.9, fromY: 0.905, toX: 0.45, toY: 0.905, durationMs: 300 }
+        - tool: gesture-swipe
+          args: { fromX: 0.9, fromY: 0.905, toX: 0.45, toY: 0.905, durationMs: 300 }
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_action_tag
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 3000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_speak_record_new_note
+      timeoutMs: 3000
+  - echo: Strip at its end. Tap Speak. Expect the recording dock with Stop
+  # Coordinate tap: Speak (capture_voice_recording), see header.
+  - tool: gesture-tap
+    args:
+      x: 0.1
+      y: 0.9
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_recording_stop_send
+      timeoutMs: 15000
+  - await: { idle: true }
+  - echo: Recording. Tap Stop. Expect the dock gone and Speak back
+  # Coordinate tap: Stop (capture_recording_stop_send), see header.
+  - tool: gesture-tap
+    args:
+      x: 0.139
+      y: 0.909
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_recording_stop_send
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 10000
