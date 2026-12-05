@@ -150,7 +150,8 @@ final class QuickCaptureViewModel {
     private var draftReplacementWaiters: [CheckedContinuation<Void, Never>] = []
     /// The Live Notes first save started by itself after a pause, as opposed
     /// to New note or a Remote-only Send, which replace the draft afterwards.
-    private var isAutoFirstSaveInFlight = false
+    /// Internal so tests can hold a first save "in flight" (#311).
+    var isAutoFirstSaveInFlight = false
     /// UTF-16 offset of the writer's cursor when the current recording
     /// started; its transcript is inserted there instead of at the end.
     private var recordedTranscriptInsertionOffset: Int?

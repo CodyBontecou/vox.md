@@ -415,4 +415,29 @@ struct AutosaveSettingTests {
         #expect(model.liveNote?.binding.relativePath == "Inbox/Earlier.md", "the open note stays")
         #expect(model.draft.text.contains("Radiator Tuesday"), "the unsaved words survive")
     }
+
+    /// A first save is writing and the caller is cancelled: New note stops
+    /// waiting at once instead of spinning on the main actor (#311).
+    @Test func newNoteCancelledWhileAFirstSaveWritesReturnsAndChangesNothing() async throws {
+        let fixture = try await makeFixture()
+        defer { fixture.tearDown() }
+        let model = fixture.model
+        await openEarlierNote(fixture)
+        await model.liveNote?.flush()
+        model.isSubmitting = true
+        model.isAutoFirstSaveInFlight = true
+        let draftID = model.draft.id
+
+        let task = Task { @MainActor in
+            withUnsafeCurrentTask { $0?.cancel() }
+            await model.startNewNote()
+        }
+        await task.value
+
+        #expect(model.liveNote?.binding.relativePath == "Inbox/Earlier.md", "the note stays open")
+        #expect(model.draft.id == draftID)
+        #expect(model.lastClosedNote == nil)
+        model.isSubmitting = false
+        model.isAutoFirstSaveInFlight = false
+    }
 }
