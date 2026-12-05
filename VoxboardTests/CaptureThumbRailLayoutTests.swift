@@ -17,10 +17,12 @@ final class CaptureThumbRailLayoutTests: XCTestCase {
 
     func testMovingSkipsRemovedButtons() {
         var stored = CaptureThumbRailLayout.removing(.settings, from: "")
-        stored = CaptureThumbRailLayout.moving(.activity, by: -1, in: stored)
-        XCTAssertEqual(CaptureThumbRailLayout.shown(from: stored), [.activity, .format, .files, .attach])
+        XCTAssertEqual(CaptureThumbRailLayout.shown(from: stored).count, 5)
+        stored = CaptureThumbRailLayout.removing(.activity, from: "")
+        stored = CaptureThumbRailLayout.moving(.files, by: -1, in: stored)
+        XCTAssertEqual(CaptureThumbRailLayout.shown(from: stored), [.format, .settings, .files, .attach])
         stored = CaptureThumbRailLayout.moving(.format, by: 1, in: stored)
-        XCTAssertEqual(CaptureThumbRailLayout.shown(from: stored), [.activity, .files, .format, .attach])
+        XCTAssertEqual(CaptureThumbRailLayout.shown(from: stored), [.settings, .format, .files, .attach])
     }
 
     func testMovingPastEndsDoesNothing() {
