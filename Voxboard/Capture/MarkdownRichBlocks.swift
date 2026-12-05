@@ -4,10 +4,9 @@ import SwiftUI
 import UIKit
 
 /// Obsidian-style live preview for the formatted editor: YAML frontmatter
-/// shows as a Properties panel and image and video embed lines
-/// (`![](photo.jpg)`, `![[clip.mov]]`) as a viewer or player. Recordings
-/// (`![[clip.m4a]]`) stay plain Markdown; the capture bar's Play replays them
-/// (#206). The Markdown itself is never changed; a block shows its source
+/// shows as a Properties panel and image, video and audio embed lines
+/// (`![](photo.jpg)`, `![[clip.mov]]`, `![[clip.m4a]]`) as a viewer or
+/// player; recordings get a compact audio card (#385). The Markdown itself is never changed; a block shows its source
 /// again while the caret is inside it.
 enum MarkdownRichBlocks {
     struct Property: Equatable {
@@ -308,6 +307,135 @@ final class MarkdownVideoEmbedView: MarkdownRichCardView {
 
     override func removeFromSuperview() {
         player?.pause()
+        super.removeFromSuperview()
+    }
+}
+
+/// `![[clip.m4a]]` as a compact audio player: play/pause, scrubber and time.
+final class MarkdownAudioEmbedView: MarkdownRichCardView {
+    static let height: CGFloat = 64
+    private let button = UIButton(type: .system)
+    private let title = MarkdownRichCardView.label(12.5, weight: .semibold)
+    private let time = MarkdownRichCardView.label(11, mono: true, color: Geist.muted)
+    private let slider = UISlider()
+    private var player: AVPlayer?
+    private var url: URL?
+    private var timeObserver: Any?
+    private var endObserver: NSObjectProtocol?
+    private var isScrubbing = false
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        button.tintColor = UIColor(Geist.accent)
+        button.addTarget(self, action: #selector(toggle), for: .touchUpInside)
+        button.accessibilityIdentifier = "markdown_audio_embed_play"
+        slider.minimumTrackTintColor = UIColor(Geist.accent)
+        slider.setThumbImage(UIImage(systemName: "circle.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 10)), for: .normal)
+        slider.addTarget(self, action: #selector(scrubBegan), for: .touchDown)
+        slider.addTarget(self, action: #selector(scrubChanged), for: .valueChanged)
+        slider.addTarget(self, action: #selector(scrubEnded), for: [.touchUpInside, .touchUpOutside, .touchCancel])
+        slider.accessibilityIdentifier = "markdown_audio_embed_slider"
+        title.lineBreakMode = .byTruncatingMiddle
+        time.textAlignment = .right
+        [button, title, slider, time].forEach(addSubview)
+        updateButton()
+    }
+
+    func configure(target: String, url: URL?) {
+        let name = (target as NSString).lastPathComponent
+        title.text = url == nil ? String(localized: "\(name) not found") : name
+        button.accessibilityLabel = String(localized: "Play \(name)")
+        button.isEnabled = url != nil
+        slider.isEnabled = url != nil
+        guard url != self.url else { return }
+        teardownPlayer()
+        self.url = url
+        slider.value = 0
+        guard let url else { time.text = nil; updateButton(); return }
+        let player = AVPlayer(url: url)
+        self.player = player
+        timeObserver = player.addPeriodicTimeObserver(
+            forInterval: CMTime(seconds: 0.25, preferredTimescale: 600), queue: .main
+        ) { [weak self] _ in MainActor.assumeIsolated { self?.refresh() } }
+        endObserver = NotificationCenter.default.addObserver(
+            forName: .AVPlayerItemDidPlayToEndTime, object: player.currentItem, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.player?.seek(to: .zero)
+                self?.refresh()
+            }
+        }
+        refresh()
+    }
+
+    private var duration: Double {
+        guard let seconds = player?.currentItem?.duration.seconds, seconds.isFinite, seconds > 0 else { return 0 }
+        return seconds
+    }
+
+    private func refresh() {
+        let current = player?.currentTime().seconds ?? 0
+        if !isScrubbing, duration > 0 { slider.value = Float(min(1, max(0, current / duration))) }
+        time.text = Self.format(isScrubbing ? Double(slider.value) * duration : current)
+            + (duration > 0 ? " / " + Self.format(duration) : "")
+        updateButton()
+    }
+
+    static func format(_ seconds: Double) -> String {
+        let total = Int(max(0, seconds.isFinite ? seconds : 0))
+        return String(format: "%d:%02d", total / 60, total % 60)
+    }
+
+    private var isPlaying: Bool { player?.timeControlStatus == .playing || player?.rate ?? 0 > 0 }
+
+    private func updateButton() {
+        let name = isPlaying ? "pause.circle.fill" : "play.circle.fill"
+        button.setImage(UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 34)), for: .normal)
+    }
+
+    @objc private func toggle() {
+        guard let player else { return }
+        if isPlaying {
+            player.pause()
+        } else {
+            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+            player.play()
+        }
+        updateButton()
+    }
+
+    @objc private func scrubBegan() { isScrubbing = true }
+    @objc private func scrubChanged() { refresh() }
+    @objc private func scrubEnded() {
+        isScrubbing = false
+        guard duration > 0 else { return }
+        player?.seek(to: CMTime(seconds: Double(slider.value) * duration, preferredTimescale: 600))
+        refresh()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        button.frame = CGRect(x: 10, y: (bounds.height - 44) / 2, width: 44, height: 44)
+        let left = button.frame.maxX + 6
+        let right = bounds.width - 14
+        let timeWidth: CGFloat = 92
+        title.frame = CGRect(x: left, y: 8, width: max(0, right - left - timeWidth - 6), height: 18)
+        time.frame = CGRect(x: right - timeWidth, y: 8, width: timeWidth, height: 18)
+        slider.frame = CGRect(x: left, y: 30, width: max(0, right - left), height: 24)
+    }
+
+    private func teardownPlayer() {
+        player?.pause()
+        if let timeObserver { player?.removeTimeObserver(timeObserver) }
+        timeObserver = nil
+        if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
+        endObserver = nil
+        player = nil
+    }
+
+    override func removeFromSuperview() {
+        teardownPlayer()
+        url = nil
         super.removeFromSuperview()
     }
 }

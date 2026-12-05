@@ -35,6 +35,12 @@ final class MarkdownRichBlocksTests: XCTestCase {
         XCTAssertEqual((note as NSString).substring(with: embeds[0].range), "![[standup-clip.wav]]")
     }
 
+    func testAudioCardFormatsTimes() {
+        XCTAssertEqual(MarkdownAudioEmbedView.format(0), "0:00")
+        XCTAssertEqual(MarkdownAudioEmbedView.format(65.9), "1:05")
+        XCTAssertEqual(MarkdownAudioEmbedView.format(.nan), "0:00")
+    }
+
     func testABlockShowsItsSourceOnlyWhileTheCaretIsInside() {
         let block = NSRange(location: 10, length: 20)
         XCTAssertTrue(MarkdownRichBlocks.isRevealed(block, by: NSRange(location: 15, length: 0)))
