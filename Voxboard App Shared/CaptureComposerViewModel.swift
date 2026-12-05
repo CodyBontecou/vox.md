@@ -491,6 +491,7 @@ final class QuickCaptureViewModel {
         }
         isLoading = true
         defer { isLoading = false }
+        await CaptureDestinationBookmarkRefresher.refreshStaleBookmarks(in: libraryStore)
         do {
             let library = try await CapturePresetRouteLibrary.load(from: libraryStore, defaults: defaults)
             destinations = library.destinations
@@ -536,6 +537,10 @@ final class QuickCaptureViewModel {
 
     func refreshLibrary() async {
         guard let libraryStore else { return }
+        // A stale folder bookmark that still grants access is renewed and
+        // saved, so the vault never shows as expired just because the
+        // system re-indexed or moved the folder.
+        await CaptureDestinationBookmarkRefresher.refreshStaleBookmarks(in: libraryStore)
         do {
             let library = try await CapturePresetRouteLibrary.load(from: libraryStore, defaults: defaults)
             destinations = library.destinations
@@ -547,6 +552,14 @@ final class QuickCaptureViewModel {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    /// Renews stale folder bookmarks when the app returns to the
+    /// foreground, reloading the library only when one changed.
+    func renewStaleFolderAccess() async {
+        guard let libraryStore else { return }
+        let renewed = await CaptureDestinationBookmarkRefresher.refreshStaleBookmarks(in: libraryStore)
+        if !renewed.isEmpty { await refreshLibrary() }
     }
 
     func refreshHistory() async {

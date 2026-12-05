@@ -3775,6 +3775,7 @@ struct QuickCaptureView: View {
             reloadFlows()
             // Returning from Settings may have changed folder access.
             refreshVaultReachability()
+            Task { await viewModel.renewStaleFolderAccess() }
             Task { await refreshPendingCaptureCount() }
             Task { await viewModel.liveNoteSceneDidBecomeActive() }
         }
