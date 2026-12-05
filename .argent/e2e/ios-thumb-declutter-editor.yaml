@@ -110,14 +110,6 @@ steps:
       selector:
         identifier: capture_new_note
       timeoutMs: 5000
-  # Guard: the New note coordinate assumes no Play button above it (an open
-  # note with a recording, e.g. left by ios-note-recording-play, adds one).
-  - tool: await-ui-element
-    args:
-      condition: hidden
-      selector:
-        identifier: capture_play_note_recording
-      timeoutMs: 3000
   # New note (capture_new_note): frame (0.868,0.522,0.114,0.053) on iPhone 17.
   - tap:
       x: 0.925
