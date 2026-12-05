@@ -1,0 +1,95 @@
+# Issue #258 / PR #264: on iPhone the capture bar hovers over the note (no
+# panel or frame) and the note runs beneath it. The editor now reaches under the bar, so anything
+# overlaid at the editor's bottom edge must be lifted clear of the bar. The
+# classic route side rail once was not: its route tiles sat under the bar
+# and the bar swallowed their taps. This test taps the two lowest tiles
+# (Inbox, then Meeting Notes, the one right above the bar) and checks the rail
+# switches each time, so a rail that slides back under the bar fails the run.
+#
+# Prerequisites: iOS simulator (iPhone 17 layout; the tile taps below are
+#   iPhone 17 coordinates) with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed, microphone permission granted
+#   (`xcrun simctl privacy <udid> grant microphone bontecou.Voxboard`).
+#   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault with four
+#   routes, appends its "Project sync" entry to today's Meetings note and
+#   selects Meeting Notes. Classic layout: `-capture.layout.thumbRail.v1 NO`,
+#   rail on the right.
+# Side effects: one more "Project sync" entry in today's Meetings note per
+#   run; the run ends with Meeting Notes selected. Uninstall the app to reset.
+# Selectors: as in ios-thumb-layout.yaml, route tile ids embed per-install
+#   route UUIDs and a `text:` tap finds no element, so the two tile taps are
+#   documented coordinates, each followed by a check of the rail's value.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) in the classic layout with the demo vault, rail on
+      the right. Expect Meeting Notes selected and the route rail drawn
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - -capture.routes.sideRail.v1
+          - right
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Meeting Notes
+      textMatch: equals
+      timeoutMs: 15000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 10000
+  - await: { idle: true, stableFor: 400, timeout: 9000 }
+  - echo: Tap Inbox, the second-lowest tile; expect the rail value Inbox
+  # Coordinate: Inbox's frame on iPhone 17 is (0.881,0.627,0.109,0.050); the
+  # hovering bar's first row starts at y 0.788 and its fade 36pt above that.
+  - tap:
+      x: 0.935
+      y: 0.652
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Inbox
+      textMatch: equals
+      timeoutMs: 10000
+  - await: { idle: true, stableFor: 400, timeout: 9000 }
+  - echo: Tap Meeting Notes, the tile right above the bar; expect the rail value
+      Meeting Notes (the bar must not take the tap)
+  # Coordinate: Meeting Notes' frame on iPhone 17 is (0.881,0.678,0.109,0.050).
+  - tap:
+      x: 0.935
+      y: 0.703
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Meeting Notes
+      textMatch: equals
+      timeoutMs: 10000
+  - tool: screenshot
+    args:
+      scale: 0.5

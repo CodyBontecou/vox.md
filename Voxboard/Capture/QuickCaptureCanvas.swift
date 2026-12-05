@@ -85,6 +85,16 @@ struct QuickCaptureCanvas: View {
     /// scrolls beneath it (`QuickCaptureFloatingChrome`).
     var floatingChrome: QuickCaptureFloatingChrome.State? = nil
     var floatingChromeHeightChanged: (CGFloat) -> Void = { _ in }
+    /// iPhone: the bottom bar (with any attachments) hovers over the
+    /// editor, and the note keeps running beneath it. The bar stays in the
+    /// keyboard-aware safe area; the editor only ignores the room it takes.
+    var floatsControls = false
+    /// How far the floating bar covers the editor's bottom edge: the bar,
+    /// the fade above it, and, with the keyboard away, the home-indicator
+    /// strip under it.
+    var controlsCoverChanged: (CGFloat) -> Void = { _ in }
+    @State private var workspaceMaxY: CGFloat = 0
+    @State private var bottomBarMinY: CGFloat = 0
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -98,10 +108,17 @@ struct QuickCaptureCanvas: View {
                     primary: CaptureViewSection { composer.layoutPriority(1) },
                     preview: preview
                 )
-                if showsAttachments {
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { maxY in
+                    workspaceMaxY = maxY
+                    reportControlsCover()
+                }
+                if showsAttachments, !floatsControls {
                     attachments
                 }
             }
+            // Runs under the floating bar (its inset is container safe
+            // area); the keyboard region is still respected.
+            .ignoresSafeArea(.container, edges: floatsControls ? .bottom : [])
             if let floatingChrome {
                 QuickCaptureFloatingChrome(
                     state: floatingChrome,
@@ -116,7 +133,27 @@ struct QuickCaptureCanvas: View {
         }
         // Keep the controls in the keyboard-aware safe area; a retained first
         // responder can cover controls placed inside the flexible editor stack.
-        .safeAreaInset(edge: .bottom, spacing: 0) { controls }
+        .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+    }
+
+    private var bottomBar: some View {
+        VStack(spacing: 0) {
+            if showsAttachments, floatsControls {
+                attachments
+            }
+            controls
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { minY in
+            bottomBarMinY = minY
+            reportControlsCover()
+        }
+    }
+
+    private func reportControlsCover() {
+        guard floatsControls else { return }
+        // The fade above the bar counts too, so the last line and the rails
+        // rest clear of it, not washed by it.
+        controlsCoverChanged(max(0, workspaceMaxY - bottomBarMinY) + CaptureHoverBarBackground.fadeLead)
     }
 
     private var topStack: some View {
@@ -204,6 +241,44 @@ struct QuickCaptureScrollEdgeBackdrop: View {
                 )
             }
             .padding(.bottom, -14)
+    }
+}
+
+/// The iPhone capture bar's ground. The bar hovers over the note with no
+/// panel, border or frame (#264 owner review): the note scrolls visibly
+/// beneath it, and only a soft, edgeless fade in the page colour sits under
+/// the controls so their labels stay readable over text.
+struct CaptureHoverBarBackground: View {
+    /// Page-colour opacity under the controls. The note stays visible
+    /// through it, faded enough that the path line and captions read.
+    static let wash = 0.78
+    /// The fade starts this far above the bar, so it has no visible edge and
+    /// the path line at the bar's top already sits on the wash.
+    static let fadeLead: CGFloat = 36
+
+    var body: some View {
+        // Taps between the bar's buttons stay on the bar instead of landing
+        // in the note beneath it. Only the bar's own frame catches them.
+        Color.clear
+            .contentShape(Rectangle())
+            .onTapGesture {}
+            .background(alignment: .top) {
+                LinearGradient(
+                    stops: [
+                        .init(color: Geist.bg.opacity(0), location: 0),
+                        .init(color: Geist.bg.opacity(Self.wash), location: 0.3),
+                        .init(color: Geist.bg.opacity(Self.wash), location: 1),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .padding(.top, -Self.fadeLead)
+                .allowsHitTesting(false)
+            }
+            // Down past the home indicator when the keyboard is away; behind
+            // the keys when it is up.
+            .ignoresSafeArea(.container, edges: .bottom)
+            .accessibilityHidden(true)
     }
 }
 

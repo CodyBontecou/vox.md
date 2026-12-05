@@ -198,6 +198,8 @@ struct QuickCaptureView: View {
     /// iPhone: the floating header's height (the editor's top inset) and
     /// whether the writer is scrolling text beneath it.
     @State private var floatingChromeHeight: CGFloat = 0
+    /// Height of the hovering bottom bar the phone editor scrolls beneath.
+    @State private var floatingControlsHeight: CGFloat = 0
     @State private var floatingChromeState = QuickCaptureFloatingChrome.State()
     /// True while an on-screen keyboard (or the ••• panel in its place) is up.
     /// A hardware keyboard only shows the accessory bar, which stays false.
@@ -283,6 +285,10 @@ struct QuickCaptureView: View {
                 floatingChrome: floatsCaptureHeader ? floatingChromeState : nil,
                 floatingChromeHeightChanged: { height in
                     if abs(floatingChromeHeight - height) > 0.5 { floatingChromeHeight = height }
+                },
+                floatsControls: floatsCaptureHeader,
+                controlsCoverChanged: { height in
+                    if abs(floatingControlsHeight - height) > 0.5 { floatingControlsHeight = height }
                 }
             )
             .overlay { liveRecordingScreen }
@@ -319,6 +325,12 @@ struct QuickCaptureView: View {
     /// The editor's top inset: room for the floating header.
     private var composerTopInset: CGFloat {
         floatsCaptureHeader ? floatingChromeHeight : 0
+    }
+
+    /// The editor's bottom inset: room for the bar hovering over it,
+    /// so the last line can scroll up clear of the bar.
+    private var composerBottomInset: CGFloat {
+        floatsCaptureHeader ? floatingControlsHeight : 0
     }
 
     private var showsInlinePencil: Bool {
@@ -455,6 +467,8 @@ struct QuickCaptureView: View {
                     }
                 )
                 .padding(.horizontal, Geist.Spacing.one)
+                // Rests above the hovering bar the editor runs beneath.
+                .padding(.bottom, composerBottomInset)
                 .transition(.opacity)
             }
         }
@@ -477,7 +491,7 @@ struct QuickCaptureView: View {
             )
             // Below the floating path line, above the bottom row.
             .padding(.top, composerTopInset + Geist.Spacing.two)
-            .padding(.bottom, Geist.Spacing.one)
+            .padding(.bottom, composerBottomInset + Geist.Spacing.one)
             .padding(.horizontal, Geist.Spacing.one)
         }
     }
@@ -2399,7 +2413,14 @@ struct QuickCaptureView: View {
                 reduceMotion ? nil : .easeInOut(duration: 0.22),
                 value: usesInlineRecordingDock
             )
-            .background(Geist.bg)
+            .background {
+                if floatsCaptureHeader {
+                    // Phone: the note keeps moving beneath the bar.
+                    CaptureHoverBarBackground()
+                } else {
+                    Geist.bg
+                }
+            }
         }
     }
 
@@ -2448,6 +2469,7 @@ struct QuickCaptureView: View {
                 isInline: isInline,
                 isResting: isResting,
                 usesRingedControls: usesThumbLayout && !isInline,
+                hoversOverNote: floatsCaptureHeader && !isInline,
                 placesControlsLeading: !isInline && Self.quickActionsPlaceControlsLeading(
                     usesThumbLayout: usesThumbLayout,
                     railIsTrailing: railIsTrailing
@@ -2598,6 +2620,7 @@ struct QuickCaptureView: View {
                 showsRawMarkdown: showsRawMarkdown,
                 resolveEmbedURL: { [viewModel] target in viewModel.liveNoteEmbedURL(target) },
                 topContentInset: composerTopInset,
+                bottomContentInset: composerBottomInset,
                 sideGutter: routeSideRailGutter,
                 scrollActivityDidChange: { activity in
                     floatingChromeState = QuickCaptureFloatingChrome.State(
@@ -2654,11 +2677,12 @@ struct QuickCaptureView: View {
                 if InspirationQuotePresentation.shouldShow(
                     forDraftText: viewModel.draft.text,
                     hasPrompt: composerPlaceholderPrompt != nil,
-                    editorHeight: composerViewportHeight - composerTopInset,
+                    editorHeight: composerViewportHeight - composerTopInset - composerBottomInset,
                     isRecording: persistentRecorder.isAppRecordingSegmentActive
                 ) {
                     inspirationPlaceholder
                         .padding(.top, composerTopInset)
+                        .padding(.bottom, composerBottomInset)
                         .padding(routeSideRailContentInsets)
                         .task { await loadInspirationQuote() }
                 }
@@ -3569,7 +3593,8 @@ struct QuickCaptureView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, Geist.Spacing.two)
-            .background(Geist.bg)
+            // Phone: the strip hovers over the note with the bottom bar.
+            .background(floatsCaptureHeader ? Color.clear : Geist.bg)
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Capture attachments")
         }

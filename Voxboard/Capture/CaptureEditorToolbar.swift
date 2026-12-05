@@ -71,6 +71,9 @@ struct CaptureEditorToolbar: View {
     /// Thumb layout: chips, "•••" and Hide keyboard are drawn like the rail's
     /// route tiles (`SignalCircleButtonStyle(ringed:)`).
     var usesRingedControls = false
+    /// Phone: the bar hovers over the note, so the band stays
+    /// clear and the note shows through while typing.
+    var hoversOverNote = false
     /// Thumb layout with the Route Rail on the leading edge: Speak sits in
     /// the leading corner, so the row mirrors and puts Hide keyboard and
     /// "•••" next to it, with the divider and the pins after them.
@@ -271,7 +274,7 @@ struct CaptureEditorToolbar: View {
         .padding(.vertical, isInline ? 0 : (usesRingedControls ? 5 : 8))
         // Same page black as the resting row, so the bar doesn't change
         // colour when the keyboard comes up.
-        .background(showsBand ? Geist.bg : Color.clear)
+        .background(showsBand && !hoversOverNote ? Geist.bg : Color.clear)
     }
 
     // MARK: Whole-row strip (thumb layout, #236, #280)
@@ -338,7 +341,7 @@ struct CaptureEditorToolbar: View {
         // ids of Speak, Record new and "•••" inside it.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("capture_bottom_bar")
-        .background(showsBand ? Geist.bg : Color.clear)
+        .background(showsBand && !hoversOverNote ? Geist.bg : Color.clear)
     }
 
     /// "•••" and its divider, pinned at the end of the bar away from Speak.

@@ -108,6 +108,9 @@ steps:
             toX: 0.5
             toY: 0.6
             momentum: false
+            # Slow, so the list stops where the finger lifts; a quick drag
+            # sometimes carried on a row (#264 review).
+            durationMs: 800
           # Let the list settle so the row tap lands on Capture Bar.
           delayMs: 800
         - tool: await-ui-element
@@ -115,6 +118,9 @@ steps:
             condition: visible
             selector:
               identifier: settings_capture_bar
+  # The row can be visible while the fling still carries the list; tap only
+  # once it has stopped, or the tap lands on a neighbouring row.
+  - await: { idle: true, stableFor: 400, timeout: 9000 }
   - tap:
       x: 0.5
       y: 0.279
@@ -273,6 +279,9 @@ steps:
             toX: 0.5
             toY: 0.6
             momentum: false
+            # Slow, so the list stops where the finger lifts; a quick drag
+            # sometimes carried on a row (#264 review).
+            durationMs: 800
           # Let the list settle so the row tap lands on Capture Bar.
           delayMs: 800
         - tool: await-ui-element
@@ -280,6 +289,9 @@ steps:
             condition: visible
             selector:
               identifier: settings_capture_bar
+  # The row can be visible while the fling still carries the list; tap only
+  # once it has stopped, or the tap lands on a neighbouring row.
+  - await: { idle: true, stableFor: 400, timeout: 9000 }
   - tap:
       x: 0.5
       y: 0.279

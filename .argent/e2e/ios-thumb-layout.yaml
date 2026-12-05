@@ -7,7 +7,8 @@
 # rail, the quick-action row gets Hide keyboard), back to rest, and switching
 # route from the rail.
 #
-# Prerequisites: iOS simulator (iPhone 18 Pro Max layout) with a DEBUG build of
+# Prerequisites: iOS simulator (iPhone 17 layout; the Journal tap below is
+#   an iPhone 17 coordinate) with a DEBUG build of
 #   Vox.md (bontecou.Voxboard) installed, microphone permission granted
 #   (`xcrun simctl privacy <udid> grant microphone bontecou.Voxboard`) and
 #   speech recognition answered once (simctl cannot grant it; tap Allow on the
@@ -102,14 +103,15 @@ steps:
   - echo: At rest on Meeting Notes. Tap the Journal tile in the rail; expect the
       rail value Journal
   # Coordinate: the Journal tile (four demo routes, rail on the right).
-  # The file-name row above the bottom bar (#254) lifts the rail. On iPhone 17
-  # Journal's frame is (0.861,0.648,0.129,0.053) with the seeded note open and
-  # (0.861,0.621,0.129,0.053) when an "Appending to" line shows above the
-  # path (a rerun), and (0.861,0.637,0.129,0.053) when the rail drops its
-  # captions for room (#239); 0.66 is inside all three.
+  # Route tile ids embed per-install UUIDs and a `text:` tap finds no
+  # element, so this stays a coordinate. On iPhone 17 (2026-12-01, #258:
+  # the rail rests above the hovering bar's fade), at rest with the rail's
+  # captions dropped for room (#239), Journal's frame is
+  # (0.861,0.623,0.129,0.053) on a rerun ("Editing" the existing note) and
+  # one "Appending to" line higher on a fresh install. 0.636 is inside both.
   - tap:
       x: 0.925
-      y: 0.66
+      y: 0.636
   - tool: await-ui-element
     args:
       condition: text

@@ -151,6 +151,9 @@ struct MarkdownComposerTextView: UIViewRepresentable {
     /// Room for chrome that floats over the top of the editor (the iPhone
     /// capture header): the text starts below it and scrolls up beneath it.
     var topContentInset: CGFloat = 0
+    /// Room for a bar that floats over the bottom of the editor (the iPhone
+    /// hovering capture bar): the last line can scroll up clear of it.
+    var bottomContentInset: CGFloat = 0
     /// Extra room on a physical side edge (left/right only) for controls that
     /// float over the editor, like the phone route rail, so text and task
     /// boxes never sit beneath them.
@@ -204,6 +207,7 @@ struct MarkdownComposerTextView: UIViewRepresentable {
         )
         textView.keyboardDismissMode = .interactive
         textView.applyTopContentInset(topContentInset)
+        (textView as? MarkdownComposerUITextView)?.bottomCover = bottomContentInset
         textView.smartQuotesType = .no
         textView.smartDashesType = .no
         textView.smartInsertDeleteType = .no
@@ -241,6 +245,7 @@ struct MarkdownComposerTextView: UIViewRepresentable {
         (textView as? MarkdownComposerUITextView)?.showsRawMarkdown = showsRawMarkdown
         (textView as? MarkdownComposerUITextView)?.resolveEmbedURL = resolveEmbedURL
         textView.applyTopContentInset(topContentInset)
+        (textView as? MarkdownComposerUITextView)?.bottomCover = bottomContentInset
         applySideGutter(to: textView)
 
         let textChanged = textView.text != text
@@ -538,6 +543,30 @@ extension UITextView {
 
 final class MarkdownComposerUITextView: UITextView {
     var toggleTask: ((Int) -> Void)?
+
+    /// How far a bar floating over the bottom of the editor covers it
+    /// (`MarkdownComposerTextView.bottomContentInset`). UIKit already adds
+    /// the part that overlaps the safe area (the home-indicator strip), so
+    /// only the rest becomes content inset.
+    var bottomCover: CGFloat = 0 {
+        didSet { applyBottomCover() }
+    }
+
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        applyBottomCover()
+    }
+
+    private func applyBottomCover() {
+        let bottom = max(0, bottomCover - safeAreaInsets.bottom)
+        guard abs(contentInset.bottom - bottom) > 0.5 else { return }
+        contentInset.bottom = bottom
+        verticalScrollIndicatorInsets.bottom = bottom
+        // While editing, keep the caret clear of a bar that grew over it.
+        if isFirstResponder {
+            scrollRangeToVisible(selectedRange)
+        }
+    }
     var contentHeightDidChange: ((CGFloat) -> Void)?
     private var reportedContentHeight: CGFloat = -1
     private var taskMarkers: [(range: NSRange, isChecked: Bool)] = []
