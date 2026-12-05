@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application android:networkSecurityConfig="@xml/scrawl_debug_network_security_config">
+        <!-- Changelog QA (debug only): <applicationId>://debug-changelog?version=…&lastSeen=…&appearance=…
+             A scheme per applicationId, so the .qualification install never shares it. -->
+        <activity android:name="md.vox.android.MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="${applicationId}" android:host="debug-changelog" />
+            </intent-filter>
+        </activity>
         <activity android:name="md.vox.android.PhysicalQualificationActivity"
             android:exported="true" android:launchMode="singleTop" android:permission="android.permission.DUMP" />
         <activity

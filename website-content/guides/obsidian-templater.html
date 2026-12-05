@@ -243,6 +243,8 @@ Next: [[2026-11-30]]</code></pre>
       <h3>A prompt returns <code>null</code></h3>
       <p>Cancelling <code>tp.system.prompt</code> returns <code>null</code> unless you set <code>throw_on_cancel</code>. Handle that in an execution command if the rest of the template needs a value.</p>
 
+      <p>Writing a template body? The <a href="../obsidian-markdown-cheat-sheet/">Obsidian Markdown cheat sheet</a> lists the Markdown you can put in it.</p>
+
       <h2 id="capture">7. Add captures to Templater notes from iPhone or Mac</h2>
       <p>A template gives a note its shape. Vox.md can then add text or voice to it from iPhone, iPad or Mac. Voice is transcribed on the device, and the text is added to an existing Markdown note: a rolling daily note, or beneath a chosen heading. A Route can also use a template file from your vault, an Entry Template, or prefix and suffix text with Vox.md tokens such as <code>{location}</code>. The <a href="../../docs/#presets">Routes reference</a> lists the options.</p>
       <p><strong>Vox.md writes plain Markdown. It does not run Templater commands.</strong> If Vox.md creates a file that contains <code>&lt;% %&gt;</code> commands, Vox.md does not run them, and this page does not claim that Templater will process files Vox.md writes. A safe pattern is to let Obsidian and Templater create the daily note, then point the Vox.md Route at that existing note and heading, such as <code>## Inbox</code>.</p>

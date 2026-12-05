@@ -5,7 +5,7 @@ from collections import Counter
 from html.parser import HTMLParser
 import json
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2] / "website"
@@ -20,6 +20,7 @@ class Page(HTMLParser):
         self.path = path
         self.ids = []
         self.references = []
+        self.links = []
         self.counts = Counter()
         self.canonicals = []
         self.descriptions = []
@@ -48,6 +49,8 @@ class Page(HTMLParser):
             self.canonicals.append(attrs.get("href", ""))
         if tag == "meta" and attrs.get("name") == "description":
             self.descriptions.append(attrs.get("content", ""))
+        if tag == "a" and attrs.get("href"):
+            self.links.append(attrs["href"])
         if tag in ("a", "link", "script", "img", "source"):
             for key in ("href", "src"):
                 if attrs.get(key):
@@ -86,16 +89,16 @@ def main():
         canonical = HOST + "/" + relative.as_posix()
         if canonical.endswith("index.html"):
             canonical = canonical[:-len("index.html")]
-        if relative.name in ("about.html", "contact.html", "developers.html", "404.html"):
+        elif canonical.endswith(".html"):
             canonical = canonical[:-len(".html")]
         if page.canonicals != [canonical]:
             fail(page, f"expected canonical {canonical}")
-        from build_locales import HOST as LOCALE_HOST, LANGUAGES, active_locales, localized, route
+        from build_locales import HOST as LOCALE_HOST, LANGUAGES, RTL, active_locales, localized, route
         locale = next((l for l in LANGUAGES if relative.parts[0] == l.lower() and l != 'en'), 'en')
         english_relative = Path(*relative.parts[1:]) if locale != 'en' else relative
         if page.languages != [locale]:
             fail(page, f'expected html lang={locale}')
-        if page.direction != ('rtl' if locale in {'ar', 'ur'} else 'ltr'):
+        if page.direction != ('rtl' if locale in RTL else 'ltr'):
             fail(page, 'unexpected text direction')
         expected_alternates = [(l, LOCALE_HOST + localized(route(english_relative),l)) for l in active_locales()]
         expected_alternates.append(('x-default', LOCALE_HOST + route(english_relative)))
@@ -149,6 +152,23 @@ def main():
     known = {canonical for page in pages.values() for canonical in page.canonicals}
     for url in submitted - known:
         errors.append(f"Sitemap URL has no canonical page: {url}")
+    # Links between pages must name the canonical URL itself. Pages answers
+    # /page.html, /dir/index.html and /dir with a 308, which Search Console
+    # reports as "Page with redirect".
+    for path, page in pages.items():
+        # Browsers resolve links against the served (canonical) URL, not the file.
+        base = page.canonicals[0] if page.canonicals else HOST + "/" + path.relative_to(ROOT).as_posix()
+        for link in page.links:
+            url = urlsplit(urljoin(base, link))
+            if url.netloc != urlsplit(HOST).netloc or url.path in DYNAMIC_ROUTES:
+                continue
+            target = ROOT / unquote(url.path).lstrip("/")
+            if url.path.endswith(".html") or (target / "index.html").is_file() and not url.path.endswith("/") \
+                    or not target.suffix and target.with_suffix(".html").is_file():
+                if HOST + url.path not in known:
+                    fail(page, f"link is not a canonical URL (it redirects): {link}")
+            if url.scheme == "http":
+                fail(page, f"link uses http instead of https: {link}")
     if errors:
         raise SystemExit("\n".join(errors))
     print(f"Checked {len(pages)} pages and {len(urls)} sitemap URLs: metadata, JSON-LD, local links/assets and anchors pass")

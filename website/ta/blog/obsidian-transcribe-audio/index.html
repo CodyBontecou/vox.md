@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ta" dir="ltr" data-search-section="பிரிவு" data-search-guide="வழிகாட்டி" data-search-empty="“{query}” என்பதற்குப் பொருத்தங்கள் இல்லை">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian-இல் ஆடியோவை தனிப்பட்ட முறையில் டிரான்ஸ்கிரைப் செய்யுங்கள்: ரெக்கார்டர், plugin-கள் அல்லது சாதனத்திலேயே | Vox.md</title>
+  <meta name="description" content="Obsidian-இன் core Audio recorder பதிவு செய்கிறது, ஆனால் டிரான்ஸ்கிரைப் செய்யாது. உங்கள் vault-இல் எழுதும் கிளவுட்-API plugin-கள், உள்ளூர் plugin-கள் மற்றும் சாதனத்திலேயே இயங்கும் ஆப்பை, உங்கள் ஆடியோ எங்கு செல்கிறது என்பதன்படி ஒப்பிடுங்கள்.">
+  <link rel="canonical" href="https://vox.isolated.tech/ta/blog/obsidian-transcribe-audio/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="மொழி மாதிரிகளுக்கான Vox.md ஆவணங்கள்">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian-இல் ஆடியோவை தனிப்பட்ட முறையில் டிரான்ஸ்கிரைப் செய்யுங்கள்: ரெக்கார்டர், plugin-கள் அல்லது சாதனத்திலேயே">
+  <meta property="og:description" content="Obsidian-இன் core Audio recorder பதிவு செய்கிறது, ஆனால் டிரான்ஸ்கிரைப் செய்யாது. உங்கள் vault-இல் எழுதும் கிளவுட்-API plugin-கள், உள்ளூர் plugin-கள் மற்றும் சாதனத்திலேயே இயங்கும் ஆப்பை, உங்கள் ஆடியோ எங்கு செல்கிறது என்பதன்படி ஒப்பிடுங்கள்.">
+  <meta property="og:url" content="https://vox.isolated.tech/ta/blog/obsidian-transcribe-audio/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-01">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian-இல் ஆடியோவை தனிப்பட்ட முறையில் டிரான்ஸ்கிரைப் செய்யுங்கள்: ரெக்கார்டர், plugin-கள் அல்லது சாதனத்திலேயே">
+  <meta name="twitter:description" content="Obsidian-இன் core Audio recorder பதிவு செய்கிறது, ஆனால் டிரான்ஸ்கிரைப் செய்யாது. உங்கள் vault-இல் எழுதும் கிளவுட்-API plugin-கள், உள்ளூர் plugin-கள் மற்றும் சாதனத்திலேயே இயங்கும் ஆப்பை, உங்கள் ஆடியோ எங்கு செல்கிறது என்பதன்படி ஒப்பிடுங்கள்.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidian-இல் ஆடியோவை தனிப்பட்ட முறையில் டிரான்ஸ்கிரைப் செய்யுங்கள்: ரெக்கார்டர், plugin-கள் அல்லது சாதனத்திலேயே",
+  "description": "Obsidian-இன் core Audio recorder பதிவு செய்கிறது, ஆனால் டிரான்ஸ்கிரைப் செய்யாது. உங்கள் vault-இல் எழுதும் கிளவுட்-API plugin-கள், உள்ளூர் plugin-கள் மற்றும் சாதனத்திலேயே இயங்கும் ஆப்பை, உங்கள் ஆடியோ எங்கு செல்கிறது என்பதன்படி ஒப்பிடுங்கள்.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-01",
+  "dateModified": "2026-12-01",
+  "mainEntityOfPage": "https://vox.isolated.tech/ta/blog/obsidian-transcribe-audio/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "ta",
+  "name": "Obsidian-இல் ஆடியோவை தனிப்பட்ட முறையில் டிரான்ஸ்கிரைப் செய்யுங்கள்: ரெக்கார்டர், plugin-கள் அல்லது சாதனத்திலேயே | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/ta/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "வழிகாட்டிகள்",
+      "item": "https://vox.isolated.tech/ta/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian-இல் ஆடியோவை தனிப்பட்ட முறையில் டிரான்ஸ்கிரைப் செய்யுங்கள்: ரெக்கார்டர், plugin-கள் அல்லது சாதனத்திலேயே",
+      "item": "https://vox.isolated.tech/ta/blog/obsidian-transcribe-audio/"
+    }
+  ],
+  "inLanguage": "ta",
+  "name": "Obsidian-இல் ஆடியோவை தனிப்பட்ட முறையில் டிரான்ஸ்கிரைப் செய்யுங்கள்: ரெக்கார்டர், plugin-கள் அல்லது சாதனத்திலேயே | Vox.md",
+  "description": "Obsidian-இன் core Audio recorder பதிவு செய்கிறது, ஆனால் டிரான்ஸ்கிரைப் செய்யாது. உங்கள் vault-இல் எழுதும் கிளவுட்-API plugin-கள், உள்ளூர் plugin-கள் மற்றும் சாதனத்திலேயே இயங்கும் ஆப்பை, உங்கள் ஆடியோ எங்கு செல்கிறது என்பதன்படி ஒப்பிடுங்கள்."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-transcribe-audio/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">வழிகாட்டிக்குச் செல்லவும்</a>
+<nav aria-label="முதன்மை வழிசெலுத்தல்">
+  <div class="nav-inner">
+    <a href="/ta/" class="logo" aria-label="Vox.md முகப்பு">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/ta/#how">இயங்கும் விதம்</a></li>
+      <li><a href="/ta/docs/">ஆவணங்கள்</a></li>
+      <li><a href="/ta/blog/">வழிகாட்டிகள்</a></li>
+      <li><a href="/ta/compare/">ஒப்பிடவும்</a></li>
+      <li><a href="/ta/privacy">தனியுரிமை</a></li>
+      <li><a href="/ta/terms">விதிமுறைகள்</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_ta_aa04426cc857">Vox.md பதிவிறக்கவும்</a>
+  <details class="language-switcher"><summary>மொழி</summary><ul><li><a href="/blog/obsidian-transcribe-audio/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-transcribe-audio/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-transcribe-audio/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-transcribe-audio/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-transcribe-audio/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-transcribe-audio/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-transcribe-audio/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-transcribe-audio/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-transcribe-audio/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-transcribe-audio/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-transcribe-audio/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-transcribe-audio/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-transcribe-audio/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-transcribe-audio/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-transcribe-audio/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-transcribe-audio/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-transcribe-audio/" lang="ta" hreflang="ta" aria-current="page">தமிழ்</a></li><li><a href="/th/blog/obsidian-transcribe-audio/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-transcribe-audio/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-transcribe-audio/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-transcribe-audio/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-transcribe-audio/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-transcribe-audio/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-transcribe-audio/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · ஆடியோ டிரான்ஸ்கிரிப்ஷன் · தனியுரிமை</div>
+        <h1 class="hero-title">Obsidian-இல் ஆடியோவை தனிப்பட்ட முறையில் டிரான்ஸ்கிரைப் செய்யுங்கள்: ரெக்கார்டர், plugin-கள் அல்லது சாதனத்திலேயே</h1>
+        <p class="hero-subtitle">உள்ளமைந்த ரெக்கார்டர் என்ன செய்கிறது, உரையைப் பெற மூன்று வழிகள், ஒவ்வொன்றிலும் உங்கள் சாதனத்தை விட்டு சரியாக என்ன வெளியேறுகிறது.</p>
+      </div>
+      <aside class="meta-card" aria-label="இவ்வழிகாட்டி பற்றி">
+        <dl>
+          <div><dt>எழுதியவர்</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>புதுப்பிப்பு</dt><dd><time datetime="2026-12-01">2026 டிசம்பர் 1</time></dd></div>
+          <div><dt>தேவை</dt><dd>Obsidian plugin-கள்: ஒவ்வொரு plugin பக்கத்தையும் பாருங்கள். Vox.md: iPhone, iPad, Mac அல்லது Apple Watch.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian-இல் ஆடியோவை தனிப்பட்ட முறையில் டிரான்ஸ்கிரைப் செய்யுங்கள்: ரெக்கார்டர், plugin-கள் அல்லது சாதனத்திலேயே">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer">
+        <div class="label">சுருக்கமான பதில்</div>
+        <p>Obsidian-இன் core <strong>ஆடியோ பதிவு கருவி</strong> ஆடியோவைப் பதிவு செய்து குறிப்பில் உட்பொதிக்கிறது; அதன் உதவிப் பக்கம் டிரான்ஸ்கிரிப்ஷன் பற்றி எதுவும் கூறவில்லை. உரையைப் பெற, சமூக plugin (கிளவுட் API-ஐ அழைக்கும் ஒன்று, அல்லது உங்கள் சாதனத்தில் மாடலை இயக்கும் ஒன்று) அல்லது உங்கள் vault-இல் எழுதும் ஆப் தேவை. தனியுரிமை முக்கியம் என்றால் உள்ளூர் விருப்பத்தைத் தேர்ந்தெடுங்கள்.</p>
+      </div>
+      <p>கீழே Obsidian அல்லது ஒரு plugin பற்றிய ஒவ்வொரு கூற்றும் அதன் சொந்தப் பக்கத்துடன் இணைக்கப்பட்டு 2026-12-01 அன்று சரிபார்க்கப்பட்டது. Plugin பட்டியல்கள் மாறக்கூடும், இவை மூன்றாம் தரப்புத் திட்டங்கள்; எனவே நிறுவும் முன் சரிபார்க்கவும்.</p>
+      <nav class="toc" aria-label="இவ்வழிகாட்டியில்">
+        <div class="toc-title">இவ்வழிகாட்டியில்</div>
+        <ol>
+          <li><a href="#audio-recorder">Obsidian-இன் Audio recorder என்ன செய்கிறது</a></li>
+          <li><a href="#three-ways">டிரான்ஸ்கிரிப்டைப் பெற மூன்று வழிகள்</a></li>
+          <li><a href="#cloud-plugins">ஆடியோவை API-க்கு அனுப்பும் plugin-கள்</a></li>
+          <li><a href="#local-plugins">உங்கள் சாதனத்தில் இயங்கும் plugin-கள்</a></li>
+          <li><a href="#vox-md">Obsidian-க்கு வெளியே பதிவு செய்யுங்கள், சாதனத்திலேயே டிரான்ஸ்கிரைப் செய்யுங்கள்</a></li>
+          <li><a href="#privacy">உங்கள் சாதனத்தை விட்டு வெளியேறுவது என்ன</a></li>
+          <li><a href="#faq">அடிக்கடி கேட்கப்படும் கேள்விகள்</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="audio-recorder">Obsidian-இன் Audio recorder என்ன செய்கிறது</h2>
+      <p>Audio recorder ஒரு core plugin. இதை இங்கே இயக்குங்கள் <code>Settings → Core plugins</code>, பிறகு Command palette-ஐத் திறந்து இயக்குங்கள் <code>Audio recorder: Start recording audio</code>. இயக்குங்கள் <code>Audio recorder: Stop recording audio</code> முடிக்க. இதன்படி <a href="https://obsidian.md/help/plugins/audio-recorder">Audio recorder உதவிப் பக்கம்</a>, Obsidian “பதிவு செய்யப்பட்ட ஆடியோ கோப்பை உங்கள் vault-இல் சேமித்து, செயலில் உள்ள குறிப்பின் இறுதியில் உட்பொதிக்கிறது”. உட்பொதிவை நீக்கிய பிறகும் பதிவுகள் vault-இலேயே இருக்கும்; கோப்பையே File explorer-இல் நீக்குங்கள்.</p>
+      <p>கோப்பு எங்கே சேர்கிறது என்பது இதைப் பொறுத்தது <code>Settings → Files &amp; Links → Default location for new attachments</code>. இதன்படி <a href="https://obsidian.md/help/attachments">Attachments உதவிப் பக்கம்</a>, இணைப்புகள் இயல்பாக உங்கள் vault-இன் வேர் கோப்புறையில் சேர்க்கப்படும்.</p>
+      <p>அந்த உதவிப் பக்கம் டிரான்ஸ்கிரிப்ஷன் பற்றி எதுவும் கூறவில்லை, ரெக்கார்டர் எந்த ஆடியோ வடிவத்தில் எழுதுகிறது என்பதையும் குறிப்பிடவில்லை. உங்கள் சொந்தப் பதிவின் நீட்டிப்பைச் சரிபாருங்கள். Obsidian எதைத் திறக்கும் என்பதற்கு, இதில் உள்ள ஆடியோ வடிவங்களைப் பாருங்கள் <a href="https://obsidian.md/help/file-formats">ஏற்கப்படும் கோப்பு வடிவங்கள்</a> பட்டியல் (2026-12-01 அன்று சரிபார்க்கப்பட்டது).</p>
+
+      <h2 id="three-ways">டிரான்ஸ்கிரிப்டைப் பெற மூன்று வழிகள்</h2>
+      <p>ஆடியோ எங்கு செல்கிறது என்பதன்படி வரிசைப்படுத்தப்பட்டது. “குறிப்பிடப்படவில்லை” என்றால் நாங்கள் சரிபார்த்த மூலப் பக்கம் அதைக் கூறவில்லை என்று பொருள். இந்த அட்டவணை துல்லியம் அல்லது வேகம் குறித்து எந்தக் கூற்றையும் முன்வைக்கவில்லை.</p>
+      <p class="guide-table-hint">சிறிய திரையில் அட்டவணையைப் பக்கவாட்டில் நகர்த்தவும்.</p>
+      <div class="guide-comparison" role="region" aria-label="Obsidian-க்கு ஆடியோவை டிரான்ஸ்கிரைப் செய்யும் வழிகள்; சிறிய திரைகளில் கிடைமட்டமாக ஸ்க்ரோல் செய்யுங்கள்" tabindex="0">
+        <table class="comparison">
+          <caption>Obsidian-க்கு ஆடியோவை டிரான்ஸ்கிரைப் செய்யும் வழிகள், 2026-12-01 அன்று சரிபார்க்கப்பட்டது</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">கிளவுட்-API plugin (எடுத்துக்காட்டு: nikdanilov-இன் Whisper)</th><th scope="col">உள்ளூர் plugin (எடுத்துக்காட்டு: Offline Whisper)</th><th scope="col">Vox.md</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ஒலி எங்கு செயலாக்கப்படுகிறது</th><td>நீங்கள் உள்ளமைக்கும் API வழங்குநர் (OpenAI, Groq, Azure அல்லது Whisper-இணக்கமான வேறு API)</td><td>உங்கள் சாதனத்தில், மாடல் பதிவிறக்கத்துக்குப் பிறகு</td><td>உங்கள் சாதனத்தில், எந்த மாடல் பதிவிறக்கத்துக்குப் பிறகும்</td></tr>
+            <tr><th scope="row">API விசை</th><td>ஆம், plugin-இன் அமைப்புகளில் சேர்க்கப்படுகிறது</td><td>குறிப்பிடப்படவில்லை</td><td>இல்லை</td></tr>
+            <tr><th scope="row">தளங்கள்</th><td>டெஸ்க்டாப் மற்றும் மொபைல்</td><td>டெஸ்க்டாப் (whisper.cpp) மற்றும் மொபைல் (WebAssembly)</td><td>iPhone, iPad, Mac, Apple Watch</td></tr>
+            <tr><th scope="row">vault-இல் ஏற்கெனவே உள்ள கோப்புகளில் வேலை செய்யும்</th><td>குறிப்பிடப்படவில்லை</td><td>குறிப்பிடப்படவில்லை</td><td>தானாக அல்ல; கோப்பை Vox.md-இல் இறக்குமதி செய்யுங்கள்</td></tr>
+            <tr><th scope="row">Obsidian-க்குள்ளேயே இயங்கும்</th><td>ஆம், ஒரு plugin</td><td>ஆம், ஒரு plugin</td><td>இல்லை, vault கோப்புறையில் எழுதும் தனி ஆப்</td></tr>
+            <tr><th scope="row">மூலம்</th><td><a href="https://github.com/nikdanilov/whisper-obsidian-plugin">GitHub-இல் README</a></td><td><a href="https://community.obsidian.md/plugins/offline-whisper">Plugin பக்கம்</a></td><td><a href="/ta/docs/#models">மாதிரிகள்</a>, <a href="/ta/docs/#presets">வழித்தடங்கள்</a>, <a href="/ta/docs/#mac">Mac</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="cloud-plugins">ஆடியோவை API-க்கு அனுப்பும் plugin-கள்</h2>
+      <p>இந்த <a href="https://github.com/nikdanilov/whisper-obsidian-plugin">nikdanilov உருவாக்கிய Whisper plugin</a> ஒரு எடுத்துக்காட்டு. அதன் README “Works with OpenAI, Groq, Azure, or any other Whisper-compatible API” என்றும், டெஸ்க்டாப் மற்றும் மொபைலில் வேலை செய்யும் என்றும், அதன் அமைப்புகளில் API விசையைச் சேர்க்க வேண்டும் என்றும் கூறுகிறது. இது போன்ற plugin உடன், நீங்கள் எந்த வழங்குநரின் API-ஐ உள்ளமைக்கிறீர்களோ அவருக்கு உங்கள் ஆடியோ செல்லும்; அதற்கு அந்த வழங்குநரின் விதிமுறைகள் பொருந்தும்.</p>
+
+      <h2 id="local-plugins">உங்கள் சாதனத்தில் இயங்கும் plugin-கள்</h2>
+      <p>இந்த <a href="https://community.obsidian.md/plugins/offline-whisper">Offline Whisper plugin பக்கம்</a> Whisper மாடல்களைப் பயன்படுத்தி பேச்சை உரையாக உள்ளூரிலேயே டிரான்ஸ்கிரைப் செய்வதாகவும், டெஸ்க்டாப்பில் whisper.cpp-ஐயும் மொபைலில் WebAssembly வழியாக இயங்கும் transformers.js-ஐயும் பயன்படுத்துவதாகவும், “அனைத்து ஆடியோ தரவையும் உள்ளூரிலேயே செயலாக்குவதாகவும்”, ஆரம்ப மாடல் பதிவிறக்கத்துக்குப் பிறகு முழுமையாக ஆஃப்லைனில் செயல்படும்படி வடிவமைக்கப்பட்டதாகவும் கூறுகிறது.</p>
+      <p>Plugin பட்டியல்கள் மாறக்கூடும், இவை மூன்றாம் தரப்புத் திட்டங்கள்; எனவே தற்போதைய பக்கத்தையும் அதன் அனுமதிகளையும் நீங்களே படியுங்கள். இந்த வழிகாட்டி plugin-களுக்கு தரவரிசை வழங்கவில்லை.</p>
+
+      <h2 id="vox-md">Obsidian-க்கு வெளியே பதிவு செய்யுங்கள், சாதனத்திலேயே டிரான்ஸ்கிரைப் செய்யுங்கள், vault-இல் எழுதுங்கள்</h2>
+      <p>Vox.md ஒரு Obsidian plugin அல்ல. இது iPhone, iPad, Mac, Apple Watch மற்றும் Android-க்கான ஆப்; சாதனத்திலேயே டிரான்ஸ்கிரைப் செய்து, உங்கள் vault போன்ற நீங்கள் தேர்ந்தெடுத்த கோப்புறையில் Markdown கோப்பை எழுதுகிறது. பிறகு Obsidian அந்தக் கோப்பை மற்ற குறிப்புகளைப் போலவே காட்டுகிறது.</p>
+      <ol>
+        <li><strong>ஒரு Route-ஐ அமைக்கவும்</strong> இது உங்கள் vault கோப்புறையைச் சுட்டிக்காட்டுகிறது. பார்க்கவும் <a href="/ta/docs/#presets">வழித்தடங்கள்</a> ஆவணங்களில், அல்லது <a href="/ta/blog/voice-notes-to-obsidian-iphone/">iPhone குரல் குறிப்புகளை Obsidian-ல் சேமிக்கவும்</a> படிப்படியான விளக்கத்துக்கு.</li>
+        <li><strong>பதிவு செய்</strong> iPhone, iPad, Mac அல்லது Apple Watch-இல்.</li>
+        <li><strong>உள்ளூரிலேயே டிரான்ஸ்கிரைப் செய்யுங்கள்</strong> தானியங்கி (ஆதரிக்கப்படும் iOS 26 சாதனம் மற்றும் மொழியில் Apple Speech), Whisper அல்லது Parakeet உடன். பார்க்கவும் <a href="/ta/docs/#models">மாதிரிகள்</a>, மற்றும் <a href="/ta/compare/whisper-vs-parakeet/">Whisper எதிர் Parakeet</a> தேர்ந்தெடுக்க.</li>
+        <li><strong>வெளியீட்டைத் தேர்ந்தெடுங்கள்</strong>: புதிய குறிப்பு, தொடர்ச்சியான தினசரி குறிப்பு அல்லது ஒரு தலைப்பின் கீழ். தினசரி குறிப்பு அமைப்புக்கு பார்க்கவும் <a href="/ta/blog/append-to-obsidian-daily-note-iphone/">Obsidian தினக்குறிப்பில் சேர்க்கவும்</a>.</li>
+        <li><strong>விரும்பினால் ஆடியோவை வைத்துக்கொள்ளுங்கள்</strong> மேலும் Obsidian தொடரியலைப் பயன்படுத்தி குறிப்பில் உட்பொதியுங்கள், எடுத்துக்காட்டாக <code>![[recording.m4a]]</code>.</li>
+        <li><strong>விரும்பினால் பேச்சாளர் லேபிள்களைச் சேர்க்கவும்.</strong> Identify Speakers பெயர் குறிப்பிடாத, இயன்றவரை சிறந்த லேபிள்களைச் சேர்க்கிறது.</li>
+      </ol>
+      <h3>ஏற்கெனவே உள்ள கோப்பை இறக்குமதி செய்தல்</h3>
+      <p>iPhone மற்றும் iPad-இல் பயன்படுத்துங்கள் <strong>ஒலி அல்லது வீடியோவை இறக்குமதி செய்</strong>; Mac-இல் பயன்படுத்துங்கள் <strong>ஒலி இறக்குமதி…</strong>. இறக்குமதி ஆடியோ அல்லது வீடியோ கோப்புகளை ஏற்கும் என்று ஆவணங்கள் கூறுகின்றன. நடைமுறையில், M4A, MP3, WAV, MP4, MOV போன்ற Apple-இன் கணினி கட்டமைப்புகள் திறக்கக்கூடிய வடிவங்கள் என்று பொருள். உங்கள் பதிவு Obsidian-இன் ரெக்கார்டரிலிருந்து வந்திருந்தால், முதலில் அதன் கோப்பு நீட்டிப்பைச் சரிபாருங்கள்; Obsidian இயக்கக்கூடிய ஒவ்வொரு வடிவமும் இறக்குமதியாகும் என்று இந்த வழிகாட்டி கூறவில்லை. Vox.md உங்கள் vault-க்குள் இருக்கும் கோப்புகளைத் தானாகப் படிக்காது: நீங்களே கோப்பைத் தேர்ந்தெடுக்கிறீர்கள். பார்க்கவும் <a href="/ta/blog/transcribe-audio-file-mac/">Mac-இல் ஒலிக் கோப்பை உரைமாற்றம் செய்தல்</a> Mac படிகளுக்கு.</p>
+      <h3>யார் plugin-உடன் தொடர வேண்டும்</h3>
+      <ul>
+        <li><strong>Windows அல்லது Linux பயனர்கள்.</strong> Vox.md Apple சாதனங்களிலும் Android-இலும் இயங்கும்; Windows அல்லது Linux-இல் இயங்காது.</li>
+        <li><strong>Obsidian-ஐ விட்டு வெளியேறாமல் உரை வேண்டும் எவருக்கும்.</strong> Vox.md திறந்திருக்கும் Obsidian குறிப்பில் நேரடி டிரான்ஸ்கிரிப்டை வழங்காது, மேலும் இது ஒரு plugin அல்ல. உங்கள் vault-இல் ஏற்கெனவே உள்ள கோப்புகளை Obsidian-க்குள்ளிருந்தே டிரான்ஸ்கிரைப் செய்ய விரும்பினால், மேலே உள்ள plugin பக்கங்களைப் பாருங்கள்.</li>
+      </ul>
+      <p>Vox.md-க்கான Obsidian-சார்ந்த அமைப்புகள் இங்கே தொடர்கின்றன <a href="/ta/blog/offline-transcription-iphone-markdown/">iPhone-இல் இணையமின்றி எழுத்தாக்கம்</a>, <a href="/ta/blog/transcribe-meetings-mac-obsidian/">Mac கூட்டங்கள் Obsidian-க்கு</a>, <a href="/ta/blog/obsidian-meeting-notes-template/">கூட்டக் குறிப்புகள் வார்ப்புரு</a> மற்றும் <a href="/ta/blog/record-and-transcribe-lectures/">விரிவுரைகளைப் பதிவு செய்தல்</a>.</p>
+
+      <h2 id="privacy">உங்கள் சாதனத்தை விட்டு வெளியேறுவது என்ன</h2>
+      <ul>
+        <li><strong>கிளவுட்-API plugin:</strong> ஆடியோ நீங்கள் உள்ளமைத்த API வழங்குநருக்குச் செல்கிறது, அந்த வழங்குநரின் விதிமுறைகளின்படி.</li>
+        <li><strong>உள்ளூர் plugin:</strong> அதன் பக்கத்தின்படி, ஆடியோ உள்ளூரிலேயே செயலாக்கப்படுகிறது; ஒருமுறை மாடலைப் பதிவிறக்குவது மட்டுமே நெட்வொர்க் படி.</li>
+        <li><strong>Vox.md:</strong> டிரான்ஸ்கிரிப்ஷன் சாதனத்திலேயே நடக்கிறது, பதிவு செய்யப்பட்ட உள்ளடக்கம் Vox.md சேவையகங்களுக்கு அனுப்பப்படாது. ஒருமுறை மாடல் பதிவிறக்கம் Hugging Face-இலிருந்து நேரடியாக அல்லது FluidAudio வழியாக வருகிறது. Vox.md விசைப்பலகையும் அதன் Full Access அமைப்பும் இந்த வேலைப்போக்கின் பகுதி அல்ல. பார்க்கவும் <a href="/ta/privacy">தனியுரிமைக் கொள்கை</a>.</li>
+        <li><strong>Vault ஒத்திசைவு:</strong> உங்கள் vault iCloud அல்லது Obsidian Sync வழியாக ஒத்திசைந்தால், அந்தச் சேவை தனது விதிமுறைகளின்படி டிரான்ஸ்கிரிப்டையும், நீங்கள் வைத்திருந்தால் ஆடியோவையும் ஒத்திசைக்கும்.</li>
+      </ul>
+
+      <h2 id="faq">அடிக்கடி கேட்கப்படும் கேள்விகள்</h2>
+      <h3>Obsidian தானாகவே ஆடியோவை டிரான்ஸ்கிரைப் செய்யுமா?</h3>
+      <p>இந்த <a href="https://obsidian.md/help/plugins/audio-recorder">Audio recorder உதவிப் பக்கம்</a> பதிவு செய்தல் மற்றும் உட்பொதித்தலை மட்டுமே விவரிக்கிறது; டிரான்ஸ்கிரிப்ஷன் பற்றி எதுவும் கூறவில்லை.</p>
+      <h3>API விசை இல்லாமல் iPhone-இல் டிரான்ஸ்கிரைப் செய்யலாமா?</h3>
+      <p>ஆம், Vox.md உடன்: டிரான்ஸ்கிரிப்ஷன் iPhone-இலேயே தானியங்கி, Whisper அல்லது Parakeet உடன் நடக்கிறது, API விசை தேவையில்லை. பார்க்கவும் <a href="/ta/blog/offline-transcription-iphone-markdown/">iPhone-இல் இணையமின்றி எழுத்தாக்கம்</a>.</p>
+      <h3>Obsidian பதிவுகள் எங்கே செல்கின்றன?</h3>
+      <p>உங்கள் vault-க்குள், உங்கள் “Default location for new attachments” அமைப்பின்படி. இயல்பிருப்பு vault-இன் வேர் கோப்புறை.</p>
+      <h3>Vox.md-க்கு Obsidian plugin தேவையா?</h3>
+      <p>இல்லை. Vox.md நீங்கள் தேர்ந்தெடுக்கும் கோப்புறையில் Markdown கோப்புகளை எழுதுகிறது, Obsidian அவற்றைப் படிக்கிறது.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">iPhone அல்லது Mac-இல் பதிவு செய்யுங்கள், சாதனத்திலேயே டிரான்ஸ்கிரைப் செய்யுங்கள், உங்கள் vault-இல் சேமியுங்கள்.</h2>
+        <p>ஒரு Route-ஐ அமைத்து, சிறிய சோதனைப் பதிவை எடுத்து, குறிப்பை Obsidian-இல் திறக்கவும். <a href="/ta/docs/">ஆவணங்கள்</a> அமைப்பை விளக்குகின்றன.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ta_aa04426cc857">Vox.md இலவசமாகப் பதிவிறக்கவும்</a></p>
+        <p>தகுதியான கணக்குகளுக்கு 7 நாள் இலவச சோதனை · கணக்கு தேவையில்லை</p>
+      </section>
+      <nav class="toc" aria-label="தொடர்புடைய வழிகாட்டிகள்">
+        <div class="toc-title">தொடரவும்</div>
+        <ul>
+          <li><a href="/ta/blog/voice-notes-to-obsidian-iphone/">iPhone குரல் குறிப்புகளை Obsidian-ல் சேமிக்கவும்</a></li>
+          <li><a href="/ta/blog/transcribe-audio-file-mac/">Mac-இல் ஒலிக் கோப்பை உரைமாற்றம் செய்யுங்கள்</a></li>
+          <li><a href="/ta/compare/whisper-vs-parakeet/">Whisper எதிர் Parakeet</a></li>
+          <li><a href="/ta/blog/obsidian-quick-capture-iphone/">Obsidian-க்கான iPhone பதிவு முறைகள்</a></li>
+        </ul>
+      </nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ta/">முகப்பு</a></li>
+        <li><a href="/ta/docs/">ஆவணங்கள்</a></li>
+        <li><a href="/ta/blog/">வழிகாட்டிகள்</a></li>
+        <li><a href="/ta/compare/">ஒப்பிடவும்</a></li>
+        <li><a href="/ta/privacy">தனியுரிமை</a></li>
+        <li><a href="/ta/terms">விதிமுறைகள்</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">ஆதரவு</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ta_aa04426cc857">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · உள்ளூர் குறிப்புகளுக்கு விரைவான பிடிப்பு · பதிவேற்றமில்லை.</div>
+    </div>
+  <details class="language-switcher"><summary>மொழி</summary><ul><li><a href="/blog/obsidian-transcribe-audio/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-transcribe-audio/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-transcribe-audio/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-transcribe-audio/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-transcribe-audio/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-transcribe-audio/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-transcribe-audio/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-transcribe-audio/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-transcribe-audio/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-transcribe-audio/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-transcribe-audio/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-transcribe-audio/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-transcribe-audio/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-transcribe-audio/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-transcribe-audio/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-transcribe-audio/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-transcribe-audio/" lang="ta" hreflang="ta" aria-current="page">தமிழ்</a></li><li><a href="/th/blog/obsidian-transcribe-audio/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-transcribe-audio/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-transcribe-audio/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-transcribe-audio/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-transcribe-audio/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-transcribe-audio/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-transcribe-audio/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

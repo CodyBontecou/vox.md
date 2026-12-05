@@ -30,6 +30,28 @@ final class PurchaseAccessTests: XCTestCase {
         )
     }
 
+    #if DEBUG
+    func testDebugScreenshotUnlockIsInMemoryOnly() {
+        let tracker = UsageTracker(defaults: defaults)
+        tracker.debugForcesUnlockedAccess = true
+
+        XCTAssertTrue(tracker.hasUnlocked)
+        // Any write (usage, reconciliation) must keep mirroring the real entitlement.
+        tracker.addUsage(seconds: 5)
+        tracker.reconcileStoreEntitlements([])
+        tracker.applyVerifiedPurchase(.individualYearly)
+
+        XCTAssertFalse(defaults.bool(forKey: UsageTracker.hasUnlockedKey))
+        XCTAssertFalse(defaults.bool(forKey: UsageTracker.hasHadUnlimitedAccessKey))
+        XCTAssertEqual(defaults.string(forKey: UsageTracker.accessLevelKey), VoxboardAccessLevel.free.rawValue)
+
+        let relaunched = UsageTracker(defaults: defaults)
+        relaunched.debugForcesUnlockedAccess = false
+        XCTAssertFalse(relaunched.hasUnlocked)
+        XCTAssertFalse(relaunched.hasAccessEnded)
+    }
+    #endif
+
     func testNewAndExistingFreeUsersAreBlockedBeforeAnyUsage() {
         let tracker = UsageTracker(defaults: defaults)
         XCTAssertTrue(tracker.isAtLimit)

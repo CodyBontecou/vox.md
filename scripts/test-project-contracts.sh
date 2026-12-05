@@ -8,6 +8,10 @@ PROJECT="$ROOT/Voxboard.xcodeproj/project.pbxproj"
 # missing/failed JSON, even on runners without an attached Apple device.
 python3 -m unittest discover -s "$ROOT/scripts/tests"
 
+# Each bundled What's New changelog has notes for its app's current version and no
+# `## [Unreleased]` section (scripts/check-changelog-versions.py).
+python3 "$ROOT/scripts/check-changelog-versions.py"
+
 "$ROOT/scripts/validate-android-wear-m0.py"
 python3 "$ROOT/Packages/contracts/scripts/convert_capabilities.py" --check
 python3 "$ROOT/Packages/contracts/scripts/validate.py"

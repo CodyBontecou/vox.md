@@ -348,6 +348,42 @@ object LiveNoteSync {
 }
 
 /** Path planning shown before the first write ("Inbox/{title}.md") and the append decision. */
+/**
+ * The open note's text was replaced from disk (changed in another app, or on
+ * another device through sync). Maps a selection in the old text to the same
+ * place in the new text, so typing continues beside the same words instead of
+ * at the stale offset: text before the change keeps its offset, text after it
+ * shifts by the change's length, and a selection inside the changed span goes
+ * to its end. Offsets are UTF-16 (Kotlin `String` indices); a surrogate pair
+ * is never split. Mirrors iOS `LiveNoteTextReplacement`.
+ */
+object LiveNoteTextReplacement {
+    fun mapSelection(oldText: String, newText: String, start: Int, end: Int): Pair<Int, Int> {
+        val limit = minOf(oldText.length, newText.length)
+        var prefix = 0
+        while (prefix < limit && oldText[prefix] == newText[prefix]) prefix++
+        var suffix = 0
+        while (suffix < limit - prefix &&
+            oldText[oldText.length - 1 - suffix] == newText[newText.length - 1 - suffix]
+        ) suffix++
+        if (prefix > 0 && prefix < newText.length && newText[prefix].isLowSurrogate()) prefix--
+        if (suffix > 0 && newText.length - suffix > 0 && newText[newText.length - suffix].isLowSurrogate()) suffix--
+        val oldChangeEnd = oldText.length - suffix
+        val newChangeEnd = newText.length - suffix
+        fun map(offset: Int): Int {
+            val clamped = offset.coerceIn(0, oldText.length)
+            return when {
+                clamped <= prefix -> clamped
+                clamped >= oldChangeEnd -> clamped - oldChangeEnd + newChangeEnd
+                else -> newChangeEnd
+            }
+        }
+        val mappedStart = map(minOf(start, end))
+        val mappedEnd = map(maxOf(start, end))
+        return mappedStart to maxOf(mappedStart, mappedEnd)
+    }
+}
+
 object LiveNotePlan {
     fun isAppendTarget(preset: CapturePreset?, route: CaptureRouteOverride?): Boolean =
         route?.relativeNotePath != null || (preset != null && preset.noteTargetKind != CaptureNoteTargetKind.NEW_NOTE)

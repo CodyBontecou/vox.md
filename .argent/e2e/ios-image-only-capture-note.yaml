@@ -1,0 +1,92 @@
+# A capture that is only a photo (no typed text, no transcript) still becomes
+# a note: Vox.md describes the photo on device and names and titles the note
+# from that description, as a text capture is titled from its words. This
+# happens on a Route that processes text even when its "Generate Image Alt
+# Text" switch is off (the starter Inbox route: new note per capture at
+# `Inbox/{title}`, Clean processing on, alt text off). Before the fix the note
+# was named by timestamp and held only `![[attachments/photo-….jpg]]`.
+#
+# Prerequisites: iOS simulator (iPhone 18 Pro Max pool device) on an Apple
+#   Silicon Mac with Apple Intelligence on (the simulator uses the host's
+#   on-device model; its image input is needed), and a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed. `-VoxAdaptiveSeedDemo` creates the demo
+#   vault and starter routes (on a fresh install the seed can need a second
+#   launch); `-VoxAdaptiveSeedInbox` selects Inbox; `-VoxScreenshotUnlocked`
+#   lifts the capture paywall for this process.
+# Setup the app does itself: `-VoxDebugStagePhoto` (DEBUG) closes any open
+#   note and stages one synthetic photo (a yellow sun over a green hill on a
+#   blue sky) as the only content of a blank draft. Slim simulators have no
+#   Photos library to pick from.
+# Side effects: writes one note plus its photo to the demo vault
+#   ("Vox Notes" in the app's Documents): `Inbox/<description>.md` and
+#   `attachments/photo-<uuid>.jpg`. Nothing outside the app.
+# Evidence: the closed-note card names the new file from the photo's
+#   description, so it contains "sky" (every description of the synthetic
+#   photo names its blue sky); a timestamp name would fail.
+# Selectors: the composer is SwiftUI, which the runner's UIKit tree does not
+#   see, so the waits stay raw `tool: await-ui-element` steps (accessibility
+#   tree) and the New note tap is a coordinate (see the comment there).
+# Layout: pinned to the classic header + bottom bar (`-capture.layout.thumbRail.v1 NO`).
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) on the demo vault's Inbox route with one synthetic
+      photo staged and no text. Expect the composer holding the photo
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - --localization-screenshot
+          - 01-quick-capture
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveSeedInbox
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugStagePhoto
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_new_note
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Capture attachments
+      timeoutMs: 20000
+  - await: { idle: true }
+  - echo: Photo-only draft on Inbox (Image Alt Text off). Tap New note to save it.
+      Expect the image to be described on device
+  # Coordinate: the New note button `capture_new_note` (frame
+  # 0.844,0.875,0.118,0.054 from `describe` on an iPhone 18 Pro Max simulator).
+  # It is SwiftUI, so the runner's tree has no node for it; the recorder
+  # resolved the point to the full-screen "Toolbar" container instead.
+  - tool: gesture-tap
+    args:
+      x: 0.903
+      y: 0.902
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_ocr_progress
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_reopen
+      expectedText: sky
+      timeoutMs: 60000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_ocr_progress
+      timeoutMs: 10000

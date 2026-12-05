@@ -162,24 +162,35 @@ final class CaptureThumbLayoutTests: XCTestCase {
         )
     }
 
-    /// #236 on #252: the whole bottom bar scrolls as one strip. Speak keeps
-    /// the outer corner under the rail, and the rest mirrors with the rail.
+    /// #280 on #236: Speak stays pinned in the thumb's corner while the rest
+    /// of the bottom bar scrolls, and "•••" holds the far end, away from the
+    /// thumb. The order mirrors with the rail.
     func testBottomBarStripOrderFollowsTheRail() {
         XCTAssertEqual(
             QuickCaptureView.thumbStripOrder(railIsTrailing: false),
-            [.speak, .recordNew, .more, .divider, .pins]
+            [.speak, .recordNew, .pins, .divider, .more]
         )
         XCTAssertEqual(
             QuickCaptureView.thumbStripOrder(railIsTrailing: true),
-            [.pins, .divider, .more, .recordNew, .speak]
+            [.more, .divider, .pins, .recordNew, .speak]
         )
         XCTAssertEqual(
             CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: true),
-            [.corner, .more, .divider, .pins]
+            [.corner, .companion, .pins, .divider, .more]
         )
         XCTAssertEqual(
             CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: false),
-            [.pins, .divider, .more, .corner]
+            [.more, .divider, .pins, .companion, .corner]
+        )
+    }
+
+    /// #280: only the middle of the bar scrolls. Speak and "•••" (with its
+    /// divider) stay pinned at the two ends, always on screen.
+    func testOnlyTheMiddleOfTheBottomBarScrolls() {
+        let all: [CaptureEditorToolbar.WholeRowSlot] = [.corner, .companion, .pins, .divider, .more]
+        XCTAssertEqual(
+            all.filter(CaptureEditorToolbar.wholeRowSlotScrolls),
+            [.companion, .pins]
         )
     }
 

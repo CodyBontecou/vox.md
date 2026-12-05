@@ -1,0 +1,121 @@
+# Live Note reload keeps the caret beside the same words (iOS). Discord report
+# 2026-12-01: on iPhone + iPad, autosave put typed text "in random places".
+# When the open note changed on another device and the app reloaded it, the
+# editor kept the caret's old UTF-16 offset, which then pointed at different
+# text. Checks: type a marker, let another device add a line above it on disk,
+# background and foreground the SAME process (scene active -> reload), keep
+# typing without tapping: the words must join the marker ("ZqmineTwo").
+#
+# Prerequisites: a DEBUG build of Vox.md (bontecou.Voxboard) with microphone
+#   access already granted, on exactly one booted iOS simulator, or on a
+#   physical iPhone named in `.argent/e2e/.vox-e2e-device` (untracked; the
+#   runner gives scripts no device id, see scripts/vox-simulator.mjs). Never
+#   name a phone whose routes point at a real vault: the seed repoints them.
+#   Replayed on an iPhone 13 Pro Max (2026-12-01).
+# No check that the editor is gone after Home: on a physical iPhone argent
+#   can't read a backgrounded app (unreadable, not hidden). The next check,
+#   the other device's line appearing in the editor, can only pass once the
+#   app came back to the front and reloaded the note.
+#   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault and opens
+#   today's Meetings note. Run without `argent link` (script steps).
+# Side effects: appends the seed's "Project sync" entry, the marker words and an
+#   "Added on another device (e2e)" line to today's Meetings note in the demo
+#   vault. Uninstall the app to reset.
+# Scripts (requested by the owner for this test):
+#   scripts/edit-meeting-note-elsewhere.mjs stands in for the iPad's iCloud
+#   edit; scripts/foreground-vox.mjs brings the app back with `simctl launch`
+#   (`devicectl device process launch` on a phone), because argent's
+#   launch-app relaunched the process here, which drops the caret under test.
+# Selectors: as in ios-autosave-toggle.yaml, the runner's directive tree lacks
+#   the composer status and text ids, so waits stay raw `tool: await-ui-element`
+#   steps. The editor tap uses `id: quick_capture_text` (the recorder only
+#   derived a bare role); it lands mid-editor, below the frontmatter, where the
+#   other device's line is inserted above it.
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`).
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the seeded demo vault. Expect today's Meetings
+      note open and Saved
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - NO
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 20000
+  - echo: Type a marker into the open note. Expect it in the editor and saved to the
+      file
+  - tap:
+      id: quick_capture_text
+  - tool: keyboard
+    args:
+      text: Zqmine
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: Zqmine
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 10000
+    delayMs: 1500
+  - echo: Another device (iCloud) adds a line above the marker in the file on disk.
+      Background the app, then bring the same process back so it reloads the
+      note
+  - script:
+      path: scripts/edit-meeting-note-elsewhere.mjs
+  - tool: button
+    args:
+      button: home
+  - script:
+      path: scripts/foreground-vox.mjs
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: Added on another device (e2e)
+      timeoutMs: 10000
+  - echo: Keep typing without tapping. Expect the words to join the marker
+      (ZqmineTwo), not land at the stale offset higher up
+  - tool: keyboard
+    args:
+      text: Two
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: ZqmineTwo
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 10000
+    delayMs: 1500

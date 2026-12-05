@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="da" dir="ltr" data-search-section="Sektion" data-search-guide="Vejledning" data-search-empty="Ingen resultater for “{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generator til skabelon for mødenoter i Obsidian | Vox.md</title>
+  <meta name="description" content="Byg en skabelon til mødenoter i Obsidian i din browser. Vælg egenskaber og sektioner, herunder handlingspunkter som opgaver, og kopiér den til Core Templates, Templater eller almindelig Markdown.">
+  <link rel="canonical" href="https://vox.isolated.tech/da/blog/obsidian-meeting-notes-template/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation til sprogmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Generator til skabelon for Obsidian-mødenoter">
+  <meta property="og:description" content="Byg en skabelon til mødenoter i Obsidian i din browser. Vælg egenskaber og sektioner, herunder handlingspunkter som opgaver, og kopiér den til Core Templates, Templater eller almindelig Markdown.">
+  <meta property="og:url" content="https://vox.isolated.tech/da/blog/obsidian-meeting-notes-template/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-11-19">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Generator til skabelon for Obsidian-mødenoter">
+  <meta name="twitter:description" content="Byg en skabelon til mødenoter i Obsidian i din browser. Vælg egenskaber og sektioner, herunder handlingspunkter som opgaver, og kopiér den til Core Templates, Templater eller almindelig Markdown.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Generator til skabelon for Obsidian-mødenoter",
+  "description": "Byg en skabelon til mødenoter i Obsidian i din browser. Vælg egenskaber og sektioner, herunder handlingspunkter som opgaver, og kopiér den til Core Templates, Templater eller almindelig Markdown.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-11-19",
+  "dateModified": "2026-11-19",
+  "mainEntityOfPage": "https://vox.isolated.tech/da/blog/obsidian-meeting-notes-template/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "da",
+  "name": "Generator til skabelon for mødenoter i Obsidian | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/da/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/da/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Generator til skabelon for Obsidian-mødenoter",
+      "item": "https://vox.isolated.tech/da/blog/obsidian-meeting-notes-template/"
+    }
+  ],
+  "inLanguage": "da",
+  "name": "Generator til skabelon for mødenoter i Obsidian | Vox.md",
+  "description": "Byg en skabelon til mødenoter i Obsidian i din browser. Vælg egenskaber og sektioner, herunder handlingspunkter som opgaver, og kopiér den til Core Templates, Templater eller almindelig Markdown."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-meeting-notes-template/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Gå til guiden</a>
+<nav aria-label="Primær navigation">
+  <div class="nav-inner">
+    <a href="/da/" class="logo" aria-label="Vox.md forside">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/da/#how">Sådan virker det</a></li>
+      <li><a href="/da/docs/">Dokumentation</a></li>
+      <li><a href="/da/blog/">Guider</a></li>
+      <li><a href="/da/compare/">Sammenlign</a></li>
+      <li><a href="/da/privacy">Privatliv</a></li>
+      <li><a href="/da/terms">Vilkår</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_da_f599543e8b13">Hent Vox.md</a>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/obsidian-meeting-notes-template/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-meeting-notes-template/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-meeting-notes-template/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-meeting-notes-template/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/obsidian-meeting-notes-template/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-meeting-notes-template/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-meeting-notes-template/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-meeting-notes-template/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-meeting-notes-template/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-meeting-notes-template/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-meeting-notes-template/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-meeting-notes-template/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-meeting-notes-template/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-meeting-notes-template/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-meeting-notes-template/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-meeting-notes-template/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-meeting-notes-template/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-meeting-notes-template/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-meeting-notes-template/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-meeting-notes-template/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-meeting-notes-template/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-meeting-notes-template/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-meeting-notes-template/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-meeting-notes-template/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Gratis værktøj</div>
+        <h1 class="hero-title">Generator til skabelon for Obsidian-mødenoter</h1>
+        <p class="hero-subtitle">Vælg de egenskaber og sektioner, du vil have, og kopiér eller download derefter en skabelon skrevet i syntaksen for det skabelonsystem, du bruger.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om denne guide">
+        <dl>
+          <div><dt>Af</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Opdateret</dt><dd><time datetime="2026-11-19">19. november 2026</time></dd></div>
+          <div><dt>Kræver</dt><dd>Obsidian (alle platforme). Valgfrit: Vox.md til iPhone, iPad eller Mac for at udfylde noter fra en optagelse.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Generator til skabelon for Obsidian-mødenoter">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Det korte svar</div>
+        <p>Gem dette som <code>Meeting.md</code> i din skabelonmappe, og indsæt den derefter i en ny note med Templates-pluginnet. Den bruger syntaksen fra kerne-Templates, så dato og titel udfyldes, når du indsætter den.</p>
+      </div>
+      <pre class="guide-code" id="default-template"><code>---
+date: {{date:YYYY-MM-DD}}
+type: meeting
+attendees: []
+tags:
+  - meeting
+---
+# {{title}}
+
+## Agenda
+-&#32;
+
+## Notes
+
+
+## Decisions
+-&#32;
+
+## Action Items
+- [ ]&#32;
+</code></pre>
+      <p>Bruger du Templater eller vil du have andre sektioner? Generatoren nedenfor skriver den samme struktur til kerne-pluginnet Templates, til Templater eller som almindelig Markdown til Vox.md. Den kører udelukkende på denne side: intet af det, du vælger, sendes nogen steder hen.</p>
+      <nav class="toc" aria-label="I denne guide"><div class="toc-title">I denne guide</div><ol>
+        <li><a href="#generator">Generer din skabelon</a></li>
+        <li><a href="#install">Føj skabelonen til Obsidian</a></li>
+        <li><a href="#one-note-per-meeting">Én note pr. møde</a></li>
+        <li><a href="#action-items">Handlingspunkter og opfølgning</a></li>
+        <li><a href="#fill-automatically">Udfyld noten fra en optagelse</a></li>
+        <li><a href="#faq">Spørgsmål</a></li>
+      </ol></nav>
+
+      <h2 id="generator">1. Generer din skabelon</h2>
+      <p class="mt-nojs" id="mt-nojs">Generatoren kræver JavaScript. Uden det virker standardskabelonen ovenfor og nedenfor som den er.</p>
+      <form class="mt-tool" id="mt-tool" aria-label="Generator til skabelon for mødenoter">
+        <fieldset class="mt-group">
+          <legend>Skabelonsystem</legend>
+          <label class="mt-option"><input type="radio" name="system" value="core" checked> <span>Obsidians core Templates-plugin</span></label>
+          <label class="mt-option"><input type="radio" name="system" value="templater"> <span>Templater-community-plugin</span></label>
+          <label class="mt-option"><input type="radio" name="system" value="plain"> <span>Almindelig Markdown til Vox.md eller en hvilken som helst app</span></label>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Egenskaber (YAML-frontmatter)</legend>
+          <label class="mt-option"><input type="checkbox" name="prop" value="date" checked> <span>Dato</span></label>
+          <label class="mt-option"><input type="checkbox" name="prop" value="time"> <span>Klokkeslæt</span></label>
+          <label class="mt-option"><input type="checkbox" name="prop" value="type" checked> <span><code>type: meeting</code></span></label>
+          <label class="mt-option"><input type="checkbox" name="prop" value="attendees" checked> <span>Deltagere (liste)</span></label>
+          <label class="mt-option"><input type="checkbox" name="prop" value="project"> <span>Projekt (link til en note)</span></label>
+          <label class="mt-option"><input type="checkbox" name="prop" value="tags" checked> <span>Tags</span></label>
+          <label class="mt-option"><input type="checkbox" name="prop" value="status"> <span>Status</span></label>
+          <label class="mt-field" for="mt-tag">Tagnavn <input type="text" id="mt-tag" name="tag" value="meeting" autocomplete="off" spellcheck="false"></label>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Afsnit</legend>
+          <p class="mt-hint" id="mt-order-hint">Brug knapperne Op og Ned til at ændre rækkefølgen.</p>
+          <ol class="mt-sections" id="mt-sections" aria-describedby="mt-order-hint">
+            <li data-section="agenda"><label class="mt-option"><input type="checkbox" name="section" value="agenda" checked> <span>Dagsorden</span></label></li>
+            <li data-section="attendees"><label class="mt-option"><input type="checkbox" name="section" value="attendees"> <span>Deltagere</span></label></li>
+            <li data-section="notes"><label class="mt-option"><input type="checkbox" name="section" value="notes" checked> <span>Noter</span></label></li>
+            <li data-section="decisions"><label class="mt-option"><input type="checkbox" name="section" value="decisions" checked> <span>Beslutninger</span></label></li>
+            <li data-section="actions"><label class="mt-option"><input type="checkbox" name="section" value="actions" checked> <span>Handlingspunkter som opgaver</span></label></li>
+            <li data-section="questions"><label class="mt-option"><input type="checkbox" name="section" value="questions"> <span>Spørgsmål og opfølgninger</span></label></li>
+            <li data-section="daily"><label class="mt-option"><input type="checkbox" name="section" value="daily"> <span>Link til dagens note</span></label></li>
+            <li data-section="transcript"><label class="mt-option"><input type="checkbox" name="section" value="transcript"> <span>Transskription (tom overskrift til en optagelse)</span></label></li>
+          </ol>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Stil for handlingspunkter</legend>
+          <label class="mt-option"><input type="radio" name="actions" value="plain" checked> <span>Almindelig opgave</span></label>
+          <label class="mt-option"><input type="radio" name="actions" value="owner"> <span>Ansvarlig, opgave og forfaldsdato fra Tasks-pluginnet (valgfrit)</span></label>
+        </fieldset>
+      </form>
+      <div class="mt-output-head">
+        <h3 id="mt-output-title">Din skabelon</h3>
+        <div class="mt-actions" id="mt-actions" hidden>
+          <button type="button" class="btn-primary" id="mt-copy">Kopiér</button>
+          <button type="button" class="btn-secondary" id="mt-download">Hent .md</button>
+          <button type="button" class="btn-secondary" id="mt-reset">Nulstil</button>
+        </div>
+      </div>
+      <p class="mt-status" id="mt-status" role="status"></p>
+      <pre class="guide-code" id="mt-output" aria-labelledby="mt-output-title" aria-live="polite" tabindex="0"><code id="mt-output-code">---
+date: {{date:YYYY-MM-DD}}
+type: meeting
+attendees: []
+tags:
+  - meeting
+---
+# {{title}}
+
+## Agenda
+-&#32;
+
+## Notes
+
+
+## Decisions
+-&#32;
+
+## Action Items
+- [ ]&#32;
+</code></pre>
+      <div class="mt-notes">
+        <p data-system-note="core"><strong>Core Templates-plugin:</strong> gem filen i din skabelonmappe, og indsæt den med <code>Templates: Insert template</code>. <code>{{title}}</code> bliver til notens navn, og datoerne bruger Moment.js-formaterne i klammerne.</p>
+        <p data-system-note="templater" hidden><strong>Templater-plugin:</strong> gem filen i Templaters skabelonmappe, og indsæt den med <code>Templater: Open insert template modal</code>, eller brug den som mappeskabelon. Kerne-pluginnet Templates kører ikke <code>&lt;% %&gt;</code> -kommandoer.</p>
+        <p data-system-note="plain" hidden><strong>Almindelig Markdown:</strong> overskrifter og felter med Vox.md-tokens i enkelte klammer. Obsidian lader disse tokens stå, som de er skrevet. Vox.md udfylder dem, når en Route bruger denne fil som sin vault-skabelon; se <a href="#fill-automatically">udfyld noten fra en optagelse</a>.</p>
+        <p>Overskrifter og egenskabsnavne forbliver på engelsk, så de passer til eksemplerne på denne side. Omdøb dem, når du har indsat dem.</p>
+      </div>
+      <dl class="mt-filenames">
+        <div><dt>Foreslået filnavn i Obsidian</dt><dd><code>Meetings/YYYY-MM-DD HHmm Title.md</code></dd></div>
+        <div><dt>Vox.md-sti til ny note</dt><dd><code>Meetings/{date}-{hour}{minute}.md</code></dd></div>
+      </dl>
+      <div hidden id="mt-messages">
+        <span data-message="copied">Skabelon kopieret til udklipsholderen.</span>
+        <span data-message="copy-failed">Kopieringen mislykkedes. Markér skabelonen, og kopier den selv.</span>
+        <span data-message="downloaded">Downloadede meeting-template.md.</span>
+        <span data-message="reset">Valg nulstillet til standardskabelonen.</span>
+        <span data-message="moved-up">Flyttede {section} op.</span>
+        <span data-message="moved-down">Flyttede {section} ned.</span>
+        <span data-message="up">Flyt {section} op</span>
+        <span data-message="down">Flyt {section} ned</span>
+        <span data-message="up-text">Op</span>
+        <span data-message="down-text">Ned</span>
+      </div>
+
+      <h2 id="install">2. Føj skabelonen til Obsidian</h2>
+      <p><strong>Kerne-pluginnet Templates.</strong> Slå Templates til i Indstillinger → Core plugins, og angiv derefter <code>Template folder location</code>, for eksempel <code>Templates</code>. Gem skabelonen dér som en <code>.md</code> fil. Kør <code>Templates: Insert template</code> fra kommandopaletten i en ny note, og vælg den. Obsidian erstatter <code>{{title}}</code>, <code>{{date}}</code> og <code>{{time}}</code> når du indsætter skabelonen. Et format efter et kolon, såsom <code>{{date:YYYY-MM-DD}}</code>, bruger Moment.js-tokens. Se <a href="https://obsidian.md/help/plugins/templates" target="_blank" rel="noopener">hjælpen til Templates-pluginnet</a> og <a href="https://momentjs.com/docs/#/displaying/format/" target="_blank" rel="noopener">Moment.js-formattokens</a>.</p>
+      <p><strong>Templater-pluginnet.</strong> Installer Templater fra Community plugins, og angiv dets <code>Template folder location</code>. Indsæt skabelonen med <code>Templater: Open insert template modal</code>. Hvis du vil give hver ny note i <code>Meetings/</code> denne skabelon, så slå til <code>Trigger Templater on new file creation</code>, sæt <code>Template matching mode</code> til mappeskabeloner, og knyt <code>Meetings</code> mappen til filen. <a href="https://silentvoid13.github.io/Templater/settings.html" target="_blank" rel="noopener">Dokumentationen til Templater-indstillinger</a> forklarer mappeskabeloner, og <a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">datomodul</a> dokumenterer <code>tp.date.now</code>. Se syntaksen og flere eksempler i <a href="/da/blog/obsidian-templater/">Obsidian Templater-snydeark</a>.</p>
+      <p><strong>Egenskaber.</strong> Frontmatter mellem <code>---</code> linjerne bliver til notens egenskaber. Et link i en egenskab skal stå i anførselstegn, og derfor er projektfeltet skrevet <code>"[[Project name]]"</code>. Se <a href="https://obsidian.md/help/properties" target="_blank" rel="noopener">Egenskaber</a> i Obsidian Help. Hvis du vil tjekke frontmatter, du allerede har, så brug <a href="/da/blog/obsidian-properties-generator/">Generatoren og kontrollen til egenskaber</a>. Når noter har egenskaber, kan du forespørge på dem med en base: <a href="/da/blog/obsidian-bases-generator/">Obsidian Bases-generator</a> bygger filtrene og visningerne.</p>
+
+      <h2 id="one-note-per-meeting">3. Én note pr. møde</h2>
+      <p>Hold møderne i én mappe, for eksempel <code>Meetings/</code>, og sæt datoen og starttidspunktet i filnavnet: <code>Meetings/2026-11-19 1430 Design review.md</code>. Navne i denne rækkefølge sorteres efter dato, og to møder på samme dag deler aldrig en fil.</p>
+      <p>Slå <strong>Link til dagens note</strong> til i generatoren for at tilføje en <code>Daily note:</code> linje, der linker til dagens note. Linket bruger <code>YYYY-MM-DD</code>; hvis dine daglige noter bruger et andet datoformat, så ret det, så det passer;  <a href="/da/blog/obsidian-daily-note-template/">generatoren til skabelon for dagnoter</a> viser et eksempel på det filnavn, et format giver. Hvis du også vil liste dagens møder i den daglige note, så link til dem derfra; <a href="/da/blog/append-to-obsidian-daily-note-iphone/">tilføj til en daglig note i Obsidian</a> viser, hvordan Vox.md kan tilføje poster til den.</p>
+
+      <h2 id="action-items">4. Handlingspunkter og opfølgning</h2>
+      <p>Skriv hvert handlingspunkt som en Obsidian-opgave, <code>- [ ] Send the release notes</code>, og afkryds det som <code>- [x]</code> når det er færdigt; se <a href="https://obsidian.md/help/syntax" target="_blank" rel="noopener">Grundlæggende formateringssyntaks</a>. Sæt den ansvarlige først, så hver linje læses som hvem der gør hvad.</p>
+      <p>Hvis du vil samle åbne handlingspunkter fra alle mødenoter i én liste, så byg en forespørgsel med <a href="/da/blog/obsidian-tasks-query-builder/">Obsidian Tasks-forespørgselsbyggeren</a>.</p>
+      <p>Hvis dine handlingspunkter allerede er en almindelig liste, gør <a href="/da/blog/markdown-checklist-maker/">Markdown-tjeklistegeneratoren</a> dem til opgaver og tilføjer en forfaldsdato i formatet Tasks, Dataview eller Reminder.</p>
+      <p>Til en tabel over beslutninger og ansvarlige frem for en opgaveliste kan du indsætte rækkerne fra et regneark i <a href="/da/blog/markdown-table-maker/">Markdown-tabelgeneratoren</a> og kopiere resultatet ind i noten.</p>
+      <p>Fremhæv et resumé eller en advarsel i noten med en callout: <a href="/da/blog/obsidian-callout-generator/">Obsidian callout-generatoren</a> skriver <code>&gt; [!type]</code> syntaksen, med valgfri foldning.</p>
+      <p>Den valgfrie stil tilføjer en forfaldsdato i formatet fra community-pluginnet <a href="https://publish.obsidian.md/tasks/Getting+Started/Dates" target="_blank" rel="noopener">Tasks-plugin</a>: <code>📅</code> efterfulgt af <code>YYYY-MM-DD</code>. Generatoren udfylder mødedatoen; ret den til den rigtige forfaldsdato. Uden Tasks-pluginnet er emojien og datoen almindelig tekst, og opgaven virker stadig.</p>
+      <p>Hvis du vil samle åbne punkter fra alle møder ét sted, så tilføj en Tasks-forespørgsel til en note:</p>
+      <pre class="guide-code"><code>```tasks
+not done
+path includes Meetings
+```</code></pre>
+      <p>Forespørgslen lister ufærdige opgaver fra noter, hvis sti indeholder <code>Meetings</code>. Dataview kan bygge lignende lister, hvis du allerede bruger det: se <a href="/da/blog/obsidian-dataview-query-builder/">Obsidian Dataview-forespørgselsbyggeren</a>.</p>
+
+      <h2 id="fill-automatically">5. Udfyld noten fra en optagelse</h2>
+      <p>En skabelon giver dig overskrifterne. Vox.md kan skrive selve noten: den optager mødet, transskriberer det på din enhed og gemmer en Markdown-fil i din vault via en Route.</p>
+      <ol>
+        <li><strong>Optag.</strong> På en Mac kan Vox.md optage én opkaldsapp og din mikrofon som separate spor; følg <a href="/da/blog/transcribe-meetings-mac-obsidian/">transskribér Mac-møder lokalt til Obsidian</a>. Til et møde i rummet kan du optage med mikrofonen på iPhone eller iPad; se <a href="/da/blog/voice-notes-to-obsidian-iphone/">gem iPhone-talenoter i Obsidian</a>.</li>
+        <li><strong>Vælg destination.</strong> Vælg din vault i Route, vælg <strong>Ny note</strong>, og angiv en sti såsom <code>Meetings/{date}-{hour}{minute}.md</code>. <code>{date}</code> skrives som <code>2026-11-19</code> og <code>{hour}{minute}</code> som <code>1430</code>. Det er Vox.md-tokens, ikke Moment.js-formater. Se <a href="/da/blog/obsidian-capture-templates/">Obsidian-skabeloner til optagelse</a> for flere stieksempler.</li>
+        <li><strong>Vælg tilstand.</strong> Sæt Routens behandlingstilstand til <strong>Mødenoter</strong>. Den laver en <code>## Notes</code> sektion og, når transskriptionen indeholder handlingspunkter, en <code>## Action Items</code> tjekliste. Den bruger Apple Intelligence på kompatibel hardware med macOS 26 eller iOS 26; ellers bygger en deterministisk formatering strukturen.</li>
+      </ol>
+      <p>Meeting Notes udfylder ikke en dagsorden, deltagere eller beslutninger for dig. Hvis du vil have de overskrifter over noterne, så vælg <strong>Almindelig Markdown</strong> i generatoren, fjern markeringen af Notes og Action Items, og gem resultatet i din vault. Vælg derefter den fil som Routens vault-skabelon. Vox.md udfylder dens tokens i enkelte klammer i skabelonen og skriver den behandlede transskription under den. Tjek den første note, før du stoler på layoutet; <a href="/da/docs/#presets">dokumentationen om Routes</a> dækker destinationer og skabeloner.</p>
+      <p>Hvis mødet var på Zoom eller Teams, og du downloadede dets transskription som en .srt- eller .vtt-fil, kan du konvertere den til Markdown med talerskift ved hjælp af <a href="/da/blog/srt-vtt-to-text-markdown/">SRT- og VTT-konverteren</a>, og derefter indsætte den under <code>## Transcript</code> overskriften i denne skabelon.</p>
+      <p>Fortæl alle i mødet, at du optager og transskriberer, og indhent deres samtykke først. Reglerne varierer efter sted og arbejdsplads; se <a href="/da/blog/transcribe-meetings-mac-obsidian/#consent">fortæl folk, at du optager</a>.</p>
+
+      <h2 id="faq">6. Spørgsmål</h2>
+      <h3>Skal jeg bruge Core Templates eller Templater?</h3>
+      <p>Core Templates følger med Obsidian og dækker titel, dato og tid. Templater er et community-plugin, der tilføjer scripting, datoforskydninger og mappeskabeloner, så en ny note i <code>Meetings/</code> kan få skabelonen automatisk. Hvis du kun har brug for felterne på denne side, er Core Templates nok.</p>
+      <h3>Hvorfor ændrer <code>{{date}}</code> sig ikke senere?</h3>
+      <p>Obsidian erstatter skabelonvariabler én gang, når du indsætter skabelonen. Noten indeholder derefter almindelig tekst, såsom <code>2026-11-19</code>, og beholder den. Det er det, du vil have i en mødeoptegnelse.</p>
+      <h3>Kan Vox.md bruge min Obsidian-skabelon?</h3>
+      <p>Delvist. En Route kan bruge en Markdown-fil fra din vault som skabelon. Vox.md udfylder sine egne tokens i enkelte klammer, såsom <code>{date}</code>, og Templater-datokommandoerne <code>tp.date.now</code> og <code>tp.file.creation_date</code>. Den kører ikke andre Templater-kommandoer, såsom <code>tp.file.title</code>, og den udvider ikke variabler fra Core Templates såsom <code>{{title}}</code>, så hold dem ude af en Routes skabelon. Brug Plain Markdown-outputtet til en Vox.md-Route.</p>
+      <h3>Sender generatoren mine valg nogen steder hen?</h3>
+      <p>Nej. Skabelonen bygges af et script på siden. Den gemmer dine seneste valg i din browsers lokale lager, så de stadig er der næste gang, og Nulstil rydder dem.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Spar dig for at skrive.</h2>
+        <p>Optag mødet, og lad Vox.md skrive noten ind i din vault.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_f599543e8b13">Download Vox.md gratis</a></p>
+        <p>7 dages gratis prøveperiode · ingen konto påkrævet. Skal du sætte et opkald op på en Mac? Følg <a href="/da/blog/transcribe-meetings-mac-obsidian/">Mac-mødeguiden</a>.</p>
+      </section>
+      <nav class="toc" aria-label="Relaterede guider" id="related"><div class="toc-title">Fortsæt din opsætning</div><ul>
+        <li><a href="/da/blog/transcribe-meetings-mac-obsidian/">Transskribér Mac-møder lokalt ind i Obsidian</a></li>
+        <li><a href="/da/blog/obsidian-capture-templates/">Opskrifter på stier og skabeloner</a></li>
+        <li><a href="/da/blog/voice-notes-to-obsidian-iphone/">Gem stemmenoter fra iPhone i Obsidian</a></li>
+        <li><a href="/da/blog/append-to-obsidian-daily-note-iphone/">Tilføj til en daglig note i Obsidian</a></li>
+        <li><a href="/da/docs/#presets">Routes-reference</a></li>
+        <li><a href="/da/docs/#mac">Mac-appens reference</a></li>
+      </ul></nav>
+<script>
+/* Meeting notes template generator. Runs locally: no network requests. */
+(function () {
+  var form = document.getElementById('mt-tool');
+  if (!form) return;
+  var STORAGE_KEY = 'vox-meeting-template-v1';
+  var list = document.getElementById('mt-sections');
+  var code = document.getElementById('mt-output-code');
+  var status = document.getElementById('mt-status');
+  var tagInput = document.getElementById('mt-tag');
+  var defaultOrder = Array.prototype.map.call(list.children, function (li) { return li.getAttribute('data-section'); });
+  var defaults = snapshot();
+
+  var SYNTAX = {
+    core: { date: '{{date:YYYY-MM-DD}}', time: '{{time:HH:mm}}', title: '# {{title}}' },
+    templater: { date: '<% tp.date.now("YYYY-MM-DD") %>', time: "<% tp.date.now('HH:mm') %>", title: '# <% tp.file.title %>' },
+    plain: { date: '{date}', time: '{hour}:{minute}', title: '# Meeting {date}' }
+  };
+  var HEADINGS = {
+    agenda: ['## Agenda', '- '],
+    attendees: ['## Attendees', '- '],
+    notes: ['## Notes', ''],
+    decisions: ['## Decisions', '- '],
+    questions: ['## Questions and Follow-ups', '- '],
+    transcript: ['## Transcript', '']
+  };
+
+  function message(name, section) {
+    var el = document.querySelector('#mt-messages [data-message="' + name + '"]');
+    var text = el ? el.textContent : '';
+    return section === undefined ? text : text.split('{section}').join(section);
+  }
+  function sectionName(li) { return li.querySelector('label span').textContent; }
+  function checked(name) {
+    return Array.prototype.filter.call(form.elements[name], function (i) { return i.checked; }).map(function (i) { return i.value; });
+  }
+  function radio(name) { return checked(name)[0]; }
+  function cleanTag(value) {
+    var tag = value.trim().replace(/^#+/, '').replace(/\s+/g, '-').replace(/[^\w\/-]/g, '');
+    return tag || 'meeting';
+  }
+
+  function build(state) {
+    var s = SYNTAX[state.system];
+    var lines = [];
+    var props = state.props;
+    if (props.length) {
+      lines.push('---');
+      props.forEach(function (p) {
+        if (p === 'date') lines.push('date: ' + s.date);
+        if (p === 'time') lines.push('time: "' + s.time + '"');
+        if (p === 'type') lines.push('type: meeting');
+        if (p === 'attendees') lines.push('attendees: []');
+        if (p === 'project') lines.push('project: "[[Project name]]"');
+        if (p === 'tags') { lines.push('tags:'); lines.push('  - ' + cleanTag(state.tag)); }
+        if (p === 'status') lines.push('status: open');
+      });
+      lines.push('---');
+    }
+    lines.push(s.title);
+    state.order.forEach(function (id) {
+      if (state.sections.indexOf(id) === -1) return;
+      lines.push('');
+      if (id === 'daily') { lines.push('Daily note: [[' + s.date + ']]'); return; }
+      if (id === 'actions') {
+        lines.push('## Action Items');
+        lines.push(state.actions === 'owner' ? '- [ ] Owner — task 📅 ' + s.date : '- [ ] ');
+        return;
+      }
+      lines.push(HEADINGS[id][0]);
+      lines.push(HEADINGS[id][1]);
+    });
+    while (lines.length && lines[lines.length - 1] === '') lines.pop();
+    return lines.join('\n') + '\n';
+  }
+
+  function snapshot() {
+    return {
+      system: radio('system'), props: checked('prop'), tag: tagInput.value,
+      sections: checked('section'), actions: radio('actions'),
+      order: Array.prototype.map.call(list.children, function (li) { return li.getAttribute('data-section'); })
+    };
+  }
+  function apply(state) {
+    Array.prototype.forEach.call(form.elements.system, function (i) { i.checked = i.value === state.system; });
+    Array.prototype.forEach.call(form.elements.actions, function (i) { i.checked = i.value === state.actions; });
+    Array.prototype.forEach.call(form.elements.prop, function (i) { i.checked = state.props.indexOf(i.value) !== -1; });
+    Array.prototype.forEach.call(form.elements.section, function (i) { i.checked = state.sections.indexOf(i.value) !== -1; });
+    tagInput.value = state.tag;
+    state.order.forEach(function (id) {
+      var li = list.querySelector('[data-section="' + id + '"]');
+      if (li) list.appendChild(li);
+    });
+  }
+  function valid(state) {
+    return state && SYNTAX[state.system] && (state.actions === 'plain' || state.actions === 'owner') &&
+      Array.isArray(state.props) && Array.isArray(state.sections) && typeof state.tag === 'string' &&
+      Array.isArray(state.order) && state.order.length === defaultOrder.length &&
+      defaultOrder.every(function (id) { return state.order.indexOf(id) !== -1; });
+  }
+  function save(state) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+  }
+
+  function update(store) {
+    var state = snapshot();
+    code.textContent = build(state);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-system-note]'), function (p) {
+      p.hidden = p.getAttribute('data-system-note') !== state.system;
+    });
+    Array.prototype.forEach.call(list.children, function (li, index) {
+      var name = sectionName(li);
+      var up = li.querySelector('.mt-up');
+      var down = li.querySelector('.mt-down');
+      up.setAttribute('aria-label', message('up', name));
+      down.setAttribute('aria-label', message('down', name));
+      up.disabled = index === 0;
+      down.disabled = index === list.children.length - 1;
+    });
+    if (store) save(state);
+  }
+  function say(text) {
+    status.textContent = '';
+    window.setTimeout(function () { status.textContent = text; }, 30);
+  }
+
+  Array.prototype.forEach.call(list.children, function (li) {
+    var controls = document.createElement('span');
+    controls.className = 'mt-move';
+    [['mt-up', 'up-text', -1], ['mt-down', 'down-text', 1]].forEach(function (spec) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'mt-move-button ' + spec[0];
+      button.textContent = message(spec[1]);
+      button.addEventListener('click', function () {
+        var sibling = spec[2] < 0 ? li.previousElementSibling : li.nextElementSibling;
+        if (!sibling) return;
+        list.insertBefore(li, spec[2] < 0 ? sibling : sibling.nextElementSibling);
+        update(true);
+        var target = button.disabled ? li.querySelector(spec[2] < 0 ? '.mt-down' : '.mt-up') : button;
+        target.focus();
+        say(message(spec[2] < 0 ? 'moved-up' : 'moved-down', sectionName(li)));
+      });
+      controls.appendChild(button);
+    });
+    li.appendChild(controls);
+  });
+
+  try {
+    var stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (valid(stored)) apply(stored);
+  } catch (e) { /* ignore unreadable saved choices */ }
+
+  form.addEventListener('change', function () { update(true); });
+  form.addEventListener('input', function () { update(true); });
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+
+  document.getElementById('mt-copy').addEventListener('click', function () {
+    var text = code.textContent;
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      say(message(ok ? 'copied' : 'copy-failed'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+  document.getElementById('mt-download').addEventListener('click', function () {
+    var blob = new Blob([code.textContent], { type: 'text/markdown;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'meeting-template.md';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say(message('downloaded'));
+  });
+  document.getElementById('mt-reset').addEventListener('click', function () {
+    apply(defaults);
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* storage unavailable */ }
+    update(false);
+    say(message('reset'));
+  });
+
+  document.getElementById('mt-nojs').hidden = true;
+  document.getElementById('mt-actions').hidden = false;
+  form.classList.add('is-ready');
+  update(false);
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/da/">Forside</a></li>
+        <li><a href="/da/docs/">Dokumentation</a></li>
+        <li><a href="/da/blog/">Guider</a></li>
+        <li><a href="/da/compare/">Sammenlign</a></li>
+        <li><a href="/da/privacy">Privatliv</a></li>
+        <li><a href="/da/terms">Vilkår</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_f599543e8b13">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Hurtig optagelse til lokale noter · Ingen upload af indhold.</div>
+    </div>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/obsidian-meeting-notes-template/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-meeting-notes-template/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-meeting-notes-template/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-meeting-notes-template/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/obsidian-meeting-notes-template/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-meeting-notes-template/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-meeting-notes-template/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-meeting-notes-template/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-meeting-notes-template/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-meeting-notes-template/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-meeting-notes-template/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-meeting-notes-template/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-meeting-notes-template/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-meeting-notes-template/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-meeting-notes-template/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-meeting-notes-template/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-meeting-notes-template/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-meeting-notes-template/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-meeting-notes-template/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-meeting-notes-template/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-meeting-notes-template/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-meeting-notes-template/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-meeting-notes-template/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-meeting-notes-template/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="da" dir="ltr" data-search-section="Sektion" data-search-guide="Vejledning" data-search-empty="Ingen resultater for “{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transskribér en lydfil på Mac, lokalt, til Markdown | Vox.md</title>
+  <meta name="description" content="Se, hvad Voice Memos og Notes på Mac tilbyder gratis, og importér derefter en eksisterende lyd- eller videofil til Vox.md til Mac, transskribér den på din Mac med Whisper eller Parakeet, og gem den som en Markdown-note, du selv ejer.">
+  <link rel="canonical" href="https://vox.isolated.tech/da/blog/transcribe-audio-file-mac/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation til sprogmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Transskribér en lydfil på Mac, lokalt, til Markdown">
+  <meta property="og:description" content="Se, hvad Voice Memos og Notes på Mac tilbyder gratis, og importér derefter en eksisterende lyd- eller videofil til Vox.md til Mac, transskribér den på din Mac med Whisper eller Parakeet, og gem den som en Markdown-note, du selv ejer.">
+  <meta property="og:url" content="https://vox.isolated.tech/da/blog/transcribe-audio-file-mac/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-11-22">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Transskribér en lydfil på Mac, lokalt, til Markdown">
+  <meta name="twitter:description" content="Se, hvad Voice Memos og Notes på Mac tilbyder gratis, og importér derefter en eksisterende lyd- eller videofil til Vox.md til Mac, transskribér den på din Mac med Whisper eller Parakeet, og gem den som en Markdown-note, du selv ejer.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Transskribér en lydfil på Mac, lokalt, til Markdown",
+  "description": "Se, hvad Voice Memos og Notes på Mac tilbyder gratis, og importér derefter en eksisterende lyd- eller videofil til Vox.md til Mac, transskribér den på din Mac med Whisper eller Parakeet, og gem den som en Markdown-note, du selv ejer.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-11-22",
+  "dateModified": "2026-11-22",
+  "mainEntityOfPage": "https://vox.isolated.tech/da/blog/transcribe-audio-file-mac/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "da",
+  "name": "Transskribér en lydfil på Mac, lokalt, til Markdown | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/da/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/da/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Transskribér en lydfil på Mac, lokalt, til Markdown",
+      "item": "https://vox.isolated.tech/da/blog/transcribe-audio-file-mac/"
+    }
+  ],
+  "inLanguage": "da",
+  "name": "Transskribér en lydfil på Mac, lokalt, til Markdown | Vox.md",
+  "description": "Se, hvad Voice Memos og Notes på Mac tilbyder gratis, og importér derefter en eksisterende lyd- eller videofil til Vox.md til Mac, transskribér den på din Mac med Whisper eller Parakeet, og gem den som en Markdown-note, du selv ejer."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/transcribe-audio-file-mac/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/transcribe-audio-file-mac/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Gå til guiden</a>
+<nav aria-label="Primær navigation">
+  <div class="nav-inner">
+    <a href="/da/" class="logo" aria-label="Vox.md forside">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/da/#how">Sådan virker det</a></li>
+      <li><a href="/da/docs/">Dokumentation</a></li>
+      <li><a href="/da/blog/">Guider</a></li>
+      <li><a href="/da/compare/">Sammenlign</a></li>
+      <li><a href="/da/privacy">Privatliv</a></li>
+      <li><a href="/da/terms">Vilkår</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_da_5aaec3f62945">Hent Vox.md</a>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/transcribe-audio-file-mac/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/transcribe-audio-file-mac/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/transcribe-audio-file-mac/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/transcribe-audio-file-mac/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/transcribe-audio-file-mac/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/transcribe-audio-file-mac/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/transcribe-audio-file-mac/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/transcribe-audio-file-mac/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/transcribe-audio-file-mac/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/transcribe-audio-file-mac/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/transcribe-audio-file-mac/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/transcribe-audio-file-mac/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/transcribe-audio-file-mac/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/transcribe-audio-file-mac/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/transcribe-audio-file-mac/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/transcribe-audio-file-mac/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/transcribe-audio-file-mac/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/transcribe-audio-file-mac/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/transcribe-audio-file-mac/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/transcribe-audio-file-mac/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/transcribe-audio-file-mac/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/transcribe-audio-file-mac/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/transcribe-audio-file-mac/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/transcribe-audio-file-mac/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Mac · Lydfiler · Lokal transskription</div>
+        <h1 class="hero-title">Transskribér en lydfil på Mac, lokalt, til Markdown</h1>
+        <p class="hero-subtitle">Først gratis indbyggede muligheder, derefter en lokal vej fra en fil, du allerede har, til en Markdown-note i Obsidian eller en vilkårlig mappe.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om denne guide">
+        <dl>
+          <div><dt>Af</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Opdateret</dt><dd><time datetime="2026-11-22">22. november 2026</time></dd></div>
+          <div><dt>Kræver</dt><dd>Vox.md: macOS 14 eller nyere · downloadet talemodel. Apples indbyggede transskription: se Apple Support-siderne for din Mac og dit sprog.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Transskribér en lydfil på Mac, lokalt, til Markdown">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Det korte svar</div>
+        <p>Apples apps Voice Memos og Notes kan transskribere lyd på en Mac gratis, og for mange er det nok. For at gøre en eksisterende lyd- eller videofil til en Markdown-note skal du åbne Vox.md til Mac, vælge <strong>Importér lyd…</strong> i menulinjen (eller importere filen i Capture-arbejdsområdet), lade en lokal Whisper- eller Parakeet-model transskribere den, gennemgå teksten og derefter sende den til din Routes note.</p>
+      </div>
+      <p>Apples oplysninger nedenfor kommer fra Apple Supports sider <a href="https://support.apple.com/guide/voice-memos/vm4a03609f0d/mac">Se en transskription i Voice Memos på Mac</a> og <a href="https://support.apple.com/guide/notes/apdb5106e334/mac">Optag og transskribér lyd i Notes på Mac</a>, læst den 22. november 2026. Apples sider kan ændre sig, så tjek dem for din Mac. Vox.md-trinnene følger <a href="/da/docs/#mac">Mac-dokumentationen</a>.</p>
+      <nav class="toc" aria-label="I denne guide"><div class="toc-title">I denne guide</div><ol>
+        <li><a href="#built-in">Gratis muligheder, der allerede findes på din Mac</a></li>
+        <li><a href="#choose">Hvilken metode passer?</a></li>
+        <li><a href="#prepare">Gør Vox.md til Mac klar</a></li>
+        <li><a href="#import">Importér og transskribér filen</a></li>
+        <li><a href="#verify">Tjek Markdown-noten</a></li>
+        <li><a href="#privacy">Hvad forlader din Mac</a></li>
+        <li><a href="#troubleshooting">Fejlfinding</a></li>
+        <li><a href="#related">Relaterede guider</a></li>
+      </ol></nav>
+
+      <p>Mangler du stadig at lave optagelsen? Se <a href="/da/blog/record-audio-on-mac/">sådan optager du lyd på en Mac</a>.</p>
+
+      <h2 id="built-in">Gratis muligheder, der allerede findes på din Mac</h2>
+      <h3>Voice Memos</h3>
+      <p>Apples Voice Memos-side siger, at du kan klikke på knappen <strong>Transskription</strong> under optagelse for at se teksten live, eller vælge en færdig optagelse og klikke på samme knap. Du kan søge i optagelseslisten efter tekst i en titel eller i transskriptionen og kopiere transskriptionstekst ved at markere den, Control-klikke og vælge <strong>Kopiér</strong>. Apple siger, at hvis du åbner en optagelse lavet i macOS 14 eller tidligere, eller på en enhed, der ikke understøtter transskription, transskriberer Voice Memos den automatisk, og at lydtransskription ikke er tilgængelig i alle lande eller regioner.</p>
+      <h3>Noter</h3>
+      <p>Apples Notes-side beskriver optagelse af lyd i en note: klik på knappen Attachment, vælg <strong>Optag lyd</strong>, optag, og klik på knappen Transcription for at se transskriptionen. Den siger, at lydtransskription er tilgængelig på Mac-computere med M1 eller nyere, for et enhedssprog, som Apple oplister på den side. Hvis knappen Transcription ikke vises, siger Apple, at din Mac ikke opfylder minimumskravene eller ikke registrerer et understøttet sprog.</p>
+      <h3>Begrænsningerne</h3>
+      <p>Teksten bliver i de apps, indtil du kopierer den ud. I Notes siger Apple, at sletning af lydoptagelsen også sletter transskriptionen. Hvilke filtyper de to apps kan importere, kan vi ikke belægge med Apples sider, så tjek dem for din optagelse; denne guide fremsætter ingen påstand om det.</p>
+      <p>Som sidste udvej afspiller nogle lyden og dikterer den ind i et tekstredigeringsprogram. Det er en nødløsning, ikke en filtransskription; se <a href="/da/blog/dictation-on-mac/">diktering på Mac</a> for selve diktering.</p>
+
+      <h2 id="choose">Hvilken metode passer?</h2>
+      <p>Tabellen oplister kun det, som Apples sider eller Vox.md-dokumentationen angiver. “Not documented” betyder, at den kilde, vi citerer, ikke siger noget. Den fremsætter ingen påstande om nøjagtighed eller hastighed.</p>
+      <p class="guide-table-hint">På en lille skærm kan du stryge tabellen til siden.</p>
+      <div class="guide-comparison" role="region" aria-label="Sammenligning af muligheder for lydtransskription på Mac; rul vandret på små skærme" tabindex="0">
+        <table class="comparison">
+          <caption>Muligheder for lydtransskription på Mac, tjekket den 22. november 2026</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Voice Memos</th><th scope="col">Noter</th><th scope="col">Vox.md til Mac</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Hvor teksten gemmes</th><td>Inde i Voice Memos; du kopierer den ud</td><td>Inde i noten, sammen med lydoptagelsen</td><td>En Markdown-note i en mappe eller et vault, du vælger</td></tr>
+            <tr><th scope="row">Hvad kører på Mac&#x27;en</th><td>Ikke dokumenteret</td><td>Ikke dokumenteret</td><td>Transskription, med en Whisper- eller Parakeet-model, du downloader</td></tr>
+            <tr><th scope="row">Filimport</th><td>Ikke dokumenteret</td><td>Ikke dokumenteret</td><td>Import Audio… accepterer lyd- eller filmfiler</td></tr>
+            <tr><th scope="row">Markdown-output</th><td>Ikke dokumenteret</td><td>Ikke dokumenteret</td><td>Ja</td></tr>
+            <tr><th scope="row">Talermærkater</th><td>Ikke dokumenteret</td><td>Ikke dokumenteret</td><td>Valgfrit, med Identify Speakers (se <a href="/da/blog/transcribe-interview/">interviewtransskription</a>)</td></tr>
+            <tr><th scope="row">Pris</th><td>En del af macOS</td><td>En del af macOS</td><td>Ugentligt eller årligt abonnement med 7 dages gratis prøveperiode eller et enkeltstående livstidskøb</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Hvis teksten kun skal findes i Voice Memos eller Notes, så brug dem. Vox.md er til, når du vil have en almindelig fil, du selv ejer, en bestemt lokal model eller teksten i dit vault.</p>
+
+      <h2 id="prepare">Gør Vox.md til Mac klar</h2>
+      <ol>
+        <li><strong>Installér.</strong> Vox.md til Mac kræver macOS 14 eller nyere. Hent det via App Store-linket nedenfor.</li>
+        <li><strong>Download en model.</strong> Åbn <strong>Indstillinger → Modeller</strong> og download en: Whisper fra Tiny (75 MB) op til Large v3 Turbo (1,6 GB), Parakeet v2 (ca. 800 MB, engelsk) eller Parakeet v3 (ca. 800 MB, 25 sprog). Angiv transskriptionssproget på samme skærm. Whisper bruger Metal-acceleration på understøttede Macs. Modeldownloaden er det eneste netværkstrin. Se <a href="/da/compare/whisper-vs-parakeet/">Whisper eller Parakeet</a> for hjælp til at vælge. <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a> kører Whisper-modeller og <a href="https://github.com/FluidInference/FluidAudio">FluidAudio</a> kører Parakeet.</li>
+        <li><strong>Vælg eller opret en Route.</strong> En Route rummer målmappen eller vaultet og målnoten: en ny note, en rullende daglig note eller en eksisterende note under en overskrift. Se <a href="/da/docs/#presets">Routes i dokumentationen</a>.</li>
+      </ol>
+      <p>Sammenligner du med MacWhisper? <a href="/da/compare/macwhisper-alternative/">MacWhisper-alternativ til iPhone og Obsidian</a> gennemgår, hvad hver app er bygget til, herunder undertekstesport.</p>
+      <p>Har du allerede en undertekstfil (.srt eller .vtt) i stedet for lyd? Så behøver du ikke transskribere noget: <a href="/da/blog/srt-vtt-to-text-markdown/">Konverter fra SRT og VTT til tekst eller Markdown</a> rydder den op i din browser.</p>
+      <p>Hvis filen kom fra Obsidians Audio recorder, <a href="/da/blog/obsidian-transcribe-audio/">denne guide til at transskribere lyd i Obsidian</a> forklarer plugin&#x27;et og mulighederne på enheden.</p>
+      <section class="cta" aria-labelledby="guide-cta-mid">
+        <h2 id="guide-cta-mid">Hent Vox.md til Mac.</h2>
+        <p>Den 7 dage lange gratis prøveperiode er nok til at prøve en optagelse.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_5aaec3f62945">Hent Vox.md til Mac</a></p>
+      </section>
+
+      <h2 id="import">Importér og transskribér filen</h2>
+      <ol>
+        <li><strong>Importér.</strong> I Vox.md-menulinjen vælger du <strong>Importér lyd…</strong>, eller importér eller træk lyden ind i Capture-arbejdsområdet. Dokumentationen siger, at lyd- og filmfiler accepteres, og at de gennemgår samme lokale transskription som en optagelse. For specifikt videofiler, se <a href="/da/blog/transcribe-video-to-text/">transskribér en video til tekst</a>.</li>
+        <li><strong>Vælg Add to Draft eller Send Immediately.</strong> Med <strong>Send med det samme</strong> transskriptionen leveres, når den er færdig. Med <strong>Føj til udkast</strong> kan du gennemgå den først. Tjek navne, tal og datoer mod lyden.</li>
+        <li><strong>Valgfrit: Identify Speakers.</strong> Slå <strong>Identificér talere</strong> på Routen for anonyme talermærkater efter bedste evne. Den forbereder en separat model første gang. Hvis den ikke kan køre, beholdes den almindelige transskription, og årsagen vises i Library.</li>
+        <li><strong>Valgfrit: behandlingstilstand.</strong> En Route kan bruge Keep Original, Clean Prose, Meeting Notes, Todo Checklist eller Custom Instruction. Apple Intelligence-tilstande kræver kompatibel macOS 26-hardware. Uden den bruger Todo Checklist og Meeting Notes indbyggede formatterere, og Clean Prose og Custom Instruction beholder den oprindelige tekst.</li>
+        <li><strong>Afsend.</strong> Tryk på Command-Return for at sende optagelsen til Routens note.</li>
+      </ol>
+
+      <h2 id="verify">Tjek Markdown-noten</h2>
+      <p>Vælg <strong>Vis seneste eksport</strong> fra menulinjen, eller find posten i Library og vis den i Finder, og åbn derefter filen i Obsidian. Hvis du kun har brug for teksten, så vælg <strong>Kopiér seneste transskription</strong>. For en notestruktur, der kan udfyldes fra en optagelse, se <a href="/da/blog/obsidian-meeting-notes-template/">generatoren til skabeloner for mødenoter</a>.</p>
+      <p>Hvis optagelsen er en prøve på et foredrag, så indsæt transskriptionen og optagelsens længde i <a href="/da/blog/speech-time-calculator/">taletidsberegneren</a> for at måle dine ord pr. minut og talletiden for dit manuskript i dit eget tempo.</p>
+
+      <h2 id="privacy">Hvad forlader din Mac</h2>
+      <p>Transskription kører på Mac&#x27;en, og Vox.md sender ikke optagelsesindhold til Vox.md-servere. Modeldownloads kontakter Hugging Face eller FluidAudio-infrastruktur. Hvis målmappen synkroniseres via iCloud eller en anden tjeneste, håndterer den tjeneste filen efter sine egne vilkår. Se <a href="/da/privacy">privatlivspolitikken</a>.</p>
+
+      <h2 id="troubleshooting">Fejlfinding</h2>
+      <ul>
+        <li><strong>Ingen transskription, eller forkert sprog.</strong> Tjek, at en model er downloadet og valgt, og at sproget er angivet, i Settings → Models.</li>
+        <li><strong>Ingen note dukker op.</strong> Tjek Routens målmappe, og at Vox.md har adgang til den.</li>
+        <li><strong>En lang fil tager et stykke tid.</strong> Større modeller bruger mere tid på en lang optagelse. Prøv først en mindre model, og sammenlign derefter.</li>
+        <li><strong>Intet aktivt abonnement.</strong> Optagelse, transskription og Capture kræver Vox.md Unlimited. Prisen i App Store er gældende; se <a href="/da/docs/#pricing-limits">abonnementer og priser</a>.</li>
+      </ul>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Gør en optagelse til en note, du selv ejer.</h2>
+        <p>Start med et kort, ufølsomt klip under den gratis prøveperiode, og åbn derefter Markdown-filen.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_5aaec3f62945">Hent Vox.md til Mac</a></p>
+      </section>
+      <p>Transskriberer du en undervisningsoptagelse? Se, hvordan du <a href="/da/blog/record-and-transcribe-lectures/">optager og transskriberer forelæsninger</a>, herunder om du har lov til at optage.</p>
+      <nav class="toc" aria-label="Relaterede guider" id="related"><div class="toc-title">Fortsæt</div><ul>
+        <li><a href="/da/blog/transcribe-meetings-mac-obsidian/">Optag i stedet et live-opkald: Mac-møder ind i Obsidian</a></li>
+        <li><a href="/da/blog/dictation-on-mac/">Dikter på en Mac</a></li>
+        <li><a href="/da/compare/whisper-vs-parakeet/">Whisper eller Parakeet</a></li>
+        <li><a href="/da/blog/transcribe-voice-memos-iphone/">Transskribér iPhone Voice Memos til Markdown</a></li>
+        <li><a href="/da/blog/obsidian-meeting-notes-template/">Generator til skabelon for Obsidian-mødenoter</a></li>
+        <li><a href="/da/blog/transcribe-interview/">Transskribér et interview privat, med talermærker</a></li>
+        <li><a href="/da/docs/#mac">Mac-dokumentationen</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/da/">Forside</a></li>
+        <li><a href="/da/docs/">Dokumentation</a></li>
+        <li><a href="/da/blog/">Guider</a></li>
+        <li><a href="/da/compare/">Sammenlign</a></li>
+        <li><a href="/da/privacy">Privatliv</a></li>
+        <li><a href="/da/terms">Vilkår</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_5aaec3f62945">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Hurtig optagelse til lokale noter · Ingen upload af indhold.</div>
+    </div>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/transcribe-audio-file-mac/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/transcribe-audio-file-mac/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/transcribe-audio-file-mac/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/transcribe-audio-file-mac/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/transcribe-audio-file-mac/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/transcribe-audio-file-mac/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/transcribe-audio-file-mac/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/transcribe-audio-file-mac/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/transcribe-audio-file-mac/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/transcribe-audio-file-mac/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/transcribe-audio-file-mac/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/transcribe-audio-file-mac/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/transcribe-audio-file-mac/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/transcribe-audio-file-mac/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/transcribe-audio-file-mac/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/transcribe-audio-file-mac/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/transcribe-audio-file-mac/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/transcribe-audio-file-mac/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/transcribe-audio-file-mac/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/transcribe-audio-file-mac/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/transcribe-audio-file-mac/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/transcribe-audio-file-mac/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/transcribe-audio-file-mac/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/transcribe-audio-file-mac/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

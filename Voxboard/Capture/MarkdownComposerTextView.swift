@@ -649,6 +649,8 @@ final class MarkdownComposerUITextView: UITextView {
     private var frontmatterBlock: MarkdownRichBlocks.Frontmatter?
     private var embedBlocks: [MarkdownRichBlocks.Embed] = []
     private var propertiesView: MarkdownPropertiesView?
+    /// The properties card starts collapsed; the toggle lives for this editor.
+    private var propertiesExpanded = false
     private var embedViews: [String: MarkdownRichCardView] = [:]
     private var imageAspectRatios: [String: CGFloat] = [:]
     /// Whether a `.mp4`/`.mov` embed has no video track, by path and
@@ -730,7 +732,7 @@ final class MarkdownComposerUITextView: UITextView {
                 revealedBlockLocations.insert(frontmatter.range.location)
             } else {
                 frontmatterBlock = frontmatter
-                hideBlock(frontmatter.range, reserving: MarkdownPropertiesView.height(for: frontmatter.properties))
+                hideBlock(frontmatter.range, reserving: MarkdownPropertiesView.height(for: frontmatter.properties, expanded: propertiesExpanded))
             }
         }
         for embed in MarkdownRichBlocks.embeds(in: string) where embed.kind != .audio {
@@ -815,13 +817,18 @@ final class MarkdownComposerUITextView: UITextView {
             let view = propertiesView ?? {
                 let view = MarkdownPropertiesView()
                 view.onTap = { [weak self] in self?.revealBlock(at: frontmatter.closingLineRange.location) }
+                view.onToggle = { [weak self] in
+                    guard let self else { return }
+                    self.propertiesExpanded.toggle()
+                    self.restyleMarkdown()
+                }
                 addSubview(view)
                 propertiesView = view
                 return view
             }()
-            view.configure(frontmatter.properties)
+            view.configure(frontmatter.properties, expanded: propertiesExpanded)
             view.isHidden = false
-            view.frame = CGRect(x: inset.left, y: y, width: width, height: MarkdownPropertiesView.height(for: frontmatter.properties))
+            view.frame = CGRect(x: inset.left, y: y, width: width, height: MarkdownPropertiesView.height(for: frontmatter.properties, expanded: propertiesExpanded))
         } else {
             propertiesView?.isHidden = true
         }

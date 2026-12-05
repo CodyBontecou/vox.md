@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="da" dir="ltr" data-search-section="Sektion" data-search-guide="Vejledning" data-search-empty="Ingen resultater for “{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beregner til taletid: ord til minutter og dit rigtige tempo | Vox.md</title>
+  <meta name="description" content="Gratis taletidsberegner i browseren. Omsæt et manuskript til minutter, minutter til ord, eller mål dit eget antal ord pr. minut ud fra en prøvetransskription. Ignorerer Markdown. Intet uploades.">
+  <link rel="canonical" href="https://vox.isolated.tech/da/blog/speech-time-calculator/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation til sprogmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Taletidsberegner: fra ord til minutter og dit rigtige tempo">
+  <meta property="og:description" content="Gratis taletidsberegner i browseren. Omsæt et manuskript til minutter, minutter til ord, eller mål dit eget antal ord pr. minut ud fra en prøvetransskription. Ignorerer Markdown. Intet uploades.">
+  <meta property="og:url" content="https://vox.isolated.tech/da/blog/speech-time-calculator/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-11-25">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Taletidsberegner: fra ord til minutter og dit rigtige tempo">
+  <meta name="twitter:description" content="Gratis taletidsberegner i browseren. Omsæt et manuskript til minutter, minutter til ord, eller mål dit eget antal ord pr. minut ud fra en prøvetransskription. Ignorerer Markdown. Intet uploades.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Taletidsberegner: fra ord til minutter og dit rigtige tempo",
+  "description": "Gratis taletidsberegner i browseren. Omsæt et manuskript til minutter, minutter til ord, eller mål dit eget antal ord pr. minut ud fra en prøvetransskription. Ignorerer Markdown. Intet uploades.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-11-25",
+  "dateModified": "2026-11-25",
+  "mainEntityOfPage": "https://vox.isolated.tech/da/blog/speech-time-calculator/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "da",
+  "name": "Beregner til taletid: ord til minutter og dit rigtige tempo | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/da/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/da/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Taletidsberegner: fra ord til minutter og dit rigtige tempo",
+      "item": "https://vox.isolated.tech/da/blog/speech-time-calculator/"
+    }
+  ],
+  "inLanguage": "da",
+  "name": "Beregner til taletid: ord til minutter og dit rigtige tempo | Vox.md",
+  "description": "Gratis taletidsberegner i browseren. Omsæt et manuskript til minutter, minutter til ord, eller mål dit eget antal ord pr. minut ud fra en prøvetransskription. Ignorerer Markdown. Intet uploades."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/speech-time-calculator/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/speech-time-calculator/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Gå til guiden</a>
+<nav aria-label="Primær navigation">
+  <div class="nav-inner">
+    <a href="/da/" class="logo" aria-label="Vox.md forside">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/da/#how">Sådan virker det</a></li>
+      <li><a href="/da/docs/">Dokumentation</a></li>
+      <li><a href="/da/blog/">Guider</a></li>
+      <li><a href="/da/compare/">Sammenlign</a></li>
+      <li><a href="/da/privacy">Privatliv</a></li>
+      <li><a href="/da/terms">Vilkår</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_da_ca19bbc9dfae">Hent Vox.md</a>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/speech-time-calculator/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/speech-time-calculator/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/speech-time-calculator/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/speech-time-calculator/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/speech-time-calculator/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/speech-time-calculator/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/speech-time-calculator/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/speech-time-calculator/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/speech-time-calculator/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/speech-time-calculator/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/speech-time-calculator/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/speech-time-calculator/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/speech-time-calculator/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/speech-time-calculator/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/speech-time-calculator/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/speech-time-calculator/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/speech-time-calculator/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/speech-time-calculator/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/speech-time-calculator/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/speech-time-calculator/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/speech-time-calculator/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/speech-time-calculator/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/speech-time-calculator/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/speech-time-calculator/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Gratis værktøj</div>
+        <h1 class="hero-title">Taletidsberegner: fra ord til minutter og dit rigtige tempo</h1>
+        <p class="hero-subtitle">Indsæt et manuskript, og få dets taletid, find ud af, hvor mange ord der fylder 3, 5 eller 10 minutter, eller mål dit rigtige tempo ud fra en prøvetransskription. Alt kører på denne side; intet uploades.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om denne guide">
+        <dl>
+          <div><dt>Af</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Opdateret</dt><dd><time datetime="2026-11-25">25. november 2026</time></dd></div>
+          <div><dt>Kræver</dt><dd>Enhver moderne browser, inklusive Safari på iPhone. Valgfrit: Obsidian til manuskriptet og Vox.md til iPhone, iPad eller Mac til at transskribere en prøve på enheden.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Taletidsberegner: fra ord til minutter og dit rigtige tempo">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Det korte svar</div>
+        <p>Ved et planlægningstempo på 130–150 ord i minuttet tager 1.000 ord ca. 7 til 8 minutter (6:40 til 7:42), og en tale på 5 minutter kræver ca. 650–750 ord. De to tempi er denne sides forvalg, ikke et målt gennemsnit. Øv dig én gang, og mål dit eget tempo for at få et rigtigt tal.</p>
+      </div>
+      <p>Disse trin gennemgås i <a href="#calculator">beregneren</a> nedenfor har tre tilstande: manuskript til tid, tid til ord, og mål dit rigtige tempo ud fra en prøvetransskription. Ordtælleren læser Markdown, som en lytter hører det, så overskrifter, punkttegn, linkadresser, <code>[[wikilinks]]</code> og frontmatter indsat fra Obsidian ikke puster antallet op. Den kører helt og holdent på denne side: din tekst uploades aldrig, og siden foretager ingen netværksforespørgsler.</p>
+      <nav class="toc" aria-label="I denne guide"><div class="toc-title">I denne guide</div><ol>
+        <li><a href="#calculator">Beregneren: manuskript til tid, tid til ord, dit rigtige tempo</a></li>
+        <li><a href="#quick-table">Hurtige omregningstabeller</a></li>
+        <li><a href="#typical-pace">Typiske talehastigheder med kilder</a></li>
+        <li><a href="#pauses-and-slides">Hvorfor rigtige taler varer længere end ord ÷ WPM</a></li>
+        <li><a href="#measure-your-pace">Mål dit tempo ud fra en prøve</a></li>
+        <li><a href="#vox-md">Øv og transskriber med Vox.md</a></li>
+        <li><a href="#faq">Spørgsmål</a></li>
+      </ol></nav>
+
+      <h2 id="calculator">1. Beregneren</h2>
+      <p class="mt-nojs" id="st-nojs">Beregneren kræver JavaScript. Uden den fungerer tabellerne og kilderne nedenfor stadig som reference.</p>
+      <div class="st-tool" id="st-tool" hidden>
+
+        <section class="st-mode" aria-labelledby="st1-title">
+          <h3 id="st1-title">Manuskript til tid</h3>
+          <form id="st1-form" aria-labelledby="st1-title">
+            <fieldset class="mt-group">
+              <legend>Dit manuskript</legend>
+              <label class="mt-field" for="st1-script">Indsæt manuskriptet <textarea id="st1-script" rows="8" spellcheck="false" autocomplete="off" aria-describedby="st1-script-hint"></textarea></label>
+              <p class="mt-hint" id="st1-script-hint">Skal du fjerne Markdown først? Det behøver du ikke. Overskrifter, listetegn, fed skrift, links, linkadresser, <code>[[wikilinks]]</code>, kommentarer og YAML-frontmatter ignoreres, så tekst indsat fra Obsidian tælles korrekt. Ord med bindestreg tæller som ét, og tal tæller som ord.</p>
+              <label class="mt-field" for="st1-words">Eller skriv et ordantal <input type="number" id="st1-words" inputmode="numeric" min="0" max="1000000" step="1" autocomplete="off" aria-describedby="st1-words-hint"></label>
+              <p class="mt-hint" id="st1-words-hint">Bruges kun, mens manuskriptfeltet er tomt.</p>
+              <div class="mt-actions">
+                <button type="button" class="btn-secondary" id="st1-example">Indlæs eksempel</button>
+                <button type="button" class="btn-secondary" id="st1-clear">Ryd</button>
+              </div>
+            </fieldset>
+            <fieldset class="mt-group">
+              <legend>Tempo</legend>
+              <div class="st-chips" role="group" aria-label="Tempoforvalg" data-target="st1-wpm">
+                <button type="button" class="st-chip" data-wpm="100">Langsomt · 100</button>
+                <button type="button" class="st-chip" data-wpm="130">Samtale · 130</button>
+                <button type="button" class="st-chip" data-wpm="150">Samtale, rask · 150</button>
+                <button type="button" class="st-chip" data-wpm="170">Hurtigt · 170</button>
+              </div>
+              <label class="mt-field" for="st1-wpm">Brugerdefineret tempo, ord i minuttet <input type="number" id="st1-wpm" inputmode="numeric" min="40" max="400" step="1" value="130" autocomplete="off" aria-describedby="st1-wpm-hint"></label>
+              <p class="mt-hint" id="st1-wpm-hint">Mellem 40 og 400. Usikker? <a href="#measure-your-pace">Mål dit eget tempo</a>.</p>
+            </fieldset>
+            <fieldset class="mt-group">
+              <legend>Pauser (valgfrit)</legend>
+              <label class="mt-field" for="st1-pp">Pause pr. afsnit, sekunder <input type="number" id="st1-pp" inputmode="decimal" min="0" max="600" step="any" value="0" autocomplete="off"></label>
+              <label class="mt-field" for="st1-slides">Antal slides <input type="number" id="st1-slides" inputmode="numeric" min="0" max="500" step="1" value="0" autocomplete="off"></label>
+              <label class="mt-field" for="st1-ps">Pause pr. slide, sekunder <input type="number" id="st1-ps" inputmode="decimal" min="0" max="600" step="any" value="0" autocomplete="off"></label>
+              <p class="mt-hint">Et afsnit er en tekstblok adskilt af en tom linje. Pauser lægges oven i taletiden. <a href="#pauses-and-slides">Sådan vælger du dem</a>.</p>
+            </fieldset>
+          </form>
+          <p class="mt-hint" id="st1-msg" role="status"></p>
+          <div class="st-result" id="st1-result" hidden>
+            <div class="mt-output-head">
+              <h4 id="st1-result-title">Resultat</h4>
+              <div class="mt-actions"><button type="button" class="btn-primary" id="st1-copy">Kopiér resultater</button></div>
+            </div>
+            <p class="st-big" id="st1-total"></p>
+            <p id="st1-detail"></p>
+            <div class="docs-table-wrap">
+              <table class="docs-table" aria-labelledby="st1-result-title">
+                <thead><tr><th scope="col">Tempo</th><th scope="col">Samlet tid</th></tr></thead>
+                <tbody id="st1-table">
+                  <tr data-wpm="100"><th scope="row">100 ord/min.</th><td></td></tr>
+                  <tr data-wpm="130"><th scope="row">130 ord/min.</th><td></td></tr>
+                  <tr data-wpm="150"><th scope="row">150 ord/min.</th><td></td></tr>
+                  <tr data-wpm="170"><th scope="row">170 ord/min.</th><td></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="mt-status" id="st1-status" role="status"></p>
+        </section>
+
+        <section class="st-mode" aria-labelledby="st2-title">
+          <h3 id="st2-title">Tid til ord</h3>
+          <form id="st2-form" aria-labelledby="st2-title">
+            <fieldset class="mt-group">
+              <legend>Mållængde og tempo</legend>
+              <div class="st-chips" role="group" aria-label="Forvalg af målængde" data-target="st2-minutes">
+                <button type="button" class="st-chip" data-wpm="3">3 min.</button>
+                <button type="button" class="st-chip" data-wpm="5">5 min.</button>
+                <button type="button" class="st-chip" data-wpm="10">10 min.</button>
+                <button type="button" class="st-chip" data-wpm="20">20 min.</button>
+              </div>
+              <label class="mt-field" for="st2-minutes">Målængde, minutter <input type="number" id="st2-minutes" inputmode="decimal" min="0.5" max="600" step="any" value="5" autocomplete="off"></label>
+              <div class="st-chips" role="group" aria-label="Tempoforvalg" data-target="st2-wpm">
+                <button type="button" class="st-chip" data-wpm="100">Langsomt · 100</button>
+                <button type="button" class="st-chip" data-wpm="130">Samtale · 130</button>
+                <button type="button" class="st-chip" data-wpm="150">Samtale, rask · 150</button>
+                <button type="button" class="st-chip" data-wpm="170">Hurtigt · 170</button>
+              </div>
+              <label class="mt-field" for="st2-wpm">Brugerdefineret tempo, ord i minuttet <input type="number" id="st2-wpm" inputmode="numeric" min="40" max="400" step="1" value="130" autocomplete="off"></label>
+              <label class="mt-field" for="st2-reserve">Tid afsat til pauser og slideskift, sekunder (valgfrit) <input type="number" id="st2-reserve" inputmode="decimal" min="0" max="36000" step="any" value="0" autocomplete="off"></label>
+            </fieldset>
+          </form>
+          <p class="mt-hint" id="st2-msg" role="status"></p>
+          <div class="st-result" id="st2-result" hidden>
+            <div class="mt-output-head">
+              <h4 id="st2-result-title">Resultat</h4>
+              <div class="mt-actions"><button type="button" class="btn-primary" id="st2-copy">Kopiér resultater</button></div>
+            </div>
+            <p class="st-big" id="st2-total"></p>
+            <p id="st2-detail"></p>
+            <div class="docs-table-wrap">
+              <table class="docs-table" aria-labelledby="st2-result-title">
+                <thead><tr><th scope="col">Tempo</th><th scope="col">Ord at skrive</th></tr></thead>
+                <tbody id="st2-table">
+                  <tr data-wpm="100"><th scope="row">100 ord/min.</th><td></td></tr>
+                  <tr data-wpm="130"><th scope="row">130 ord/min.</th><td></td></tr>
+                  <tr data-wpm="150"><th scope="row">150 ord/min.</th><td></td></tr>
+                  <tr data-wpm="170"><th scope="row">170 ord/min.</th><td></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="mt-status" id="st2-status" role="status"></p>
+        </section>
+
+        <section class="st-mode" aria-labelledby="st3-title">
+          <h3 id="st3-title">Mål dit rigtige tempo</h3>
+          <form id="st3-form" aria-labelledby="st3-title">
+            <fieldset class="mt-group">
+              <legend>Din prøve</legend>
+              <label class="mt-field" for="st3-transcript">Indsæt transskriptionen af din prøve <textarea id="st3-transcript" rows="8" spellcheck="false" autocomplete="off"></textarea></label>
+              <label class="mt-field" for="st3-duration">Hvor længe optagelsen varede, mm:ss <input type="text" id="st3-duration" inputmode="numeric" placeholder="4:35" autocomplete="off" aria-describedby="st3-duration-hint"></label>
+              <p class="mt-hint" id="st3-duration-hint">Minutter og sekunder, f.eks. 4:35. For en optagelse på over en time brug t:mm:ss, f.eks. 1:04:35. Brug længden af hele optagelsen, pauser inkluderet.</p>
+            </fieldset>
+            <fieldset class="mt-group">
+              <legend>Dit manuskript</legend>
+              <label class="mt-field" for="st3-script-words">Ord i det manuskript, du skal holde <input type="number" id="st3-script-words" inputmode="numeric" min="0" max="1000000" step="1" autocomplete="off" aria-describedby="st3-script-hint"></label>
+              <p class="mt-hint" id="st3-script-hint">Valgfrit. Skriv et antal, eller kopiér antallet fra manuskriptet i den første beregner.</p>
+              <div class="mt-actions">
+                <button type="button" class="btn-secondary" id="st3-use-count">Brug ordantallet fra den første beregner</button>
+                <button type="button" class="btn-secondary" id="st3-example">Indlæs eksempel</button>
+                <button type="button" class="btn-secondary" id="st3-clear">Ryd</button>
+              </div>
+            </fieldset>
+          </form>
+          <p class="mt-hint" id="st3-msg" role="status"></p>
+          <div class="st-result" id="st3-result" hidden>
+            <div class="mt-output-head">
+              <h4 id="st3-result-title">Resultat</h4>
+              <div class="mt-actions"><button type="button" class="btn-primary" id="st3-copy">Kopiér resultater</button></div>
+            </div>
+            <p class="st-big" id="st3-total"></p>
+            <p id="st3-detail"></p>
+            <div class="docs-table-wrap">
+              <table class="docs-table" aria-labelledby="st3-result-title">
+                <thead><tr><th scope="col">Forvalg</th><th scope="col">Dit tempo sammenlignet</th></tr></thead>
+                <tbody id="st3-table">
+                  <tr data-wpm="100"><th scope="row">100 ord/min.</th><td></td></tr>
+                  <tr data-wpm="130"><th scope="row">130 ord/min.</th><td></td></tr>
+                  <tr data-wpm="150"><th scope="row">150 ord/min.</th><td></td></tr>
+                  <tr data-wpm="170"><th scope="row">170 ord/min.</th><td></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p id="st3-script"></p>
+          </div>
+          <p class="mt-status" id="st3-status" role="status"></p>
+        </section>
+
+        <div hidden id="st-messages">
+          <span data-message="waiting1">Indsæt et manuskript, eller skriv et ordantal for at se tiden.</span>
+          <span data-message="bad-wpm">Vælg et tempo mellem 40 og 400 ord i minuttet.</span>
+          <span data-message="bad-words">Angiv et ordantal fra 0 til 1.000.000.</span>
+          <span data-message="bad-pause">Pauser skal være mellem 0 og 600 sekunder.</span>
+          <span data-message="bad-slides">Angiv et helt antal slides fra 0 til 500.</span>
+          <span data-message="need-text">En pause pr. afsnit tælles ud fra afsnittene i et indsat manuskript, så den lægges ikke til et indtastet ordantal.</span>
+          <span data-message="using-text">Ordantallet kommer fra dit manuskript. Det indtastede antal ignoreres, mens manuskriptfeltet indeholder tekst.</span>
+          <span data-message="r1-total">Samlet tid ved {wpm} WPM: {time}</span>
+          <span data-message="r1-detail">{words} ord i {paragraphs} afsnit. Tale {speech}, pauser {pauses}.</span>
+          <span data-message="r1-detail-typed">{words} ord. Tale {speech}, pauser {pauses}.</span>
+          <span data-message="bad-minutes">Angiv en målængde mellem 0,5 og 600 minutter.</span>
+          <span data-message="bad-reserve">Tid afsat til pauser skal være mellem 0 og 36.000 sekunder.</span>
+          <span data-message="no-room">Tiden afsat til pauser bruger hele målængden. Nedsæt den, så der er tid til at tale.</span>
+          <span data-message="r2-total">Ca. {words} ord til {minutes} minutter ved {wpm} WPM</span>
+          <span data-message="r2-detail">På tværs af forvalgene, 100–170 WPM: {low}–{high} ord. Ved 130–150 WPM: {a}–{b} ord. Taletid {speaking}, pauser {pauses}.</span>
+          <span data-message="bad-duration">Angiv optagelsens længde som minutter:sekunder, f.eks. 4:35, eller timer:minutter:sekunder, f.eks. 1:04:35.</span>
+          <span data-message="zero-duration">Optagelsens længde kan ikke være 0. Angiv, hvor længe optagelsen varede.</span>
+          <span data-message="no-transcript">Indsæt transskriptionen af din prøve for at måle dit tempo.</span>
+          <span data-message="pace-out-of-range">Det giver {wpm} ord i minuttet, uden for området 40–400. Tjek, at transskriptionen og optagelsens længde hører sammen.</span>
+          <span data-message="r3-total">Dit målte tempo: {wpm} WPM</span>
+          <span data-message="r3-detail">{words} ord på {time}.</span>
+          <span data-message="r3-faster">{pct} % hurtigere</span>
+          <span data-message="r3-slower">{pct} % langsommere</span>
+          <span data-message="r3-same">omtrent det samme</span>
+          <span data-message="r3-script">Dit manuskript på {words} ord ved {wpm} WPM: {time}</span>
+          <span data-message="r3-pauses">Pauser er allerede med i optagelsen, så der blev ikke lagt nogen til.</span>
+          <span data-message="copied">Kopieret til udklipsholderen.</span>
+          <span data-message="copy-failed">Kopieringen mislykkedes. Markér teksten, og kopiér den selv.</span>
+          <span data-message="loaded">Eksempel indlæst.</span>
+          <span data-message="cleared">Ryddet.</span>
+          <span data-message="no-count">Den første beregner har endnu intet ordantal.</span>
+          <span data-message="count-used">Ordantal kopieret fra den første beregner.</span>
+        </div>
+      </div>
+
+      <h2 id="quick-table">2. Hurtige omregningstabeller</h2>
+      <p>Disse tabeller bruger samme formel som beregneren, uden pauser: sekunder = ord ÷ WPM × 60, rundet til nærmeste sekund, og ord = minutter × WPM, rundet til nærmeste ord. 130 og 150 WPM er planlægningsforvalg, ikke gennemsnit; se <a href="#typical-pace">typiske talehastigheder</a> for tal med kilder.</p>
+      <h3>Minutter til ord</h3>
+      <div class="docs-table-wrap">
+        <table class="docs-table" id="table-minutes">
+          <thead><tr><th scope="col">Talens længde</th><th scope="col">Ord ved 130 WPM</th><th scope="col">Ord ved 150 WPM</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1 minut</th><td>130</td><td>150</td></tr>
+            <tr><th scope="row">2 minutter</th><td>260</td><td>300</td></tr>
+            <tr><th scope="row">3 minutter</th><td>390</td><td>450</td></tr>
+            <tr><th scope="row">5 minutter</th><td>650</td><td>750</td></tr>
+            <tr><th scope="row">7 minutter</th><td>910</td><td>1,050</td></tr>
+            <tr><th scope="row">10 minutter</th><td>1,300</td><td>1,500</td></tr>
+            <tr><th scope="row">15 minutter</th><td>1,950</td><td>2,250</td></tr>
+            <tr><th scope="row">20 minutter</th><td>2,600</td><td>3,000</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Ord til minutter</h3>
+      <div class="docs-table-wrap">
+        <table class="docs-table" id="table-words">
+          <thead><tr><th scope="col">Ordantal</th><th scope="col">Tid ved 130 WPM</th><th scope="col">Tid ved 150 WPM</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">500 ord</th><td>3:51</td><td>3:20</td></tr>
+            <tr><th scope="row">750 ord</th><td>5:46</td><td>5:00</td></tr>
+            <tr><th scope="row">1.000 ord</th><td>7:42</td><td>6:40</td></tr>
+            <tr><th scope="row">1.500 ord</th><td>11:32</td><td>10:00</td></tr>
+            <tr><th scope="row">2.000 ord</th><td>15:23</td><td>13:20</td></tr>
+            <tr><th scope="row">2.500 ord</th><td>19:14</td><td>16:40</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Tiderne er m:ss. Det er kun taletid: læg dine pauser til, eller brug pausefelterne ovenfor.</p>
+
+      <h2 id="typical-pace">3. Typiske talehastigheder med kilder</h2>
+      <p>Der findes ingen enkelt korrekt talehastighed, og et tal uden kilde er kun et gæt. Det er de hastigheder, vi kunne bekræfte i selve kilderne. Hver beskriver en bestemt situation, så ingen af dem er et mål for din tale.</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th scope="col">Situation</th><th scope="col">Hastighed angivet af kilden</th><th scope="col">Kilde</th></tr></thead>
+          <tbody>
+            <tr><td>Telefonsamtaler mellem fremmede om tildelte emner (2.438 engelske Switchboard-samtaler): alle ord fra begge talere divideret med den samlede forløbne tid</td><td>196 WPM i gennemsnit; de enkelte samtaler lå mellem 111 og 291 WPM</td><td><a href="https://www.isca-archive.org/interspeech_2006/yuan06_interspeech.html" target="_blank" rel="noopener">Yuan, Liberman &amp; Cieri (2006), Interspeech</a></td></tr>
+            <tr><td>De samme samtaler, uden stilhed og ikke-talestøj</td><td>236 WPM i gennemsnit; samtalerne lå mellem 158 og 312 WPM</td><td>Yuan, Liberman &amp; Cieri (2006)</td></tr>
+            <tr><td>Voksne, der læser højt, en metaanalyse af 77 studier med 5.965 deltagere</td><td>183 WPM i gennemsnit (95 % konfidensinterval 177–189)</td><td><a href="https://doi.org/10.1016/j.jml.2019.104047" target="_blank" rel="noopener">Brysbaert (2019), Journal of Memory and Language</a></td></tr>
+            <tr><td>Voksne, der læser stille på engelsk, en metaanalyse af 190 studier med 18.573 deltagere</td><td>238 WPM for faglitteratur og 260 WPM for skønlitteratur i gennemsnit</td><td>Brysbaert (2019)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Hvad disse tal fortæller og ikke fortæller:</p>
+      <ul>
+        <li><strong>De er højere end denne sides forvalg.</strong> Forvalgene på 130 og 150 WPM er en planlægningsregel for en tale med pauser og slideskift, hvilket er vores tommelfingerregel og ikke et forskningsresultat. Hvis du læser dit manuskript højt uden at stoppe, så forvent noget tættere på tallet for oplæsning.</li>
+        <li><strong>Optællingsmetoden ændrer tallet.</strong> Yuan m.fl. får 196 WPM, når de dividerer med al forløbet tid, og 236 WPM, når de fjerner stilhed, ud fra de samme samtaler. Din optagelses længde inkluderer dine pauser, så det tempo, du måler i tilstand 3, gør det også.</li>
+        <li><strong>Tempoet varierer med sprog, taler og situation.</strong> Yuan m.fl. rapporterer, at talehastigheden ændrer sig med taleindlæggets længde, emnet, om talerne kender hinanden, og talerens alder. Brysbaert rapporterer lavere læsehastigheder for børn, ældre og læsere af engelsk som andetsprog, og at hastigheder på andre sprog kan forudsiges ud fra, hvor mange ord hvert sprog behøver for at udtrykke den samme besked som engelsk. Ordantal kan ikke sammenlignes på tværs af sprog.</li>
+        <li><strong>At læse højt er ikke det samme som at holde en tale.</strong> Undersøgelserne bag tallet for højtlæsning er læseundersøgelser, ikke præsentationer. Vi fandt ikke nogen primær kilde, der fastsætter et mål for tempoet i en præsentation, så der angives intet her.</li>
+      </ul>
+
+      <h2 id="pauses-and-slides">4. Hvorfor rigtige oplæg varer længere end ord ÷ WPM</h2>
+      <p>Når du dividerer ord med et tempo, får du den tid, du bruger på at tale. Et rigtigt oplæg har også tid, hvor du ikke taler: et åndedrag mellem afsnit, et øjeblik mens sliden skifter, en latter eller et spørgsmål fra tilhørerne, en tår vand. Beregneren lader dig lægge dem oveni.</p>
+      <ul>
+        <li><strong>Pause pr. afsnit.</strong> Sekunder, der lægges til for hver blok adskilt af en tom linje i et indsat manuskript. En pause på 2 til 3 sekunder er et fornuftigt udgangspunkt for et talt oplæg.</li>
+        <li><strong>Slides og pause pr. slide.</strong> Sekunder, der lægges til for hvert slideskift, så tilhørerne kan nå at kigge på den nye slide. Prøv 3 til 5 sekunder, længere for en slide, som folk skal læse.</li>
+        <li><strong>Tid afsat til pauser (tid til ord).</strong> Ét tal i sekunder, der trækkes fra den ønskede længde, før ordene beregnes.</li>
+      </ul>
+      <p>Det er tommelfingerregler til planlægning fra vores side, ikke statistik, og de rette værdier afhænger af din stil. Et manuskript på 1.000 ord med 12 afsnit og 10 slides, ved 130 WPM med 3 sekunder pr. afsnit og 4 pr. slide, giver 7:42 tale plus 36 sekunder til afsnit og 40 til slides (1:16 pauser): 8:58 i alt. Den ærlige kontrol er at øve én gang og tage tid, som beskrevet nedenfor.</p>
+
+      <h2 id="measure-your-pace">5. Mål dit tempo ud fra en prøve</h2>
+      <p>Den ærlige måde at vurdere et oplæg på er at øve det én gang, transskribere det og måle, i stedet for at stole på en generisk værdi på 130 WPM. Dit eget tempo kan ligge langt over eller under enhver forudindstilling, og det ændrer sig med, hvor godt du kender stoffet.</p>
+      <ol>
+        <li><strong>Optag en prøve.</strong> Sig oplægget, som du vil holde det, pauser med. På iPhone eller iPad forklarer Apple Support’s <a href="https://support.apple.com/guide/iphone/make-a-recording-iph4d2a39a3b/ios" target="_blank" rel="noopener">Optag i Voice Memos</a> hvordan. På en Mac, se <a href="https://support.apple.com/guide/voice-memos/create-a-recording-vmaa4b813415/mac" target="_blank" rel="noopener">Opret en optagelse i Voice Memos på Mac</a>. Notér, hvor lang optagelsen blev: den længde kommer fra din optager.</li>
+        <li><strong>Få en transskription.</strong> Voice Memos kan vise en transskription, hvor den er tilgængelig: se Apple Support’s <a href="https://support.apple.com/guide/iphone/view-a-transcription-iph00953a982/ios" target="_blank" rel="noopener">Se en transskription på iPhone</a>, og vores guide til <a href="/da/blog/transcribe-voice-memos-iphone/">transskribering af Voice Memos på iPhone</a>. Du kan også transskribere optagelsen med <a href="#vox-md">Vox.md</a>, på enheden. Til en Zoom- eller YouTube-optagelse med undertekster gør <a href="/da/blog/srt-vtt-to-text-markdown/">SRT- og VTT-til-tekst-konverteren</a> undertekstfilen om til tekst.</li>
+        <li><strong>Indsæt og mål.</strong> Indsæt transskriptionen i tilstand 3, og angiv optagelsens længde. Den dividerer ordene i transskriptionen med minutterne, viser dit målte WPM og hvordan det ligger i forhold til forudindstillingerne, og beregner taletiden for dit manuskript i dit tempo.</li>
+      </ol>
+      <p>Sammenlign transskriptionen med det, du faktisk sagde, før du stoler på tallet. Talegenkendelse laver fejl, og et manglende eller tilføjet ord ændrer optællingen. Øv hele oplægget, beskær den døde luft i starten og slutningen af optagelsen, hvis der er meget af den, og mål igen, når du har redigeret manuskriptet.</p>
+      <p>Pauserne er allerede med i optagelsen, så manuskripttiden i tilstand 3 lægger ingen til. Hvis din prøve var uden slides eller tilhørere, så regn med lidt ekstra til det virkelige oplæg.</p>
+
+      <h2 id="vox-md">6. Øv og transskribér med Vox.md</h2>
+      <p>Øv det én gang, højt. Vox.md transskriberer optagelsen på din iPhone, iPad eller Mac og gemmer Markdown i dit vault, så du kan måle dit rigtige tempo her. Brug det til et oplæg, et videomanuskript eller en podcastintro. Transskribering kører på enheden med Apple Speech, Whisper eller Parakeet; se <a href="/da/docs/#models">modelreferencen</a> for, hvad hver af dem kræver. Når du gemmer Markdown ved siden af manuskriptet i dit Obsidian-vault, kan du sammenligne udkast, mens du omskriver.</p>
+      <p>Trinnene til at hente en optagelse ind findes i <a href="/da/blog/transcribe-voice-memos-iphone/">Transskribér Voice Memos på iPhone</a> og <a href="/da/blog/transcribe-audio-file-mac/">Transskribér en lydfil på Mac</a>, og <a href="/da/blog/transcribe-interview/">Transskribér et interview privat</a> dækker talerlabels. Hvis du kun skal diktere, se <a href="/da/blog/speech-to-text-iphone/">tale til tekst på iPhone</a> og <a href="/da/blog/dictation-on-mac/">diktering på Mac</a>. Vox.md giver dig transskriptionen, ikke længden: varigheden kommer fra optageren, og du tæller selv her.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Øv det én gang, højt.</h2>
+        <p>Vox.md transskriberer optagelsen på din iPhone, iPad eller Mac og gemmer Markdown i dit vault, så du kan måle dit rigtige tempo her. Optagelse, transskribering og Capture kræver Vox.md Unlimited: et ugentligt eller årligt abonnement med 7 dages gratis prøveperiode for kvalificerede konti eller et engangskøb af livstidsadgang. App Store viser din lokale pris.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_ca19bbc9dfae">Hent Vox.md</a> <a class="btn-secondary" href="/da/docs/">Læs dokumentationen</a></p>
+        <p>Beregneren ovenfor fungerer fuldt ud uden appen.</p>
+      </section>
+
+      <h2 id="faq">7. Spørgsmål</h2>
+      <h3>Hvor mange ord er en tale på 3, 5 eller 10 minutter?</h3>
+      <p>Ved 130–150 WPM er en tale på 3 minutter omkring 390–450 ord, en tale på 5 minutter omkring 650–750 ord og en tale på 10 minutter omkring 1.300–1.500 ord. På tværs af de langsommere og hurtigere forudindstillinger, 100–170 WPM, er 5 minutter 500–850 ord. Til sammenligning ville de 183 WPM i gennemsnit, som <a href="https://doi.org/10.1016/j.jml.2019.104047" target="_blank" rel="noopener">Brysbaert (2019)</a> fandt for højtlæsning, give omkring 915 ord på 5 minutter. Læg pauser til, og øv for at finde dit eget tal.</p>
+      <h3>Hvor lang tid tager en tale på 1.000 ord?</h3>
+      <p>Ved 130 WPM 7:42 og ved 150 WPM 6:40, før eventuelle pauser. Ved 100 WPM er det 10:00, og ved 170 WPM er det 5:53. Ved gennemsnittet for højtlæsning på 183 WPM fra Brysbaert (2019) er det 5:28. Med 12 afsnit og 10 slides skal du lægge pauserne fra <a href="#pauses-and-slides">afsnittet ovenfor</a>.</p>
+      <h3>Hvad er et godt taletempo til en præsentation?</h3>
+      <p>Vi fandt ikke nogen primær kilde, der fastsætter et mål for tempoet i præsentationer. De kildebelagte tal beskriver andre situationer: <a href="https://www.isca-archive.org/interspeech_2006/yuan06_interspeech.html" target="_blank" rel="noopener">Yuan, Liberman og Cieri (2006)</a> rapporterer 196 WPM over den forløbne tid i telefonsamtaler, og Brysbaert (2019) rapporterer 183 WPM for højtlæsning. Et langsommere planlægningstempo som 130–150 WPM levner plads til pauser og slideskift, men det pålidelige svar er dit eget tempo fra en prøve, som i <a href="#measure-your-pace">mål dit tempo</a>.</p>
+      <h3>Tager det længere tid at læse højt end at læse for sig selv?</h3>
+      <p>Ja, i gennemsnit. <a href="https://doi.org/10.1016/j.jml.2019.104047" target="_blank" rel="noopener">Brysbaert (2019)</a> anslår 183 WPM for højtlæsning og 238 WPM for stillelæsning af engelsk faglitteratur (260 WPM for skønlitteratur). Ved de gennemsnit tager den samme faglitterære tekst omkring 30 % længere højt (238 ÷ 183 ≈ 1,3). Den enkelte læser varierer, så mål dig selv.</p>
+      <h3>Uploader beregneren mit manuskript?</h3>
+      <p>Nej. Ordene tælles af et script på siden, på din enhed, og siden laver ingen netværksanmodninger. Den gemmer ikke din tekst: når du lukker eller genindlæser siden, bliver den slettet.</p>
+
+      <nav class="toc" aria-label="Relaterede guider" id="related"><div class="toc-title">Fortsæt din opsætning</div><ul>
+        <li><a href="/da/blog/speech-to-text-iphone/">Tale til tekst på iPhone</a></li>
+        <li><a href="/da/blog/dictation-on-mac/">Diktering på Mac</a></li>
+        <li><a href="/da/blog/transcribe-voice-memos-iphone/">Transskribér Voice Memos på iPhone</a></li>
+        <li><a href="/da/blog/transcribe-audio-file-mac/">Transskribér en lydfil på Mac</a></li>
+        <li><a href="/da/blog/transcribe-interview/">Transskribér et interview privat</a></li>
+        <li><a href="/da/blog/srt-vtt-to-text-markdown/">Konverter fra SRT og VTT til tekst eller Markdown</a></li>
+        <li><a href="/da/docs/#models">Modeller og reference for transskribering</a></li>
+      </ul></nav>
+<style>
+.st-tool:not([hidden]) { display: flex; flex-direction: column; gap: 40px; }
+.st-tool [hidden] { display: none; }
+.st-mode { display: flex; flex-direction: column; gap: 14px; }
+.st-mode h3 { margin: 0; }
+.st-mode form { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.st-tool .mt-field input, .st-tool .mt-field textarea { font: inherit; font-family: var(--font-mono); font-size: 16px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; width: 100%; box-sizing: border-box; min-height: 44px; }
+.st-tool .mt-field textarea { resize: vertical; min-height: 160px; }
+.st-tool input:focus-visible, .st-tool textarea:focus-visible, .st-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.st-tool .mt-actions button { font: inherit; font-size: 15px; min-height: 44px; padding: 0 18px; cursor: pointer; }
+.st-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.st-chip { font: inherit; font-size: 14.5px; min-height: 44px; padding: 0 14px; cursor: pointer; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 999px; }
+.st-chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.st-result { display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.st-result[hidden] { display: none; }
+.st-result h4 { margin: 0; }
+.st-result p { margin: 0; overflow-wrap: anywhere; }
+.st-big { font-family: var(--font-mono); font-size: clamp(20px, 5vw, 28px); font-weight: 700; }
+.st-tool .mt-hint[role="status"] { min-height: 1.4em; }
+</style>
+<script>
+/* Speech time calculator. Runs locally: no network requests. */
+(function () {
+  var PRESETS = [100, 130, 150, 170];
+  var MIN_WPM = 40, MAX_WPM = 400;
+
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  /* Seconds to m:ss, or h:mm:ss from one hour. */
+  function fmt(total) {
+    total = Math.max(0, Math.round(total));
+    var h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+    return h ? h + ':' + pad2(m) + ':' + pad2(s) : m + ':' + pad2(s);
+  }
+  function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function validWpm(w) { return typeof w === 'number' && isFinite(w) && w >= MIN_WPM && w <= MAX_WPM; }
+  function secondsFor(words, wpm) { return Math.round(words / wpm * 60); }
+  function wordsFor(minutes, wpm) { return Math.round(minutes * wpm); }
+
+  /* Strip Markdown and frontmatter, then count words the way a listener hears them. */
+  function clean(text) {
+    var s = String(text || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    s = s.replace(/^---[ \t]*\n(?:[\s\S]*?\n)?(?:---|\.\.\.)[ \t]*(?:\n|$)/, '');
+    s = s.replace(/<!--[\s\S]*?-->/g, ' ').replace(/%%[\s\S]*?%%/g, ' ');
+    s = s.replace(/!\[\[[^\]]*\]\]/g, ' ').replace(/!\[[^\]]*\]\([^)]*\)/g, ' ');
+    s = s.replace(/\[\^[^\]]+\]/g, ' ');
+    s = s.replace(/\[\[([^\]]*)\]\]/g, function (all, inner) {
+      var bar = inner.lastIndexOf('|');
+      if (bar >= 0) return inner.slice(bar + 1);
+      var target = inner.split(/[#^]/)[0] || inner.replace(/^[#^]+/, '');
+      return target.slice(target.lastIndexOf('/') + 1);
+    });
+    s = s.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\[([^\]]*)\]\[[^\]]*\]/g, '$1');
+    s = s.replace(/^[ \t]*\[[^\]]+\]:[ \t]*\S.*$/gm, ' ');
+    s = s.replace(/<\/?[A-Za-z][^>]*>/g, ' ');
+    s = s.replace(/https?:\/\/\S+|www\.\S+/g, ' ');
+    var lines = s.split('\n').map(function (line) {
+      if (/^[ \t]*(```|~~~)/.test(line)) return '';
+      if (/^[\s>*_=:|+-]*$/.test(line) && /[-=*_]{3}|\|/.test(line)) return '';
+      line = line.replace(/^[ \t]*(?:>[ \t]*)*/, '').replace(/^#{1,6}[ \t]+/, '');
+      for (;;) {
+        var next = line.replace(/^(?:[-*+]|\d+[.)])[ \t]+/, '').replace(/^\[[ xX]\][ \t]+/, '');
+        if (next === line) break;
+        line = next;
+      }
+      return line.replace(/\|/g, ' ');
+    });
+    s = lines.join('\n');
+    s = s.replace(/\\([\\`*_{}\[\]()#+.!|-])/g, '$1').replace(/[`*~=]+/g, ' ');
+    s = s.replace(/(^|[\s(])_+|_+(?=[\s).,;:!?]|$)/g, '$1 ').replace(/[—–]/g, ' ');
+    return s;
+  }
+  function countWords(text) {
+    var cleaned = clean(text);
+    var words = 0, paragraphs = 0;
+    cleaned.split(/\n[ \t]*\n/).forEach(function (block) {
+      var n = 0;
+      block.split(/\s+/).forEach(function (tok) { if (tok && /[\p{L}\p{N}]/u.test(tok)) n++; });
+      if (n) { words += n; paragraphs++; }
+    });
+    return { words: words, paragraphs: paragraphs };
+  }
+
+  /* Script to time. opts: words, paragraphs, wpm, pausePara, slides, pauseSlide (seconds). */
+  function scriptTime(o) {
+    if (!validWpm(o.wpm)) return { error: 'bad-wpm' };
+    var words = o.words || 0;
+    var pausePara = o.pausePara || 0, pauseSlide = o.pauseSlide || 0, slides = o.slides || 0;
+    var speech = secondsFor(words, o.wpm);
+    var pauses = Math.round((o.paragraphs || 0) * pausePara + slides * pauseSlide);
+    return { speech: speech, pauses: pauses, total: speech + pauses };
+  }
+  /* Time to words. */
+  function wordsForTime(o) {
+    if (!validWpm(o.wpm)) return { error: 'bad-wpm' };
+    var reserve = o.reserve || 0;
+    var speaking = o.minutes * 60 - reserve;
+    if (speaking <= 0) return { error: 'no-room' };
+    return { words: wordsFor(speaking / 60, o.wpm), speaking: speaking, reserve: reserve };
+  }
+  /* "4:35" or "1:04:35" to seconds, or null. */
+  function parseDuration(text) {
+    var t = String(text || '').trim(), m;
+    if ((m = /^(\d{1,4}):([0-5]\d)$/.exec(t))) return +m[1] * 60 + +m[2];
+    if ((m = /^(\d{1,3}):([0-5]\d):([0-5]\d)$/.exec(t))) return +m[1] * 3600 + +m[2] * 60 + +m[3];
+    return null;
+  }
+  /* Measured pace. Returns {wpm} rounded to a whole number, or {error}. */
+  function measure(words, seconds) {
+    if (!words) return { error: 'no-transcript' };
+    if (!seconds) return { error: 'zero-duration' };
+    var wpm = Math.round(words / (seconds / 60));
+    if (!validWpm(wpm)) return { error: 'pace-out-of-range', wpm: wpm };
+    return { wpm: wpm };
+  }
+  function compare(measured, preset) {
+    var pct = Math.round((measured / preset - 1) * 100);
+    return pct === 0 ? { kind: 'same' } : { kind: pct > 0 ? 'faster' : 'slower', pct: Math.abs(pct) };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.voxSpeechTime = { clean: clean, countWords: countWords, scriptTime: scriptTime, wordsForTime: wordsForTime,
+      parseDuration: parseDuration, measure: measure, compare: compare, fmt: fmt, num: num, secondsFor: secondsFor, wordsFor: wordsFor, PRESETS: PRESETS };
+  }
+
+  var root = document.getElementById('st-tool');
+  if (!root) return;
+  var EXAMPLE = '---\ntitle: Opening talk\ntags: [speech]\n---\n# Opening remarks\n\n- First point, **well-known** idea\n- See [the guide](https:\/\/example.com\/guide) and [[Project plan|plan]]\n\nTotal: 2026 plans.';
+  var EXAMPLE3 = 'Good morning everyone and thank you for coming. Today I want to talk about three ideas that changed how our team plans its work, and I will keep each one short.';
+
+  function el(id) { return document.getElementById(id); }
+  function message(name, fill) {
+    var node = document.querySelector('#st-messages [data-message="' + name + '"]');
+    var text = node ? node.textContent : '';
+    if (fill) Object.keys(fill).forEach(function (key) { text = text.split('{' + key + '}').join(fill[key]); });
+    return text;
+  }
+  function value(id) { var v = el(id).value; return v === '' ? NaN : Number(v); }
+  function say(id, text) {
+    var node = el(id);
+    node.textContent = '';
+    window.setTimeout(function () { node.textContent = text; }, 30);
+  }
+  function setCells(tableId, fn) {
+    Array.prototype.forEach.call(el(tableId).querySelectorAll('tr'), function (row) {
+      row.querySelector('td').textContent = fn(+row.getAttribute('data-wpm'));
+    });
+  }
+  function show(prefix, ok, msg) {
+    el(prefix + '-result').hidden = !ok;
+    el(prefix + '-msg').textContent = msg || '';
+  }
+  function pressed(group) {
+    var target = el(group.getAttribute('data-target'));
+    Array.prototype.forEach.call(group.querySelectorAll('.st-chip'), function (chip) {
+      chip.setAttribute('aria-pressed', String(Number(target.value) === +chip.getAttribute('data-wpm') && target.value !== ''));
+    });
+  }
+  var copyText = { st1: '', st2: '', st3: '' };
+
+  function update1() {
+    var script = el('st1-script').value;
+    var hasText = /\S/.test(script);
+    var counted = hasText ? countWords(script) : null;
+    var typed = value('st1-words');
+    var notes = [];
+    var words;
+    if (hasText) {
+      words = counted.words;
+      if (el('st1-words').value !== '') notes.push(message('using-text'));
+    } else if (el('st1-words').value === '') {
+      return show('st1', false, message('waiting1'));
+    } else if (!(typed >= 0 && typed <= 1000000)) {
+      return show('st1', false, message('bad-words'));
+    } else {
+      words = Math.floor(typed);
+    }
+    var wpm = value('st1-wpm');
+    if (!validWpm(wpm)) return show('st1', false, message('bad-wpm'));
+    var pp = el('st1-pp').value === '' ? 0 : value('st1-pp');
+    var ps = el('st1-ps').value === '' ? 0 : value('st1-ps');
+    if (!(pp >= 0 && pp <= 600) || !(ps >= 0 && ps <= 600)) return show('st1', false, message('bad-pause'));
+    var slides = el('st1-slides').value === '' ? 0 : value('st1-slides');
+    if (!(slides >= 0 && slides <= 500) || slides !== Math.floor(slides)) return show('st1', false, message('bad-slides'));
+    if (!hasText && pp > 0) notes.push(message('need-text'));
+    if (!words) return show('st1', false, message('waiting1'));
+    var r = scriptTime({ words: words, paragraphs: hasText ? counted.paragraphs : 0, wpm: wpm, pausePara: pp, slides: slides, pauseSlide: ps });
+    var total = message('r1-total', { wpm: wpm, time: fmt(r.total) });
+    var detail = hasText
+      ? message('r1-detail', { words: num(words), paragraphs: num(counted.paragraphs), speech: fmt(r.speech), pauses: fmt(r.pauses) })
+      : message('r1-detail-typed', { words: num(words), speech: fmt(r.speech), pauses: fmt(r.pauses) });
+    el('st1-total').textContent = total;
+    el('st1-detail').textContent = detail;
+    var lines = [total, detail];
+    setCells('st1-table', function (p) {
+      var t = scriptTime({ words: words, paragraphs: hasText ? counted.paragraphs : 0, wpm: p, pausePara: pp, slides: slides, pauseSlide: ps });
+      lines.push(p + ' WPM: ' + fmt(t.total));
+      return fmt(t.total);
+    });
+    copyText.st1 = lines.join('\n');
+    show('st1', true, notes.join(' '));
+  }
+
+  function update2() {
+    var minutes = value('st2-minutes');
+    if (!(minutes >= 0.5 && minutes <= 600)) return show('st2', false, message('bad-minutes'));
+    var wpm = value('st2-wpm');
+    if (!validWpm(wpm)) return show('st2', false, message('bad-wpm'));
+    var reserve = el('st2-reserve').value === '' ? 0 : value('st2-reserve');
+    if (!(reserve >= 0 && reserve <= 36000)) return show('st2', false, message('bad-reserve'));
+    var r = wordsForTime({ minutes: minutes, wpm: wpm, reserve: reserve });
+    if (r.error) return show('st2', false, message(r.error));
+    function w(p) { return wordsForTime({ minutes: minutes, wpm: p, reserve: reserve }).words; }
+    var total = message('r2-total', { words: num(r.words), minutes: String(minutes), wpm: wpm });
+    var detail = message('r2-detail', { low: num(w(100)), high: num(w(170)), a: num(w(130)), b: num(w(150)), speaking: fmt(r.speaking), pauses: fmt(reserve) });
+    el('st2-total').textContent = total;
+    el('st2-detail').textContent = detail;
+    var lines = [total, detail];
+    setCells('st2-table', function (p) { lines.push(p + ' WPM: ' + num(w(p)) + ' words'); return num(w(p)); });
+    copyText.st2 = lines.join('\n');
+    show('st2', true, '');
+  }
+
+  function update3() {
+    var transcript = el('st3-transcript').value;
+    var durText = el('st3-duration').value;
+    if (!/\S/.test(transcript)) return show('st3', false, message('no-transcript'));
+    var seconds = parseDuration(durText);
+    if (!/\S/.test(durText) || seconds === null) return show('st3', false, message('bad-duration'));
+    var words = countWords(transcript).words;
+    var m = measure(words, seconds);
+    if (m.error) return show('st3', false, message(m.error, { wpm: m.wpm === undefined ? '' : num(m.wpm) }));
+    var total = message('r3-total', { wpm: m.wpm });
+    var detail = message('r3-detail', { words: num(words), time: fmt(seconds) });
+    el('st3-total').textContent = total;
+    el('st3-detail').textContent = detail;
+    var lines = [total, detail];
+    setCells('st3-table', function (p) {
+      var c = compare(m.wpm, p);
+      var text = message('r3-' + c.kind, { pct: c.pct });
+      lines.push(p + ' WPM: ' + text);
+      return text;
+    });
+    var scriptWords = el('st3-script-words').value === '' ? 0 : value('st3-script-words');
+    var scriptEl = el('st3-script');
+    if (scriptWords > 0 && scriptWords <= 1000000) {
+      var t = scriptTime({ words: Math.floor(scriptWords), wpm: m.wpm });
+      var line = message('r3-script', { words: num(Math.floor(scriptWords)), wpm: m.wpm, time: fmt(t.total) }) + ' ' + message('r3-pauses');
+      scriptEl.textContent = line;
+      scriptEl.hidden = false;
+      lines.push(line);
+    } else {
+      scriptEl.textContent = '';
+      scriptEl.hidden = true;
+    }
+    copyText.st3 = lines.join('\n');
+    show('st3', true, '');
+  }
+
+  function copy(key, statusId) {
+    var text = copyText[key];
+    function fallback() {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(area);
+      say(statusId, message(ok ? 'copied' : 'copy-failed'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(statusId, message('copied')); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  var updaters = { st1: update1, st2: update2, st3: update3 };
+  function refresh() {
+    update1(); update2(); update3();
+    Array.prototype.forEach.call(root.querySelectorAll('.st-chips'), pressed);
+  }
+  ['st1', 'st2', 'st3'].forEach(function (key) {
+    var form = el(key + '-form');
+    form.addEventListener('input', refresh);
+    form.addEventListener('change', refresh);
+    form.addEventListener('submit', function (event) { event.preventDefault(); });
+    el(key + '-copy').addEventListener('click', function () { copy(key, key + '-status'); });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('.st-chip'), function (chip) {
+    chip.addEventListener('click', function () {
+      el(chip.parentNode.getAttribute('data-target')).value = chip.getAttribute('data-wpm');
+      refresh();
+    });
+  });
+  el('st1-example').addEventListener('click', function () { el('st1-script').value = EXAMPLE; refresh(); say('st1-status', message('loaded')); });
+  el('st1-clear').addEventListener('click', function () {
+    el('st1-script').value = ''; el('st1-words').value = ''; refresh(); el('st1-script').focus(); say('st1-status', message('cleared'));
+  });
+  el('st3-example').addEventListener('click', function () {
+    el('st3-transcript').value = EXAMPLE3; el('st3-duration').value = '0:12'; refresh(); say('st3-status', message('loaded'));
+  });
+  el('st3-clear').addEventListener('click', function () {
+    el('st3-transcript').value = ''; el('st3-duration').value = ''; el('st3-script-words').value = ''; refresh(); el('st3-transcript').focus(); say('st3-status', message('cleared'));
+  });
+  el('st3-use-count').addEventListener('click', function () {
+    var script = el('st1-script').value;
+    var words = /\S/.test(script) ? countWords(script).words : (el('st1-words').value === '' ? 0 : Math.floor(value('st1-words')));
+    if (!(words > 0)) { say('st3-status', message('no-count')); return; }
+    el('st3-script-words').value = words;
+    refresh();
+    say('st3-status', message('count-used'));
+  });
+
+  el('st-nojs').hidden = true;
+  root.hidden = false;
+  refresh();
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/da/">Forside</a></li>
+        <li><a href="/da/docs/">Dokumentation</a></li>
+        <li><a href="/da/blog/">Guider</a></li>
+        <li><a href="/da/compare/">Sammenlign</a></li>
+        <li><a href="/da/privacy">Privatliv</a></li>
+        <li><a href="/da/terms">Vilkår</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_ca19bbc9dfae">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Hurtig optagelse til lokale noter · Ingen upload af indhold.</div>
+    </div>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/speech-time-calculator/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/speech-time-calculator/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/speech-time-calculator/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/speech-time-calculator/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/speech-time-calculator/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/speech-time-calculator/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/speech-time-calculator/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/speech-time-calculator/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/speech-time-calculator/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/speech-time-calculator/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/speech-time-calculator/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/speech-time-calculator/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/speech-time-calculator/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/speech-time-calculator/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/speech-time-calculator/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/speech-time-calculator/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/speech-time-calculator/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/speech-time-calculator/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/speech-time-calculator/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/speech-time-calculator/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/speech-time-calculator/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/speech-time-calculator/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/speech-time-calculator/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/speech-time-calculator/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

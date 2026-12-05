@@ -454,7 +454,7 @@ public struct CaptureRequest: Identifiable, Codable, Equatable, Sendable {
         self.frontmatter = frontmatter
         self.voxProfile = voxProfile
         self.voxProcessingState = voxProcessingState
-        self.imageDescriptionLocaleIdentifier = voxProfile?.processesImages == true
+        self.imageDescriptionLocaleIdentifier = voxProfile?.describesImages(in: payloads) == true
             ? imageDescriptionLocaleIdentifier : nil
         self.locationOutcome = locationOutcome
         self.locationDecisionOverride = locationDecisionOverride
