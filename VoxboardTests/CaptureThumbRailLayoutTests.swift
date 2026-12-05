@@ -20,9 +20,9 @@ final class CaptureThumbRailLayoutTests: XCTestCase {
         XCTAssertEqual(CaptureThumbRailLayout.shown(from: stored).count, 5)
         stored = CaptureThumbRailLayout.removing(.activity, from: "")
         stored = CaptureThumbRailLayout.moving(.files, by: -1, in: stored)
-        XCTAssertEqual(CaptureThumbRailLayout.shown(from: stored), [.format, .settings, .files, .attach])
+        XCTAssertEqual(CaptureThumbRailLayout.shown(from: stored), [.format, .files, .settings, .attach])
         stored = CaptureThumbRailLayout.moving(.format, by: 1, in: stored)
-        XCTAssertEqual(CaptureThumbRailLayout.shown(from: stored), [.settings, .format, .files, .attach])
+        XCTAssertEqual(CaptureThumbRailLayout.shown(from: stored), [.files, .format, .settings, .attach])
     }
 
     func testMovingPastEndsDoesNothing() {
