@@ -186,6 +186,8 @@ struct QuickCaptureView: View {
     private var showsBarButtonLabels = CaptureBarButtonLabels.defaultValue
     @AppStorage(CapturePreferenceKeys.hiddenBarButtonLabels)
     private var hiddenBarButtonLabels = ""
+    @AppStorage(CapturePreferenceKeys.thumbRailButtons)
+    private var thumbRailButtons = ""
     @AppStorage(CapturePreferenceKeys.thumbLayout)
     private var thumbLayoutEnabled = CaptureThumbLayout.defaultValue
     @State private var composerSelection = NSRange(location: 0, length: 0)
@@ -492,18 +494,8 @@ struct QuickCaptureView: View {
         CaptureViewSection {
             VStack(spacing: Geist.Spacing.two) {
                 keyboardListeningIndicator
-                if !persistentRecorder.isAppRecordingSegmentActive {
-                    CaptureThumbRailItem(control: thumbMarkdownModeToggle, caption: railCaption("Format", .format, captioned: captioned))
-                }
-                if !composerIsFocused, !persistentRecorder.isAppRecordingSegmentActive {
-                    CaptureThumbRailItem(control: settingsButton, caption: railCaption("Settings", .settings, captioned: captioned))
-                    CaptureThumbRailItem(control: activityButton, caption: railCaption("Activity", .activity, captioned: captioned))
-                    if viewModel.liveNotesEnabled {
-                        CaptureThumbRailItem(control: filesButton, caption: railCaption("Files", .files, captioned: captioned))
-                    }
-                }
-                if !captureFooterIsVaultUnreachable {
-                    CaptureThumbRailItem(control: attachControl, caption: railCaption("Attach", .attach, captioned: captioned))
+                ForEach(CaptureThumbRailLayout.shown(from: thumbRailButtons)) { button in
+                    thumbRailButton(button, captioned: captioned)
                 }
                 if showsNoteRecordingControl {
                     CaptureThumbRailItem(
@@ -515,6 +507,54 @@ struct QuickCaptureView: View {
                 thumbRailPrimaryAction(captioned: captioned)
             }
         }
+    }
+
+    /// One customizable rail button, when it applies right now. Holding it
+    /// down offers to move or remove it (#384).
+    @ViewBuilder
+    private func thumbRailButton(_ button: CaptureThumbRailButton, captioned: Bool) -> some View {
+        let atRest = !composerIsFocused && !persistentRecorder.isAppRecordingSegmentActive
+        switch button {
+        case .format where !persistentRecorder.isAppRecordingSegmentActive:
+            editableRailItem(button, control: thumbMarkdownModeToggle, caption: railCaption("Format", .format, captioned: captioned))
+        case .settings where atRest:
+            editableRailItem(button, control: settingsButton, caption: railCaption("Settings", .settings, captioned: captioned))
+        case .activity where atRest:
+            editableRailItem(button, control: activityButton, caption: railCaption("Activity", .activity, captioned: captioned))
+        case .files where atRest && viewModel.liveNotesEnabled:
+            editableRailItem(button, control: filesButton, caption: railCaption("Files", .files, captioned: captioned))
+        case .attach where !captureFooterIsVaultUnreachable:
+            editableRailItem(button, control: attachControl, caption: railCaption("Attach", .attach, captioned: captioned))
+        default:
+            EmptyView()
+        }
+    }
+
+    private func editableRailItem(
+        _ button: CaptureThumbRailButton,
+        control: CaptureViewSection,
+        caption: String?
+    ) -> some View {
+        CaptureThumbRailItem(control: control, caption: caption)
+            .contextMenu {
+                Button {
+                    thumbRailButtons = CaptureThumbRailLayout.moving(button, by: -1, in: thumbRailButtons)
+                } label: {
+                    Label("Move up", systemImage: "arrow.up")
+                }
+                .disabled(!CaptureThumbRailLayout.canMove(button, by: -1, in: thumbRailButtons))
+                Button {
+                    thumbRailButtons = CaptureThumbRailLayout.moving(button, by: 1, in: thumbRailButtons)
+                } label: {
+                    Label("Move down", systemImage: "arrow.down")
+                }
+                .disabled(!CaptureThumbRailLayout.canMove(button, by: 1, in: thumbRailButtons))
+                Button(role: .destructive) {
+                    thumbRailButtons = CaptureThumbRailLayout.removing(button, from: thumbRailButtons)
+                } label: {
+                    Label("Remove from rail", systemImage: "xmark")
+                }
+            }
     }
 
     private func thumbRailPrimaryAction(captioned: Bool) -> CaptureViewSection {
