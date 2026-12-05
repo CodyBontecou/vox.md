@@ -20,10 +20,11 @@ ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / 'website'
 CATALOGS = ROOT / 'website-content/locales'
 HOST = 'https://vox.isolated.tech'
-LANGUAGES = {'en': 'English', 'ar': 'العربية', 'bn': 'বাংলা', 'de': 'Deutsch', 'es': 'Español', 'fr': 'Français', 'hi': 'हिन्दी', 'id': 'Bahasa Indonesia', 'it': 'Italiano', 'ja': '日本語', 'ko': '한국어', 'nl': 'Nederlands', 'pl': 'Polski', 'pt-BR': 'Português (Brasil)', 'ru': 'Русский', 'ta': 'தமிழ்', 'th': 'ไทย', 'tr': 'Türkçe', 'uk': 'Українська', 'ur': 'اردو', 'vi': 'Tiếng Việt', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文'}
+LANGUAGES = {'en': 'English', 'ar': 'العربية', 'bn': 'বাংলা', 'da': 'Dansk', 'de': 'Deutsch', 'es': 'Español', 'fr': 'Français', 'hi': 'हिन्दी', 'id': 'Bahasa Indonesia', 'it': 'Italiano', 'ja': '日本語', 'ko': '한국어', 'nl': 'Nederlands', 'pl': 'Polski', 'pt-BR': 'Português (Brasil)', 'ru': 'Русский', 'ta': 'தமிழ்', 'th': 'ไทย', 'tr': 'Türkçe', 'uk': 'Українська', 'ur': 'اردو', 'vi': 'Tiếng Việt', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文'}
 PROTECTED = ['Vox.md', 'Apple Intelligence', 'Apple Speech', 'Whisper', 'whisper.cpp', 'Parakeet', 'FluidAudio', 'CoreML', 'Obsidian', 'Markdown', 'App Store', 'Apple Watch', 'iPhone', 'iPad', 'iOS', 'iPadOS', 'watchOS', 'macOS', 'Android', 'Google Play', 'Wear OS', 'M4A', 'WAV', 'TXT', 'JSON', 'YAML', 'SF Symbols', 'ZenQuotes', 'Core ML', 'Whisper Tiny', 'Whisper Base', 'Whisper Small', 'Whisper Medium', 'Whisper Large v3 Turbo', 'Parakeet v2', 'Parakeet v3', 'Daily Inbox']
 # Longest first prevents Whisper being counted inside whisper.cpp, etc.
 TOKENS = re.compile('|'.join(re.escape(s) for s in sorted(PROTECTED, key=len, reverse=True)) + r'|\b(?:Command|Control|Option|Shift|Ctrl|Alt|Cmd)(?:[-+](?:Command|Control|Option|Shift|Ctrl|Alt|Cmd|Return|Enter|Tab|Space|Escape|Delete|Backspace|[A-Za-z0-9]))+\b|[⌘⌃⌥⇧]+[A-Za-z0-9↵⏎]|±\d+(?:m|h)\b|https?://[^\s<>"\)。、」』”]+|[\w.+-]+@[\w.-]+|\{[^{}]*\}|%\d*\$?[a-zA-Z@]|\[\[[^\]]*\]\]|(?:[\w{}.-]+/)+[\w{}.-]+\.(?:md|json|html|txt|yml|yaml|xml|wav|m4a|jpg|png)\b|(?<![\w/.-])/(?:[\w{}.-]+/)*[\w{}.-]+|\b[\w.-]+\.(?:md|json|html|txt|yml|yaml|xml|wav|m4a|jpg|png)\b')
+RTL = {'ar', 'he', 'ur'}
 NOTICE = 'This translation is provided for convenience. The English version governs in case of any discrepancy.'
 LABEL = 'Language'
 # Exact current-source occurrences name tutorial headings/routes, not app UI
@@ -211,6 +212,7 @@ def identical_translation_allowlists(strings):
     # and Portuguese imperatives. Exact locale/segment matches only, never
     # arbitrary prose fallback. Widgets is covered by shipped app labels.
     natural_identities = {
+        'da': ('Apple Dictation', 'Apple Support', 'Argument', 'Batch', 'Blog', 'Brysbaert (2019)', 'Brysbaert (2019), Journal of Memory and Language', 'CSV', 'Capture Bar', 'Core Templates', 'Dropbox, Google Drive, OneDrive, Syncthing', 'Excalidraw', 'FAQ', 'Format', 'GNU Affero General Public License version 3.0', 'GitHub Docs', 'Ink', 'Isolated Tech Discord', 'Journal', 'Just Press Record.', 'Live Text', 'Metadata', 'National Park Service', 'Obsidian Help', 'Obsidian Sync', 'Obsidian Sync.', 'Offline', 'Open ASR Leaderboard', 'Operator', 'Pause', 'Platform', 'Pro Audio.', 'Routes', 'ScreenCaptureKit', 'Send', 'Status', 'Status.', 'Stop', 'Stop.', 'Stop:', 'Superwhisper.', 'Support', 'TSV', 'Tag', 'Tags', 'Teams.', 'Templater', 'Token', 'Type', 'Type.', 'Video ·', 'Voice Memos', 'Vox.md Blog', 'Vox.md Unlimited', 'Widgets', 'Widgets.', 'Windows, Android, Linux', 'Windows, macOS, Linux, iOS, Android', 'Yuan, Liberman & Cieri (2006)', 'Yuan, Liberman & Cieri (2006), Interspeech', 'format', 'iCloud Drive', 'iCloud Drive.', 'macwhisper.com', 'metadata', 'otter.ai/pricing', 'visionOS', 'wikilink.'),
         'es': ('Ideas', 'local', 'bytes', 'Control', 'Blog', 'no', 'Token'),
         'id': ('Blog', 'Platform', 'Token'),
         'fr': ('Scan · 1 page', 'questions', 'Guide ·', 'local', 'Contact',
@@ -312,7 +314,7 @@ def enhance(text, relative, locale='en', strings=None):
     text = re.sub(r'<nav aria-label="Language">.*?</nav>', '', text, flags=re.S)
     text = transform(text, strings)
     search_attributes = ''.join(f' data-search-{name}="{escape(strings[key(value)], quote=True)}"' for name,value in SEARCH_TEXT.items())
-    text = re.sub(r'<html\b[^>]*>', f'<html lang="{locale}" dir="{"rtl" if locale in {"ar", "ur"} else "ltr"}"{search_attributes}>', text, count=1)
+    text = re.sub(r'<html\b[^>]*>', f'<html lang="{locale}" dir="{"rtl" if locale in RTL else "ltr"}"{search_attributes}>', text, count=1)
     text = re.sub(r'(<link rel="canonical" href=")[^"]*', lambda m: m[1] + HOST + public, text)
     text = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m[1] + HOST + public, text)
     alternates = '\n'.join(f'<link rel="alternate" hreflang="{l}" href="{HOST}{localized(url,l)}">' for l in langs)
