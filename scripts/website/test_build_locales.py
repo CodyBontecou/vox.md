@@ -54,15 +54,17 @@ class ExtractionTests(unittest.TestCase):
         locales.transform('<p>Two</p><p>One</p>',collect=b)
         self.assertEqual(a,b)
 
-    def test_site_language_set_matches_both_shipped_apps(self):
+    def test_site_language_set_covers_both_shipped_apps(self):
         ios = json.loads((locales.ROOT/'Voxboard/Localizable.xcstrings').read_text())
         ios_languages = {language for unit in ios['strings'].values() for language in unit.get('localizations',{})}
-        self.assertEqual(set(locales.LANGUAGES),ios_languages)
+        # The site may offer languages the apps do not ship yet; it must never offer fewer.
+        site_only = {'da'}
+        self.assertEqual(set(locales.LANGUAGES)-site_only,ios_languages)
         resource_names = {'ar':'ar','bn':'bn','de':'de','es':'es','fr':'fr','hi':'hi','id':'b+id','it':'it','ja':'ja','ko':'ko','nl':'nl','pl':'pl','pt-BR':'pt-rBR','ru':'ru','ta':'ta','th':'th','tr':'tr','uk':'uk','ur':'ur','vi':'vi','zh-Hans':'b+zh+Hans','zh-Hant':'b+zh+Hant'}
         resources = locales.ROOT/'apps/android/app/src/main/res'
         actual = {p.name for p in resources.glob('values-*') if (p/'strings.xml').exists()}
         self.assertEqual(actual,{'values-'+r for r in resource_names.values()})
-        self.assertEqual(set(locales.LANGUAGES),{'en',*resource_names})
+        self.assertEqual(set(locales.LANGUAGES)-site_only,{'en',*resource_names})
 
     def test_app_identity_allowances_are_locale_specific_and_label_bounded(self):
         label = 'Quick Record'
@@ -266,7 +268,7 @@ class RenderingTests(unittest.TestCase):
             site = root/'website'
             with patch.object(locales,'CATALOGS',root), patch.object(locales,'SITE',site), patch.object(locales,'sources',return_value=originals), patch.object(locales,'_PATHS',list(originals)), patch.object(locales,'active_locales',return_value=languages), patch('download_links.load_config',return_value=config):
                 outputs = locales.output_files()
-            self.assertEqual(len(outputs),1336)
+            self.assertEqual(len(outputs),1394)
             self.assertFalse(site.exists())
             from check_site import Page
             canonical_pages = {}
@@ -285,7 +287,7 @@ class RenderingTests(unittest.TestCase):
                     with patch.object(Path,'read_text',return_value=html):
                         page = Page(target)
                     self.assertEqual(page.languages,[language])
-                    self.assertEqual(page.direction,'rtl' if language in {'ar','ur'} else 'ltr')
+                    self.assertEqual(page.direction,'rtl' if language in {'ar','he','ur'} else 'ltr')
                     self.assertEqual(page.canonicals,[public])
                     self.assertEqual(sorted(page.alternates),sorted(expected_alternates))
                     self.assertEqual(page.counts['h1'],1)
@@ -314,7 +316,7 @@ class RenderingTests(unittest.TestCase):
                 actual = [(a.get('hreflang'),a.get('href')) for a in entry.findall('{http://www.w3.org/1999/xhtml}link')]
                 self.assertEqual(sorted(actual),sorted(page.alternates))
                 self.assertIn(url,outputs[site/'llms.txt'])
-            self.assertEqual(len(submitted),1311)
+            self.assertEqual(len(submitted),1368)
             self.assertEqual(set(submitted),{url for url,(target,_) in canonical_pages.items() if target.name != '404.html'})
             self.assertEqual(len(submitted),len(set(submitted)))
 
@@ -335,7 +337,7 @@ class RenderingTests(unittest.TestCase):
 
     def test_production_language_set_never_depends_on_catalog_presence(self):
         with patch.dict('os.environ',{},clear=True):
-            self.assertEqual(len(locales.active_locales()),23)
+            self.assertEqual(len(locales.active_locales()),24)
         with patch.dict('os.environ',{'VOX_WEBSITE_PILOT':'ja'}):
             self.assertEqual(locales.active_locales(),['en','ja'])
 
