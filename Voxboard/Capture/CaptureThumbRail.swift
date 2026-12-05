@@ -125,6 +125,18 @@ struct CaptureThumbRail: View {
     /// controls scroll out fades, and only while something is out there:
     /// scrolled to the top, the first control is drawn in full.
     private var scrollingColumn: some View {
+        VStack(spacing: Geist.Spacing.two) {
+            scrollingActionsAndRoutes
+            // Pinned under the scroll view so it is always on screen (#303).
+            if let cornerControl {
+                cornerControl
+                    .fixedSize(horizontal: false, vertical: true)
+                    .captureThumbRailFrame(.control, "corner control")
+            }
+        }
+    }
+
+    private var scrollingActionsAndRoutes: some View {
         ScrollViewReader { scroller in
             ScrollView(.vertical) {
                 VStack(spacing: Geist.Spacing.two) {
