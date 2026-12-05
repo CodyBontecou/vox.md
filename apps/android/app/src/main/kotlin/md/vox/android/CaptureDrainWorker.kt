@@ -34,7 +34,10 @@ class CaptureDrainWorker(
                 .setConstraints(Constraints.Builder().setRequiresStorageNotLow(true).build())
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
                 .build()
-            WorkManager.getInstance(context).enqueueUniqueWork(UNIQUE_NAME, ExistingWorkPolicy.KEEP, request)
+            // REPLACE: a launch (or a wearable delivery) drains now. KEEP would leave an earlier
+            // job that returned retry waiting out its backoff, and a capture that process death
+            // left undelivered would stay queued for minutes. The drain is idempotent.
+            WorkManager.getInstance(context).enqueueUniqueWork(UNIQUE_NAME, ExistingWorkPolicy.REPLACE, request)
         }
     }
 }

@@ -45,6 +45,7 @@ import md.vox.android.capturedomain.CapturePresetCollection
 import md.vox.android.capturedomain.CaptureEntryTemplate
 import md.vox.android.capturedomain.CaptureRepository
 import md.vox.android.capturedomain.CaptureTextProcessingOutcome
+import md.vox.android.capturedomain.CaptureState
 import md.vox.android.capturedomain.CaptureSubmitResult
 import md.vox.android.capturedomain.ActivityStats
 import md.vox.android.capturedomain.CompletedRecordingActivity
@@ -821,6 +822,7 @@ internal class CaptureViewModel private constructor(
 
     /** Resume: SAF has no change notifications, so look at the file again. */
     fun refreshLiveNote() {
+        watchResumableCaptures()
         viewModelScope.launch {
             drainParkedLiveNotes()
             val session = mutableState.value.liveNote
@@ -836,6 +838,7 @@ internal class CaptureViewModel private constructor(
                     if (result != null && mutableState.value.liveNote.pending?.requestID == pending.requestID) {
                         completeFirstWrite(result)
                     }
+                    refreshHistory()
                 }
                 return@launch
             }
@@ -959,6 +962,7 @@ internal class CaptureViewModel private constructor(
         val finished = parked.filter { item ->
             runCatching { finishParked(item) }.getOrDefault(false)
         }.toSet()
+        refreshHistory()
         if (finished.isEmpty()) return
         mutableState.update { it.copy(liveNote = it.liveNote.copy(parked = it.liveNote.parked.filterNot(finished::contains))) }
         persistLiveNote()
@@ -1103,6 +1107,36 @@ internal class CaptureViewModel private constructor(
     ): LiveNoteEditorUpdate {
         editorRevision += 1
         return LiveNoteEditorUpdate(editorRevision, text, range, caret, reloadedFrom)
+    }
+
+    /** A resumed delivery changes capture states behind the screen: show them. */
+    private suspend fun refreshHistory() {
+        val history = runCatching { repository.history() }.getOrNull() ?: return
+        mutableState.update { it.copy(history = history) }
+    }
+
+    private var resumeWatchJob: Job? = null
+
+    /**
+     * The background drain delivers captures a dead process left queued, but nothing tells this
+     * screen: Activity would keep showing "Saving" until the next cold start. While captures are
+     * still resumable, re-read the history every few seconds (bounded).
+     */
+    private fun watchResumableCaptures() {
+        if (resumeWatchJob?.isActive == true) return
+        resumeWatchJob = viewModelScope.launch {
+            repeat(RESUME_WATCH_ATTEMPTS) {
+                refreshHistory()
+                if (mutableState.value.history.none { it.state.isResumable() }) return@launch
+                kotlinx.coroutines.delay(RESUME_WATCH_INTERVAL_MILLIS)
+            }
+        }
+    }
+
+    private fun CaptureState.isResumable() = when (this) {
+        CaptureState.QUEUED, CaptureState.PREPARING, CaptureState.MATERIALIZED,
+        CaptureState.COMMITTING, CaptureState.UNKNOWN_OUTCOME -> true
+        else -> false
     }
 
     fun refresh(reconcile: Boolean = false) {
@@ -1267,6 +1301,8 @@ internal class CaptureViewModel private constructor(
         /** While dictating there may be no idle gap; write at least this often. */
         const val LIVE_SAVE_MAX_WAIT_MILLIS = 2_000L
         const val LIVE_PERSIST_DEBOUNCE_MILLIS = 250L
+        const val RESUME_WATCH_INTERVAL_MILLIS = 3_000L
+        const val RESUME_WATCH_ATTEMPTS = 40
 
         fun factory(
             repository: CaptureRepository,
