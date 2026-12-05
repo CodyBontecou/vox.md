@@ -11,6 +11,9 @@
 #   routes; `-VoxAdaptiveSeedInbox` selects Inbox; `-VoxScreenshotUnlocked`
 #   lifts the capture paywall. `-VoxDebugStagePhoto` (DEBUG) stages one
 #   synthetic photo as the only content of a blank draft.
+# Starts clean: `-VoxScreenshotReset` wipes the app's data (drafts, library,
+#   routes) before the seed, so an earlier run's notes or staged photos never
+#   change the layout or block the save.
 # Side effects: writes one note plus its photo to the demo vault ("Vox Notes"
 #   in the app's Documents). Nothing outside the app. Uninstall to reset.
 # Layout: the default thumb layout (rail), keyboard not focused.
@@ -26,6 +29,7 @@ steps:
         app: bontecou.Voxboard
         args:
           - --disable-release-notes
+          - -VoxScreenshotReset
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveSeedInbox

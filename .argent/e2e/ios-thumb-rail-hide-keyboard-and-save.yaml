@@ -12,6 +12,9 @@
 #   (`xcrun simctl privacy <udid> grant microphone bontecou.Voxboard`).
 #   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault and opens
 #   today's Meetings note; the composer autofocuses, so the keyboard is up.
+# Starts clean: `-VoxScreenshotReset` wipes the app's data (drafts, library,
+#   routes) before the seed, so an earlier run's notes or staged photos never
+#   change the layout or block the save.
 # Side effects: one more "Project sync" entry and one "Receipt for groceries"
 #   entry in today's Meetings note per run. Uninstall the app to reset.
 # Selectors: the runner's directive tree carries none of the capture controls
@@ -30,6 +33,7 @@ steps:
         app: bontecou.Voxboard
         args:
           - --disable-release-notes
+          - -VoxScreenshotReset
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo
           - -capture.routes.sideRail.v1
@@ -50,6 +54,15 @@ steps:
       timeoutMs: 10000
   - echo: Open note in the composer. Tap New note; expect a blank note with no Save
       button yet
+  # The seeded note saves first (the rail is disabled while it does); wait.
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 20000
   # Coordinate: New note (capture_new_note) in the rail on iPhone 17, frame
   # x 0.868-0.982, y 0.255-0.308. The runner tree carries no capture controls.
   - tap:
@@ -90,8 +103,7 @@ steps:
   - echo: Note saved. Tap Hide keyboard at the foot of the rail, right above Speak;
       expect the keyboard down and Settings back in the rail
   # Coordinate: Hide keyboard (capture_hide_keyboard) at the rail's foot on
-  # iPhone 17, frame x 0.868-0.982, y 0.494-0.547. The recorder derived the
-  # full-screen "Toolbar" group here, which is not this control.
+  # iPhone 17, frame x 0.868-0.982, y 0.494-0.547.
   - tap:
       x: 0.925
       y: 0.52
