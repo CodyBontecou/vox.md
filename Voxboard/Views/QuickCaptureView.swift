@@ -1171,6 +1171,11 @@ struct QuickCaptureView: View {
                 // Typing, scrolling or switching views never stops it: you
                 // can listen while fixing the transcript.
                 .onChange(of: viewModel.liveNoteRelativePath) { _, _ in noteRecordingPlayer.stop() }
+                // Edits move the words; the highlight follows them (#347).
+                .onChange(of: viewModel.draft.text) { _, text in
+                    guard noteRecordingPlayer.hasSession else { return }
+                    updateNoteSpokenWords(in: text)
+                }
                 .onChange(of: persistentRecorder.isSegmentActive) { _, isActive in
                     if isActive { noteRecordingPlayer.stop() }
                 }
@@ -2596,6 +2601,7 @@ struct QuickCaptureView: View {
                 },
                 highlightedEntry: viewModel.liveNoteHighlightedEntry,
                 showsRawMarkdown: showsRawMarkdown,
+                spokenWordRange: noteRecordingPlayer.spokenWordRange,
                 resolveEmbedURL: { [viewModel] target in viewModel.liveNoteEmbedURL(target) },
                 topContentInset: composerTopInset,
                 sideGutter: routeSideRailGutter,
@@ -3397,6 +3403,22 @@ struct QuickCaptureView: View {
         if !started {
             viewModel.errorMessage = String(localized: "Vox.md can’t find this note’s recording in the vault.")
         }
+        if player.hasSession { updateNoteSpokenWords(in: text) }
+    }
+
+    /// The transcript words of each recording being played, so the word
+    /// being said is highlighted in the note (#347).
+    private func updateNoteSpokenWords(in text: String) {
+        let player = noteRecordingPlayer
+        player.spokenWords = NoteSpokenWordTimeline.words(
+            in: text,
+            recordings: NoteRecordingPlayer.recordings(
+                in: text,
+                resolve: { viewModel.liveNoteEmbedURL($0) },
+                isAudioOnly: { player.isAudioOnly($0) == true }
+            ),
+            queued: player.queuedURLs
+        )
     }
 
     private var attachControl: CaptureViewSection {
