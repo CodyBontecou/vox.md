@@ -20,10 +20,7 @@ class CaptureDrainWorker(
     parameters: WorkerParameters,
     private val repository: CaptureRepository,
 ) : CoroutineWorker(appContext, parameters) {
-    override suspend fun doWork(): Result = runCatching {
-        val summary = repository.drainPending(MAX_ITEMS_PER_RUN)
-        shouldRetryCaptureDrain(summary) || resumableCaptureCount(repository.history()) > 0
-    }.fold(
+    override suspend fun doWork(): Result = runCatching { captureDrainNeedsRetry(repository, MAX_ITEMS_PER_RUN) }.fold(
         onSuccess = { retry -> if (retry) Result.retry() else Result.success() },
         onFailure = { Result.retry() },
     )
@@ -43,6 +40,12 @@ class CaptureDrainWorker(
 }
 
 internal fun shouldRetryCaptureDrain(summary: CaptureDrainSummary): Boolean = summary.retryable > 0
+
+/** True when the drain job must not report success: the pass asked for a retry or work is still queued. */
+internal suspend fun captureDrainNeedsRetry(repository: CaptureRepository, maxItems: Int): Boolean {
+    val summary = repository.drainPending(maxItems)
+    return shouldRetryCaptureDrain(summary) || resumableCaptureCount(repository.history()) > 0
+}
 
 /**
  * Captures a drain pass should still deliver. A pass is capped, so anything left here after it

@@ -1,0 +1,42 @@
+# A capture interrupted by process death finishes without user action (#232): save a note,
+# close it with New, kill the app about a second later (launch: restarts the process) and
+# relaunch. The capture must be delivered by itself: its note shows up in the vault's Inbox
+# folder (Files), never stuck at Saving/Queued.
+#
+# Setup is the debug-only link md.vox.android://debug-seed (DebugSeedActivity): it binds a
+# vault folder inside the app's own container and installs the starter routes, so the test
+# starts from a fresh install with no picker and no onboarding. It is idempotent.
+# Prerequisites: debug build of md.vox.android; English UI.
+# On a freshly installed app the Inbox folder exists only once the capture was written.
+# Side effects: writes one Inbox/<timestamp>.md note with sample text into the app's own
+#   test vault (E2E Vault) and leaves the app on the composer.
+version: 2
+requires:
+  platform: android
+steps:
+  - echo: Start Vox.md, then seed an in-container vault (debug link); expect the composer
+  - launch: md.vox.android
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-seed
+  - await: { visible: { id: capture-editor }, timeout: 20000 }
+  - await: { idle: true }
+  - await: { text: { in: { id: live-note-path }, contains: ".md" } }
+  - echo: Type a sample capture; expect it in the editor
+  - type: { into: { id: capture-editor }, text: "Force stop sample capture" }
+  - await: { text: { in: { id: capture-editor }, contains: Force stop sample capture } }
+  - echo: Close the note with New and kill the app right away (launch restarts the process)
+  - tap: { id: live-note-new }
+  - launch: md.vox.android
+  - echo: After relaunch, the capture must reach its delivered state by itself
+  - await: { visible: { id: capture-editor }, timeout: 20000 }
+  - await: { idle: true }
+  - echo: Open Files; expect the capture's note delivered into the vault's Inbox folder
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-files }
+  - await: { visible: { id: files-tree }, timeout: 15000 }
+  - await: { idle: true }
+  - await: { visible: { id: files-folder-Inbox }, timeout: 15000 }
+  - assert: { exists: { id: files-folder-Inbox } }

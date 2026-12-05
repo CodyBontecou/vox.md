@@ -827,7 +827,16 @@ internal class CaptureViewModel private constructor(
             val pending = session.pending
             if (pending != null) {
                 val location = runCatching { repository.committedNoteLocation(pending.requestID) }.getOrNull()
-                if (location != null) bindPending(pending, location)
+                if (location != null) {
+                    bindPending(pending, location)
+                } else {
+                    // Admitted but never delivered (the process died first): resume local
+                    // preparation and delivery now rather than waiting for the background drain.
+                    val result = runCatching { repository.retry(pending.requestID) }.getOrNull()
+                    if (result != null && mutableState.value.liveNote.pending?.requestID == pending.requestID) {
+                        completeFirstWrite(result)
+                    }
+                }
                 return@launch
             }
             if (session.binding == null) return@launch
@@ -958,7 +967,11 @@ internal class CaptureViewModel private constructor(
     private suspend fun finishParked(item: md.vox.android.capturedomain.LiveNoteParked): Boolean {
         val (binding, text) = item.binding?.let { it to item.localText } ?: run {
             val pending = item.pending ?: return true
-            val location = repository.committedNoteLocation(pending.requestID) ?: return false
+            // Interrupted before delivery: resume it here instead of leaving it queued.
+            val location = repository.committedNoteLocation(pending.requestID)
+                ?: (runCatching { repository.retry(pending.requestID) }.getOrNull() as? CaptureSubmitResult.Delivered)?.noteLocation
+                ?: repository.committedNoteLocation(pending.requestID)
+                ?: return false
             val file = (liveNotes.read(location) as? LiveNoteReadResult.Found)?.file ?: return false
             val bound = LiveNoteSync.bindFirstWrite(pending, file, item.localText)
             if (!bound.needsSave) return true
