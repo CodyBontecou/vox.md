@@ -386,6 +386,8 @@ Next: [[2026-11-30]]</code></pre>
       <h3>Une invite renvoie <code>null</code></h3>
       <p>Annulation <code>tp.system.prompt</code> renvoie <code>null</code> sauf si vous définissez <code>throw_on_cancel</code>. Gérez cela dans une commande d’exécution si le reste du modèle a besoin d’une valeur.</p>
 
+      <p>Vous écrivez le corps d’un modèle ? Le <a href="/fr/blog/obsidian-markdown-cheat-sheet/">Aide-mémoire Markdown d’Obsidian</a> liste le Markdown que vous pouvez y mettre.</p>
+
       <h2 id="capture">7. Ajoutez des captures aux notes Templater depuis iPhone ou Mac</h2>
       <p>Un modèle donne sa forme à une note. Vox.md peut ensuite y ajouter du texte ou de la voix depuis iPhone, iPad ou Mac. La voix est transcrite sur l’appareil, et le texte est ajouté à une note Markdown existante : une note quotidienne continue, ou sous un titre choisi. Une Route peut aussi utiliser un fichier modèle de votre coffre, un Entry Template, ou un préfixe et un suffixe avec des tokens Vox.md tels que <code>{location}</code>. Le <a href="/fr/docs/#presets">Référence des Parcours</a> énumère les options.</p>
       <p><strong>Vox.md écrit du Markdown brut. Il n’exécute pas les commandes Templater.</strong> Si Vox.md crée un fichier contenant <code>&lt;% %&gt;</code> commandes, Vox.md ne les exécute pas, et cette page ne prétend pas que Templater traitera les fichiers écrits par Vox.md. Un schéma sûr consiste à laisser Obsidian et Templater créer la note quotidienne, puis à pointer la Route Vox.md vers cette note et ce titre existants, par exemple <code>## Inbox</code>.</p>

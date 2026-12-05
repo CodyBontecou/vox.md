@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" dir="ltr" data-search-section="段落" data-search-guide="指南" data-search-empty="沒有與“{query}”匹配的結果">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian Markdown 速查表：所有語法都附複製按鈕 | Vox.md</title>
+  <meta name="description" content="Obsidian 格式與語法集中在一張附複製按鈕的表格：粗體、醒目標示、wikilink、標題與區塊連結、嵌入、註腳、註解、數學、Mermaid、標籤。並標明哪些僅限 Obsidian。">
+  <link rel="canonical" href="https://vox.isolated.tech/zh-hant/blog/obsidian-markdown-cheat-sheet/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="供語言模型使用的 Vox.md 文件">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian Markdown 速查表：所有語法都附複製按鈕">
+  <meta property="og:description" content="Obsidian 格式與語法集中在一張附複製按鈕的表格：粗體、醒目標示、wikilink、標題與區塊連結、嵌入、註腳、註解、數學、Mermaid、標籤。並標明哪些僅限 Obsidian。">
+  <meta property="og:url" content="https://vox.isolated.tech/zh-hant/blog/obsidian-markdown-cheat-sheet/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-04">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian Markdown 速查表：所有語法都附複製按鈕">
+  <meta name="twitter:description" content="Obsidian 格式與語法集中在一張附複製按鈕的表格：粗體、醒目標示、wikilink、標題與區塊連結、嵌入、註腳、註解、數學、Mermaid、標籤。並標明哪些僅限 Obsidian。">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidian Markdown 速查表：所有語法都附複製按鈕",
+  "description": "Obsidian 格式與語法集中在一張附複製按鈕的表格：粗體、醒目標示、wikilink、標題與區塊連結、嵌入、註腳、註解、數學、Mermaid、標籤。並標明哪些僅限 Obsidian。",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-04",
+  "dateModified": "2026-12-04",
+  "mainEntityOfPage": "https://vox.isolated.tech/zh-hant/blog/obsidian-markdown-cheat-sheet/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "zh-Hant",
+  "name": "Obsidian Markdown 速查表：所有語法都附複製按鈕 | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/zh-hant/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "指南",
+      "item": "https://vox.isolated.tech/zh-hant/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian Markdown 速查表：所有語法都附複製按鈕",
+      "item": "https://vox.isolated.tech/zh-hant/blog/obsidian-markdown-cheat-sheet/"
+    }
+  ],
+  "inLanguage": "zh-Hant",
+  "name": "Obsidian Markdown 速查表：所有語法都附複製按鈕 | Vox.md",
+  "description": "Obsidian 格式與語法集中在一張附複製按鈕的表格：粗體、醒目標示、wikilink、標題與區塊連結、嵌入、註腳、註解、數學、Mermaid、標籤。並標明哪些僅限 Obsidian。"
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-markdown-cheat-sheet/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至指南</a>
+<nav aria-label="主導航">
+  <div class="nav-inner">
+    <a href="/zh-hant/" class="logo" aria-label="Vox.md 首頁">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/zh-hant/#how">工作原理</a></li>
+      <li><a href="/zh-hant/docs/">文件</a></li>
+      <li><a href="/zh-hant/blog/">指南</a></li>
+      <li><a href="/zh-hant/compare/">比較</a></li>
+      <li><a href="/zh-hant/privacy">隱私</a></li>
+      <li><a href="/zh-hant/terms">條款</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_zh_hant_10b597d829ae">下載 Vox.md</a>
+  <details class="language-switcher"><summary>語言</summary><ul><li><a href="/blog/obsidian-markdown-cheat-sheet/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-markdown-cheat-sheet/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-markdown-cheat-sheet/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-markdown-cheat-sheet/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-markdown-cheat-sheet/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-markdown-cheat-sheet/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-markdown-cheat-sheet/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-markdown-cheat-sheet/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-markdown-cheat-sheet/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-markdown-cheat-sheet/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-markdown-cheat-sheet/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-markdown-cheat-sheet/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-markdown-cheat-sheet/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-markdown-cheat-sheet/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-markdown-cheat-sheet/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-markdown-cheat-sheet/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-markdown-cheat-sheet/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-markdown-cheat-sheet/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-markdown-cheat-sheet/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-markdown-cheat-sheet/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-markdown-cheat-sheet/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hant" hreflang="zh-Hant" aria-current="page">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · Markdown · 指南</div>
+        <h1 class="hero-title">Obsidian Markdown 速查表：所有語法都附複製按鈕</h1>
+        <p class="hero-subtitle">一張可複製的表格，涵蓋所有 Obsidian 格式元素，標明僅限 Obsidian 或標準 Markdown，並附上無法渲染語法的修正方法。</p>
+      </div>
+      <aside class="meta-card" aria-label="關於本指南">
+        <dl>
+          <div><dt>作者：</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>更新於</dt><dd><time datetime="2026-12-04">2026 年 12 月 4 日</time></dd></div>
+          <div><dt>需要</dt><dd>桌面版或行動版的 Obsidian。選用：iPhone 或 Mac 上的 Vox.md，可用語音或文字擷取筆記。</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian Markdown 速查表：所有語法都附複製按鈕">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer">
+        <div class="label">簡短回答</div>
+        <p>Obsidian 使用標準 Markdown（CommonMark 與 GitHub Flavored Markdown，加上用於數學的 LaTeX），並在其上加入自己的語法： <code>[[wikilinks]]</code>, <code>![[embeds]]</code>, <code>==highlights==</code>, <code>%%comments%%</code>、區塊 ID 與標註。以下是大家最常查詢的五個語法片段。本頁每個片段都有複製按鈕，而 <a href="#full-table">完整表格</a> 標示哪些語法只有 Obsidian 看得懂。</p>
+        <div class="snip-block"><pre class="guide-code"><code>**bold** and *italic* and ==highlight==</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>[[Note name#Heading]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>![[image.png|300]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>This is an %%inline%% comment.</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>$e^{2i\pi} = 1$</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+      </div>
+      <p>本頁語法來自 <a href="https://obsidian.md/help/syntax" target="_blank" rel="noopener">基本格式語法</a>, <a href="https://obsidian.md/help/advanced-syntax" target="_blank" rel="noopener">進階格式語法</a>, <a href="https://obsidian.md/help/links" target="_blank" rel="noopener">內部連結</a>, <a href="https://obsidian.md/help/embeds" target="_blank" rel="noopener">嵌入檔案頁面</a> 和 <a href="https://obsidian.md/help/tags" target="_blank" rel="noopener">標籤</a> 於 Obsidian Help，查證日期為 2026-12-04。這些頁面會變動，若有新內容請自行查閱。複製按鈕需要 JavaScript，且不會發出任何網路請求；沒有 JavaScript 時，仍可選取程式碼。</p>
+      <nav class="toc" id="toc" aria-label="本指南中"><div class="toc-title">本指南中</div><ol>
+        <li><a href="#basic">基本格式</a></li>
+        <li><a href="#lists">清單與待辦事項</a></li>
+        <li><a href="#links">連結與區塊 ID</a></li>
+        <li><a href="#embeds">嵌入</a></li>
+        <li><a href="#advanced">註腳、註解、數學、Mermaid、表格與標註</a></li>
+        <li><a href="#tags-properties">標籤與屬性</a></li>
+        <li><a href="#full-table">完整參考表格</a></li>
+        <li><a href="#not-rendering">為什麼我的語法沒有渲染？</a></li>
+        <li><a href="#capture">從 iPhone 或 Mac 擷取為這些格式</a></li>
+        <li><a href="#faq">常見問題</a></li>
+      </ol></nav>
+
+      <h2 id="basic">1. 基本格式</h2>
+      <p>除了醒目標示之外，這裡的一切都是標準 Markdown。Obsidian Help 將粗體、斜體與醒目標示的形式一併列出：</p>
+      <div class="snip-block"><pre class="guide-code"><code>**Bold text**
+*Italic text*
+***Bold and italic text***
+~~Striked out text~~
+==Highlighted text==</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+      <p><code>__Bold text__</code> 和 <code>_Italic text_</code> 也可以。若要顯示這些字元而不是套用格式，請用反斜線跳脫，例如 <code>\*not italic\*</code>.</p>
+      <p>標題使用一到六個 <code>#</code> 字元。行內程式碼使用反引號。程式碼區塊使用三個反引號或三個波浪號，開頭圍欄後加上語言名稱即可啟用語法醒目標示：</p>
+      <div class="snip-block"><pre class="guide-code"><code>```js
+function fancyAlert(arg) { ... }
+```</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+      <p>引用區塊的每一行都以 <code>&gt; </code>，水平線則是 <code>---</code>.</p>
+      <h3 id="line-breaks">換行</h3>
+      <p>空白行會分隔段落。依據 Obsidian Help，行尾兩個空格或 <code>Shift+Enter</code> 在段落內加入換行，而 <code>&lt;br&gt;</code> 同樣有效。開啟 Strict line breaks(Settings → Editor)後,單次換行會把相鄰的行合併,行尾加兩個空格表示換行,連按兩次換行則開始新段落。</p>
+
+      <h2 id="lists">2. 清單與待辦事項</h2>
+      <div class="snip-block"><pre class="guide-code"><code>- Bullet
+  - Nested bullet
+
+1. First
+2. Second
+
+- [ ] To do
+- [x] Done</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+      <p>按下 <code>Tab</code> 或 <code>Shift+Tab</code> 可縮排或取消縮排清單項目。待辦清單屬於 GitHub Flavored Markdown。要建立較長的清單，請使用 <a href="/zh-hant/blog/markdown-checklist-maker/">Markdown 清單產生器</a>，並用以下工具在整個保險庫中尋找待辦事項： <a href="/zh-hant/blog/obsidian-tasks-query-builder/">Tasks 查詢產生器</a>.</p>
+
+      <h2 id="links">3. 連結與區塊 ID</h2>
+      <p>內部連結使用雙層方括號。Obsidian Help 列出以下形式：</p>
+      <div class="snip-block"><pre class="guide-code"><code>[[Three laws of motion]]
+[[Artificial Intelligence|AI]]
+[[About Obsidian#Links are first-class citizens]]
+[[#Preview a linked file]]
+[[Help and support#Questions and advice#Report bugs and request features]]
+[[2023-01-01#^37066d]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+      <ul>
+        <li><code>|</code> 設定連結顯示的文字。</li>
+        <li><code>#</code> 連結到標題。重複 <code>#</code> 以跟隨巢狀標題。請從 <code>#</code> 單獨使用，即可連結到同一篇筆記中的標題。</li>
+        <li><code>#^</code> 依 ID 連結到區塊。</li>
+        <li>輸入時， <code>[[## header]]</code> 搜尋標題，而 <code>[[^^block]]</code> 可在整個保險庫中搜尋區塊。</li>
+      </ul>
+      <h3 id="block-ids">區塊 ID</h3>
+      <p>若要連結到區塊，請為它指定 ID。對於段落，請加上一個空格和 <code>^id</code> 放在行尾。對於清單、引用、標註或表格，請將 <code>^id</code> 單獨成行，且前後各留一個空白行。ID 可使用拉丁字母、數字與連字號。</p>
+      <div class="snip-block"><pre class="guide-code"><code>The quick purple gem dashes through the paragraph. ^37066d
+
+&gt; A block quote.
+
+^quote-of-the-day</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+      <h3 id="markdown-links">Markdown 連結與空格</h3>
+      <p>標準形式同樣可用。位址中的空格必須寫成 <code>%20</code>:</p>
+      <div class="snip-block"><pre class="guide-code"><code>[Obsidian Help](https://help.obsidian.md)
+[Three laws of motion](Three%20laws%20of%20motion.md)</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+      <p>Obsidian Help 也指出，你可以用角括號包住 URL，而不必編碼，其範例為 <code>obsidian://</code> 位址： <code>[My Note](&lt;obsidian://open?vault=MainVault&amp;file=My Note.md&gt;)</code>。若要建立這些位址，請使用 <a href="/zh-hant/blog/obsidian-uri-builder/">Obsidian URI 產生器</a>；它也涵蓋來自 Obsidian 外部的連結。</p>
+
+      <h2 id="embeds">4. 嵌入</h2>
+      <p>把 <code>!</code> ，即可在內部連結處就地顯示其內容。來源變更時，嵌入內容會保持最新。</p>
+      <div class="snip-block"><pre class="guide-code"><code>![[Internal links]]
+![[Internal links#Heading]]
+![[Internal links#^blockid]]
+![[image.jpg]]
+![[image.jpg|300]]
+![[image.jpg|640x480]]
+![[Document.pdf#page=3]]
+![[Document.pdf#page=3&amp;height=400]]
+![[file.ogg]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+      <ul>
+        <li>圖片寬度為 <code>|100</code> 會保持比例； <code>|640x480</code> 設定寬度與高度。</li>
+        <li>若是 PDF， <code>#page=3</code> 開啟第 3 頁，而 <code>#height=400</code> 設定檢視器高度。請用以下符號連接： <code>&amp;</code>.</li>
+        <li>對於清單，請為它加上區塊 ID，再嵌入該區塊。</li>
+        <li>網路圖片使用 Markdown 語法： <code>![Alt text|100](https://example.com/photo.jpg)</code>.</li>
+      </ul>
+      <p>音訊嵌入非常適合語音筆記。Obsidian Help 的範例是 <code>![[file.ogg]]</code>。Vox.md 可將原始音訊保留為附件，放在逐字稿旁邊（請參閱 <a href="/zh-hant/blog/voice-notes-to-obsidian-iphone/">在 iPhone 上用語音記筆記到 Obsidian</a>）；Obsidian 可播放的音訊格式，請參閱「Embed files」頁面。</p>
+
+      <h2 id="advanced">5. 註腳、註解、數學、Mermaid、表格與標註</h2>
+      <h3 id="footnotes">註腳</h3>
+      <div class="snip-block"><pre class="guide-code"><code>This is a simple footnote[^1].
+
+[^1]: This is the referenced text.
+
+This one is inline.^[This is an inline footnote.]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+      <p>Obsidian Help 指出，具名註腳，例如 <code>[^note]</code> 仍會顯示為數字，且行內註腳只在 Reading view 中有效。</p>
+      <h3 id="comments">註解</h3>
+      <div class="snip-block"><pre class="guide-code"><code>This is an %%inline%% comment.
+
+%%
+This is a block comment.
+Block comments can span multiple lines.
+%%</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+      <p>註解只會在編輯檢視中顯示。若要在其他 App 中也隱藏文字，請使用 <code>&lt;!-- --&gt;</code>.</p>
+      <h3 id="math">數學（LaTeX）</h3>
+      <p>Obsidian 以 MathJax 和 LaTeX 記法渲染數學。將運算式包在單個錢字號中即為行內，包在雙錢字號中則為區塊。</p>
+      <div class="snip-block"><pre class="guide-code"><code>This is an inline math expression $e^{2i\pi} = 1$.
+
+$$
+\begin{vmatrix}a &amp; b\\ c &amp; d \end{vmatrix}=ad-bc
+$$</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+      <p>請參閱 <a href="https://www.mathjax.org/" target="_blank" rel="noopener">MathJax 文件</a> 了解該語法。</p>
+      <h3 id="mermaid">Mermaid 圖表</h3>
+      <p>指定語言的程式碼區塊： <code>mermaid</code> 會渲染圖表。語法請見 <a href="https://mermaid.js.org/" target="_blank" rel="noopener">Mermaid 文件</a>.</p>
+      <div class="snip-block"><pre class="guide-code"><code>```mermaid
+graph TD
+  Idea --&gt; Note
+  Note --&gt; Link
+```</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+      <h3 id="tables">表格</h3>
+      <div class="snip-block"><pre class="guide-code"><code>| First name | Last name |
+| ---------- | --------- |
+| Max | Planck |
+| Marie | Curie |</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+      <p>分隔列中的冒號用來設定對齊方式（<code>:--</code>, <code>:--:</code>, <code>--:</code>）。在表格內，請用反斜線跳脫直線符號，例如 <code>[[Note\|alias]]</code>。較大的表格請使用 <a href="/zh-hant/blog/markdown-table-maker/">Markdown 表格產生器</a>.</p>
+      <h3 id="callouts">標註框</h3>
+      <div class="snip-block"><pre class="guide-code"><code>&gt; [!info] Title
+&gt; Callout text.</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+      <p>第一行為 <code>[!type]</code> 會變成標註。所有類型、摺疊與巢狀都收錄在 <a href="/zh-hant/blog/obsidian-callout-generator/">標註產生器</a>.</p>
+
+      <h2 id="tags-properties">6. 標籤與屬性</h2>
+      <div class="snip-block"><pre class="guide-code"><code>#inbox
+#inbox/to-read</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+      <p>依據 Obsidian Help，標籤可包含字母、數字、底線、連字號與斜線，且至少需要一個非數字字元，所以 <code>#1984</code> 無效，而 <code>#y1984</code> 是有效的。標籤不分大小寫。斜線可建立階層，搜尋父標籤時也會比對其子標籤。</p>
+      <p>屬性是位於筆記最頂端的 YAML 區塊。標籤要放在 <code>tags</code> 屬性寫成清單：</p>
+      <div class="snip-block"><pre class="guide-code"><code>---
+tags:
+  - inbox
+aliases:
+  - Doggo
+---</code></pre><button type="button" class="btn-secondary snip-copy" hidden>複製</button></div>
+      <p>該 <a href="/zh-hant/blog/obsidian-properties-generator/">屬性產生器</a> 會建立並檢查此區塊。若要依標籤或屬性列出筆記，請參閱 <a href="/zh-hant/blog/obsidian-dataview-query-builder/">Dataview 查詢產生器</a>，而若要自動填入這些區塊，請參閱 <a href="/zh-hant/blog/obsidian-templater/">Templater 指南</a>.</p>
+
+      <h2 id="full-table">7. 完整參考表格</h2>
+      <p>該 <strong>類型</strong> 欄說明該語法適用的範圍。「僅限 Obsidian」表示它不屬於 CommonMark 或 GFM，其他 Markdown App 可能會將其顯示為純文字（依據 <a href="https://obsidian.md/help/obsidian-flavored-markdown" target="_blank" rel="noopener">Obsidian Flavored Markdown 頁面</a>）。「標準 Markdown」是 <a href="https://spec.commonmark.org/" target="_blank" rel="noopener">CommonMark 規範</a>；「GFM」位於 <a href="https://github.github.com/gfm/" target="_blank" rel="noopener">GFM 規格</a>。「擴充」語法很常見，但不屬於 CommonMark。在窄螢幕上，請左右捲動表格。</p>
+      <div class="docs-table-wrap"><table class="docs-table snip-table">
+<thead><tr><th>格式元素</th><th>語法（複製）</th><th>類型</th><th>呈現為</th></tr></thead><tbody>
+<tr class="snip-group"><th colspan="4" scope="colgroup">基本格式</th></tr>
+<tr><td>頭條</td><td><div class="snip"><code class="snip-code">## Heading 2</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>標準 Markdown</td><td>第 2 級標題。一到六個 # 字元決定層級。</td></tr>
+<tr><td>粗體</td><td><div class="snip"><code class="snip-code">**Bold text**</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>標準 Markdown</td><td>粗體文字</td></tr>
+<tr><td>斜體</td><td><div class="snip"><code class="snip-code">*Italic text*</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>標準 Markdown</td><td>斜體文字</td></tr>
+<tr><td>粗體加斜體</td><td><div class="snip"><code class="snip-code">***Bold and italic text***</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>標準 Markdown</td><td>粗斜體文字</td></tr>
+<tr><td>刪除線</td><td><div class="snip"><code class="snip-code">~~Striked out text~~</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>GFM 擴充功能</td><td>加上刪除線的文字</td></tr>
+<tr><td>醒目標示</td><td><div class="snip"><code class="snip-code">==Highlighted text==</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>醒目標示的文字。其他 App 會顯示等號。</td></tr>
+<tr><td>行內程式碼</td><td><div class="snip"><code class="snip-code">`code`</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>標準 Markdown</td><td>等寬文字</td></tr>
+<tr><td>程式碼區塊</td><td><div class="snip"><code class="snip-code">```js
+function fancyAlert(arg) { ... }
+```</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>標準 Markdown</td><td>程式碼區塊，依開頭圍欄後的語言醒目標示。</td></tr>
+<tr><td>引用區塊</td><td><div class="snip"><code class="snip-code">&gt; A quote</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>標準 Markdown</td><td>縮排的引用</td></tr>
+<tr><td>水平線</td><td><div class="snip"><code class="snip-code">---</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>標準 Markdown</td><td>一條水平線</td></tr>
+<tr><td>換行</td><td><div class="snip"><code class="snip-code">line one&lt;br&gt;line two</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>標準 Markdown</td><td>同一段落中的兩行。行尾兩個空格也有效。</td></tr>
+<tr><td>跳脫字元</td><td><div class="snip"><code class="snip-code">\*Not italic\*</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>標準 Markdown</td><td>*不是斜體*，星號會顯示出來</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">清單與待辦事項</th></tr>
+<tr><td>項目符號清單</td><td><div class="snip"><code class="snip-code">- First item
+- Second item</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>標準 Markdown</td><td>項目符號清單</td></tr>
+<tr><td>編號清單</td><td><div class="snip"><code class="snip-code">1. First item
+2. Second item</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>標準 Markdown</td><td>編號清單</td></tr>
+<tr><td>巢狀清單</td><td><div class="snip"><code class="snip-code">- Parent
+  - Child</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>標準 Markdown</td><td>含縮排子項目的清單</td></tr>
+<tr><td>待辦清單</td><td><div class="snip"><code class="snip-code">- [ ] To do
+- [x] Done</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>GFM 擴充功能</td><td>核取方塊：一個未勾選，一個已勾選</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">連結與區塊 ID</th></tr>
+<tr><td>連結到筆記</td><td><div class="snip"><code class="snip-code">[[Three laws of motion]]</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>指向該名稱筆記的連結</td></tr>
+<tr><td>自訂文字的連結</td><td><div class="snip"><code class="snip-code">[[Artificial Intelligence|AI]]</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>顯示「AI」的連結</td></tr>
+<tr><td>連結到標題</td><td><div class="snip"><code class="snip-code">[[About Obsidian#Links are first-class citizens]]</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>筆記中指向該標題的連結</td></tr>
+<tr><td>連結到本筆記中的標題</td><td><div class="snip"><code class="snip-code">[[#Preview a linked file]]</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>連結到同一篇筆記中標題的連結</td></tr>
+<tr><td>連結到區塊</td><td><div class="snip"><code class="snip-code">[[2023-01-01#^37066d]]</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>指向具有該 ID 之區塊的連結</td></tr>
+<tr><td>區塊 ID</td><td><div class="snip"><code class="snip-code">The quick purple gem dashes through the paragraph. ^37066d</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>該段落。ID 在 Reading view 中不可見。</td></tr>
+<tr><td>指向網頁的 Markdown 連結</td><td><div class="snip"><code class="snip-code">[Obsidian Help](https://help.obsidian.md)</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>標準 Markdown</td><td>顯示「Obsidian Help」的連結</td></tr>
+<tr><td>指向筆記的 Markdown 連結</td><td><div class="snip"><code class="snip-code">[Three laws of motion](Three%20laws%20of%20motion.md)</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>標準 Markdown</td><td>指向名稱含空格之筆記的連結</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">嵌入</th></tr>
+<tr><td>嵌入筆記</td><td><div class="snip"><code class="snip-code">![[Internal links]]</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>整份筆記，就地顯示</td></tr>
+<tr><td>嵌入標題</td><td><div class="snip"><code class="snip-code">![[Internal links#Heading]]</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>僅該標題下的內容</td></tr>
+<tr><td>嵌入區塊</td><td><div class="snip"><code class="snip-code">![[Internal links#^blockid]]</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>僅該區塊</td></tr>
+<tr><td>嵌入圖片</td><td><div class="snip"><code class="snip-code">![[image.jpg]]</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>圖片</td></tr>
+<tr><td>嵌入圖片並設定寬度</td><td><div class="snip"><code class="snip-code">![[image.jpg|300]]</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>圖片，寬度 300，維持原始比例</td></tr>
+<tr><td>嵌入圖片並設定寬度與高度</td><td><div class="snip"><code class="snip-code">![[image.jpg|640x480]]</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>640 × 480 的圖片</td></tr>
+<tr><td>嵌入網路圖片並設定寬度</td><td><div class="snip"><code class="snip-code">![Alt text|100](https://example.com/photo.jpg)</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>寬度 100 的網路圖片</td></tr>
+<tr><td>嵌入 PDF 頁面</td><td><div class="snip"><code class="snip-code">![[Document.pdf#page=3]]</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>PDF，開啟在第 3 頁</td></tr>
+<tr><td>嵌入 PDF 頁面與高度</td><td><div class="snip"><code class="snip-code">![[Document.pdf#page=3&amp;height=400]]</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>第 3 頁的 PDF，檢視器高度 400</td></tr>
+<tr><td>嵌入音訊</td><td><div class="snip"><code class="snip-code">![[file.ogg]]</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>音訊播放器</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">註腳、註解、數學、圖表、表格、標註</th></tr>
+<tr><td>註腳</td><td><div class="snip"><code class="snip-code">A claim[^1].
+
+[^1]: The source.</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>擴充語法，不屬於 CommonMark</td><td>編號標記與底部的註腳</td></tr>
+<tr><td>行內註腳</td><td><div class="snip"><code class="snip-code">A claim.^[The source.]</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>擴充語法，不屬於 CommonMark</td><td>註腳。僅在 Reading view 中有效。</td></tr>
+<tr><td>行內註解</td><td><div class="snip"><code class="snip-code">This is an %%inline%% comment.</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>Reading view 中不含註解的文字</td></tr>
+<tr><td>區塊註解</td><td><div class="snip"><code class="snip-code">%%
+This is a block comment.
+It can span lines.
+%%</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>Reading view 中什麼都不會顯示</td></tr>
+<tr><td>對其他 App 隱藏的註解</td><td><div class="snip"><code class="snip-code">&lt;!-- hidden text --&gt;</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>標準 Markdown</td><td>什麼都不會顯示，在 Obsidian 與支援 HTML 註解的 App 中皆然</td></tr>
+<tr><td>行內數學</td><td><div class="snip"><code class="snip-code">$e^{2i\pi} = 1$</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>擴充語法，不屬於 CommonMark</td><td>行內的公式</td></tr>
+<tr><td>區塊數學</td><td><div class="snip"><code class="snip-code">$$
+\begin{vmatrix}a &amp; b\\ c &amp; d \end{vmatrix}=ad-bc
+$$</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>擴充語法，不屬於 CommonMark</td><td>獨立成行的公式</td></tr>
+<tr><td>Mermaid 圖表</td><td><div class="snip"><code class="snip-code">```mermaid
+graph TD
+  Idea --&gt; Note
+  Note --&gt; Link
+```</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>擴充語法，不屬於 CommonMark</td><td>流程圖</td></tr>
+<tr><td>表格</td><td><div class="snip"><code class="snip-code">| First name | Last name |
+| ---------- | --------- |
+| Max | Planck |
+| Marie | Curie |</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>GFM 擴充功能</td><td>含標題列的表格</td></tr>
+<tr><td>表格欄位對齊</td><td><div class="snip"><code class="snip-code">Left | Center | Right
+:-- | :--: | --:
+A | B | C</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>GFM 擴充功能</td><td>欄位對齊的表格</td></tr>
+<tr><td>表格儲存格內的直線符號</td><td><div class="snip"><code class="snip-code">| Link | Image |
+| -- | -- |
+| [[Note\|alias]] | ![[image.jpg\|200]] |</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>儲存格內含別名連結與指定大小圖片的表格</td></tr>
+<tr><td>標註框</td><td><div class="snip"><code class="snip-code">&gt; [!info] Title
+&gt; Callout text.</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>帶標題的樣式方塊</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">標籤與屬性</th></tr>
+<tr><td>標籤</td><td><div class="snip"><code class="snip-code">#inbox</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>可點擊的標籤</td></tr>
+<tr><td>巢狀標籤</td><td><div class="snip"><code class="snip-code">#inbox/to-read</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>僅限 Obsidian</td><td>階層中的標籤</td></tr>
+<tr><td>屬性</td><td><div class="snip"><code class="snip-code">---
+tags:
+  - inbox
+aliases:
+  - Doggo
+---</code> <button type="button" class="btn-secondary snip-copy" hidden>複製</button></div></td><td>擴充語法，不屬於 CommonMark</td><td>筆記頂端的屬性面板</td></tr>
+</tbody></table></div>
+
+      <h2 id="not-rendering">8. 為什麼我的語法沒有渲染？</h2>
+      <ul>
+        <li><strong>清單或表格顯示為純文字。</strong> 前面請留一個空白行。CommonMark 規定，有序清單只有從 1 開始時才能打斷段落；GFM 規格則指出，表格會在第一個空白行或另一個區塊開始處結束，因此前面留空白行是最保險的習慣。清單、引用、標註或表格上的區塊 ID，前後也需要空白行。</li>
+        <li><strong>表格儲存格在直線符號處斷開。</strong> 將它跳脫為 <code>\|</code>，如同 <code>[[Note\|alias]]</code> 或 <code>![[image.jpg\|200]]</code>.</li>
+        <li><strong>醒目標示、wikilink 或註解在其他地方顯示異常。</strong> 這些是 Obsidian 專屬語法。其他 App 可能會顯示 <code>==text==</code>, <code>[[Note]]</code> 和 <code>%%comment%%</code> 顯示為純文字。請使用 <code>&lt;!-- --&gt;</code> ，即可在所有地方隱藏文字。</li>
+        <li><strong>標題連結無法跳轉。</strong> 將連結輸入為 <code>[[Note#</code> 並從建議中選擇標題，或搜尋 <code>[[## header]]</code>，讓文字與標題一致。若重新命名標題，請一併編輯連結。</li>
+        <li><strong>在一種檢視中會渲染，在另一種卻不會。</strong> 行內註腳只能在 Reading view 中運作。註解只會在編輯檢視中顯示，而未關閉的 <code>%%</code> 區塊註解會在 Reading view 中隱藏筆記的其餘部分。Obsidian Help 也指出，Source mode 與 Live Preview 對程式碼醒目標示的呈現可能不同。</li>
+        <li><strong>HTML 內的 Markdown 維持純文字。</strong> Obsidian 不會渲染其中的 Markdown： <code>&lt;div&gt;</code>, <code>&lt;span&gt;</code>, <code>&lt;table&gt;</code> 或其他 HTML 標籤。</li>
+        <li><strong>各行擠在一起。</strong> Reading view 會合併單一換行，除非你加上行尾兩個空格， <code>&lt;br&gt;</code> ，或關閉 Strict line breaks。</li>
+        <li><strong>「1.」會變成清單。</strong> 跳脫句點： <code>1\. text</code>.</li>
+        <li><strong>標籤被拒絕。</strong> 僅由數字組成的標籤無效；請加上一個字母。</li>
+      </ul>
+
+      <h2 id="capture">9. 從 iPhone 或 Mac 擷取為這些格式</h2>
+      <p>Vox.md 會將文字與裝置端語音轉錄結果，以純 Markdown 筆記儲存到你選擇的保險庫資料夾，因此本頁的一切都適用於這些筆記。本頁並未聲稱 Vox.md 會自動為你加入這些格式：請之後在 Obsidian 中加入語法，或從這裡貼上。設定方式請參閱 <a href="/zh-hant/blog/voice-notes-to-obsidian-iphone/">將 iPhone 語音筆記儲存到 Obsidian</a> 和 <a href="/zh-hant/blog/obsidian-quick-capture-iphone/">適用於 Obsidian 的 iPhone 擷取方式</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">用 Vox.md 直接擷取為 Markdown</h2>
+        <p>Vox.md 在你的裝置上轉錄，並把 Markdown 儲存到 Obsidian 儲存庫中。錄音、轉錄和擷取需要 Vox.md Unlimited：每週或每年訂閱（符合資格的帳號享 7 天免費試用），或一次性買斷（終身）。App Store 會顯示你所在地區的價格。</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_zh_hant_10b597d829ae">免費下載 Vox.md</a></p>
+        <p>上方的速查表不需要 App 也能完整使用。</p>
+      </section>
+
+      <h2 id="faq">10. 常見問題</h2>
+      <h3>Obsidian 使用標準 Markdown 嗎？</h3>
+      <p>是的。Obsidian Help 表示它支援 CommonMark、GitHub Flavored Markdown 與 LaTeX，並加入自己的語法，例如內部連結、註解與醒目標示。</p>
+      <h3>如何醒目標示文字？</h3>
+      <p>以雙等號包住文字： <code>==Highlighted text==</code>。這是 Obsidian 專屬語法，因此其他 App 可能會顯示等號。</p>
+      <h3>如何加入不會顯示的註解？</h3>
+      <p>使用 <code>%%comment%%</code> 於行內，或將 <code>%%</code> 放在區塊前後各一行。它只會在編輯檢視中顯示。請使用 <code>&lt;!-- --&gt;</code> ，即可在其他 App 中也隱藏文字。</p>
+      <h3>如何連結到標題？</h3>
+      <p>寫入 <code>[[Note name#Heading text]]</code>。請使用 <code>[[#Heading text]]</code> 連結同一篇筆記中的標題，以及 <code>[[Note#^block-id]]</code> 連結到區塊。</p>
+      <h3>Obsidian 支援 LaTeX 嗎？</h3>
+      <p>支援，透過 MathJax： <code>$...$</code> （行內）以及 <code>$$...$$</code> 連結到區塊。</p>
+      <h3>粗體與斜體的快速鍵是什麼？</h3>
+      <p>Obsidian Help 的 Editing shortcuts 頁面列出 <code>Cmd+B</code> 表示粗體， <code>Cmd+I</code> 是 macOS 上的斜體快速鍵。文件沒有列出 Windows 或 Linux 的對應快速鍵,請在該系統的 Settings 中查看快速鍵清單。</p>
+
+      <nav class="toc" aria-label="相關指南" id="related"><div class="toc-title">繼續</div><ul>
+        <li><a href="/zh-hant/blog/obsidian-callout-generator/">Obsidian 標註產生器</a></li>
+        <li><a href="/zh-hant/blog/markdown-table-maker/">Markdown 表格產生器</a></li>
+        <li><a href="/zh-hant/blog/markdown-checklist-maker/">Markdown 清單產生器</a></li>
+        <li><a href="/zh-hant/blog/obsidian-properties-generator/">Obsidian 屬性產生器</a></li>
+        <li><a href="/zh-hant/blog/obsidian-dataview-query-builder/">Dataview 查詢產生器</a></li>
+        <li><a href="/zh-hant/blog/obsidian-tasks-query-builder/">Tasks 查詢產生器</a></li>
+        <li><a href="/zh-hant/blog/obsidian-templater/">Templater 範本</a></li>
+        <li><a href="/zh-hant/blog/obsidian-uri-builder/">Obsidian URI 產生器</a></li>
+        <li><a href="/zh-hant/blog/obsidian-quick-capture-iphone/">適用於 Obsidian 的 iPhone 擷取方式</a></li>
+      </ul></nav>
+<style>
+.snip { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0; }
+.snip-code { display: block; flex: 1 1 auto; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.snip-table .snip-code { min-width: 14rem; }
+.snip-block { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; }
+.snip-block .guide-code { flex: 1 1 auto; min-width: 0; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.snip-copy { font: inherit; font-size: 14px; min-height: 44px; min-width: 44px; padding: 0 12px; cursor: pointer; }
+.snip-copy[hidden] { display: none; }
+.snip-table { min-width: 44rem; }
+.snip-table .snip-group th { text-align: start; background: var(--card); }
+.snip-table td, .snip-table th { vertical-align: top; }
+.snip-status { position: fixed; inset-inline-start: 12px; bottom: 12px; padding: 8px 14px; background: var(--ink); color: var(--paper); border-radius: 10px; z-index: 20; }
+.snip-status[hidden] { display: none; }
+</style>
+<p class="snip-status" id="snip-status" role="status" hidden></p>
+<div hidden id="snip-messages">
+  <span data-message="copied">已復制到剪貼簿。</span>
+  <span data-message="copy-failed">復制失敗。請選中文字後自行復制。</span>
+</div>
+<script>
+/* Copy buttons for every snippet. Runs locally: no network requests. */
+(function () {
+  var status = document.getElementById('snip-status');
+  var timer = null;
+  function message(name) {
+    var el = document.querySelector('#snip-messages [data-message="' + name + '"]');
+    return el ? el.textContent : '';
+  }
+  function say(text) {
+    status.hidden = false;
+    status.textContent = '';
+    window.setTimeout(function () { status.textContent = text; }, 30);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(function () { status.hidden = true; }, 2500);
+  }
+  function fallback(code) {
+    var range = document.createRange();
+    range.selectNodeContents(code);
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    say(message(ok ? 'copied' : 'copy-failed'));
+  }
+  function copy(button) {
+    var holder = button.parentNode;
+    var code = holder.querySelector('code');
+    if (!code) return;
+    var text = code.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, function () { fallback(code); });
+    } else {
+      fallback(code);
+    }
+  }
+  var buttons = document.querySelectorAll('.snip-copy');
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].hidden = false;
+    buttons[i].addEventListener('click', function (event) { copy(event.currentTarget); });
+  }
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/zh-hant/">首頁</a></li>
+        <li><a href="/zh-hant/docs/">文件</a></li>
+        <li><a href="/zh-hant/blog/">指南</a></li>
+        <li><a href="/zh-hant/compare/">比較</a></li>
+        <li><a href="/zh-hant/privacy">隱私</a></li>
+        <li><a href="/zh-hant/terms">條款</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">支援</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_zh_hant_10b597d829ae">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · 本地筆記快速擷取 · 不上傳內容。</div>
+    </div>
+  <details class="language-switcher"><summary>語言</summary><ul><li><a href="/blog/obsidian-markdown-cheat-sheet/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-markdown-cheat-sheet/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-markdown-cheat-sheet/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/de/blog/obsidian-markdown-cheat-sheet/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-markdown-cheat-sheet/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-markdown-cheat-sheet/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-markdown-cheat-sheet/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-markdown-cheat-sheet/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-markdown-cheat-sheet/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-markdown-cheat-sheet/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-markdown-cheat-sheet/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-markdown-cheat-sheet/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-markdown-cheat-sheet/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-markdown-cheat-sheet/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-markdown-cheat-sheet/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-markdown-cheat-sheet/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-markdown-cheat-sheet/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-markdown-cheat-sheet/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-markdown-cheat-sheet/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-markdown-cheat-sheet/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-markdown-cheat-sheet/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hant" hreflang="zh-Hant" aria-current="page">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

@@ -386,6 +386,8 @@ Next: [[2026-11-30]]</code></pre>
       <h3>एक प्रॉम्प्ट लौटाता है <code>null</code></h3>
       <p>रद्द करना <code>tp.system.prompt</code> लौटाता है <code>null</code> जब तक आप सेट न करें <code>throw_on_cancel</code>। यदि बाकी टेम्पलेट को मान चाहिए तो इसे एक्ज़ीक्यूशन कमांड में संभालें।</p>
 
+      <p>टेम्पलेट की बॉडी लिख रहे हैं? <a href="/hi/blog/obsidian-markdown-cheat-sheet/">Obsidian Markdown चीट शीट</a> उसमें रखे जा सकने वाले Markdown की सूची देता है।</p>
+
       <h2 id="capture">7. iPhone या Mac से Templater नोट्स में कैप्चर जोड़ें</h2>
       <p>टेम्पलेट नोट को उसका आकार देता है। फिर Vox.md iPhone, iPad या Mac से उसमें टेक्स्ट या आवाज़ जोड़ सकता है। आवाज़ डिवाइस पर ही ट्रांसक्राइब होती है, और टेक्स्ट किसी मौजूदा Markdown नोट में जुड़ता है: एक चलता हुआ डेली नोट, या चुने हुए शीर्षक के नीचे। Route आपके वॉल्ट की टेम्पलेट फ़ाइल, Entry Template, या Vox.md टोकन वाले प्रीफ़िक्स और सफ़िक्स टेक्स्ट का भी उपयोग कर सकता है, जैसे <code>{location}</code>. यह <a href="/hi/docs/#presets">रूट्स संदर्भ</a> में सभी विकल्प दिए हैं।</p>
       <p><strong>Vox.md सादा Markdown लिखता है। यह Templater कमांड नहीं चलाता।</strong> यदि Vox.md ऐसी फ़ाइल बनाता है जिसमें हो <code>&lt;% %&gt;</code> कमांड, Vox.md उन्हें नहीं चलाता, और यह पेज यह दावा नहीं करता कि Templater Vox.md की लिखी फ़ाइलें प्रोसेस करेगा। एक सुरक्षित तरीका है कि Obsidian और Templater डेली नोट बनाएँ, फिर Vox.md Route को उसी मौजूदा नोट और शीर्षक पर सेट करें, जैसे <code>## Inbox</code>.</p>

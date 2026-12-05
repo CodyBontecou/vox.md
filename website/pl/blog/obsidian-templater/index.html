@@ -386,6 +386,8 @@ Next: [[2026-11-30]]</code></pre>
       <h3>Prompt zwraca <code>null</code></h3>
       <p>Anulowanie <code>tp.system.prompt</code> zwraca <code>null</code> chyba że ustawisz <code>throw_on_cancel</code>. Obsłuż to w poleceniu wykonania, jeśli reszta szablonu potrzebuje wartości.</p>
 
+      <p>Piszesz treść szablonu? Strona <a href="/pl/blog/obsidian-markdown-cheat-sheet/">Ściągawka Obsidian Markdown</a> wymienia Markdown, którego możesz w niej użyć.</p>
+
       <h2 id="capture">7. Dodawaj przechwycenia do notatek Templater z iPhone&#x27;a lub Maca</h2>
       <p>Szablon nadaje notatce kształt. Vox.md może potem dodać do niej tekst lub głos z iPhone&#x27;a, iPada lub Maca. Głos jest transkrybowany na urządzeniu, a tekst trafia do istniejącej notatki Markdown: ciągłej notatki dziennej lub pod wybranym nagłówkiem. Route może też użyć pliku szablonu z vaulta, Entry Template albo tekstu przed i po z tokenami Vox.md, takimi jak <code>{location}</code>. <a href="/pl/docs/#presets">Dokumentacja tras</a> wymienia opcje.</p>
       <p><strong>Vox.md zapisuje zwykły Markdown. Nie uruchamia poleceń Templater.</strong> Jeśli Vox.md utworzy plik zawierający <code>&lt;% %&gt;</code> polecenia, Vox.md ich nie uruchamia, a ta strona nie twierdzi, że Templater przetworzy pliki zapisane przez Vox.md. Bezpieczny wzorzec to pozwolić Obsidian i Templater utworzyć notatkę dzienną, a potem skierować Route Vox.md na tę istniejącą notatkę i nagłówek, na przykład <code>## Inbox</code>.</p>
