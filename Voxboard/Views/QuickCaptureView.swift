@@ -549,10 +549,12 @@ struct QuickCaptureView: View {
                     Label("Move down", systemImage: "arrow.down")
                 }
                 .disabled(!CaptureThumbRailLayout.canMove(button, by: 1, in: thumbRailButtons))
-                Button(role: .destructive) {
-                    thumbRailButtons = CaptureThumbRailLayout.removing(button, from: thumbRailButtons)
-                } label: {
-                    Label("Remove from rail", systemImage: "xmark")
+                if button.isRemovable {
+                    Button(role: .destructive) {
+                        thumbRailButtons = CaptureThumbRailLayout.removing(button, from: thumbRailButtons)
+                    } label: {
+                        Label("Remove from rail", systemImage: "xmark")
+                    }
                 }
             }
     }

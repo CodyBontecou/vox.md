@@ -34,6 +34,17 @@ final class CaptureThumbRailLayoutTests: XCTestCase {
         XCTAssertEqual(shown, [.attach, .format, .settings, .activity])
     }
 
+    func testSettingsCanMoveButNeverLeaveTheRail() {
+        XCTAssertFalse(CaptureThumbRailButton.settings.isRemovable)
+        XCTAssertEqual(CaptureThumbRailLayout.removing(.settings, from: ""), "")
+        // A stored string that hides it (hand-edited, older build) still shows it.
+        XCTAssertTrue(CaptureThumbRailLayout.shown(from: "-settings,format").contains(.settings))
+        XCTAssertTrue(CaptureThumbRailLayout.removed(from: "-settings").isEmpty)
+        let moved = CaptureThumbRailLayout.moving(.settings, by: 1, in: "")
+        XCTAssertEqual(CaptureThumbRailLayout.shown(from: moved).first, .format)
+        XCTAssertEqual(CaptureThumbRailLayout.shown(from: moved)[1], .activity)
+    }
+
     func testRoundTrip() {
         let stored = CaptureThumbRailLayout.removing(.files, from: "attach,format")
         XCTAssertEqual(CaptureThumbRailLayout.storedValue(for: CaptureThumbRailLayout.entries(from: stored)), stored)

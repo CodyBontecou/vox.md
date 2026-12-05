@@ -64,6 +64,10 @@ enum CaptureThumbRailButton: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// Settings holds the list that restores removed buttons, and the thumb
+    /// layout has no header to reach it from, so it can move but never leave.
+    var isRemovable: Bool { self != .settings }
+
     var title: String {
         switch self {
         case .format: String(localized: "Format")
@@ -94,7 +98,7 @@ enum CaptureThumbRailLayout {
             let hidden = token.hasPrefix("-")
             guard let button = CaptureThumbRailButton(rawValue: String(hidden ? token.dropFirst() : token)),
                   seen.insert(button).inserted else { continue }
-            result.append(Entry(button: button, isShown: !hidden))
+            result.append(Entry(button: button, isShown: !hidden || !button.isRemovable))
         }
         for button in CaptureThumbRailButton.allCases where seen.insert(button).inserted {
             result.append(Entry(button: button, isShown: true))
@@ -117,6 +121,7 @@ enum CaptureThumbRailLayout {
 
     /// Takes `button` off the rail; it can be put back from Settings.
     static func removing(_ button: CaptureThumbRailButton, from stored: String) -> String {
+        guard button.isRemovable else { return stored }
         var all = entries(from: stored)
         if let index = all.firstIndex(where: { $0.button == button }) { all[index].isShown = false }
         return storedValue(for: all)
