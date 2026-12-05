@@ -208,7 +208,7 @@ struct LiveNoteClosedToast: View {
             Spacer(minLength: 4)
             Button("Reopen", action: reopen)
                 .font(Geist.label(.footnote))
-                .foregroundStyle(Color.white)
+                .foregroundStyle(Geist.bg)
                 .padding(.horizontal, 14)
                 .frame(height: 36)
                 .background(Geist.text, in: Capsule())
