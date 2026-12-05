@@ -212,6 +212,17 @@ class RenderingTests(unittest.TestCase):
         self.assertEqual(locales.route('terms.html'),'/terms')
         self.assertEqual(locales.localized(locales.route('contact.html'),'ar'),'/ar/contact')
 
+    def test_danish_is_offered_ltr_and_hebrew_is_reserved_rtl(self):
+        self.assertEqual(locales.LANGUAGES['da'],'Dansk')
+        self.assertEqual(locales.localized(locales.route('docs/index.html'),'da'),'/da/docs/')
+        self.assertEqual(locales.RTL,{'ar','he','ur'})
+        self.assertNotIn('da',locales.RTL)
+        self.assertEqual(locales.validate('da')['metadata']['locale'],'da')
+        home = (locales.ROOT/'website/da/index.html').read_text()
+        self.assertIn('<html lang="da" dir="ltr"',home)
+        self.assertIn('hreflang="da" href="https://vox.isolated.tech/da/"',home)
+        self.assertIn('https://vox.isolated.tech/da/',(locales.ROOT/'website/sitemap.xml').read_text())
+
     def test_rtl_links_metadata_switchers_and_literal_samples(self):
         source = '<html lang="en"><head><title>Page</title><meta name="description" content="Description"><link rel="canonical" href="https://vox.isolated.tech/docs/"><meta property="og:url" content="https://vox.isolated.tech/docs/"><link rel="stylesheet" href="../geist.css"><script type="application/ld+json">{"@type":"WebPage","name":"Page","description":"Description","url":"https://vox.isolated.tech/docs/"}</script></head><body><nav><a href="../contact.html">Contact</a></nav><main><h1>Page</h1><img src="../screenshots/photo.png" alt="Photo"><pre><code>&lt;a href="../contact.html"&gt;literal&lt;/a&gt;</code></pre></main><footer>Footer</footer></body></html>'
         strings = {}
