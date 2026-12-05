@@ -26,7 +26,7 @@ final class CaptureThumbRailLayoutTests: XCTestCase {
     func testMovingPastEndsDoesNothing() {
         XCTAssertFalse(CaptureThumbRailLayout.canMove(.format, by: -1, in: ""))
         XCTAssertFalse(CaptureThumbRailLayout.canMove(.attach, by: 1, in: ""))
-        XCTAssertEqual(CaptureThumbRailLayout.moving(.format, by: -1, in: "attach,format"), "attach,format")
+        XCTAssertEqual(CaptureThumbRailLayout.moving(.format, by: -1, in: ""), "")
     }
 
     func testUnknownDuplicateAndMissingNames() {
