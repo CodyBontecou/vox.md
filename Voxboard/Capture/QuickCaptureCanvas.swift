@@ -143,9 +143,9 @@ struct QuickCaptureCanvas: View {
 
 /// The iPhone capture header floating over the note. Text scrolls up beneath
 /// it; while the writer drags or flings, the header gets out of the way, and
-/// once the note comes to rest it returns over a blurred scroll edge so the
-/// text under it stays legible (the iOS 26 scroll-edge pattern, drawn here so
-/// it also runs on iOS 17.6).
+/// once the note comes to rest it returns over a solid scroll edge that fades
+/// into the note below it, so no text shows through the header's own lines
+/// (the iOS 26 scroll-edge pattern, drawn here so it also runs on iOS 17.6).
 struct QuickCaptureFloatingChrome: View {
     struct State: Equatable {
         /// The writer is dragging or flinging the note.
@@ -163,6 +163,10 @@ struct QuickCaptureFloatingChrome: View {
 
     var body: some View {
         content
+            // Full width: the thumb layout's header can be nearly empty, and
+            // a backdrop as narrow as its padding drew a light strip behind
+            // the Dynamic Island (#306).
+            .frame(maxWidth: .infinity, alignment: .leading)
             .background(alignment: .top) {
                 QuickCaptureScrollEdgeBackdrop()
                     .opacity(state.hasContentBeneath ? 1 : 0)
@@ -185,25 +189,23 @@ struct QuickCaptureFloatingChrome: View {
     }
 }
 
-/// A material that holds firm behind the header and dissolves into the note
-/// at its lower edge, like a soft scroll edge effect.
+/// The page colour, solid behind the header (and the status bar above it) and
+/// fading into the note just below its lower edge. A translucent material let
+/// scrolled headings show through and collide with the path row (#306).
 struct QuickCaptureScrollEdgeBackdrop: View {
+    static let fadeHeight: CGFloat = 16
+
     var body: some View {
-        Rectangle()
-            .fill(.regularMaterial)
-            .overlay(Geist.bg.opacity(0.55))
-            .mask {
-                LinearGradient(
-                    stops: [
-                        .init(color: .black, location: 0),
-                        .init(color: .black, location: 0.78),
-                        .init(color: .clear, location: 1),
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            }
-            .padding(.bottom, -14)
+        VStack(spacing: 0) {
+            Geist.bg
+            LinearGradient(
+                colors: [Geist.bg, Geist.bg.opacity(0)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: Self.fadeHeight)
+        }
+        .padding(.bottom, -Self.fadeHeight)
     }
 }
 
