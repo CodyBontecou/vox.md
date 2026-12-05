@@ -1,0 +1,121 @@
+# #303: thumb layout with the keyboard up. Hide keyboard leaves the bottom
+# strip and sits at the foot of the rail, right above Speak, and the rail comes
+# down to the bottom row instead of leaving a gap above it. A new note shows
+# Save in the path line until its first save, then "Saved".
+# Covers: Hide keyboard in the rail, the rail layout check, Save appearing on
+# an unsaved new note and the note saving (the autosave may beat a tap, so the
+# test checks Save shows and the note saves; Save's own tap is covered by
+# LiveNoteNewNoteSaveTests), and Hide keyboard dismissing the keyboard.
+#
+# Prerequisites: iOS simulator (iPhone 17 layout) with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed and microphone permission granted
+#   (`xcrun simctl privacy <udid> grant microphone bontecou.Voxboard`).
+#   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault and opens
+#   today's Meetings note; the composer autofocuses, so the keyboard is up.
+# Starts clean: `-VoxScreenshotReset` wipes the app's data (drafts, library,
+#   routes) before the seed, so an earlier run's notes or staged photos never
+#   change the layout or block the save.
+# Side effects: one more "Project sync" entry and one "Receipt for groceries"
+#   entry in today's Meetings note per run. Uninstall the app to reset.
+# Selectors: the runner's directive tree carries none of the capture controls
+#   (as in ios-thumb-layout.yaml), so checks stay raw `tool: await-ui-element`
+#   steps and the two taps are documented coordinates, each followed by a check.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the demo vault, thumb layout, rail on the
+      right, keyboard up. Expect Hide keyboard at the foot of the rail and a
+      clean rail layout
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -capture.routes.sideRail.v1
+          - right
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_hide_keyboard
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_thumb_rail_layout_check
+      expectedText: Rail layout check none
+      textMatch: equals
+      timeoutMs: 10000
+  - echo: Open note in the composer. Tap New note; expect a blank note with no Save
+      button yet
+  # The seeded note saves first (the rail is disabled while it does); wait.
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 20000
+  # Coordinate: New note (capture_new_note) in the rail on iPhone 17, frame
+  # x 0.868-0.982, y 0.255-0.308. The runner tree carries no capture controls.
+  - tap:
+      x: 0.925
+      y: 0.281
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: Capture note
+      textMatch: equals
+      timeoutMs: 10000
+  - echo: Blank note focused. Type a line; expect Save in the path line
+  - tool: keyboard
+    args:
+      text: Receipt for groceries
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: live_note_save_now
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 15000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: live_note_save_now
+      timeoutMs: 5000
+  - echo: Note saved. Tap Hide keyboard at the foot of the rail, right above Speak;
+      expect the keyboard down and Settings back in the rail
+  # Coordinate: Hide keyboard (capture_hide_keyboard) at the rail's foot on
+  # iPhone 17, frame x 0.868-0.982, y 0.494-0.547.
+  - tap:
+      x: 0.925
+      y: 0.52
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_hide_keyboard
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 10000
