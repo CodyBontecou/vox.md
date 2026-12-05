@@ -1,0 +1,53 @@
+# An undelivered capture is recovered without user action (#232). The debug-only link
+# md.vox.android://debug-seed?vault=missing binds an in-container vault whose folder does
+# not exist yet, so a capture saved now cannot be delivered and stays queued. The test then
+# creates the folder (plain debug-seed link), kills the app (launch: restarts the process) and relaunches:
+# the queued capture must be resumed and delivered by itself, and Activity must move from
+# "Saving" to "Capture saved" without another restart (before the #232 fix it stayed on Saving).
+# Together with android-capture-survives-force-stop this covers an interrupted capture.
+#
+# Prerequisites: debug build of md.vox.android on a freshly installed app (Activity must hold
+#   only this run's capture); English UI.
+# Side effects: writes one Inbox/<timestamp>.md note with sample text into the app's own
+#   test vault (E2E Vault) and leaves the app on Activity.
+version: 2
+requires:
+  platform: android
+steps:
+  - echo: Start Vox.md and seed a vault whose folder is missing; expect the composer
+  - launch: md.vox.android
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-seed?vault=missing
+  - await: { visible: { id: capture-editor }, timeout: 20000 }
+  - await: { idle: true }
+  - echo: Type a sample capture and close the note; it cannot be delivered yet
+  - type: { into: { id: capture-editor }, text: "Recovered sample capture" }
+  - await: { text: { in: { id: capture-editor }, contains: Recovered sample capture } }
+  - tap: { id: live-note-new }
+  - await: { idle: true }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - echo: Activity must show nothing saved yet (the capture is still undelivered)
+  - tap: { id: capture-activity }
+  - await: { visible: { id: activity-library }, timeout: 15000 }
+  - await: { idle: true }
+  - assert: { hidden: { text: Capture saved } }
+  - echo: Create the vault folder, then restart the app; expect the capture delivered by itself
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-seed
+  - launch: md.vox.android
+  - await: { visible: { id: capture-editor }, timeout: 20000 }
+  - await: { idle: true }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-activity }
+  - await: { visible: { id: activity-library }, timeout: 15000 }
+  - await: { idle: true }
+  - await: { visible: { text: Capture saved }, timeout: 60000 }
+  - assert: { exists: { text: Capture saved } }
+  - assert: { hidden: { text: Saving a capture } }
+  - assert: { hidden: { text: Queued } }

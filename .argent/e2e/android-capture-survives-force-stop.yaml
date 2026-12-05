@@ -1,0 +1,44 @@
+# A capture interrupted by process death finishes without user action (#232): save a note,
+# close it with New, kill the app about a second later (launch: restarts the process) and
+# relaunch. The capture must be delivered by itself: Activity lists it as "Capture saved" and
+# nothing is left at "Saving a capture"/"Queued".
+#
+# Setup is the debug-only link md.vox.android://debug-seed (DebugSeedActivity): it binds a
+# vault folder inside the app's own container and installs the starter routes, so the test
+# starts from a fresh install with no picker and no onboarding. It is idempotent.
+# Prerequisites: debug build of md.vox.android; English UI.
+# On a freshly installed app Activity holds exactly this run's capture.
+# Side effects: writes one Inbox/<timestamp>.md note with sample text into the app's own
+#   test vault (E2E Vault) and leaves the app on Activity.
+version: 2
+requires:
+  platform: android
+steps:
+  - echo: Start Vox.md, then seed an in-container vault (debug link); expect the composer
+  - launch: md.vox.android
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-seed
+  - await: { visible: { id: capture-editor }, timeout: 20000 }
+  - await: { idle: true }
+  - await: { text: { in: { id: live-note-path }, contains: ".md" } }
+  - echo: Type a sample capture; expect it in the editor
+  - type: { into: { id: capture-editor }, text: "Force stop sample capture" }
+  - await: { text: { in: { id: capture-editor }, contains: Force stop sample capture } }
+  - echo: Close the note with New and kill the app right away (launch restarts the process)
+  - tap: { id: live-note-new }
+  - launch: md.vox.android
+  - echo: After relaunch, the capture must reach its delivered state by itself
+  - await: { visible: { id: capture-editor }, timeout: 20000 }
+  - await: { idle: true }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - echo: Open Activity; expect the capture listed as saved, with nothing still waiting
+  - tap: { id: capture-activity }
+  - await: { visible: { id: activity-library }, timeout: 15000 }
+  - await: { idle: true }
+  - await: { visible: { text: Capture saved }, timeout: 30000 }
+  - assert: { exists: { text: Capture saved } }
+  - assert: { hidden: { text: Saving a capture } }
+  - assert: { hidden: { text: Queued } }
