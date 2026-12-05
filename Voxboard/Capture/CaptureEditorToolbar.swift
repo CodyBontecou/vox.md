@@ -249,6 +249,13 @@ struct CaptureEditorToolbar: View {
         }
     }
 
+    /// Side inset of the bar. The classic layout's action bar below it insets
+    /// by `Geist.Spacing.four`, so the row matches it and the edges line up
+    /// while the keyboard is up; the thumb layout lines up with the rail.
+    private var barEdgeInset: CGFloat {
+        usesRingedControls ? Geist.Spacing.two : Geist.Spacing.four
+    }
+
     /// The row everywhere but the thumb layout's bottom bar: only the pins
     /// scroll; "•••" (and Hide keyboard) stay put beside them (#252 order).
     private var standardRow: some View {
@@ -266,8 +273,7 @@ struct CaptureEditorToolbar: View {
             }
         }
         .frame(height: rowHeight)
-        .padding(.leading, isInline ? 0 : 8)
-        .padding(.trailing, isInline ? 0 : 8)
+        .padding(.horizontal, isInline ? 0 : barEdgeInset)
         .padding(.vertical, isInline ? 0 : (usesRingedControls ? 5 : 8))
         // Same page black as the resting row, so the bar doesn't change
         // colour when the keyboard comes up.
