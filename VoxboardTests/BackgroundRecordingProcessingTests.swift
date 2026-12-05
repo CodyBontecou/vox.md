@@ -311,6 +311,44 @@ final class BackgroundRecordingProcessingTests: XCTestCase {
         XCTAssertEqual(try meetingText(), "# Meeting\nAgenda\nFinal words.", "the transcript lands where they were")
     }
 
+    /// #311: the closing save can't go through, so the note stays open, and
+    /// its take still processing stays with it: not routed to the file
+    /// behind the open editor, its live words kept in the composer.
+    func testNewNoteThatCantSaveKeepsItsProcessingTakeInTheOpenNote() async throws {
+        let model = try await makeModel()
+        await openMeetingNote(in: model)
+        let noteRequestID = model.draft.requestID
+        let take = UUID()
+        recordAndStop(model, session: take)
+        await model.updateLiveRecordedTranscript(sessionID: take, finalizedText: "rough words", volatileText: nil)
+        model.recordedTranscriptRecordingDidStop()
+        model.liveNoteTextDidChange()
+        await model.liveNote?.flush()
+        XCTAssertEqual(try meetingText(), "# Meeting\nAgenda\nrough words", "live words reach the file while talking")
+        let inbox = vault.appendingPathComponent("Inbox").path
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: inbox)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: inbox) }
+
+        await model.startNewNote()
+
+        XCTAssertEqual(model.liveNote?.binding.relativePath, "Inbox/Meeting.md", "the note stays open")
+        XCTAssertNil(model.lastClosedNote)
+        XCTAssertTrue(model.draft.text.contains("rough words"), "the take's live words stay in the editor")
+        XCTAssertEqual(model.liveNote?.text, model.draft.text, "the editor and the open note agree")
+
+        let delivered = await deliver("Final words.", session: take, draftRequestID: noteRequestID, to: model)
+        XCTAssertTrue(delivered)
+        XCTAssertEqual(model.draft.text, "# Meeting\nAgenda\nFinal words.", "the take lands in the open note")
+        XCTAssertEqual(
+            try meetingText(), "# Meeting\nAgenda\nrough words", "nothing wrote the file behind the open editor"
+        )
+
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: inbox)
+        await model.startNewNote()
+        XCTAssertNil(model.liveNote)
+        XCTAssertEqual(try meetingText(), "# Meeting\nAgenda\nFinal words.")
+    }
+
     func testAfterARelaunchARoutedTakeWithLiveWordsIsNotDoubled() async throws {
         let model = try await makeModel()
         await openMeetingNote(in: model)

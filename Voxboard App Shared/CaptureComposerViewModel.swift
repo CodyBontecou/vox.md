@@ -150,7 +150,8 @@ final class QuickCaptureViewModel {
     private var draftReplacementWaiters: [CheckedContinuation<Void, Never>] = []
     /// The Live Notes first save started by itself after a pause, as opposed
     /// to New note or a Remote-only Send, which replace the draft afterwards.
-    private var isAutoFirstSaveInFlight = false
+    /// Internal so tests can hold a first save "in flight" (#311).
+    var isAutoFirstSaveInFlight = false
     /// UTF-16 offset of the writer's cursor when the current recording
     /// started; its transcript is inserted there instead of at the end.
     private var recordedTranscriptInsertionOffset: Int?
@@ -2539,6 +2540,9 @@ final class QuickCaptureViewModel {
             // Presets that append to one note (rolling or existing-note
             // destinations) still land in that file on the first save.
             await startNewNote()
+            // Its save didn't go through, so it stays open: the capture must
+            // not land in that file instead of a blank note.
+            guard liveNote == nil else { throw QuickCaptureViewModelError.openNoteNotSaved }
             guard requireCaptureRouteAvailable() else { throw QuickCaptureViewModelError.captureRouteBusy }
         }
         let profiles = try await validateComposerLaunch(incoming)
@@ -3400,6 +3404,7 @@ enum QuickCaptureViewModelError: Error, LocalizedError {
     case urlDeliveryHandoffFailed(String)
     case remoteOnlyNothingToSend
     case remoteOnlyAttachmentsUnsupported
+    case openNoteNotSaved
 
     var errorDescription: String? {
         switch self {
@@ -3431,6 +3436,8 @@ enum QuickCaptureViewModelError: Error, LocalizedError {
             return String(localized: "Finish the current recording, import, send or route decision before changing this Capture’s route.")
         case .stalePresetSwitch:
             return String(localized: "This Capture changed or became busy. Open the route again to switch safely.")
+        case .openNoteNotSaved:
+            return String(localized: "The open note couldn’t be saved yet, so it stays open. Try again once it saves.")
         }
     }
 }
@@ -3900,12 +3907,16 @@ extension QuickCaptureViewModel {
     }
 
     /// New note: save and close the open file, then start a blank note.
+    /// When the save can't go through (vault unreachable, conflict, file
+    /// missing, failed), the note stays open with its words and binding.
     func startNewNote() async {
         autoFirstSaveTask?.cancel()
         autoFirstSaveTask = nil
         // A first save already writing (slow on iCloud) binds the note; then
-        // it is closed like any open note.
+        // it is closed like any open note. A cancelled caller stops waiting
+        // and leaves everything as it is (Task.sleep throws at once then).
         while isSubmitting, isAutoFirstSaveInFlight {
+            guard !Task.isCancelled else { return }
             try? await Task.sleep(for: .milliseconds(50))
         }
         if liveNote == nil, hasDurableCaptureContent {
@@ -3913,11 +3924,25 @@ extension QuickCaptureViewModel {
             guard liveNote != nil else { return }
         }
         guard let session = liveNote else { return }
-        routePendingTakes(toClosingNote: session.binding)
+        // Save the file as it will be closed (without the live words of
+        // takes still processing), but send those takes to it only once that
+        // save went through, with no wait in between. When it can't go
+        // through (vault unreachable, conflict, file missing, failed), the
+        // note stays open with its words and its takes.
+        let closingText = pendingTakesLeavingClosingNote().text
+        session.textDidChange(closingText)
         let flush = Task { await session.flush() }
         closingNoteFlush = flush
         await flush.value
         if closingNoteFlush == flush { closingNoteFlush = nil }
+        guard liveNote === session,
+              session.binding.savedVersion == VaultNoteVersion(text: pendingTakesLeavingClosingNote().text) else {
+            // Words still missing from the file, or another note took its
+            // place: keep the editor's text, live words included.
+            if liveNote === session { session.textDidChange(draft.text) }
+            return
+        }
+        routePendingTakes(toClosingNote: session.binding)
         lastClosedNote = ClosedLiveNote(
             binding: session.binding,
             presetName: selectedVoxProfile?.name ?? "",
@@ -4020,22 +4045,19 @@ extension QuickCaptureViewModel {
         closedNoteRouteStore?.save(closedNoteRoutes)
     }
 
-    /// The note is closing while some of its takes are still processing:
-    /// send them to its file instead of the next note's draft. Their live
-    /// words are in the editor text, which is the file's text, so each keeps
-    /// its spot (a take without one goes to the end of the file).
-    private func routePendingTakes(toClosingNote binding: LiveNoteBinding) {
+    /// The open note's text without the live words of takes still
+    /// processing, and those takes, each keeping its spot in that text. The
+    /// file never holds words that are not final, so a kill before a take
+    /// finishes can't leave them behind (its transcript then lands at the
+    /// end of the file after the relaunch). Changes nothing.
+    private func pendingTakesLeavingClosingNote() -> (text: String, takes: [(UUID, LiveTranscriptDraftPreview)]) {
         var takes = currentParkedRecordedTranscripts.map { ($0.sessionID, $0.preview) }
         if let sessionID = liveRecordedTranscriptSessionID {
             takes.append((sessionID, liveRecordedTranscriptPreview
                 ?? LiveTranscriptDraftPreview(insertionOffset: recordedTranscriptInsertionOffset)))
         }
-        guard !takes.isEmpty else { return }
-        // Take their live words out before the closing save, keeping each
-        // take's spot: the file never holds words that are not final, so a
-        // kill before a take finishes can't leave them behind (its
-        // transcript then lands at the end of the file after the relaunch).
         var text = draft.text
+        guard !takes.isEmpty else { return (text, []) }
         for index in takes.indices {
             takes[index].1.pinInsertion(in: text)
         }
@@ -4047,6 +4069,16 @@ extension QuickCaptureViewModel {
                 takes[other].1.shiftForEdit(atUTF16Offset: change.location, delta: change.delta)
             }
         }
+        return (text, takes)
+    }
+
+    /// The note is closing while some of its takes are still processing:
+    /// send them to its file instead of the next note's draft. Their live
+    /// words are in the editor text, which is the file's text, so each keeps
+    /// its spot (a take without one goes to the end of the file).
+    private func routePendingTakes(toClosingNote binding: LiveNoteBinding) {
+        let (text, takes) = pendingTakesLeavingClosingNote()
+        guard !takes.isEmpty else { return }
         if text != draft.text {
             draft.text = text
             liveNote?.textDidChange(text)
@@ -4186,7 +4218,12 @@ extension QuickCaptureViewModel {
     func openLiveNote(binding: LiveNoteBinding) async {
         if let liveNote, liveNote.binding.relativePath == binding.relativePath,
            liveNote.binding.destinationID == binding.destinationID { return }
-        if liveNote != nil { await startNewNote(); lastClosedNote = nil }
+        if liveNote != nil {
+            await startNewNote()
+            // The open note couldn't be saved: it stays, with its words.
+            guard liveNote == nil else { return }
+            lastClosedNote = nil
+        }
         guard let rootURL = vaultRootURL(destinationID: binding.destinationID),
               let snapshot = await Self.readVaultNote(rootURL: rootURL, relativePath: binding.relativePath) else {
             errorMessage = String(localized: "Vox.md can't open that file right now.")
