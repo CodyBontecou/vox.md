@@ -450,6 +450,8 @@ data class CaptureDrainSummary(
     val retryable: Int,
     val needsPermission: Int,
     val blocked: Int,
+    /** Resumable captures left in the queue because this pass hit its item limit. */
+    val remaining: Int = 0,
 )
 
 data class ActivityDay(

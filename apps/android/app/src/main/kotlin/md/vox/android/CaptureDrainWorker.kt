@@ -39,7 +39,7 @@ class CaptureDrainWorker(
     }
 }
 
-internal fun shouldRetryCaptureDrain(summary: CaptureDrainSummary): Boolean = summary.retryable > 0
+internal fun shouldRetryCaptureDrain(summary: CaptureDrainSummary): Boolean = summary.retryable > 0 || summary.remaining > 0
 
 class VoxWorkerFactory(
     private val repository: () -> CaptureRepository,

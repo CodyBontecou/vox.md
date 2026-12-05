@@ -12,4 +12,10 @@ class CaptureDrainWorkerTest {
         assertFalse(shouldRetryCaptureDrain(CaptureDrainSummary(2, 0, 0, 1, 1)))
         assertFalse(shouldRetryCaptureDrain(CaptureDrainSummary(1, 1, 0, 0, 0)))
     }
+
+    @Test
+    fun retriesWhenQueueIsStillNonEmptyAfterPass() {
+        assertTrue(shouldRetryCaptureDrain(CaptureDrainSummary(16, 16, 0, 0, 0, remaining = 3)))
+        assertFalse(shouldRetryCaptureDrain(CaptureDrainSummary(16, 16, 0, 0, 0, remaining = 0)))
+    }
 }

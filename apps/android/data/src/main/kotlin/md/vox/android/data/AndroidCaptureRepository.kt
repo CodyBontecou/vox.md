@@ -911,10 +911,8 @@ class AndroidCaptureRepository(
     override suspend fun drainPending(maxItems: Int): CaptureDrainSummary = withContext(Dispatchers.IO) {
         require(maxItems in 1..MAX_DRAIN_ITEMS) { "invalidDrainLimit" }
         val waitingRecoveries = reconcileOnWorker()
-        val pending = historyOnWorker().asSequence()
-            .filter { it.state.canResumeAutomatically() }
-            .take(maxItems)
-            .toList()
+        val resumable = historyOnWorker().filter { it.state.canResumeAutomatically() }
+        val pending = resumable.take(maxItems)
         var delivered = 0
         // A retired source may have no replacement package yet. Keep its execution
         // opportunity alive even when the package queue itself is empty.
@@ -929,7 +927,7 @@ class AndroidCaptureRepository(
                 is CaptureSubmitResult.InvalidInput, is CaptureSubmitResult.LimitReached -> blocked += 1
             }
         }
-        CaptureDrainSummary(pending.size, delivered, retryable, needsPermission, blocked)
+        CaptureDrainSummary(pending.size, delivered, retryable, needsPermission, blocked, resumable.size - pending.size)
     }
 
     private fun CaptureState.canResumeAutomatically(): Boolean = when (this) {
