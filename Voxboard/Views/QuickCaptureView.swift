@@ -2049,12 +2049,14 @@ struct QuickCaptureView: View {
         }
     }
 
-    private func recordingDestinationLabel(_ flow: CapturePreset) -> some View {
-        HStack(spacing: 6) {
-            CapturePresetIconView(symbolName: flow.symbolName, emoji: flow.emoji)
-            if let name = flow.visibleName {
-                Text(name)
-                    .lineLimit(1)
+    private func recordingDestinationLabel(_ flow: CapturePreset) -> CaptureViewSection {
+        CaptureViewSection {
+            HStack(spacing: 6) {
+                CapturePresetIconView(symbolName: flow.symbolName, emoji: flow.emoji)
+                if let name = flow.visibleName {
+                    Text(name)
+                        .lineLimit(1)
+                }
             }
         }
     }
