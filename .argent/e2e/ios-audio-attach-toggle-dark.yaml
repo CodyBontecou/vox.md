@@ -1,0 +1,92 @@
+# Issue #260: the labeled Audio attach switch in the capture recording details
+# keeps its row layout and tap target under the app-wide GeistSwitchToggleStyle,
+# in dark and light appearance. Checks: long-pressing Speak opens the details
+# panel; "Attach audio to Capture" is there and toggles 0 -> 1 -> 0 on tap. The
+# screenshots are human evidence (lifted indigo on, outlined gray off).
+#
+# Prerequisites: iOS simulator (iPhone 18 Pro Max layout) with a DEBUG build of
+#   Vox.md (bontecou.Voxboard) installed. `-VoxAdaptiveSeedDemo` creates the
+#   local "Vox Notes" demo vault.
+# Side effects: seeds the "Vox Notes" demo vault (never run on a phone whose
+#   routes point at a real vault). Nothing is recorded; the switch ends off.
+# Selectors: every control in the details panel reports `capture_recording_details`,
+#   so checks match the Button role and its label. Coordinate taps (Speak
+#   long-press, the switch) come from `describe` on an iPhone 18 Pro Max and each
+#   is followed by a check, so a mis-hit fails the run.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md in dark appearance
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - --force-appearance
+          - dark
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 30000
+  - echo: Long-press Speak to open the recording details
+  - tool: gesture-custom
+    args:
+      events:
+        - type: Down
+          x: 0.498
+          y: 0.892
+        - type: Up
+          x: 0.498
+          y: 0.892
+          delayMs: 900
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        text: Attach audio to Capture
+        role: Button
+      expectedText: Attach audio to Capture 0
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Evidence - Audio switch off in dark mode
+  - tool: screenshot
+    args: {}
+  - echo: Tap the Audio switch. Expect value 1
+  # Coordinate tap: the switch at the trailing end of the Audio row, frame
+  # (0.367,0.656,0.299,0.039).
+  - tap:
+      x: 0.63
+      y: 0.675
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        text: Attach audio to Capture
+        role: Button
+      expectedText: Attach audio to Capture 1
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Evidence - Audio switch on in dark mode
+  - tool: screenshot
+    args: {}
+  - tap:
+      x: 0.63
+      y: 0.675
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        text: Attach audio to Capture
+        role: Button
+      expectedText: Attach audio to Capture 0
+      textMatch: equals
+      timeoutMs: 5000

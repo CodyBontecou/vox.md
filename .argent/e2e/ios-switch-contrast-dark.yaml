@@ -1,116 +1,144 @@
-# Issue #260: the app's switches read clearly in dark mode. On, the track is the
+# Issue #260: Settings switches read clearly in dark mode. On, the track is the
 # lifted indigo (Geist.switchOn); off, the gray track gets a light outline
 # (Geist.switchOffOutline), both from GeistSwitchToggleStyle set at the app root.
-# Checks: Settings > Keyboard > Haptic Feedback still toggles through the shared
-# style (value 1 -> 0 -> 1). The screenshots of the on and off states are human
-# evidence for the contrast; colors are not asserted.
+# Checks, with the app pinned to dark (`--force-appearance dark`, DEBUG): the
+# Autosave switch in Settings still toggles through the shared style on tap
+# (value 1 -> 0 -> 1), so the outline overlay does not break its accessibility
+# element or hit-testing. The screenshots of the on and off states are human
+# evidence for the contrast; colors are not asserted. Then the same launch in
+# light appearance shows the switch toggling too.
 #
-# Prerequisites: iOS simulator (recorded on an iPhone 17) in dark appearance
-#   (`xcrun simctl ui <udid> appearance dark`) with a DEBUG build of Vox.md
-#   (bontecou.Voxboard) installed, and Haptic Feedback on (the default).
-#   `--localization-screenshot 03-settings` (DEBUG) opens straight on Settings.
-# Side effects: none kept; the run turns Haptic Feedback off and back on.
-# Selectors: the switch has no id, so checks match the Button role plus its
-#   label and value. Coordinate taps: the Haptic Feedback switch, frame
-#   (0.774,0.200,0.156,0.032) from `describe` on an iPhone 17 after the fixed
-#   scroll to the end of Settings; each tap is followed by a value check, so a
-#   mis-hit fails the run. The scroll is a raw swipe run because the Settings
-#   list has no id the runner tree carries; the following check proves where
-#   it landed.
+# Prerequisites: iOS simulator (iPhone 18 Pro Max layout) with a DEBUG build of
+#   Vox.md (bontecou.Voxboard) installed and microphone access already granted.
+#   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault.
+# Side effects: seeds the "Vox Notes" demo vault (never run on a phone whose
+#   routes point at a real vault); the run ends with Autosave back on.
+# Selectors: the Autosave switch carries `settings_autosave`. Coordinate taps
+#   (gear, switch) are from `describe` on an iPhone 18 Pro Max and each is
+#   followed by a check, so a mis-hit fails the run.
 version: 2
 requires:
   platform: ios
 steps:
-  - echo: Open Vox.md (DEBUG) on Settings
+  - echo: Launch Vox.md in dark appearance and open Settings
   - launch:
       native: bontecou.Voxboard
       ios:
         app: bontecou.Voxboard
         args:
-          - --localization-screenshot
-          - 03-settings
+          - -capture.layout.thumbRail.v1
+          - "NO"
           - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - --force-appearance
+          - dark
   - tool: await-ui-element
     args:
       condition: visible
       selector:
-        identifier: settings_routes
+        identifier: capture_settings
       timeoutMs: 30000
-  - echo: Scroll to the end of Settings, where the Keyboard and Lock Screen switches are
-  - tool: run-sequence
+  # Coordinate tap: Settings gear `capture_settings`.
+  - tap:
+      x: 0.905
+      y: 0.096
+  - tool: await-ui-element
     args:
-      steps:
-        - tool: gesture-swipe
-          args:
-            fromX: 0.5
-            fromY: 0.85
-            toX: 0.5
-            toY: 0.15
-        - tool: gesture-swipe
-          args:
-            fromX: 0.5
-            fromY: 0.85
-            toX: 0.5
-            toY: 0.15
-        - tool: gesture-swipe
-          args:
-            fromX: 0.5
-            fromY: 0.85
-            toX: 0.5
-            toY: 0.15
-        - tool: gesture-swipe
-          args:
-            fromX: 0.5
-            fromY: 0.85
-            toX: 0.5
-            toY: 0.15
-          delayMs: 1500
+      condition: text
+      selector:
+        identifier: settings_autosave
+      expectedText: Autosave 1
+      textMatch: equals
+      timeoutMs: 10000
+  - echo: Evidence - switch on in dark mode
+  - tool: screenshot
+    args: {}
+  # Coordinate tap: the Autosave switch.
+  - tap:
+      x: 0.85
+      y: 0.458
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings_autosave
+      expectedText: Autosave 0
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Evidence - switch off in dark mode
+  - tool: screenshot
+    args: {}
+  - tap:
+      x: 0.85
+      y: 0.458
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings_autosave
+      expectedText: Autosave 1
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Launch Vox.md in light appearance and open Settings
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - --force-appearance
+          - light
   - tool: await-ui-element
     args:
       condition: visible
       selector:
-        identifier: settings_debug_log
-      timeoutMs: 5000
+        identifier: capture_settings
+      timeoutMs: 30000
+  # Coordinate tap: Settings gear `capture_settings`.
+  - tap:
+      x: 0.905
+      y: 0.096
   - tool: await-ui-element
     args:
       condition: text
       selector:
-        text: Haptic Feedback
-        role: Button
-      expectedText: Haptic Feedback 1
+        identifier: settings_autosave
+      expectedText: Autosave 1
       textMatch: equals
-      timeoutMs: 5000
-  - echo: Evidence - switches on in dark mode (lifted indigo track)
+      timeoutMs: 10000
+  - echo: Evidence - switch on in light mode
   - tool: screenshot
     args: {}
-  - echo: Turn Haptic Feedback off
-  # Coordinate tap: the Haptic Feedback switch, frame (0.774,0.200,0.156,0.032).
+  # Coordinate tap: the Autosave switch.
   - tap:
       x: 0.85
-      y: 0.216
+      y: 0.458
   - tool: await-ui-element
     args:
       condition: text
       selector:
-        text: Haptic Feedback
-        role: Button
-      expectedText: Haptic Feedback 0
+        identifier: settings_autosave
+      expectedText: Autosave 0
       textMatch: equals
       timeoutMs: 5000
-  - echo: Evidence - an off switch in dark mode (outlined gray track)
+  - echo: Evidence - switch off in light mode
   - tool: screenshot
     args: {}
-  - echo: Turn Haptic Feedback back on
-  # Coordinate tap: same switch as above.
   - tap:
       x: 0.85
-      y: 0.216
+      y: 0.458
   - tool: await-ui-element
     args:
       condition: text
       selector:
-        text: Haptic Feedback
-        role: Button
-      expectedText: Haptic Feedback 1
+        identifier: settings_autosave
+      expectedText: Autosave 1
       textMatch: equals
       timeoutMs: 5000
