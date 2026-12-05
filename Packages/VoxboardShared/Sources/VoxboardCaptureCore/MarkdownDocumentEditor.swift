@@ -111,6 +111,12 @@ public struct MarkdownDocumentEditor: Sendable {
         // without changing the header spacing of an existing loose list.
         let preservesCompactTaskStart = documentParts.frontmatter != nil
             && listItemMarker(in: firstLine(of: documentParts.body)) != nil
+        // A file whose body starts right under its front matter keeps that
+        // boundary tight; the editor never adds a blank line the user removed.
+        let preservesTightFrontmatterBoundary = documentParts.frontmatter != nil
+            && !documentParts.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !(documentParts.body.components(separatedBy: "\n").first ?? "")
+                .trimmingCharacters(in: .whitespaces).isEmpty
         if let location = mutation.locationMetadata,
            try validatedLocationCollectionContains(location, in: documentParts.frontmatter) {
             return normalizedDocument
@@ -170,7 +176,8 @@ public struct MarkdownDocumentEditor: Sendable {
                 compactTaskStart: (mutation.placement == .prepend
                     && listItemMarker(in: firstLine(of: captureBlock)) != nil)
                     || documentParts.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                    || preservesCompactTaskStart
+                    || preservesCompactTaskStart,
+                tightFrontmatterBoundary: preservesTightFrontmatterBoundary
             )
         )
     }
@@ -569,11 +576,17 @@ public struct MarkdownDocumentEditor: Sendable {
         return values.filter { seen.insert($0).inserted }
     }
 
-    private func assemble(frontmatter: [String]?, body: String, compactTaskStart: Bool) -> String {
+    private func assemble(
+        frontmatter: [String]?,
+        body: String,
+        compactTaskStart: Bool,
+        tightFrontmatterBoundary: Bool = false
+    ) -> String {
         let trimmedBody = trimBoundaryNewlines(body)
         guard let frontmatter else { return trimmedBody }
         let block = "---\n" + frontmatter.joined(separator: "\n") + "\n---"
-        let separator = compactTaskStart && listItemMarker(in: firstLine(of: trimmedBody)) != nil
+        let separator = tightFrontmatterBoundary
+            || (compactTaskStart && listItemMarker(in: firstLine(of: trimmedBody)) != nil)
             ? "\n" : "\n\n"
         return trimmedBody.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             ? block
