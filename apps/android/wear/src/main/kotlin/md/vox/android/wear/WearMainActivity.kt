@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -29,6 +30,7 @@ import androidx.wear.compose.foundation.lazy.itemsIndexed
 import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
 import androidx.wear.compose.foundation.rotary.rotaryScrollable
 import androidx.wear.compose.material.ListHeader
+import androidx.wear.compose.material.PositionIndicator
 import androidx.wear.compose.material.TimeText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -54,6 +56,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -70,6 +73,7 @@ import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Scaffold
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
+import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.Text
 import androidx.wear.compose.material.Typography
@@ -367,48 +371,50 @@ private fun WearHomeScreen(
     showQueue: () -> Unit,
 ) {
     val listState = rememberScalingLazyListState(initialCenterItemIndex = 1)
-    ScalingLazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        state = listState,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        item {
-            ListHeader {
-                Text(
-                    stringResource(R.string.wear_speak_to),
-                    color = WearSignal.accent,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
+    WearScrollIndicatorBox(listState) {
+        ScalingLazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            item {
+                ListHeader {
+                    Text(
+                        stringResource(R.string.wear_speak_to),
+                        color = WearSignal.accent,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+            itemsIndexed(presets, key = { _, preset -> preset.id }) { index, preset ->
+                Chip(
+                    onClick = { start(preset) },
+                    enabled = !isStarting,
+                    label = {
+                        Text(
+                            preset.name,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    icon = { WearPresetTile(preset.name, index) },
+                    colors = ChipDefaults.chipColors(backgroundColor = WearSignal.surface, contentColor = WearSignal.text),
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = startActionLabel },
                 )
             }
-        }
-        itemsIndexed(presets, key = { _, preset -> preset.id }) { index, preset ->
-            Chip(
-                onClick = { start(preset) },
-                enabled = !isStarting,
-                label = {
-                    Text(
-                        preset.name,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+            if (displayPhase != WearDisplayPhase.IDLE) {
+                item {
+                    WearStatusCard(
+                        phase = displayPhase,
+                        queuedCount = queue.size,
+                        message = unavailableMessage,
+                        onClick = showQueue.takeIf { queue.isNotEmpty() },
                     )
-                },
-                icon = { WearPresetTile(preset.name, index) },
-                colors = ChipDefaults.chipColors(backgroundColor = WearSignal.surface, contentColor = WearSignal.text),
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = startActionLabel },
-            )
-        }
-        if (displayPhase != WearDisplayPhase.IDLE) {
-            item {
-                WearStatusCard(
-                    phase = displayPhase,
-                    queuedCount = queue.size,
-                    message = unavailableMessage,
-                    onClick = showQueue.takeIf { queue.isNotEmpty() },
-                )
+                }
             }
         }
     }
@@ -596,6 +602,7 @@ private fun WearFoldedScreen(
                 content = secondary,
             )
         }
+        WearScrollIndicator(scrollState)
     }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 }
@@ -611,82 +618,106 @@ internal fun WearQueueScreen(
     val retryLabel = stringResource(R.string.wear_retry_action)
     val discardLabel = stringResource(R.string.wear_discard_action)
     val pending = pendingDiscard
-    ScalingLazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        item { Spacer(Modifier.height(28.dp)) }
-        if (pending != null) {
-            item { Text(stringResource(R.string.wear_confirm_discard_title), style = MaterialTheme.typography.title3) }
-            item { Text(stringResource(R.string.wear_confirm_discard_detail, pending.presetName)) }
-            item {
-                Chip(
-                    label = { Text(stringResource(R.string.wear_discard_recording)) },
-                    onClick = {
-                        discard(pending.recordingID)
-                        pendingDiscard = null
-                    },
-                    colors = ChipDefaults.primaryChipColors(backgroundColor = Color(0xFFFF6B6B)),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                )
-            }
-            item {
-                Chip(
-                    label = { Text(stringResource(R.string.wear_keep_recording)) },
-                    onClick = { pendingDiscard = null },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                )
-            }
-        } else {
-            item { Text(stringResource(R.string.wear_saved_recordings), style = MaterialTheme.typography.title3) }
-            if (queue.isEmpty()) {
-                item { Text(stringResource(R.string.wear_nothing_to_sync)) }
-            }
-            items(queue, key = WearQueueItem::recordingID) { item ->
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(item.presetName, style = MaterialTheme.typography.title3)
-                    Text(wearQueuePhaseLabel(item.phase), style = MaterialTheme.typography.caption1)
-                    if (item.phase in setOf(
-                            WearQueuePhase.LOCAL,
-                            WearQueuePhase.SYNC_QUEUED,
-                            WearQueuePhase.FAILED,
-                            WearQueuePhase.TRANSPORT_FAILED,
-                        )
+    val listState = rememberScalingLazyListState()
+    WearScrollIndicatorBox(listState) {
+        ScalingLazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item { Spacer(Modifier.height(28.dp)) }
+            if (pending != null) {
+                item { Text(stringResource(R.string.wear_confirm_discard_title), style = MaterialTheme.typography.title3) }
+                item { Text(stringResource(R.string.wear_confirm_discard_detail, pending.presetName)) }
+                item {
+                    Chip(
+                        label = { Text(stringResource(R.string.wear_discard_recording)) },
+                        onClick = {
+                            discard(pending.recordingID)
+                            pendingDiscard = null
+                        },
+                        colors = ChipDefaults.primaryChipColors(backgroundColor = Color(0xFFFF6B6B)),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                    )
+                }
+                item {
+                    Chip(
+                        label = { Text(stringResource(R.string.wear_keep_recording)) },
+                        onClick = { pendingDiscard = null },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                    )
+                }
+            } else {
+                item { Text(stringResource(R.string.wear_saved_recordings), style = MaterialTheme.typography.title3) }
+                if (queue.isEmpty()) {
+                    item { Text(stringResource(R.string.wear_nothing_to_sync)) }
+                }
+                items(queue, key = WearQueueItem::recordingID) { item ->
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Button(
-                                onClick = { retry(item.recordingID) },
-                                modifier = Modifier.size(48.dp).semantics {
-                                    contentDescription = retryLabel
-                                    role = Role.Button
-                                },
-                            ) { Text("↻") }
-                            Button(
-                                onClick = { pendingDiscard = item },
-                                modifier = Modifier.size(48.dp).semantics {
-                                    contentDescription = discardLabel
-                                    role = Role.Button
-                                },
-                                colors = ButtonDefaults.buttonColors(backgroundColor = Color(0xFFFF6B6B)),
-                            ) { Text("×") }
+                        Text(item.presetName, style = MaterialTheme.typography.title3)
+                        Text(wearQueuePhaseLabel(item.phase), style = MaterialTheme.typography.caption1)
+                        if (item.phase in setOf(
+                                WearQueuePhase.LOCAL,
+                                WearQueuePhase.SYNC_QUEUED,
+                                WearQueuePhase.FAILED,
+                                WearQueuePhase.TRANSPORT_FAILED,
+                            )
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Button(
+                                    onClick = { retry(item.recordingID) },
+                                    modifier = Modifier.size(48.dp).semantics {
+                                        contentDescription = retryLabel
+                                        role = Role.Button
+                                    },
+                                ) { Text("↻") }
+                                Button(
+                                    onClick = { pendingDiscard = item },
+                                    modifier = Modifier.size(48.dp).semantics {
+                                        contentDescription = discardLabel
+                                        role = Role.Button
+                                    },
+                                    colors = ButtonDefaults.buttonColors(backgroundColor = Color(0xFFFF6B6B)),
+                                ) { Text("×") }
+                            }
                         }
                     }
                 }
+                item {
+                    Chip(
+                        label = { Text(stringResource(R.string.wear_back)) },
+                        onClick = close,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                    )
+                }
             }
-            item {
-                Chip(
-                    label = { Text(stringResource(R.string.wear_back)) },
-                    onClick = close,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                )
-            }
+            item { Spacer(Modifier.height(20.dp)) }
         }
-        item { Spacer(Modifier.height(20.dp)) }
     }
+}
+
+/** Test tag of the scroll indicator every scrollable watch screen shows (Wear App Quality: scrollbar). */
+internal const val WEAR_SCROLL_INDICATOR_TAG = "wear_scroll_indicator"
+
+/** Overlays a list's scroll indicator on the right edge; it follows touch and rotary-crown scrolling. */
+@Composable
+private fun WearScrollIndicatorBox(listState: ScalingLazyListState, content: @Composable BoxScope.() -> Unit) {
+    Box(Modifier.fillMaxSize()) {
+        content()
+        PositionIndicator(
+            scalingLazyListState = listState,
+            modifier = Modifier.testTag(WEAR_SCROLL_INDICATOR_TAG),
+        )
+    }
+}
+
+@Composable
+private fun WearScrollIndicator(scrollState: ScrollState) {
+    PositionIndicator(scrollState = scrollState, modifier = Modifier.testTag(WEAR_SCROLL_INDICATOR_TAG))
 }
 
 @Composable

@@ -178,7 +178,7 @@ class CIiOSSimulatorTests(unittest.TestCase):
     def test_workflow_pins_toolchain_with_fixed_concurrency_runtime(self):
         workflow = (ROOT / ".github/workflows/apple-ci.yml").read_text()
         ios_job = workflow.split("  ios-tests:\n", 1)[1].split("  macos-build:\n", 1)[0]
-        self.assertIn("xcode-version: '26.6'", ios_job)
+        self.assertIn("./scripts/ci/select-xcode.sh 27.2", ios_job)
         self.assert_rejected([(runtime("26.2"), [device(OLD)])])
 
     def test_malformed_sdk_version_fails_early(self):

@@ -66,9 +66,10 @@ steps:
         identifier: capture_quick_action_bold
       timeoutMs: 5000
   - echo: At rest. Tap •••; expect the full-height Quick actions sheet
-  # Coordinate: "•••" (capture_quick_actions_more) at the end of the quick-action row, rail right, Record new showing.
+  # Coordinate: "•••" (capture_quick_actions_more), pinned at the left end
+  # of the bottom bar, opposite Speak (#280); it never scrolls.
   - tap:
-      x: 0.555
+      x: 0.077
       y: 0.904
   - tool: await-ui-element
     args:
@@ -241,7 +242,7 @@ steps:
       •••, then Edit
   # Coordinate: "•••" again, as above.
   - tap:
-      x: 0.555
+      x: 0.077
       y: 0.904
   - tool: await-ui-element
     args:

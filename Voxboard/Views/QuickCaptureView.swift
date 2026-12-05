@@ -186,6 +186,8 @@ struct QuickCaptureView: View {
     private var showsBarButtonLabels = CaptureBarButtonLabels.defaultValue
     @AppStorage(CapturePreferenceKeys.hiddenBarButtonLabels)
     private var hiddenBarButtonLabels = ""
+    @AppStorage(CapturePreferenceKeys.thumbRailButtons)
+    private var thumbRailButtons = ""
     @AppStorage(CapturePreferenceKeys.thumbLayout)
     private var thumbLayoutEnabled = CaptureThumbLayout.defaultValue
     @State private var composerSelection = NSRange(location: 0, length: 0)
@@ -492,18 +494,8 @@ struct QuickCaptureView: View {
         CaptureViewSection {
             VStack(spacing: Geist.Spacing.two) {
                 keyboardListeningIndicator
-                if !persistentRecorder.isAppRecordingSegmentActive {
-                    CaptureThumbRailItem(control: thumbMarkdownModeToggle, caption: railCaption("Format", .format, captioned: captioned))
-                }
-                if !composerIsFocused, !persistentRecorder.isAppRecordingSegmentActive {
-                    CaptureThumbRailItem(control: settingsButton, caption: railCaption("Settings", .settings, captioned: captioned))
-                    CaptureThumbRailItem(control: activityButton, caption: railCaption("Activity", .activity, captioned: captioned))
-                    if viewModel.liveNotesEnabled {
-                        CaptureThumbRailItem(control: filesButton, caption: railCaption("Files", .files, captioned: captioned))
-                    }
-                }
-                if !captureFooterIsVaultUnreachable {
-                    CaptureThumbRailItem(control: attachControl, caption: railCaption("Attach", .attach, captioned: captioned))
+                ForEach(CaptureThumbRailLayout.shown(from: thumbRailButtons)) { button in
+                    thumbRailButton(button, captioned: captioned)
                 }
                 if showsNoteRecordingControl {
                     CaptureThumbRailItem(
@@ -514,6 +506,59 @@ struct QuickCaptureView: View {
                 }
                 thumbRailPrimaryAction(captioned: captioned)
             }
+        }
+    }
+
+    /// One customizable rail button, when it applies right now. Holding it
+    /// down offers to move or remove it (#384).
+    private func thumbRailButton(_ button: CaptureThumbRailButton, captioned: Bool) -> CaptureViewSection {
+        let atRest = !composerIsFocused && !persistentRecorder.isAppRecordingSegmentActive
+        return CaptureViewSection {
+            switch button {
+            case .format where !persistentRecorder.isAppRecordingSegmentActive:
+                editableRailItem(button, control: thumbMarkdownModeToggle, caption: railCaption("Format", .format, captioned: captioned))
+            case .settings where atRest:
+                editableRailItem(button, control: settingsButton, caption: railCaption("Settings", .settings, captioned: captioned))
+            case .activity where atRest:
+                editableRailItem(button, control: activityButton, caption: railCaption("Activity", .activity, captioned: captioned))
+            case .files where atRest && viewModel.liveNotesEnabled:
+                editableRailItem(button, control: filesButton, caption: railCaption("Files", .files, captioned: captioned))
+            case .attach where !captureFooterIsVaultUnreachable:
+                editableRailItem(button, control: attachControl, caption: railCaption("Attach", .attach, captioned: captioned))
+            default:
+                EmptyView()
+            }
+        }
+    }
+
+    private func editableRailItem(
+        _ button: CaptureThumbRailButton,
+        control: CaptureViewSection,
+        caption: String?
+    ) -> CaptureViewSection {
+        CaptureViewSection {
+            CaptureThumbRailItem(control: control, caption: caption)
+                .contextMenu {
+                    Button {
+                        thumbRailButtons = CaptureThumbRailLayout.moving(button, by: -1, in: thumbRailButtons)
+                    } label: {
+                        Label("Move up", systemImage: "arrow.up")
+                    }
+                    .disabled(!CaptureThumbRailLayout.canMove(button, by: -1, in: thumbRailButtons))
+                    Button {
+                        thumbRailButtons = CaptureThumbRailLayout.moving(button, by: 1, in: thumbRailButtons)
+                    } label: {
+                        Label("Move down", systemImage: "arrow.down")
+                    }
+                    .disabled(!CaptureThumbRailLayout.canMove(button, by: 1, in: thumbRailButtons))
+                    if button.isRemovable {
+                        Button(role: .destructive) {
+                            thumbRailButtons = CaptureThumbRailLayout.removing(button, from: thumbRailButtons)
+                        } label: {
+                            Label("Remove from rail", systemImage: "xmark")
+                        }
+                    }
+                }
         }
     }
 
@@ -547,10 +592,9 @@ struct QuickCaptureView: View {
                     thumbPathLine
                 }
                 .padding(.horizontal, Geist.Spacing.two)
-                // The whole row scrolls sideways as one strip (#236): Speak
-                // and Record new ride with the pins, "•••" and Hide keyboard.
-                // The strip pads its own ends so the controls scroll out
-                // to the screen edge.
+                // Speak stays in its corner and "•••" at the other end
+                // (#280); Record new, Hide keyboard and the pins scroll
+                // between them as one strip (#236).
                 thumbScrollingBar
             }
             .padding(.top, Geist.Spacing.one)
@@ -569,24 +613,16 @@ struct QuickCaptureView: View {
         quickActionsToolbar(
             isInline: false,
             isResting: !composerIsFocused,
-            cornerAccessory: thumbCornerControls,
+            cornerAccessory: thumbSpeakCorner,
+            cornerCompanion: thumbSecondaryCornerControl,
             accessoryCaptionInset: thumbCornerHasCaption ? 14 : 0
         )
     }
 
-    /// Record new (with a note open) and Speak; Speak takes the outer corner.
-    private var thumbCornerControls: CaptureViewSection {
+    /// Speak, pinned in the outer corner under the rail (#280).
+    private var thumbSpeakCorner: CaptureViewSection {
         CaptureViewSection {
-            HStack(alignment: .bottom, spacing: Geist.Spacing.one) {
-                ForEach(Self.thumbCornerItems(railIsTrailing: railIsTrailing), id: \.self) { item in
-                    switch item {
-                    case .speak:
-                        CaptureThumbRailItem(control: voiceCaptureButton, caption: thumbSpeakCaption)
-                    case .recordNew:
-                        thumbSecondaryCornerControl
-                    }
-                }
-            }
+            CaptureThumbRailItem(control: voiceCaptureButton, caption: thumbSpeakCaption)
         }
     }
 
@@ -1155,6 +1191,20 @@ struct QuickCaptureView: View {
                     // and so the scroll position, on the words just added.
                     guard let caret else { return }
                     composerSelection = NSRange(location: caret.utf16Offset, length: 0)
+                }
+                .onChange(of: viewModel.liveNoteExternalReload) { _, reload in
+                    // The file changed elsewhere and was reloaded: keep the
+                    // caret beside the same words, not at the same offset.
+                    // `composerSelection` still holds the pre-reload caret here:
+                    // the text view sets its selection during updateUIView, and
+                    // UIKit doesn't report programmatic selection changes back
+                    // through the delegate, so nothing rewrites the binding
+                    // first (#297 review; the e2e test below fails otherwise).
+                    // Mapping inside the text view and writing the binding
+                    // back asynchronously reset the keyboard's capitalization
+                    // (capture-route-label-suffix typed "groceries").
+                    guard let reload else { return }
+                    composerSelection = reload.mapping(composerSelection)
                 }
         }
     }
@@ -1773,16 +1823,9 @@ struct QuickCaptureView: View {
             }
             .frame(minWidth: 36, minHeight: 36)
             .contentShape(Capsule(style: .continuous))
-            .modifier(SpeakPressGestures(
-                scrollsWithBar: usesThumbLayout,
-                isPressed: $isSpeakPressed,
-                press: voiceCaptureGesture,
-                tap: handleVoiceCaptureTap,
-                longPress: {
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                    presentVoiceCaptureDetails()
-                }
-            ))
+            // Speak no longer scrolls with the thumb bar (#280), so it keeps
+            // the zero-distance press everywhere.
+            .gesture(voiceCaptureGesture)
             .accessibilityElement()
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel(recordingStatusTitle)
@@ -2051,6 +2094,18 @@ struct QuickCaptureView: View {
         }
     }
 
+    private func recordingDestinationLabel(_ flow: CapturePreset) -> CaptureViewSection {
+        CaptureViewSection {
+            HStack(spacing: 6) {
+                CapturePresetIconView(symbolName: flow.symbolName, emoji: flow.emoji)
+                if let name = flow.visibleName {
+                    Text(name)
+                        .lineLimit(1)
+                }
+            }
+        }
+    }
+
     private var recordingDestinationOptions: CaptureViewSection {
         CaptureViewSection {
             HStack(spacing: Geist.Spacing.three) {
@@ -2059,12 +2114,15 @@ struct QuickCaptureView: View {
                         presetMenuButton(flow)
                     }
                 } label: {
-                    HStack(spacing: 6) {
-                        CapturePresetIconView(symbolName: selectedFlow.symbolName, emoji: selectedFlow.emoji)
-                        if let name = selectedFlow.visibleName {
-                            Text(name)
-                                .lineLimit(1)
+                    // Size the label to the widest route so picking another
+                    // name doesn't shift the controls beside it.
+                    ZStack(alignment: .leading) {
+                        ForEach(enabledFlows) { flow in
+                            recordingDestinationLabel(flow)
+                                .hidden()
+                                .accessibilityHidden(true)
                         }
+                        recordingDestinationLabel(selectedFlow)
                     }
                     .font(Geist.label())
                     .padding(.horizontal, Geist.Spacing.three)
@@ -2416,6 +2474,7 @@ struct QuickCaptureView: View {
         isInline: Bool,
         isResting: Bool = false,
         cornerAccessory: CaptureViewSection? = nil,
+        cornerCompanion: CaptureViewSection? = nil,
         accessoryCaptionInset: CGFloat = 0
     ) -> CaptureViewSection {
         CaptureViewSection {
@@ -2453,6 +2512,7 @@ struct QuickCaptureView: View {
                     railIsTrailing: railIsTrailing
                 ),
                 cornerAccessory: cornerAccessory,
+                cornerCompanion: cornerCompanion,
                 accessoryCaptionInset: accessoryCaptionInset
             )
         }
@@ -2509,21 +2569,14 @@ struct QuickCaptureView: View {
         usesThumbLayout && !railIsTrailing
     }
 
-    enum ThumbCornerItem: Hashable {
-        /// Record new, or Save (queue) while the vault is offline.
-        case speak, recordNew
-    }
-
-    /// Speak takes the outer corner, under the rail.
-    static func thumbCornerItems(railIsTrailing: Bool) -> [ThumbCornerItem] {
-        railIsTrailing ? [.recordNew, .speak] : [.speak, .recordNew]
-    }
-
     enum ThumbStripItem: Hashable {
+        /// `recordNew`: Record new, or Save (queue) while the vault is offline.
         case speak, recordNew, hideKeyboard, more, divider, pins
     }
 
-    /// The thumb layout's scrolling bottom bar, start to end (#236 on #252).
+    /// The thumb layout's bottom bar, start to end: Speak pinned in the
+    /// corner under the rail, "•••" pinned at the other end, the rest
+    /// scrolling between them (#236, #280).
     static func thumbStripOrder(railIsTrailing: Bool) -> [ThumbStripItem] {
         let placesLeading = quickActionsPlaceControlsLeading(
             usesThumbLayout: true, railIsTrailing: railIsTrailing
@@ -2531,10 +2584,8 @@ struct QuickCaptureView: View {
         return CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: placesLeading)
             .flatMap { slot -> [ThumbStripItem] in
                 switch slot {
-                case .corner:
-                    return thumbCornerItems(railIsTrailing: railIsTrailing).map {
-                        $0 == .speak ? .speak : .recordNew
-                    }
+                case .corner: return [.speak]
+                case .companion: return [.recordNew]
                 case .hideKeyboard: return [.hideKeyboard]
                 case .more: return [.more]
                 case .divider: return [.divider]
@@ -5260,29 +5311,4 @@ private struct FileExportToastView: View {
 private struct NoteRecordingProbeID: Equatable {
     let notePath: String?
     let text: String
-}
-
-/// Speak's press handling. In the thumb layout Speak rides in the scrolling
-/// bottom bar (#236), so it takes a tap and a long press that both give way
-/// once the finger moves: a drag that starts on Speak scrolls the bar and no
-/// longer counts as a tap, so it never starts a recording. Elsewhere Speak
-/// keeps the zero-distance drag, where releasing after any drag still taps.
-private struct SpeakPressGestures<Press: Gesture>: ViewModifier {
-    let scrollsWithBar: Bool
-    @Binding var isPressed: Bool
-    let press: Press
-    let tap: () -> Void
-    let longPress: () -> Void
-
-    func body(content: Content) -> some View {
-        if scrollsWithBar {
-            content
-                .onTapGesture(perform: tap)
-                .onLongPressGesture(minimumDuration: 0.5, perform: longPress) { pressing in
-                    isPressed = pressing
-                }
-        } else {
-            content.gesture(press)
-        }
-    }
 }

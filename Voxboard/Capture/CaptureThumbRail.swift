@@ -23,6 +23,9 @@ struct CaptureThumbRail: View {
     let actions: (_ captioned: Bool) -> CaptureViewSection
     let select: (String) -> Void
 
+    /// The last-resort rail: part of the column is scrolled out above it.
+    @State private var columnHidesTop = false
+
     #if DEBUG
     @State private var layoutProblems: [String]?
     #endif
@@ -45,8 +48,10 @@ struct CaptureThumbRail: View {
                 column(captioned: false, routes: .window(tiles))
             }
             // Not even one route tile fits beside the actions (keyboard up
-            // on a small phone): the routes take what is left.
-            column(captioned: false, routes: .remaining)
+            // on a small phone): the whole column scrolls as one, anchored
+            // at the corner (#256), so the routes never shrink under the
+            // actions with a tile cut in half against New note.
+            scrollingColumn
         }
         .frame(width: Self.width)
         .frame(maxHeight: .infinity, alignment: .bottom)
@@ -79,8 +84,6 @@ struct CaptureThumbRail: View {
         case all
         /// A scrolling window exactly this many whole tiles tall.
         case window(Int)
-        /// A scrolling list as tall as the room left over.
-        case remaining
     }
 
     private func column(captioned: Bool, routes layout: RouteLayout) -> some View {
@@ -103,17 +106,52 @@ struct CaptureThumbRail: View {
                 case .window(let tiles):
                     routes(showsName: false)
                         .frame(height: CGFloat(tiles) * Self.tileHitHeight)
-                case .remaining:
-                    routes(showsName: false)
-                        .frame(maxHeight: routesContentHeight(showsName: false))
-                        .layoutPriority(1)
                 }
             }
         }
     }
 
-    private func routesContentHeight(showsName: Bool) -> CGFloat {
-        Self.routesContentHeight(routeCount: profiles.count, showsRouteName: showsName)
+    /// Actions, divider and routes in one scroll view, resting at the
+    /// corner so New note and every route tile are whole. The edge where
+    /// controls scroll out fades, and only while something is out there:
+    /// scrolled to the top, the first control is drawn in full.
+    private var scrollingColumn: some View {
+        ScrollViewReader { scroller in
+            ScrollView(.vertical) {
+                VStack(spacing: Geist.Spacing.two) {
+                    actions(false)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if profiles.count > 1 {
+                        Rectangle()
+                            .fill(Geist.border)
+                            .frame(width: 28, height: 1)
+                            .accessibilityHidden(true)
+                            .captureThumbRailFrame(.divider, "divider")
+                        routeStack(showsName: false)
+                            .routeRailAccessibility(name: selectedName, enabled: routesEnabled)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .captureThumbRailFrame(.routesViewport, "routes")
+            .defaultScrollAnchor(.bottom)
+            .scrollIndicators(.automatic)
+            .scrollIndicatorsFlash(onAppear: true)
+            .scrollDismissesKeyboard(.never)
+            .scrollBounceBehavior(.basedOnSize)
+            .modifier(TopOverflowTracking(hidesTop: $columnHidesTop))
+            .onAppear { scroller.scrollTo(selectedID) }
+            .mask {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                        .frame(height: columnHidesTop ? 24 : 0)
+                    Color.black
+                }
+            }
+            .onChange(of: selectedID) { _, id in
+                withAnimation(.snappy) { scroller.scrollTo(id) }
+            }
+        }
     }
 
     private func routeStack(showsName: Bool) -> some View {
@@ -141,6 +179,10 @@ struct CaptureThumbRail: View {
             .scrollIndicatorsFlash(onAppear: true)
             .scrollDismissesKeyboard(.never)
             .scrollBounceBehavior(.basedOnSize)
+            // The window can appear after the selection changed (the rail
+            // switches layouts as room comes and goes): show the selected
+            // tile, not whatever the corner anchor leaves in view.
+            .onAppear { scroller.scrollTo(selectedID) }
             .onChange(of: selectedID) { _, id in
                 withAnimation(.snappy) { scroller.scrollTo(id) }
             }
@@ -189,6 +231,24 @@ struct CaptureThumbRail: View {
         .accessibilityLabel(Text(verbatim: profile.accessibilityName))
         .accessibilityAddTraits(isOn ? [.isSelected, .isButton] : .isButton)
         .accessibilityIdentifier("capture_route_rail_\(profile.id)")
+    }
+}
+
+/// Tracks whether the column is scrolled past its top edge. Scroll geometry
+/// needs iOS 18; on iOS 17 the top edge stays unfaded.
+private struct TopOverflowTracking: ViewModifier {
+    @Binding var hidesTop: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, macOS 15.0, *) {
+            content.onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.visibleRect.minY > 0.5
+            } action: { _, hidden in
+                hidesTop = hidden
+            }
+        } else {
+            content
+        }
     }
 }
 

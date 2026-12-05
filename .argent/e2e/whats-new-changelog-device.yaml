@@ -1,0 +1,280 @@
+# PHONE-SAFE COPY of whats-new-changelog.yaml for the owner's physical iPhone (real Vox.md
+# vault, routes and drafts). Differences from the simulator test, and why:
+#   - no -VoxAdaptiveSeedDemo: it saves a demo "Vox Notes" vault as THE vault and repoints the
+#     routes at it (AdaptiveDebugSeed), which would replace the owner's real vault setup;
+#   - no -capture.layout.thumbRail.v1 NO: a layout default the sheet does not need;
+#   - every tap and the Settings scroll use ids: on a physical iPhone the runner tree is the
+#     accessibility (describe) tree, so the SwiftUI ids are reachable (no coordinate steps);
+#   - a final launch with --changelog-last-seen none --disable-release-notes removes
+#     Notelet.LatestSeenAppVersion again (it was unset on the owner's phone before the first run).
+#     -VoxScreenshotUnlocked is an in-memory override only: UsageTracker never writes it to the
+#     App Group (the "hasUnlocked" mirror and access level always reflect the real entitlement),
+#     so the keyboard extension and later launches are unaffected by this test.
+# Kept (DEBUG-only, process-local, nothing persisted): -VoxScreenshotUnlocked (skips the purchase
+# gate for this process), -VoxAdaptiveNoAutofocus (keyboard stays down), --changelog-app-version,
+# --force-appearance.
+# Prerequisites: Debug build of this branch installed over Vox.md on the owner's iPhone (any
+# appearance), onboarding finished, a vault already configured, phone unlocked, English UI.
+# Side effects: Notelet.LatestSeenAppVersion (App Group defaults) ends unset; the persisted
+# Media switch preference ends on. No notes, vault or route changes.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG, light) as if updated from 1.9.4 to 1.9.5. Expect the
+      What's new sheet with 1.9.5
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveNoAutofocus
+          - --changelog-app-version
+          - "1.9.5"
+          - --changelog-last-seen
+          - "1.9.4"
+          - --force-appearance
+          - light
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: changelog.title
+      expectedText: What's new
+      timeoutMs: 20000
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: changelog.media.1.9.5.0.0
+  - tool: screenshot
+  - echo: Media open by author default. Tap Hide video; expect the video gone and
+      the toggle to read Show video · 0:07
+  - tap: { id: changelog.mediaToggle.1.9.5.0.0 }
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: changelog.media.1.9.5.0.0
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: changelog.mediaToggle.1.9.5.0.0
+      expectedText: Show video
+  - echo: Flip the Media switch off then on; on clears the per-item override, so the
+      video opens again
+  - tap: { id: changelog.mediaSwitch }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: changelog.mediaSwitch
+      expectedText: Show media 0
+      textMatch: equals
+  - tap: { id: changelog.mediaSwitch }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: changelog.media.1.9.5.0.0
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: changelog.mediaSwitch
+      expectedText: Show media 1
+      textMatch: equals
+  - echo: Tap the 1.9.5 version header to collapse it; expect its entries gone. Tap
+      again to expand
+  - tap: { id: changelog.version.1.9.5 }
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: changelog.mediaToggle.1.9.5.0.0
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: changelog.version.1.9.5
+      expectedText: Collapsed
+  - tap: { id: changelog.version.1.9.5 }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: changelog.mediaToggle.1.9.5.0.0
+  - echo: Tap Full changelog; expect All versions with older releases (1.9.4)
+  - tap: { id: changelog.fullChangelog }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: changelog.title
+      expectedText: All versions
+  - echo: Collapse 1.9.5 so the older 1.9.4 release scrolls into view
+  - tap: { id: changelog.version.1.9.5 }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: changelog.version.1.9.4
+  - echo: Tap Continue; expect the sheet dismissed and the capture screen
+  - tap: { id: changelog.continue }
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: changelog.title
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 10000
+  - echo: Relaunch as 1.9.5 without the last-seen override; Continue marked 1.9.5
+      seen, so expect the capture screen and no sheet
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveNoAutofocus
+          - --changelog-app-version
+          - "1.9.5"
+          - --force-appearance
+          - light
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: changelog.title
+      timeoutMs: 3000
+  - echo: Capture screen, no sheet. Open Settings; expect the Help & feedback row
+  - tap: { id: capture_settings }
+  - tool: await-ui-element
+    args:
+      condition: exists
+      selector:
+        identifier: settings_help
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Scroll Settings so Help & feedback is on screen
+  - scroll-to: { target: { id: settings_help } }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_help
+  - tap: { id: settings_help }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_whats_new
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Help & feedback. Tap What's New; expect the All versions sheet
+  - tap: { id: settings_whats_new }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: changelog.title
+      expectedText: All versions
+      timeoutMs: 10000
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: changelog.version.1.9.5
+  - tap: { id: changelog.continue }
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: changelog.title
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_whats_new
+  - echo: Relaunch in dark appearance as if updated from 1.9.4; expect the What's
+      new sheet again (screenshot for dark-mode evidence)
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveNoAutofocus
+          - --changelog-app-version
+          - "1.9.5"
+          - --changelog-last-seen
+          - "1.9.4"
+          - --force-appearance
+          - dark
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: changelog.title
+      expectedText: What's new
+      timeoutMs: 20000
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: changelog.media.1.9.5.0.0
+  - tool: screenshot
+  - tap: { id: changelog.continue }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: changelog.title
+  - echo: Restore the seen-version key to its state before the test (unset on the owner's
+      phone) with --changelog-last-seen none; --disable-release-notes keeps the sheet away on
+      this launch. Expect the capture screen and no sheet
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveNoAutofocus
+          - --changelog-last-seen
+          - none
+          - --disable-release-notes
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: changelog.title
+      timeoutMs: 3000

@@ -1,4 +1,5 @@
 import Foundation
+import StoreKit
 
 /// Tracks transcription and successful-Capture usage, plus shared paid access.
 /// Transcription and UI mirrors live
@@ -13,7 +14,39 @@ public final class UsageTracker {
     #if DEBUG
     /// `-VoxScreenshotUnlocked` (DEBUG only): see `accessLevel`.
     static let debugScreenshotUnlocked = ProcessInfo.processInfo.arguments.contains("-VoxScreenshotUnlocked")
+    /// In-memory unlock for this process only (screenshots and QA). It never
+    /// reaches the App Group: `persist()` writes `entitledAccessLevel`, so the
+    /// keyboard extension and later launches keep the real entitlement.
+    var debugForcesUnlockedAccess = UsageTracker.debugScreenshotUnlocked
     #endif
+
+    // MARK: - TestFlight / sandbox builds
+
+    /// App Group mirror of `hasBetaBuildAccess`, for the keyboard and other
+    /// extensions, which can't read the app's AppTransaction cheaply.
+    static let betaBuildAccessKey = "betaBuildAccessV1"
+    /// Extensions trust the mirror; the app only trusts this launch's check.
+    private static let isAppExtension = Bundle.main.bundleURL.pathExtension == "appex"
+    /// This process's own beta-build check, once the store manager has run it.
+    /// nil until then, so a stale mirror (e.g. an App Store install over a
+    /// TestFlight one) never unlocks the app itself.
+    static var processBetaBuildAccess: Bool?
+
+    /// TestFlight and other sandbox installs unlock Unlimited (#307). App Store
+    /// purchases are invisible in the sandbox, so paying testers would
+    /// otherwise be stuck behind the paywall. Set each launch from the signed
+    /// AppTransaction environment; it never becomes a real entitlement and is
+    /// not persisted as one, so production builds are unaffected.
+    public private(set) var hasBetaBuildAccess = false
+
+    /// Unlimited comes only from the beta build, not from a purchase.
+    public var hasBetaBuildAccessOnly: Bool {
+        hasBetaBuildAccess && !hasEntitledUnlimitedAccess
+    }
+
+    /// Paid access from a purchase, subscription or the original paid app,
+    /// ignoring beta-build and DEBUG unlocks.
+    public var hasEntitledUnlimitedAccess: Bool { entitledAccessLevel.hasUnlimitedAccess }
 
     public static let freeMinutesLimit: Double = 0
     public static let freeCaptureLimit: Int = 0
@@ -50,8 +83,19 @@ public final class UsageTracker {
         #if DEBUG
         // App Store screenshots: show the unlocked app for this launch only.
         // Nothing is purchased or persisted, and Release builds ignore the flag.
-        if Self.debugScreenshotUnlocked { return .individual }
+        if debugForcesUnlockedAccess {
+            return VoxboardAccessLevel.highest(entitledAccessLevel, .individual)
+        }
         #endif
+        if hasBetaBuildAccess {
+            return VoxboardAccessLevel.highest(entitledAccessLevel, .individual)
+        }
+        return entitledAccessLevel
+    }
+
+    /// The real entitlement, without the DEBUG screenshot override. Everything that
+    /// is written to defaults derives from this, never from `accessLevel`.
+    private var entitledAccessLevel: VoxboardAccessLevel {
         if let storeAccessExpiration, storeAccessExpiration <= Date() {
             return VoxboardAccessLevel.highest(permanentAccessLevel, lifetimeStoreAccess)
         }
@@ -69,6 +113,9 @@ public final class UsageTracker {
 
     /// Source-compatible paid-state check used throughout the app and extensions.
     public var hasUnlocked: Bool { accessLevel.hasUnlimitedAccess }
+    /// Permanent access that does not depend on a StoreKit entitlement, e.g.
+    /// for owners of the original paid app. Persisted, so it works offline.
+    public var hasGrandfatheredAccess: Bool { permanentAccessLevel.hasUnlimitedAccess }
     public var hasFamilyAccess: Bool { accessLevel.includesFamilySharing }
     public var isEligibleForFamilyUpgrade: Bool {
         accessLevel == .individual
@@ -167,7 +214,7 @@ public final class UsageTracker {
     /// Grants grandfathered access that does not depend on a StoreKit entitlement.
     public func grantPermanentIndividualAccess() {
         permanentAccessLevel = VoxboardAccessLevel.highest(permanentAccessLevel, .individual)
-        storedAccessLevel = VoxboardAccessLevel.highest(accessLevel, .individual)
+        storedAccessLevel = VoxboardAccessLevel.highest(entitledAccessLevel, .individual)
         isLegacyAccessClassificationPending = false
         persist()
     }
@@ -178,7 +225,7 @@ public final class UsageTracker {
     public func completeLegacyAccessClassification(isOriginalPaidAppOwner: Bool) {
         if isOriginalPaidAppOwner {
             permanentAccessLevel = VoxboardAccessLevel.highest(permanentAccessLevel, .individual)
-            storedAccessLevel = VoxboardAccessLevel.highest(accessLevel, .individual)
+            storedAccessLevel = VoxboardAccessLevel.highest(entitledAccessLevel, .individual)
         }
         isLegacyAccessClassificationPending = false
         persist()
@@ -189,11 +236,28 @@ public final class UsageTracker {
     public func applyVerifiedPurchase(_ product: VoxboardPurchaseProduct) {
         // Subscription access must include its verified expiration via reconciliation.
         guard !product.isSubscription else { return }
-        storedAccessLevel = VoxboardAccessLevel.highest(accessLevel, product.grantedAccessLevel)
+        storedAccessLevel = VoxboardAccessLevel.highest(entitledAccessLevel, product.grantedAccessLevel)
         if product == .individual {
             hasCurrentIndividualStoreEntitlement = true
         }
         persist()
+    }
+
+    /// Grants or removes TestFlight/sandbox access for this launch (see
+    /// `hasBetaBuildAccess`) and mirrors it for extensions. Only the store
+    /// manager calls this, from a verified AppTransaction.
+    public func setBetaBuildAccess(_ granted: Bool) {
+        hasBetaBuildAccess = granted
+        Self.processBetaBuildAccess = granted
+        defaults?.set(granted, forKey: Self.betaBuildAccessKey)
+    }
+
+    /// True when the signed AppTransaction comes from a sandbox install:
+    /// TestFlight, or a development build without a local StoreKit file.
+    /// Local StoreKit testing (`.xcode`) and the App Store (`.production`)
+    /// keep the paywall.
+    public static func isBetaBuild(environment: AppStore.Environment) -> Bool {
+        environment == .sandbox
     }
 
     /// Records StoreKit evidence of an earlier subscription or trial (e.g. an
@@ -222,7 +286,7 @@ public final class UsageTracker {
         }
         let reconciledAccess = VoxboardAccessLevel.highest(permanentAccessLevel, storeAccess)
         if isLegacyAccessClassificationPending,
-           accessLevel == .individual,
+           entitledAccessLevel == .individual,
            reconciledAccess == .free {
             // Preserve the old entitlement provisionally if the receipt is not
             // available yet. A completed modern-app classification will clear it.
@@ -259,6 +323,10 @@ public final class UsageTracker {
             forKey: Self.legacyAccessClassificationPendingKey
         ) ?? false
         hasHadUnlimitedAccess = defaults?.bool(forKey: Self.hasHadUnlimitedAccessKey) ?? false
+        if Self.isAppExtension {
+            hasBetaBuildAccess = Self.processBetaBuildAccess
+                ?? defaults?.bool(forKey: Self.betaBuildAccessKey) ?? false
+        }
 
         if let persistedLevel = Self.persistedAccessLevel(
             forKey: Self.accessLevelKey,
@@ -287,7 +355,18 @@ public final class UsageTracker {
     /// Cheap check suitable for use in the keyboard extension without creating a
     /// full `UsageTracker` instance.
     public static var staticIsAtLimit: Bool {
-        let defaults = AppConstants.sharedDefaults
+        #if DEBUG
+        // Same in-process unlock as `accessLevel`, so a DEBUG QA run can
+        // deliver captures (the capture quota reads this, not `accessLevel`).
+        if debugScreenshotUnlocked { return false }
+        #endif
+        return isAtLimit(defaults: AppConstants.sharedDefaults, readsBetaBuildMirror: isAppExtension)
+    }
+
+    static func isAtLimit(defaults: UserDefaults?, readsBetaBuildMirror: Bool) -> Bool {
+        let betaBuildAccess = processBetaBuildAccess
+            ?? (readsBetaBuildMirror && (defaults?.bool(forKey: betaBuildAccessKey) ?? false))
+        if betaBuildAccess { return false }
         if let expiration = defaults?.object(forKey: storeAccessExpirationKey) as? Date,
            expiration <= Date() {
             let permanent = persistedAccessLevel(forKey: permanentAccessLevelKey, defaults: defaults) ?? .free
@@ -317,9 +396,11 @@ public final class UsageTracker {
             isLegacyAccessClassificationPending,
             forKey: Self.legacyAccessClassificationPendingKey
         )
-        // Keep the legacy mirror for extensions and older app builds.
-        defaults?.set(hasUnlocked, forKey: Self.hasUnlockedKey)
-        if hasUnlocked || storeAccessExpiration != nil { hasHadUnlimitedAccess = true }
+        // Keep the legacy mirror for extensions and older app builds. It mirrors the
+        // real entitlement: a DEBUG in-memory unlock must not leak into it.
+        let persistedUnlocked = entitledAccessLevel.hasUnlimitedAccess
+        defaults?.set(persistedUnlocked, forKey: Self.hasUnlockedKey)
+        if persistedUnlocked || storeAccessExpiration != nil { hasHadUnlimitedAccess = true }
         if hasHadUnlimitedAccess {
             defaults?.set(true, forKey: Self.hasHadUnlimitedAccessKey)
         }

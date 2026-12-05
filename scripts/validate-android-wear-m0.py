@@ -335,7 +335,7 @@ def validate(ledger_path: Path) -> list[str]:
         if required not in project:
             fail(errors, f"project is missing required Watch fixture test target token: {required}")
     workflow = (ROOT / ".github/workflows/apple-ci.yml").read_text()
-    for required in ["Voxboard Watch Tests", "Run Watch codec tests", "xcode-version: '26.6'"]:
+    for required in ["Voxboard Watch Tests", "Run Watch codec tests", "./scripts/ci/select-xcode.sh 27.2"]:
         if required not in workflow:
             fail(errors, f"Apple CI is missing required Watch fixture test token: {required}")
 

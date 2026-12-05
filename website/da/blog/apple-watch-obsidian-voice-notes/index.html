@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="da" dir="ltr" data-search-section="Sektion" data-search-guide="Vejledning" data-search-empty="Ingen resultater for “{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Send talenoter fra Apple Watch til Obsidian | Vox.md</title>
+  <meta name="description" content="Optag på Apple Watch, og send talenoter til Obsidian via din iPhone. Opsæt en Capture Preset, forstå køen, og fejlfind levering.">
+  <link rel="canonical" href="https://vox.isolated.tech/da/blog/apple-watch-obsidian-voice-notes/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation til sprogmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Send talenoter fra Apple Watch til Obsidian">
+  <meta property="og:description" content="Optag på Apple Watch, og send talenoter til Obsidian via din iPhone. Opsæt en Capture Preset, forstå køen, og fejlfind levering.">
+  <meta property="og:url" content="https://vox.isolated.tech/da/blog/apple-watch-obsidian-voice-notes/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/watch-ready.png">
+  <meta property="article:published_time" content="2026-10-26">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Send talenoter fra Apple Watch til Obsidian">
+  <meta name="twitter:description" content="Optag på Apple Watch, og send talenoter til Obsidian via din iPhone. Opsæt en Capture Preset, forstå køen, og fejlfind levering.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/watch-ready.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Send talenoter fra Apple Watch til Obsidian",
+  "description": "Optag på Apple Watch, og send talenoter til Obsidian via din iPhone. Opsæt en Capture Preset, forstå køen, og fejlfind levering.",
+  "image": "https://vox.isolated.tech/screenshots/watch-ready.png",
+  "datePublished": "2026-10-26",
+  "dateModified": "2026-10-26",
+  "mainEntityOfPage": "https://vox.isolated.tech/da/blog/apple-watch-obsidian-voice-notes/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "da",
+  "name": "Send talenoter fra Apple Watch til Obsidian | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/da/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/da/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Send talenoter fra Apple Watch til Obsidian",
+      "item": "https://vox.isolated.tech/da/blog/apple-watch-obsidian-voice-notes/"
+    }
+  ],
+  "inLanguage": "da",
+  "name": "Send talenoter fra Apple Watch til Obsidian | Vox.md",
+  "description": "Optag på Apple Watch, og send talenoter til Obsidian via din iPhone. Opsæt en Capture Preset, forstå køen, og fejlfind levering."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/apple-watch-obsidian-voice-notes/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/apple-watch-obsidian-voice-notes/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Gå til guiden</a>
+<nav aria-label="Primær navigation">
+  <div class="nav-inner">
+    <a href="/da/" class="logo" aria-label="Vox.md forside">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/da/#how">Sådan virker det</a></li>
+      <li><a href="/da/docs/">Dokumentation</a></li>
+      <li><a href="/da/blog/">Guider</a></li>
+      <li><a href="/da/compare/">Sammenlign</a></li>
+      <li><a href="/da/privacy">Privatliv</a></li>
+      <li><a href="/da/terms">Vilkår</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_da_267f01bcd146">Hent Vox.md</a>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/apple-watch-obsidian-voice-notes/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/apple-watch-obsidian-voice-notes/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/apple-watch-obsidian-voice-notes/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/apple-watch-obsidian-voice-notes/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/apple-watch-obsidian-voice-notes/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/apple-watch-obsidian-voice-notes/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/apple-watch-obsidian-voice-notes/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/apple-watch-obsidian-voice-notes/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/apple-watch-obsidian-voice-notes/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/apple-watch-obsidian-voice-notes/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/apple-watch-obsidian-voice-notes/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/apple-watch-obsidian-voice-notes/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/apple-watch-obsidian-voice-notes/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/apple-watch-obsidian-voice-notes/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/apple-watch-obsidian-voice-notes/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/apple-watch-obsidian-voice-notes/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/apple-watch-obsidian-voice-notes/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/apple-watch-obsidian-voice-notes/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/apple-watch-obsidian-voice-notes/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/apple-watch-obsidian-voice-notes/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/apple-watch-obsidian-voice-notes/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/apple-watch-obsidian-voice-notes/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/apple-watch-obsidian-voice-notes/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/apple-watch-obsidian-voice-notes/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Apple Watch · Stemmeoptagelse · Obsidian</div>
+        <h1 class="hero-title">Send talenoter fra Apple Watch til Obsidian</h1>
+        <p class="hero-subtitle">Optag en tanke på håndleddet. Lad din iPhone transskribere den og skrive Markdown til den note, du vælger.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om denne guide">
+        <dl>
+          <div><dt>Af</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Opdateret</dt><dd><time datetime="2026-10-26">26. oktober 2026</time></dd></div>
+          <div><dt>Kræver</dt><dd>watchOS 10+ · parret iPhone</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Send talenoter fra Apple Watch til Obsidian">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer">
+        <div class="label">Det korte svar</div>
+        <p>Vox.md optager lyd lokalt på Apple Watch, overfører den til din parrede iPhone og bruger den valgte Capture Preset til at transskribere og levere den til en Obsidian-vault-mappe. Watch optager; iPhone transskriberer og skriver noten. Et Obsidian-plugin er ikke nødvendigt.</p>
+      </div>
+      <p>Gør først iPhone-målet klar, lav derefter en kort Watch-optagelse, og bekræft, at noten er kommet frem, før du stoler på arbejdsgangen væk fra din telefon.</p>
+      <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_267f01bcd146">Download Vox.md gratis</a></p>
+      <p>Optagelse, transskription og Capture kræver Vox.md Unlimited: et ugentligt eller årligt abonnement med 7 dages gratis prøveperiode for kvalificerede konti eller et enkeltstående livstidskøb. App Store viser din lokale pris.</p>
+      <nav class="toc" aria-label="I denne guide"><div class="toc-title">I denne guide</div><ol>
+        <li><a href="#setup">Gør din iPhone og vault klar</a></li>
+        <li><a href="#record">Vælg en preset, og optag på Watch</a></li>
+        <li><a href="#delivery">Kontrollér Markdown-leveringen</a></li>
+        <li><a href="#away-from-phone">Optagelse væk fra din telefon</a></li>
+        <li><a href="#troubleshooting">Ret optagelser i kø eller med fejl</a></li>
+      </ol></nav>
+
+      <h2 id="setup">1. Gør din iPhone og vault klar</h2>
+      <ul>
+        <li>Installér Vox.md på en parret iPhone med iOS 17.6 eller nyere og på Apple Watch med watchOS 10 eller nyere.</li>
+        <li>Åbn Vox.md på iPhone, giv mikrofontilladelse, og gør en tilgængelig lokal talebackend klar. Understøttelse af backend og sprog varierer efter telefon og OS; første klargøring af model eller sprog kan kræve en download.</li>
+        <li>Aktivér en Capture Preset, og forbind dens mål til en vault-mappe, der er tilgængelig via Filer. Start med et New Note-mål, så det første resultat er nemt at finde.</li>
+        <li>Lav én optagelse på iPhone, og kontrollér den resulterende fil i Obsidian. En fungerende iPhone-rute adskiller problemer med mappe og model fra problemer med Watch-overførsel.</li>
+      </ul>
+      <p>Disse trin gennemgås i <a href="/da/blog/voice-notes-to-obsidian-iphone/">guiden til iPhone-talenoter</a> . Vox.md skriver til en valgt mappe; den forbinder ikke direkte til Obsidian Sync-tjenesten. Hvis vaulten ikke kan vælges via Filer, er det mål ikke klar til denne arbejdsgang.</p>
+
+      <h2 id="record">2. Vælg en preset, og optag på Watch</h2>
+      <ol>
+        <li>Åbn Vox.md på iPhone, så dine aktiverede Capture Presets kan synkroniseres til Watch.</li>
+        <li>Åbn Vox.md på Watch. Brug kortet <strong>Optagelsesforudindstilling</strong> til at vælge den ønskede preset, og bekræft det viste valg før optagelse.</li>
+        <li>Tryk på <strong>Optag</strong> og sig en kort tanke. Brug Pause og Genoptag ved behov; pause beholder én optagelse.</li>
+        <li>Tryk på <strong>Stop</strong> når du er færdig. Watch sætter optagelsen i kø til overførsel. Annullér kasserer en optagelse, så brug Stop, når du vil beholde den.</li>
+      </ol>
+      <p>Fører du dagbog med stemmen? Opret en Journal-preset som beskrevet i <a href="/da/blog/private-voice-journal-iphone/">før en privat taledagbog på iPhone</a>, og vælg den derefter her.</p>
+      <p>Hvis iPhone ikke er tilgængelig, mens du anmoder om en anden preset, kan valget forblive afventende, og den sidst bekræftede preset forbliver aktiv. Vælg og bekræft din rute, mens enhederne kan kommunikere, før du tager af sted.</p>
+      <figure class="guide-figure">
+        <img src="/screenshots/watch-ready.png" alt="Vox.md på Apple Watch, klar til at optage lyd og synkronisere til iPhone" width="396" height="484" loading="lazy" decoding="async">
+        <figcaption>Optagefladen på Watch. Det eksisterende produktskærmbillede viser handlingen Optag; knapper og placering af preset varierer efter version.</figcaption>
+      </figure>
+      <p>For en hurtigere indgang kan du tilføje <strong>Optag talenote</strong> -komplikationen til en kompatibel urskive. Hvordan den vises, afhænger af urskiven og komplikationspladsen. Se <a href="/da/docs/#watch-complication">komplikationsreferencen</a>.</p>
+
+      <h2 id="delivery">3. Kontrollér Markdown-leveringen</h2>
+      <p>Din iPhone modtager lyden, transskriberer den på enheden og gemmer via den valgte preset. Watch kan vise status som i kø, transskriberer, gemmer, sendt eller kræver opmærksomhed, efterhånden som det skrider frem. En optagelse i kø er ikke en bekræftelse på, at Markdown er nået frem til din vault.</p>
+      <p>Ved første kontrol skal du åbne Vox.md på iPhone og gennemse <strong>Watch-optagelser</strong>. Efter vellykket levering skal du åbne målfilen i Obsidian. En udtalt tanke som “Look up the trail map before Saturday” kunne blive til denne almindelige notetekst:</p>
+      <pre class="guide-code"><code>Look up the trail map before Saturday.</code></pre>
+      <p>Dette er et illustrativt output. Genkendelse, tegnsætning, filnavn, metadata og behandling afhænger af din optagelse og preset. Gennemse vigtige transskriptioner.</p>
+      <p>Når leveringen virker, kan du bruge en daglig Rolling Note eller en Existing Note i stedet for at oprette en ny fil hver gang. Følg <a href="/da/blog/append-to-obsidian-daily-note-iphone/">guiden til routing af daglige noter</a> for at samle dagbogsindlæg eller opgaver under en valgt overskrift.</p>
+
+      <h2 id="away-from-phone">Hvad sker der, når du er væk fra din telefon?</h2>
+      <p>Watch kan beholde en optagelse lokalt, mens den venter på overførsel. Transskription og Markdown-levering kræver stadig den parrede iPhone, en klargjort talebackend og adgang til målmappen. Det er forsinket levering, ikke selvstændig transskription på Watch.</p>
+      <p>Optagelser forbliver på Watch, indtil iPhone bekræfter levering eller kassering. iOS kan forsinke baggrundsbehandling. Hvis du tvangslukker Vox.md på iPhone, forhindrer det baggrundslevering, indtil du åbner appen igen. Hvis en note er tidskritisk, så kontrollér den leverede fil frem for at antage, at overførslen er fuldført.</p>
+      <p>Lokal transskription afgør heller ikke, hvordan din vault synkroniseres. Et skybaseret mål kan kræve forbindelse for filadgang eller senere synkronisering i henhold til udbyderens vilkår.</p>
+
+      <h2 id="troubleshooting">Ret optagelser i kø eller med fejl</h2>
+      <h3>Optagelsen bliver i køen</h3>
+      <p>Åbn Vox.md på iPhone, åbn Watch Recordings, og brug Opdater eller Prøv igen, hvis de tilbydes. Kontrollér, at presetten er aktiveret, talebackenden er klar, og mappetilladelsen stadig virker. Hold appen installeret og tilgængelig til overdragelse.</p>
+      <h3>Det valgte mål er ikke længere tilgængeligt</h3>
+      <p>Brug iPhone-køen til at vælge en gyldig preset eller prøve igen efter at have gendannet mappeadgangen. Du kan også optage uden transskription, når det tilbydes. Kassér fjerner gemt lyd og kø-levering, så brug det kun, når du ikke længere har brug for optagelsen.</p>
+      <h3>Jeg vil kun have lydfilen</h3>
+      <p>Konfigurér en preset med <strong>Kun optagelse</strong> -output, og vælg dens optagemappe på iPhone. Det kopierer M4A-lyd uden transskription; det opretter ikke den Markdown-transskription, der er beskrevet her. Se <a href="/da/docs/#watch-recording-only">opsætning af Recording Only</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Optag på dit håndled.<br>Find tanken i dine noter.</h2>
+        <p>Opsæt iPhone-målet én gang, bekræft din Watch-preset, og prøv en kort optagelse.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_267f01bcd146">Download Vox.md gratis</a></p>
+      </section>
+      <p><a href="/da/blog/obsidian-quick-capture-iphone/">Vælg mellem metoder til optagelse på iPhone</a>, eller <a href="/da/compare/vox-md-vs-obsidian-quick-capture/">sammenlign indbygget Obsidian med Vox.md</a>. Kommer du fra en anden optager til Watch? Se <a href="/da/compare/just-press-record-alternative/">alternativ til Just Press Record</a> sammenligningen.</p>
+      <nav class="toc" aria-label="Relaterede guider"><div class="toc-title">Fortsæt din opsætning</div><ul>
+        <li><a href="/da/blog/voice-notes-to-obsidian-iphone/">iPhone-talenoter til Obsidian</a></li>
+        <li><a href="/da/blog/append-to-obsidian-daily-note-iphone/">Daglige noter, overskrifter og opgaveoptagelse</a></li>
+        <li><a href="/da/docs/#apple-watch">Apple Watch-reference og køkontroller</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/da/">Forside</a></li>
+        <li><a href="/da/docs/">Dokumentation</a></li>
+        <li><a href="/da/blog/">Guider</a></li>
+        <li><a href="/da/compare/">Sammenlign</a></li>
+        <li><a href="/da/privacy">Privatliv</a></li>
+        <li><a href="/da/terms">Vilkår</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_267f01bcd146">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Hurtig optagelse til lokale noter · Ingen upload af indhold.</div>
+    </div>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/apple-watch-obsidian-voice-notes/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/apple-watch-obsidian-voice-notes/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/apple-watch-obsidian-voice-notes/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/apple-watch-obsidian-voice-notes/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/apple-watch-obsidian-voice-notes/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/apple-watch-obsidian-voice-notes/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/apple-watch-obsidian-voice-notes/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/apple-watch-obsidian-voice-notes/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/apple-watch-obsidian-voice-notes/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/apple-watch-obsidian-voice-notes/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/apple-watch-obsidian-voice-notes/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/apple-watch-obsidian-voice-notes/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/apple-watch-obsidian-voice-notes/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/apple-watch-obsidian-voice-notes/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/apple-watch-obsidian-voice-notes/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/apple-watch-obsidian-voice-notes/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/apple-watch-obsidian-voice-notes/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/apple-watch-obsidian-voice-notes/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/apple-watch-obsidian-voice-notes/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/apple-watch-obsidian-voice-notes/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/apple-watch-obsidian-voice-notes/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/apple-watch-obsidian-voice-notes/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/apple-watch-obsidian-voice-notes/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/apple-watch-obsidian-voice-notes/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" dir="ltr" data-search-section="段落" data-search-guide="指南" data-search-empty="沒有與“{query}”匹配的結果">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>在 iPhone 上同步 Obsidian：iCloud、Obsidian Sync 或 Git（以及儲存庫所在位置）| Vox.md</title>
+  <meta name="description" content="在 iPhone 上選擇 Obsidian Sync、iCloud Drive 或 Git 與 Working Copy，在「檔案」App 中找到你的儲存庫，修復不顯示的儲存庫，並從其他 App 新增筆記。">
+  <link rel="canonical" href="https://vox.isolated.tech/zh-hant/blog/obsidian-sync-iphone/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="供語言模型使用的 Vox.md 文件">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="在 iPhone 上同步 Obsidian：iCloud、Obsidian Sync 或 Git（以及儲存庫所在位置）">
+  <meta property="og:description" content="在 iPhone 上選擇 Obsidian Sync、iCloud Drive 或 Git 與 Working Copy，在「檔案」App 中找到你的儲存庫，修復不顯示的儲存庫，並從其他 App 新增筆記。">
+  <meta property="og:url" content="https://vox.isolated.tech/zh-hant/blog/obsidian-sync-iphone/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-04">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="在 iPhone 上同步 Obsidian：iCloud、Obsidian Sync 或 Git（以及儲存庫所在位置）">
+  <meta name="twitter:description" content="在 iPhone 上選擇 Obsidian Sync、iCloud Drive 或 Git 與 Working Copy，在「檔案」App 中找到你的儲存庫，修復不顯示的儲存庫，並從其他 App 新增筆記。">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "在 iPhone 上同步 Obsidian：iCloud、Obsidian Sync 或 Git（以及儲存庫所在位置）",
+  "description": "在 iPhone 上選擇 Obsidian Sync、iCloud Drive 或 Git 與 Working Copy，在「檔案」App 中找到你的儲存庫，修復不顯示的儲存庫，並從其他 App 新增筆記。",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-04",
+  "dateModified": "2026-12-04",
+  "mainEntityOfPage": "https://vox.isolated.tech/zh-hant/blog/obsidian-sync-iphone/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "zh-Hant",
+  "name": "在 iPhone 上同步 Obsidian：iCloud、Obsidian Sync 或 Git（以及儲存庫所在位置）| Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/zh-hant/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "指南",
+      "item": "https://vox.isolated.tech/zh-hant/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "在 iPhone 上同步 Obsidian：iCloud、Obsidian Sync 或 Git（以及儲存庫所在位置）",
+      "item": "https://vox.isolated.tech/zh-hant/blog/obsidian-sync-iphone/"
+    }
+  ],
+  "inLanguage": "zh-Hant",
+  "name": "在 iPhone 上同步 Obsidian：iCloud、Obsidian Sync 或 Git（以及儲存庫所在位置）| Vox.md",
+  "description": "在 iPhone 上選擇 Obsidian Sync、iCloud Drive 或 Git 與 Working Copy，在「檔案」App 中找到你的儲存庫，修復不顯示的儲存庫，並從其他 App 新增筆記。"
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-sync-iphone/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至指南</a>
+<nav aria-label="主導航">
+  <div class="nav-inner">
+    <a href="/zh-hant/" class="logo" aria-label="Vox.md 首頁">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/zh-hant/#how">工作原理</a></li>
+      <li><a href="/zh-hant/docs/">文件</a></li>
+      <li><a href="/zh-hant/blog/">指南</a></li>
+      <li><a href="/zh-hant/compare/">比較</a></li>
+      <li><a href="/zh-hant/privacy">隱私</a></li>
+      <li><a href="/zh-hant/terms">條款</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_zh_hant_7e498a0bbbcd">下載 Vox.md</a>
+  <details class="language-switcher"><summary>語言</summary><ul><li><a href="/blog/obsidian-sync-iphone/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-sync-iphone/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-sync-iphone/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-sync-iphone/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-sync-iphone/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-sync-iphone/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-sync-iphone/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-sync-iphone/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-sync-iphone/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-sync-iphone/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-sync-iphone/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-sync-iphone/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-sync-iphone/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-sync-iphone/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-sync-iphone/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-sync-iphone/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-sync-iphone/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-sync-iphone/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-sync-iphone/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-sync-iphone/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-sync-iphone/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-sync-iphone/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-sync-iphone/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-sync-iphone/" lang="zh-Hant" hreflang="zh-Hant" aria-current="page">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · iPhone 同步 · 「檔案」App</div>
+        <h1 class="hero-title">在 iPhone 上同步 Obsidian：iCloud、Obsidian Sync 或 Git（以及儲存庫所在位置）</h1>
+        <p class="hero-subtitle">一張來自 Obsidian 說明的決策表，說明每種方式下儲存庫資料夾在 iPhone 上的位置，以及儲存庫遺失時應檢查什麼。</p>
+      </div>
+      <aside class="meta-card" aria-label="關於本指南">
+        <dl>
+          <div><dt>作者：</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>更新於</dt><dd><time datetime="2026-12-04">2026 年 12 月 4 日</time></dd></div>
+          <div><dt>需要</dt><dd>iPhone 上的 Obsidian。Vox.md：iPhone · iOS 17.6+</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="在 iPhone 上同步 Obsidian：iCloud、Obsidian Sync 或 Git（以及儲存庫所在位置）">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer">
+        <div class="label">簡短回答</div>
+        <p>Obsidian Sync 和 iCloud Drive 是 Obsidian 針對 iPhone 最先列出的兩個選項。透過 Working Copy 使用 Git 是免費的，但需要手動操作：你要自己提交和推送。每個儲存庫請只使用 <strong>一</strong> 種同步方式。iCloud 儲存庫位於 <code>iCloud Drive/Obsidian/[Your Vault Name]</code>；使用 Obsidian Sync 同步的本機儲存庫位於 <code>On My iPhone → Obsidian</code>.</p>
+      </div>
+      <p>下面每條同步方式的事實都連結到 Obsidian 說明或 Apple 支援，並於 2026-12-04 查核。這些頁面會變動，所以在依賴某個細節之前請再檢查一遍。</p>
+      <nav class="toc" aria-label="本指南中">
+        <div class="toc-title">本指南中</div>
+        <ol>
+          <li><a href="#options">在 iPhone 上同步 Obsidian 的四種方式</a></li>
+          <li><a href="#compare">決策表</a></li>
+          <li><a href="#icloud">設定 iCloud 儲存庫</a></li>
+          <li><a href="#obsidian-sync">設定 Obsidian Sync</a></li>
+          <li><a href="#git">Git 與 Working Copy</a></li>
+          <li><a href="#one-method">不要混用同步服務</a></li>
+          <li><a href="#find-vault">在「檔案」App 中找到你的儲存庫</a></li>
+          <li><a href="#troubleshooting">儲存庫不顯示或檔案遺失</a></li>
+          <li><a href="#other-apps">從其他 App 向已同步的儲存庫新增筆記</a></li>
+          <li><a href="#faq">常見問題</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="options">在 iPhone 上同步 Obsidian 的四種方式</h2>
+      <p>Obsidian 的說明頁面 <a href="https://obsidian.md/help/sync-notes">在多部裝置間同步你的筆記</a> 對這些選項做了如下分組。</p>
+      <ul>
+        <li><strong>Obsidian Sync。</strong> Obsidian 自己的服務。該頁面將其列為適用於 Windows、macOS、Linux、iOS 和 Android，並且它是 iPhone 和 iPad 同步選項中的第一項。</li>
+        <li><strong>iCloud Drive。</strong> 該頁面說 iCloud 可以在 iOS 和 macOS 之間同步儲存庫。它警告說，在 Windows 上使用 iCloud Drive 可能導致檔案重複或損毀。</li>
+        <li><strong>Git 與 Working Copy。</strong> Working Copy 是 iOS 上的 Git 用戶端，可複製、提交和推送。該頁面說它很適合透過 Git 同步儲存庫，不過部分功能需要 App 內購買，並且它不受官方支援。</li>
+        <li><strong>其他服務。</strong> 該頁面說 Dropbox、Google Drive、OneDrive 和 Syncthing 在 iOS 上不受官方支援。有些使用者使用 Remotely Save 或 LiveSync 等外掛程式；Obsidian 說效果可能各不相同。</li>
+      </ul>
+
+      <h2 id="compare">決策表</h2>
+      <p>關於 Obsidian Sync 的價格，請參見 <a href="https://obsidian.md/pricing">Obsidian 的定價頁面</a>；本指南不引用任何價格。該表格不對可靠性或速度作任何聲明。</p>
+      <p class="guide-table-hint">在小螢幕上，請左右滑動表格。</p>
+      <div class="guide-comparison" role="region" aria-label="在 iPhone 上同步 Obsidian 的方式；在小螢幕上可橫向捲動" tabindex="0">
+        <table class="comparison">
+          <caption>在 iPhone 上同步 Obsidian 儲存庫的方式，查核於 2026-12-04</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Obsidian 同步</th><th scope="col">iCloud 雲碟</th><th scope="col">Git 與 Working Copy</th><th scope="col">Dropbox、Google Drive、OneDrive、Syncthing</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">成本模式</th><td>Obsidian 的付費服務；請參見 <a href="https://obsidian.md/pricing">價格</a></td><td>屬於 Apple iCloud 的一部分；請參見 <a href="https://support.apple.com/guide/iphone/set-up-icloud-drive-iphbbcf8827d/ios">Apple 支援</a></td><td>你自選的 Git 代管服務；Working Copy 的部分功能需要 App 內購買</td><td>取決於具體服務；iOS 上不受官方支援</td></tr>
+            <tr><th scope="row">自動或手動</th><td>Obsidian 的同步服務；在 Obsidian 中設定</td><td>iCloud 同步儲存庫資料夾；請保持資料夾處於已下載狀態</td><td>手動：你需要在 Working Copy 中提交和推送</td><td>各不相同；取決於第三方工具或外掛程式</td></tr>
+            <tr><th scope="row">說明頁面中列出的平台</th><td>Windows、macOS、Linux、iOS、Android</td><td>macOS、iOS、iPadOS；有 Windows 警告</td><td>iOS（Working Copy）；需要 Git</td><td>iOS 上不受官方支援</td></tr>
+            <tr><th scope="row">版本記錄</th><td>該 <a href="https://obsidian.md/help/sync">Sync 說明頁面</a> 介紹了檢視或還原筆記的先前版本</td><td>Obsidian 頁面中未說明</td><td>Git 提交記錄（Git 本身的功能）</td><td>Obsidian 頁面中未說明</td></tr>
+            <tr><th scope="row">儲存庫在 iPhone 上的位置</th><td>本機儲存庫， <code>On My iPhone → Obsidian</code></td><td><code>iCloud Drive/Obsidian/[Your Vault Name]</code></td><td>連結到 Obsidian 中空儲存庫的 Working Copy 程式庫</td><td>取決於具體設定</td></tr>
+            <tr><th scope="row">來源</th><td><a href="https://obsidian.md/help/sync/setup">設定 Sync</a>, <a href="https://obsidian.md/help/sync/switch">切換到 Sync</a></td><td><a href="https://obsidian.md/help/sync-notes">同步你的筆記</a></td><td><a href="https://obsidian.md/help/sync-notes">同步你的筆記</a></td><td><a href="https://obsidian.md/help/sync-notes">同步你的筆記</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="icloud">在 iPhone 上設定 iCloud 儲存庫</h2>
+      <p>依據 <a href="https://obsidian.md/help/sync-notes">Obsidian Help頁面</a>，在以下位置開啟 iCloud Drive： <code>Settings → [Your Name] → iCloud → iCloud Drive</code>。然後：</p>
+      <ol>
+        <li>在 Obsidian 中建立一個儲存庫並輸入名稱。</li>
+        <li>開啟 <strong>儲存在 iCloud 中</strong>.</li>
+        <li>輕點 <strong>建立</strong>.</li>
+      </ol>
+      <p>Obsidian 說，請確保儲存庫存放在 <code>iCloud Drive/Obsidian/[Your Vault Name]</code> ，並且不要使用不帶 App 圖示的一般資料夾；位於其他位置的儲存庫可能出現同步問題。請保持儲存庫資料夾處於已下載狀態：Obsidian 稱這是可選的，但強烈建議這樣做以保持較快的載入速度。在另一部 macOS 或 iOS 裝置上，打開 Obsidian，進入儲存庫切換器並選擇 <strong>將資料夾作為儲存庫打開</strong>。如果你還使用 Windows，請閱讀 <a href="#options">第一部分</a>.</p>
+
+      <h2 id="obsidian-sync">在 iPhone 上設定 Obsidian Sync</h2>
+      <p>Obsidian Sync 適用於手機上的本機儲存庫。在新裝置上， <a href="https://obsidian.md/help/sync/setup">設定 Obsidian Sync</a> ，要求你打開儲存庫切換器，選擇 <strong>設定 Obsidian Sync</strong>，使用你的 Obsidian 帳號登入，如果啟用了兩步驟驗證則輸入驗證碼，選擇遠端儲存庫並點按「連線」， <strong>連線</strong>，為本機儲存庫命名，然後輕點 <strong>建立</strong>.</p>
+      <p>如果你目前的儲存庫位於 iCloud、OneDrive、Dropbox 或其他同步資料夾中，Obsidian 說應先切換。其 <a href="https://obsidian.md/help/sync/switch">切換到 Obsidian Sync</a> 頁面說，不建議將 Obsidian Sync 與雲端儲存服務同時使用。在 iOS 和 iPadOS 上切換 iCloud 儲存庫的步驟如下：</p>
+      <ol>
+        <li>備份你的儲存庫。同步服務不是備份。</li>
+        <li>在你的裝置上建立一個新儲存庫，並將 <strong>儲存到 iCloud Drive</strong> 已關閉。</li>
+        <li>在所有裝置上強制結束 Obsidian 以暫停 Sync。</li>
+        <li>在「檔案」App 中，長按以下位置下的儲存庫資料夾： <code>iCloud Drive → Obsidian</code> 並選擇 <strong>移動</strong>.</li>
+        <li>將其移動到 <code>On My iPhone → Obsidian</code> 並確認它可見，然後輕點 <strong>複製</strong>.</li>
+        <li>返回 <code>iCloud Drive → Obsidian</code> 並刪除舊的儲存庫資料夾。</li>
+      </ol>
+      <p>Obsidian 說，完成後重新開啟 App，應顯示儲存庫圖示而不是雲朵圖示。</p>
+
+      <h2 id="git">Git 與 Working Copy</h2>
+      <p>Obsidian 的頁面把 Working Copy 描述為 iOS 上的 Git 用戶端。它給出的設定步驟是把複製下來的程式庫資料夾連結到 Obsidian 中的空儲存庫。同步不是自動的：你需要自己複製、提交和推送變更，並透過拉取來接收其他裝置上的變更。Obsidian 說這不受官方支援，不過許多使用者使用過。請參見 <a href="https://obsidian.md/help/sync-notes">在多部裝置間同步你的筆記</a> 瞭解 Obsidian 方面的內容，並查閱 Working Copy 自己的文件瞭解其設定。</p>
+
+      <h2 id="one-method">不要混用同步服務</h2>
+      <p>Obsidian 的頁面有一節標題為「Avoid mixing sync services」（避免混用同步服務）：它說應避免在多個服務之間同步同一個儲存庫，例如同時使用 Obsidian Sync 和 iCloud，以防資料衝突或損毀。除這一說法外，本指南不說明這種情況如何發生或多久發生一次。如果你想更換方式，請先備份，然後按照 <a href="https://obsidian.md/help/sync/switch">切換到 Obsidian Sync</a>.</p>
+
+      <h2 id="find-vault">在「檔案」App 中找到你的儲存庫</h2>
+      <ul>
+        <li><strong>iCloud 儲存庫：</strong> 檔案 → 瀏覽 → iCloud Drive → Obsidian → 你的儲存庫名稱。Obsidian 說這是 iCloud 儲存庫的正確位置。</li>
+        <li><strong>本機儲存庫（例如使用 Obsidian Sync）：</strong> 檔案 → 瀏覽 → 我的 iPhone → Obsidian → 你的儲存庫名稱。</li>
+        <li><strong>Git 儲存庫：</strong> 該儲存庫連結到 Working Copy 的程式庫資料夾；請在 Working Copy 中查看它把程式庫存放在哪裡。</li>
+      </ul>
+      <p>Apple 的指南： <a href="https://support.apple.com/guide/iphone/set-up-icloud-drive-iphbbcf8827d/ios">設定 iCloud Drive</a> 介紹了「檔案」App 中與 iCloud 相關的部分。</p>
+
+      <h2 id="troubleshooting">儲存庫不顯示或檔案遺失</h2>
+      <p>這些檢查項來自 Obsidian 說明。論壇上還有許多其他症狀的回報；請將它們視為使用者回饋，而非已確認的原因。</p>
+      <ul>
+        <li><strong>iCloud 儲存庫不在 <code>iCloud Drive/Obsidian</code>.</strong> Obsidian 說，位於其他位置的儲存庫可能出現同步問題，並且不要使用不帶 App 圖示的一般資料夾。請在「檔案」中檢查路徑。</li>
+        <li><strong>筆記載入緩慢，或手機上缺少檔案。</strong> Obsidian 建議保持儲存庫資料夾處於已下載狀態。請在「檔案」中檢查儲存庫資料夾是否僅存放在 iCloud 而未下載到本機。</li>
+        <li><strong>開啟 Obsidian Sync 時，儲存庫已經在 iCloud 中。</strong> 請按照 <a href="#obsidian-sync">切換步驟</a> ，將其移動到 <code>On My iPhone → Obsidian</code>.</li>
+        <li><strong>Obsidian Sync 對儲存庫位置發出警告。</strong> Obsidian 說，移動之後該警告應不再出現。</li>
+      </ul>
+
+      <h2 id="other-apps">從其他 App 向已同步的儲存庫新增筆記</h2>
+      <p>Obsidian 不必是唯一向你的儲存庫寫入內容的 App。任何透過 iOS「檔案」選擇器儲存檔案的 App 都可以向其中新增 Markdown，前提是該儲存庫資料夾能在選擇器中被選取，且該 App 被允許寫入。請在選擇器中檢查，而不要想當然：如果在那裡無法選擇你的儲存庫，說明該目的地尚未就緒。</p>
+      <p>Vox.md 就是這樣運作的。它把純 Markdown 和附件寫入你選擇的儲存庫資料夾。然後由儲存庫自身的同步（iCloud、Obsidian Sync 或 Git）把筆記送到你的其他裝置。Vox.md 不會連線到 Obsidian Sync 服務，沒有帳號，也不需要 Obsidian 外掛程式。</p>
+      <ol>
+        <li>在 Vox.md 中，選擇一個 Capture Preset 並輕點 <strong>設定目的地</strong>.</li>
+        <li>在「檔案」選擇器中，選擇你的儲存庫資料夾。</li>
+        <li>選擇一個 <strong>新筆記</strong>， <strong>滾動筆記</strong> （例如每日筆記）或 <strong>現有筆記</strong>.</li>
+      </ol>
+      <p>完整說明請參閱 <a href="/zh-hant/blog/voice-notes-to-obsidian-iphone/">將 iPhone 語音筆記儲存到 Obsidian</a>, <a href="/zh-hant/blog/obsidian-quick-capture-iphone/">適用於 Obsidian 的 iPhone 擷取方式</a> 和 <a href="/zh-hant/blog/append-to-obsidian-daily-note-iphone/">附加到每日筆記</a>。有關設定和修復，請參見 <a href="/zh-hant/docs/#getting-started">入門指南</a> 和 <a href="/zh-hant/docs/#troubleshooting">故障排查</a> 文件。錄音和轉錄在裝置上進行；請參見 <a href="/zh-hant/blog/offline-transcription-iphone-markdown/">iPhone 上的離線轉錄</a>.</p>
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">使用 Vox.md 從 iPhone 擷取到已同步的儲存庫</h2>
+        <p>在「檔案」選擇器中選擇你的儲存庫資料夾，傳送一則簡短的測試擷取，並檢查筆記是否出現在 Obsidian 中。</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_zh_hant_7e498a0bbbcd">免費下載 Vox.md</a></p>
+        <p>符合資格的帳號可享 7 天免費試用 · 無需帳號</p>
+      </section>
+
+      <h2 id="faq">常見問題</h2>
+      <h3>iCloud 同步免費嗎？</h3>
+      <p>Obsidian 的說明頁面沒有給出 iCloud 方式的價格。iCloud 本身是 Apple 的服務；請在 <a href="https://support.apple.com/guide/iphone/set-up-icloud-drive-iphbbcf8827d/ios">Apple 支援</a>.</p>
+      <h3>我可以同時使用 Obsidian Sync 和 iCloud 嗎？</h3>
+      <p>不可以。Obsidian 說應避免在多個服務之間同步同一個儲存庫，例如同時使用 Obsidian Sync 和 iCloud。</p>
+      <h3>為什麼我的 iCloud 儲存庫沒有出現？</h3>
+      <p>根據 Obsidian 說明，請檢查它是否位於 <code>iCloud Drive/Obsidian/[Your Vault Name]</code> ，而不是不帶 App 圖示的一般資料夾。</p>
+      <h3>我需要外掛程式才能擷取到儲存庫中嗎？</h3>
+      <p>不需要使用 Vox.md。它會把 Markdown 檔案寫入你透過「檔案」選擇的資料夾。</p>
+      <nav class="toc" aria-label="相關指南">
+        <div class="toc-title">繼續</div>
+        <ul>
+          <li><a href="/zh-hant/blog/voice-notes-to-obsidian-iphone/">將 iPhone 語音筆記儲存到 Obsidian</a></li>
+          <li><a href="/zh-hant/blog/obsidian-quick-capture-iphone/">適用於 Obsidian 的 iPhone 擷取方式</a></li>
+          <li><a href="/zh-hant/blog/append-to-obsidian-daily-note-iphone/">追加到 Obsidian 每日筆記</a></li>
+          <li><a href="/zh-hant/blog/obsidian-daily-note-template/">Obsidian 每日筆記範本</a></li>
+        </ul>
+      </nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/zh-hant/">首頁</a></li>
+        <li><a href="/zh-hant/docs/">文件</a></li>
+        <li><a href="/zh-hant/blog/">指南</a></li>
+        <li><a href="/zh-hant/compare/">比較</a></li>
+        <li><a href="/zh-hant/privacy">隱私</a></li>
+        <li><a href="/zh-hant/terms">條款</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">支援</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_zh_hant_7e498a0bbbcd">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · 本地筆記快速擷取 · 不上傳內容。</div>
+    </div>
+  <details class="language-switcher"><summary>語言</summary><ul><li><a href="/blog/obsidian-sync-iphone/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-sync-iphone/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-sync-iphone/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-sync-iphone/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-sync-iphone/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-sync-iphone/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-sync-iphone/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-sync-iphone/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-sync-iphone/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-sync-iphone/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-sync-iphone/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-sync-iphone/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-sync-iphone/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-sync-iphone/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-sync-iphone/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-sync-iphone/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-sync-iphone/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-sync-iphone/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-sync-iphone/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-sync-iphone/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-sync-iphone/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-sync-iphone/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-sync-iphone/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-sync-iphone/" lang="zh-Hant" hreflang="zh-Hant" aria-current="page">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

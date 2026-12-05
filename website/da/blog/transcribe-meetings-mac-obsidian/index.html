@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="da" dir="ltr" data-search-section="Sektion" data-search-guide="Vejledning" data-search-empty="Ingen resultater for “{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transskribér Mac-møder lokalt ind i Obsidian | Vox.md</title>
+  <meta name="description" content="Optag én apps lyd og din mikrofon som separate spor med Vox.md til Mac, transskribér begge på enheden, og gem en Markdown-note med talermærkater i Obsidian. Ingen mødebot eller konto.">
+  <link rel="canonical" href="https://vox.isolated.tech/da/blog/transcribe-meetings-mac-obsidian/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation til sprogmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Transskribér Mac-møder lokalt ind i Obsidian">
+  <meta property="og:description" content="Optag én apps lyd og din mikrofon som separate spor med Vox.md til Mac, transskribér begge på enheden, og gem en Markdown-note med talermærkater i Obsidian. Ingen mødebot eller konto.">
+  <meta property="og:url" content="https://vox.isolated.tech/da/blog/transcribe-meetings-mac-obsidian/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-11-18">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Transskribér Mac-møder lokalt ind i Obsidian">
+  <meta name="twitter:description" content="Optag én apps lyd og din mikrofon som separate spor med Vox.md til Mac, transskribér begge på enheden, og gem en Markdown-note med talermærkater i Obsidian. Ingen mødebot eller konto.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Transskribér Mac-møder lokalt ind i Obsidian",
+  "description": "Optag én apps lyd og din mikrofon som separate spor med Vox.md til Mac, transskribér begge på enheden, og gem en Markdown-note med talermærkater i Obsidian. Ingen mødebot eller konto.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-11-18",
+  "dateModified": "2026-11-18",
+  "mainEntityOfPage": "https://vox.isolated.tech/da/blog/transcribe-meetings-mac-obsidian/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "da",
+  "name": "Transskribér Mac-møder lokalt ind i Obsidian | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/da/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/da/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Transskribér Mac-møder lokalt ind i Obsidian",
+      "item": "https://vox.isolated.tech/da/blog/transcribe-meetings-mac-obsidian/"
+    }
+  ],
+  "inLanguage": "da",
+  "name": "Transskribér Mac-møder lokalt ind i Obsidian | Vox.md",
+  "description": "Optag én apps lyd og din mikrofon som separate spor med Vox.md til Mac, transskribér begge på enheden, og gem en Markdown-note med talermærkater i Obsidian. Ingen mødebot eller konto."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/transcribe-meetings-mac-obsidian/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Gå til guiden</a>
+<nav aria-label="Primær navigation">
+  <div class="nav-inner">
+    <a href="/da/" class="logo" aria-label="Vox.md forside">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/da/#how">Sådan virker det</a></li>
+      <li><a href="/da/docs/">Dokumentation</a></li>
+      <li><a href="/da/blog/">Guider</a></li>
+      <li><a href="/da/compare/">Sammenlign</a></li>
+      <li><a href="/da/privacy">Privatliv</a></li>
+      <li><a href="/da/terms">Vilkår</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_da_f0ba2ed6ae97">Hent Vox.md</a>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/transcribe-meetings-mac-obsidian/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/transcribe-meetings-mac-obsidian/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/transcribe-meetings-mac-obsidian/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/transcribe-meetings-mac-obsidian/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/transcribe-meetings-mac-obsidian/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/transcribe-meetings-mac-obsidian/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/transcribe-meetings-mac-obsidian/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/transcribe-meetings-mac-obsidian/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/transcribe-meetings-mac-obsidian/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/transcribe-meetings-mac-obsidian/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/transcribe-meetings-mac-obsidian/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/transcribe-meetings-mac-obsidian/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/transcribe-meetings-mac-obsidian/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/transcribe-meetings-mac-obsidian/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/transcribe-meetings-mac-obsidian/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/transcribe-meetings-mac-obsidian/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/transcribe-meetings-mac-obsidian/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/transcribe-meetings-mac-obsidian/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/transcribe-meetings-mac-obsidian/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/transcribe-meetings-mac-obsidian/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/transcribe-meetings-mac-obsidian/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/transcribe-meetings-mac-obsidian/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/transcribe-meetings-mac-obsidian/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/transcribe-meetings-mac-obsidian/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Mac · Møder · Markdown</div>
+        <h1 class="hero-title">Transskribér Mac-møder lokalt ind i Obsidian</h1>
+        <p class="hero-subtitle">Vælg opkaldsappen, optag, stop, og få en Markdown-note i dit vault. Vid, hvad der bliver på din Mac, og hvad der ikke gør.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om denne guide">
+        <dl>
+          <div><dt>Af</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Opdateret</dt><dd><time datetime="2026-11-18">18. november 2026</time></dd></div>
+          <div><dt>Kræver</dt><dd>macOS 14+ · downloadet talemodel · skrivbar vault-mappe</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Transskribér Mac-møder lokalt ind i Obsidian">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Det korte svar</div>
+        <p>Vox.md til Mac kan optage én apps lyd og din mikrofon som separate spor, transskribere begge på din Mac og gemme en Markdown-note med talermærkater i et Obsidian-vault eller en vilkårlig mappe. Der er ingen mødebot og ingen konto. Kommer du fra Otter? Se <a href="/da/compare/otter-ai-alternative/">Otter.ai-alternativ</a> sammenligningen.</p>
+      </div>
+      <p>Denne guide gennemgår én fungerende opsætning, fra en Route, der skriver til <code>Meetings/</code> i dit vault, til en færdig note. Trinnene følger <a href="/da/docs/#mac-meeting">dokumentationen om Mac-mødeoptagelse</a> og appens leverede funktionsmåde. Markdown&#x27;en nedenfor er et illustrativt eksempel, ikke en optagelse af et rigtigt opkald.</p>
+      <nav class="toc" aria-label="I denne guide"><div class="toc-title">I denne guide</div><ol>
+        <li><a href="#requirements">Hvad du skal bruge</a></li>
+        <li><a href="#prepare-route">Gør en mødeRoute klar</a></li>
+        <li><a href="#record">Optag opkaldet</a></li>
+        <li><a href="#stop-transcribe">Stop, transskribér og lever</a></li>
+        <li><a href="#recovery">Hvis optagelsen afbrydes</a></li>
+        <li><a href="#consent">Fortæl folk, at du optager</a></li>
+        <li><a href="#compare">Sammenlign tilgange til mødenoter</a></li>
+        <li><a href="#limitations">Begrænsninger, du bør kende før et langt opkald</a></li>
+      </ol></nav>
+
+      <h2 id="requirements">1. Hvad du skal bruge</h2>
+      <ul>
+        <li><strong>En Mac med macOS 14 eller nyere</strong> med Vox.md Mac-appen, installeret fra samme App Store-side som iPhone-appen.</li>
+        <li><strong>Mikrofonadgang</strong> til Vox.md, så din egen stemme optages.</li>
+        <li><strong>Adgang til skærm- og systemlydoptagelse.</strong> Mødeoptagelse bruger Apples <a href="https://developer.apple.com/documentation/screencapturekit" target="_blank" rel="noopener">ScreenCaptureKit-framework</a> til at optage lyden fra den app, du vælger. Hvis macOS spørger, så tillad det. Du kan gennemgå begge tilladelser i System Settings → Privacy &amp; Security; Apple forklarer indstillingen i <a href="https://support.apple.com/guide/mac-help/control-access-screen-system-audio-recording-mchld6aa7d23/mac" target="_blank" rel="noopener">Styr adgang til skærm- og systemlydoptagelse på Mac</a>.</li>
+        <li><strong>En downloadet Whisper- eller Parakeet-model.</strong> Åbn Mac-skærmen Models, download en model, og angiv transskriptionssproget. <a href="/da/docs/#models">modelreferencen</a> viser størrelser og sprog, og <a href="/da/compare/whisper-vs-parakeet/">Whisper eller Parakeet</a> hjælper dig med at vælge. Whisper kører via <a href="https://github.com/ggml-org/whisper.cpp" target="_blank" rel="noopener">whisper.cpp</a> og Parakeet via <a href="https://github.com/FluidInference/FluidAudio" target="_blank" rel="noopener">FluidAudio</a>.</li>
+        <li><strong>En skrivbar mappe</strong>, såsom dit Obsidian-vault eller en <code>Meetings</code> mappe i det.</li>
+        <li>Skal du bare bruge en almindelig optagelse? Se <a href="/da/blog/record-audio-on-mac/">sådan optager du lyd på en Mac</a>.</li>
+      </ul>
+      <p>Valgfri Apple Intelligence-behandling, som tilstanden Meeting Notes bruger til at omstrukturere transskriptionen, kræver en kompatibel Mac med macOS 26. Uden den bruger Vox.md i stedet en deterministisk formatterer, så Routen virker stadig.</p>
+
+      <h2 id="prepare-route">2. Gør en mødeRoute klar</h2>
+      <p>En Route bestemmer, hvordan en optagelse behandles, og hvor dens Markdown skrives. Nogle Mac-versioner kalder Routes for Capture Presets i Settings.</p>
+      <ol>
+        <li>Åbn Settings i Mac-appen, og opret en ny Route med et navn som <em>Møder</em>.</li>
+        <li>Vælg dit vault som mappe i dens destination. Som notemål skal du vælge <strong>Ny note</strong> så hvert møde får sin egen fil.</li>
+        <li>Angiv en stiskabelon som <code>Meetings/{date}-{hour}{minute}.md</code>. Når tidspunktet er med, holdes to møder samme dag i separate noter. Se <a href="/da/blog/obsidian-capture-templates/">Obsidian-skabeloner til optagelse</a> for flere sti- og token-opskrifter.</li>
+        <li>Vælg en behandlings <strong>tilstand</strong>. <strong>Behold originalen</strong> leverer transskriptionen med talermærkater, som den blev genkendt. <strong>Mødenoter</strong> frembringer en <code>## Notes</code> sektion og, når teksten indeholder handlingspunkter, en <code>## Action Items</code> tjekliste. Vil du også have overskrifter til en dagsorden og beslutninger? <a href="/da/blog/obsidian-meeting-notes-template/">Generér en skabelon til mødenoter</a>.</li>
+        <li>Valgfrit: slå <strong>Identificér talere</strong> til, hvis flere fjernpersoner taler. Talermodellen downloades første gang, denne Route bruger den.</li>
+        <li>Valgfrit: angiv <strong>Gem lyd</strong> for at beholde optagelsen sammen med noten eller i en bilagsmappe. Lad den være slået fra, hvis du kun vil have teksten.</li>
+      </ol>
+
+      <h2 id="record">3. Optag opkaldet</h2>
+      <ol>
+        <li>Deltag i opkaldet i dets egen app: Zoom, Microsoft Teams, FaceTime eller en browser, der kører Google Meet.</li>
+        <li>I Vox.md Capture-vinduet skal du vælge <em>Møder</em> Routen.</li>
+        <li>Skift lydkilden til <strong>Møde</strong>; standarden er <strong>Mikrofon</strong>. Afhængigt af din appversion findes den funktion i Capture-vinduet eller under Capture → Audio Source i menulinjen.</li>
+        <li>Start optagelsen. macOS viser sin indholdsvælger; vælg præcis ét program. Vox.md optager aldrig sin egen lyd. Til et opkald i en browser skal du vælge browseren. Dens lyd optages samlet, så slå lyden fra i andre faner, der afspiller lyd.</li>
+        <li>Mens du optager, viser statuslinjen live-niveaumålere for System og Mic, status for hver kilde og eventuelle optagelsesadvarsler. Tjek, at begge målere bevæger sig, når folk taler.</li>
+      </ol>
+      <p>Mødeoptagelse kan ikke sættes på pause. Mikrofonoptagelser har Pause og Resume, men et møde kører fra start til stop. Du kan heller ikke skifte til en anden app midtvejs; stop i stedet, og start en ny optagelse.</p>
+      <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_f0ba2ed6ae97">Download Vox.md gratis</a></p>
+      <p>Optagelse, transskription og Capture kræver Vox.md Unlimited: et ugentligt eller årligt abonnement med 7 dages gratis prøveperiode for kvalificerede konti eller et enkeltstående livstidskøb. App Store viser din lokale pris.</p>
+
+      <h2 id="stop-transcribe">4. Stop, transskribér og lever</h2>
+      <p>Tryk på Stop, når opkaldet slutter. Vox.md transskriberer de to spor hver for sig på din Mac med den model, du valgte, og fletter dem derefter sammen på en fælles tidslinje. Dit mikrofonspor mærkes <code>You</code>, og programsporet mærkes som en fjerntaler, såsom <code>Speaker 2</code>. Med Keep Original kan et kort møde give en notetekst som dette illustrative eksempel:</p>
+      <pre class="guide-code"><code>You:
+Thanks for joining. Can we start with the launch checklist?
+
+Speaker 2:
+Sure. The release notes are ready, but we still need screenshots.
+
+You:
+I’ll take the screenshots by Friday.</code></pre>
+      <p>Med Identify Speakers slået til forsøger Vox.md at dele fjernsporet op i flere mærkater, såsom <code>Speaker 2</code> og <code>Speaker 3</code>. Disse mærkater er anonyme og efter bedste evne. Hvis genkendelsen ikke kan køre, beholder du den normale transskription, og appen viser hvorfor.</p>
+      <p>Separate spor er grunden til, at <code>You</code> -mærkatet virker. Din stemme kommer fra mikrofonsporet, og de andre deltagere kommer fra appens spor, så Vox.md ikke skal gætte, hvilken side af opkaldet der sagde hvad, ud fra en enkelt blandet optagelse. Mærkater kan stadig være forkerte. For eksempel kan mikrofonen opfange lyd fra dine højttalere, hvis du ikke bruger hovedtelefoner.</p>
+      <p>Hvad der sker derefter, afhænger af den optagelsesindstilling, du valgte, før du startede:</p>
+      <ul>
+        <li><strong>Føj til udkast</strong> lægger transskriptionen i Capture-composeren. Gennemgå og redigér den, og tryk derefter på Command-Return for at sende den gennem Routen.</li>
+        <li><strong>Send med det samme</strong> leverer noten gennem Routen, så snart transskriptionen er færdig.</li>
+      </ul>
+      <p>Transskriptionen følger også dine udklipsholderindstillinger, som enhver anden optagelse. En afspilningsmix af begge spor gemmes som optagelsens lyd, og den gemmes kun sammen med noten, hvis Routens indstilling Save Audio beholder lyd. Åbn noten i Obsidian én gang for at bekræfte, at stien og mærkaterne ser ud, som du forventer.</p>
+
+      <h2 id="recovery">5. Hvis optagelsen afbrydes</h2>
+      <p>Begge spor skrives til disken i holdbare bidder med et genoprettelsesmanifest. Hvis strømmen stopper, mikrofonen tages ud, eller Vox.md tvangsafsluttes, kan de bidder, der er optaget indtil da, stadig færdiggøres og transskriberes. Genoprettelsen kører, når optagekøen genoptages, for eksempel næste gang du åbner Vox.md.</p>
+      <p>En note fra en ufuldstændig optagelse begynder med en advarselslinje, der siger, hvilken del der manglede, så du ved, at transskriptionen kan have huller.</p>
+
+      <h2 id="consent">6. Fortæl folk, at du optager</h2>
+      <p>Love om optagelse og arbejdspladspolitikker varierer efter sted og organisation. Nogle kræver alles samtykke. Fortæl de andre deltagere, at du optager og transskriberer, og få deres samtykke, før du starter. Dette er ikke juridisk rådgivning; tjek de regler, der gælder for dig.</p>
+
+      <h2 id="compare">7. Sammenlign tilgange til mødenoter</h2>
+      <p>Værktøjer til mødenoter falder groft sagt i tre grupper. Produkter er forskellige og ændrer sig, så denne tabel beskriver tilgangene, ikke bestemte produkter. Hvis du sammenligner apps som Granola, Otter eller Fireflies, så tjek hver leverandørs egen dokumentation for, hvor lyd behandles, og hvor noter gemmes.</p>
+      <p class="guide-table-hint">På en lille skærm kan du stryge tabellen til siden for at sammenligne tilgangene.</p>
+      <div class="guide-comparison" role="region" aria-label="Sammenligning af tilgange til mødenoter; rul vandret på små skærme" tabindex="0">
+        <table class="comparison">
+          <caption>Generelle tilgange, gennemgået 18. november 2026</caption>
+          <thead><tr><th scope="col">Spørgsmål</th><th scope="col">Bot-notetaker</th><th scope="col">Cloud-app uden bot</th><th scope="col">Vox.md lokal optagelse</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Hvordan den deltager</th><td>En bot deltager i opkaldet som deltager</td><td>En app på din computer optager opkaldet</td><td>Mac-appen optager én apps lyd og din mikrofon</td></tr>
+            <tr><th scope="row">Hvor lyden behandles</td><td>Som regel på leverandørens servere</td><td>Som regel på leverandørens servere</td><td>På din Mac</td></tr>
+            <tr><th scope="row">Hvor noterne findes</td><td>Som regel i leverandørens arbejdsområde</td><td>Som regel i leverandørens arbejdsområde</td><td>Markdown-filer i en mappe, du vælger</td></tr>
+            <tr><th scope="row">Konto</th><td>Kræves som regel</td><td>Kræves som regel</td><td>Kræves ikke</td></tr>
+            <tr><th scope="row">Prismodel</td><td>Tjek leverandørens prisside</td><td>Tjek leverandørens prisside</td><td>Ugentligt eller årligt abonnement med 7 dages gratis prøveperiode eller et enkeltstående livstidskøb</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Cloud-værktøjer kan tilbyde funktioner, som en lokal app ikke har, såsom delte arbejdsområder eller opsummeringer på tværs af mange møder. Vælg ud fra, hvor du vil have lyden behandlet, og hvor du vil have noterne til sidst.</p>
+
+      <h2 id="limitations">8. Begrænsninger, du bør kende før et langt opkald</h2>
+      <ul>
+        <li><strong>Én app pr. optagelse.</strong> Mødeoptagelse optager ét enkelt program plus din mikrofon.</li>
+        <li><strong>Mærkater er efter bedste evne.</strong> Talermærkater afhænger af ren, separat lyd, og talergenkendelse kan slå stemmer sammen eller dele dem.</li>
+        <li><strong>Kvaliteten afhænger af modellen og sproget.</strong> Større modeller bruger mere lagerplads og tid. Gennemgå vigtige formuleringer mod lyden, før du stoler på dem.</li>
+        <li><strong>Optagelse kræver Vox.md Unlimited.</strong> Berettigede konti får en gratis prøveperiode på 7 dage; se <a href="/da/docs/#pricing-limits">abonnementer og priser</a>.</li>
+        <li><strong>Nogle ting forlader din Mac.</strong> Optagelse og transskription bliver på enheden, og lyd uploades ikke til transskription. Download af en Whisper- eller Parakeet-model kontakter Hugging Face, som beskrevet i <a href="/da/privacy#third-party-services">privatlivspolitikken</a>, og talermodellen er også en engangsdownload. Hvis dit vault synkroniserer med iCloud Drive eller Obsidian Sync, synkroniseres den færdige note efter den tjenestes vilkår. Vox.md skriver filer; synkronisering er dit valg.</li>
+      </ul>
+      <p>Leder du efter en hurtig måde at skrive med stemmen på i stedet? Mac&#x27;ens <strong>Transskribér til udklipsholder</strong> -tastegenvej kopierer en lokal transskription, så du kan indsætte den i en vilkårlig app uden at oprette en note; se <a href="/da/blog/dictation-on-mac/">diktering på Mac</a> og <a href="/da/docs/#mac-keybinds">globale tastaturgenveje</a>.</p>
+      <p>Har du allerede en optagelse? <a href="/da/blog/transcribe-audio-file-mac/">Transskribér en lydfil på Mac.</a> Har du allerede en transskription fra Zoom eller Teams som en .srt- eller .vtt-fil? <a href="/da/blog/srt-vtt-to-text-markdown/">SRT- og VTT-til-Markdown-konverteren</a> gør den til en note i din browser.</p>
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Dine møder,<br>som filer, du selv ejer.</h2>
+        <p>Prøv et kort testopkald med en kollega, der har sagt ja til det, og tjek derefter Markdown-noten i dit vault.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_f0ba2ed6ae97">Download Vox.md gratis</a></p>
+        <p>7 dages gratis prøveperiode · ingen konto påkrævet</p>
+      </section>
+      <nav class="toc" aria-label="Relaterede guider" id="related"><div class="toc-title">Fortsæt din opsætning</div><ul>
+        <li><a href="/da/blog/transcribe-interview/">Optager du et en-til-en-interview? Metode, samtykke og gennemgang</a></li>
+        <li><a href="/da/docs/#mac-meeting">Reference for Mac-mødeoptagelse</a></li>
+        <li><a href="/da/docs/#models">Talemodeller og sprog</a></li>
+        <li><a href="/da/blog/obsidian-capture-templates/">Opskrifter på stier og skabeloner</a></li>
+        <li><a href="/da/blog/voice-notes-to-obsidian-iphone/">Gem stemmenoter fra iPhone i Obsidian</a></li>
+        <li><a href="/da/blog/offline-transcription-iphone-markdown/">Gør lokal transskription og en Markdown-destination klar</a></li>
+        <li><a href="/da/compare/vox-md-vs-obsidian-quick-capture/">Sammenlign Vox.md med Obsidian Quick Capture</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/da/">Forside</a></li>
+        <li><a href="/da/docs/">Dokumentation</a></li>
+        <li><a href="/da/blog/">Guider</a></li>
+        <li><a href="/da/compare/">Sammenlign</a></li>
+        <li><a href="/da/privacy">Privatliv</a></li>
+        <li><a href="/da/terms">Vilkår</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_f0ba2ed6ae97">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Hurtig optagelse til lokale noter · Ingen upload af indhold.</div>
+    </div>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/transcribe-meetings-mac-obsidian/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/transcribe-meetings-mac-obsidian/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/transcribe-meetings-mac-obsidian/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/transcribe-meetings-mac-obsidian/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/transcribe-meetings-mac-obsidian/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/transcribe-meetings-mac-obsidian/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/transcribe-meetings-mac-obsidian/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/transcribe-meetings-mac-obsidian/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/transcribe-meetings-mac-obsidian/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/transcribe-meetings-mac-obsidian/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/transcribe-meetings-mac-obsidian/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/transcribe-meetings-mac-obsidian/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/transcribe-meetings-mac-obsidian/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/transcribe-meetings-mac-obsidian/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/transcribe-meetings-mac-obsidian/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/transcribe-meetings-mac-obsidian/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/transcribe-meetings-mac-obsidian/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/transcribe-meetings-mac-obsidian/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/transcribe-meetings-mac-obsidian/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/transcribe-meetings-mac-obsidian/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/transcribe-meetings-mac-obsidian/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/transcribe-meetings-mac-obsidian/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/transcribe-meetings-mac-obsidian/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/transcribe-meetings-mac-obsidian/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="da" dir="ltr" data-search-section="Sektion" data-search-guide="Vejledning" data-search-empty="Ingen resultater for “{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian-skabeloner til opfangning af indbakke, journal og opgaveliste | Vox.md</title>
+  <meta name="description" content="Kopiér Markdown-strukturer, og konfigurér Vox.md-præfikser til en Obsidian-indbakke, en daglig dagbog og en opgaveliste. Inkluderer stiopskrifter, tidsstempel-tokens og eksempler på output.">
+  <link rel="canonical" href="https://vox.isolated.tech/da/blog/obsidian-capture-templates/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation til sprogmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian-optagelsesskabeloner til en indbakke, en dagbog og en opgaveliste">
+  <meta property="og:description" content="Kopiér Markdown-strukturer, og konfigurér Vox.md-præfikser til en Obsidian-indbakke, en daglig dagbog og en opgaveliste. Inkluderer stiopskrifter, tidsstempel-tokens og eksempler på output.">
+  <meta property="og:url" content="https://vox.isolated.tech/da/blog/obsidian-capture-templates/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-10-26">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian-optagelsesskabeloner til en indbakke, en dagbog og en opgaveliste">
+  <meta name="twitter:description" content="Kopiér Markdown-strukturer, og konfigurér Vox.md-præfikser til en Obsidian-indbakke, en daglig dagbog og en opgaveliste. Inkluderer stiopskrifter, tidsstempel-tokens og eksempler på output.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidian-optagelsesskabeloner til en indbakke, en dagbog og en opgaveliste",
+  "description": "Kopiér Markdown-strukturer, og konfigurér Vox.md-præfikser til en Obsidian-indbakke, en daglig dagbog og en opgaveliste. Inkluderer stiopskrifter, tidsstempel-tokens og eksempler på output.",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-10-26",
+  "dateModified": "2026-10-26",
+  "mainEntityOfPage": "https://vox.isolated.tech/da/blog/obsidian-capture-templates/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "da",
+  "name": "Obsidian-skabeloner til opfangning af indbakke, journal og opgaveliste | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/da/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/da/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian-optagelsesskabeloner til en indbakke, en dagbog og en opgaveliste",
+      "item": "https://vox.isolated.tech/da/blog/obsidian-capture-templates/"
+    }
+  ],
+  "inLanguage": "da",
+  "name": "Obsidian-skabeloner til opfangning af indbakke, journal og opgaveliste | Vox.md",
+  "description": "Kopiér Markdown-strukturer, og konfigurér Vox.md-præfikser til en Obsidian-indbakke, en daglig dagbog og en opgaveliste. Inkluderer stiopskrifter, tidsstempel-tokens og eksempler på output."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-capture-templates/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-capture-templates/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Gå til guiden</a>
+<nav aria-label="Primær navigation">
+  <div class="nav-inner">
+    <a href="/da/" class="logo" aria-label="Vox.md forside">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/da/#how">Sådan virker det</a></li>
+      <li><a href="/da/docs/">Dokumentation</a></li>
+      <li><a href="/da/blog/">Guider</a></li>
+      <li><a href="/da/compare/">Sammenlign</a></li>
+      <li><a href="/da/privacy">Privatliv</a></li>
+      <li><a href="/da/terms">Vilkår</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_da_32fa42cf87f1">Hent Vox.md</a>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/obsidian-capture-templates/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-capture-templates/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-capture-templates/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-capture-templates/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/obsidian-capture-templates/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-capture-templates/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-capture-templates/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-capture-templates/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-capture-templates/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-capture-templates/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-capture-templates/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-capture-templates/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-capture-templates/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-capture-templates/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-capture-templates/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-capture-templates/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-capture-templates/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-capture-templates/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-capture-templates/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-capture-templates/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-capture-templates/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-capture-templates/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-capture-templates/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-capture-templates/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · Capture-skabeloner · Markdown</div>
+        <h1 class="hero-title">Obsidian-optagelsesskabeloner til en indbakke, en dagbog og en opgaveliste</h1>
+        <p class="hero-subtitle">Brug et lille sæt forudsigelige formater. Tilpas note, overskrift og indførselsstil til den slags tanke, du gemmer.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om denne guide">
+        <dl>
+          <div><dt>Af</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Opdateret</dt><dd><time datetime="2026-10-26">26. oktober 2026</time></dd></div>
+          <div><dt>Kræver</dt><dd>Konfigureret Vox.md-destination</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian-optagelsesskabeloner til en indbakke, en dagbog og en opgaveliste">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Det korte svar</div>
+        <p>Start med tre enkle opskrifter: et punkt under Inbox, en journalindførsel med tidsstempel og et afkrydsningsfelt under Tasks. Konfigurer destination og indførselspræfiks i en Vox.md Capture Preset. Behold din eksisterende sti til daglige noter, og vælg ét sted til hver formateringsmarkør. Hvis du hellere vil tilføje fra et link eller en genvej, se <a href="/da/blog/obsidian-uri-builder/">Obsidian URI-bygger</a> bygger <code>obsidian://</code> linket.</p>
+      </div>
+      <p>Eksemplerne nedenfor er almindelige Markdown-strukturer og preset-indstillinger, ikke filer, der automatisk importerer en Vox.md-preset. Indsæt en notestruktur i en note efter behov; angiv sti- og præfiksindstillinger i destinationseditoren. De viste resultater er illustrative.</p>
+      <nav class="toc" aria-label="I denne guide"><div class="toc-title">I denne guide</div><ol>
+        <li><a href="#inbox">En enkel opfangningsindbakke</a></li>
+        <li><a href="#journal">En daglig journal med tidsstempler</a></li>
+        <li><a href="#tasks">En kompakt opgaveliste</a></li>
+        <li><a href="#tokens">Brug den rigtige token-syntaks</a></li>
+        <li><a href="#check">Tjek resultatet, før du genbruger en preset</a></li>
+      </ol></nav>
+
+      <h2 id="inbox">Opskrift 1: en enkel opfangningsindbakke</h2>
+      <p>Brug et Existing Note-mål såsom <code>Inbox.md</code>, eller en daglig Rolling Note, hvis du vil have en ny indbakkefil hver dag. Vælg Heading-placering under en Inbox-overskrift på niveau to og indsættelse til sidst i det afsnit.</p>
+      <p>En minimal notestruktur er:</p>
+      <pre class="guide-code"><code>## Inbox</code></pre>
+      <p>Vælg Keep Original-behandling. I destinationens indførselsformatering sætter du præfikset til en bindestreg efterfulgt af et mellemrum:</p>
+      <pre class="guide-code"><code>- </code></pre>
+      <p>En kort opfangning med “Review the draft outline” kan så give:</p>
+      <pre class="guide-code"><code>## Inbox
+- Review the draft outline</code></pre>
+      <p>Angiv præfikset i indstillingen, ikke i hver opfanget tanke. Hvis din opfangede tekst allerede starter med et punkttegn, så tjek outputtet i stedet for blindt at tilføje endnu en markør. Ved manglende overskrifter vælger du Create Heading eller Show Error efter ønske.</p>
+
+      <h2 id="journal">Opskrift 2: en daglig journal med tidsstempler</h2>
+      <p>Brug en daglig Rolling Note, og følg den filnavnekonvention, din vault allerede bruger. Til filer som <code>Journal/2026-10-26.md</code>er et stimønster <code>Journal/{period}.md</code> med den daglige periode. Vælg en Journal-overskrift på niveau to og indsættelse til sidst i dens afsnit.</p>
+      <p>Lad den opfangede tekst være uændret, og brug dette indførselspræfiks til et kompakt tidsstempel:</p>
+      <pre class="guide-code"><code>- **{hour}:{minute}** </code></pre>
+      <p>For en opfangning kl. 14:05 ser et illustrativt afsnit sådan ud:</p>
+      <pre class="guide-code"><code>## Journal
+- **14:05** A short walk helped me settle on the next step.</code></pre>
+      <p>Time- og minut-tokens udvides af Vox.md’s indførselsformatering. En skabelonfil på noteniveau kan levere de omgivende overskrifter, mens indførselspræfikset formaterer hver opfangning. Hold de to ansvarsområder adskilt, så senere indførsler ikke igen og igen indsætter hele strukturen til den daglige note.</p>
+      <p>For at generere skabelonen til den daglige note og tjekke dit datoformat, brug <a href="/da/blog/obsidian-daily-note-template/">generatoren til skabelon for dagnoter</a>. Hvis du vil bygge en hel stemmejournal omkring denne opskrift, se <a href="/da/blog/private-voice-journal-iphone/">før en privat taledagbog på iPhone</a>. Hvis din journal er på papir, <a href="/da/blog/handwritten-notes-to-obsidian-iphone/">fotografer siderne og send teksten til den samme note</a>.</p>
+      <p>For detaljeret konfiguration af ruter, se <a href="/da/blog/append-to-obsidian-daily-note-iphone/">stier til daglige noter og overskriftsplacering</a>.</p>
+      <figure class="guide-figure">
+        <img src="/screenshots/optimized/01-route-heading-light-640.webp" alt="Vox.md-destinationseditor til indstilling af notemål og overskriftsplacering" width="1206" height="2622" loading="lazy" decoding="async">
+        <figcaption>Konfigurer målet og indførselsformateringen i presettens destination. En tilsidesættelse for én opfangning ændrer ikke disse gemte standarder.</figcaption>
+      </figure>
+
+      <h2 id="tasks">Opskrift 3: en kompakt opgaveliste</h2>
+      <p>Vælg en Existing Note eller en daglig Rolling Note med en Tasks-overskrift på niveau to. Til korte, indtastede opgaver uden tekstbehandling bruger du Keep Original og dette præfiks:</p>
+      <pre class="guide-code"><code>- [ ] </code></pre>
+      <p>To opfangninger kan så danne:</p>
+      <pre class="guide-code"><code>## Tasks
+- [ ] Review the draft outline
+- [ ] Send the reading list</code></pre>
+      <p>Hvis du i stedet aktiverer Todo Checklist-behandling, lad behandlingen styre afkrydsningsmarkørerne. Konfigurer ikke også et dobbelt afkrydsningspræfiks. Behandling af indtastet og blandet tekst er en separat tilvalgt funktion; stemmebehandling og en indtastet composer er ikke udskiftelige indstillinger.</p>
+      <p>For at omdanne en eksisterende liste til <code>- [ ]</code> -opgaver, med indrykning og en valgfri forfaldsdato, indsæt den i <a href="/da/blog/markdown-checklist-maker/">Markdown-tjeklistegeneratoren</a>.</p>
+      <p>En opgave er kun nyttig, hvis ordene er rigtige. Ved stemmeopfangninger bør du gennemgå transskriptionen, når en genkendelsesfejl kan ændre instruktionen. <a href="/da/blog/voice-notes-to-obsidian-iphone/">iPhone-stemmeguiden</a> forklarer Add to Draft og Send Immediately.</p>
+      <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_32fa42cf87f1">Download Vox.md gratis</a></p>
+      <p>Optagelse, transskription og Capture kræver Vox.md Unlimited: et ugentligt eller årligt abonnement med 7 dages gratis prøveperiode for kvalificerede konti eller et enkeltstående livstidskøb. App Store viser din lokale pris.</p>
+
+      <h2 id="tokens">Brug den rigtige token-syntaks</h2>
+      <p>Vox.md’s sti- og indførselsindstillinger bruger tokens såsom <code>{period}</code>, <code>{date}</code>, <code>{hour}</code> og <code>{minute}</code>. Disse eksempler er ikke Obsidian Core Templates- eller Templater-udtryk. Brug et skabelonsystems egen syntaks i det systems indstillinger; <a href="/da/blog/obsidian-templater/">Obsidian Templater-snydeark</a> dækker Templaters <code>&lt;% %&gt;</code> -kommandoer.</p>
+      <p>Brug <code>{hour}:{minute}</code> til det kolonseparerede klokkeslæt, der vises her. Vox.md’s <code>{time}</code> -token er en kompakt tidsværdi, så den bør ikke indsættes i opskriften med den antagelse, at den har samme visning.</p>
+      <p>Opfanget indhold er ikke en skabelonredigering. Et token skrevet i en tanke kan forblive som ren tekst; konfigurer tokenudvidelse i destinationens understøttede formateringsindstillinger. Se <a href="/da/docs/#placement-templates">token- og skabelonreferencen</a> for de tilgængelige felter.</p>
+      <p>Hvis du tilføjer YAML-metadata, så skeln mellem frontmatter på noteniveau og felter, der er beregnet til hver indførsel i en rolling note. En egenskab på hele filen er ikke automatisk en separat egenskab for hver journalindførsel. Start uden ekstra metadata, og tilføj dem, når du ved, hvordan du vil forespørge på dem. <a href="/da/blog/obsidian-properties-generator/">Generatoren og kontrollen til egenskaber</a> bygger gyldig YAML til de metadata, du vælger.</p>
+
+      <h2 id="check">Tjek resultatet, før du genbruger en preset</h2>
+      <ol>
+        <li>Bekræft, at destinationsvisningen svarer til den tilsigtede fil.</li>
+        <li>Send en kort indtastet opfangning med den valgte preset.</li>
+        <li>Åbn filen i Obsidian, og tjek overskriften og præfikset.</li>
+        <li>Send en anden opfangning, og tjek rækkefølge, mellemrum og gentagne markører.</li>
+        <li>Først derefter tilføjer du tale, vedhæftninger, valgfri behandling eller metadata.</li>
+      </ol>
+      <p>Til møder giver en New Note-sti såsom <code>Meetings/{date}-{hour}{minute}.md</code> hvert opkald sin egen fil; se <a href="/da/blog/transcribe-meetings-mac-obsidian/">transskriber Mac-møder til Obsidian</a>. For at tilføje overskrifter til dagsorden og beslutninger i disse noter, <a href="/da/blog/obsidian-meeting-notes-template/">generer en skabelon til mødenoter</a>.</p>
+      <p>Disse opskrifter kan sameksistere i én daglig fil under separate overskrifter. Til en tilgængelig mappe kan den samme preset også modtage en transskription leveret fra <a href="/da/blog/apple-watch-obsidian-voice-notes/">Watch-til-iPhone-opfangningsworkflowet</a>. Husk mappetilladelser og filudbyderens tilgængelighed, når en opfangning forbliver afventende.</p>
+      <p>Fremhæv et resumé eller en advarsel i en opfanget note med en callout; <a href="/da/blog/obsidian-callout-generator/">Obsidian callout-generatoren</a> bygger den Markdown, du kan indsætte.</p>
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Hold formatet forudsigeligt.<br>Giv plads til tanken.</h2>
+        <p>Start med én overskrift og ét præfiks. Tilføj mere struktur, først når den hjælper dig med at bruge den opfangede note.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_32fa42cf87f1">Download Vox.md gratis</a></p>
+      </section>
+      <nav class="toc" aria-label="Relaterede guider"><div class="toc-title">Fortsæt din opsætning</div><ul>
+        <li><a href="/da/blog/append-to-obsidian-daily-note-iphone/">Konfigurer routing til daglige noter</a></li>
+        <li><a href="/da/blog/save-links-photos-obsidian-iphone/">Behold fotos, scanninger og links sammen med en note</a></li>
+        <li><a href="/da/blog/obsidian-quick-capture-iphone/">Vælg en opfangningsmetode</a></li>
+        <li><a href="/da/blog/brain-dump-app-iphone/">Brain dump med stemmen til et indbakkeafsnit</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/da/">Forside</a></li>
+        <li><a href="/da/docs/">Dokumentation</a></li>
+        <li><a href="/da/blog/">Guider</a></li>
+        <li><a href="/da/compare/">Sammenlign</a></li>
+        <li><a href="/da/privacy">Privatliv</a></li>
+        <li><a href="/da/terms">Vilkår</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_32fa42cf87f1">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Hurtig optagelse til lokale noter · Ingen upload af indhold.</div>
+    </div>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/obsidian-capture-templates/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-capture-templates/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-capture-templates/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-capture-templates/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/obsidian-capture-templates/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-capture-templates/" lang="es" hreflang="es">Español</a></li><li><a href="/fr/blog/obsidian-capture-templates/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-capture-templates/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-capture-templates/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-capture-templates/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-capture-templates/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-capture-templates/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-capture-templates/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-capture-templates/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-capture-templates/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-capture-templates/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-capture-templates/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-capture-templates/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-capture-templates/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-capture-templates/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-capture-templates/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-capture-templates/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-capture-templates/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-capture-templates/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

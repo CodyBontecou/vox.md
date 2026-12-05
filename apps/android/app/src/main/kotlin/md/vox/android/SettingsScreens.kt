@@ -323,6 +323,7 @@ internal fun SettingsScreen(
     val context = LocalContext.current
     val speechModels by remember(context) { SpeechModelManager.get(context) }.state.collectAsStateWithLifecycle()
     val keyboardPreferences = remember(context) { context.getSharedPreferences("vox-settings", android.content.Context.MODE_PRIVATE) }
+    var showsChangelog by rememberSaveable { mutableStateOf(false) }
     var keyboardHaptics by rememberSaveable {
         mutableStateOf(keyboardPreferences.getBoolean("keyboard-haptics", true))
     }
@@ -448,7 +449,10 @@ internal fun SettingsScreen(
                 SettingsActionRow(voxUiText("Send Feedback")) { sendFeedback(context) }
                 SignalRowDivider()
                 SettingsActionRow(voxUiText("Rate Vox.md on Google Play")) { PlayReviews.openListing(context) }
+                SignalRowDivider()
+                SettingsActionRow(voxUiText("What's New"), Modifier.testTag("settings_whats_new")) { showsChangelog = true }
             }
+            if (showsChangelog) ChangelogHistorySheet(onDismiss = { showsChangelog = false })
             SettingsSignalGroup(voxUiText("Debug")) {
                 SettingsNavigationRow(
                     title = voxUiText("View Debug Log"),
@@ -1118,8 +1122,8 @@ internal fun SettingsValueRow(title: VoxUiText, value: String) {
 }
 
 @Composable
-internal fun SettingsActionRow(title: VoxUiText, onClick: () -> Unit) {
-    SignalActionRow(title.localized(), onClick)
+internal fun SettingsActionRow(title: VoxUiText, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    SignalActionRow(title.localized(), onClick, modifier)
 }
 
 @Composable

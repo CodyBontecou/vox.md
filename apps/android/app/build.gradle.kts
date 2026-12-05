@@ -12,6 +12,23 @@ val releaseSigningEnvironment = mapOf(
 )
 val hasCompleteReleaseSigning = releaseSigningEnvironment.values.all { !it.isNullOrBlank() }
 
+// Optional release-version override; see defaultConfig. Both properties or neither.
+data class ReleaseVersionOverride(val code: Int?, val name: String?)
+val releaseVersionOverride = run {
+    val code = providers.gradleProperty("voxVersionCode").orNull?.takeIf { it.isNotBlank() }
+    val name = providers.gradleProperty("voxVersionName").orNull?.takeIf { it.isNotBlank() }
+    check((code == null) == (name == null)) { "set both voxVersionCode and voxVersionName, or neither" }
+    if (code != null && name != null) {
+        val parsed = requireNotNull(code.toIntOrNull()?.takeIf { it in 1 until 1_000_000 }) {
+            "voxVersionCode must be an integer from 1 to 999999 (Wear adds 1,000,000): $code"
+        }
+        require(Regex("""\d+\.\d+\.\d+""").matches(name)) { "voxVersionName must be MAJOR.MINOR.PATCH: $name" }
+        ReleaseVersionOverride(parsed, name)
+    } else {
+        ReleaseVersionOverride(null, null)
+    }
+}
+
 val physicalProvenance by tasks.registering(Exec::class) {
     val script = rootProject.file("scripts/physical_capture_provenance.py")
     inputs.file(script)
@@ -34,6 +51,11 @@ android {
         applicationId = "md.vox.android"
         versionCode = 10
         versionName = "3.0.4"
+        // The Android Play release workflow sets the version from its inputs
+        // (-PvoxVersionCode / -PvoxVersionName) instead of a bump commit. Unset, the committed
+        // values above apply, so local and tag-release builds are unchanged.
+        releaseVersionOverride.code?.let { versionCode = it }
+        releaseVersionOverride.name?.let { versionName = it }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     packaging.jniLibs.excludes += setOf(
@@ -73,6 +95,8 @@ android {
     sourceSets.getByName("androidTest").assets.srcDir(rootProject.projectDir.parentFile.parentFile.resolve("evaluations/local-intelligence/v1"))
     sourceSets.getByName("debug").assets.directories.add(layout.buildDirectory.dir("generated/physical-provenance").get().asFile.path)
     sourceSets.getByName("main").jniLibs.srcDir(layout.buildDirectory.dir("generated/intelligence-jni").get().asFile)
+    sourceSets.getByName("main").assets.directories.add("build/generated/assets/changelog")
+    sourceSets.getByName("debug").assets.directories.add("build/generated/assets/changelogFixture")
     sourceSets.getByName("main").res.directories.add("build/generated/res/geistFonts")
     sourceSets.getByName("main").res.directories.add("build/generated/res/launcherIcons")
 }
@@ -113,6 +137,40 @@ val syncGeistFonts by tasks.registering(Sync::class) {
     from(fontRoot.resolve("GeistMono-Regular.ttf")) { rename { "geist_mono_regular.ttf" } }
     from(fontRoot.resolve("GeistMono-Medium.ttf")) { rename { "geist_mono_medium.ttf" } }
     into(layout.buildDirectory.dir("generated/res/geistFonts/font"))
+}
+
+val syncChangelogAssets by tasks.registering(Sync::class) {
+    group = "build setup"
+    description = "Packages the Android CHANGELOG.android.md (and translations) plus the media it references for What's New."
+    val androidRoot = rootProject.projectDir
+    val repositoryRoot = androidRoot.parentFile.parentFile
+    // CHANGELOG.android.md -> CHANGELOG.md, CHANGELOG.android.de.md -> CHANGELOG.de.md (the loader's names).
+    val changelogName = Regex("""CHANGELOG\.android(\.[A-Za-z-]+)?\.md""")
+    val changelogs = androidRoot.listFiles { file -> file.name.matches(changelogName) }.orEmpty()
+    // `![alt](path "flags")` lines: copy just the files the changelog shows (paths relative to the repo root).
+    val mediaPaths = changelogs.flatMap { file ->
+        Regex("""!\[[^\]]*\]\(\s*<?([^\s)"<>]+)""").findAll(file.readText()).map { it.groupValues[1] }.toList()
+    }.filterNot { it.contains("..") || it.contains("://") }.distinct()
+    inputs.files(changelogs)
+    from(androidRoot) {
+        include(changelogs.map { it.name })
+        rename { name -> changelogName.matchEntire(name)?.let { "CHANGELOG" + it.groupValues[1] + ".md" } ?: name }
+    }
+    mediaPaths.forEach { path ->
+        from(repositoryRoot.resolve(path)) { into(path.substringBeforeLast('/', "")) }
+    }
+    into(layout.buildDirectory.dir("generated/assets/changelog/changelog"))
+}
+
+// Debug builds only: a QA fixture changelog with a video (the Android changelog has no media), so
+// the e2e test can cover the media toggle and Media switch. Release assets never contain it.
+val syncChangelogDebugFixture by tasks.registering(Sync::class) {
+    group = "build setup"
+    description = "Packages the debug-only What's New media fixture."
+    val repositoryRoot = rootProject.projectDir.parentFile.parentFile
+    from(file("src/debug/changelog-fixture")) { include("CHANGELOG.md") }
+    from(repositoryRoot.resolve("Voxboard/ReleaseNotes")) { include("voxboard-watch-notelet-square-mobile.mp4") }
+    into(layout.buildDirectory.dir("generated/assets/changelogFixture/changelog-fixture"))
 }
 
 // ScrawlKit in debug builds: hold three fingers to record the screen, your voice and touches and
@@ -191,7 +249,7 @@ val generateRuntimeLocalizations by tasks.registering(Exec::class) {
 }
 
 tasks.named("preBuild") {
-    dependsOn(generateRuntimeLocalizations, syncGeistFonts, generateLauncherIcons)
+    dependsOn(generateRuntimeLocalizations, syncGeistFonts, generateLauncherIcons, syncChangelogAssets, syncChangelogDebugFixture)
 }
 
 val validateDebugArtifacts by tasks.registering(Exec::class) {

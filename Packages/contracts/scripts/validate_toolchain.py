@@ -574,6 +574,9 @@ def main(argv=None):
     for workflow_label, workflow_text in (
         ("Android CI", workflow),
         ("Contracts CI", (root / ".github/workflows/contracts-ci.yml").read_text()),
+        ("Android Release", (root / ".github/workflows/android-release.yml").read_text()),
+        ("Android Play release", (root / ".github/workflows/android-play-release.yml").read_text()),
+        ("Android release toolchain action", (root / ".github/actions/android-release-toolchain/action.yml").read_text()),
     ):
         actions = re.findall(r"^\s*uses:\s*[^@\s]+@([^\s#]+)", workflow_text, flags=re.MULTILINE)
         if not actions:

@@ -1,0 +1,95 @@
+# Issue #256: beside the "Destination Not Configured" banner the thumb rail
+# ran out of room, the routes shrank under the actions and the top route tile
+# was cut off against New note: the two stacks looked like overlapping layers.
+# The rail keeps one column of whole pieces: it drops its captions, then
+# shows the routes in a window of whole tiles (#239), and only when not even
+# one tile fits does the whole column scroll as one, anchored at Speak.
+# Covers: the banner state with five routes (the four demo routes plus
+#   "Unconfigured", which has no destination) and every rail action. The
+#   rail's DEBUG layout check reads "none" (no cut-off tile, nothing
+#   overlapping; accessibility frames ignore scroll clipping, so a plain
+#   `visible` check cannot prove this), New note and Aa are present, the
+#   selected Unconfigured tile is in the rail.
+#   Device-independent: no coordinate steps, so it runs on any iPhone size.
+#   Switching routes from the rail is covered by ios-thumb-layout.yaml (a
+#   coordinate tap tuned for iPhone 17); the runner's tree cannot tap a tile
+#   by name.
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) whose App Group works (ad-hoc signed or properly
+#   signed; CODE_SIGNING_ALLOWED=NO has none and the demo seed cannot save
+#   routes) and microphone access already granted.
+#   `-VoxScreenshotReset` wipes app data, `-VoxAdaptiveSeedDemo` installs the
+#   demo vault and its four routes, and `-VoxDebugSeedUnconfiguredRoute` adds
+#   the "Unconfigured" Route (no destination, no endpoint) and selects it, so
+#   the banner stays up.
+# Side effects: resets the app's data on every run; ends on the Unconfigured
+#   Route. Nothing is sent.
+# Selectors: the runner's directive tree carries none of the capture controls
+#   (as in ios-thumb-layout.yaml), so checks are raw `tool: await-ui-element`
+#   steps on ids and fixed route names.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) on the Unconfigured Route, thumb layout, rail on
+      the right. Expect the banner and a rail with whole tiles and no overlap
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedUnconfiguredRoute
+          - -capture.routes.sideRail.v1
+          - right
+          - -AppleLanguages
+          - (en)
+          - -AppleLocale
+          - en_US
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Unconfigured
+      textMatch: equals
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_destination_banner
+      timeoutMs: 10000
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_thumb_rail_layout_check
+      expectedText: Rail layout check none
+      textMatch: equals
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_new_note
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_markdown_mode
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Unconfigured
+        role: button
+      timeoutMs: 10000
