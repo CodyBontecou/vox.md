@@ -1,6 +1,9 @@
 package md.vox.android
 
 import md.vox.android.capturedomain.CaptureDrainSummary
+import md.vox.android.capturedomain.CaptureHistoryItem
+import md.vox.android.capturedomain.CaptureState
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -14,8 +17,12 @@ class CaptureDrainWorkerTest {
     }
 
     @Test
-    fun retriesWhenQueueIsStillNonEmptyAfterPass() {
-        assertTrue(shouldRetryCaptureDrain(CaptureDrainSummary(16, 16, 0, 0, 0, remaining = 3)))
-        assertFalse(shouldRetryCaptureDrain(CaptureDrainSummary(16, 16, 0, 0, 0, remaining = 0)))
+    fun queueStillNonEmptyAfterDrainIsCountedAsResumable() {
+        fun item(state: CaptureState) = CaptureHistoryItem(
+            requestID = state.name, createdAtEpochMillis = 0, updatedAtEpochMillis = 0,
+            state = state, attemptCount = 0, title = null, snippet = null, logicalPath = null,
+        )
+        assertEquals(0, resumableCaptureCount(listOf(item(CaptureState.COMPLETED), item(CaptureState.NEEDS_PERMISSION))))
+        assertEquals(2, resumableCaptureCount(listOf(item(CaptureState.QUEUED), item(CaptureState.PREPARING), item(CaptureState.COMPLETED))))
     }
 }

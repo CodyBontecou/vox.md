@@ -11,6 +11,8 @@ import androidx.work.WorkManager
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import md.vox.android.capturedomain.CaptureDrainSummary
+import md.vox.android.capturedomain.CaptureHistoryItem
+import md.vox.android.capturedomain.CaptureState
 import md.vox.android.capturedomain.CaptureRepository
 
 class CaptureDrainWorker(
@@ -19,9 +21,10 @@ class CaptureDrainWorker(
     private val repository: CaptureRepository,
 ) : CoroutineWorker(appContext, parameters) {
     override suspend fun doWork(): Result = runCatching {
-        repository.drainPending(MAX_ITEMS_PER_RUN)
+        val summary = repository.drainPending(MAX_ITEMS_PER_RUN)
+        shouldRetryCaptureDrain(summary) || resumableCaptureCount(repository.history()) > 0
     }.fold(
-        onSuccess = { summary -> if (shouldRetryCaptureDrain(summary)) Result.retry() else Result.success() },
+        onSuccess = { retry -> if (retry) Result.retry() else Result.success() },
         onFailure = { Result.retry() },
     )
 
@@ -39,7 +42,23 @@ class CaptureDrainWorker(
     }
 }
 
-internal fun shouldRetryCaptureDrain(summary: CaptureDrainSummary): Boolean = summary.retryable > 0 || summary.remaining > 0
+internal fun shouldRetryCaptureDrain(summary: CaptureDrainSummary): Boolean = summary.retryable > 0
+
+/**
+ * Captures a drain pass should still deliver. A pass is capped, so anything left here after it
+ * means the queue is not empty and the job must not report success.
+ */
+internal fun resumableCaptureCount(history: List<CaptureHistoryItem>): Int = history.count {
+    when (it.state) {
+        CaptureState.QUEUED,
+        CaptureState.PREPARING,
+        CaptureState.MATERIALIZED,
+        CaptureState.COMMITTING,
+        CaptureState.UNKNOWN_OUTCOME,
+        -> true
+        else -> false
+    }
+}
 
 class VoxWorkerFactory(
     private val repository: () -> CaptureRepository,
