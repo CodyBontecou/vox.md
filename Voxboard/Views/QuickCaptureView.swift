@@ -2049,6 +2049,16 @@ struct QuickCaptureView: View {
         }
     }
 
+    private func recordingDestinationLabel(_ flow: CapturePreset) -> some View {
+        HStack(spacing: 6) {
+            CapturePresetIconView(symbolName: flow.symbolName, emoji: flow.emoji)
+            if let name = flow.visibleName {
+                Text(name)
+                    .lineLimit(1)
+            }
+        }
+    }
+
     private var recordingDestinationOptions: CaptureViewSection {
         CaptureViewSection {
             HStack(spacing: Geist.Spacing.three) {
@@ -2057,12 +2067,15 @@ struct QuickCaptureView: View {
                         presetMenuButton(flow)
                     }
                 } label: {
-                    HStack(spacing: 6) {
-                        CapturePresetIconView(symbolName: selectedFlow.symbolName, emoji: selectedFlow.emoji)
-                        if let name = selectedFlow.visibleName {
-                            Text(name)
-                                .lineLimit(1)
+                    // Size the label to the widest route so picking another
+                    // name doesn't shift the controls beside it.
+                    ZStack(alignment: .leading) {
+                        ForEach(enabledFlows) { flow in
+                            recordingDestinationLabel(flow)
+                                .hidden()
+                                .accessibilityHidden(true)
                         }
+                        recordingDestinationLabel(selectedFlow)
                     }
                     .font(Geist.label())
                     .padding(.horizontal, Geist.Spacing.three)
