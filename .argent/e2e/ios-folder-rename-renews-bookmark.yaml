@@ -9,8 +9,8 @@
 #   holding the token given after the flag, which Live Notes saves into that vault. No taps:
 #   the test only launches and reads accessibility ids, so it does not depend on
 #   screen layout or on the order the tests run in.
-#   The first launch of a fresh simulator shows a one-time system microphone
-#   prompt that the runner can't answer; tap Allow once.
+#   No control is tapped or waited for except the per-launch token text and the
+#   status/banner ids, so the test does not depend on the screen layout.
 #   `-VoxDebugRenameDemoVault` renames the vault folder on launch (Vox Notes <->
 #   Vox Notes Moved), after the bookmark was made.
 # Side effects: renames the demo vault folder and writes notes into it.
@@ -35,12 +35,6 @@ steps:
           - -VoxAdaptiveNoAutofocus
           - -VoxDebugSeedFolderCheckNote
           - before-rename-note
-  - tool: await-ui-element
-    args:
-      condition: visible
-      selector:
-        identifier: capture_new_note
-      timeoutMs: 20000
   - tool: await-ui-element
     args:
       condition: visible
@@ -73,12 +67,6 @@ steps:
           - -VoxDebugSeedFolderCheckNote
           - renamed-folder-note
           - -VoxDebugRenameDemoVault
-  - tool: await-ui-element
-    args:
-      condition: visible
-      selector:
-        identifier: capture_new_note
-      timeoutMs: 20000
   - tool: await-ui-element
     args:
       condition: visible
