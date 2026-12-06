@@ -2735,16 +2735,20 @@ struct QuickCaptureView: View {
 
     #if DEBUG
     @State private var spokenWordOnScreen = false
-    private var spokenWordVisibilityProbe: ((Bool) -> Void)? { { spokenWordOnScreen = $0 } }
-    /// DEBUG e2e probe (#347): "<word>|on" or "|off" for the highlighted word
-    /// and whether its pill is on screen. Invisible; read by the e2e tests.
+    private var spokenWordVisibilityProbe: ((Bool) -> Void)? {
+        { visible in DispatchQueue.main.async { spokenWordOnScreen = visible } }
+    }
+    /// DEBUG e2e probe (#347): "<word>|on|ok" for the highlighted word, whether
+    /// its pill is on screen (on/off) and whether the lit text is exactly one
+    /// seeded word `nNNNN` (ok/bad). Invisible; read by the e2e tests.
     private var spokenWordProbe: some View {
         let text = viewModel.draft.text as NSString
         var word = ""
         if let range = noteRecordingPlayer.spokenWordRange, NSMaxRange(range) <= text.length {
             word = text.substring(with: range)
         }
-        return Text(verbatim: "\(word)|\(spokenWordOnScreen ? "on" : "off")")
+        let isWholeWord = word.range(of: #"^n\d{4}$"#, options: .regularExpression) != nil
+        return Text(verbatim: "\(word)|\(spokenWordOnScreen ? "on" : "off")|\(isWholeWord ? "ok" : "bad")")
             .font(.system(size: 1))
             .opacity(0.02)
             .frame(width: 20, height: 4)

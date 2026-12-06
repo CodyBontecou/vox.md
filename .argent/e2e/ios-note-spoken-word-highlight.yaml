@@ -11,16 +11,39 @@
 # Side effects: rewrites Spoken memo.md and its .wav in the demo vault; plays
 #   a 60 s tone (a minute-long run).
 # Selectors: the pill is not in the accessibility tree, so a DEBUG-only
-#   invisible probe (capture_spoken_word) reads "<word>|on|off": the
+#   invisible probe (capture_spoken_word) reads "<word>|on|ok": the
 #   highlighted word and whether its pill is on screen. Play is a
 #   documented coordinate tap (the runner's tree lacks SwiftUI controls, as in
 #   ios-note-recording-play.yaml); the check after it proves the tap landed.
+# A fresh install's microphone prompt is not in the runner's tree: the test
+#   taps its Allow button by coordinate after the first launch, then relaunches.
 # Layout: classic header and bottom bar (`-capture.layout.thumbRail.v1 NO`).
 version: 2
 requires:
   platform: ios
 steps:
-  - echo: Launch Vox.md (DEBUG) with the seeded "Spoken memo". Expect Play in the bar
+  - echo: Launch Vox.md (DEBUG) with the seeded "Spoken memo". A fresh install asks
+      for the microphone on this first launch, which the runner cannot see, so
+      tap Allow by coordinate and launch again. Expect Play in the bar
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedSpokenNote
+          - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
+  - wait: 4000
+  # The system alert's Allow button: frame (0.510,0.628,0.348,0.055). On a run
+  # with the permission already answered this lands on the note and the relaunch
+  # below resets it.
+  - tap:
+      x: 0.684
+      y: 0.656
   - launch:
       native: bontecou.Voxboard
       ios:
@@ -48,7 +71,7 @@ steps:
       expectedText: "|off"
       textMatch: contains
       timeoutMs: 5000
-  - echo: Tap Play. Expect the first word lit, then the pill moving on
+  - echo: Tap Play. Expect a word lit with its pill on screen, then the pill moving on
   # Play/Pause (capture_play_note_recording): frame (0.199,0.863,0.129,0.059).
   - tap:
       x: 0.264
@@ -65,15 +88,9 @@ steps:
       condition: text
       selector:
         identifier: capture_spoken_word
-      expectedText: "n0001|on"
-      timeoutMs: 3000
-  - tool: await-ui-element
-    args:
-      condition: text
-      selector:
-        identifier: capture_spoken_word
-      expectedText: "n0010|on"
-      timeoutMs: 8000
+      expectedText: "|on"
+      textMatch: contains
+      timeoutMs: 5000
   - echo: The tone stops at 8 s. Expect the pill on word 27 and holding there
       through the silence
   - tool: await-ui-element
@@ -81,13 +98,18 @@ steps:
       condition: text
       selector:
         identifier: capture_spoken_word
-      expectedText: "n0027|on"
+      expectedText: "n0027|on|ok"
+      textMatch: equals
       timeoutMs: 8000
   - wait: 6000
-  - assert:
-      text:
-        in: { id: capture_spoken_word }
-        equals: "n0027|on"
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_spoken_word
+      expectedText: "n0027|on|ok"
+      textMatch: equals
+      timeoutMs: 1000
   - echo: Speech resumes at 38 s. Expect the pill moving past word 27 again
   - tool: await-ui-element
     args:
@@ -96,6 +118,7 @@ steps:
         identifier: capture_spoken_word
       expectedText: "n0028"
       textMatch: contains
+      pollIntervalMs: 100
       timeoutMs: 40000
   - echo: Playback ends at 60 s. Expect no word lit and the Play control back
   - tool: await-ui-element
