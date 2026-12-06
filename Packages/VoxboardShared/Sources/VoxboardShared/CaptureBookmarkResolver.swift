@@ -63,8 +63,17 @@ public enum CaptureBookmarkResolver: Sendable {
         isStale: Bool,
         refreshOptions: URL.BookmarkCreationOptions
     ) -> Resolution {
+        resolution(url: url, isStale: isStale) { refreshedBookmark(for: $0, options: refreshOptions) }
+    }
+
+    /// Core renewal decision, with the renewal step injectable for tests.
+    static func resolution(
+        url: URL,
+        isStale: Bool,
+        renew: (URL) -> Data?
+    ) -> Resolution {
         guard isStale else { return Resolution(url: url, isStale: false) }
-        guard let refreshed = refreshedBookmark(for: url, options: refreshOptions) else {
+        guard let refreshed = renew(url) else {
             return Resolution(url: url, isStale: true)
         }
         return Resolution(url: url, isStale: false, refreshedBookmark: refreshed)
@@ -95,10 +104,17 @@ public enum CaptureDestinationBookmarkRefresher: Sendable {
     /// Returns the IDs of destinations whose bookmark was replaced.
     @discardableResult
     public static func refreshStaleBookmarks(in store: CaptureLibraryStore) async -> [UUID] {
+        await refreshStaleBookmarks(in: store, resolve: CaptureBookmarkResolver.resolve)
+    }
+
+    static func refreshStaleBookmarks(
+        in store: CaptureLibraryStore,
+        resolve: (Data) throws -> CaptureBookmarkResolver.Resolution
+    ) async -> [UUID] {
         guard let library = try? await store.load() else { return [] }
         var refreshed: [UUID: (old: Data, new: Data)] = [:]
         for destination in library.destinations {
-            guard let resolution = try? CaptureBookmarkResolver.resolve(destination.rootBookmark),
+            guard let resolution = try? resolve(destination.rootBookmark),
                   let bookmark = resolution.refreshedBookmark else { continue }
             refreshed[destination.id] = (destination.rootBookmark, bookmark)
         }

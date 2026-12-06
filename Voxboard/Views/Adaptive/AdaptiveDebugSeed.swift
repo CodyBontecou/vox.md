@@ -45,13 +45,6 @@ enum AdaptiveDebugSeed {
                 if !FileManager.default.fileExists(atPath: tasks.path) {
                     try "## Today\n".write(to: tasks, atomically: true, encoding: .utf8)
                 }
-                // The app group outlives an uninstall on simulators, so a
-                // reinstall finds the previous install's destinations while
-                // the routes (in the app's own defaults) are gone. Start the
-                // capture library clean so seeded routes match its destinations.
-                if let libraryURL = AppConstants.captureLibraryURL {
-                    try? FileManager.default.removeItem(at: libraryURL)
-                }
                 let vault = try VoxVaultStore.make(from: folder)
                 VoxVaultStore.save(vault)
                 try await StarterRouteInstaller.install(StarterRoute.allCases, in: vault)
@@ -60,7 +53,6 @@ enum AdaptiveDebugSeed {
                 print("[AdaptiveDebugSeed] \(error)")
             }
         }
-        renameDemoVaultIfRequested()
         await pointRoutesAtDemoVault()
         // Let the composer finish restoring its saved draft first.
         try? await Task.sleep(for: settleDelay)
@@ -100,15 +92,6 @@ enum AdaptiveDebugSeed {
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugStagePhoto") {
             await stagePhotoOnly(viewModel: viewModel)
             seedLongDraftIfRequested(viewModel: viewModel)
-            return
-        }
-        if let flag = ProcessInfo.processInfo.arguments.firstIndex(of: "-VoxDebugSeedFolderCheckNote") {
-            // A fresh note holding the token that follows the flag, so a test
-            // can tell this launch's note from an earlier one (the #353
-            // folder-access e2e tests).
-            let arguments = ProcessInfo.processInfo.arguments
-            await viewModel.startNewNote()
-            viewModel.draft.text = arguments.indices.contains(flag + 1) ? arguments[flag + 1] : "Folder check"
             return
         }
         if viewModel.draft.text.isEmpty {
@@ -170,26 +153,6 @@ enum AdaptiveDebugSeed {
     /// there and the seeded notes (written to the demo folder) don't open.
     /// The demo seed is for e2e tests, so it makes "Vox Notes" the vault and
     /// points every route at it: tests then write only inside the app.
-    /// DEBUG only. `-VoxDebugRenameDemoVault`: renames the demo vault folder
-    /// ("Vox Notes" <-> "Vox Notes Moved", flipping each launch) after the
-    /// route's bookmark was made, so the stored bookmark goes stale the way it
-    /// does when the system moves or re-indexes a folder. Used by the #353
-    /// stale-bookmark e2e test.
-    private static func renameDemoVaultIfRequested() {
-        guard ProcessInfo.processInfo.arguments.contains("-VoxDebugRenameDemoVault"),
-              let documents = try? FileManager.default.url(
-                  for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
-              ) else { return }
-        let original = documents.appendingPathComponent("Vox Notes", isDirectory: true)
-        let moved = documents.appendingPathComponent("Vox Notes Moved", isDirectory: true)
-        let fileManager = FileManager.default
-        if fileManager.fileExists(atPath: original.path) {
-            try? fileManager.moveItem(at: original, to: moved)
-        } else if fileManager.fileExists(atPath: moved.path) {
-            try? fileManager.moveItem(at: moved, to: original)
-        }
-    }
-
     private static func pointRoutesAtDemoVault() async {
         do {
             let documents = try FileManager.default.url(

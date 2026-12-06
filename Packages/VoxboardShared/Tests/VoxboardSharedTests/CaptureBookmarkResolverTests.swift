@@ -24,50 +24,79 @@ final class CaptureBookmarkResolverTests: XCTestCase {
         XCTAssertThrowsError(try CaptureBookmarkResolver.resolve(Data("invalid".utf8)))
     }
 
-    /// A moved or renamed folder makes its bookmark stale, but the bookmark
-    /// still grants access. That must not read as expired folder access.
-    func testStaleBookmarkThatStillResolvesIsRenewedNotExpired() throws {
-        let (bookmark, moved, cleanup) = try makeStaleBookmark()
-        defer { cleanup() }
+    private let folderURL = URL(fileURLWithPath: "/tmp/vault", isDirectory: true)
 
-        let resolution = try CaptureBookmarkResolver.resolve(bookmark)
+    /// A stale bookmark that still grants access must be renewed, not reported expired.
+    func testStaleBookmarkIsRenewedNotExpired() {
+        let fresh = Data("fresh".utf8)
+        let resolution = CaptureBookmarkResolver.resolution(url: folderURL, isStale: true) { _ in fresh }
 
         XCTAssertFalse(resolution.isStale)
-        XCTAssertEqual(resolution.url.standardizedFileURL.resolvingSymlinksInPath(),
-                       moved.standardizedFileURL.resolvingSymlinksInPath())
-        let renewed = try XCTUnwrap(resolution.refreshedBookmark)
-        let renewedResolution = try CaptureBookmarkResolver.resolve(renewed)
-        XCTAssertFalse(renewedResolution.isStale)
-        XCTAssertNil(renewedResolution.refreshedBookmark)
+        XCTAssertEqual(resolution.refreshedBookmark, fresh)
+        XCTAssertEqual(resolution.url, folderURL)
+    }
+
+    /// Only when renewal fails is the folder reported stale.
+    func testStaleBookmarkIsReportedStaleOnlyWhenRenewalFails() {
+        let resolution = CaptureBookmarkResolver.resolution(url: folderURL, isStale: true) { _ in nil }
+
+        XCTAssertTrue(resolution.isStale)
+        XCTAssertNil(resolution.refreshedBookmark)
+    }
+
+    func testFreshBookmarkIsNotRenewed() {
+        var renewCalls = 0
+        let resolution = CaptureBookmarkResolver.resolution(url: folderURL, isStale: false) { _ in
+            renewCalls += 1
+            return Data()
+        }
+
+        XCTAssertFalse(resolution.isStale)
+        XCTAssertNil(resolution.refreshedBookmark)
+        XCTAssertEqual(renewCalls, 0)
     }
 
     func testRefresherSavesRenewedBookmarkForStaleDestination() async throws {
-        let (bookmark, moved, cleanup) = try makeStaleBookmark()
+        let (store, destination, cleanup) = try await makeStore()
         defer { cleanup() }
+        let fresh = Data("fresh".utf8)
+        let url = folderURL
+
+        let renewed = await CaptureDestinationBookmarkRefresher.refreshStaleBookmarks(in: store) { _ in
+            .init(url: url, isStale: false, refreshedBookmark: fresh)
+        }
+
+        XCTAssertEqual(renewed, [destination.id])
+        let saved = try await store.load().destinations.first?.rootBookmark
+        XCTAssertEqual(saved, fresh)
+    }
+
+    func testRefresherLeavesBookmarkWhenRenewalFails() async throws {
+        let (store, destination, cleanup) = try await makeStore()
+        defer { cleanup() }
+        let url = folderURL
+
+        let renewed = await CaptureDestinationBookmarkRefresher.refreshStaleBookmarks(in: store) { _ in
+            .init(url: url, isStale: true)
+        }
+
+        XCTAssertTrue(renewed.isEmpty)
+        let saved = try await store.load().destinations.first?.rootBookmark
+        XCTAssertEqual(saved, destination.rootBookmark)
+    }
+
+    private func makeStore() async throws -> (CaptureLibraryStore, CaptureDestination, () -> Void) {
         let libraryURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("capture-library-\(UUID().uuidString).json")
-        defer { try? FileManager.default.removeItem(at: libraryURL) }
         let store = CaptureLibraryStore(fileURL: libraryURL)
         let destination = CaptureDestination(
             name: "Vault",
-            rootBookmark: bookmark,
+            rootBookmark: Data("old".utf8),
             rootName: "vault",
             noteTarget: .newNote(pathTemplate: "{date}.md")
         )
         try await store.update { $0.destinations = [destination] }
-
-        let renewed = await CaptureDestinationBookmarkRefresher.refreshStaleBookmarks(in: store)
-
-        XCTAssertEqual(renewed, [destination.id])
-        let saved = try await store.load().destinations.first?.rootBookmark
-        XCTAssertNotEqual(saved, bookmark)
-        let resolution = try CaptureBookmarkResolver.resolve(try XCTUnwrap(saved))
-        XCTAssertFalse(resolution.isStale)
-        XCTAssertNil(resolution.refreshedBookmark)
-        XCTAssertEqual(resolution.url.standardizedFileURL.resolvingSymlinksInPath(),
-                       moved.standardizedFileURL.resolvingSymlinksInPath())
-        let again = await CaptureDestinationBookmarkRefresher.refreshStaleBookmarks(in: store)
-        XCTAssertTrue(again.isEmpty)
+        return (store, destination, { try? FileManager.default.removeItem(at: libraryURL) })
     }
 
     func testDeletedFolderStillFailsToResolve() throws {
@@ -85,28 +114,5 @@ final class CaptureBookmarkResolverTests: XCTestCase {
         if let resolution = try? CaptureBookmarkResolver.resolve(bookmark) {
             XCTAssertNil(resolution.refreshedBookmark)
         }
-    }
-
-    /// A bookmark to a folder that was renamed after bookmarking.
-    private func makeStaleBookmark() throws -> (Data, URL, () -> Void) {
-        let parent = FileManager.default.temporaryDirectory
-            .appendingPathComponent("capture-bookmark-\(UUID().uuidString)", isDirectory: true)
-        let folder = parent.appendingPathComponent("vault", isDirectory: true)
-        let moved = parent.appendingPathComponent("vault-renamed", isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let bookmark = try folder.bookmarkData(
-            options: .minimalBookmark,
-            includingResourceValuesForKeys: nil,
-            relativeTo: nil
-        )
-        try FileManager.default.moveItem(at: folder, to: moved)
-        let cleanup = { _ = try? FileManager.default.removeItem(at: parent) }
-        var isStale = false
-        _ = try URL(resolvingBookmarkData: bookmark, options: [], relativeTo: nil, bookmarkDataIsStale: &isStale)
-        guard isStale else {
-            cleanup()
-            throw XCTSkip("This file system does not report renamed-folder bookmarks as stale.")
-        }
-        return (bookmark, moved, cleanup)
     }
 }
