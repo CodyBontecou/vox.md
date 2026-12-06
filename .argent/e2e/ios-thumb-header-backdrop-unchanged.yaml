@@ -27,6 +27,9 @@ steps:
       action: grant
       permission: microphone
       bundleId: bontecou.Voxboard
+  - tool: terminate-app
+    args:
+      bundleId: bontecou.Voxboard
   - echo: Launch in light mode, thumb layout (default) with a long seeded note
   - launch:
       native: bontecou.Voxboard

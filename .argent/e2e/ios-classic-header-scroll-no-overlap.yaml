@@ -30,6 +30,9 @@ steps:
       action: grant
       permission: microphone
       bundleId: bontecou.Voxboard
+  - tool: terminate-app
+    args:
+      bundleId: bontecou.Voxboard
   - echo: Launch in light mode, classic layout, with a long seeded note. At scroll position 0 the first content row (the Properties row) sits below the path row
   - launch:
       native: bontecou.Voxboard
