@@ -162,9 +162,9 @@ final class CaptureThumbLayoutTests: XCTestCase {
         )
     }
 
-    /// #280 on #236: Speak stays pinned in the thumb's corner while the rest
-    /// of the bottom bar scrolls, and "•••" holds the far end, away from the
-    /// thumb. The order mirrors with the rail.
+    /// #280 on #236: Speak and Record new stay pinned in the thumb's corner
+    /// (#312) while the rest of the bottom bar scrolls, and "•••" holds the
+    /// far end, away from the thumb. The order mirrors with the rail.
     func testBottomBarStripOrderFollowsTheRail() {
         XCTAssertEqual(
             QuickCaptureView.thumbStripOrder(railIsTrailing: false),
@@ -184,14 +184,11 @@ final class CaptureThumbLayoutTests: XCTestCase {
         )
     }
 
-    /// #280: only the middle of the bar scrolls. Speak and "•••" (with its
-    /// divider) stay pinned at the two ends, always on screen.
-    func testOnlyTheMiddleOfTheBottomBarScrolls() {
+    /// #280, #312: only the pins scroll. Speak, Record new and "•••" (with
+    /// its divider) stay pinned at the ends, always on screen.
+    func testOnlyThePinsOfTheBottomBarScroll() {
         let all: [CaptureEditorToolbar.WholeRowSlot] = [.corner, .companion, .pins, .divider, .more]
-        XCTAssertEqual(
-            all.filter(CaptureEditorToolbar.wholeRowSlotScrolls),
-            [.companion, .pins]
-        )
+        XCTAssertEqual(all.filter(CaptureEditorToolbar.wholeRowSlotScrolls), [.pins])
     }
 
     /// #303: the rail comes down to the bottom bar, past the attachments and

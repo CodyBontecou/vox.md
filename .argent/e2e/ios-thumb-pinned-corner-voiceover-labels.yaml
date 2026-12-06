@@ -1,0 +1,88 @@
+# #312: VoiceOver reads the pinned Speak and Record new with their own labels,
+# and each is its own element inside the pinned container (not merged into
+# one). The checks match each id together with its accessibility label and
+# the Button role, so a merged or relabelled element fails.
+#
+# The microphone is granted by the first steps, so no system prompt hides the
+# app's tree (a recording is never started: Speak keeps its idle label).
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed and microphone permission granted
+#   (`xcrun simctl privacy <udid> grant microphone bontecou.Voxboard`; a fresh
+#   install's prompt hides the app's tree). `-VoxAdaptiveSeedDemo` creates the
+#   local "Vox Notes" demo vault and opens its "Project sync" note, so Record
+#   new shows beside Speak. No onboarding, no folder picker, no personal data.
+# Side effects: one more "Project sync" entry in today's Meetings note per
+#   launch (demo seed). No recording is started: Speak and Record new are
+#   only checked, never tapped.
+# Selectors: id + label + role through raw `tool: await-ui-element`.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch. Expect Speak and Record new as separate buttons with their labels
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - left
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+        text: Start voice capture and add transcript to Capture
+        role: Button
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_speak_record_new_note
+        text: Record into a new note
+        role: Button
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+        text: All quick actions
+        role: Button
+      timeoutMs: 5000
+  - echo: Scroll the pins strip. Expect the same labelled buttons
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args: { fromX: 0.9, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
+        - tool: gesture-swipe
+          args: { fromX: 0.9, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+        text: Start voice capture and add transcript to Capture
+        role: Button
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_speak_record_new_note
+        text: Record into a new note
+        role: Button
+      timeoutMs: 5000

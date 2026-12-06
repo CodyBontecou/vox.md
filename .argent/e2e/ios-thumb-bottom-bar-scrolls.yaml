@@ -1,10 +1,16 @@
-# Thumb layout (phone), #280 on #236, rail on the left: Speak is pinned in
+# Thumb layout (phone), #312 on #280, #236, rail on the left: Speak is pinned in
 # the bottom-left corner and "•••" (with its divider) at the right end of the
 # bar; only the strip between them scrolls:
-# Speak | Record new, (Hide keyboard), pins | divider, "•••"
+# Speak, Record new | pins | divider, "•••"
 # The strip opens on Speak's end. Swiping it either way leaves Speak and "•••"
 # on screen and never starts a recording.
 # ios-thumb-bottom-bar-scrolls-right.yaml covers the mirrored rail.
+#
+# #312: Record new is pinned beside Speak, so it stays visible at both ends
+# of the strip, not only once the strip is scrolled home.
+#
+# The microphone is granted by the first steps, so no system prompt hides the
+# app's tree (a recording is never started: Speak keeps its idle label).
 #
 # Prerequisites: iOS simulator (iPhone-size, the strip must be wider than the
 #   room between Speak and "•••": Record new + the demo route's 6 pins) with
@@ -31,6 +37,11 @@ steps:
   - echo: Launch Vox.md (DEBUG) with the demo vault, thumb layout, rail on the
       left. Expect Speak in the bottom-left corner, "•••" at the right end
       and Record new beside Speak
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:
@@ -85,11 +96,19 @@ steps:
       timeoutMs: 3000
   - tool: await-ui-element
     args:
-      condition: hidden
+      condition: visible
       selector:
-        identifier: capture_recording_stop_send
+        identifier: capture_voice_recording
+        text: Start voice capture and add transcript to Capture
+        role: Button
       timeoutMs: 3000
-  - echo: Scroll the strip back. Expect Record new back beside Speak, "•••"
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_speak_record_new_note
+      timeoutMs: 3000
+  - echo: Scroll the strip back. Expect Record new still beside Speak, "•••"
       still in place
   - tool: run-sequence
     args:
@@ -119,7 +138,9 @@ steps:
       timeoutMs: 3000
   - tool: await-ui-element
     args:
-      condition: hidden
+      condition: visible
       selector:
-        identifier: capture_recording_stop_send
+        identifier: capture_voice_recording
+        text: Start voice capture and add transcript to Capture
+        role: Button
       timeoutMs: 3000
