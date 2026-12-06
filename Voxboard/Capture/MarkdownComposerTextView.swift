@@ -833,7 +833,7 @@ final class MarkdownComposerUITextView: UITextView {
                 view.onToggle = { [weak self] in
                     guard let self else { return }
                     self.propertiesExpanded.toggle()
-                    self.restyleMarkdown()
+                    self.restyleKeepingPropertiesInView()
                 }
                 addSubview(view)
                 propertiesView = view
@@ -882,6 +882,28 @@ final class MarkdownComposerUITextView: UITextView {
         for (key, view) in embedViews where !used.contains(key) {
             view.removeFromSuperview()
             embedViews[key] = nil
+        }
+    }
+
+    /// Restyling after the Properties toggle edits the text storage, and the
+    /// text view then scrolls to the caret, often at the end of the note.
+    /// Keep the card's top in view instead (#403).
+    private func restyleKeepingPropertiesInView() {
+        restyleMarkdown()
+        layoutIfNeeded()
+        scrollPropertiesTopIntoView()
+        // UITextView's own scroll-to-caret can land a pass later.
+        DispatchQueue.main.async { [weak self] in self?.scrollPropertiesTopIntoView() }
+    }
+
+    private func scrollPropertiesTopIntoView() {
+        guard let card = propertiesView, !card.isHidden else { return }
+        let insets = adjustedContentInset
+        let minY = -insets.top
+        let maxY = max(minY, contentSize.height - bounds.height + insets.bottom)
+        let y = min(max(minY, card.frame.minY - textContainerInset.top - insets.top), maxY)
+        if abs(contentOffset.y - y) > 0.5 {
+            setContentOffset(CGPoint(x: contentOffset.x, y: y), animated: false)
         }
     }
 

@@ -90,9 +90,18 @@ extension View {
 
 struct CaptureControlsGlassModifier: ViewModifier {
     let isOn: Bool
+    /// Thumb layout (#403): no panel at all. The round controls float on
+    /// their own and the note reads through the gaps as it scrolls beneath.
+    var isClear = false
 
     @ViewBuilder func body(content: Content) -> some View {
-        if isOn { content.captureControlsGlass() } else { content }
+        if isOn, isClear {
+            content.environment(\.captureControlsAreGlass, true)
+        } else if isOn {
+            content.captureControlsGlass()
+        } else {
+            content
+        }
     }
 }
 
@@ -126,6 +135,11 @@ struct QuickCaptureCanvas: View {
     /// reports their height so the note can leave room at its end.
     var controlsOverlapNote = false
     var controlsHeightChanged: (CGFloat) -> Void = { _ in }
+    /// Phone thumb layout: the Route Rail, over the note but under the
+    /// header and the bottom controls, running down past them so its orbs
+    /// scroll beneath both (#403).
+    var rail: CaptureViewSection? = nil
+    var railAlignment: Alignment = .trailing
     @State private var controlsHeight: CGFloat = 0
     private var overlap: CGFloat { controlsOverlapNote ? controlsHeight : 0 }
 
@@ -147,6 +161,11 @@ struct QuickCaptureCanvas: View {
                 }
             }
             .padding(.bottom, -overlap)
+            if let rail {
+                rail
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: railAlignment)
+                    .ignoresSafeArea(.container, edges: .bottom)
+            }
             if let floatingChrome {
                 QuickCaptureFloatingChrome(
                     state: floatingChrome,
