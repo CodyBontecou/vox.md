@@ -85,6 +85,9 @@ struct QuickCaptureCanvas: View {
     /// scrolls beneath it (`QuickCaptureFloatingChrome`).
     var floatingChrome: QuickCaptureFloatingChrome.State? = nil
     var floatingChromeHeightChanged: (CGFloat) -> Void = { _ in }
+    /// Classic layout: solid page-colour scroll edge. The thumb layout keeps
+    /// its translucent one (#306).
+    var floatingChromeSolidEdge = true
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -105,6 +108,7 @@ struct QuickCaptureCanvas: View {
             if let floatingChrome {
                 QuickCaptureFloatingChrome(
                     state: floatingChrome,
+                    solidEdge: floatingChromeSolidEdge,
                     content: CaptureViewSection { topStack },
                     heightChanged: floatingChromeHeightChanged
                 )
@@ -157,18 +161,15 @@ struct QuickCaptureFloatingChrome: View {
     }
 
     let state: State
+    var solidEdge = true
     let content: CaptureViewSection
     let heightChanged: (CGFloat) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         content
-            // Full width: the thumb layout's header can be nearly empty, and
-            // a backdrop as narrow as its padding drew a light strip behind
-            // the Dynamic Island (#306).
-            .frame(maxWidth: .infinity, alignment: .leading)
             .background(alignment: .top) {
-                QuickCaptureScrollEdgeBackdrop()
+                QuickCaptureScrollEdgeBackdrop(solid: solidEdge)
                     .opacity(state.hasContentBeneath ? 1 : 0)
                     .ignoresSafeArea(edges: .top)
                     .allowsHitTesting(false)
@@ -194,8 +195,32 @@ struct QuickCaptureFloatingChrome: View {
 /// scrolled headings show through and collide with the path row (#306).
 struct QuickCaptureScrollEdgeBackdrop: View {
     static let fadeHeight: CGFloat = 16
+    var solid = true
 
     var body: some View {
+        if solid { solidEdge } else { materialEdge }
+    }
+
+    /// The thumb layout's original backdrop, unchanged.
+    private var materialEdge: some View {
+        Rectangle()
+            .fill(.regularMaterial)
+            .overlay(Geist.bg.opacity(0.55))
+            .mask {
+                LinearGradient(
+                    stops: [
+                        .init(color: .black, location: 0),
+                        .init(color: .black, location: 0.78),
+                        .init(color: .clear, location: 1),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+            .padding(.bottom, -14)
+    }
+
+    private var solidEdge: some View {
         VStack(spacing: 0) {
             Geist.bg
             LinearGradient(

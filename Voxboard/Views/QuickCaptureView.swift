@@ -292,7 +292,8 @@ struct QuickCaptureView: View {
                 floatingChrome: floatsCaptureHeader ? floatingChromeState : nil,
                 floatingChromeHeightChanged: { height in
                     if abs(floatingChromeHeight - height) > 0.5 { floatingChromeHeight = height }
-                }
+                },
+                floatingChromeSolidEdge: !usesThumbLayout
             )
             // Thumb layout: the rail spans the editor, the attachments and the
             // path line, down to the bottom bar (#303).
