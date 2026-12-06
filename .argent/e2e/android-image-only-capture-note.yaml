@@ -1,0 +1,86 @@
+# A capture that is only a photo (no typed text, no link) still says what it holds: on a Route
+# that processes text, Vox.md describes the photo on device with ML Kit's bundled image labeler
+# even when the Route's "Generate image alt text" switch is off, and the description becomes the
+# embed alias (`![[Attachments/<file>.jpg|Image may contain: ...]]`). Before the fix the note held
+# only `![[Attachments/<file>.jpg|<file name>.jpg]]`. Android analogue of
+# ios-image-only-capture-note (#330). Android note names have no {title} token, so the file name
+# stays `{timestamp}.md`; only the alias changes.
+#
+# Contract:
+#  - Blank Inbox note -> Add media -> All photos -> Albums -> VoxLabelQA -> the sunflower photo is
+#    staged as the only content of the draft (nothing typed).
+#  - New writes it as a new Inbox note and closes it; the confirmation toast offers Reopen (it
+#    dismisses itself after 6 s, so Reopen follows immediately).
+#  - Reopened, the note's Markdown contains ML Kit's "Image may contain: ..." alias, not the
+#    filename. Inbox writes a new note per capture, so the check only sees this run's note.
+#  - New closes it again and returns to a blank Inbox note.
+#
+# Prerequisites: debug md.vox.android with onboarding finished (any folder) and the starter Inbox
+#   route selected, unchanged (Inbox/{timestamp}.md, Process on with Clean, "Generate image alt
+#   text" OFF); the composer on a blank note; English UI. The fixture alone in its own album:
+#     adb shell mkdir -p /sdcard/Pictures/VoxLabelQA
+#     adb push .argent/e2e/fixtures/vox-label-sunflower.jpg /sdcard/Pictures/VoxLabelQA/
+#     adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
+#       -d file:///sdcard/Pictures/VoxLabelQA/vox-label-sunflower.jpg
+#   (vox-label-sunflower.jpg is sunflower.jpg from googlesamples/mlkit, Apache-2.0.) No model
+#   download: the labeler ships in the APK, so an emulator works.
+# Side effects: writes a new Inbox/<timestamp>.md note holding only the photo embed and copies the
+#   photo into the chosen folder's Attachments/ (which then also shows up as a picker album).
+# Selectors: picker taps use stable text/resource ids (album positions shift once the vault's
+#   Attachments folder appears as an album). No coordinate taps.
+version: 2
+requires:
+  platform: android
+steps:
+  - echo: Restart Vox.md; expect the capture composer on a blank Inbox note
+  - launch: md.vox.android
+  - await: { visible: { id: capture-editor }, timeout: 15000 }
+  - await: { idle: true }
+  - await: { text: { in: { id: capture-preset-selector }, contains: Inbox } }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" } }
+  - echo: Blank Inbox note; tap Add media; expect the Add to note sheet
+  - tap: { id: capture-add-media }
+  - await: { visible: { text: All photos }, timeout: 8000 }
+  - await: { idle: true }
+  - echo: Add to note sheet open; tap All photos; expect the system photo picker
+  - tap: { text: All photos }
+  - await: { visible: { id: "com.google.android.providers.media.module:id/picker_tab_recyclerview" }, timeout: 10000 }
+  - await: { idle: true }
+  - echo: Photo picker open; switch to Albums; expect the VoxLabelQA album
+  - tap: { text: Albums }
+  - await: { visible: { text: VoxLabelQA }, timeout: 8000 }
+  - await: { idle: true }
+  - echo: Albums open; open VoxLabelQA; expect its single sunflower photo
+  - tap: { text: VoxLabelQA }
+  - await: { visible: { text: Navigate up }, timeout: 8000 }
+  - await: { idle: true }
+  - echo: In VoxLabelQA; select the sunflower photo and tap Add; expect it staged as the only
+      content of the draft
+  - tap: { id: "com.google.android.providers.media.module:id/icon_thumbnail" }
+  - await: { visible: { id: "com.google.android.providers.media.module:id/button_add" }, timeout: 5000 }
+  - tap: { id: "com.google.android.providers.media.module:id/button_add" }
+  - await: { visible: { text: Remove }, timeout: 8000 }
+  - await: { idle: true }
+  - echo: Photo-only draft on Inbox (Clean processing on, Image Alt Text off); tap New to write
+      it; expect the release toast with Reopen
+  - tap: { id: live-note-new }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: live-note-reopen
+      timeoutMs: 20000
+  - echo: Note written and closed; Reopen it; expect its Markdown to carry the on-device
+      description (Image may contain ...) as the embed alias, not the filename
+  - tap: { id: live-note-reopen }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture-editor
+      expectedText: "Image may contain:"
+      timeoutMs: 15000
+  - echo: Description written; close the note with New so the next run starts from a blank Inbox
+      note
+  - tap: { id: live-note-new }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 10000 }
