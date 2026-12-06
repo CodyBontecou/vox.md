@@ -146,6 +146,11 @@ struct MarkdownComposerTextView: UIViewRepresentable {
     var highlightedEntry: String? = nil
     /// Shows the Markdown source instead of the formatted rendering.
     var showsRawMarkdown = false
+    /// The word being said while the note's recording plays (#347).
+    var spokenWordRange: NSRange? = nil
+    /// Told whether the spoken word's highlight is within the visible editor
+    /// (DEBUG e2e probe).
+    var spokenWordVisibilityDidChange: ((Bool) -> Void)? = nil
     /// Finds the file an embed (`![[clip.wav]]`) points to, for live preview.
     var resolveEmbedURL: ((String) -> URL?)? = nil
     /// Room for chrome that floats over the top of the editor (the iPhone
@@ -247,6 +252,10 @@ struct MarkdownComposerTextView: UIViewRepresentable {
         textView.applyTopContentInset(topContentInset)
         textView.applyBottomContentInset(bottomContentInset)
         applySideGutter(to: textView)
+        defer {
+            (textView as? MarkdownComposerUITextView)?.spokenWordVisibilityDidChange = spokenWordVisibilityDidChange
+            (textView as? MarkdownComposerUITextView)?.spokenWordRange = spokenWordRange
+        }
 
         let textChanged = textView.text != text
         if textChanged {
@@ -648,6 +657,90 @@ final class MarkdownComposerUITextView: UITextView {
         }
     }
 
+    // MARK: Spoken word (#347)
+
+    /// The word being said while the note's recording plays: a soft pill
+    /// behind it glides from word to word. The text itself is unchanged.
+    var spokenWordRange: NSRange? {
+        didSet {
+            guard oldValue != spokenWordRange else { return }
+            layoutSpokenWord(animated: oldValue != nil, followsWord: true)
+        }
+    }
+
+    var spokenWordVisibilityDidChange: ((Bool) -> Void)?
+    private var reportedSpokenWordVisible: Bool?
+    private var spokenWordPillIsCreated = false
+    private lazy var spokenWordPill: UIView = {
+        spokenWordPillIsCreated = true
+        let pill = UIView()
+        pill.backgroundColor = UIColor(Geist.accent).withAlphaComponent(0.28)
+        pill.layer.cornerRadius = 6
+        pill.layer.cornerCurve = .continuous
+        pill.isUserInteractionEnabled = false
+        pill.isAccessibilityElement = false
+        pill.accessibilityIdentifier = "composer.spokenWord"
+        pill.isHidden = true
+        insertSubview(pill, at: 0)
+        return pill
+    }()
+
+    /// The pill's frame while it is shown (tests).
+    var spokenWordFrame: CGRect? {
+        spokenWordPillIsCreated && !spokenWordPill.isHidden ? spokenWordPill.frame : nil
+    }
+
+    private func reportSpokenWordVisibility(_ visible: Bool) {
+        guard let spokenWordVisibilityDidChange, reportedSpokenWordVisible != visible else { return }
+        reportedSpokenWordVisible = visible
+        spokenWordVisibilityDidChange(visible)
+    }
+
+    private func layoutSpokenWord(animated: Bool = false, followsWord: Bool = false) {
+        guard let range = spokenWordRange, range.length > 0,
+              NSMaxRange(range) <= textStorage.length else {
+            if spokenWordPillIsCreated { spokenWordPill.isHidden = true }
+            reportSpokenWordVisibility(false)
+            return
+        }
+        layoutManager.ensureLayout(forCharacterRange: range)
+        let glyphs = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+        // A word wrapped across lines: light its first line only.
+        var lineGlyphs = NSRange()
+        layoutManager.lineFragmentRect(forGlyphAt: glyphs.location, effectiveRange: &lineGlyphs)
+        let visibleGlyphs = NSIntersectionRange(glyphs, lineGlyphs)
+        var rect = layoutManager.boundingRect(
+            forGlyphRange: visibleGlyphs.length > 0 ? visibleGlyphs : glyphs,
+            in: textContainer
+        )
+        guard rect.width > 0, rect.height > 0 else {
+            spokenWordPill.isHidden = true
+            reportSpokenWordVisibility(false)
+            return
+        }
+        rect = rect.offsetBy(dx: textContainerInset.left, dy: textContainerInset.top)
+            .insetBy(dx: -4, dy: -1)
+        let pill = spokenWordPill
+        let wasHidden = pill.isHidden
+        pill.isHidden = false
+        if animated, !wasHidden, !UIAccessibility.isReduceMotionEnabled {
+            UIView.animate(withDuration: 0.12, delay: 0, options: [.beginFromCurrentState, .curveEaseOut]) {
+                pill.frame = rect
+            }
+        } else {
+            pill.frame = rect
+        }
+        reportSpokenWordVisibility(bounds.inset(by: adjustedContentInset).intersects(rect))
+        // Keep the word on screen as reading moves on, unless the writer is
+        // scrolling or typing.
+        if followsWord, !isTracking, !isDragging, !isDecelerating, !isFirstResponder {
+            let visible = bounds.inset(by: adjustedContentInset)
+            if !visible.insetBy(dx: 0, dy: 24).contains(rect) {
+                scrollRectToVisible(rect.insetBy(dx: 0, dy: -bounds.height * 0.25), animated: true)
+            }
+        }
+    }
+
     /// Raw/formatted toggle: raw shows the file's Markdown source as-is.
     var showsRawMarkdown = false {
         didSet {
@@ -958,6 +1051,7 @@ final class MarkdownComposerUITextView: UITextView {
         layoutCheckboxes()
         layoutDroppedQuoteCards()
         layoutEntryHighlight()
+        layoutSpokenWord()
         layoutRichBlocks()
         if contentHeightDidChange != nil, abs(contentSize.height - reportedContentHeight) > 0.5 {
             reportedContentHeight = contentSize.height

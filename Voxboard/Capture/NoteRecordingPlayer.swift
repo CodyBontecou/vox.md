@@ -85,12 +85,75 @@ final class NoteRecordingPlayer {
         resolve: (String) -> URL?,
         isAudioOnly: (URL) -> Bool
     ) -> [URL] {
+        recordings(in: text, resolve: resolve, isAudioOnly: isAudioOnly).map(\.url)
+    }
+
+    /// `recordingURLs`, with the embed line each file comes from.
+    static func recordings(
+        in text: String,
+        resolve: (String) -> URL?,
+        isAudioOnly: (URL) -> Bool
+    ) -> [(url: URL, embed: NSRange)] {
         recordingTargets(in: text).compactMap { embed in
             guard let url = resolve(embed.target) else { return nil }
             switch embed.kind {
-            case .audio: return url
-            case .video: return isAudioOnly(url) ? url : nil
+            case .audio: return (url, embed.range)
+            case .video: return isAudioOnly(url) ? (url, embed.range) : nil
             case .image: return nil
+            }
+        }
+    }
+
+    // MARK: Following along in the note (#347)
+
+    /// The note's word being said right now (UTF-16 range), for the editor's
+    /// highlight. Stays on the word while paused; nil once playback stops.
+    private(set) var spokenWordRange: NSRange?
+
+    /// Each queued recording's transcript words, in queue order. Set at Play
+    /// and again when the note is edited during playback.
+    @ObservationIgnored var spokenWords: [[NoteSpokenWordTimeline.Word]] = [] {
+        didSet { updateSpokenWord() }
+    }
+
+    /// When each recording has speech, by file path; read off the main
+    /// thread once per file. Until it is ready, words share the whole length.
+    @ObservationIgnored private var speechActivity: [String: NoteSpokenWordTimeline.SpeechActivity] = [:]
+    @ObservationIgnored private var timeObserver: Any?
+
+    /// Index in `queuedURLs` of the recording playing now.
+    private var currentIndex: Int? {
+        guard let player, player.currentItem != nil else { return nil }
+        let index = queuedURLs.count - player.items().count
+        return queuedURLs.indices.contains(index) ? index : nil
+    }
+
+    private func updateSpokenWord() {
+        var range: NSRange?
+        if let player, let index = currentIndex, spokenWords.indices.contains(index) {
+            let words = spokenWords[index]
+            let duration = player.currentItem?.duration.seconds ?? .nan
+            if let word = NoteSpokenWordTimeline.wordIndex(
+                at: currentTime,
+                words: words,
+                activity: speechActivity[queuedURLs[index].path],
+                duration: duration
+            ) {
+                range = words[word].range
+            }
+        }
+        if range != spokenWordRange { spokenWordRange = range }
+    }
+
+    private func analyzeSpeech(in urls: [URL]) {
+        for url in Set(urls) where speechActivity[url.path] == nil {
+            Task { [weak self] in
+                let activity = await Task.detached(priority: .utility) {
+                    NoteSpokenWordTimeline.SpeechActivity.analyze(url)
+                }.value
+                guard let self, let activity else { return }
+                speechActivity[url.path] = activity
+                updateSpokenWord()
             }
         }
     }
@@ -159,6 +222,12 @@ final class NoteRecordingPlayer {
                 Task { @MainActor in self?.fail(generation: generation) }
             })
         }
+        timeObserver = player.addPeriodicTimeObserver(
+            forInterval: CMTime(value: 1, timescale: 20), queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateSpokenWord() }
+        }
+        analyzeSpeech(in: urls)
         activateSession()
         player.play()
         isPlaying = true
@@ -174,8 +243,11 @@ final class NoteRecordingPlayer {
     func stop() {
         generation += 1
         player?.pause()
+        if let timeObserver { player?.removeTimeObserver(timeObserver) }
+        timeObserver = nil
         player?.removeAllItems()
         player = nil
+        spokenWordRange = nil
         observers.forEach(NotificationCenter.default.removeObserver)
         observers = []
         statusObservations.forEach { $0.invalidate() }

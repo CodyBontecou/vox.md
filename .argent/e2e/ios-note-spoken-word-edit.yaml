@@ -1,0 +1,180 @@
+# Issue #347: editing the note while its recording plays keeps the pill on the
+# right word, and the note's text is only what was typed. Plays the seeded
+# note, taps into the note a few lines below the lit word and types " edit":
+# every word after it moves five characters, and the lit text must still be
+# exactly one seeded word.
+#
+# Prerequisites: iOS simulator (iPhone 17) with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed. `-VoxAdaptiveSeedDemo` creates the local
+#   "Vox Notes" demo vault; `-VoxDebugSeedSpokenNote` writes "Spoken memo.md"
+#   there: a transcript of 100 equal-length words (n0001 to n0100, two to a
+#   line) above a 60 s recording that is tone 0-8 s, silent 8-38 s and tone
+#   38-60 s, and opens it. `-VoxScreenshotUnlocked` gives access.
+# Selectors: the pill is not in the accessibility tree, so a DEBUG-only
+#   invisible probe (capture_spoken_word) reads "<word>|on/off|ok/bad": the
+#   highlighted word, whether its pill is on screen, and whether the lit text
+#   is exactly one seeded word. Play and the editor are documented coordinate
+#   taps (the runner's tree lacks SwiftUI controls, as in
+#   ios-note-recording-play.yaml); the check after each proves it landed.
+# A fresh install's microphone prompt is not in the runner's tree: the test
+#   taps its Allow button by coordinate after the first launch, then relaunches.
+# Layout: classic header and bottom bar (`-capture.layout.thumbRail.v1 NO`).
+# Side effects: rewrites Spoken memo.md and its .wav in the demo vault; types
+#   " edit" into it and deletes it again at the end (the edit would otherwise
+#   come back with the restored note and shift the highlight test's words); plays a few seconds of a 440 Hz tone.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the seeded "Spoken memo". A fresh install asks
+      for the microphone on this first launch, which the runner cannot see, so
+      tap Allow by coordinate and launch again. Expect Play in the bar
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedSpokenNote
+          - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
+  - wait: 4000
+  # The system alert's Allow button: frame (0.510,0.628,0.348,0.055). On a run
+  # with the permission already answered this lands on the note and the relaunch
+  # below resets it.
+  - tap:
+      x: 0.684
+      y: 0.656
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedSpokenNote
+          - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_play_note_recording
+      expectedText: Play this note’s recording
+      timeoutMs: 25000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_spoken_word
+      expectedText: "|off"
+      textMatch: contains
+      timeoutMs: 5000
+  - echo: Tap Play
+  # Play/Pause (capture_play_note_recording): frame (0.199,0.863,0.129,0.059).
+  - tap:
+      x: 0.264
+      y: 0.893
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_play_note_recording
+      expectedText: Pause recording playback
+      timeoutMs: 3000
+  - echo: Wait for the second word to be lit (the editor is still at the top)
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_spoken_word
+      expectedText: "n0002"
+      textMatch: contains
+      pollIntervalMs: 100
+      timeoutMs: 8000
+  - echo: Tap into the note a few lines below the lit word, as the follow-scroll test does, and type " edit". Expect
+      the keyboard up and the text in the note
+  - tap:
+      x: 0.5
+      y: 0.4
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_done_typing
+      timeoutMs: 5000
+  - tool: keyboard
+    args:
+      text: " edit"
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: " edit"
+      textMatch: contains
+      timeoutMs: 3000
+  - echo: The words after the edit are intact, and the lit text is still exactly
+      one seeded word, one second later and again after another
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: "n0001 n0002"
+      textMatch: contains
+      timeoutMs: 3000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: "n0003 n0004"
+      textMatch: contains
+      timeoutMs: 3000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: "n0099 n0100"
+      textMatch: contains
+      timeoutMs: 3000
+  - wait: 1000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_spoken_word
+      expectedText: "|ok"
+      textMatch: contains
+      timeoutMs: 1000
+  - wait: 2000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_spoken_word
+      expectedText: "|ok"
+      textMatch: contains
+      timeoutMs: 1000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_play_note_recording
+      expectedText: "Pause recording playback"
+      textMatch: equals
+      timeoutMs: 2000
+  - echo: Take the typed " edit" back out, so the next launch's seeded note
+      starts as written. Expect the note without it
+  - tool: keyboard
+    args:
+      key: backspace
+      repeat: 5
+  - wait: 2000
