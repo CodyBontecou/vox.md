@@ -294,6 +294,7 @@ struct QuickCaptureView: View {
                 floatingChromeHeightChanged: { height in
                     if abs(floatingChromeHeight - height) > 0.5 { floatingChromeHeight = height }
                 },
+                floatingChromeSolidEdge: !usesThumbLayout,
                 controlsOverlapNote: controlsAreGlass,
                 controlsHeightChanged: { controlsHeight = $0 }
             )
