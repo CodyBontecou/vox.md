@@ -656,12 +656,21 @@ final class MarkdownComposerUITextView: UITextView {
         }
     }
 
-    // MARK: Live preview blocks (properties, audio, images, video)
+    // MARK: Live preview blocks (properties, maps, audio, images, video, files)
 
     var resolveEmbedURL: ((String) -> URL?)?
     private var frontmatterBlock: MarkdownRichBlocks.Frontmatter?
     private var embedBlocks: [MarkdownRichBlocks.Embed] = []
     private var propertiesView: MarkdownPropertiesView?
+    /// Places in the frontmatter, drawn as a map under the Properties panel.
+    private var frontmatterLocations: [MarkdownRichBlocks.Location] = []
+    private var frontmatterMapView: MarkdownMapEmbedView?
+    private static let frontmatterMapGap: CGFloat = 8
+
+    private func frontmatterHeight(_ frontmatter: MarkdownRichBlocks.Frontmatter) -> CGFloat {
+        MarkdownPropertiesView.height(for: frontmatter.properties, expanded: propertiesExpanded)
+            + (frontmatterLocations.isEmpty ? 0 : Self.frontmatterMapGap + MarkdownMapEmbedView.height)
+    }
     /// The properties card starts collapsed; the toggle lives for this editor.
     private var propertiesExpanded = false
     private var embedViews: [String: MarkdownRichCardView] = [:]
@@ -676,6 +685,8 @@ final class MarkdownComposerUITextView: UITextView {
         switch embed.kind {
         case .audio: return MarkdownAudioEmbedView.height
         case .video: return MarkdownVideoEmbedView.height
+        case .pdf, .file: return MarkdownFileEmbedView.height
+        case .map: return MarkdownMapEmbedView.height
         case .image:
             let width = max(0, bounds.width - textContainerInset.left - textContainerInset.right)
             guard let ratio = imageAspectRatios[embed.target], width > 0 else { return 200 }
@@ -736,6 +747,7 @@ final class MarkdownComposerUITextView: UITextView {
     private func applyRichBlocks() {
         let string = textStorage.string as NSString
         frontmatterBlock = nil
+        frontmatterLocations = []
         embedBlocks = []
         revealedBlockLocations = []
         guard string.length > 0, string.length <= 60_000 else { return }
@@ -744,7 +756,8 @@ final class MarkdownComposerUITextView: UITextView {
                 revealedBlockLocations.insert(frontmatter.range.location)
             } else {
                 frontmatterBlock = frontmatter
-                hideBlock(frontmatter.range, reserving: MarkdownPropertiesView.height(for: frontmatter.properties, expanded: propertiesExpanded))
+                frontmatterLocations = MarkdownRichBlocks.locations(inFrontmatter: string, frontmatter)
+                hideBlock(frontmatter.range, reserving: frontmatterHeight(frontmatter))
             }
         }
         for embed in MarkdownRichBlocks.embeds(in: string) {
@@ -838,8 +851,23 @@ final class MarkdownComposerUITextView: UITextView {
             view.configure(frontmatter.properties, expanded: propertiesExpanded)
             view.isHidden = false
             view.frame = CGRect(x: inset.left, y: y, width: width, height: MarkdownPropertiesView.height(for: frontmatter.properties, expanded: propertiesExpanded))
+            if frontmatterLocations.isEmpty {
+                frontmatterMapView?.isHidden = true
+            } else {
+                let map = frontmatterMapView ?? {
+                    let map = MarkdownMapEmbedView()
+                    map.accessibilityIdentifier = "markdown_frontmatter_map"
+                    addSubview(map)
+                    frontmatterMapView = map
+                    return map
+                }()
+                map.configure(frontmatterLocations)
+                map.isHidden = false
+                map.frame = CGRect(x: inset.left, y: view.frame.maxY + Self.frontmatterMapGap, width: width, height: MarkdownMapEmbedView.height)
+            }
         } else {
             propertiesView?.isHidden = true
+            frontmatterMapView?.isHidden = true
         }
 
         var used = Set<String>()
@@ -847,7 +875,8 @@ final class MarkdownComposerUITextView: UITextView {
             let key = "\(index):\(embed.kind):\(embed.target)"
             used.insert(key)
             guard let y = top(of: embed.range.location) else { continue }
-            let url = resolveEmbedURL?(embed.target)
+            // A map's target is its link, not a vault file.
+            let url = embed.kind == .map ? nil : resolveEmbedURL?(embed.target)
             let view: MarkdownRichCardView
             if let existing = embedViews[key] {
                 view = existing
@@ -855,6 +884,8 @@ final class MarkdownComposerUITextView: UITextView {
                 switch embed.kind {
                 case .audio: view = MarkdownAudioEmbedView()
                 case .video: view = MarkdownVideoEmbedView()
+                case .pdf, .file: view = MarkdownFileEmbedView()
+                case .map: view = MarkdownMapEmbedView()
                 case .image:
                     let image = MarkdownImageEmbedView()
                     let target = embed.target
@@ -871,6 +902,8 @@ final class MarkdownComposerUITextView: UITextView {
             case let audio as MarkdownAudioEmbedView: audio.configure(target: embed.target, url: url)
             case let video as MarkdownVideoEmbedView: video.configure(target: embed.target, url: url)
             case let image as MarkdownImageEmbedView: image.configure(target: embed.target, url: url)
+            case let file as MarkdownFileEmbedView: file.configure(target: embed.target, url: url, kind: embed.kind)
+            case let map as MarkdownMapEmbedView: map.configure(embed.locations)
             default: break
             }
             view.isHidden = false
