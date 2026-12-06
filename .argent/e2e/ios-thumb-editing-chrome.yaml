@@ -14,7 +14,9 @@
 #   60-line note with a YAML frontmatter block (the Properties card) in the
 #   draft.
 # Starts clean: `-VoxScreenshotReset` wipes the app's data before the seed, so
-#   an earlier test's appending mode or routes never bring the path line back.
+#   an earlier test's appending mode or routes never bring the path line back;
+#   `-capture.editor.showsRawMarkdown NO` pins the formatted editor (the reset
+#   keeps that preference, and raw mode has no Properties card).
 # Side effects: wipes the app's data, then saves the long sample note as a new
 #   Inbox note in the demo vault. No recording is made.
 # Selectors: the runner's directive tree carries none of the capture controls
@@ -49,6 +51,8 @@ steps:
           - -VoxDebugLongDraftProperties
           - -capture.routes.sideRail.v1
           - right
+          - -capture.editor.showsRawMarkdown
+          - "NO"
   - tool: await-ui-element
     args:
       condition: visible
