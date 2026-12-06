@@ -89,6 +89,10 @@ enum AdaptiveDebugSeed {
             await seedNoteWithRecording(viewModel: viewModel)
             return
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedSpokenNote") {
+            await seedNoteWithRecording(viewModel: viewModel, spoken: true)
+            return
+        }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugStagePhoto") {
             await stagePhotoOnly(viewModel: viewModel)
             seedLongDraftIfRequested(viewModel: viewModel)
@@ -290,7 +294,12 @@ enum AdaptiveDebugSeed {
     /// bottom (`![[Voice memo.wav]]`), as a Route's recording would, and
     /// opens it. Used by the #206 e2e test (bar Play, no player box) and the
     /// hosted 375pt bar test.
-    static func seedNoteWithRecording(viewModel: QuickCaptureViewModel) async {
+    ///
+    /// `-VoxDebugSeedSpokenNote` (#347, `spoken`): "Spoken memo.md" with a
+    /// 100-word transcript, `n0001` to `n0100` (two to a line, so it scrolls),
+    /// above a 60 s recording that is tone for 0-8 s, silent 8-38 s, tone
+    /// 38-60 s. All words weigh the same, so the word at 8 s is `n0027`.
+    static func seedNoteWithRecording(viewModel: QuickCaptureViewModel, spoken: Bool = false) async {
         guard let destination = viewModel.selectedDestination else { return }
         // A note restored from the last launch (maybe this one, with edits)
         // is closed first, so rewriting the file below starts clean instead
@@ -306,12 +315,21 @@ enum AdaptiveDebugSeed {
             let folder = documents.appendingPathComponent("Vox Notes", isDirectory: true)
             let attachments = folder.appendingPathComponent("attachments", isDirectory: true)
             try FileManager.default.createDirectory(at: attachments, withIntermediateDirectories: true)
-            try writeTone(to: attachments.appendingPathComponent("Voice memo.wav"), seconds: 60)
-            try "# Voice memo\n\nCall the venue about Friday and send Sam the deck.\n\n![[Voice memo.wav]]\n"
-                .write(to: folder.appendingPathComponent("Voice memo.md"), atomically: true, encoding: .utf8)
+            let name = spoken ? "Spoken memo" : "Voice memo"
+            try writeTone(
+                to: attachments.appendingPathComponent("\(name).wav"),
+                seconds: 60,
+                isSilent: spoken ? { (8..<38).contains($0) } : { _ in false }
+            )
+            let body = spoken
+                ? stride(from: 1, through: 100, by: 2)
+                    .map { String(format: "n%04d n%04d", $0, $0 + 1) }.joined(separator: "\n\n")
+                : "Call the venue about Friday and send Sam the deck."
+            try "# \(name)\n\n\(body)\n\n![[\(name).wav]]\n"
+                .write(to: folder.appendingPathComponent("\(name).md"), atomically: true, encoding: .utf8)
             await viewModel.openLiveNote(binding: LiveNoteBinding(
                 destinationID: destination.id,
-                relativePath: "Voice memo.md",
+                relativePath: "\(name).md",
                 savedVersion: VaultNoteVersion(sha256: ""),
                 entryRequestID: nil,
                 presetID: viewModel.draft.voxID
@@ -321,14 +339,18 @@ enum AdaptiveDebugSeed {
         }
     }
 
-    private static func writeTone(to url: URL, seconds: Double) throws {
+    private static func writeTone(
+        to url: URL, seconds: Double, isSilent: (Double) -> Bool = { _ in false }
+    ) throws {
         let sampleRate = 44_100.0
         guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1),
               let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(sampleRate * seconds)),
               let samples = buffer.floatChannelData?[0] else { return }
         buffer.frameLength = buffer.frameCapacity
         for frame in 0..<Int(buffer.frameLength) {
-            samples[frame] = Float(0.2 * sin(2 * Double.pi * 440 * Double(frame) / sampleRate))
+            samples[frame] = isSilent(Double(frame) / sampleRate)
+                ? 0
+                : Float(0.2 * sin(2 * Double.pi * 440 * Double(frame) / sampleRate))
         }
         let file = try AVAudioFile(forWriting: url, settings: [
             AVFormatIDKey: kAudioFormatLinearPCM,

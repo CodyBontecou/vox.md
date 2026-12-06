@@ -148,6 +148,9 @@ struct MarkdownComposerTextView: UIViewRepresentable {
     var showsRawMarkdown = false
     /// The word being said while the note's recording plays (#347).
     var spokenWordRange: NSRange? = nil
+    /// Told whether the spoken word's highlight is within the visible editor
+    /// (DEBUG e2e probe).
+    var spokenWordVisibilityDidChange: ((Bool) -> Void)? = nil
     /// Finds the file an embed (`![[clip.wav]]`) points to, for live preview.
     var resolveEmbedURL: ((String) -> URL?)? = nil
     /// Room for chrome that floats over the top of the editor (the iPhone
@@ -249,7 +252,10 @@ struct MarkdownComposerTextView: UIViewRepresentable {
         textView.applyTopContentInset(topContentInset)
         textView.applyBottomContentInset(bottomContentInset)
         applySideGutter(to: textView)
-        defer { (textView as? MarkdownComposerUITextView)?.spokenWordRange = spokenWordRange }
+        defer {
+            (textView as? MarkdownComposerUITextView)?.spokenWordVisibilityDidChange = spokenWordVisibilityDidChange
+            (textView as? MarkdownComposerUITextView)?.spokenWordRange = spokenWordRange
+        }
 
         let textChanged = textView.text != text
         if textChanged {
@@ -662,6 +668,8 @@ final class MarkdownComposerUITextView: UITextView {
         }
     }
 
+    var spokenWordVisibilityDidChange: ((Bool) -> Void)?
+    private var reportedSpokenWordVisible: Bool?
     private var spokenWordPillIsCreated = false
     private lazy var spokenWordPill: UIView = {
         spokenWordPillIsCreated = true
@@ -682,10 +690,17 @@ final class MarkdownComposerUITextView: UITextView {
         spokenWordPillIsCreated && !spokenWordPill.isHidden ? spokenWordPill.frame : nil
     }
 
+    private func reportSpokenWordVisibility(_ visible: Bool) {
+        guard let spokenWordVisibilityDidChange, reportedSpokenWordVisible != visible else { return }
+        reportedSpokenWordVisible = visible
+        spokenWordVisibilityDidChange(visible)
+    }
+
     private func layoutSpokenWord(animated: Bool = false, followsWord: Bool = false) {
         guard let range = spokenWordRange, range.length > 0,
               NSMaxRange(range) <= textStorage.length else {
             if spokenWordPillIsCreated { spokenWordPill.isHidden = true }
+            reportSpokenWordVisibility(false)
             return
         }
         layoutManager.ensureLayout(forCharacterRange: range)
@@ -700,6 +715,7 @@ final class MarkdownComposerUITextView: UITextView {
         )
         guard rect.width > 0, rect.height > 0 else {
             spokenWordPill.isHidden = true
+            reportSpokenWordVisibility(false)
             return
         }
         rect = rect.offsetBy(dx: textContainerInset.left, dy: textContainerInset.top)
@@ -714,6 +730,7 @@ final class MarkdownComposerUITextView: UITextView {
         } else {
             pill.frame = rect
         }
+        reportSpokenWordVisibility(bounds.inset(by: adjustedContentInset).intersects(rect))
         // Keep the word on screen as reading moves on, unless the writer is
         // scrolling or typing.
         if followsWord, !isTracking, !isDragging, !isDecelerating, !isFirstResponder {

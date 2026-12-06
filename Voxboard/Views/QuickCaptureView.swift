@@ -2733,6 +2733,28 @@ struct QuickCaptureView: View {
         }
     }
 
+    #if DEBUG
+    @State private var spokenWordOnScreen = false
+    private var spokenWordVisibilityProbe: ((Bool) -> Void)? { { spokenWordOnScreen = $0 } }
+    /// DEBUG e2e probe (#347): "<word>|on" or "|off" for the highlighted word
+    /// and whether its pill is on screen. Invisible; read by the e2e tests.
+    private var spokenWordProbe: some View {
+        let text = viewModel.draft.text as NSString
+        var word = ""
+        if let range = noteRecordingPlayer.spokenWordRange, NSMaxRange(range) <= text.length {
+            word = text.substring(with: range)
+        }
+        return Text(verbatim: "\(word)|\(spokenWordOnScreen ? "on" : "off")")
+            .font(.system(size: 1))
+            .opacity(0.02)
+            .frame(width: 20, height: 4)
+            .allowsHitTesting(false)
+            .accessibilityIdentifier("capture_spoken_word")
+    }
+    #else
+    private var spokenWordVisibilityProbe: ((Bool) -> Void)? { nil }
+    #endif
+
     private var composer: CaptureViewSection {
         CaptureViewSection {
             MarkdownComposerTextView(
@@ -2749,6 +2771,7 @@ struct QuickCaptureView: View {
                 highlightedEntry: viewModel.liveNoteHighlightedEntry,
                 showsRawMarkdown: showsRawMarkdown,
                 spokenWordRange: noteRecordingPlayer.spokenWordRange,
+                spokenWordVisibilityDidChange: spokenWordVisibilityProbe,
                 resolveEmbedURL: { [viewModel] target in viewModel.liveNoteEmbedURL(target) },
                 topContentInset: composerTopInset,
                 bottomContentInset: composerBottomInset,
@@ -2762,6 +2785,9 @@ struct QuickCaptureView: View {
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Geist.bg)
+            #if DEBUG
+            .overlay(alignment: .bottomTrailing) { spokenWordProbe }
+            #endif
             .overlay(alignment: .topLeading) {
                 // An explicit leading ZStack: the overlay's implicit stack
                 // centers its children, which drew the idle caret in the
