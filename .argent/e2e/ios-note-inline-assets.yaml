@@ -14,7 +14,9 @@
 #   below first (the demo seed can need a second launch) and answer any system
 #   prompts. `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault
 #   and opens today's Meetings note. Run without `argent link` (script steps).
-#   Simulator only: add-note-assets.mjs writes into the app container.
+#   Also runs on a physical iPhone passed with --device (the scripts then use
+#   devicectl); replayed on an iPhone 13 Pro Max (2026-12-06). Never on a
+#   phone whose routes point at a real vault: the seed repoints them.
 # Side effects: adds a `locations:` frontmatter entry, a Ferry Building map
 #   link, a PDF and an image embed to today's Meetings note in the demo vault
 #   (once; reruns leave the note as is), and writes e2e-agenda.pdf and

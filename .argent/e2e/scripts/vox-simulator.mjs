@@ -22,6 +22,11 @@ const DEVICE_FILE = join(dirname(fileURLToPath(import.meta.url)), "..", ".vox-e2
 export function namedPhone() {
   const fromEnv = process.env.VOX_E2E_DEVICE?.trim();
   if (fromEnv) return fromEnv;
+  // The runner names its device to scripts; a physical phone is only ever
+  // the one passed explicitly with --device (it is never auto-selected).
+  if (process.env.ARGENT_DEVICE_KIND === "device" && process.env.ARGENT_DEVICE_ID?.trim()) {
+    return process.env.ARGENT_DEVICE_ID.trim();
+  }
   if (existsSync(DEVICE_FILE)) return readFileSync(DEVICE_FILE, "utf8").trim() || undefined;
   return undefined;
 }

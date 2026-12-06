@@ -2,12 +2,13 @@
 // had been edited on another device: a place in the frontmatter (as location
 // presets write it), a map link line (as Insert Location writes it), a PDF and
 // an image embed. The PDF and image are copied into the vault's attachments
-// folder. Runs on the one booted simulator with Vox.md installed (see
-// vox-simulator.mjs); a physical iPhone is not supported.
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
+// folder. Runs on the test's simulator, or on the physical iPhone named as
+// described in vox-simulator.mjs (via devicectl).
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { namedPhone, voxSimulator } from "./vox-simulator.mjs";
+import { namedPhone, phoneCopyFrom, phoneCopyTo, phoneListFiles, voxSimulator } from "./vox-simulator.mjs";
 
 const VAULT = "Documents/Vox Notes";
 const MEETINGS = `${VAULT}/Meetings`;
@@ -64,24 +65,45 @@ function addAssets(text) {
   return `---\n${FRONTMATTER_PLACE.join("\n")}\n---\n${BODY.join("\n")}\n${text}`;
 }
 
-if (namedPhone()) throw new Error("add-note-assets.mjs runs on a simulator only.");
-const { container } = voxSimulator();
-const meetings = join(container, MEETINGS);
-const path = existsSync(meetings)
-  ? readdirSync(meetings)
-      .filter((name) => name.endsWith(".md"))
-      .map((name) => join(meetings, name))
-      .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0]
-  : undefined;
-if (!path) throw new Error("No demo Meetings note: launch with -VoxAdaptiveSeedDemo first.");
+const PDF = onePagePDF("Agenda (e2e)");
+const IMAGE = join(FIXTURES, "vox-label-sunflower.jpg");
 
-const attachments = join(container, VAULT, "attachments");
-mkdirSync(attachments, { recursive: true });
-writeFileSync(join(attachments, "e2e-agenda.pdf"), onePagePDF("Agenda (e2e)"), "latin1");
-copyFileSync(join(FIXTURES, "vox-label-sunflower.jpg"), join(attachments, "e2e-sunflower.jpg"));
+const phone = namedPhone();
+if (phone) {
+  const newest = phoneListFiles(phone, MEETINGS)
+    .filter((file) => file.path.endsWith(".md"))
+    .sort((a, b) => b.modified - a.modified)[0];
+  if (!newest) throw new Error("No demo Meetings note on the phone: launch with -VoxAdaptiveSeedDemo first.");
+  const name = newest.path.split("/").pop();
+  const remote = `${MEETINGS}/${name}`;
+  const local = join(mkdtempSync(join(tmpdir(), "vox-e2e-")), name);
+  phoneCopyFrom(phone, remote, local);
+  const pdf = join(dirname(local), "e2e-agenda.pdf");
+  writeFileSync(pdf, PDF, "latin1");
+  phoneCopyTo(phone, pdf, `${VAULT}/attachments/e2e-agenda.pdf`);
+  phoneCopyTo(phone, IMAGE, `${VAULT}/attachments/e2e-sunflower.jpg`);
+  writeFileSync(local, addAssets(readFileSync(local, "utf8")), "utf8");
+  phoneCopyTo(phone, local, remote);
+  console.log(`Added a place, a map link, a PDF and an image to Vox Notes/Meetings/${name} on the phone`);
+} else {
+  const { container } = voxSimulator();
+  const meetings = join(container, MEETINGS);
+  const path = existsSync(meetings)
+    ? readdirSync(meetings)
+        .filter((name) => name.endsWith(".md"))
+        .map((name) => join(meetings, name))
+        .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0]
+    : undefined;
+  if (!path) throw new Error("No demo Meetings note: launch with -VoxAdaptiveSeedDemo first.");
 
-// Replace the note in one step, as a sync client does.
-const temporary = `${path}.e2e-tmp`;
-writeFileSync(temporary, addAssets(readFileSync(path, "utf8")), "utf8");
-renameSync(temporary, path);
-console.log(`Added a place, a map link, a PDF and an image to ${path.split("/Documents/")[1]}`);
+  const attachments = join(container, VAULT, "attachments");
+  mkdirSync(attachments, { recursive: true });
+  writeFileSync(join(attachments, "e2e-agenda.pdf"), PDF, "latin1");
+  copyFileSync(IMAGE, join(attachments, "e2e-sunflower.jpg"));
+
+  // Replace the note in one step, as a sync client does.
+  const temporary = `${path}.e2e-tmp`;
+  writeFileSync(temporary, addAssets(readFileSync(path, "utf8")), "utf8");
+  renameSync(temporary, path);
+  console.log(`Added a place, a map link, a PDF and an image to ${path.split("/Documents/")[1]}`);
+}
