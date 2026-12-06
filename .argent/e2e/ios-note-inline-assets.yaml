@@ -1,0 +1,177 @@
+# Note assets show inline and open with a tap (iOS). Building on the inline
+# audio card (#385), a note's other assets become cards where they sit:
+#   - frontmatter places (location presets' `coordinates:`) -> a map under
+#     Properties (markdown_frontmatter_map)
+#   - a line holding only a map link (Insert Location's Google Maps link) -> a
+#     map card (markdown_map_embed), tap opens Maps (not tapped here: it
+#     leaves the app)
+#   - `![[file.pdf]]` -> a file card (markdown_file_embed), tap opens Quick Look
+#   - `![[photo.jpg]]` -> the image card, tap opens it full screen in Quick Look
+#
+# Prerequisites: a DEBUG build of Vox.md (bontecou.Voxboard) on a booted iOS
+#   simulator. Other booted simulators may have Vox.md too: the scripts use the
+#   runner's ARGENT_DEVICE_ID. On a fresh install, launch once with the args
+#   below first (the demo seed can need a second launch) and answer any system
+#   prompts. `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault
+#   and opens today's Meetings note. Run without `argent link` (script steps).
+#   Also runs on a physical iPhone passed with --device (the scripts then use
+#   devicectl); replayed on an iPhone 13 Pro Max (2026-12-06). Never on a
+#   phone whose routes point at a real vault: the seed repoints them.
+# Side effects: adds a `locations:` frontmatter entry, a Ferry Building map
+#   link, a PDF and an image embed to today's Meetings note in the demo vault
+#   (once; reruns leave the note as is), and writes e2e-agenda.pdf and
+#   e2e-sunflower.jpg to the vault's attachments folder. Leaves the image open
+#   in Quick Look (its controls toggle on each tap and the tree lags them, so
+#   closing it is not a reliable step). Uninstall the app to reset.
+# Scripts (requested by the owner for e2e reloads, as in
+#   ios-live-note-reload-keeps-caret.yaml): scripts/add-note-assets.mjs stands
+#   in for another device editing the note; scripts/foreground-vox.mjs brings
+#   the same process back so it reloads the note.
+# Selectors: as in ios-autosave-toggle.yaml, the runner's directive tree lacks
+#   the composer status id and Quick Look's content labels, so those waits stay
+#   raw `tool: await-ui-element` steps. The scroll is a raw swipe: the PDF card
+#   is "visible" to the tree while the capture bar covers it, so scroll-to
+#   would not move it. Coordinate exception: the image card tap (see there).
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`).
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the seeded demo vault. Expect today's Meetings
+      note open and Saved
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - NO
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 30000
+  - echo: Another device adds a frontmatter place, a map link line, a PDF and an
+      image to the note on disk. Background the app, then bring the same process
+      back so it reloads the note
+  - script:
+      path: scripts/add-note-assets.mjs
+  - tool: button
+    args:
+      button: home
+  # Fixed wait: let the Home press finish first. On a slow run (Home took
+  # 1.0 s) the foreground ran before it and the app ended up backgrounded.
+  # The checks below gate on the reloaded note.
+  - echo: Wait for Home to settle, then bring Vox.md back
+  - wait: 1500
+  - script:
+      path: scripts/foreground-vox.mjs
+  - echo: Expect the frontmatter place as a map under Properties, the Ferry Building
+      link as a map, a PDF file card and the image card
+  - tool: await-ui-element
+    args:
+      condition: exists
+      selector:
+        identifier: markdown_frontmatter_map
+        text: Civic Center
+      timeoutMs: 15000
+  - tool: await-ui-element
+    args:
+      condition: exists
+      selector:
+        identifier: markdown_map_embed
+        text: Ferry Building
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: exists
+      selector:
+        identifier: markdown_file_embed
+        text: e2e-agenda.pdf
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: exists
+      selector:
+        text: e2e-sunflower.jpg
+      timeoutMs: 10000
+  - echo: Fling to the top of the note (the reload keeps a scroll offset that
+      differs between runs). Expect Properties on screen
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.3
+      toX: 0.5
+      toY: 0.75
+      durationMs: 200
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.3
+      toX: 0.5
+      toY: 0.75
+      durationMs: 200
+  # Fixed wait: let the fling come to rest at the top, so the measured swipe
+  # below starts from offset 0. The PDF tap and Quick Look check follow.
+  - wait: 800
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: markdown_properties
+      timeoutMs: 5000
+  - echo: Scroll the PDF card out from under the quick-actions bar, tap it. Expect
+      Quick Look to show the PDF
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.5
+      toX: 0.5
+      toY: 0.25
+      durationMs: 400
+      momentum: false
+  - tap:
+      text: e2e-agenda.pdf
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Agenda (e2e)
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: QLOverlayDoneButtonAccessibilityIdentifier
+      timeoutMs: 5000
+  - echo: Close Quick Look. Expect the note again; then tap the image card. Expect
+      it full screen in Quick Look
+  - tap:
+      id: QLOverlayDoneButtonAccessibilityIdentifier
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: QLOverlayDoneButtonAccessibilityIdentifier
+      timeoutMs: 5000
+  # Coordinate tap: the image card's centre sits under the capture bar after
+  # the scroll above, so a text selector would tap the bar. (0.5, 0.74) is the
+  # card's visible top strip (frame y 0.70-1.0) on a 6.3-inch iPhone simulator
+  # (iPhone 18 Pro).
+  - tap:
+      x: 0.5
+      y: 0.74
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Image canvas
+      timeoutMs: 10000

@@ -1,14 +1,19 @@
 import AVFoundation
 import ImageIO
+import MapKit
+import QuickLook
+import QuickLookThumbnailing
 import SwiftUI
 import UIKit
 
 /// Obsidian-style live preview for the formatted editor: YAML frontmatter
-/// shows as a Properties panel and image and video embed lines
-/// (`![](photo.jpg)`, `![[clip.mov]]`) as a viewer or player. Recordings
-/// (`![[clip.m4a]]`) stay plain Markdown; the capture bar's Play replays them
-/// (#206). The Markdown itself is never changed; a block shows its source
-/// again while the caret is inside it.
+/// shows as a Properties panel and image, video and audio embed lines
+/// (`![](photo.jpg)`, `![[clip.mov]]`, `![[clip.m4a]]`) as a viewer or
+/// player; recordings get a compact audio card (#385). PDFs and other
+/// attachments get a file card that opens in Quick Look, and a line holding
+/// only a map link (or frontmatter coordinates) a map that opens in Maps.
+/// The Markdown itself is never changed; a block shows its source again while
+/// the caret is inside it.
 enum MarkdownRichBlocks {
     struct Property: Equatable {
         var key: String
@@ -24,23 +29,39 @@ enum MarkdownRichBlocks {
     }
 
     enum EmbedKind: Equatable {
-        case audio, image, video
+        /// `file` is any other attachment Quick Look can show (documents,
+        /// spreadsheets, archives); `map` is a location link line, not a file.
+        case audio, image, video, pdf, file, map
 
         init?(path: String) {
             switch (path as NSString).pathExtension.lowercased() {
             case "wav", "m4a", "mp3", "aac", "caf", "aif", "aiff", "flac", "ogg": self = .audio
             case "png", "jpg", "jpeg", "gif", "heic", "heif", "webp", "tif", "tiff", "bmp": self = .image
             case "mov", "mp4", "m4v", "webm": self = .video
+            case "pdf": self = .pdf
+            case "txt", "csv", "tsv", "json", "rtf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
+                 "pages", "numbers", "key", "zip", "epub", "gpx", "kml", "ics", "vcf", "usdz":
+                self = .file
             default: return nil
             }
         }
     }
 
+    /// A place a note points at: a map link line or frontmatter coordinates.
+    struct Location: Equatable {
+        var latitude: Double
+        var longitude: Double
+        var label: String?
+    }
+
     struct Embed: Equatable {
         /// The whole line holding only the embed (no newline).
         var range: NSRange
+        /// The file path, or for `.map` the link's URL.
         var target: String
         var kind: EmbedKind
+        /// The pin(s) of a `.map` block.
+        var locations: [Location] = []
     }
 
     static func frontmatter(in string: NSString) -> Frontmatter? {
@@ -108,7 +129,8 @@ enum MarkdownRichBlocks {
     private static let wikiEmbed = try! NSRegularExpression(pattern: #"^\s*!\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]\s*$"#)
     private static let markdownEmbed = try! NSRegularExpression(pattern: #"^\s*!\[[^\]]*\]\(<?([^)>]+?)>?\)\s*$"#)
 
-    /// Embed lines (an embed alone on its line) for audio, images and video.
+    /// Embed lines (an embed alone on its line) for audio, images, video
+    /// and other attachments, plus lines holding only a map link.
     static func embeds(in string: NSString) -> [Embed] {
         var result: [Embed] = []
         var location = 0
@@ -128,9 +150,144 @@ enum MarkdownRichBlocks {
                 }
                 break
             }
+            if result.last?.range != content, let map = mapLink(in: text) {
+                result.append(Embed(range: content, target: map.url, kind: .map, locations: [map.location]))
+            }
             location = NSMaxRange(line)
         }
         return result
+    }
+
+    // MARK: Locations
+
+    private static let linkLine = try! NSRegularExpression(pattern: #"^\s*(?:[-*+]\s+)?\[([^\]]*)\]\(<?([^)>\s]+)>?\)\s*$"#)
+    private static let bareLinkLine = try! NSRegularExpression(pattern: #"^\s*(?:[-*+]\s+)?<?((?:https?://|geo:)[^\s>]+)>?\s*$"#)
+    private static let coordinatePair = try! NSRegularExpression(pattern: #"^\s*["']?(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)["']?\s*$"#)
+
+    /// A line holding only a link to a place (`[Café](https://www.google.com/maps?q=…)`,
+    /// as Insert Location writes it, or a bare Apple Maps, Google Maps,
+    /// OpenStreetMap or `geo:` link).
+    static func mapLink(in line: String) -> (url: String, location: Location)? {
+        guard line.contains("map") || line.contains("geo:") else { return nil }
+        let range = NSRange(location: 0, length: (line as NSString).length)
+        var label: String?
+        var urlText: String?
+        if let match = linkLine.firstMatch(in: line, range: range) {
+            label = (line as NSString).substring(with: match.range(at: 1))
+            urlText = (line as NSString).substring(with: match.range(at: 2))
+        } else if let match = bareLinkLine.firstMatch(in: line, range: range) {
+            urlText = (line as NSString).substring(with: match.range(at: 1))
+        }
+        guard let urlText, var location = coordinates(fromMapURL: urlText) else { return nil }
+        let trimmed = label?.trimmingCharacters(in: .whitespaces) ?? ""
+        if !trimmed.isEmpty { location.label = trimmed }
+        return (urlText, location)
+    }
+
+    /// Coordinates from the map links Vox.md writes (and the common forms
+    /// people paste): Google `?q=`/`query=`/`/@lat,lon`, Apple `?ll=`/`?q=`,
+    /// OpenStreetMap `?mlat=&mlon=`, and `geo:lat,lon`.
+    static func coordinates(fromMapURL text: String) -> Location? {
+        let lower = text.lowercased()
+        if lower.hasPrefix("geo:") {
+            let body = text.dropFirst(4).split(whereSeparator: { $0 == ";" || $0 == "?" }).first.map(String.init) ?? ""
+            return location(fromPair: body, label: nil)
+        }
+        guard let components = URLComponents(string: text), let host = components.host?.lowercased() else { return nil }
+        let items = components.queryItems ?? []
+        func value(_ name: String) -> String? { items.first { $0.name == name }?.value }
+        if host.hasSuffix("maps.apple.com") || host.hasSuffix("maps.apple") {
+            let label = value("q").flatMap { location(fromPair: $0, label: nil) == nil ? $0 : nil }
+            if let ll = value("ll") ?? value("sll") ?? value("coordinate"), let found = location(fromPair: ll, label: label) { return found }
+            return value("q").flatMap { location(fromPair: $0, label: nil) }
+        }
+        if host.contains("google.") && (host.hasPrefix("maps.") || components.path.hasPrefix("/maps")) {
+            for name in ["q", "query", "ll", "center", "destination"] {
+                if let found = value(name).flatMap({ location(fromPair: $0, label: nil) }) { return found }
+            }
+            if let at = components.path.range(of: "/@") {
+                let pair = components.path[at.upperBound...].split(separator: ",").prefix(2).joined(separator: ",")
+                return location(fromPair: pair, label: nil)
+            }
+            return nil
+        }
+        if host.hasSuffix("openstreetmap.org") {
+            if let lat = value("mlat"), let lon = value("mlon") { return location(fromPair: "\(lat),\(lon)", label: nil) }
+            if let fragment = components.fragment, fragment.hasPrefix("map=") {
+                let parts = fragment.dropFirst(4).split(separator: "/")
+                if parts.count >= 3 { return location(fromPair: "\(parts[1]),\(parts[2])", label: nil) }
+            }
+        }
+        return nil
+    }
+
+    static func location(fromPair pair: String, label: String?) -> Location? {
+        let range = NSRange(location: 0, length: (pair as NSString).length)
+        guard let match = coordinatePair.firstMatch(in: pair, range: range),
+              let latitude = Double((pair as NSString).substring(with: match.range(at: 1))),
+              let longitude = Double((pair as NSString).substring(with: match.range(at: 2))),
+              (-90...90).contains(latitude), (-180...180).contains(longitude),
+              !(latitude == 0 && longitude == 0) else { return nil }
+        return Location(latitude: latitude, longitude: longitude, label: label)
+    }
+
+    /// Places in the frontmatter, as location presets write them (a
+    /// `coordinates: "lat, lon"` pair, `latitude`/`longitude` keys, or a map
+    /// link), one per list item, so a daily note shows every stop.
+    static func locations(inFrontmatter string: NSString, _ frontmatter: Frontmatter) -> [Location] {
+        let lines = string.substring(with: frontmatter.range).components(separatedBy: "\n").dropFirst()
+        var result: [Location] = []
+        var latitude: Double?
+        var longitude: Double?
+        var label: String?
+        var fromLink: Location?
+        func flush() {
+            if let latitude, let longitude,
+               let found = location(fromPair: "\(latitude),\(longitude)", label: label) {
+                result.append(found)
+            } else if var fromLink {
+                fromLink.label = fromLink.label ?? label
+                result.append(fromLink)
+            }
+            latitude = nil; longitude = nil; label = nil; fromLink = nil
+        }
+        for line in lines {
+            var trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed == "---" { break }
+            if trimmed.hasPrefix("- ") {
+                flush()
+                trimmed = String(trimmed.dropFirst(2))
+            } else if !line.hasPrefix(" "), !line.hasPrefix("\t") {
+                // A new top-level key ends the previous place.
+                if (latitude != nil && longitude != nil) || fromLink != nil { flush() }
+            }
+            guard let colon = trimmed.firstIndex(of: ":") else { continue }
+            let key = trimmed[..<colon].trimmingCharacters(in: .whitespaces).lowercased()
+            var value = trimmed[trimmed.index(after: colon)...].trimmingCharacters(in: .whitespaces)
+            value = unquote(value)
+            guard !value.isEmpty else { continue }
+            switch key {
+            case "latitude", "lat": latitude = Double(value)
+            case "longitude", "lon", "lng": longitude = Double(value)
+            case "place", "name", "label": label = value
+            case "city": label = label ?? value
+            default:
+                if fromLink == nil {
+                    // A bare "lat, lon" pair counts only under a key that names
+                    // a place (`coordinates`, `location`, `gps`, …), so
+                    // `score: 3.5, 4.5` stays a property.
+                    let placeKey = ["coord", "loc", "gps", "geo", "position", "ll"].contains { key.contains($0) }
+                    if placeKey, let pair = location(fromPair: value, label: nil) {
+                        fromLink = pair
+                    } else if value.contains("map") || value.hasPrefix("geo:") {
+                        fromLink = coordinates(fromMapURL: value)
+                    }
+                }
+            }
+        }
+        flush()
+        var seen = Set<String>()
+        return result.filter { seen.insert(String(format: "%.5f,%.5f", $0.latitude, $0.longitude)).inserted }
     }
 
     /// Obsidian keeps a block as source while the caret is on it.
@@ -166,6 +323,27 @@ class MarkdownRichCardView: UIView {
         layer.borderColor = UIColor(Geist.border).cgColor
     }
 
+    /// The whole card as one control. A tap gesture on the card loses to the
+    /// text view's own text-interaction gestures; a control wins, as the
+    /// task checkboxes do.
+    private var tapTarget: UIButton?
+
+    func makeTappable(_ action: Selector) {
+        let button = UIButton(type: .custom)
+        button.isAccessibilityElement = false
+        button.addTarget(self, action: action, for: .touchUpInside)
+        addSubview(button)
+        tapTarget = button
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        if let tapTarget {
+            tapTarget.frame = bounds
+            bringSubviewToFront(tapTarget)
+        }
+    }
+
     static func label(_ size: CGFloat, weight: UIFont.Weight = .regular, mono: Bool = false, color: Color = Geist.text) -> UILabel {
         let label = UILabel()
         let name = mono ? "GeistMono-Regular" : (weight == .semibold ? "Geist-SemiBold" : "Geist-Regular")
@@ -173,6 +351,30 @@ class MarkdownRichCardView: UIView {
         label.textColor = UIColor(color)
         label.adjustsFontForContentSizeCategory = false
         return label
+    }
+}
+
+extension MarkdownRichCardView {
+    /// Shows an attachment in Quick Look (images, PDFs, documents, archives).
+    func presentPreview(of url: URL) {
+        guard var presenter = window?.rootViewController else { return }
+        while let presented = presenter.presentedViewController { presenter = presented }
+        let preview = QLPreviewController()
+        let source = MarkdownPreviewSource(url: url)
+        preview.dataSource = source
+        // The controller holds its data source weakly.
+        objc_setAssociatedObject(preview, &MarkdownPreviewSource.key, source, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        presenter.present(preview, animated: true)
+    }
+}
+
+private final class MarkdownPreviewSource: NSObject, QLPreviewControllerDataSource {
+    nonisolated(unsafe) static var key: UInt8 = 0
+    let url: URL
+    init(url: URL) { self.url = url }
+    func numberOfPreviewItems(in controller: QLPreviewController) -> Int { 1 }
+    func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> any QLPreviewItem {
+        url as NSURL
     }
 }
 
@@ -194,6 +396,16 @@ final class MarkdownImageEmbedView: MarkdownRichCardView {
         missing.numberOfLines = 2
         addSubview(imageView)
         addSubview(missing)
+        // Tap to see it full screen, to zoom, share or mark it up.
+        makeTappable(#selector(open))
+        imageView.accessibilityTraits = [.image, .button]
+        imageView.accessibilityHint = String(localized: "Opens the image full screen")
+        accessibilityIdentifier = "markdown_image_embed"
+    }
+
+    @objc private func open() {
+        guard let url else { return }
+        presentPreview(of: url)
     }
 
     func configure(target: String, url: URL?) {
@@ -308,6 +520,367 @@ final class MarkdownVideoEmbedView: MarkdownRichCardView {
 
     override func removeFromSuperview() {
         player?.pause()
+        super.removeFromSuperview()
+    }
+}
+
+/// `![[clip.m4a]]` as a compact audio player: play/pause, scrubber and time.
+final class MarkdownAudioEmbedView: MarkdownRichCardView {
+    static let height: CGFloat = 64
+    private let button = UIButton(type: .system)
+    private let title = MarkdownRichCardView.label(12.5, weight: .semibold)
+    private let time = MarkdownRichCardView.label(11, mono: true, color: Geist.muted)
+    private let slider = UISlider()
+    private var player: AVPlayer?
+    private var url: URL?
+    private var timeObserver: Any?
+    private var endObserver: NSObjectProtocol?
+    private var isScrubbing = false
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        button.tintColor = UIColor(Geist.accent)
+        button.addTarget(self, action: #selector(toggle), for: .touchUpInside)
+        button.accessibilityIdentifier = "markdown_audio_embed_play"
+        slider.minimumTrackTintColor = UIColor(Geist.accent)
+        slider.setThumbImage(UIImage(systemName: "circle.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 10)), for: .normal)
+        slider.addTarget(self, action: #selector(scrubBegan), for: .touchDown)
+        slider.addTarget(self, action: #selector(scrubChanged), for: .valueChanged)
+        slider.addTarget(self, action: #selector(scrubEnded), for: [.touchUpInside, .touchUpOutside, .touchCancel])
+        slider.accessibilityIdentifier = "markdown_audio_embed_slider"
+        title.lineBreakMode = .byTruncatingMiddle
+        time.textAlignment = .right
+        [button, title, slider, time].forEach(addSubview)
+        updateButton()
+    }
+
+    func configure(target: String, url: URL?) {
+        let name = (target as NSString).lastPathComponent
+        title.text = url == nil ? String(localized: "\(name) not found") : name
+        button.accessibilityLabel = String(localized: "Play \(name)")
+        button.isEnabled = url != nil
+        slider.isEnabled = url != nil
+        guard url != self.url else { return }
+        teardownPlayer()
+        self.url = url
+        slider.value = 0
+        guard let url else { time.text = nil; updateButton(); return }
+        let player = AVPlayer(url: url)
+        self.player = player
+        timeObserver = player.addPeriodicTimeObserver(
+            forInterval: CMTime(seconds: 0.25, preferredTimescale: 600), queue: .main
+        ) { [weak self] _ in MainActor.assumeIsolated { self?.refresh() } }
+        endObserver = NotificationCenter.default.addObserver(
+            forName: .AVPlayerItemDidPlayToEndTime, object: player.currentItem, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.player?.seek(to: .zero)
+                self?.refresh()
+            }
+        }
+        refresh()
+    }
+
+    private var duration: Double {
+        guard let seconds = player?.currentItem?.duration.seconds, seconds.isFinite, seconds > 0 else { return 0 }
+        return seconds
+    }
+
+    private func refresh() {
+        let current = player?.currentTime().seconds ?? 0
+        if !isScrubbing, duration > 0 { slider.value = Float(min(1, max(0, current / duration))) }
+        time.text = Self.format(isScrubbing ? Double(slider.value) * duration : current)
+            + (duration > 0 ? " / " + Self.format(duration) : "")
+        updateButton()
+    }
+
+    static func format(_ seconds: Double) -> String {
+        let total = Int(max(0, seconds.isFinite ? seconds : 0))
+        return String(format: "%d:%02d", total / 60, total % 60)
+    }
+
+    private var isPlaying: Bool { player?.timeControlStatus == .playing || player?.rate ?? 0 > 0 }
+
+    private func updateButton() {
+        let name = isPlaying ? "pause.circle.fill" : "play.circle.fill"
+        button.setImage(UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 34)), for: .normal)
+    }
+
+    @objc private func toggle() {
+        guard let player else { return }
+        if isPlaying {
+            player.pause()
+        } else {
+            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+            player.play()
+        }
+        updateButton()
+    }
+
+    @objc private func scrubBegan() { isScrubbing = true }
+    @objc private func scrubChanged() { refresh() }
+    @objc private func scrubEnded() {
+        isScrubbing = false
+        guard duration > 0 else { return }
+        player?.seek(to: CMTime(seconds: Double(slider.value) * duration, preferredTimescale: 600))
+        refresh()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        button.frame = CGRect(x: 10, y: (bounds.height - 44) / 2, width: 44, height: 44)
+        let left = button.frame.maxX + 6
+        let right = bounds.width - 14
+        let timeWidth: CGFloat = 92
+        title.frame = CGRect(x: left, y: 8, width: max(0, right - left - timeWidth - 6), height: 18)
+        time.frame = CGRect(x: right - timeWidth, y: 8, width: timeWidth, height: 18)
+        slider.frame = CGRect(x: left, y: 30, width: max(0, right - left), height: 24)
+    }
+
+    private func teardownPlayer() {
+        player?.pause()
+        if let timeObserver { player?.removeTimeObserver(timeObserver) }
+        timeObserver = nil
+        if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
+        endObserver = nil
+        player = nil
+    }
+
+    override func removeFromSuperview() {
+        teardownPlayer()
+        url = nil
+        super.removeFromSuperview()
+    }
+}
+
+/// `![[report.pdf]]` and other attachments as a file card: a thumbnail of the
+/// first page, the name, and kind and size. Tap to open it in Quick Look.
+final class MarkdownFileEmbedView: MarkdownRichCardView {
+    static let height: CGFloat = 72
+    private let thumbnail = UIImageView()
+    private let title = MarkdownRichCardView.label(13.5, weight: .semibold)
+    private let detail = MarkdownRichCardView.label(11, mono: true, color: Geist.muted)
+    private let chevron = UIImageView(image: UIImage(systemName: "arrow.up.left.and.arrow.down.right"))
+    private(set) var url: URL?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        thumbnail.contentMode = .scaleAspectFit
+        thumbnail.tintColor = UIColor(Geist.muted)
+        thumbnail.backgroundColor = UIColor(Geist.well)
+        thumbnail.layer.cornerRadius = 6
+        thumbnail.layer.cornerCurve = .continuous
+        thumbnail.clipsToBounds = true
+        title.lineBreakMode = .byTruncatingMiddle
+        chevron.tintColor = UIColor(Geist.muted)
+        chevron.contentMode = .center
+        chevron.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold)
+        [thumbnail, title, detail, chevron].forEach(addSubview)
+        makeTappable(#selector(open))
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        accessibilityHint = String(localized: "Opens the file")
+        accessibilityIdentifier = "markdown_file_embed"
+    }
+
+    func configure(target: String, url: URL?, kind: MarkdownRichBlocks.EmbedKind) {
+        let name = (target as NSString).lastPathComponent
+        title.text = name
+        accessibilityLabel = name
+        guard url != self.url || url == nil else { return }
+        self.url = url
+        let symbol = kind == .pdf ? "doc.richtext" : "doc"
+        thumbnail.image = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 18))
+        thumbnail.contentMode = .center
+        guard let url else {
+            detail.text = String(localized: "\(name) not found")
+            alpha = 0.7
+            return
+        }
+        alpha = 1
+        detail.text = Self.detail(for: url, pages: nil)
+        Task.detached(priority: .utility) {
+            let pages = kind == .pdf ? CGPDFDocument(url as CFURL)?.numberOfPages : nil
+            await MainActor.run { [weak self] in
+                guard let self, self.url == url else { return }
+                self.detail.text = Self.detail(for: url, pages: pages)
+                self.accessibilityValue = self.detail.text
+            }
+        }
+        let scale = UIScreen.main.scale
+        let request = QLThumbnailGenerator.Request(
+            fileAt: url, size: CGSize(width: 44, height: 56), scale: scale, representationTypes: .thumbnail
+        )
+        QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { representation, _ in
+            guard let image = representation?.uiImage else { return }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.url == url else { return }
+                self.thumbnail.image = image
+                self.thumbnail.contentMode = .scaleAspectFill
+            }
+        }
+    }
+
+    /// "PDF · 3 pages · 1.2 MB"
+    nonisolated static func detail(for url: URL, pages: Int?) -> String {
+        var parts = [url.pathExtension.uppercased()]
+        if let pages, pages > 0 {
+            parts.append(pages == 1 ? String(localized: "1 page") : String(localized: "\(pages) pages"))
+        }
+        if let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize {
+            parts.append(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    @objc private func open() {
+        guard let url else { return }
+        presentPreview(of: url)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        thumbnail.frame = CGRect(x: 10, y: (bounds.height - 56) / 2, width: 44, height: 56)
+        let left = thumbnail.frame.maxX + 12
+        let right = bounds.width - 40
+        title.frame = CGRect(x: left, y: bounds.midY - 19, width: max(0, right - left), height: 20)
+        detail.frame = CGRect(x: left, y: bounds.midY + 2, width: max(0, right - left), height: 16)
+        chevron.frame = CGRect(x: bounds.width - 36, y: (bounds.height - 24) / 2, width: 24, height: 24)
+    }
+}
+
+/// A place as a map: a location link line, or the frontmatter's coordinates
+/// under the Properties panel (every place pinned). Tap to open it in Maps.
+final class MarkdownMapEmbedView: MarkdownRichCardView {
+    static let height: CGFloat = 168
+    static let captionHeight: CGFloat = 36
+    private let mapImage = UIImageView()
+    private let caption = MarkdownRichCardView.label(12.5, weight: .semibold)
+    private let coordinatesLabel = MarkdownRichCardView.label(11, mono: true, color: Geist.muted)
+    private let openIcon = UIImageView(image: UIImage(systemName: "arrow.up.right"))
+    private var locations: [MarkdownRichBlocks.Location] = []
+    private var snapshotKey: String?
+    private var snapshotter: MKMapSnapshotter?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        mapImage.contentMode = .scaleAspectFill
+        mapImage.clipsToBounds = true
+        mapImage.backgroundColor = UIColor(Geist.well)
+        caption.lineBreakMode = .byTruncatingTail
+        coordinatesLabel.textAlignment = .right
+        openIcon.tintColor = UIColor(Geist.muted)
+        openIcon.contentMode = .center
+        openIcon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold)
+        [mapImage, caption, coordinatesLabel, openIcon].forEach(addSubview)
+        makeTappable(#selector(open))
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        accessibilityHint = String(localized: "Opens in Maps")
+        accessibilityIdentifier = "markdown_map_embed"
+    }
+
+    func configure(_ locations: [MarkdownRichBlocks.Location]) {
+        self.locations = locations
+        let named = locations.compactMap(\.label)
+        if locations.count > 1 {
+            caption.text = String(localized: "\(locations.count) places")
+            coordinatesLabel.text = named.prefix(2).joined(separator: ", ")
+        } else if let only = locations.first {
+            caption.text = only.label ?? String(localized: "Location")
+            coordinatesLabel.text = String(format: "%.4f, %.4f", only.latitude, only.longitude)
+        }
+        accessibilityLabel = String(localized: "Map") + ", " + (caption.text ?? "")
+        setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let mapHeight = bounds.height - Self.captionHeight
+        mapImage.frame = CGRect(x: 0, y: 0, width: bounds.width, height: max(0, mapHeight))
+        let right = bounds.width - 32
+        let coordinatesWidth = min(150, bounds.width * 0.42)
+        caption.frame = CGRect(x: 14, y: mapHeight + 9, width: max(0, right - 14 - coordinatesWidth - 6), height: 18)
+        coordinatesLabel.frame = CGRect(x: right - coordinatesWidth, y: mapHeight + 10, width: coordinatesWidth, height: 16)
+        openIcon.frame = CGRect(x: bounds.width - 30, y: mapHeight + 6, width: 24, height: 24)
+        renderSnapshot(size: mapImage.bounds.size)
+    }
+
+    private var region: MKCoordinateRegion? {
+        guard !locations.isEmpty else { return nil }
+        if locations.count == 1, let only = locations.first {
+            return MKCoordinateRegion(
+                center: CLLocationCoordinate2D(latitude: only.latitude, longitude: only.longitude),
+                latitudinalMeters: 900, longitudinalMeters: 900
+            )
+        }
+        let lats = locations.map(\.latitude), lons = locations.map(\.longitude)
+        let center = CLLocationCoordinate2D(latitude: (lats.min()! + lats.max()!) / 2, longitude: (lons.min()! + lons.max()!) / 2)
+        let span = MKCoordinateSpan(
+            latitudeDelta: max(0.01, (lats.max()! - lats.min()!) * 1.5),
+            longitudeDelta: max(0.01, (lons.max()! - lons.min()!) * 1.5)
+        )
+        return MKCoordinateRegion(center: center, span: span)
+    }
+
+    private func renderSnapshot(size: CGSize) {
+        guard size.width > 1, size.height > 1, let region else { return }
+        let style = traitCollection.userInterfaceStyle
+        let key = "\(locations)|\(Int(size.width))x\(Int(size.height))|\(style.rawValue)"
+        guard key != snapshotKey else { return }
+        snapshotKey = key
+        snapshotter?.cancel()
+        let options = MKMapSnapshotter.Options()
+        options.region = region
+        options.size = size
+        options.traitCollection = traitCollection
+        options.pointOfInterestFilter = .includingAll
+        let snapshotter = MKMapSnapshotter(options: options)
+        self.snapshotter = snapshotter
+        let pins = locations
+        let accent = UIColor(Geist.accent)
+        snapshotter.start { [weak self] snapshot, _ in
+            guard let snapshot else { return }
+            let image = UIGraphicsImageRenderer(size: snapshot.image.size).image { _ in
+                snapshot.image.draw(at: .zero)
+                for pin in pins {
+                    let point = snapshot.point(for: CLLocationCoordinate2D(latitude: pin.latitude, longitude: pin.longitude))
+                    let dot = CGRect(x: point.x - 8, y: point.y - 8, width: 16, height: 16)
+                    UIColor.white.setFill()
+                    UIBezierPath(ovalIn: dot.insetBy(dx: -2.5, dy: -2.5)).fill()
+                    accent.setFill()
+                    UIBezierPath(ovalIn: dot).fill()
+                }
+            }
+            DispatchQueue.main.async {
+                guard let self, self.snapshotKey == key else { return }
+                self.mapImage.image = image
+            }
+        }
+    }
+
+    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
+        super.traitCollectionDidChange(previous)
+        if previous?.userInterfaceStyle != traitCollection.userInterfaceStyle { setNeedsLayout() }
+    }
+
+    @objc private func open() {
+        let items = locations.map { location in
+            let item = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: location.latitude, longitude: location.longitude)))
+            item.name = location.label
+            return item
+        }
+        guard !items.isEmpty else { return }
+        var options: [String: Any] = [:]
+        if let region {
+            options[MKLaunchOptionsMapCenterKey] = NSValue(mkCoordinate: region.center)
+            options[MKLaunchOptionsMapSpanKey] = NSValue(mkCoordinateSpan: region.span)
+        }
+        MKMapItem.openMaps(with: items, launchOptions: options)
+    }
+
+    override func removeFromSuperview() {
+        snapshotter?.cancel()
         super.removeFromSuperview()
     }
 }
