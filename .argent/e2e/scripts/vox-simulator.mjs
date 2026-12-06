@@ -32,7 +32,11 @@ export function voxSimulator() {
     execFileSync("xcrun", ["simctl", "list", "devices", "booted", "-j"], { encoding: "utf8" }),
   );
   const found = [];
+  // The runner names the test's device to scripts (ARGENT_DEVICE_ID): with
+  // other booted simulators that also have Vox.md (e.g. isobot's), use it.
+  const named = process.env.ARGENT_DEVICE_ID?.trim();
   for (const { udid } of Object.values(booted.devices).flat()) {
+    if (named && udid !== named) continue;
     try {
       const container = execFileSync("xcrun", ["simctl", "get_app_container", udid, BUNDLE_ID, "data"], {
         encoding: "utf8",

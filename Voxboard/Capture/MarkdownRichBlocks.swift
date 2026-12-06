@@ -323,6 +323,27 @@ class MarkdownRichCardView: UIView {
         layer.borderColor = UIColor(Geist.border).cgColor
     }
 
+    /// The whole card as one control. A tap gesture on the card loses to the
+    /// text view's own text-interaction gestures; a control wins, as the
+    /// task checkboxes do.
+    private var tapTarget: UIButton?
+
+    func makeTappable(_ action: Selector) {
+        let button = UIButton(type: .custom)
+        button.isAccessibilityElement = false
+        button.addTarget(self, action: action, for: .touchUpInside)
+        addSubview(button)
+        tapTarget = button
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        if let tapTarget {
+            tapTarget.frame = bounds
+            bringSubviewToFront(tapTarget)
+        }
+    }
+
     static func label(_ size: CGFloat, weight: UIFont.Weight = .regular, mono: Bool = false, color: Color = Geist.text) -> UILabel {
         let label = UILabel()
         let name = mono ? "GeistMono-Regular" : (weight == .semibold ? "Geist-SemiBold" : "Geist-Regular")
@@ -376,7 +397,7 @@ final class MarkdownImageEmbedView: MarkdownRichCardView {
         addSubview(imageView)
         addSubview(missing)
         // Tap to see it full screen, to zoom, share or mark it up.
-        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(open)))
+        makeTappable(#selector(open))
         imageView.accessibilityTraits = [.image, .button]
         imageView.accessibilityHint = String(localized: "Opens the image full screen")
         accessibilityIdentifier = "markdown_image_embed"
@@ -655,7 +676,7 @@ final class MarkdownFileEmbedView: MarkdownRichCardView {
         chevron.contentMode = .center
         chevron.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold)
         [thumbnail, title, detail, chevron].forEach(addSubview)
-        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(open)))
+        makeTappable(#selector(open))
         isAccessibilityElement = true
         accessibilityTraits = .button
         accessibilityHint = String(localized: "Opens the file")
@@ -752,7 +773,7 @@ final class MarkdownMapEmbedView: MarkdownRichCardView {
         openIcon.contentMode = .center
         openIcon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold)
         [mapImage, caption, coordinatesLabel, openIcon].forEach(addSubview)
-        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(open)))
+        makeTappable(#selector(open))
         isAccessibilityElement = true
         accessibilityTraits = .button
         accessibilityHint = String(localized: "Opens in Maps")
