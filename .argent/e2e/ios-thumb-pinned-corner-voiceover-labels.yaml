@@ -53,6 +53,9 @@ steps:
         text: Record into a new note
         role: Button
       timeoutMs: 5000
+  - echo: The strip shows while editing (#403), so tap into the note first
+  - tap:
+      id: quick_capture_text
   - tool: await-ui-element
     args:
       condition: visible
@@ -66,9 +69,9 @@ steps:
     args:
       steps:
         - tool: gesture-swipe
-          args: { fromX: 0.9, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
+          args: { fromX: 0.9, fromY: 0.583, toX: 0.3, toY: 0.583, durationMs: 300 }
         - tool: gesture-swipe
-          args: { fromX: 0.9, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
+          args: { fromX: 0.9, fromY: 0.583, toX: 0.3, toY: 0.583, durationMs: 300 }
   - await: { idle: true }
   - tool: await-ui-element
     args:

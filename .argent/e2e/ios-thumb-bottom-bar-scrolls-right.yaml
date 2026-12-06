@@ -21,7 +21,7 @@
 #   its "Project sync" note, so Record new shows beside Speak.
 # Side effects: one more "Project sync" entry in today's Meetings note per run
 #   (demo seed). No recording is made.
-# Selectors: the swipes are raw coordinates along the strip (y 0.905, the
+# Selectors: the swipes are raw coordinates along the strip (y 0.583, the
 #   chips' row, clear of Speak and "•••") because the strip is a scroll area
 #   with no tappable target of its own. Each swipe is followed by visibility
 #   checks on stable ids: Speak (capture_voice_recording) and "•••"
@@ -65,6 +65,9 @@ steps:
       selector:
         identifier: capture_speak_record_new_note
       timeoutMs: 15000
+  - echo: The strip shows while editing (#403), so tap into the note first
+  - tap:
+      id: quick_capture_text
   - tool: await-ui-element
     args:
       condition: visible
@@ -78,9 +81,9 @@ steps:
     args:
       steps:
         - tool: gesture-swipe
-          args: { fromX: 0.25, fromY: 0.905, toX: 0.75, toY: 0.905, durationMs: 300 }
+          args: { fromX: 0.25, fromY: 0.583, toX: 0.75, toY: 0.583, durationMs: 300 }
         - tool: gesture-swipe
-          args: { fromX: 0.25, fromY: 0.905, toX: 0.75, toY: 0.905, durationMs: 300 }
+          args: { fromX: 0.25, fromY: 0.583, toX: 0.75, toY: 0.583, durationMs: 300 }
   - await: { idle: true }
   - tool: await-ui-element
     args:
@@ -114,9 +117,9 @@ steps:
     args:
       steps:
         - tool: gesture-swipe
-          args: { fromX: 0.7, fromY: 0.905, toX: 0.2, toY: 0.905, durationMs: 300 }
+          args: { fromX: 0.7, fromY: 0.583, toX: 0.2, toY: 0.583, durationMs: 300 }
         - tool: gesture-swipe
-          args: { fromX: 0.7, fromY: 0.905, toX: 0.2, toY: 0.905, durationMs: 300 }
+          args: { fromX: 0.7, fromY: 0.583, toX: 0.2, toY: 0.583, durationMs: 300 }
   - await: { idle: true }
   - tool: await-ui-element
     args:
