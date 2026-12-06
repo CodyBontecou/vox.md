@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="th" dir="ltr" data-search-section="ส่วน" data-search-guide="คู่มือ" data-search-empty="ไม่พบ “{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>วิธีใช้การแปลงเสียงเป็นข้อความบน Android พร้อมตัวเลือกในเครื่องแบบส่วนตัว | Vox.md</title>
+  <meta name="description" content="เปิดการพิมพ์ด้วยเสียงใน Gboard หรือ Samsung Keyboard เรียนรู้คำสั่งเสียงสำหรับเครื่องหมายวรรคตอน ตรวจสอบสิ่งที่ Google ระบุเกี่ยวกับการใช้งานออฟไลน์ แก้ปัญหาการพิมพ์ด้วยเสียงที่ไม่ทำงาน แล้วเปรียบเทียบกับแป้นพิมพ์ Vox.md และเส้นทางที่ถอดเสียงบนโทรศัพท์และบันทึกโน้ต Markdown">
+  <link rel="canonical" href="https://vox.isolated.tech/th/blog/speech-to-text-android/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="เอกสาร Vox.md สำหรับโมเดลภาษา">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="วิธีใช้การแปลงเสียงเป็นข้อความบน Android พร้อมตัวเลือกในเครื่องแบบส่วนตัว">
+  <meta property="og:description" content="เปิดการพิมพ์ด้วยเสียงใน Gboard หรือ Samsung Keyboard เรียนรู้คำสั่งเสียงสำหรับเครื่องหมายวรรคตอน ตรวจสอบสิ่งที่ Google ระบุเกี่ยวกับการใช้งานออฟไลน์ แก้ปัญหาการพิมพ์ด้วยเสียงที่ไม่ทำงาน แล้วเปรียบเทียบกับแป้นพิมพ์ Vox.md และเส้นทางที่ถอดเสียงบนโทรศัพท์และบันทึกโน้ต Markdown">
+  <meta property="og:url" content="https://vox.isolated.tech/th/blog/speech-to-text-android/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-06">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="วิธีใช้การแปลงเสียงเป็นข้อความบน Android พร้อมตัวเลือกในเครื่องแบบส่วนตัว">
+  <meta name="twitter:description" content="เปิดการพิมพ์ด้วยเสียงใน Gboard หรือ Samsung Keyboard เรียนรู้คำสั่งเสียงสำหรับเครื่องหมายวรรคตอน ตรวจสอบสิ่งที่ Google ระบุเกี่ยวกับการใช้งานออฟไลน์ แก้ปัญหาการพิมพ์ด้วยเสียงที่ไม่ทำงาน แล้วเปรียบเทียบกับแป้นพิมพ์ Vox.md และเส้นทางที่ถอดเสียงบนโทรศัพท์และบันทึกโน้ต Markdown">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "วิธีใช้การแปลงเสียงเป็นข้อความบน Android พร้อมตัวเลือกในเครื่องแบบส่วนตัว",
+  "description": "เปิดการพิมพ์ด้วยเสียงใน Gboard หรือ Samsung Keyboard เรียนรู้คำสั่งเสียงสำหรับเครื่องหมายวรรคตอน ตรวจสอบสิ่งที่ Google ระบุเกี่ยวกับการใช้งานออฟไลน์ แก้ปัญหาการพิมพ์ด้วยเสียงที่ไม่ทำงาน แล้วเปรียบเทียบกับแป้นพิมพ์ Vox.md และเส้นทางที่ถอดเสียงบนโทรศัพท์และบันทึกโน้ต Markdown",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-06",
+  "dateModified": "2026-12-06",
+  "mainEntityOfPage": "https://vox.isolated.tech/th/blog/speech-to-text-android/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "th",
+  "name": "วิธีใช้การแปลงเสียงเป็นข้อความบน Android พร้อมตัวเลือกในเครื่องแบบส่วนตัว | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/th/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "คู่มือ",
+      "item": "https://vox.isolated.tech/th/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "วิธีใช้การแปลงเสียงเป็นข้อความบน Android พร้อมตัวเลือกในเครื่องแบบส่วนตัว",
+      "item": "https://vox.isolated.tech/th/blog/speech-to-text-android/"
+    }
+  ],
+  "inLanguage": "th",
+  "name": "วิธีใช้การแปลงเสียงเป็นข้อความบน Android พร้อมตัวเลือกในเครื่องแบบส่วนตัว | Vox.md",
+  "description": "เปิดการพิมพ์ด้วยเสียงใน Gboard หรือ Samsung Keyboard เรียนรู้คำสั่งเสียงสำหรับเครื่องหมายวรรคตอน ตรวจสอบสิ่งที่ Google ระบุเกี่ยวกับการใช้งานออฟไลน์ แก้ปัญหาการพิมพ์ด้วยเสียงที่ไม่ทำงาน แล้วเปรียบเทียบกับแป้นพิมพ์ Vox.md และเส้นทางที่ถอดเสียงบนโทรศัพท์และบันทึกโน้ต Markdown"
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/speech-to-text-android/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">ข้ามไปคู่มือ</a>
+<nav aria-label="การนำทางหลัก">
+  <div class="nav-inner">
+    <a href="/th/" class="logo" aria-label="หน้าแรก Vox.md">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/th/#how">วิธีทำงาน</a></li>
+      <li><a href="/th/docs/">เอกสาร</a></li>
+      <li><a href="/th/blog/">คู่มือ</a></li>
+      <li><a href="/th/compare/">เปรียบเทียบ</a></li>
+      <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+      <li><a href="/th/terms">ข้อกำหนด</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_th_2425750ed783">ดาวน์โหลด Vox.md</a>
+  <details class="language-switcher"><summary>ภาษา</summary><ul><li><a href="/blog/speech-to-text-android/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/speech-to-text-android/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/speech-to-text-android/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/speech-to-text-android/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/speech-to-text-android/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/speech-to-text-android/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/speech-to-text-android/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/speech-to-text-android/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/speech-to-text-android/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/speech-to-text-android/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/speech-to-text-android/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/speech-to-text-android/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/speech-to-text-android/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/speech-to-text-android/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/speech-to-text-android/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/speech-to-text-android/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/speech-to-text-android/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/speech-to-text-android/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/speech-to-text-android/" lang="th" hreflang="th" aria-current="page">ไทย</a></li><li><a href="/tr/blog/speech-to-text-android/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/speech-to-text-android/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/speech-to-text-android/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/speech-to-text-android/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/speech-to-text-android/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/speech-to-text-android/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Android · แปลงเสียงเป็นข้อความ · การถอดเสียงในเครื่อง</div>
+        <h1 class="hero-title">วิธีใช้การแปลงเสียงเป็นข้อความบน Android พร้อมตัวเลือกในเครื่องแบบส่วนตัว</h1>
+        <p class="hero-subtitle">เปิดการพิมพ์ด้วยเสียง ปิดอีกครั้ง แก้ไขเมื่อไม่ทำงาน และตัดสินใจว่าต้องการโมเดลในเครื่องหรือโน้ตที่บันทึกไว้แทน</p>
+      </div>
+      <aside class="meta-card" aria-label="เกี่ยวกับคู่มือนี้">
+        <dl>
+          <div><dt>โดย</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>ปรับปรุง</dt><dd><time datetime="2026-12-06">6 ธันวาคม 2026</time></dd></div>
+          <div><dt>ต้องใช้</dt><dd>Vox.md: Android 9 ขึ้นไป Wear OS 3+ สำหรับแอปบนนาฬิกา การใช้งานการพิมพ์ด้วยเสียงของ Gboard ขึ้นอยู่กับอุปกรณ์ เวอร์ชัน Android และภาษา</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="วิธีใช้การแปลงเสียงเป็นข้อความบน Android พร้อมตัวเลือกในเครื่องแบบส่วนตัว">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">คำตอบสั้น ๆ</div>
+        <p>บนโทรศัพท์ส่วนใหญ่ ให้เปิดช่องข้อความใดก็ได้ แตะไอคอนไมโครโฟนที่ด้านบนของแป้นพิมพ์ Gboard แล้วพูด หากต้องการโมเดล Whisper, Parakeet หรือ Vosk ในเครื่อง หรือต้องการบันทึกเสียงพูดเป็นโน้ต Markdown ให้ใช้แป้นพิมพ์ Vox.md หรือเส้นทาง Vox.md</p>
+      </div>
+      <p>ขั้นตอนของ Gboard ด้านล่างนำมาจากหน้าของ Google <a href="https://support.google.com/gboard/answer/2781851">Gboard Help: Type with your voice (ความช่วยเหลือ)</a> และขั้นตอนของ Samsung จากหน้าสนับสนุนของ Samsung <a href="https://www.samsung.com/us/support/answer/ANS10001592/">ปรับการตั้งค่าแป้นพิมพ์บนโทรศัพท์หรือแท็บเล็ต Galaxy ของคุณ</a> ทั้งสองหน้าอ่านเมื่อวันที่ 6 ธันวาคม 2026 ชื่อเมนูต่างกันตามอุปกรณ์และเวอร์ชัน Android ดังนั้นโปรดตรวจสอบหน้าเหล่านั้นสำหรับเครื่องของคุณ ขั้นตอนของ Vox.md เป็นไปตาม <a href="/th/docs/">เอกสาร Vox.md</a> ใช้ iPhone หรือ iPad อยู่ใช่ไหม ดู <a href="/th/blog/speech-to-text-iphone/">เสียงพูดเป็นข้อความบน iPhone</a> และ <a href="/th/blog/speech-to-text-ipad/">เสียงพูดเป็นข้อความบน iPad</a> ใช้ Mac อยู่ใช่ไหม ดู <a href="/th/blog/dictation-on-mac/">การป้อนด้วยเสียงบน Mac</a>.</p>
+      <nav class="toc" aria-label="ในคู่มือนี้"><div class="toc-title">ในคู่มือนี้</div><ol>
+        <li><a href="#turn-on-voice-typing">วิธีเปิดการแปลงเสียงเป็นข้อความบน Android</a></li>
+        <li><a href="#commands">เครื่องหมายวรรคตอนและบรรทัดใหม่</a></li>
+        <li><a href="#offline">การพิมพ์ด้วยเสียงบน Android ใช้ออฟไลน์ได้ไหม</a></li>
+        <li><a href="#live-transcribe">Live Transcribe: คำบรรยาย ไม่ใช่โน้ต</a></li>
+        <li><a href="#which-to-use">Gboard, Live Transcribe, แป้นพิมพ์ Vox.md หรือเส้นทาง Vox.md</a></li>
+        <li><a href="#vox-keyboard">ใช้โมเดลในเครื่องในแอปใดก็ได้ด้วยคีย์บอร์ด Vox.md</a></li>
+        <li><a href="#dictate-to-notes">แปลงเสียงพูดเป็นข้อความลงใน Obsidian หรือไฟล์ Markdown โดยตรง</a></li>
+        <li><a href="#privacy">สิ่งที่อยู่บนโทรศัพท์</a></li>
+        <li><a href="#troubleshooting">การพิมพ์ด้วยเสียงบน Android ไม่ทำงาน</a></li>
+        <li><a href="#faq">คำถาม</a></li>
+      </ol></nav>
+
+      <h2 id="turn-on-voice-typing">วิธีเปิดการแปลงเสียงเป็นข้อความบน Android</h2>
+      <h3>Gboard ของ Google</h3>
+      <p>จาก <a href="https://support.google.com/gboard/answer/2781851">ความช่วยเหลือ Gboard Help</a> ซึ่งอ่านเมื่อวันที่ 6 ธันวาคม 2026:</p>
+      <ol>
+        <li>ติดตั้ง Gboard บนโทรศัพท์หรือแท็บเล็ต Android ของคุณ</li>
+        <li>เปิดแอปที่พิมพ์ได้ เช่น Gmail หรือ Keep</li>
+        <li>แตะบริเวณที่พิมพ์ข้อความได้</li>
+        <li>ที่ด้านบนของแป้นพิมพ์ ให้แตะ <strong>ไมโครโฟน</strong> ไอคอน</li>
+        <li>เมื่อเห็น “Speak now” ให้พูดสิ่งที่ต้องการให้เขียน</li>
+      </ol>
+      <p>หากต้องการแทนที่คำ Google ให้แตะคำนั้นค้างไว้ แตะไอคอนไมโครโฟน แล้วพูดคำใหม่เมื่อเห็น “Speak now” บนแท็บเล็ต Google อธิบายแถบเครื่องมือเสียง: แตะไอคอนไมโครโฟน และหากมีข้อความถาม ให้เลือก “While using app”, “Only this time” หรือ “Don’t allow” สำหรับการบันทึกเสียง หากต้องการหยุดการบันทึกเสียงชั่วคราวในแถบเครื่องมือ ให้แตะไมโครโฟน หากต้องการกลับไปที่แป้นพิมพ์เต็ม ให้แตะแป้นพิมพ์</p>
+      <h3>แป้นพิมพ์ Samsung Keyboard</h3>
+      <p>ของ Samsung <a href="https://www.samsung.com/us/support/answer/ANS10001592/">หน้าสนับสนุน</a> ซึ่งอ่านเมื่อวันที่ 6 ธันวาคม 2026 ให้เปิดการตั้งค่า ไปที่การจัดการทั่วไปและรายการแป้นพิมพ์และค่าเริ่มต้น แล้วเปิดสวิตช์ของ Google Voice Typing จากนั้นเปิด Samsung Keyboard เลื่อนไปที่การป้อนข้อมูลด้วยเสียง และเลือกการป้อนเสียงที่ต้องการ หากต้องการใช้ ให้แตะไอคอนไมโครโฟนบนแถบเครื่องมือของแป้นพิมพ์ แล้วพูดขณะที่ไอคอนทำงานอยู่ Samsung ระบุว่า “เสียงของคุณจะถูกแปลเป็นคำ” หน้าเดียวกันยังระบุว่าการป้อนเสียงของ Samsung ใช้ได้กับ Samsung Keyboard เท่านั้น</p>
+      <h3>วิธีปิดการพิมพ์ด้วยเสียง</h3>
+      <p>หน้าของ Google ไม่ได้อธิบายสวิตช์สำหรับปิดการพิมพ์ด้วยเสียง ตัวเลือกที่ใกล้เคียงที่สุดคือเลือก “Don’t allow” เมื่อมีข้อความถามเรื่องการบันทึกเสียง บนโทรศัพท์ Samsung ให้กลับไปที่ Samsung Keyboard &gt; การป้อนข้อมูลด้วยเสียง แล้วเลือกการป้อนเสียงอื่น ตามที่ Samsung อธิบาย ทั้งสองหน้าไม่ได้ระบุวิธีเอาไอคอนไมโครโฟนออก ดังนั้นโปรดตรวจสอบการตั้งค่าแป้นพิมพ์ของอุปกรณ์คุณเอง</p>
+
+      <h2 id="commands">เครื่องหมายวรรคตอนและบรรทัดใหม่</h2>
+      <p>Gboard Help ของ Google ให้พูดวลีเหล่านี้เพื่อเพิ่มเครื่องหมายวรรคตอน: “Period”, “Comma”, “Exclamation point”, “Question mark”, “New line” และ “New paragraph” โดยระบุว่าเครื่องหมายวรรคตอนอาจใช้ไม่ได้ในทุกภาษา หากต้องการใช้คำสั่งเสียง ให้พูดคำสั่งหรือแตะคำแนะนำอย่างใดอย่างหนึ่งในแถบเครื่องมือ หากต้องการเพิ่มอีโมจิ ให้พูดชื่ออีโมจิหรือแตะ Emoji ในแถบเครื่องมือ หากต้องการดูคำสั่งเพิ่มเติม ให้แตะ Menu หรือ EN แล้วแตะ “Show voice commands”</p>
+
+      <h2 id="offline">การพิมพ์ด้วยเสียงบน Android ใช้ออฟไลน์ได้ไหม</h2>
+      <p>หน้า Gboard Help ของ Google ที่อ่านเมื่อวันที่ 6 ธันวาคม 2026 ไม่ได้ระบุว่าการพิมพ์ด้วยเสียงของ Gboard ใช้ออฟไลน์ได้หรือไม่ ดังนั้นคู่มือนี้จึงไม่ยืนยันทั้งสองทาง การใช้งานโดยไม่มีอินเทอร์เน็ตอาจขึ้นอยู่กับอุปกรณ์ เวอร์ชัน Android และภาษา ลองทดสอบโดยเปิดโหมดเครื่องบิน</p>
+      <p>หน้าของ Samsung มีเอกสารเรื่องการป้อนเสียงแบบออฟไลน์สำหรับ Samsung Keyboard: ในการป้อนข้อมูลด้วยเสียง ให้เลือกภาษาในส่วน “Offline voice input” หรือแตะ “Install offline language pack” แล้วแตะไอคอนดาวน์โหลดข้างภาษาที่ต้องการ ภาษาที่ติดตั้งแล้วจะแสดงในส่วน Installed ที่ด้านบนของหน้าจอ</p>
+      <p>Vox.md ต่างออกไป: บน Android ถอดเสียงบนโทรศัพท์ด้วยโมเดลเสียงที่เก็บไว้ในอุปกรณ์ ดู <a href="#privacy">สิ่งที่อยู่ในโทรศัพท์</a>.</p>
+
+      <h2 id="live-transcribe">Live Transcribe: คำบรรยาย ไม่ใช่โน้ต</h2>
+      <p>ของ Google <a href="https://www.android.com/accessibility/live-transcribe/">แอป Live Transcribe</a> เป็นฟีเจอร์การช่วยการเข้าถึง หน้าของฟีเจอร์ระบุว่าคุณ “Join any conversation with Live Transcribe’s instant speech-to-text captions” และฟีเจอร์ต้องมีการตั้งค่าและเปิดใช้งาน ออกแบบมาเพื่อติดตามบทสนทนา ไม่ใช่เพื่อเขียนลงในช่องข้อความหรือเก็บโน้ต และหน้านั้นไม่ได้ระบุว่าใช้ออฟไลน์ได้หรือไม่</p>
+
+      <h2 id="which-to-use">Gboard, Live Transcribe, แป้นพิมพ์ Vox.md หรือเส้นทาง Vox.md</h2>
+      <p>ไมโครโฟนของแป้นพิมพ์เหมาะกับข้อความและการตอบสั้น ๆ หากต้องการสิ่งที่บันทึกเสียง ถอดเสียงบนโทรศัพท์ และบันทึกโน้ต คุณต้องใช้แอป ตารางเปรียบเทียบสี่รูปแบบตามที่มีเอกสารระบุ โดยไม่อ้างเรื่องความแม่นยำหรือความเร็ว</p>
+      <p class="guide-table-hint">บนหน้าจอเล็ก ให้ปัดตารางไปด้านข้าง</p>
+      <div class="guide-comparison" role="region" aria-label="เปรียบเทียบตัวเลือกแปลงเสียงเป็นข้อความบน Android เลื่อนในแนวนอนบนหน้าจอขนาดเล็ก" tabindex="0">
+        <table class="comparison">
+          <caption>ตัวเลือกแปลงเสียงเป็นข้อความบน Android ตรวจสอบเมื่อวันที่ 6 ธันวาคม 2026</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">การพิมพ์ด้วยเสียงของ Gboard</th><th scope="col">แอป Live Transcribe</th><th scope="col">คีย์บอร์ด Vox.md</th><th scope="col">Route ของ Vox.md</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">ข้อความไปที่ไหน</th><td>ลงในช่องข้อความที่คุณอยู่</td><td>คำบรรยายบนหน้าจอ</td><td>ลงในช่องข้อความที่คุณอยู่</td><td>โน้ตหรือไฟล์ Markdown ตามที่ Route ของคุณกำหนด</td></tr>
+            <tr><th scope="row">โมเดลในเครื่อง</th><td>ไม่ได้ระบุไว้ในหน้าของ Google</td><td>ไม่ได้ระบุไว้ในหน้าของ Google</td><td>ได้: โมเดลเสียงในอุปกรณ์</td><td>ได้: โมเดลเสียงในอุปกรณ์</td></tr>
+            <tr><th scope="row">โน้ตที่บันทึกไว้</th><td>ไม่ เฉพาะข้อความที่คุณพิมพ์ลงใน</td><td>ไม่ได้อธิบายไว้ในหน้าของ Google</td><td>ไม่ ข้อความจะถูกแทรกลงในแอปที่คุณใช้อยู่</td><td>ได้ เขียนลงในโฟลเดอร์ที่คุณเลือก</td></tr>
+            <tr><th scope="row">ความยาว</th><td>ไม่ได้ระบุไว้ในหน้าของ Google</td><td>ไม่ได้ระบุไว้ในหน้าของ Google</td><td>ข้อความถูกแทรกลงในช่องที่คุณใช้อยู่</td><td>จากการบันทึกเสียงสู่บทถอดเสียง แล้วจึงส่งต่อ</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="vox-keyboard">ใช้โมเดลในเครื่องในแอปใดก็ได้ด้วยคีย์บอร์ด Vox.md</h2>
+      <ol>
+        <li><strong>ติดตั้ง Vox.md</strong> จาก <a href="https://play.google.com/store/apps/details?id=md.vox.android">Google Play</a> (Android 9 ขึ้นไป)</li>
+        <li><strong>เตรียมการถอดเสียง</strong> แอปมี Whisper Small รวมมาให้ และคุณยังดาวน์โหลดโมเดล Whisper, Parakeet หรือ Vosk ได้ด้วย ดู <a href="/th/docs/#models">เอกสารเกี่ยวกับโมเดล</a>.</li>
+        <li><strong>เปิดแป้นพิมพ์</strong> บน Android แป้นพิมพ์ Vox.md เป็นวิธีป้อนข้อมูลแบบเสริมที่คุณเปิดในการตั้งค่าระบบ</li>
+        <li><strong>สลับแล้วป้อนด้วยเสียง</strong> ในช่องข้อความ ให้สลับไปใช้แป้นพิมพ์ Vox.md แล้วแตะไมโครโฟนของแป้นพิมพ์นั้น</li>
+      </ol>
+      <p>การบอกให้พิมพ์ใน WhatsApp ทำงานเหมือนในแอปอื่น ๆ: ไมโครโฟนของแป้นพิมพ์จะเขียนลงในช่องข้อความ หากต้องการเลือกระหว่างโมเดล ให้อ่าน <a href="/th/compare/whisper-vs-parakeet/">Whisper เทียบกับ Parakeet</a>.</p>
+
+      <h2 id="dictate-to-notes">แปลงเสียงพูดเป็นข้อความลงใน Obsidian หรือไฟล์ Markdown โดยตรง</h2>
+      <p>เลือกแบบนี้เมื่อต้องการให้คำพูดอยู่ในโน้ตแทนที่จะอยู่ในแอปอื่น บันทึกใน Vox.md แล้วเส้นทางจะเขียนบทถอดเสียงลงใน vault ของ Obsidian หรือโฟลเดอร์ Markdown ที่คุณเลือก ภายใต้โน้ตหรือหัวข้อที่คุณเลือกไว้ แอป Android ยังมีไทล์การตั้งค่าด่วน วิดเจ็ต และรายการในแผ่นแชร์ และแอป Wear OS บันทึกเสียงบนนาฬิกาแล้วซิงค์ไปยังโทรศัพท์ ดู <a href="/th/docs/#platform-availability">ตารางแพลตฟอร์ม</a> และ <a href="/th/docs/#system-integrations">การผสานรวมกับระบบ</a> Vox.md เขียนลงในโฟลเดอร์ที่คุณเลือก ผู้ให้บริการพื้นที่เก็บข้อมูลของคุณอาจซิงค์โฟลเดอร์นั้น ตามที่อธิบายใน <a href="/th/blog/obsidian-sync-iphone/">คู่มือการซิงค์</a> หากต้องการไอเดียว่าควรพูดอะไร ดู <a href="/th/blog/brain-dump-app-iphone/">คู่มือระบายความคิด</a>.</p>
+
+      <h2 id="privacy">สิ่งที่อยู่บนโทรศัพท์</h2>
+      <p>บน Android Vox.md ถอดเสียงด้วยโมเดล Whisper Small ที่มาพร้อมแอป หรือโมเดล Whisper, Parakeet หรือ Vosk ที่ดาวน์โหลดลงอุปกรณ์ เสียงที่ไมโครโฟนจับได้จะไม่ถูกส่งผ่านเครือข่าย การใช้เครือข่ายเพียงอย่างเดียวสำหรับเสียงคือการดาวน์โหลดโมเดลที่คุณเริ่มเอง การปรับข้อความแบบไม่บังคับสำหรับเส้นทางใช้โมเดลภาษาที่ดาวน์โหลดลงอุปกรณ์ หากโน้ตไปอยู่ในโฟลเดอร์ที่ซิงค์ ผู้ให้บริการพื้นที่เก็บข้อมูลของคุณจะดูแลไฟล์ตามเงื่อนไขของตนเอง ดู <a href="/th/privacy">นโยบายความเป็นส่วนตัว</a> และ <a href="/th/about">หน้าเกี่ยวกับ</a>.</p>
+
+      <h2 id="troubleshooting">การพิมพ์ด้วยเสียงบน Android ไม่ทำงาน</h2>
+      <ul>
+        <li><strong>สิทธิ์ไมโครโฟน</strong> Gboard Help อธิบายข้อความถามเรื่องการบันทึกเสียงที่มี “While using app”, “Only this time” และ “Don’t allow” หากคุณเลือก “Don’t allow” จะไม่อนุญาตให้บันทึกเสียง ให้อนุญาตในสิทธิ์ของแอปสำหรับแป้นพิมพ์ในโทรศัพท์ของคุณ</li>
+        <li><strong>แป้นพิมพ์เริ่มต้นไม่ถูกต้อง</strong> ไอคอนไมโครโฟนเป็นของแป้นพิมพ์ที่ใช้อยู่ บนโทรศัพท์ Samsung ให้ตรวจสอบ การตั้งค่า &gt; การจัดการทั่วไป &gt; รายการแป้นพิมพ์และค่าเริ่มต้น และตรวจสอบว่าแป้นพิมพ์ที่คุณต้องการเป็นค่าเริ่มต้น</li>
+        <li><strong>ไม่มีภาษานี้</strong> Google ระบุว่าเครื่องหมายวรรคตอนอาจใช้ไม่ได้ในทุกภาษา บน Samsung Keyboard ให้ติดตั้งชุดภาษาออฟไลน์ใต้การป้อนข้อมูลด้วยเสียงหากต้องการ</li>
+        <li><strong>ปิดแล้วเปิดใหม่อีกครั้ง</strong> ปิดแล้วเปิดการป้อนเสียงใหม่ในการตั้งค่าของแป้นพิมพ์ หรือรีสตาร์ตโทรศัพท์</li>
+        <li><strong>Vox.md: ไม่มีบทถอดเสียง</strong> ตรวจสอบว่าดาวน์โหลดโมเดลครบและเลือกไว้แล้ว และดู <a href="/th/docs/#troubleshooting">เอกสารการแก้ปัญหาของ Vox.md</a>.</li>
+      </ul>
+
+      <h2 id="faq">คำถาม</h2>
+      <h3>ใช้การแปลงเสียงเป็นข้อความบนโทรศัพท์ Android อย่างไร</h3>
+      <p>แตะช่องข้อความ แล้วแตะไอคอนไมโครโฟนที่ด้านบนของ Gboard และพูดเมื่อเห็น “Speak now” บน Samsung Keyboard ให้แตะไอคอนไมโครโฟนบนแถบเครื่องมือของแป้นพิมพ์ ดู <a href="#turn-on-voice-typing">ขั้นตอนด้านบน</a>.</p>
+      <h3>มีเครื่องบันทึกเสียงที่ถอดเป็นข้อความไหม</h3>
+      <p>ได้ Vox.md บันทึกเสียง ถอดเสียงบนโทรศัพท์ และเขียนบทถอดเสียงลงในโน้ตในโฟลเดอร์ที่คุณเลือก ไมโครโฟนของแป้นพิมพ์จะพิมพ์ลงในช่องที่คุณใช้อยู่เท่านั้น</p>
+      <h3>ใช้การพิมพ์ด้วยเสียงใน WhatsApp อย่างไร</h3>
+      <p>เปิดแชท แตะช่องข้อความ แล้วแตะไมโครโฟนบนแป้นพิมพ์ การพิมพ์ด้วยเสียงทำงานผ่านแป้นพิมพ์ในช่องข้อความใดก็ได้</p>
+      <h3>ปิดข้อความเสียงบน Android อย่างไร</h3>
+      <p>ดู <a href="#turn-on-voice-typing">วิธีปิดการพิมพ์ด้วยเสียง</a> หน้าของ Google อธิบายการเลือก “Don’t allow” สำหรับการบันทึกเสียง ส่วนบน Samsung ให้เลือกการป้อนเสียงอื่นที่ Samsung Keyboard &gt; การป้อนข้อมูลด้วยเสียง</p>
+      <h3>Vox.md บน Android ราคาเท่าไร</h3>
+      <p>บิลด์ Google Play มีการถอดเสียง 15 นาทีและการส่ง Capture 10 ครั้งแบบฟรี หลังจากนั้นต้องมีแพ็กเกจรายสัปดาห์หรือรายปี (ทดลองใช้ฟรี 7 วันสำหรับบัญชีที่มีสิทธิ์) หรือซื้อแบบตลอดชีพ Google Play แสดงราคาในท้องถิ่นของคุณ</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">เลือกโมเดลในเครื่องหรือป้อนด้วยเสียงลงในโน้ตของคุณ</h2>
+        <p>บิลด์ Google Play มีการถอดเสียง 15 นาทีและการส่ง Capture 10 ครั้งแบบฟรี Google Play แสดงราคาในท้องถิ่นของคุณ ใช้ iPhone ด้วยหรือเปล่า Vox.md มีบน App Store เช่นกัน <a href="/th/docs/">อ่านเอกสาร</a>.</p>
+        <p><a class="btn-primary" href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">ดาวน์โหลดบน Google Play</a> <a class="btn-secondary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_th_2425750ed783">ดาวน์โหลดบน App Store</a></p>
+      </section>
+      <nav class="toc" aria-label="คู่มือที่เกี่ยวข้อง" id="related"><div class="toc-title">ดำเนินการต่อ</div><ul>
+        <li><a href="/th/blog/speech-to-text-iphone/">เสียงพูดเป็นข้อความบน iPhone</a></li>
+        <li><a href="/th/blog/speech-to-text-ipad/">เสียงเป็นข้อความบน iPad</a></li>
+        <li><a href="/th/blog/dictation-on-mac/">การป้อนด้วยเสียงบน Mac</a></li>
+        <li><a href="/th/compare/whisper-vs-parakeet/">Whisper เทียบกับ Parakeet</a></li>
+        <li><a href="/th/blog/obsidian-sync-iphone/">การซิงค์ Obsidian</a></li>
+        <li><a href="/th/blog/brain-dump-app-iphone/">แอประบายความคิด</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/th/">หน้าแรก</a></li>
+        <li><a href="/th/docs/">เอกสาร</a></li>
+        <li><a href="/th/blog/">คู่มือ</a></li>
+        <li><a href="/th/compare/">เปรียบเทียบ</a></li>
+        <li><a href="/th/privacy">ความเป็นส่วนตัว</a></li>
+        <li><a href="/th/terms">ข้อกำหนด</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">ช่วยเหลือ</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_th_2425750ed783">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · จดด่วนสำหรับโน้ตในเครื่อง · ไม่อัปโหลดเนื้อหา</div>
+    </div>
+  <details class="language-switcher"><summary>ภาษา</summary><ul><li><a href="/blog/speech-to-text-android/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/speech-to-text-android/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/speech-to-text-android/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/speech-to-text-android/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/speech-to-text-android/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/speech-to-text-android/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/speech-to-text-android/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/speech-to-text-android/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/speech-to-text-android/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/speech-to-text-android/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/speech-to-text-android/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/speech-to-text-android/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/speech-to-text-android/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/speech-to-text-android/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/speech-to-text-android/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/speech-to-text-android/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/speech-to-text-android/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/speech-to-text-android/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/speech-to-text-android/" lang="th" hreflang="th" aria-current="page">ไทย</a></li><li><a href="/tr/blog/speech-to-text-android/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/speech-to-text-android/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/speech-to-text-android/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/speech-to-text-android/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/speech-to-text-android/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/speech-to-text-android/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
