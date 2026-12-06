@@ -1,23 +1,32 @@
-# Thumb layout (iPhone, the default): the floating header keeps its translucent
-# material backdrop; the solid scroll edge added for the classic layout (#306)
-# must not apply here. Scrolling a long note past several headings leaves the
-# rail and note readable, and back at scroll position 0 the first content row
-# (the Properties row) is visible. Light and dark mode.
+# Thumb layout (iPhone, the default): smoke test that the thumb layout still
+# loads and scrolls with the classic-only solid header edge (#306) in place.
+# Opens a long sample note in light and dark mode, scrolls it past several
+# headings and back, and checks the rail and editor stay on screen.
+#
+# What it does NOT prove: that the header backdrop is still the translucent
+# material. That is pixel-level; the code keeps it by passing
+# `floatingChromeSolidEdge: !usesThumbLayout`. Compare the run's step
+# screenshots (use `--output <dir>`) against main.
 #
 # Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
 #   installed. `-VoxScreenshotReset` wipes the app's data first and
-#   `-VoxAdaptiveSeedDemo` builds the local "Vox Notes" demo vault, so a fresh
-#   install needs no onboarding or folder picker. `-VoxSeedSamples` supplies the
-#   long sample note.
+#   `-VoxAdaptiveSeedDemo` builds the local "Vox Notes" demo vault inside the
+#   app, so a fresh install needs no onboarding or folder picker.
+#   `-VoxSeedSamples` supplies the long sample note. The microphone is granted
+#   by the test's first step.
 # Side effects: writes one sample note to today's Meetings note in the demo
 #   vault inside the app's container. Uninstall the app to reset.
-# Selectors: stable accessibility ids from the raw tree. The backdrop material
-#   itself is pixel-level and shows in the run's screenshots; the checks prove
-#   the thumb layout is the one under test and still works while scrolled.
+# Selectors: stable accessibility ids from the raw tree.
 version: 2
 requires:
   platform: ios
 steps:
+  - echo: Grant the microphone first, so a fresh install's system alert does not hide the app
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - echo: Launch in light mode, thumb layout (default) with a long seeded note
   - launch:
       native: bontecou.Voxboard
