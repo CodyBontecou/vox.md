@@ -2204,8 +2204,7 @@ struct QuickCaptureView: View {
                         Label("Audio", systemImage: "paperclip")
                             .font(Geist.caption())
                     }
-                    .toggleStyle(.switch)
-                    .tint(Geist.Palette.blue700)
+                    .toggleStyle(GeistSwitchToggleStyle())
                     .disabled(recordingOptionsAreLocked)
                     .accessibilityLabel("Attach audio to Capture")
                     .accessibilityHint(CaptureRecordingControlSemantics.audioHelp)
