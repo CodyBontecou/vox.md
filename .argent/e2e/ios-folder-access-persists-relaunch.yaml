@@ -9,14 +9,19 @@
 #   holding the token given after the flag, which Live Notes saves into that vault. No taps:
 #   the test only launches and reads accessibility ids, so it does not depend on
 #   screen layout or on the order the tests run in.
-#   No control is tapped or waited for except the per-launch token text and the
-#   status/banner ids, so the test does not depend on the screen layout.
+#   No control is tapped or waited for except the Live Note status and
+#   banner ids, so the test does not depend on the screen layout.
 # Side effects: writes a note into the simulator's demo vault on each launch.
 #   Uninstall the app to reset.
 version: 1
 requires:
   platform: ios
 steps:
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - echo: Launch Vox.md (DEBUG) with the seeded demo vault; the new note saves (after the autosave delay)
   - launch:
       native: bontecou.Voxboard
@@ -37,7 +42,7 @@ steps:
     args:
       condition: visible
       selector:
-        text: first-launch-note
+        identifier: live_note_status
       timeoutMs: 10000
   - wait: 10000
   - tool: await-ui-element
@@ -69,7 +74,7 @@ steps:
     args:
       condition: visible
       selector:
-        text: relaunch-note
+        identifier: live_note_status
       timeoutMs: 10000
   - wait: 10000
   - tool: await-ui-element

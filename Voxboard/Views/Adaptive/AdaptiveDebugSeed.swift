@@ -45,6 +45,13 @@ enum AdaptiveDebugSeed {
                 if !FileManager.default.fileExists(atPath: tasks.path) {
                     try "## Today\n".write(to: tasks, atomically: true, encoding: .utf8)
                 }
+                // The app group outlives an uninstall on simulators, so a
+                // reinstall finds the previous install's destinations while
+                // the routes (in the app's own defaults) are gone. Start the
+                // capture library clean so seeded routes match its destinations.
+                if let libraryURL = AppConstants.captureLibraryURL {
+                    try? FileManager.default.removeItem(at: libraryURL)
+                }
                 let vault = try VoxVaultStore.make(from: folder)
                 VoxVaultStore.save(vault)
                 try await StarterRouteInstaller.install(StarterRoute.allCases, in: vault)
