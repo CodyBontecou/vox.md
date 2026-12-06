@@ -91,11 +91,32 @@ enum AdaptiveDebugSeed {
         }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugStagePhoto") {
             await stagePhotoOnly(viewModel: viewModel)
+            seedLongDraftIfRequested(viewModel: viewModel)
             return
         }
         if viewModel.draft.text.isEmpty {
             viewModel.draft.text = SeedSamples.current.draft
         }
+        seedLongDraftIfRequested(viewModel: viewModel)
+    }
+
+    /// DEBUG only. `-VoxDebugLongDraft`: replaces the draft with sixty numbered
+    /// lines, the last reading "END OF LONG NOTE", so the note scrolls under
+    /// the capture controls and its end can be checked above them. With
+    /// `-VoxDebugLongDraftProperties` the note opens with a YAML frontmatter
+    /// block (the Properties card), far from the end of the note (#403).
+    private static func seedLongDraftIfRequested(viewModel: QuickCaptureViewModel) {
+        guard ProcessInfo.processInfo.arguments.contains("-VoxDebugLongDraft") else { return }
+        let lines = (1...59).map { "Sample line \($0) of the long note" }
+        // Drop attachments an earlier run left in the restored draft.
+        if !ProcessInfo.processInfo.arguments.contains("-VoxDebugStagePhoto") {
+            viewModel.draft.additionalPayloads = []
+        }
+        let body = (lines + ["END OF LONG NOTE"]).joined(separator: "\n\n")
+        let frontmatter = ProcessInfo.processInfo.arguments.contains("-VoxDebugLongDraftProperties")
+            ? "---\ntitle: Long note\ntags: [sample, long]\n---\n\n"
+            : ""
+        viewModel.draft.text = frontmatter + body
     }
 
     /// DEBUG only. `-VoxDebugStagePhoto`: closes any open note and leaves a

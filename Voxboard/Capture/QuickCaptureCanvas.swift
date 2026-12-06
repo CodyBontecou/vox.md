@@ -62,6 +62,49 @@ struct FirstNoteDocumentPreview: UIViewControllerRepresentable {
     }
 }
 
+private struct CaptureControlsAreGlassKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// True when the bottom controls are a glass layer over the note.
+    var captureControlsAreGlass: Bool {
+        get { self[CaptureControlsAreGlassKey.self] }
+        set { self[CaptureControlsAreGlassKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// Liquid glass backdrop for the capture controls (iOS 26), so the note
+    /// scrolls visibly beneath the bar.
+    @ViewBuilder func captureControlsGlass() -> some View {
+        if #available(iOS 26.0, *) {
+            environment(\.captureControlsAreGlass, true)
+                .glassEffect(.regular, in: .rect)
+        } else {
+            background(.regularMaterial)
+                .environment(\.captureControlsAreGlass, true)
+        }
+    }
+}
+
+struct CaptureControlsGlassModifier: ViewModifier {
+    let isOn: Bool
+    /// Thumb layout (#403): no panel at all. The round controls float on
+    /// their own and the note reads through the gaps as it scrolls beneath.
+    var isClear = false
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if isOn, isClear {
+            content.environment(\.captureControlsAreGlass, true)
+        } else if isOn {
+            content.captureControlsGlass()
+        } else {
+            content
+        }
+    }
+}
+
 /// Layout only. Slots are deliberately concrete, not `Content: View` generics:
 /// a new feature inside a slot cannot enlarge the canvas's metadata type.
 struct QuickCaptureCanvas: View {
@@ -85,6 +128,17 @@ struct QuickCaptureCanvas: View {
     /// scrolls beneath it (`QuickCaptureFloatingChrome`).
     var floatingChrome: QuickCaptureFloatingChrome.State? = nil
     var floatingChromeHeightChanged: (CGFloat) -> Void = { _ in }
+    /// Phone: the controls are glass and the note runs beneath them; this
+    /// reports their height so the note can leave room at its end.
+    var controlsOverlapNote = false
+    var controlsHeightChanged: (CGFloat) -> Void = { _ in }
+    /// Phone thumb layout: the Route Rail, over the note but under the
+    /// header and the bottom controls, running down past them so its orbs
+    /// scroll beneath both (#403).
+    var rail: CaptureViewSection? = nil
+    var railAlignment: Alignment = .trailing
+    @State private var controlsHeight: CGFloat = 0
+    private var overlap: CGFloat { controlsOverlapNote ? controlsHeight : 0 }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -100,7 +154,14 @@ struct QuickCaptureCanvas: View {
                 )
                 if showsAttachments {
                     attachments
+                        .padding(.bottom, overlap)
                 }
+            }
+            .padding(.bottom, -overlap)
+            if let rail {
+                rail
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: railAlignment)
+                    .ignoresSafeArea(.container, edges: .bottom)
             }
             if let floatingChrome {
                 QuickCaptureFloatingChrome(
@@ -116,7 +177,13 @@ struct QuickCaptureCanvas: View {
         }
         // Keep the controls in the keyboard-aware safe area; a retained first
         // responder can cover controls placed inside the flexible editor stack.
-        .safeAreaInset(edge: .bottom, spacing: 0) { controls }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            controls
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                    controlsHeight = $0
+                    controlsHeightChanged($0)
+                }
+        }
     }
 
     private var topStack: some View {

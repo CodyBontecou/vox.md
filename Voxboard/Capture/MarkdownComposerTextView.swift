@@ -151,6 +151,9 @@ struct MarkdownComposerTextView: UIViewRepresentable {
     /// Room for chrome that floats over the top of the editor (the iPhone
     /// capture header): the text starts below it and scrolls up beneath it.
     var topContentInset: CGFloat = 0
+    /// Room for glass controls over the bottom of the editor; the text can
+    /// scroll beneath them and rests clear of them at its end.
+    var bottomContentInset: CGFloat = 0
     /// Extra room on a physical side edge (left/right only) for controls that
     /// float over the editor, like the phone route rail, so text and task
     /// boxes never sit beneath them.
@@ -204,6 +207,7 @@ struct MarkdownComposerTextView: UIViewRepresentable {
         )
         textView.keyboardDismissMode = .interactive
         textView.applyTopContentInset(topContentInset)
+        textView.applyBottomContentInset(bottomContentInset)
         textView.smartQuotesType = .no
         textView.smartDashesType = .no
         textView.smartInsertDeleteType = .no
@@ -241,6 +245,7 @@ struct MarkdownComposerTextView: UIViewRepresentable {
         (textView as? MarkdownComposerUITextView)?.showsRawMarkdown = showsRawMarkdown
         (textView as? MarkdownComposerUITextView)?.resolveEmbedURL = resolveEmbedURL
         textView.applyTopContentInset(topContentInset)
+        textView.applyBottomContentInset(bottomContentInset)
         applySideGutter(to: textView)
 
         let textChanged = textView.text != text
@@ -536,6 +541,14 @@ extension UITextView {
     }
 }
 
+extension UITextView {
+    func applyBottomContentInset(_ bottom: CGFloat) {
+        guard abs(contentInset.bottom - bottom) > 0.5 else { return }
+        contentInset.bottom = bottom
+        verticalScrollIndicatorInsets.bottom = bottom
+    }
+}
+
 final class MarkdownComposerUITextView: UITextView {
     var toggleTask: ((Int) -> Void)?
     var contentHeightDidChange: ((CGFloat) -> Void)?
@@ -820,7 +833,7 @@ final class MarkdownComposerUITextView: UITextView {
                 view.onToggle = { [weak self] in
                     guard let self else { return }
                     self.propertiesExpanded.toggle()
-                    self.restyleMarkdown()
+                    self.restyleKeepingPropertiesInView()
                 }
                 addSubview(view)
                 propertiesView = view
@@ -869,6 +882,28 @@ final class MarkdownComposerUITextView: UITextView {
         for (key, view) in embedViews where !used.contains(key) {
             view.removeFromSuperview()
             embedViews[key] = nil
+        }
+    }
+
+    /// Restyling after the Properties toggle edits the text storage, and the
+    /// text view then scrolls to the caret, often at the end of the note.
+    /// Keep the card's top in view instead (#403).
+    private func restyleKeepingPropertiesInView() {
+        restyleMarkdown()
+        layoutIfNeeded()
+        scrollPropertiesTopIntoView()
+        // UITextView's own scroll-to-caret can land a pass later.
+        DispatchQueue.main.async { [weak self] in self?.scrollPropertiesTopIntoView() }
+    }
+
+    private func scrollPropertiesTopIntoView() {
+        guard let card = propertiesView, !card.isHidden else { return }
+        let insets = adjustedContentInset
+        let minY = -insets.top
+        let maxY = max(minY, contentSize.height - bounds.height + insets.bottom)
+        let y = min(max(minY, card.frame.minY - textContainerInset.top - insets.top), maxY)
+        if abs(contentOffset.y - y) > 0.5 {
+            setContentOffset(CGPoint(x: contentOffset.x, y: y), animated: false)
         }
     }
 

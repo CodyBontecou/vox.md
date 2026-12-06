@@ -206,7 +206,10 @@ struct QuickCaptureView: View {
     /// path line.
     @State private var captureCanvasHeight: CGFloat = 0
     @State private var thumbBarTopY: CGFloat?
+    /// The rail's bottom edge in the canvas: it runs past the canvas (#403).
+    @State private var thumbRailMaxY: CGFloat?
     @State private var captureControlsTopY: CGFloat?
+    @State private var controlsHeight: CGFloat = 0
     @State private var floatingChromeState = QuickCaptureFloatingChrome.State()
     /// True while an on-screen keyboard (or the ••• panel in its place) is up.
     /// A hardware keyboard only shows the accessory bar, which stays false.
@@ -292,15 +295,15 @@ struct QuickCaptureView: View {
                 floatingChrome: floatsCaptureHeader ? floatingChromeState : nil,
                 floatingChromeHeightChanged: { height in
                     if abs(floatingChromeHeight - height) > 0.5 { floatingChromeHeight = height }
-                }
+                },
+                controlsOverlapNote: controlsAreGlass,
+                controlsHeightChanged: { controlsHeight = $0 },
+                // Thumb layout: the rail spans the editor, the attachments and
+                // the path line (#303), and scrolls under the header and the
+                // bottom bar (#403).
+                rail: usesThumbLayout ? thumbRail : nil,
+                railAlignment: railPlacement.overlayAlignment(for: layoutDirection)
             )
-            // Thumb layout: the rail spans the editor, the attachments and the
-            // path line, down to the bottom bar (#303).
-            .overlay(alignment: railPlacement.overlayAlignment(for: layoutDirection)) {
-                if usesThumbLayout {
-                    thumbRail
-                }
-            }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { captureCanvasHeight = $0 }
             .coordinateSpace(.named(Self.captureCanvasSpace))
             .overlay { liveRecordingScreen }
@@ -332,6 +335,15 @@ struct QuickCaptureView: View {
     /// panes keep their fixed header row.
     private var floatsCaptureHeader: Bool {
         layout == .compact
+    }
+
+    /// Phone: the controls are liquid glass over the note.
+    private var controlsAreGlass: Bool { layout == .compact }
+
+    /// The editor's bottom inset: room for the glass controls when no
+    /// attachment strip sits between them and the note.
+    private var composerBottomInset: CGFloat {
+        controlsAreGlass && viewModel.draft.additionalPayloads.isEmpty ? controlsHeight : 0
     }
 
     /// The editor's top inset: room for the floating header.
@@ -491,12 +503,15 @@ struct QuickCaptureView: View {
                     guard let flow = flows.first(where: { $0.id == id }) else { return }
                     selectFlow(flow)
                 },
-                cornerControl: thumbRailCornerControl
+                cornerControl: thumbRailCornerControl,
+                // Rests below the floating header, right above the bottom row.
+                topInset: composerTopInset + Geist.Spacing.two,
+                bottomInset: thumbRailBottomInset
             )
-            // Below the floating header, right above the bottom row.
-            .padding(.top, composerTopInset + Geist.Spacing.two)
-            .padding(.bottom, thumbRailBottomInset)
             .padding(.horizontal, Geist.Spacing.one)
+            .onGeometryChange(for: CGFloat.self) {
+                $0.frame(in: .named(Self.captureCanvasSpace)).maxY
+            } action: { thumbRailMaxY = $0 }
         }
     }
 
@@ -507,7 +522,9 @@ struct QuickCaptureView: View {
     /// line beside it.
     private var thumbRailBottomInset: CGFloat {
         let floor = usesInlineRecordingDock ? captureControlsTopY : (thumbBarTopY ?? captureControlsTopY)
-        return Self.thumbRailBottomInset(canvasHeight: captureCanvasHeight, floorY: floor)
+        // The rail runs past the canvas into the home indicator area, so
+        // measure from its own bottom.
+        return Self.thumbRailBottomInset(canvasHeight: thumbRailMaxY ?? captureCanvasHeight, floorY: floor)
     }
 
     static func thumbRailBottomInset(canvasHeight: CGFloat, floorY: CGFloat?) -> CGFloat {
@@ -644,7 +661,13 @@ struct QuickCaptureView: View {
                     if !composerIsFocused, captureHintRowHasContent {
                         captureHintRow
                     }
-                    thumbPathLine
+                    if Self.thumbShowsPathLine(
+                        status: viewModel.liveNoteStatus,
+                        needsSaveNow: viewModel.liveNoteStatus == .idle && viewModel.canSaveNewLiveNoteNow,
+                        isAppending: viewModel.noteMode.map(Self.thumbLayoutShowsNoteMode) ?? false
+                    ) {
+                        thumbPathLine
+                    }
                 }
                 .padding(.horizontal, Geist.Spacing.two)
                 // Beside the rail, which comes down to the bottom row (#303).
@@ -670,13 +693,26 @@ struct QuickCaptureView: View {
         }
     }
 
+    /// Thumb layout: the screen is the note, so the file name and "Saved"
+    /// go (#403). The line comes back when it says something the screen
+    /// doesn't: a new note's Save button (#303), a save that is stuck, or
+    /// "Appending to <note>", where the text lands in a note not shown.
+    static func thumbShowsPathLine(status: LiveNoteStatus, needsSaveNow: Bool, isAppending: Bool = false) -> Bool {
+        if needsSaveNow || isAppending { return true }
+        switch status {
+        case .idle, .saving, .saved: return false
+        case .conflict, .unreachable, .missing, .failed: return true
+        }
+    }
+
     private var thumbScrollingBar: CaptureViewSection {
         quickActionsToolbar(
             isInline: false,
             isResting: !composerIsFocused,
             cornerAccessory: thumbSpeakCorner,
             cornerCompanion: thumbSecondaryCornerControl,
-            accessoryCaptionInset: thumbCornerHasCaption ? 14 : 0
+            accessoryCaptionInset: thumbCornerHasCaption ? 14 : 0,
+            hidesActionsAtRest: true
         )
     }
 
@@ -691,8 +727,8 @@ struct QuickCaptureView: View {
     private var thumbSecondaryCornerControl: CaptureViewSection {
         CaptureViewSection {
             if captureFooterIsVaultUnreachable {
+                // Centred on the strip's discs (`captureOrbCenter`).
                 queueSaveControl
-                    .padding(.bottom, thumbCornerHasCaption ? 14 : 0)
             } else if showsSpeakNewNoteButton {
                 CaptureThumbRailItem(control: thumbRecordNewControl, caption: railCaption("Record new", .recordNew, captioned: true))
                     .transition(.opacity)
@@ -2531,7 +2567,13 @@ struct QuickCaptureView: View {
                 reduceMotion ? nil : .easeInOut(duration: 0.22),
                 value: usesInlineRecordingDock
             )
-            .background(Geist.bg)
+            .background { if !controlsAreGlass { Geist.bg } }
+            .modifier(CaptureControlsGlassModifier(
+                isOn: controlsAreGlass,
+                // Thumb layout: no panel behind the controls, the recording
+                // dock included; the dock's own black box is its backdrop.
+                isClear: usesThumbLayout
+            ))
             .onGeometryChange(for: CGFloat.self) {
                 $0.frame(in: .named(Self.captureCanvasSpace)).minY
             } action: { captureControlsTopY = $0 }
@@ -2551,7 +2593,8 @@ struct QuickCaptureView: View {
         isResting: Bool = false,
         cornerAccessory: CaptureViewSection? = nil,
         cornerCompanion: CaptureViewSection? = nil,
-        accessoryCaptionInset: CGFloat = 0
+        accessoryCaptionInset: CGFloat = 0,
+        hidesActionsAtRest: Bool = false
     ) -> CaptureViewSection {
         CaptureViewSection {
             CaptureEditorToolbar(
@@ -2589,7 +2632,8 @@ struct QuickCaptureView: View {
                 ),
                 cornerAccessory: cornerAccessory,
                 cornerCompanion: cornerCompanion,
-                accessoryCaptionInset: accessoryCaptionInset
+                accessoryCaptionInset: accessoryCaptionInset,
+                hidesActionsAtRest: hidesActionsAtRest
             )
         }
     }
@@ -2646,7 +2690,7 @@ struct QuickCaptureView: View {
 
     enum ThumbStripItem: Hashable {
         /// `recordNew`: Record new, or Save (queue) while the vault is offline.
-        case speak, recordNew, more, divider, pins
+        case speak, recordNew, more, pins
     }
 
     /// The thumb layout's bottom bar, start to end: Speak and Record new
@@ -2663,7 +2707,6 @@ struct QuickCaptureView: View {
                 case .corner: return [.speak]
                 case .companion: return [.recordNew]
                 case .more: return [.more]
-                case .divider: return [.divider]
                 case .pins: return [.pins]
                 }
             }
@@ -2732,6 +2775,7 @@ struct QuickCaptureView: View {
                 showsRawMarkdown: showsRawMarkdown,
                 resolveEmbedURL: { [viewModel] target in viewModel.liveNoteEmbedURL(target) },
                 topContentInset: composerTopInset,
+                bottomContentInset: composerBottomInset,
                 sideGutter: routeSideRailGutter,
                 scrollActivityDidChange: { activity in
                     floatingChromeState = QuickCaptureFloatingChrome.State(
