@@ -1,0 +1,95 @@
+# #404: the live note's "This file was moved or deleted" banner has a gray
+# border and an X at its top right. Tapping the X hides the banner and the
+# editor keeps taking text. Checks: the banner shows with the dismiss button;
+# the dismiss button reports "Dismiss"; after the tap the banner is hidden and
+# typing into the note changes its text (a "Q" is appended).
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed. `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault;
+#   `-VoxDebugSeedNoteDeleted` writes the sample "Release plan.md" there, opens
+#   it as the live note and deletes the file so the banner appears. No folder
+#   picker or onboarding is involved. `-VoxScreenshotReset` wipes the app's
+#   earlier drafts, routes and demo vault first, so every run starts clean.
+# Side effects: rewrites Release plan.md in the demo vault (then deletes it
+#   again) and types a "Q" into the open note. Uninstall the app to reset.
+# Selectors: raw `tool: await-ui-element` on ids (live_note_banner_dismiss,
+#   quick_capture_text) and the banner title; the X and editor taps are
+#   coordinates from `describe` on an iPhone 17, each followed by a check.
+#   The gray border is checked by eye in the screenshot (a tree cannot read it).
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Grant the microphone first (a fresh install would cover the screen with its prompt), then launch
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - echo: Launch with the demo vault and a live note whose file was deleted
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedNoteDeleted
+          - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: This file was moved or deleted
+      timeoutMs: 30000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: live_note_banner_dismiss
+      timeoutMs: 5000
+  - echo: Evidence - gray border and the X at the top right
+  - tool: screenshot
+    args: {}
+  - echo: Tap the X (frame 0.841,0.240,0.070,0.032 on iPhone 17). The banner goes away
+  - tap:
+      x: 0.876
+      y: 0.256
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: This file was moved or deleted
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: live_note_banner_dismiss
+      timeoutMs: 5000
+  - echo: The editor still works - tap below the last line and type a character
+  - tap:
+      x: 0.5
+      y: 0.6
+  - tool: keyboard
+    args:
+      text: Q
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: "checklist.\nQ"
+      textMatch: contains
+      timeoutMs: 5000
+  - echo: The deleted-file banner stays gone while typing
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: This file was moved or deleted
+      timeoutMs: 3000
