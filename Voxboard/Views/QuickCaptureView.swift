@@ -186,6 +186,8 @@ struct QuickCaptureView: View {
     private var showsBarButtonLabels = CaptureBarButtonLabels.defaultValue
     @AppStorage(CapturePreferenceKeys.hiddenBarButtonLabels)
     private var hiddenBarButtonLabels = ""
+    @AppStorage(CapturePreferenceKeys.thumbRailButtons)
+    private var thumbRailButtons = ""
     @AppStorage(CapturePreferenceKeys.thumbLayout)
     private var thumbLayoutEnabled = CaptureThumbLayout.defaultValue
     @State private var composerSelection = NSRange(location: 0, length: 0)
@@ -198,6 +200,14 @@ struct QuickCaptureView: View {
     /// iPhone: the floating header's height (the editor's top inset) and
     /// whether the writer is scrolling text beneath it.
     @State private var floatingChromeHeight: CGFloat = 0
+    /// Thumb layout (#303): the canvas height and where the bottom bar (or,
+    /// while recording, the dock) starts in it, so the rail comes down to
+    /// sit right above Speak instead of stopping above the attachments and
+    /// path line.
+    @State private var captureCanvasHeight: CGFloat = 0
+    @State private var thumbBarTopY: CGFloat?
+    @State private var captureControlsTopY: CGFloat?
+    @State private var controlsHeight: CGFloat = 0
     @State private var floatingChromeState = QuickCaptureFloatingChrome.State()
     /// True while an on-screen keyboard (or the ••• panel in its place) is up.
     /// A hardware keyboard only shows the accessory bar, which stays false.
@@ -283,8 +293,19 @@ struct QuickCaptureView: View {
                 floatingChrome: floatsCaptureHeader ? floatingChromeState : nil,
                 floatingChromeHeightChanged: { height in
                     if abs(floatingChromeHeight - height) > 0.5 { floatingChromeHeight = height }
-                }
+                },
+                controlsOverlapNote: controlsAreGlass,
+                controlsHeightChanged: { controlsHeight = $0 }
             )
+            // Thumb layout: the rail spans the editor, the attachments and the
+            // path line, down to the bottom bar (#303).
+            .overlay(alignment: railPlacement.overlayAlignment(for: layoutDirection)) {
+                if usesThumbLayout {
+                    thumbRail
+                }
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { captureCanvasHeight = $0 }
+            .coordinateSpace(.named(Self.captureCanvasSpace))
             .overlay { liveRecordingScreen }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { workspaceWidth = $0 }
             // The Signal header (route pill, Activity, Settings) replaces the
@@ -314,6 +335,15 @@ struct QuickCaptureView: View {
     /// panes keep their fixed header row.
     private var floatsCaptureHeader: Bool {
         layout == .compact
+    }
+
+    /// Phone: the controls are liquid glass over the note.
+    private var controlsAreGlass: Bool { layout == .compact }
+
+    /// The editor's bottom inset: room for the glass controls when no
+    /// attachment strip sits between them and the note.
+    private var composerBottomInset: CGFloat {
+        controlsAreGlass && viewModel.draft.additionalPayloads.isEmpty ? controlsHeight : 0
     }
 
     /// The editor's top inset: room for the floating header.
@@ -347,12 +377,11 @@ struct QuickCaptureView: View {
                 }
             } else {
                 // Phone route rail (#160): overlaid so the editor frame and
-                // the controls below keep their layout.
+                // the controls below keep their layout. The thumb layout's
+                // rail is overlaid on the whole canvas (`captureContent`).
                 composer
                     .overlay(alignment: railPlacement.overlayAlignment(for: layoutDirection)) {
-                        if usesThumbLayout {
-                            thumbRail
-                        } else {
+                        if !usesThumbLayout {
                             routeSideRail
                         }
                     }
@@ -473,12 +502,52 @@ struct QuickCaptureView: View {
                 select: { id in
                     guard let flow = flows.first(where: { $0.id == id }) else { return }
                     selectFlow(flow)
-                }
+                },
+                cornerControl: thumbRailCornerControl
             )
-            // Below the floating path line, above the bottom row.
+            // Below the floating header, right above the bottom row.
             .padding(.top, composerTopInset + Geist.Spacing.two)
-            .padding(.bottom, Geist.Spacing.one)
+            .padding(.bottom, thumbRailBottomInset)
             .padding(.horizontal, Geist.Spacing.one)
+        }
+    }
+
+    static let captureCanvasSpace = "quickCaptureCanvas"
+
+    /// The rail's distance from the canvas bottom: it stops just above the
+    /// bottom bar (or the recording dock), with the attachments and path
+    /// line beside it.
+    private var thumbRailBottomInset: CGFloat {
+        let floor = usesInlineRecordingDock ? captureControlsTopY : (thumbBarTopY ?? captureControlsTopY)
+        return Self.thumbRailBottomInset(canvasHeight: captureCanvasHeight, floorY: floor)
+    }
+
+    static func thumbRailBottomInset(canvasHeight: CGFloat, floorY: CGFloat?) -> CGFloat {
+        guard let floorY, canvasHeight > 0 else { return Geist.Spacing.one }
+        return max(0, canvasHeight - floorY) + Geist.Spacing.one
+    }
+
+    /// Room kept free on the rail's side for what sits beside the rail in the
+    /// thumb layout (attachments, path line, cards above the bottom bar).
+    private var thumbRailClearance: CGFloat {
+        usesThumbLayout ? CaptureThumbRail.width + Geist.Spacing.one : 0
+    }
+
+    private var thumbRailEdge: Edge.Set {
+        railIsTrailing ? .trailing : .leading
+    }
+
+    /// While typing, Hide keyboard sits at the rail's foot, right above
+    /// Speak (#303), not in the bottom strip.
+    private var thumbRailCornerControl: CaptureViewSection? {
+        guard composerIsFocused, !usesInlineRecordingDock else { return nil }
+        return CaptureViewSection {
+            Button(action: toggleKeyboard) {
+                Image(systemName: "keyboard.chevron.compact.down")
+            }
+            .buttonStyle(SignalCircleButtonStyle(ringed: true))
+            .accessibilityLabel("Hide keyboard")
+            .accessibilityIdentifier("capture_hide_keyboard")
         }
     }
 
@@ -492,18 +561,8 @@ struct QuickCaptureView: View {
         CaptureViewSection {
             VStack(spacing: Geist.Spacing.two) {
                 keyboardListeningIndicator
-                if !persistentRecorder.isAppRecordingSegmentActive {
-                    CaptureThumbRailItem(control: thumbMarkdownModeToggle, caption: railCaption("Format", .format, captioned: captioned))
-                }
-                if !composerIsFocused, !persistentRecorder.isAppRecordingSegmentActive {
-                    CaptureThumbRailItem(control: settingsButton, caption: railCaption("Settings", .settings, captioned: captioned))
-                    CaptureThumbRailItem(control: activityButton, caption: railCaption("Activity", .activity, captioned: captioned))
-                    if viewModel.liveNotesEnabled {
-                        CaptureThumbRailItem(control: filesButton, caption: railCaption("Files", .files, captioned: captioned))
-                    }
-                }
-                if !captureFooterIsVaultUnreachable {
-                    CaptureThumbRailItem(control: attachControl, caption: railCaption("Attach", .attach, captioned: captioned))
+                ForEach(CaptureThumbRailLayout.shown(from: thumbRailButtons)) { button in
+                    thumbRailButton(button, captioned: captioned)
                 }
                 if showsNoteRecordingControl {
                     CaptureThumbRailItem(
@@ -514,6 +573,59 @@ struct QuickCaptureView: View {
                 }
                 thumbRailPrimaryAction(captioned: captioned)
             }
+        }
+    }
+
+    /// One customizable rail button, when it applies right now. Holding it
+    /// down offers to move or remove it (#384).
+    private func thumbRailButton(_ button: CaptureThumbRailButton, captioned: Bool) -> CaptureViewSection {
+        let atRest = !composerIsFocused && !persistentRecorder.isAppRecordingSegmentActive
+        return CaptureViewSection {
+            switch button {
+            case .format where !persistentRecorder.isAppRecordingSegmentActive:
+                editableRailItem(button, control: thumbMarkdownModeToggle, caption: railCaption("Format", .format, captioned: captioned))
+            case .settings where atRest:
+                editableRailItem(button, control: settingsButton, caption: railCaption("Settings", .settings, captioned: captioned))
+            case .activity where atRest:
+                editableRailItem(button, control: activityButton, caption: railCaption("Activity", .activity, captioned: captioned))
+            case .files where atRest && viewModel.liveNotesEnabled:
+                editableRailItem(button, control: filesButton, caption: railCaption("Files", .files, captioned: captioned))
+            case .attach where !captureFooterIsVaultUnreachable:
+                editableRailItem(button, control: attachControl, caption: railCaption("Attach", .attach, captioned: captioned))
+            default:
+                EmptyView()
+            }
+        }
+    }
+
+    private func editableRailItem(
+        _ button: CaptureThumbRailButton,
+        control: CaptureViewSection,
+        caption: String?
+    ) -> CaptureViewSection {
+        CaptureViewSection {
+            CaptureThumbRailItem(control: control, caption: caption)
+                .contextMenu {
+                    Button {
+                        thumbRailButtons = CaptureThumbRailLayout.moving(button, by: -1, in: thumbRailButtons)
+                    } label: {
+                        Label("Move up", systemImage: "arrow.up")
+                    }
+                    .disabled(!CaptureThumbRailLayout.canMove(button, by: -1, in: thumbRailButtons))
+                    Button {
+                        thumbRailButtons = CaptureThumbRailLayout.moving(button, by: 1, in: thumbRailButtons)
+                    } label: {
+                        Label("Move down", systemImage: "arrow.down")
+                    }
+                    .disabled(!CaptureThumbRailLayout.canMove(button, by: 1, in: thumbRailButtons))
+                    if button.isRemovable {
+                        Button(role: .destructive) {
+                            thumbRailButtons = CaptureThumbRailLayout.removing(button, from: thumbRailButtons)
+                        } label: {
+                            Label("Remove from rail", systemImage: "xmark")
+                        }
+                    }
+                }
         }
     }
 
@@ -547,10 +659,16 @@ struct QuickCaptureView: View {
                     thumbPathLine
                 }
                 .padding(.horizontal, Geist.Spacing.two)
+                // Beside the rail, which comes down to the bottom row (#303).
+                .padding(thumbRailEdge, thumbRailClearance)
                 // Speak stays in its corner and "•••" at the other end
-                // (#280); Record new, Hide keyboard and the pins scroll
+                // (#280); Record new and the pins scroll
                 // between them as one strip (#236).
                 thumbScrollingBar
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.frame(in: .named(Self.captureCanvasSpace)).minY
+                    } action: { thumbBarTopY = $0 }
+                    .onDisappear { thumbBarTopY = nil }
             }
             .padding(.top, Geist.Spacing.one)
             .padding(.bottom, Geist.Spacing.two)
@@ -939,7 +1057,13 @@ struct QuickCaptureView: View {
                 if !usesThumbLayout {
                     markdownModeToggle
                 }
-                if viewModel.liveNotesEnabled,
+                if viewModel.liveNoteStatus == .idle, viewModel.canSaveNewLiveNoteNow {
+                    // A new note with content, not written yet: Save writes it
+                    // now rather than waiting for the autosave (#303).
+                    LiveNoteSaveNowButton {
+                        Task { await viewModel.saveNewLiveNoteNow() }
+                    }
+                } else if viewModel.liveNotesEnabled,
                    Self.pathLineShowsLiveNoteStatus(viewModel.liveNoteStatus, usesThumbLayout: usesThumbLayout) {
                     LiveNoteStatusPill(status: viewModel.liveNoteStatus)
                 }
@@ -2049,6 +2173,18 @@ struct QuickCaptureView: View {
         }
     }
 
+    private func recordingDestinationLabel(_ flow: CapturePreset) -> CaptureViewSection {
+        CaptureViewSection {
+            HStack(spacing: 6) {
+                CapturePresetIconView(symbolName: flow.symbolName, emoji: flow.emoji)
+                if let name = flow.visibleName {
+                    Text(name)
+                        .lineLimit(1)
+                }
+            }
+        }
+    }
+
     private var recordingDestinationOptions: CaptureViewSection {
         CaptureViewSection {
             HStack(spacing: Geist.Spacing.three) {
@@ -2057,12 +2193,15 @@ struct QuickCaptureView: View {
                         presetMenuButton(flow)
                     }
                 } label: {
-                    HStack(spacing: 6) {
-                        CapturePresetIconView(symbolName: selectedFlow.symbolName, emoji: selectedFlow.emoji)
-                        if let name = selectedFlow.visibleName {
-                            Text(name)
-                                .lineLimit(1)
+                    // Size the label to the widest route so picking another
+                    // name doesn't shift the controls beside it.
+                    ZStack(alignment: .leading) {
+                        ForEach(enabledFlows) { flow in
+                            recordingDestinationLabel(flow)
+                                .hidden()
+                                .accessibilityHidden(true)
                         }
+                        recordingDestinationLabel(selectedFlow)
                     }
                     .font(Geist.label())
                     .padding(.horizontal, Geist.Spacing.three)
@@ -2364,19 +2503,24 @@ struct QuickCaptureView: View {
     private var captureControls: CaptureViewSection {
         CaptureViewSection {
             VStack(spacing: 0) {
-                if showsVoiceCaptureDetails, !usesInlineRecordingDock {
-                    voiceCaptureDetailsBar
+                // Thumb layout: these sit beside the rail, which comes down
+                // to the bottom row (#303).
+                VStack(spacing: 0) {
+                    if showsVoiceCaptureDetails, !usesInlineRecordingDock {
+                        voiceCaptureDetailsBar
+                    }
+                    if isFindingLocation || viewModel.isResolvingLocation || persistentRecorder.isResolvingLocation {
+                        locationProgressBar
+                    }
+                    entryLocationTokenHintSection
+                    if isMicrophoneDenied, !composerIsFocused, !isLocalizationScreenshot,
+                       !persistentRecorder.isAppRecordingSegmentActive {
+                        CaptureMicrophoneOffCard(openSettings: openAppSettings)
+                            .padding(.horizontal, Geist.Spacing.four)
+                            .padding(.top, Geist.Spacing.three)
+                    }
                 }
-                if isFindingLocation || viewModel.isResolvingLocation || persistentRecorder.isResolvingLocation {
-                    locationProgressBar
-                }
-                entryLocationTokenHintSection
-                if isMicrophoneDenied, !composerIsFocused, !isLocalizationScreenshot,
-                   !persistentRecorder.isAppRecordingSegmentActive {
-                    CaptureMicrophoneOffCard(openSettings: openAppSettings)
-                        .padding(.horizontal, Geist.Spacing.four)
-                        .padding(.top, Geist.Spacing.three)
-                }
+                .padding(thumbRailEdge, thumbRailClearance)
                 // CaptureRestActions board: the route's quick-action row is
                 // always there, resting bare above Attach / Speak / Send.
                 // While typing it sits on the keyboard as a band with a
@@ -2399,7 +2543,11 @@ struct QuickCaptureView: View {
                 reduceMotion ? nil : .easeInOut(duration: 0.22),
                 value: usesInlineRecordingDock
             )
-            .background(Geist.bg)
+            .background { if !controlsAreGlass { Geist.bg } }
+            .modifier(CaptureControlsGlassModifier(isOn: controlsAreGlass))
+            .onGeometryChange(for: CGFloat.self) {
+                $0.frame(in: .named(Self.captureCanvasSpace)).minY
+            } action: { captureControlsTopY = $0 }
         }
     }
 
@@ -2504,20 +2652,20 @@ struct QuickCaptureView: View {
     }
 
     /// Thumb layout: the quick-actions row mirrors with the rail, so "•••"
-    /// and Hide keyboard stay beside Speak's corner and the pins run away
-    /// from it.
+    /// stays beside Speak's corner and the pins run away from it.
     static func quickActionsPlaceControlsLeading(usesThumbLayout: Bool, railIsTrailing: Bool) -> Bool {
         usesThumbLayout && !railIsTrailing
     }
 
     enum ThumbStripItem: Hashable {
         /// `recordNew`: Record new, or Save (queue) while the vault is offline.
-        case speak, recordNew, hideKeyboard, more, divider, pins
+        case speak, recordNew, more, divider, pins
     }
 
     /// The thumb layout's bottom bar, start to end: Speak pinned in the
     /// corner under the rail, "•••" pinned at the other end, the rest
-    /// scrolling between them (#236, #280).
+    /// scrolling between them (#236, #280). Hide keyboard is in the rail,
+    /// above Speak (#303).
     static func thumbStripOrder(railIsTrailing: Bool) -> [ThumbStripItem] {
         let placesLeading = quickActionsPlaceControlsLeading(
             usesThumbLayout: true, railIsTrailing: railIsTrailing
@@ -2527,7 +2675,6 @@ struct QuickCaptureView: View {
                 switch slot {
                 case .corner: return [.speak]
                 case .companion: return [.recordNew]
-                case .hideKeyboard: return [.hideKeyboard]
                 case .more: return [.more]
                 case .divider: return [.divider]
                 case .pins: return [.pins]
@@ -2598,6 +2745,7 @@ struct QuickCaptureView: View {
                 showsRawMarkdown: showsRawMarkdown,
                 resolveEmbedURL: { [viewModel] target in viewModel.liveNoteEmbedURL(target) },
                 topContentInset: composerTopInset,
+                bottomContentInset: composerBottomInset,
                 sideGutter: routeSideRailGutter,
                 scrollActivityDidChange: { activity in
                     floatingChromeState = QuickCaptureFloatingChrome.State(
@@ -3568,6 +3716,7 @@ struct QuickCaptureView: View {
                 }
             }
             .padding(.horizontal, 20)
+            .padding(thumbRailEdge, thumbRailClearance)
             .padding(.vertical, Geist.Spacing.two)
             .background(Geist.bg)
             .accessibilityElement(children: .contain)

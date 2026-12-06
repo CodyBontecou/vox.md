@@ -83,7 +83,7 @@ struct CaptureEditorToolbar: View {
     /// Rides at the near end of the scrolling strip, next to the corner
     /// (Record new, or Save while the vault is offline).
     var cornerCompanion: CaptureViewSection? = nil
-    /// Lifts the pins, "•••" and Hide keyboard so their discs line up with
+    /// Lifts the pins and "•••" so their discs line up with
     /// the corner's buttons when those carry a caption underneath.
     var accessoryCaptionInset: CGFloat = 0
 
@@ -119,6 +119,10 @@ struct CaptureEditorToolbar: View {
     private var usesKeyboardAreaPanel: Bool {
         presentAllActionsInKeyboardArea != nil && !isResting
     }
+
+    /// The capture controls sit on a glass backdrop that shows the note
+    /// moving beneath; the band must not paint over it.
+    @Environment(\.captureControlsAreGlass) private var controlsAreGlass
 
     private var showsBand: Bool {
         !isInline && (!isResting || (showsAllActions && !usesFullScreenPanel))
@@ -249,6 +253,13 @@ struct CaptureEditorToolbar: View {
         }
     }
 
+    /// Side inset of the bar. The classic layout's action bar below it insets
+    /// by `Geist.Spacing.four`, so the row matches it and the edges line up
+    /// while the keyboard is up; the thumb layout lines up with the rail.
+    private var barEdgeInset: CGFloat {
+        usesRingedControls ? Geist.Spacing.two : Geist.Spacing.four
+    }
+
     /// The row everywhere but the thumb layout's bottom bar: only the pins
     /// scroll; "•••" (and Hide keyboard) stay put beside them (#252 order).
     private var standardRow: some View {
@@ -266,28 +277,27 @@ struct CaptureEditorToolbar: View {
             }
         }
         .frame(height: rowHeight)
-        .padding(.leading, isInline ? 0 : 8)
-        .padding(.trailing, isInline ? 0 : 8)
+        .padding(.horizontal, isInline ? 0 : barEdgeInset)
         .padding(.vertical, isInline ? 0 : (usesRingedControls ? 5 : 8))
         // Same page black as the resting row, so the bar doesn't change
         // colour when the keyboard comes up.
-        .background(showsBand ? Geist.bg : Color.clear)
+        .background(showsBand && !controlsAreGlass ? Geist.bg : Color.clear)
     }
 
     // MARK: Whole-row strip (thumb layout, #236, #280)
 
     enum WholeRowSlot: Equatable {
-        case corner, companion, hideKeyboard, more, divider, pins
+        case corner, companion, more, divider, pins
     }
 
     /// The bar's order, start to end. The corner (Speak) holds the thumb's
     /// side and "•••" the opposite end, both pinned; the divider stays with
-    /// "•••". Only the slots between them scroll (#280). Hide keyboard and
-    /// the corner's companion (Record new) sit next to Speak.
-    /// Rail on the left: corner, companion, Hide keyboard, pins, divider,
+    /// "•••". Only the slots between them scroll (#280). The corner's companion
+    /// (Record new) sits next to Speak. Hide keyboard is in the rail (#303).
+    /// Rail on the left: corner, companion, pins, divider,
     /// "•••". Rail on the right: the mirror image.
     static func wholeRowSlots(placesControlsLeading: Bool) -> [WholeRowSlot] {
-        let thumbFirst: [WholeRowSlot] = [.corner, .companion, .hideKeyboard, .pins, .divider, .more]
+        let thumbFirst: [WholeRowSlot] = [.corner, .companion, .pins, .divider, .more]
         return placesControlsLeading ? thumbFirst : thumbFirst.reversed()
     }
 
@@ -296,7 +306,7 @@ struct CaptureEditorToolbar: View {
     static func wholeRowSlotScrolls(_ slot: WholeRowSlot) -> Bool {
         switch slot {
         case .corner, .divider, .more: false
-        case .companion, .hideKeyboard, .pins: true
+        case .companion, .pins: true
         }
     }
 
@@ -308,7 +318,7 @@ struct CaptureEditorToolbar: View {
     }
 
     /// Speak is pinned in its corner and "•••" at the other end of the bar,
-    /// both always on screen (#280). The companion, Hide keyboard and the
+    /// both always on screen (#280). The companion and the
     /// pins between them scroll as one strip (#236) when they are wider than
     /// the room left; the strip opens on Speak's end. When they fit, they
     /// hug Speak and the gap goes before the divider.
@@ -338,7 +348,7 @@ struct CaptureEditorToolbar: View {
         // ids of Speak, Record new and "•••" inside it.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("capture_bottom_bar")
-        .background(showsBand ? Geist.bg : Color.clear)
+        .background(showsBand && !controlsAreGlass ? Geist.bg : Color.clear)
     }
 
     /// "•••" and its divider, pinned at the end of the bar away from Speak.
@@ -390,8 +400,6 @@ struct CaptureEditorToolbar: View {
         switch slot {
         case .corner, .companion, .more, .divider:
             EmptyView()
-        case .hideKeyboard:
-            hideKeyboardButton
         case .pins:
             pinnedChips
                 .accessibilityElement(children: .contain)

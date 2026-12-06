@@ -2,9 +2,9 @@
 # the Route Rail edge (routes nearest the corner, then New note, Attach and,
 # at rest, Files / Activity / Settings) with a round Speak in the bottom
 # corner and Record new beside it. Rail buttons, quick-action chips, "•••"
-# and Hide keyboard all share the route tiles' ringed 36pt disc.
+# and Hide keyboard (at the rail's foot while typing) all share the route tiles' ringed 36pt disc.
 # Covers: the layout at rest on an open note, typing (Settings leaves the
-# rail, the quick-action row gets Hide keyboard), back to rest, and switching
+# rail, Hide keyboard shows at the rail's foot above Speak, #303), back to rest, and switching
 # route from the rail.
 #
 # Prerequisites: iOS simulator (iPhone 18 Pro Max layout) with a DEBUG build of
@@ -83,11 +83,12 @@ steps:
         identifier: capture_settings
       timeoutMs: 10000
   - echo: Typing. Tap Hide keyboard; expect Settings back in the rail
-  # Coordinate: Hide keyboard in the quick-action row above the keyboard,
-  # with Record new showing (iPhone 18 Pro Max, rail on the right).
+  # Coordinate: Hide keyboard at the foot of the rail, right above Speak
+  # (#303), on iPhone 17 with the rail on the right: frame x 0.868-0.982,
+  # y 0.494-0.547.
   - tap:
-      x: 0.67
-      y: 0.599
+      x: 0.925
+      y: 0.52
   - tool: await-ui-element
     args:
       condition: visible
@@ -102,14 +103,14 @@ steps:
   - echo: At rest on Meeting Notes. Tap the Journal tile in the rail; expect the
       rail value Journal
   # Coordinate: the Journal tile (four demo routes, rail on the right).
-  # The file-name row above the bottom bar (#254) lifts the rail. On iPhone 17
-  # Journal's frame is (0.861,0.648,0.129,0.053) with the seeded note open and
-  # (0.861,0.621,0.129,0.053) when an "Appending to" line shows above the
-  # path (a rerun), and (0.861,0.637,0.129,0.053) when the rail drops its
-  # captions for room (#239); 0.66 is inside all three.
+  # Since #303 the rail ends right above the bottom row, so the routes sit
+  # just over Speak and the file-name row no longer moves them. On iPhone 17
+  # Journal's frame is (0.861,0.690,0.129,0.053) with Meeting Notes selected
+  # (its name under its tile) and (0.861,0.705,0.129,0.053) when another
+  # route below it is not captioned; 0.724 is inside both.
   - tap:
       x: 0.925
-      y: 0.66
+      y: 0.724
   - tool: await-ui-element
     args:
       condition: text

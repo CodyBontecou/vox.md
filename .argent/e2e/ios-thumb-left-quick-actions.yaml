@@ -1,11 +1,9 @@
 # Thumb layout, Route Rail on the left: the quick-actions row mirrors, so
-# Hide keyboard and "•••" sit next to Speak (and Record new) in the
-# bottom-left corner, with the divider and the pinned chips after them.
-# Regression test for the un-mirrored row, where Hide keyboard and "•••" stayed
-# at the far right end, away from the thumb.
-# Covers: with the keyboard up, a tap just right of Speak's corner controls
-# hides the keyboard. Without the fix that spot is a pinned chip (Insert
-# timestamp): the keyboard stays and the last check fails.
+# "•••" sits next to Speak (and Record new) in the bottom-left corner, with the
+# divider and the pinned chips after it. Hide keyboard sits at the foot of the
+# left rail, right above Speak (#303; before, it was in the row next to "•••").
+# Covers: with the keyboard up, a tap at the foot of the left rail, just above
+# Speak, hides the keyboard.
 #
 # Prerequisites: iOS simulator (iPhone 17 layout) with a DEBUG build of Vox.md
 #   (bontecou.Voxboard) installed. `-VoxAdaptiveSeedDemo` creates the local
@@ -46,13 +44,12 @@ steps:
       selector:
         identifier: capture_speak_record_new_note
       timeoutMs: 10000
-  - echo: Tap the control right after Speak and Record new; expect Hide keyboard
-  # Coordinate: the first quick-actions control after Speak (x 0.02-0.14) and
-  # Record new (0.15-0.26) on iPhone 17 with the rail on the left: Hide
-  # keyboard when mirrored (0.30-0.42), a pinned chip when not.
+  - echo: Tap the foot of the left rail, right above Speak; expect Hide keyboard
+  # Coordinate: Hide keyboard at the foot of the left rail on iPhone 17,
+  # frame x 0.017-0.131, y 0.494-0.547 (Speak is below it at y 0.561).
   - tap:
-      x: 0.36
-      y: 0.583
+      x: 0.074
+      y: 0.52
   - tool: await-ui-element
     args:
       condition: hidden

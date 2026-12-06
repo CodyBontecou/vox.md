@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="da" dir="ltr" data-search-section="Sektion" data-search-guide="Vejledning" data-search-empty="Ingen resultater for “{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transskribér iPhone-Voice Memos til Markdown | Vox.md</title>
+  <meta name="description" content="Kopiér en Apple Voice Memos-transskription, eller importér optagelsen i Vox.md til transskription på enheden og Markdown. Tjek grænser for model, mappe og lyd.">
+  <link rel="canonical" href="https://vox.isolated.tech/da/blog/transcribe-voice-memos-iphone/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation til sprogmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Transskribér iPhone Voice Memos til Markdown">
+  <meta property="og:description" content="Kopiér en Apple Voice Memos-transskription, eller importér optagelsen i Vox.md til transskription på enheden og Markdown. Tjek grænser for model, mappe og lyd.">
+  <meta property="og:url" content="https://vox.isolated.tech/da/blog/transcribe-voice-memos-iphone/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-10-30">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Transskribér iPhone Voice Memos til Markdown">
+  <meta name="twitter:description" content="Kopiér en Apple Voice Memos-transskription, eller importér optagelsen i Vox.md til transskription på enheden og Markdown. Tjek grænser for model, mappe og lyd.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Transskribér iPhone Voice Memos til Markdown",
+  "description": "Kopiér en Apple Voice Memos-transskription, eller importér optagelsen i Vox.md til transskription på enheden og Markdown. Tjek grænser for model, mappe og lyd.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-10-30",
+  "dateModified": "2026-10-30",
+  "mainEntityOfPage": "https://vox.isolated.tech/da/blog/transcribe-voice-memos-iphone/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "da",
+  "name": "Transskribér iPhone-Voice Memos til Markdown | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/da/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/da/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Transskribér iPhone Voice Memos til Markdown",
+      "item": "https://vox.isolated.tech/da/blog/transcribe-voice-memos-iphone/"
+    }
+  ],
+  "inLanguage": "da",
+  "name": "Transskribér iPhone-Voice Memos til Markdown | Vox.md",
+  "description": "Kopiér en Apple Voice Memos-transskription, eller importér optagelsen i Vox.md til transskription på enheden og Markdown. Tjek grænser for model, mappe og lyd."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/transcribe-voice-memos-iphone/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/transcribe-voice-memos-iphone/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Gå til guiden</a>
+<nav aria-label="Primær navigation">
+  <div class="nav-inner">
+    <a href="/da/" class="logo" aria-label="Vox.md forside">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/da/#how">Sådan virker det</a></li>
+      <li><a href="/da/docs/">Dokumentation</a></li>
+      <li><a href="/da/blog/">Guider</a></li>
+      <li><a href="/da/compare/">Sammenlign</a></li>
+      <li><a href="/da/privacy">Privatliv</a></li>
+      <li><a href="/da/terms">Vilkår</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_da_36c0cc133580">Hent Vox.md</a>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/transcribe-voice-memos-iphone/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/transcribe-voice-memos-iphone/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/transcribe-voice-memos-iphone/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/transcribe-voice-memos-iphone/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/transcribe-voice-memos-iphone/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/transcribe-voice-memos-iphone/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/transcribe-voice-memos-iphone/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/transcribe-voice-memos-iphone/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/transcribe-voice-memos-iphone/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/transcribe-voice-memos-iphone/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/transcribe-voice-memos-iphone/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/transcribe-voice-memos-iphone/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/transcribe-voice-memos-iphone/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/transcribe-voice-memos-iphone/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/transcribe-voice-memos-iphone/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/transcribe-voice-memos-iphone/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/transcribe-voice-memos-iphone/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/transcribe-voice-memos-iphone/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/transcribe-voice-memos-iphone/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/transcribe-voice-memos-iphone/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/transcribe-voice-memos-iphone/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/transcribe-voice-memos-iphone/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/transcribe-voice-memos-iphone/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/transcribe-voice-memos-iphone/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/transcribe-voice-memos-iphone/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">iPhone · Stemmememoer · Markdown</div>
+        <h1 class="hero-title">Transskribér iPhone Voice Memos til Markdown</h1>
+        <p class="hero-subtitle">Start med Apples transskription, når den er nok. Importér lyden, når du har brug for Vox.md’s lokale transskription og Markdown-destination.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om denne guide">
+        <dl>
+          <div><dt>Af</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Opdateret</dt><dd><time datetime="2026-10-30">30. oktober 2026</time></dd></div>
+          <div><dt>Kræver</dt><dd>Gemt optagelse · klargjort backend</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Transskribér iPhone Voice Memos til Markdown">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Det korte svar</div><p>For at omdanne et iPhone-Voice Memo til tekst skal du tjekke, om Voice Memos allerede tilbyder en transskription. Kopiér den, hvis det løser opgaven. For Vox.md’s transskription på enheden og Markdown-routing skal du eksportere optagelsen til Filer, importere lyden i Vox.md, gennemgå transskriptionen og gemme den i den mappe, du har valgt.</p></div>
+<p>Denne guide tager udgangspunkt i en eksisterende optagelse i Apple Voice Memos. Til en ny optagelse lavet direkte i Vox.md kan du bruge <a href="/da/blog/voice-notes-to-obsidian-iphone/">guiden til talenotater i Obsidian</a>. Gennemgangen bygger på dokumentation og gennemgang af kildekoden, ikke på en nyligt udført eksport fra en enhed.</p>
+<nav class="toc" aria-label="I denne guide"><div class="toc-title">I denne guide</div><ol><li><a href="#native">Prøv Apples transskription</a></li><li><a href="#export">Eksportér optagelsen</a></li><li><a href="#prepare">Klargør Vox.md</a></li><li><a href="#import">Importér og gennemgå</a></li><li><a href="#save">Kontrollér Markdown-filen</a></li><li><a href="#limits">Tjek grænser og gendannelse</a></li></ol></nav>
+<h2 id="native">1. Tjek, om Voice Memos allerede har teksten</h2>
+<p>Apple dokumenterer transskription på understøttede iPhones, sprog og regioner. Vælg optagelsen i Voice Memos, åbn dens <strong>Mere</strong> menu, og se efter <strong>Vis transskription</strong> eller <strong>Kopiér transskription</strong>. Kopiér hele transskriptionen eller den markerede tekst, og indsæt den i din note, hvis det er alt, du har brug for.</p>
+<p>Du behøver ikke en anden app, blot for at kopiere en tilgængelig Apple-transskription. Se <a href="https://support.apple.com/guide/iphone/view-a-transcription-iph00953a982/ios" target="_blank" rel="noopener">Apples guide til transskription</a> for aktuel tilgængelighed. En manglende mulighed kan skyldes enhed, system, sprog eller regional understøttelse; det beviser ikke, at lyden er beskadiget.</p>
+<h2 id="export">2. Eksportér lyd, når du vil have Vox.md til at transskribere den</h2>
+<p>Apples <a href="https://support.apple.com/en-nz/guide/iphone/iph831c37815/ios" target="_blank" rel="noopener">vejledning til eksport fra Voice Memos</a> beskriver, hvordan du vælger en optagelse, åbner <strong>Mere → Del</strong> og vælger <strong>Gem i Filer</strong>. Vælg en mappe, du kan finde igen, og gem.</p>
+<p>Den normale eksport er en <code>.m4a</code> optagelse. Indstillinger kan bevare redigerbare lag eller effekter i en anden form. Start med den almindelige, fladede lydeksport til dette workflow; denne guide fastslår ikke, at enhver lagdelt eller redigerbar eksport virker med alle transskriptionsbackends. Behold det oprindelige Voice Memo.</p>
+<p>Deling af en lydfil er noget andet end at kopiere Apples transskription. Når du importerer lyden i Vox.md, kører den valgte transskriptionsbackend igen; den importerer ikke Apples transskription og garanterer ikke den samme ordlyd.</p>
+<h2 id="prepare">3. Klargør en backend og en Markdown-destination</h2>
+<p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_36c0cc133580">Hent Vox.md til iPhone</a></p>
+<ol><li>Vælg i Vox.md en transskriptionsbackend, der understøtter din enhed og optagelsens sprog. Gennemfør eventuelle nødvendige modeldownloads, mens du har forbindelse.</li><li>Opret eller vælg en Capture Preset med en skrivbar Markdown-mappe. Brug <strong>Ny note</strong> til den første import, så den resulterende fil er nem at genkende.</li><li>Vælg <strong>Behold originalen</strong> -behandling, når du vil have den genkendte tekst uden en valgfri AI-omskrivning.</li><li>Vælg i Quick Capture’s stemmekontroller <strong>Føj til udkast</strong> før importen, så du kan gennemgå den første transskription.</li></ol>
+<p>Keep Original bevarer den genkendte tekst; den gør ikke genkendelsen ordret eller fejlfri. Automatic, Apple Speech og downloadede modeller har forskellige krav til enhed og sprog. Tjek <a href="/da/docs/#models">modelreferencen</a> og din installerede apps aktuelle krav til køb eller adgang, før du importerer noget længere.</p>
+<p>Til Obsidian skal du vælge den egentlige vault-mappe, der er tilgængelig via Filer. Vox.md forbinder ikke direkte til tjenesten Obsidian Sync. En almindelig skrivbar Markdown-mappe virker også. Er du i tvivl om, hvilken synkroniseringsmetode der holder din vault i en mappe, som vælgeren kan se? Se <a href="/da/blog/obsidian-sync-iphone/">hvordan du synkroniserer Obsidian på iPhone</a>.</p>
+<h2 id="import">4. Importér den gemte optagelse, og gennemgå udkastet</h2>
+<ol><li>Åbn <strong>Importér lyd eller video</strong> i Quick Capture’s stemmekontroller.</li><li>Vælg den eksporterede optagelse fra Filer, og lad importen og transskriptionen blive færdige.</li><li>Når Add to Draft er valgt, skal du gennemgå transskriptionen i editoren. Ret navne, datoer, tal og anden vigtig ordlyd mod den oprindelige lyd.</li><li>Bekræft den valgte preset og destination, og tryk derefter på <strong>Send</strong>.</li></ol>
+<p>Brug kontrollen til transskriptionsimport frem for at vedhæfte filen via en generel vedhæftningshandling i Filer. En lydvedhæftning i en note er ikke i sig selv en transskription.</p>
+<p>Med <strong>Send med det samme</strong> valgt i stedet, kan en færdig transskription gå videre gennem den valgte preset uden det samme gennemgangstrin for udkastet. Angiv Add to Draft først til dette indledende tjek. Afslut enhver aktiv optagelse, før du starter en import.</p>
+<h2 id="save">5. Tjek den faktiske Markdown-fil</h2>
+<p>Vent, til leveringen er færdig. Åbn destinationen i Filer eller Obsidian, og bekræft filen, teksten og filnavnet. At se en transskription i editoren viser, at genkendelsen har skabt tekst; det viser ikke, at skrivningen til mappen lykkedes.</p>
+<p>En syntetisk optagelse kan give denne notetekst:</p>
+<pre class="guide-code"><code>Review the garden plan on Saturday.
+Bring the updated measurements.</code></pre>
+<p>Dette er et eksempel til illustration, ikke en rigtig optagelse eller en nøjagtighedstest. Din preset styrer filnavn, metadata og formatering. En ny imports dato eller filnavn er ikke automatisk det oprindelige Voice Memos’ optagedato. Tilføj den kontekst bevidst, når du har brug for den.</p>
+<p>Når én import til en ny note virker, så følg <a href="/da/blog/append-to-obsidian-daily-note-iphone/">guiden til daglige noter</a> for en løbende destination eller <a href="/da/blog/obsidian-capture-templates/">skabelonopskrifterne</a> for en indbakke eller en opgaveindtastning. Match den tilsigtede nots dato og sti, før du sender ældre optagelser til en daglig journal.</p>
+<p>Optager du et interview frem for et memo? <a href="/da/blog/transcribe-interview/">vejledningen om interviewtransskription</a> dækker samtykke, gennemgang og valgfrie anonyme talerlabels.</p>
+<h2 id="limits">Grænser, privatliv og mislykkede importer</h2>
+<ul><li><strong>Import er ikke tilgængelig:</strong> afslut den aktuelle optagelse, tjek din apps adgangskrav, og bekræft, at den valgte preset er aktiveret.</li><li><strong>Genkendelsen mislykkes:</strong> tjek backendens parathed, sprog, lokal lagerplads og om filens lyd kan afkodes. Behold originalen, og prøv en lille almindelig lydeksport, før du går til en lang eller usædvanlig fil.</li><li><strong>Leveringen afventer:</strong> gendan mappeadgangen, og prøv den bevarede mislykkede levering igen. Hvis du genimporterer det samme memo, kan det give en ekstra optagelse.</li><li><strong>Du har også brug for den oprindelige lyd:</strong> konfigurér og kontrollér lydopbevaring separat. Gå ikke ud fra, at enhver preset gemmer en lydvedhæftning, blot fordi den har skabt tekst.</li></ul>
+<p>Vox.md kører transskription på enheden. Den indledende klargøring af backenden kan kræve en download, og en Filer-udbyder kan have brug for forbindelse for at hente kilden eller skrive til destinationen. Hvis du gemmer lyd eller Markdown i en synkroniseret mappe, håndterer den udbyder selv synkroniseringen. For et fuldstændigt afbrudt workflow, følg <a href="/da/blog/offline-transcription-iphone-markdown/">guiden til offlineklargøring og -kontrol</a>.</p>
+<p>Denne fremgangsmåde er hverken automatisk synkronisering af Voice Memos-biblioteket, en batchimporter til arkiver eller et løfte om at bevare Apple-redigeringer, lag, transskriptionstider eller optagelsesmetadata. Start med én optagelse, behold originalen, og kontrollér den gemte tekst, før du udvider workflowet.</p>
+<p>Optager du en forelæsning? <a href="/da/blog/record-and-transcribe-lectures/">forelæsningsguiden</a> dækker tilladelse, opsætning af optagelse og hvordan du omdanner transskriptionen til en studienote.</p>
+<p>Opkaldsoptagelser gemmes i Notes i stedet for Voice Memos. <a href="/da/blog/record-phone-call-iphone/">guiden til optagelse af telefonopkald</a> viser, hvordan du gemmer den lyd i Filer og importerer den. Optagelser fra Just Press Record kan importeres på samme måde; se <a href="/da/compare/just-press-record-alternative/">alternativ til Just Press Record</a> sammenligningen.</p>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/da/">Forside</a></li>
+        <li><a href="/da/docs/">Dokumentation</a></li>
+        <li><a href="/da/blog/">Guider</a></li>
+        <li><a href="/da/compare/">Sammenlign</a></li>
+        <li><a href="/da/privacy">Privatliv</a></li>
+        <li><a href="/da/terms">Vilkår</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_36c0cc133580">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Hurtig optagelse til lokale noter · Ingen upload af indhold.</div>
+    </div>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/transcribe-voice-memos-iphone/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/transcribe-voice-memos-iphone/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/transcribe-voice-memos-iphone/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/transcribe-voice-memos-iphone/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/transcribe-voice-memos-iphone/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/transcribe-voice-memos-iphone/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/transcribe-voice-memos-iphone/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/transcribe-voice-memos-iphone/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/transcribe-voice-memos-iphone/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/transcribe-voice-memos-iphone/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/transcribe-voice-memos-iphone/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/transcribe-voice-memos-iphone/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/transcribe-voice-memos-iphone/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/transcribe-voice-memos-iphone/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/transcribe-voice-memos-iphone/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/transcribe-voice-memos-iphone/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/transcribe-voice-memos-iphone/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/transcribe-voice-memos-iphone/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/transcribe-voice-memos-iphone/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/transcribe-voice-memos-iphone/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/transcribe-voice-memos-iphone/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/transcribe-voice-memos-iphone/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/transcribe-voice-memos-iphone/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/transcribe-voice-memos-iphone/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/transcribe-voice-memos-iphone/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

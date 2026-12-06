@@ -20,6 +20,7 @@ class MainActivityInputFocusInstrumentationTest {
         if (compose.onAllNodes(done).fetchSemanticsNodes().isNotEmpty()) compose.onNode(done).performClick()
         // Phones reach Library through Capture's Activity button, then Activity's "All captures" pill.
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("capture-activity").fetchSemanticsNodes().isNotEmpty() }
+        dismissChangelogSheet()
         compose.onNodeWithTag("capture-activity").performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("activity-library").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("activity-library").performClick()
@@ -34,5 +35,18 @@ class MainActivityInputFocusInstrumentationTest {
         } finally {
             runCatching { search.performTextClearance() }
         }
+    }
+
+    /**
+     * After an update the app opens What's New over everything. Semantics actions still reach
+     * the screen behind it, but the real pointer this test injects lands on the sheet, so the
+     * search field never takes focus. Continue marks the version seen, as a user would.
+     */
+    private fun dismissChangelogSheet() {
+        compose.waitForIdle()
+        val sheet = hasTestTag("changelog.sheet")
+        if (compose.onAllNodes(sheet).fetchSemanticsNodes().isEmpty()) return
+        compose.onNode(hasText("Continue") and hasClickAction() and hasAnyAncestor(sheet)).performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(sheet).fetchSemanticsNodes().isEmpty() }
     }
 }
