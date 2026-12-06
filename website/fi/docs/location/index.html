@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="fi" dir="ltr" data-search-section="Osio" data-search-guide="Opas" data-search-empty="Ei osumia haulle ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nykyinen sijainti, {location} ja metatiedot — Vox.md-dokumentaatio</title>
+  <meta name="description" content="Määritä kertaluonteinen Nykyinen sijainti, {location}-Markdown-tunniste, valinnaiset frontmatter- tai rivinsisäiset sijaintimetatiedot, tarkkuus, yksityisyys ja palautus Vox.md-Routeissa.">
+  <link rel="canonical" href="https://vox.isolated.tech/fi/docs/location/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentaatio kielimalleille">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Nykyinen sijainti, {location} ja metatiedot — Vox.md-dokumentaatio">
+  <meta property="og:description" content="Käytä kertaluonteista sijaintia Markdown-mallipohjissa lisäämättä sijaintimetatietoja muistiinpanoihisi automaattisesti.">
+  <meta property="og:url" content="https://vox.isolated.tech/fi/docs/location/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Vox.md Current Location -opas">
+  <meta name="twitter:description" content="Täydellinen opas kertaluonteiseen sijaintiin, {location}-tunnisteeseen, metatietotulosteeseen, tarkkuuteen, yksityisyyteen ja siirtymiseen.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Nykyinen sijainti, {location} ja sijaintimetatiedot Vox.md:ssä",
+  "description": "Täydellinen opas esiasetuskohtaiseen Nykyisen sijainnin hankintaan, {location}-Markdown-tunnisteeseen, valinnaiseen metatietotulosteeseen, yksityisyyteen, siirtymiseen ja vianmääritykseen.",
+  "dateModified": "2026-08-21",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Cody Bontecou"
+  },
+  "mainEntityOfPage": "https://vox.isolated.tech/fi/docs/location/",
+  "inLanguage": "fi",
+  "name": "Nykyinen sijainti, {location} ja metatiedot — Vox.md-dokumentaatio"
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/fi/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Dokumentaatio",
+      "item": "https://vox.isolated.tech/fi/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Nykyinen sijainti",
+      "item": "https://vox.isolated.tech/fi/docs/location/"
+    }
+  ],
+  "inLanguage": "fi",
+  "name": "Nykyinen sijainti, {location} ja metatiedot — Vox.md-dokumentaatio",
+  "description": "Määritä kertaluonteinen Nykyinen sijainti, {location}-Markdown-tunniste, valinnaiset frontmatter- tai rivinsisäiset sijaintimetatiedot, tarkkuus, yksityisyys ja palautus Vox.md-Routeissa."
+}
+</script>
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/geist.css">
+  <link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json" title="Vox.md Public Information API">
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/docs/location/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/docs/location/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/docs/location/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/docs/location/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/docs/location/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/docs/location/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/docs/location/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/docs/location/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/docs/location/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/docs/location/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/docs/location/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/docs/location/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/docs/location/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/docs/location/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/docs/location/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/docs/location/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/docs/location/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/docs/location/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/docs/location/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/docs/location/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/docs/location/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/docs/location/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/docs/location/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/docs/location/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/docs/location/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/docs/location/">
+</head>
+<body>
+
+<header class="docs-header">
+<nav aria-label="Ensisijainen navigaatio">
+  <div class="nav-inner docs-header-inner">
+    <a href="/fi/" class="logo" aria-label="Vox.md-etusivu">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md <span class="logo-sub">/ docs</span></span>
+    </a>
+    <form class="docs-search" role="search" action="../" onsubmit="return false">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="docs-search-input" type="search" placeholder="Hae dokumentaatiosta" aria-label="Hae dokumentaatiosta" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="docs-search-results" aria-keyshortcuts="/">
+      <kbd aria-hidden="true">/</kbd>
+      <ul class="docs-search-results" id="docs-search-results" role="listbox" aria-label="Hakutulokset" hidden></ul>
+    </form>
+    <ul class="docs-header-links">
+      <li><a href="/fi/blog/">Blogi</a></li>
+      <li><a href="/fi/privacy">Yksityisyys</a></li>
+      <li><a class="mono" href="/llms.txt">llms.txt</a></li>
+    </ul>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/docs/location/" lang="en" hreflang="en">English</a></li><li><a href="/ar/docs/location/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/docs/location/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/docs/location/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/docs/location/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/docs/location/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/docs/location/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/docs/location/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/docs/location/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/docs/location/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/docs/location/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/docs/location/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/docs/location/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/docs/location/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/docs/location/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/docs/location/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/location/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/docs/location/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/docs/location/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/docs/location/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/docs/location/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/docs/location/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/docs/location/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/docs/location/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/docs/location/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+</header>
+
+<main>
+
+  <div class="docs-shell">
+    <aside class="docs-sidebar" aria-label="Tällä sivulla">
+      <div class="docs-sidebar-title">Tällä sivulla</div>
+      <ol>
+        <li><a href="#overview">Kaksi riippumatonta valintaa</a></li>
+        <li><a href="#setup">Määritä Route</a></li>
+        <li><a href="#configurations">Yleiset määritykset</a></li>
+        <li><a href="#location-token"><code>{location}</code> Tunniste</a></li>
+        <li><a href="#metadata-output">Metatietotuloste</a></li>
+        <li><a href="#precision">Tarkkuus ja nimet</a></li>
+        <li><a href="#capture-sources">Tallennuslähteet</a></li>
+        <li><a href="#unavailable">Ei saatavilla ja palautus</a></li>
+        <li><a href="#migration">Olemassa olevat reitit</a></li>
+        <li><a href="#privacy">Yksityisyys ja säilytys</a></li>
+        <li><a href="#troubleshooting">Vianmääritys</a></li>
+      </ol>
+    </aside>
+
+    <div class="docs-main">
+      <header class="docs-intro" aria-labelledby="location-guide-title">
+      <div class="page-eyebrow">Dokumentaatio · Reitit</div>
+      <h1 class="page-title" id="location-guide-title">Nykyinen sijainti, <code>{location}</code>, ja Metatiedot</h1>
+      <p class="docs-hero-copy">Käytä yhtä alkuperäisen ajan sijaintia merkintöjen muotoilussa lisäämättä YAML- tai inline-kenttiä automaattisesti. Sijainnin hankinta ja metatietojen tuloste ovat erilliset, nimenomaiset valinnat jokaisella Routella.</p>
+      <div class="docs-meta-row" aria-label="Oppaan tiedot">
+        <span>Päivitetty 21. elokuuta 2026</span>
+        <span>Kertaluonteinen hankinta</span>
+        <span>Ei taustaseurantaa</span>
+        <a href="/fi/docs/">Täydellinen ominaisuusopas</a>
+      </div>
+      </header>
+
+
+    <article class="docs-content">
+      <section class="docs-section" id="overview">
+        <div class="docs-section-label">01 / Yleiskatsaus</div>
+        <h2>Sijainnin hankinta ei tarkoita metatietotulostetta</h2>
+        <p>Jokaisella Routella on kaksi erillistä sijaintihallintaa. <strong>Käytä nykyistä sijaintia</strong> määrittää, pyytääkö reitti yhtä alkuperäisen ajan sijaintia. <strong>Kirjoita sijaintimetatiedot</strong> päättää, kirjoitetaanko hankittu otos myös frontmatterina tai rivinsisäisinä kenttinä.</p>
+
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Control</th><th>Mitä se tarkoittaa</th><th>Mitä se ei tarkoita</th></tr></thead>
+            <tbody>
+              <tr><td>Järjestelmän sijaintilupa</td><td>Sallii Vox.md:n pyytää sijaintia, kun sovellus tai tuettu tallennuspinta on käytössä.</td><td>Se ei ota mitään Routea mukaan sijaintiin.</td></tr>
+              <tr><td>Käytä nykyistä sijaintia</td><td>Pyytää yhden sijainnin tälle reitille ja asettaa sen saataville <code>{location}</code>.</td><td>Se ei kirjoita YAMLia tai rivinsisäisiä metatietoja automaattisesti.</td></tr>
+              <tr><td>Kirjoita sijaintimetatiedot</td><td>Kirjoittaa valitut jäsennellyt kentät tai validoidun edistyneen YAMLin hankitusta otoksesta.</td><td>Se ei ohjaa, onko <code>{location}</code> voi piirtää.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="docs-callout">
+          <strong>Aikomuksen signaali on reitti, ei lupa</strong>
+          <p>Käytön aikana -luvan myöntäminen avaa vain käyttöjärjestelmän portin. Vox.md pyytää sijaintia edelleen vain itsenäistä Nykyinen sijainti -toimintoa Tallennuspalkissa varten tai Routelle, jolla olet ottanut käyttöön Käytä nykyistä sijaintia.</p>
+        </div>
+      </section>
+
+      <section class="docs-section" id="setup">
+        <div class="docs-section-label">02 / Asennus</div>
+        <h2>Määritä Nykyinen sijainti yhdelle reitille</h2>
+        <ol class="docs-steps">
+          <li><strong>Avaa Reitit.</strong><span>iPhonella tai iPadilla avaa Asetukset → Reitit. Macilla avaa Asetukset ja valitse Reitit.</span></li>
+          <li><strong>Muokkaa reittiä.</strong><span>Valitse reitti, jonka pitäisi käyttää alkuperäistä sijaintiaan. Asetus kuuluu kyseiselle reitille eikä vaikuta muihin.</span></li>
+          <li><strong>Avaa Sijainti.</strong><span>Ota käyttöön <em>Käytä nykyistä sijaintia</em>. Pidä <em>Kirjoita sijaintimetatiedot</em> pois päältä pelkkää tunnistetta käyttävää toimintaa varten.</span></li>
+          <li><strong>Valitse tarkkuus.</strong><span>Käytä Tarkka-asetusta alkuperäiselle sijainnille tai Kaupunki-asetusta koordinaateille, jotka on pyöristetty kahteen desimaaliin ilman kiinnostavan kohteen nimeä.</span></li>
+          <li><strong>Valitse ei-saatavuuskäyttäytyminen.</strong><span>Kysy, Lähetä ilman sijaintia tai Peruuta tallennus määrittää, mitä tapahtuu, kun alkuperäistä sijaintia ei saada.</span></li>
+          <li><strong>Lisää <code>{location}</code> halutessasi.</strong><span>Aseta tunniste merkintämallipohjaan, mukautettuun merkinnän etu- tai jälkiliitteeseen tai vaultin Markdown-mallipohjaan.</span></li>
+        </ol>
+        <p>Ensimmäinen käyttökerta voi näyttää käyttöjärjestelmän sijaintilupakehotteen. Jos lupa on aiemmin evätty, ota sijainnin käyttö käyttöön Vox.md:lle iOS:n, iPadOS:n tai macOS:n järjestelmäasetuksissa.</p>
+      </section>
+
+      <section class="docs-section" id="configurations">
+        <div class="docs-section-label">03 / Yleiset määritykset</div>
+        <h2>Valitse pienin tarvitsemasi sijaintipinta</h2>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Haluttu tulos</th><th>Käytä nykyistä sijaintia</th><th>Kirjoita sijaintimetatiedot</th><th>Mallipohja</th></tr></thead>
+            <tbody>
+              <tr><td>Ei reitin sijaintia</td><td>Pois</td><td>Pois</td><td>Älä käytä <code>{location}</code>, tai se piirtyy tyhjänä.</td></tr>
+              <tr><td>Vain napsautettava linkki</td><td>Päällä</td><td>Pois</td><td>Lisää <code>{location}</code>. Sijaintikenttiä ei kirjoiteta.</td></tr>
+              <tr><td>Vain metatiedot</td><td>Päällä</td><td>Päällä</td><td>Jätä pois <code>{location}</code>. Vain määritetyt kentät kirjoitetaan.</td></tr>
+              <tr><td>Linkki ja metatiedot</td><td>Päällä</td><td>Päällä</td><td>Lisää <code>{location}</code> ja määritä metatietokentät.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Käytä nykyistä sijaintia -asetuksen poistaminen estää sekä tunnisteen piirtämisen että metatietotulosteen kyseiselle reitille, vaikka aiemmat metatietomuotoilun valinnat pysyisivät määritettyinä myöhempää käyttöä varten.</p>
+      </section>
+
+      <section class="docs-section" id="location-token">
+        <div class="docs-section-label">04 / Mallipohjatunniste</div>
+        <h2>Käytä <code>{location}</code> Muuttamatta muistiinpanon metatietoja</h2>
+        <p>Kun Käytä nykyistä sijaintia on päällä ja alkuperäinen otos on saatavilla, <code>{location}</code> renderöi vahvistetun Google Maps -Markdown-linkin:</p>
+        <pre class="docs-code-block"><code>[Location](https://www.google.com/maps/search/?api=1&amp;query=45.501235%2C-73.567890)</code></pre>
+        <p>Tunniste toimii uudelleenkäytettävissä merkintämallipohjissa, mukautetuissa merkintöjen etu- ja jälkiliitteissä ja vaultin Markdown-mallipohjissa. Se käyttää samoja Tarkkoja tai Kaupunki-koordinaatteja, jotka on valittu reitille.</p>
+
+        <h3 id="token-example">Pelkän tunnisteen esimerkki</h3>
+        <p>Jälkiliitteelle, kuten:</p>
+        <pre class="docs-code-block"><code>Captured from {location}</code></pre>
+        <p>Vox.md voi tuottaa:</p>
+        <pre class="docs-code-block"><code>Captured from [Location](https://www.google.com/maps/search/?api=1&amp;query=45.501235%2C-73.567890)</code></pre>
+        <p>Kun Kirjoita sijaintimetatiedot on pois päältä, tämä linkki on ainoa reitin lisäämä sijaintisisältö. Ei <code>locations:</code> kokoelma ja ei <code>location.*::</code> kentät kirjoitetaan.</p>
+
+        <h3 id="composer-fix">Kirjoitusikkunan yhden napautuksen korjaus</h3>
+        <p>Jos voimassa oleva merkinnän etuliite, jälkiliite tai uudelleenkäytettävä merkintämallipohja käyttää <code>{location}</code> kun valitulla reitillä Nykyinen sijainti on pois päältä, kirjoitusikkuna selittää, että tunniste piirtyy tyhjänä, ja tarjoaa <strong>Käytä nykyistä sijaintia reitille [Route]</strong>. Tämä toiminto ottaa Nykyisen sijainnin käyttöön reitille jättäen tarkoituksella Kirjoita sijaintimetatiedot pois päältä, jotta seuraava Lähetys voi ratkaista tunnisteen muuttamatta muistiinpanon metatietoja. Live-vaultin mallipohjatiedostot luetaan vain toimituksen aikana, joten niiden sisältö ei voi laukaista tätä kirjoitusikkunan vihjettä; ota Nykyinen sijainti käyttöön käsin, kun vaultin mallipohja käyttää tunnistetta.</p>
+
+        <div class="docs-callout docs-callout-neutral">
+          <strong>Kun tunniste on tyhjä</strong>
+          <p><code>{location}</code> muuttuu tyhjäksi merkkijonoksi, kun Nykyinen sijainti on pois päältä, sijainti ei ole saatavilla tai tallennus jatkuu ilman sijaintia. Pidä ympäröivät välimerkit ja nimet mielessä, kun suunnittelet valinnaisia mallipohjarivejä.</p>
+        </div>
+
+        <h3 id="capture-bar-location">Itsenäinen Tallennuspalkin toiminto</h3>
+        <p>Quick Capture <strong>Nykyinen sijainti</strong> -toiminto lisää kertaluonteisen Google Maps -linkin suoraan nykyiseen luonnokseen. Se on riippumaton Routeista eikä muuta Käytä nykyistä sijaintia- tai Kirjoita sijaintimetatiedot -asetusta.</p>
+      </section>
+
+      <section class="docs-section" id="metadata-output">
+        <div class="docs-section-label">05 / Metatietotuloste</div>
+        <h2>Kirjoita jäsennellyt kentät vain, kun niin valitset</h2>
+        <p>Ota Kirjoita sijaintimetatiedot käyttöön, kun muistiinpanon pitäisi saada koneluettavat sijaintikentät lisäksi tai sijasta <code>{location}</code> linkki.</p>
+
+        <div class="docs-feature-grid">
+          <div><strong>Muistiinpanon frontmatter</strong><p>Lisää jokaisen sijainnin kokoelmaan, nimeltä <code>locations</code> oletuksena, avaimena Capture ID. Muu aiheeton frontmatter säilytetään.</p></div>
+          <div><strong>Rivinsisäiset merkintäkentät</strong><p>Kirjoittaa Dataview-tyylisen <code>location.key:: value</code> riviä tallennetun merkinnän viereen. Frontmatter-kokoelmaa ei lisätä.</p></div>
+          <div><strong>Jäsennellyt kentät</strong><p>Valitse ja nimeä uudelleen koordinaatit, leveysaste, pituusaste, paikka, kaupunki, alue, maa, palveluntarjoajan linkit, geo-URI, tarkkuus, aikaleima, lähde ja tunniste.</p></div>
+          <div><strong>Edistynyt YAML</strong><p>Käyttää validoitua, rajattua YAML-mallipohjaa Muistiinpanon frontmatterille. Edistynyt YAML ei ole käytettävissä rivinsisäisille merkintäkentille.</p></div>
+        </div>
+
+        <h3 id="frontmatter-example">Jäsennellyn frontmatterin esimerkki</h3>
+        <pre class="docs-code-block"><code>---
+title: Field Notes
+locations:
+  - id: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+    coordinates: [45.501235, -73.567890]
+    place: "Café &amp; Main"
+    appleMapsURL: "https://maps.apple.com/?ll=45.501235%2C-73.567890&amp;q=Caf%C3%A9%20%26%20Main"
+    timestamp: "2023-11-14T22:13:20.000Z"
+    source: "app"
+---</code></pre>
+        <p>Rolling-muistiinpanot voivat säilyttää useita tallennuksia kokoelmassa. Uudelleenyrityssuoja on sisäänrakennettu sijainnin yhdistämiseen: uudelleenyritys samalla Capture ID:llä ei voi lisätä samaa sijaintia kahdesti. Jos valittu kokoelma-avain sisältää jo yhteensopimattoman käyttäjän kirjoittaman arvon, Vox.md pysähtyy ylikirjoittamisen sijaan.</p>
+
+        <h3 id="inline-example">Rivinsisäisen merkinnän esimerkki</h3>
+        <pre class="docs-code-block"><code>location.id:: aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
+location.coordinates:: [45.501235, -73.567890]
+location.place:: "Café &amp; Main"
+
+Captured text</code></pre>
+
+        <h3 id="advanced-yaml">Edistyneet YAML-paikkamerkit</h3>
+        <p>Edistyneet mallipohjat voivat käyttää paikkamerkkejä, kuten <code>{{coordinates}}</code>, <code>{{latitude}}</code>, <code>{{longitude}}</code>, <code>{{place}}</code>, <code>{{city}}</code>, <code>{{region}}</code>, <code>{{country}}</code>, <code>{{appleMapsURL}}</code>, <code>{{googleMapsURL}}</code>, <code>{{openStreetMapURL}}</code>, <code>{{geoURI}}</code>, <code>{{accuracy}}</code>, <code>{{timestamp}}</code>, <code>{{source}}</code>, ja <code>{{id}}</code>. Esikatsele määritys reittiasetuksissa ennen tallennusta.</p>
+      </section>
+
+      <section class="docs-section" id="precision">
+        <div class="docs-section-label">06 / Tarkkuus ja nimet</div>
+        <h2>Tarkka ja Kaupunki käyttävät yhtä yhdenmukaista otosta</h2>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Tarkkuus</th><th>Koordinaatit</th><th>Merkinnät</th><th>Linkit ja kentät</th></tr></thead>
+            <tbody>
+              <tr><td>Tarkka</td><td>Säilyttää alkuperäisen sijainnin kuudella näytettävällä desimaalilla.</td><td>Voi sisältää kiinnostavan kohteen nimen, kun valittu metatietokenttä sitä tarvitsee.</td><td>Jokainen johdettu arvo käyttää Tarkkoja koordinaatteja.</td></tr>
+              <tr><td>Kaupunki</td><td>Pyöristää leveys- ja pituusasteen kahteen desimaaliin ennen otoksen säilyttämistä.</td><td>Poistaa kiinnostavien kohteiden nimet; kaupunki, alue ja maa voivat säilyä.</td><td>Jokainen palveluntarjoajan URL, geo-URI, tunniste ja kenttä käyttää pyöristettyjä koordinaatteja.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Applen järjestelmän käänteistä geokooderia käytetään vain, kun Kirjoita sijaintimetatiedot on päällä ja valittu jäsennelty kenttä tai edistynyt paikkamerkki tarvitsee paikan, kaupungin, alueen tai maan. Pelkkää tunnistetta käyttävä reitti ohittaa käänteisen geokoodauksen. Jos nimen haku epäonnistuu, koordinaatteihin perustuva tuloste pysyy saatavilla.</p>
+      </section>
+
+      <section class="docs-section" id="capture-sources">
+        <div class="docs-section-label">07 / Tallennuslähteet</div>
+        <h2>Otos kuuluu tallennuksen alkuperään</h2>
+        <p>Current Location arvioidaan siinä rajapinnassa, jossa tallennus syntyy. Uudelleenyritys ja palautus käyttävät samaa pysyvää tulosta sen sijaan, että hankkisivat äänettömästi uudemman sijainnin.</p>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Tallennuslähde</th><th>Hankinnan raja</th></tr></thead>
+            <tbody>
+              <tr><td>iPhonen ja iPadin Quick Capture</td><td>Lähetä</td></tr>
+              <tr><td>Jakovalikko</td><td>Lähetä jakolaajennuksessa</td></tr>
+              <tr><td>Suoraan jonoon lisättävät teksti-, linkki- ja tiedostointentit</td><td>Intent-kutsu</td></tr>
+              <tr><td>Oikotiet, widgetit, hallinnat ja syvälinkit, jotka avaavat Quick Capturen</td><td>Lähetä kirjoitusikkunassa</td></tr>
+              <tr><td>Oikotie-, widget-, hallinta-, välitön ääni- ja näppäimistöohjattu reittitallennus</td><td>Tallennuksen pysäytys</td></tr>
+              <tr><td>Apple Watchin normaali tallennustoimitus</td><td>Tallennuksen pysäytys Watchilla; iPhone ei korvaa sitä omalla sijainnillaan</td></tr>
+              <tr><td>Mac-tallennus</td><td>Lähetä tai tallennuksen pysäytys välittömään äänitoimitukseen</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Vain Watch-tallenne</strong> vie raakaa M4A-ääntä Tiedostoihin ilman Markdown-pintaa, joten se ei pyydä sijaintia, vaikka reitti muuten käyttäisi Nykyistä sijaintia.</p>
+      </section>
+
+      <section class="docs-section" id="unavailable">
+        <div class="docs-section-label">08 / Ei saatavilla ja palautus</div>
+        <h2>Valitse, miten kukin Route käsittelee ei-saatavilla olevan korjauksen</h2>
+        <ul>
+          <li><strong>Kysy:</strong> vuorovaikutteiset tallennukset voivat yrittää uudelleen, peruuttaa, lähettää kerran ilman sijaintia tai valita Lähetä aina ilman sijaintia kyseiselle reitille.</li>
+          <li><strong>Lähetä ilman sijaintia:</strong> jatkaa toimitusta ilman tunnisteen arvoa tai metatietotulostetta.</li>
+          <li><strong>Peruuta tallennus:</strong> pysäyttää toimituksen sen sijaan, että loisi muistiinpanon ilman pyydettyä alkuperäistä sijaintia.</li>
+          <li><strong>Nollaa tallennettu valinta:</strong> käytä Reset Location Unavailable Choice -valintaa reitin Sijainti-asetuksissa.</li>
+        </ul>
+        <p>Valvomaton Kysy-pyyntö tallentaa alkuperäisen ajan ei-saatavuustuloksensa myöhempää tarkastelua varten. Jonossa olevan tai epäonnistuneen tallennuksen uudelleenyritys ei koskaan korvaa sitä myöhemmällä sijainnilla. Odottava työ säilyttää vain yksityisyyden mukaan säädetyn otoksen tai ei-saatavuustuloksen, jota paikallinen palautus tarvitsee.</p>
+      </section>
+
+      <section class="docs-section" id="migration">
+        <div class="docs-section-label">09 / Olemassa olevat reitit</div>
+        <h2>Päivitykset säilyttävät aiemman metatietokäyttäytymisen</h2>
+        <p>Hankinnan ja tulosteen jako on siirtymäturvallinen:</p>
+        <ul>
+          <li><strong>Uudet reitit:</strong> Käytä nykyistä sijaintia ja Kirjoita sijaintimetatiedot ovat molemmat aluksi pois päältä.</li>
+          <li><strong>Aiemmin käyttöön otetut sijaintireitit:</strong> molemmat hallinnat pysyvät päällä päivityksen jälkeen säilyttäen metatiedot, jotka kyseiset reitit jo kirjoittivat.</li>
+          <li><strong>Aiemmin käytöstä poistetut sijaintireitit:</strong> molemmat hallinnat pysyvät pois päältä; päivitys ei tuo uutta metatietotulostetta.</li>
+        </ul>
+        <p>Muuntaaksesi olemassa olevan metatietoja kirjoittavan reitin pelkkää tunnistetta käyttäväksi jätä Käytä nykyistä sijaintia päälle ja poista Kirjoita sijaintimetatiedot käytöstä. Olemassa olevaa Markdownia ei kirjoiteta uudelleen eikä poisteta.</p>
+      </section>
+
+      <section class="docs-section" id="privacy">
+        <div class="docs-section-label">10 / Yksityisyys ja säilytys</div>
+        <h2>Yksi nimenomainen otos, ei koskaan taustaseurantaa</h2>
+        <ul>
+          <li>Vox.md ei seuraa sijaintia jatkuvasti eikä suorita taustasijaintiseurantaa.</li>
+          <li>Sijaintia ei lähetetä Vox.md-palvelimille, analytiikkaan, mainontajärjestelmille eikä kolmannen osapuolen tekoälypalveluille.</li>
+          <li>Tunniste- ja palveluntarjoajan URL-osoitteet muotoillaan paikallisesti. Apple Maps, Google Maps tai OpenStreetMap saa koordinaatit vasta, kun avaat sen linkin.</li>
+          <li>Applen järjestelmän käänteinen geokooderi voi tehdä verkkopyynnön vain, kun valitut metatiedot tarvitsevat paikan nimen. Pelkkä tunnisteeseen perustuva sijainti ohittaa tämän haun.</li>
+          <li>Onnistuneen toimituksen jälkeen palautettavat pyynnöt supistetaan sisällöttömiksi kuiteiksi, eikä valmis tallennushistoria säilytä koordinaatteja, nimiä, palveluntarjoajan URL-osoitteita tai sijaintimallipohjia.</li>
+          <li>Jos sijaintimetatiedot tai tunnistelinkki kirjoitetaan Markdowniin, siitä tulee osa valitsemaasi tiedostoa. Tiedostosynkronointipalvelusi voi käsitellä kyseistä tiedostoa omilla ehdoillaan.</li>
+        </ul>
+        <div class="docs-callout">
+          <strong>Lupa voi pysyä päällä, vaikka reitit pysyvät yksityisinä</strong>
+          <p>Voit jättää järjestelmäluvan käyttöön itsenäistä Nykyinen sijainti -toimintoa varten ja silti pitää jokaisen Routen Käytä nykyistä sijaintia -asetuksen pois päältä.</p>
+        </div>
+        <p>Katso <a href="/fi/privacy">Tietosuojakäytäntö</a> täydelliset tietojen käsittelyn ja säilytyksen tiedot.</p>
+      </section>
+
+      <section class="docs-section" id="troubleshooting">
+        <div class="docs-section-label">11 / Vianmääritys</div>
+        <h2>Korjaa yleiset sijainti- ja mallipohjaongelmat</h2>
+        <div class="docs-troubleshooting">
+          <details>
+            <summary><code>{location}</code> piirtyy tyhjänä</summary>
+            <p>Varmista, että voimassa oleva merkintämallipohja, etuliite, jälkiliite tai vaultin mallipohja käyttää täsmälleen pienillä kirjaimilla kirjoitettua tunnistetta <code>{location}</code>. Ota sitten Käytä nykyistä sijaintia käyttöön toimittavalle reitille. Kirjoitusikkunan yhden napautuksen korjaus voi tehdä tämän havaitulle rivinsisäiselle merkintöjen muotoilulle ottamatta metatietoja käyttöön; live-vaultin mallipohjatiedostot vaativat manuaalisen reittiasetuksen. Jos lupa evätään tai korjaus ei ole saatavilla, tarkista reitin ei-saatavuuskäyttäytyminen ja järjestelmän sijaintiasetukset.</p>
+          </details>
+          <details>
+            <summary>Linkki toimii, mutta metatietoja ei näy</summary>
+            <p>Tämä on odotettua pelkkää tunnistetta käyttävässä määrityksessä. Avaa reitin Sijainti-asetukset ja ota käyttöön Kirjoita sijaintimetatiedot, valitse sitten Muistiinpanon frontmatter tai Rivinsisäiset merkintäkentät ja valitse haluamasi kentät.</p>
+          </details>
+          <details>
+            <summary>Metatiedot näkyvät, mutta merkinnässä ei näy linkkiä</summary>
+            <p>Metatietotuloste ei lisää linkkiä automaattisesti. Lisää <code>{location}</code> voimassa olevaan merkintöjen muotoiluun tai vaultin Markdown-mallipohjaan.</p>
+          </details>
+          <details>
+            <summary>Paikka tai kaupunki puuttuu</summary>
+            <p>Varmista, että otsikkokenttä on valittu. Applen käänteinen geokooderi voi epäonnistua, vaikka koordinaatit ovat edelleen saatavilla. Kaupunki-tarkkuus poistaa tarkoituksella kiinnostavien kohteiden nimet.</p>
+          </details>
+          <details>
+            <summary>Frontmatter-toimitus raportoi törmäyksen</summary>
+            <p>Määritetty kokoelma-avain, <code>locations</code> oletuksena, on oltava yhteensopiva sijaintiluettelo. Nimeä kokoelma uudelleen reittiasetuksissa tai muokkaa olemassa olevaa käyttäjän kirjoittamaa frontmatteria. Vox.md ei ylikirjoita yhteensopimatonta arvoa.</p>
+          </details>
+          <details>
+            <summary>Uudelleenyrityksen sijainti on vanhempi tai ei ole saatavilla</summary>
+            <p>Tämä on tarkoituksellista. Pyyntö säilyttää alkuperäisen ajan tuloksen, jotta myöhempi uudelleenyritys ei voi äänettömästi väittää toista tallennussijaintia. Aloita uusi tallennus, kun tarvitset uuden otoksen.</p>
+          </details>
+          <details>
+            <summary>Sijaintilupa on myönnetty, mutta reitti ei pyydä sitä</summary>
+            <p>Järjestelmän lupa on vain portti. Muokkaa kyseistä Routea ja ota käyttöön Käytä nykyistä sijaintia. Pelkkä lupa ei koskaan ota reittiä mukaan.</p>
+          </details>
+        </div>
+      </section>
+    </article>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/fi/developers">Kehittäjät</a></li>
+        <li><a href="/fi/about">Tietoa</a></li>
+        <li><a href="/fi/contact">Yhteystiedot</a></li>
+        <li><a href="/fi/">Etusivu</a></li>
+        <li><a href="/fi/docs/">Dokumentaatio</a></li>
+        <li><a href="/fi/blog/">Blogi</a></li>
+        <li><a href="/fi/privacy">Yksityisyys</a></li>
+        <li><a href="/fi/terms">Ehdot</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Paikallinen tallennus · Käyttäjän hallitsemat tiedostot.</div>
+    </div>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/docs/location/" lang="en" hreflang="en">English</a></li><li><a href="/ar/docs/location/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/docs/location/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/docs/location/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/docs/location/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/docs/location/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/docs/location/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/docs/location/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/docs/location/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/docs/location/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/docs/location/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/docs/location/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/docs/location/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/docs/location/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/docs/location/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/docs/location/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/location/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/docs/location/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/docs/location/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/docs/location/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/docs/location/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/docs/location/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/docs/location/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/docs/location/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/docs/location/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<script src="/site.js" defer></script>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  function checkAnalyticsGate() {
+    fetch('https://img-host.costream.workers.dev/analytics-gate', {
+      cache: 'no-store',
+      priority: 'low',
+      mode: 'cors',
+      credentials: 'omit'
+    })
+      .then(function (response) {
+        return response.ok ? response.json() : { track: false };
+      })
+      .then(function (gate) {
+        if (gate && gate.track) {
+          loadCloudflareBeacon();
+        }
+      })
+      .catch(function () {
+        // Fail closed so excluded IPs are not accidentally tracked.
+      });
+  }
+
+  // Analytics must not compete with the content visitors came to read.
+  function scheduleAnalytics() {
+    requestAnimationFrame(function () {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(checkAnalyticsGate, { timeout: 2000 });
+      } else {
+        setTimeout(checkAnalyticsGate, 0);
+      }
+    });
+  }
+
+  if (document.readyState === 'complete') {
+    scheduleAnalytics();
+  } else {
+    window.addEventListener('load', scheduleAnalytics, { once: true });
+  }
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

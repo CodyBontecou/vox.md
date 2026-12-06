@@ -67,7 +67,7 @@ tokens) before rebuilding:
 python3 scripts/website/build_locales.py --sync-campaigns
 ```
 
-Normal production builds require all 24 catalogs; missing translations never
+Normal production builds require all 25 catalogs; missing translations never
 fall back to English. During initial development only,
 `VOX_WEBSITE_PILOT=ja npm run website:build` and the same environment on checks
 render an isolated English/Japanese pilot. Do not deploy pilot output. A full
@@ -152,7 +152,7 @@ layout were checked; the QR disclosure is hidden on phones.
 The deployment script also runs `scripts/build-website.py`, preserving the inline
 CSS, Markdown negotiation and read-only discovery API introduced on main. The
 site check covers extensionless public pages and excludes the noindex 404 page
-from sitemap requirements. Full localization covers 648 HTML pages (27 per language) and 624 sitemap
+from sitemap requirements. Full localization covers 675 HTML pages (27 per language) and 650 sitemap
 URLs (26 indexable pages per language). The noindex 404 pages are excluded.
 
 
