@@ -307,7 +307,7 @@ path includes Meetings
       <h2 id="fill-automatically">5. 録音からノートを作成</h2>
       <p>テンプレートで用意できるのは見出しです。ノートそのものは Vox.md が作成できます。会議を録音し、デバイス上で文字起こしして、ルート経由で Markdown ファイルを保管庫に保存します。</p>
       <ol>
-        <li><strong>録音する。</strong> Mac では、Vox.md は 1 つの通話アプリとマイクを別々のトラックとして録音できます。手順: <a href="/ja/blog/transcribe-meetings-mac-obsidian/">Mac のミーティングをローカルで文字起こしして Obsidian へ</a>。対面の会議では、iPhone または iPad のマイクで録音します。参照: <a href="/ja/blog/voice-notes-to-obsidian-iphone/">iPhone の音声メモを Obsidian に保存</a>.</li>
+        <li><strong>録音する。</strong> Mac では、Vox.md は 1 つの通話アプリとマイクを別々のトラックとして録音できます。手順: <a href="/ja/blog/transcribe-meetings-mac-obsidian/">Mac のミーティングをローカルで文字起こしして Obsidian へ</a>。Granola から移行する場合は、次をご覧ください: <a href="/ja/compare/granola-alternative/">Granola の代替</a> の比較をご覧ください。同じ部屋での会議は、iPhone または iPad のマイクで録音してください。次をご覧ください: <a href="/ja/blog/voice-notes-to-obsidian-iphone/">iPhone の音声メモを Obsidian に保存</a>.</li>
         <li><strong>保存先を選ぶ。</strong> ルートで保管庫を選び、 <strong>新しいノート</strong>を選んで、次のようなパスを入力します: <code>Meetings/{date}-{hour}{minute}.md</code>. <code>{date}</code> は <code>2026-11-19</code> と <code>{hour}{minute}</code> は <code>1430</code>として書き込まれます。これらは Moment.js の書式ではなく、Vox.md のトークンです。 <a href="/ja/blog/obsidian-capture-templates/">Obsidian キャプチャテンプレート</a> で、ほかのパスの例を確認できます。</li>
         <li><strong>モードを選ぶ。</strong> ルートの処理モードを <strong>会議メモ</strong>に設定します。このモードは <code>## Notes</code> セクションを作成し、文字起こしにアクションアイテムが含まれる場合は <code>## Action Items</code> チェックリストも作成します。対応ハードウェア上の macOS 26 または iOS 26 では Apple Intelligence を使い、それ以外の場合は一定の結果を返す整形機能が構成を組み立てます。</li>
       </ol>
