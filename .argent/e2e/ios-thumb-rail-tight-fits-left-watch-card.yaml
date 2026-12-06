@@ -52,7 +52,7 @@ steps:
     args:
       condition: visible
       selector:
-        identifier: capture_play_note_recording
+        identifier: markdown_audio_embed_play
       timeoutMs: 20000
   - tool: await-ui-element
     args:
@@ -81,7 +81,7 @@ steps:
     args:
       scale: 0.4
   - echo: "Clean up: New note closes Voice memo, so the next launch does not
-      restore it (its Play button would shift the rail under other tests'
+      restore it (its open note would change the rail under other tests'
       coordinate taps)"
   # Coordinate: New note, left rail under the Watch card (iPhone 17); its frame is
   # (0.017,0.645,0.114,0.053). The runner's tree has no capture controls, so no id tap;
@@ -89,9 +89,3 @@ steps:
   - tap:
       x: 0.074
       y: 0.672
-  - tool: await-ui-element
-    args:
-      condition: hidden
-      selector:
-        identifier: capture_play_note_recording
-      timeoutMs: 10000
