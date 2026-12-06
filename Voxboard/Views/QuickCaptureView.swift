@@ -2570,9 +2570,9 @@ struct QuickCaptureView: View {
             .background { if !controlsAreGlass { Geist.bg } }
             .modifier(CaptureControlsGlassModifier(
                 isOn: controlsAreGlass,
-                // The recording dock keeps its glass: its live line and
-                // buttons need a steady backdrop.
-                isClear: usesThumbLayout && !usesInlineRecordingDock
+                // Thumb layout: no panel behind the controls, the recording
+                // dock included; the dock's own black box is its backdrop.
+                isClear: usesThumbLayout
             ))
             .onGeometryChange(for: CGFloat.self) {
                 $0.frame(in: .named(Self.captureCanvasSpace)).minY
