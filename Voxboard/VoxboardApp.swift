@@ -298,6 +298,7 @@ struct VoxboardApp: App {
         rootContent
         .earlySupporterUnlockBanner(isPresented: Bindable(storeManager).showsEarlySupporterUnlock)
         .tint(Geist.tint)
+        .toggleStyle(GeistSwitchToggleStyle())
         #if DEBUG
         // QA: `--force-appearance dark|light` pins the color scheme (e2e light/dark runs).
         .preferredColorScheme(VoxboardReleaseNotes.debugForcedColorScheme)
