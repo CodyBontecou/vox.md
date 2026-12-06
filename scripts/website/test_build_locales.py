@@ -58,7 +58,7 @@ class ExtractionTests(unittest.TestCase):
         ios = json.loads((locales.ROOT/'Voxboard/Localizable.xcstrings').read_text())
         ios_languages = {language for unit in ios['strings'].values() for language in unit.get('localizations',{})}
         # The site may offer languages the apps do not ship yet; it must never offer fewer.
-        site_only = {'da'}
+        site_only = {'da','fi'}
         self.assertEqual(set(locales.LANGUAGES)-site_only,ios_languages)
         resource_names = {'ar':'ar','bn':'bn','de':'de','es':'es','fr':'fr','hi':'hi','id':'b+id','it':'it','ja':'ja','ko':'ko','nl':'nl','pl':'pl','pt-BR':'pt-rBR','ru':'ru','ta':'ta','th':'th','tr':'tr','uk':'uk','ur':'ur','vi':'vi','zh-Hans':'b+zh+Hans','zh-Hant':'b+zh+Hant'}
         resources = locales.ROOT/'apps/android/app/src/main/res'
@@ -223,6 +223,16 @@ class RenderingTests(unittest.TestCase):
         self.assertIn('hreflang="da" href="https://vox.isolated.tech/da/"',home)
         self.assertIn('https://vox.isolated.tech/da/',(locales.ROOT/'website/sitemap.xml').read_text())
 
+    def test_finnish_is_offered_ltr(self):
+        self.assertEqual(locales.LANGUAGES['fi'],'Suomi')
+        self.assertEqual(locales.localized(locales.route('docs/index.html'),'fi'),'/fi/docs/')
+        self.assertNotIn('fi',locales.RTL)
+        self.assertEqual(locales.validate('fi')['metadata']['locale'],'fi')
+        home = (locales.ROOT/'website/fi/index.html').read_text()
+        self.assertIn('<html lang="fi" dir="ltr"',home)
+        self.assertIn('hreflang="fi" href="https://vox.isolated.tech/fi/"',home)
+        self.assertIn('https://vox.isolated.tech/fi/',(locales.ROOT/'website/sitemap.xml').read_text())
+
     def test_rtl_links_metadata_switchers_and_literal_samples(self):
         source = '<html lang="en"><head><title>Page</title><meta name="description" content="Description"><link rel="canonical" href="https://vox.isolated.tech/docs/"><meta property="og:url" content="https://vox.isolated.tech/docs/"><link rel="stylesheet" href="../geist.css"><script type="application/ld+json">{"@type":"WebPage","name":"Page","description":"Description","url":"https://vox.isolated.tech/docs/"}</script></head><body><nav><a href="../contact.html">Contact</a></nav><main><h1>Page</h1><img src="../screenshots/photo.png" alt="Photo"><pre><code>&lt;a href="../contact.html"&gt;literal&lt;/a&gt;</code></pre></main><footer>Footer</footer></body></html>'
         strings = {}
@@ -279,7 +289,7 @@ class RenderingTests(unittest.TestCase):
             site = root/'website'
             with patch.object(locales,'CATALOGS',root), patch.object(locales,'SITE',site), patch.object(locales,'sources',return_value=originals), patch.object(locales,'_PATHS',list(originals)), patch.object(locales,'active_locales',return_value=languages), patch('download_links.load_config',return_value=config):
                 outputs = locales.output_files()
-            self.assertEqual(len(outputs),1394)
+            self.assertEqual(len(outputs),1452)
             self.assertFalse(site.exists())
             from check_site import Page
             canonical_pages = {}
@@ -327,7 +337,7 @@ class RenderingTests(unittest.TestCase):
                 actual = [(a.get('hreflang'),a.get('href')) for a in entry.findall('{http://www.w3.org/1999/xhtml}link')]
                 self.assertEqual(sorted(actual),sorted(page.alternates))
                 self.assertIn(url,outputs[site/'llms.txt'])
-            self.assertEqual(len(submitted),1368)
+            self.assertEqual(len(submitted),1425)
             self.assertEqual(set(submitted),{url for url,(target,_) in canonical_pages.items() if target.name != '404.html'})
             self.assertEqual(len(submitted),len(set(submitted)))
 
@@ -348,7 +358,7 @@ class RenderingTests(unittest.TestCase):
 
     def test_production_language_set_never_depends_on_catalog_presence(self):
         with patch.dict('os.environ',{},clear=True):
-            self.assertEqual(len(locales.active_locales()),24)
+            self.assertEqual(len(locales.active_locales()),25)
         with patch.dict('os.environ',{'VOX_WEBSITE_PILOT':'ja'}):
             self.assertEqual(locales.active_locales(),['en','ja'])
 

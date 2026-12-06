@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="fi" dir="ltr" data-search-section="Osio" data-search-guide="Opas" data-search-empty="Ei osumia haulle ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pikatallennus Obsidianiin iPhonella ja Apple Watchilla | Vox.md</title>
+  <meta name="description" content="Tallenna tekstiä, linkkejä, valokuvia, tiedostoja, skannauksia, luonnoksia ja yksityisiä äänimuistiinpanoja Obsidian-vaultteihin tai paikallisiin Markdown-tiedostoihin iPhonella.">
+  <link rel="canonical" href="https://vox.isolated.tech/fi/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentaatio kielimalleille">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Pikatallennus Obsidianiin iPhonella ja Apple Watchilla | Vox.md">
+  <meta property="og:description" content="Lähetä jokainen idea oikeaan vaulttiin, muistiinpanoon tai otsikkoon avaamatta Obsidiania. Äänilitterointi pysyy laitteellasi.">
+  <meta property="og:url" content="https://vox.isolated.tech/fi/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pikatallennus Obsidianiin iPhonella ja Apple Watchilla | Vox.md">
+  <meta name="twitter:description" content="Tallenna ensin, ja anna sitten tarkkojen Markdown-reittien viedä kaikki oikeaan muistiinpanoon.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Vox.md",
+  "applicationCategory": "ProductivityApplication",
+  "operatingSystem": "iOS 17.6+, iPadOS 17.6+, macOS 14+, watchOS 10+, Android 9+",
+  "description": "Pikatallennus Obsidian-vaulteille ja paikallisille Markdown-muistiinpanoille tekstillä, linkeillä, medialla, asiakirjaskannauksilla, luonnoksilla ja yksityisellä laitteella tapahtuvalla äänilitteroinnilla.",
+  "url": "https://vox.isolated.tech/fi/",
+  "downloadUrl": [
+    "https://apps.apple.com/us/app/voxboard/id6758967337",
+    "https://play.google.com/store/apps/details?id=md.vox.android"
+  ],
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/",
+    "sameAs": [
+      "https://github.com/CodyBontecou"
+    ]
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/InStock"
+  },
+  "featureList": [
+    "Tallenna tekstiä, linkkejä, valokuvia, tiedostoja, asiakirjaskannauksia, luonnoksia ja ääntä",
+    "Kirjoita tavallista Markdownia Obsidian-vaulteihin tai Tiedostot-kansioihin",
+    "Luo uusia muistiinpanoja, päivitä rolling-muistiinpanoja tai kohdista olemassa oleviin muistiinpanoihin",
+    "Lisää alkuun, loppuun tai valitun otsikon alle",
+    "Käytä kertaluonteista Nykyinen sijainti -toimintoa mallipohjissa valinnaisella metatietotulosteella",
+    "Käytä widgetejä, Oikoteitä, jakolaajennusta tai näppäimistöä",
+    "Litteroi ääni laitteella ilman äänen lähetystä"
+  ],
+  "inLanguage": "fi"
+}
+</script>
+
+  <link rel="stylesheet" href="/geist.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://isolated.tech/#organization",
+  "name": "Isolated Tech",
+  "url": "https://isolated.tech/",
+  "sameAs": [
+    "https://github.com/CodyBontecou"
+  ],
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "asiakastuki",
+    "email": "codybontecou@gmail.com",
+    "url": "https://vox.isolated.tech/fi/contact",
+    "availableLanguage": "englanti"
+  },
+  "inLanguage": "fi",
+  "description": "Tallenna tekstiä, linkkejä, valokuvia, tiedostoja, skannauksia, luonnoksia ja yksityisiä äänimuistiinpanoja Obsidian-vaultteihin tai paikallisiin Markdown-tiedostoihin iPhonella."
+}
+</script>
+  <link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json" title="Vox.md Public Information API">
+<meta name="naver-site-verification" content="cae11a861102ae94853f1f7e773318e17525df3a">
+  <meta name="color-scheme" content="light">
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/InstrumentSerif-Italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/">
+</head>
+<body class="raw">
+<a class="skip-link" href="#main">Siirry sisältöön</a>
+
+<nav aria-label="Ensisijainen navigaatio">
+  <div class="r-wrap r-nav">
+    <a href="/fi/" class="r-logo" aria-label="Vox.md-etusivu">
+      <span class="r-logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <span class="r-tab-current" aria-hidden="true">index.md</span>
+    <ul class="r-nav-links">
+      <li><a href="#how">how.md</a></li>
+      <li><a href="#capture">files.md</a></li>
+      <li><a href="#presets">routes.md</a></li>
+      <li><a href="#privacy">privacy.md</a></li>
+      <li><a href="/fi/docs/">docs/</a></li>
+      <li><a href="/fi/blog/">guides/</a></li>
+      <li><a href="/fi/compare/">compare/</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="r-nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_fi_8a5edab28263">Lataa ilmaiseksi</a>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/" lang="en" hreflang="en">English</a></li><li><a href="/ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+<main id="main">
+<section aria-labelledby="hero-title">
+  <div class="r-wrap r-hero">
+    <p class="r-gutter" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</p>
+    <div class="r-hero-body">
+      <div class="r-hero-copy">
+        <pre class="r-front" aria-label="Vox.md yhdellä silmäyksellä">---
+app: Vox.md
+for: Obsidian &amp; any Markdown folder
+runs_on: [iPhone, iPad, Mac, Apple Watch, Android]
+transcribes_on: <b>this device</b>
+writes_to: <b>a folder you pick</b>
+copies_on_our_servers: <b class="r-hl">0</b>
+---</pre>
+        <h1 class="r-h1" id="hero-title" aria-label="Ajatuksesi, paikallisessa tiedostossa."><span class="r-mark" aria-hidden="true">#</span>Ajatuksesi, <span aria-hidden="true"><del>pilvi</del> </span><span class="visually-hidden">paikallinen </span><span class="r-voice r-hl">tiedosto.</span><span class="r-caret" aria-hidden="true"></span></h1>
+        <p class="r-hero-lead">Tallenna ideoita Obsidianiin iPhonelta, Macilta, Apple Watchilta ja Androidilta: kirjoita, ota kuva, skannaa, piirrä tai sano ääneen. Vox.md litteroi laitteellasi ja kirjoittaa tavallista Markdownia suoraan valitsemaasi vaulttiin tai Tiedostot-kansioon, valitsemasi muistiinpanon ja otsikon alle.</p>
+        <div class="r-actions">
+          <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="r-btn r-btn-ink" target="_blank" rel="noopener" data-download-campaign="seo_fi_8a5edab28263">Lataa Vox.md ilmaiseksi</a>
+          <a href="https://play.google.com/store/apps/details?id=md.vox.android" class="r-btn r-btn-line" target="_blank" rel="noopener">Hanki Google Playsta</a>
+          <a href="/fi/blog/obsidian-quick-capture-iphone/" class="r-btn r-btn-line">Valitse tallennustapa</a>
+        </div>
+        <p class="r-note">7 päivän ilmainen kokeilu · iOS 17.6+ · Android 9+ · ei tiliä</p>
+        <details class="desktop-download-qr">
+          <summary>Skannaa ladataksesi iPhonellesi</summary>
+          <div class="download-qr-panel">
+            <a href="https://apps.apple.com/us/app/voxboard/id6758967337" data-download-kind="qr" aria-label="Avaa Vox.md App Storessa" data-download-campaign="seo_home_qr">
+              <img src="/assets/download-qr.svg" alt="QR-koodi Vox.md:n avaamiseen App Storessa" width="176" height="176" decoding="async">
+            </a>
+            <p>Skannaa iPhonen kameralla avataksesi Vox.md:n App Storessa.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="r-demo" aria-labelledby="demo-title">
+        <h2 class="visually-hidden" id="demo-title">Miksi tallennus muuttuu</h2>
+        <div class="r-demo-tabs" role="tablist" aria-label="Valitse tallennus" hidden>
+          <button type="button" role="tab" id="demo-tab-voice" aria-controls="demo-voice" aria-selected="true">äänimuistio</button>
+          <button type="button" role="tab" id="demo-tab-link" aria-controls="demo-link" aria-selected="false" tabindex="-1">jaettu linkki</button>
+          <button type="button" role="tab" id="demo-tab-scan" aria-controls="demo-scan" aria-selected="false" tabindex="-1">skannattu sivu</button>
+        </div>
+
+        <div class="r-demo-panel" id="demo-voice" role="tabpanel" aria-labelledby="demo-tab-voice">
+          <div class="r-said">
+            <p class="r-said-meta"><span>Mitä annoit</span><span>Ääni · 0:03</span></p>
+            <div class="r-wave" aria-hidden="true"><span style="height:8px"></span><span style="height:14px"></span><span style="height:22px"></span><span style="height:30px"></span><span style="height:18px"></span><span style="height:10px"></span><span style="height:26px"></span><span style="height:34px"></span><span style="height:20px"></span><span style="height:12px"></span><span style="height:6px"></span><span style="height:16px"></span><span style="height:28px"></span><span style="height:24px"></span><span style="height:14px"></span><span style="height:8px"></span><span style="height:20px"></span><span style="height:32px"></span><span style="height:26px"></span><span style="height:12px"></span><span style="height:18px"></span><span style="height:30px"></span><span style="height:22px"></span><span style="height:10px"></span><span style="height:6px"></span><span style="height:14px"></span><span style="height:24px"></span><span style="height:34px"></span><span style="height:28px"></span><span style="height:16px"></span><span style="height:10px"></span><span style="height:20px"></span><span style="height:26px"></span><span style="height:14px"></span><span style="height:8px"></span><span style="height:18px"></span></div>
+            <p class="r-voice">”Muista varata aika hammaslääkärille.”</p>
+          </div>
+          <div class="r-pipe"><ul><li>litteroitu tällä laitteella</li><li>reitti: <strong>Päivittäinen muistiinpano · Tehtävät</strong></li><li>käytetty verkko: <span class="r-hl">ei mitään</span></li></ul></div>
+          <div class="r-out">
+            <p class="r-out-head"><span>Journal/2026-11-06.md</span><span>+ 1 rivi</span></p>
+            <pre>## Tasks
+- Remember to book the dentist</pre>
+          </div>
+        </div>
+
+        <div class="r-demo-panel" id="demo-link" role="tabpanel" aria-labelledby="demo-tab-link" hidden>
+          <div class="r-said">
+            <p class="r-said-meta"><span>Mitä annoit</span><span>Jakovalikko · Safari</span></p>
+            <p class="r-voice">Linkki, jonka aioit lukea kolme viikkoa sitten, jaettuna suoraan Safarista.</p>
+          </div>
+          <div class="r-pipe"><ul><li>tallennettu sellaisenaan</li><li>reitti: <strong>Lukulista</strong></li><li>käytetty verkko: <span class="r-hl">ei mitään</span></li></ul></div>
+          <div class="r-out">
+            <p class="r-out-head"><span>Inbox/Reading.md</span><span>+ 2 riviä</span></p>
+            <pre>### 14:07
+- https://www.inkandswitch.com/local-first/</pre>
+          </div>
+        </div>
+
+        <div class="r-demo-panel" id="demo-scan" role="tabpanel" aria-labelledby="demo-tab-scan" hidden>
+          <div class="r-said">
+            <p class="r-said-meta"><span>Mitä annoit</span><span>Skannaus · 1 sivu</span></p>
+            <p class="r-voice">Tämän aamun vihkosivu, skannattu kameralla.</p>
+          </div>
+          <div class="r-pipe"><ul><li>laitteella poimittu teksti</li><li>reitti: <strong>Päiväkirjasivut</strong></li><li>käytetty verkko: <span class="r-hl">ei mitään</span></li></ul></div>
+          <div class="r-out">
+            <p class="r-out-head"><span>Journal/Pages/2026-11-06 0912.md</span><span>+ 4 riviä</span></p>
+            <pre>![[scan-2026-11-06-0912.jpg]]
+
+&gt; ship routing first.
+&gt; ask about the watch build</pre>
+          </div>
+        </div>
+        <p class="r-demo-foot">Havainnollistavia esimerkkejä. Tuloste riippuu reitistäsi ja litteroinnista.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="r-zero" id="privacy" aria-labelledby="privacy-title">
+  <div class="r-wrap r-zero-inner">
+    <div class="r-zero-copy">
+      <p class="r-file">## privacy.md</p>
+      <h2 id="privacy-title">0<small>tavua</small></h2>
+      <p>luonnoksistasi, liitteistäsi, muistiinpanopoluistasi, mallipohjistasi, kirjoitetusta tekstistäsi, litteraateistasi tai valitusta sijainnistasi ei päädy Vox.md-palvelimille tai analytiikkaan. Tiedostot menevät vain valitsemaasi kansioon. Sijaintia ei koskaan seurata jatkuvasti tai taustalla.</p>
+    </div>
+    <dl class="r-ledger" aria-label="Mitä Vox.md vastaanottaa">
+      <div><dt>ääntä lähetetty</dt><span aria-hidden="true"></span><dd>0 B</dd></div>
+      <div><dt>litteraattia lähetetty</dt><span aria-hidden="true"></span><dd>0 B</dd></div>
+      <div><dt>luonnokset ja liitteet</dt><span aria-hidden="true"></span><dd>0 B</dd></div>
+      <div><dt>muistiinpanopolut ja mallipohjat</dt><span aria-hidden="true"></span><dd>0 B</dd></div>
+      <div><dt>tili vaaditaan</dt><span aria-hidden="true"></span><dd>ei</dd></div>
+      <div><dt>taustasijainti</dt><span aria-hidden="true"></span><dd>ei koskaan</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="r-section" id="how" aria-labelledby="how-title">
+  <div class="r-wrap r-stack">
+    <div class="r-head">
+      <p class="r-file">L041 · how.md</p>
+      <h2 class="r-h2" id="how-title"><span class="r-mark" aria-hidden="true">##</span>Kolme pysäkkiä. <span class="r-voice">Yksikään ei ole meidän.</span></h2>
+      <p class="r-lead">Vaultin avaaminen, muistiinpanon löytäminen ja oikean paikan valitseminen on liikaa vaivaa ohikiitävälle ajatukselle. Aseta reitti kerran ja tallenna sitten.</p>
+    </div>
+    <ol class="r-stops">
+      <li class="r-stop"><p class="r-stop-meta"><span>01</span><span>kansiosi</span></p><h3>Yhdistä vault</h3><p>Valitse Obsidian-vault tai mikä tahansa kirjoitettava kansio Tiedostoissa. Vox.md toimii omistamiesi Markdown-tiedostojen kanssa.</p></li>
+      <li class="r-stop"><p class="r-stop-meta"><span>02</span><span>taskussasi</span></p><h3>Tallenna mitä tahansa</h3><p>Kirjoita, liitä linkki, lisää media tai tiedosto, skannaa asiakirja, piirrä luonnos tai tallenna yksityinen äänimuistiinpano. Ääni litteroidaan siinä paikassa.</p></li>
+      <li class="r-stop"><p class="r-stop-meta"><span>03</span><span>tiedostosi</span></p><h3>Reitti tallentaa sen</h3><p>Luo muistiinpano, päivitä rolling-muistiinpano tai kohdista olemassa olevaan. Sijoita alkuun, loppuun tai otsikon alle.</p></li>
+    </ol>
+    <p class="r-skip"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9A9A93" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/><path d="M3 3l18 18"/></svg><span><del>Pysäkki 2,5: jonkun toisen pilvi</del>. Ohitettu. Synkronointi on se, mitä kansiosi jo tekee, kyseisen palveluntarjoajan ehdoilla.</span></p>
+  </div>
+</section>
+
+<section class="r-section" id="capture" aria-labelledby="capture-title">
+  <span class="anchor" id="features" aria-hidden="true"></span>
+  <div class="r-wrap r-split">
+    <div class="r-stack" style="gap: 20px">
+      <p class="r-file">L077 · files.md</p>
+      <h2 class="r-h2" id="capture-title"><span class="r-mark" aria-hidden="true">##</span>Se on <span class="r-voice r-hl">vain</span> tiedostot.</h2>
+      <p class="r-lead">Ei laajennusta, ei Vox.md-pilvitiliä, ei suljettua muotoa. Vox.md kirjoittaa luettavaa Markdownia ja Obsidian-tyylisiä linkkejä hallitsemiisi kansioihin, joten muistiinpanosi eivät ole koskaan sidottuja sovellukseen.</p>
+      <ul class="r-inputs">
+        <li><code>.md</code><span>Kirjoitetut muistiinpanot ja äänilitteraatit tavallisena Markdownina</span></li>
+        <li><code>[[ ]]</code><span>Wikilinkit ja upotetut liitteet, jotka Obsidian ymmärtää</span></li>
+        <li><code>img</code><span>Valokuvat, tiedostot ja asiakirjaskannaukset poimitulla tekstillä. <a href="/fi/blog/save-links-photos-obsidian-iphone/">Mediatallennusopas</a></span></li>
+        <li><code>url</code><span>Linkit mistä tahansa, mistä voi jakaa</span></li>
+        <li><code>draw</code><span>Muokattavat luonnokset</span></li>
+        <li><code>voice</code><span>Yksityinen ääni kirjoitusikkunasta tai näppäimistöstä; ääntä ei koskaan lähetetä. <a href="/fi/blog/voice-notes-to-obsidian-iphone/">iPhonen äänimuistiinpanojen opas</a></span></li>
+        <li><code>---</code><span>Uudelleenkäytettävä Markdown tai YAML päivämäärä-, aika-, lähde- ja tunnistetunnisteilla</span></li>
+      </ul>
+    </div>
+    <div class="r-tree" role="img" aria-label="Vault-kansiopuu, jossa kolme uutta tallennusta on korostettu">
+      <p class="r-tree-head"><span>~/Obsidian/Second Brain</span><span>ls -R</span></p>
+      <ul aria-hidden="true">
+        <li>├── Inbox/</li>
+        <li>│   └── Reading.md <mark>just now</mark></li>
+        <li>├── Journal/</li>
+        <li class="old">│   ├── 2026-11-05.md</li>
+        <li>│   ├── 2026-11-06.md <mark>+ ## Tasks</mark></li>
+        <li>│   └── Pages/</li>
+        <li>│       └── 2026-11-06 0912.md <mark>scan</mark></li>
+        <li>├── Meetings/</li>
+        <li class="old">│   └── 2026-11-01.md</li>
+        <li>├── Projects/</li>
+        <li class="old">│   └── Ideas.md</li>
+        <li class="old">└── attachments/</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="r-section" id="presets" aria-labelledby="presets-title">
+  <span class="anchor" id="destinations" aria-hidden="true"></span>
+  <div class="r-wrap r-stack">
+    <div class="r-head">
+      <p class="r-file">L112 · routes.md</p>
+      <h2 class="r-h2" id="presets-title"><span class="r-mark" aria-hidden="true">##</span>Aseta reitti kerran. <span class="r-voice">Sitten vain puhu.</span></h2>
+      <p class="r-lead">Route muistaa, miten tallennus käsitellään ja muotoillaan, sekä vaultin, muistiinpanon kohteen, sijoittelun, liitteet, uudelleenyrityskäyttäytymisen ja valinnaisen kertaluonteisen Nykyisen sijainnin.</p>
+    </div>
+    <div class="r-table-box">
+      <table class="r-table">
+        <caption class="visually-hidden">Esimerkkireitit</caption>
+        <thead><tr><th scope="col">Route</th><th scope="col">Tiedosto</th><th scope="col">Missä siinä</th><th scope="col">Kääritty muotoon</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Päivittäinen muistiinpano · Tehtävät</th><td>Journal/{date}.md</td><td>## Tasks:n alaosa</td><td>- {text}</td></tr>
+          <tr><th scope="row">Palaverimuistiinpanot</th><td>Meetings/{date}.md</td><td>kohdassa ## Notes</td><td>### {time} · {title}</td></tr>
+          <tr><th scope="row">Lukulista</th><td>Inbox/Reading.md</td><td>tiedoston alku</td><td>### {time}</td></tr>
+          <tr><th scope="row">Ideat</th><td>Projects/Ideas.md</td><td>tiedoston loppu</td><td>&gt; {text}</td></tr>
+          <tr><th scope="row">Uusi muistiinpano</th><td>Inbox/{timestamp}.md</td><td>uusi tiedosto</td><td>YAML-frontmatter + runko</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <dl class="r-targets">
+      <div><dt>Olemassa oleva muistiinpano <code>Projects/Ideas.md</code></dt><dd>Jatka lisäämistä vaultissasi jo olevaan asiakirjaan.</dd></div>
+      <div><dt>Rolling note <code>Journal/&#123;period&#125;.md</code></dt><dd>Päivittäiset, viikoittaiset, kuukausittaiset, neljännesvuosittaiset tai vuosittaiset muistiinpanot. <a href="/fi/blog/append-to-obsidian-daily-note-iphone/">Määritä päivittäiset muistiinpanot ja otsikon sijoittelu.</a></dd></div>
+      <div><dt>Uusi muistiinpano <code>Inbox/&#123;timestamp&#125;.md</code></dt><dd>Luo puhdas tiedosto jokaiselle uudelle tallennukselle.</dd></div>
+      <div><dt>Tarkka sijoittelu <code>Top · Bottom · Heading</code></dt><dd>Minkä tahansa otsikkotason alle, luodaan puolestasi, jos se puuttuu.</dd></div>
+      <div><dt>Merkintämallipohja <code>Markdown · YAML · Tokens</code></dt><dd>Pidä toistuvat tallennukset yhdenmukaisina muotoilematta niitä uudelleen.</dd></div>
+      <div><dt>Nykyinen sijainti <code>&#123;location&#125;</code></dt><dd>Yksi alkuperäisen ajan karttalinkki ilman metatietoja, tai ota käyttöön frontmatter ja rivinsisäiset kentät. <a href="/fi/docs/location/">Lue opas.</a></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="r-section" id="everywhere" aria-labelledby="everywhere-title">
+  <div class="r-wrap r-stack" style="gap: 28px">
+    <p class="r-file">L140 · anywhere.md</p>
+    <h2 class="r-h2" id="everywhere-title"><span class="r-mark" aria-hidden="true">##</span>Missä tahansa ajatus <span class="r-voice">näkyy</span></h2>
+    <ul class="r-pills" aria-label="Tallennuksen sisääntulopisteet">
+      <li>Näppäimistö <small>mikä tahansa sovellus</small></li>
+      <li>Apple Watch <small>ranne</small></li>
+      <li>Mac <small>pikatallennus</small></li>
+      <li>Jakovalikko <small>mikä tahansa</small></li>
+      <li>Widgetit <small>koti ja lukitus</small></li>
+      <li>Ohjauskeskus <small>yksi napautus</small></li>
+      <li>Oikotiet <small>automatisoi</small></li>
+    </ul>
+    <p class="r-lead"><a href="/fi/blog/apple-watch-obsidian-voice-notes/">Määritä Apple Watchin äänimuistiinpanot Obsidianiin</a>. Tallenna Watchilla ja litteroi ja toimita sitten pariksi liitetyn iPhonesi kautta.</p>
+  </div>
+</section>
+
+<section class="r-section" id="specs" aria-labelledby="specs-title">
+  <div class="r-wrap r-stack" style="gap: 28px">
+    <p class="r-file">L158 · specs.yml</p>
+    <h2 class="r-h2" id="specs-title"><span class="r-mark" aria-hidden="true">##</span>Rakennettu tiedostojen ympärille <span class="r-voice">voit pitää</span></h2>
+    <dl class="r-yaml">
+      <div><dt>capture_types</dt><dd>Teksti, linkit, valokuvat, tiedostot, skannaukset, luonnokset ja ääni</dd></div>
+      <div><dt>note_format</dt><dd>Tavallinen Markdown</dd></div>
+      <div><dt>destinations</dt><dd>Obsidian-vaultit ja kirjoitettavat Tiedostot-kansiot</dd></div>
+      <div><dt>note_targets</dt><dd>Uudet, rolling- tai olemassa olevat muistiinpanot</dd></div>
+      <div><dt>placement</dt><dd>Alkuun, loppuun tai otsikon alle</dd></div>
+      <div><dt>rolling_periods</dt><dd>Päivittäin, viikoittain, kuukausittain, neljännesvuosittain ja vuosittain</dd></div>
+      <div><dt>obsidian_syntax</dt><dd>Wikilinkit ja upotetut liitteet</dd></div>
+      <div><dt>entry_formats</dt><dd>Uudelleenkäytettävät Markdown- ja YAML-mallipohjat</dd></div>
+      <div><dt>entry_points</dt><dd>Sovellus, widgetit, Oikotiet, jakolaajennus, näppäimistö, Apple Watch, Mac ja Ohjauskeskus</dd></div>
+      <div><dt>voice_processing</dt><dd>Laitteella: Apple Speech, Whisper tai Parakeet</dd></div>
+      <div><dt>audio_uploads</dt><dd>Ei litterointiin</dd></div>
+      <div><dt>account</dt><dd>Ei vaadita</dd></div>
+      <div><dt>platforms</dt><dd>iOS/iPadOS 17.6+, macOS 14+, watchOS 10+, Android 9+</dd></div>
+      <div><dt>location</dt><dd>Valinnainen kertaluonteinen otos; {location} toimii ilman metatietoja; ei taustaseurantaa</dd></div>
+      <div><dt>location_metadata</dt><dd>Erillinen valinnainen asetus frontmatterille tai rivinsisäisille kentille; Tarkka oletuksena tai Kaupunki-pyöristys</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="r-dark" id="reviews" aria-labelledby="reviews-title">
+  <div class="r-wrap r-dark-inner">
+    <p class="r-file">L190 · reviews.md · from the App Store</p>
+    <h2 class="r-h2" id="reviews-title"><span class="r-mark" aria-hidden="true">##</span>Sanottu <span class="r-voice">aiheesta</span> se</h2>
+    <div class="r-quotes">
+      <figure class="r-quote" data-review-id="00000192-dda8-2903-5b29-4b3500000000">
+        <div>
+          <h3>Täsmälleen mitä tarvitsin · <span role="img" aria-label="5 tähteä viidestä">★★★★★</span></h3>
+          <blockquote><p>”Olen jo jonkin aikaa yrittänyt löytää tapaa tehdä muistiinpanoja nopeasti puhumalla, lisätä liitteitä, litteroida paikallisesti ja synkronoida Obsidian-kansioon. Tämä sovellus tekee sen täydellisesti.”</p></blockquote>
+          <figcaption><span class="review-author">SteamingCoax</span> · App Store -arvostelu · <time datetime="2026-08-11">11. elok. 2026</time></figcaption>
+        </div>
+      </figure>
+      <figure class="r-quote" data-review-id="00000192-dda8-2903-5bf7-fadc00000000">
+        <div>
+          <h3>Hiljainen tallennusvoimala · <span role="img" aria-label="5 tähteä viidestä">★★★★★</span></h3>
+          <blockquote>
+            <p>”Vox.md on tullut yhdeksi eniten käyttämistäni työkaluista. Otin sen käyttöön äänimuistioihin Obsidianiin, ja se muutti hiljaa päivittäisen tallennustapani.</p>
+            <p>Tallennuksen esiasetusjärjestelmä on loistava — jokaisella esiasetuksella on oma kohteensa, mallipohjansa ja sijoittelunsa. Äänimuistioni päätyvät suoraan oikeaan päivittäiseen muistiinpanoon, muotoiltuna täsmälleen haluamallani tavalla, ilman kitkaa.”</p>
+          </blockquote>
+          <figcaption><span class="review-author">Eric Know</span> · App Store -arvostelu · <time datetime="2026-08-14">14. elok. 2026</time></figcaption>
+        </div>
+      </figure>
+      <figure class="r-quote" data-review-id="00000192-dda8-2903-5a77-5cb500000000">
+        <div>
+          <h3>Aliarvostettu, ohitettu, ei unohdettu · <span role="img" aria-label="5 tähteä viidestä">★★★★★</span></h3>
+          <blockquote><p>”Quickly becoming one of my favorite and most used apps in 2026!”</p></blockquote>
+          <figcaption><span class="review-author">PromisedOne</span> · App Store -arvostelu · <time datetime="2026-08-08">8. elok. 2026</time></figcaption>
+        </div>
+      </figure>
+    </div>
+    <p class="r-fine">Valitut App Store -arvostelut. Ericin lainaus on ote; sanamuotoa ei ole muutettu. <a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_8a5edab28263">Lue App Store -arvostelut <span aria-hidden="true">→</span></a></p>
+  </div>
+</section>
+
+<section class="r-section" id="faq" aria-labelledby="faq-title">
+  <div class="r-wrap r-faq">
+    <div class="r-head">
+      <p class="r-file">L214 · faq.md</p>
+      <h2 class="r-h2" id="faq-title" style="font-size: clamp(36px, 4.4vw, 60px)"><span class="r-mark" aria-hidden="true">##</span>Avaa <span class="r-voice">kysymykset</span></h2>
+      <p class="r-lead">Vox.md toimii suoraan valitsemiesi Markdown-kansioiden kanssa. Obsidian on luonteva valinta, mutta sitä ei vaadita. Valitse yksi nähdäksesi vastauksen.</p>
+    </div>
+    <div class="r-faq-list">
+      <details>
+        <summary>Toimiiko Vox.md Obsidianin kanssa?</summary>
+        <p>Kyllä. Luo Route ja valitse Obsidian-vaultisi sen kohteeksi. Vox.md kirjoittaa tavallista Markdownia, wikilinkkejä ja liiteupotuksia suoraan vaultiin. Se ei vaadi Obsidian-laajennusta. <a href="/fi/compare/vox-md-vs-obsidian-quick-capture/">Vertaa Vox.md:tä Obsidianin natiiviin tallennukseen.</a> <a href="/fi/blog/obsidian-daily-note-iphone/">Määritä päivittäisen muistiinpanon tallennustyönkulku.</a></p>
+      </details>
+      <details>
+        <summary>Mitä voin tallentaa?</summary>
+        <p>Kirjoitusikkuna hyväksyy tekstin, verkkolinkit, valokuvat, tiedostot, asiakirjaskannaukset, luonnokset ja äänen. Skannaukset voivat sisältää poimitun tekstin, ja ääni voidaan litteroida paikallisesti.</p>
+      </details>
+      <details>
+        <summary>Minne tallennus voi mennä?</summary>
+        <p>Jokaisella Routella on kohde, joka voi luoda uuden muistiinpanon, päivittää rolling-päivittäisen tai jaksollisen muistiinpanon tai kirjoittaa olemassa olevaan Markdown-tiedostoon. Yksittäinen tallennus voi tilapäisesti valita toisen muistiinpanon muuttamatta reittiä.</p>
+      </details>
+      <details>
+        <summary>Voiko Vox.md lisätä otsikon alle?</summary>
+        <p>Kyllä. Route voi lisätä alkuun, loppuun tai otsikon alle tasoilta yksi–kuusi. Voit valita, pysäyttääkö puuttuva otsikko toimituksen vai luodaanko se automaattisesti, ja päätyvätkö uudet merkinnät suoraan otsikon alle vai kyseisen otsikon osion loppuun.</p>
+      </details>
+      <details>
+        <summary>Voinko käyttää sitä ilman Obsidiania?</summary>
+        <p>Kyllä. Route voi käyttää mitä tahansa kirjoitettavaa kansiota, joka on näkyvissä Tiedostojen kautta. Tuloste on tavallista Markdownia tavallisine liitteineen, joten muistiinpanot eivät ole sidottuja Vox.md:hen.</p>
+      </details>
+      <details>
+        <summary>Lähettääkö Vox.md muistiinpanojani tai ääntäni?</summary>
+        <p>Tallennussisältöä ei lähetetä Vox.md-palvelimille. Luonnokset ja äänenkäsittely pysyvät laitteella, kun taas valmiit tiedostot kirjoitetaan valitsemaasi kansioon. Jos kyseinen kansio kuuluu synkronointipalveluun, palveluntarjoaja käsittelee sen omilla ehdoillaan. <a href="/fi/blog/offline-transcription-iphone-markdown/">Tarkista offline-asetuksen vaatimukset.</a></p>
+      </details>
+      <details>
+        <summary>Voinko käyttää sijaintia mallipohjassa lisäämättä metatietoja?</summary>
+        <p>Kyllä. Ota Käytä nykyistä sijaintia käyttöön kyseiselle Routelle, pidä Kirjoita sijaintimetatiedot pois päältä ja lisää <code>{location}</code> sen merkintöjen muotoiluun. Vox.md lisää kertaluonteisen karttalinkin lisäämättä frontmatter- tai rivinsisäisiä sijaintikenttiä. <a href="/fi/docs/location/">Lue täydellinen sijaintiopas.</a></p>
+      </details>
+      <details>
+        <summary>Voinko tallentaa sovelluksen ulkopuolella?</summary>
+        <p>Kyllä. Vox.md sisältää widgetit, Oikotie-toiminnot, jakolaajennuksen ja ääninäppäimistön. Nämä sisääntulopisteet syöttävät samaa paikallista tallennusjärjestelmää.</p>
+      </details>
+      <details>
+        <summary>Mitä Vox.md maksaa?</summary>
+        <p>Äänitys, litterointi ja tallennus vaativat Vox.md Unlimitedin: viikko- tai vuositilauksen, johon kuuluu 7 päivän ilmainen kokeilu kelpaaville tileille, tai kertaluonteisen elinikäisen oston. Androidilla Google Play -versio sisältää 15 minuuttia litterointia ja 10 tallennustoimitusta ilmaiseksi, ennen kuin tilaus tarvitaan. App Store ja Google Play näyttävät paikallisen hintasi. Ei mainoksia.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="r-cta" id="download" aria-labelledby="download-title">
+  <div class="r-wrap">
+    <div class="r-cta-card">
+      <h2 id="download-title">Laita seuraava ajatus <span class="r-voice">tiedostossa.</span></h2>
+      <p>Yhdistä vault tai paikallinen kansio kerran. Seuraava idea voi mennä suoraan valitsemaasi muistiinpanoon, otsikkoon ja muotoon.</p>
+      <div class="r-actions">
+        <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="r-btn r-btn-ink" target="_blank" rel="noopener" data-download-campaign="seo_fi_8a5edab28263">Lataa Vox.md ilmaiseksi</a>
+        <a href="https://play.google.com/store/apps/details?id=md.vox.android" class="r-btn r-btn-line" target="_blank" rel="noopener">Hanki Google Playsta</a>
+        <span class="r-note">7 päivän ilmainen kokeilu · tiliä ei tarvita</span>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="r-wrap r-foot">
+    <span class="r-eof" aria-hidden="true">EOF</span>
+    <ul>
+      <li><a href="/fi/developers">Kehittäjät</a></li>
+      <li><a href="/fi/about">Tietoa</a></li>
+      <li><a href="/fi/contact">Yhteystiedot</a></li>
+      <li><a href="/fi/docs/">Dokumentaatio</a></li>
+      <li><a href="/fi/blog/">Oppaat</a></li>
+      <li><a href="/fi/compare/">Vertaa</a></li>
+      <li><a href="/fi/privacy">Yksityisyys</a></li>
+      <li><a href="/fi/terms">Ehdot</a></li>
+      <li><a href="/llms.txt">llms.txt</a></li>
+      <li><a href="mailto:codybontecou@gmail.com">Tuki</a></li>
+      <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_8a5edab28263">App Store</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+    </ul>
+    <p class="r-foot-copy">© 2026 Vox.md · Tekijä: <a href="https://codybontecou.com/">Cody Bontecou</a> kohdassa <a href="https://isolated.tech/">Isolated Tech</a> · Ei sisällön lähetyksiä.</p>
+
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/" lang="en" hreflang="en">English</a></li><li><a href="/ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+
+<script>
+/* Hero demo tabs. Without JavaScript the first example shows on its own. */
+(function () {
+  var list = document.querySelector('.r-demo-tabs');
+  if (!list) return;
+  var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+  function select(tab, focus) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { select(tab, false); });
+    tab.addEventListener('keydown', function (ev) {
+      var next = ev.key === 'ArrowRight' ? i + 1 : ev.key === 'ArrowLeft' ? i - 1 : ev.key === 'Home' ? 0 : ev.key === 'End' ? tabs.length - 1 : null;
+      if (next === null) return;
+      ev.preventDefault();
+      select(tabs[(next + tabs.length) % tabs.length], true);
+    });
+  });
+  list.hidden = false;
+})();
+</script>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  function checkAnalyticsGate() {
+    fetch('https://img-host.costream.workers.dev/analytics-gate', {
+      cache: 'no-store',
+      priority: 'low',
+      mode: 'cors',
+      credentials: 'omit'
+    })
+      .then(function (response) {
+        return response.ok ? response.json() : { track: false };
+      })
+      .then(function (gate) {
+        if (gate && gate.track) {
+          loadCloudflareBeacon();
+        }
+      })
+      .catch(function () {
+        // Fail closed so excluded IPs are not accidentally tracked.
+      });
+  }
+
+  // Analytics must not compete with the content visitors came to read.
+  function scheduleAnalytics() {
+    requestAnimationFrame(function () {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(checkAnalyticsGate, { timeout: 2000 });
+      } else {
+        setTimeout(checkAnalyticsGate, 0);
+      }
+    });
+  }
+
+  if (document.readyState === 'complete') {
+    scheduleAnalytics();
+  } else {
+    window.addEventListener('load', scheduleAnalytics, { once: true });
+  }
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
