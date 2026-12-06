@@ -672,9 +672,9 @@ struct QuickCaptureView: View {
                 .padding(.horizontal, Geist.Spacing.two)
                 // Beside the rail, which comes down to the bottom row (#303).
                 .padding(thumbRailEdge, thumbRailClearance)
-                // Speak stays in its corner and "•••" at the other end
-                // (#280); Record new and the pins scroll
-                // between them as one strip (#236).
+                // Speak and Record new stay pinned in their corner (#312) and
+                // "•••" at the other end (#280); only the pins scroll
+                // between them (#236).
                 thumbScrollingBar
                     .onGeometryChange(for: CGFloat.self) {
                         $0.frame(in: .named(Self.captureCanvasSpace)).minY
@@ -2692,10 +2692,10 @@ struct QuickCaptureView: View {
         case speak, recordNew, more, pins
     }
 
-    /// The thumb layout's bottom bar, start to end: Speak pinned in the
-    /// corner under the rail, then Record new, the pins and "•••" as one
-    /// scrolling row of orbs that passes under Speak (#236, #403). Hide
-    /// keyboard is in the rail, above Speak (#303).
+    /// The thumb layout's bottom bar, start to end: Speak and Record new
+    /// pinned in the corner under the rail (#312), "•••" pinned at the other
+    /// end, the pins scrolling between them (#236, #280). Hide keyboard is
+    /// in the rail, above Speak (#303).
     static func thumbStripOrder(railIsTrailing: Bool) -> [ThumbStripItem] {
         let placesLeading = quickActionsPlaceControlsLeading(
             usesThumbLayout: true, railIsTrailing: railIsTrailing
