@@ -56,6 +56,36 @@ struct LiveNoteStatusPill: View {
     }
 }
 
+/// A new note that holds something but is not in the vault yet: writes it
+/// now (#303). Shown where the save pill goes; once written, the pill shows
+/// "Saving…" then "Saved" and edits autosave as usual.
+struct LiveNoteSaveNowButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: "square.and.arrow.down")
+                    .font(.system(size: 11, weight: .semibold))
+                Text("Save")
+                    .font(Geist.label(.caption).weight(.semibold))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(Geist.bg)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Geist.text, in: Capsule())
+            .fixedSize()
+            .frame(minHeight: 28)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Save note"))
+        .accessibilityHint(Text("Writes this note to its file now"))
+        .accessibilityIdentifier("live_note_save_now")
+    }
+}
+
 /// Problems with the open file, shown as a card under the path. Never a
 /// modal: dictation and typing keep working in every state.
 struct LiveNoteBanner: View {
@@ -208,7 +238,7 @@ struct LiveNoteClosedToast: View {
             Spacer(minLength: 4)
             Button("Reopen", action: reopen)
                 .font(Geist.label(.footnote))
-                .foregroundStyle(Color.white)
+                .foregroundStyle(Geist.bg)
                 .padding(.horizontal, 14)
                 .frame(height: 36)
                 .background(Geist.text, in: Capsule())

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fi" dir="ltr" data-search-section="Osio" data-search-guide="Opas" data-search-empty="Ei osumia haulle ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Litteroi ääntä Obsidianissa yksityisesti: tallennin, laajennukset tai laitteella | Vox.md</title>
+  <meta name="description" content="Obsidianin ydinlaajennus Audio recorder tallentaa mutta ei litteroi. Vertaa pilvi-API-laajennuksia, paikallisia laajennuksia ja laitteella toimivaa sovellusta, joka kirjoittaa vaultiisi, lajiteltuna sen mukaan, minne äänesi menee.">
+  <link rel="canonical" href="https://vox.isolated.tech/fi/blog/obsidian-transcribe-audio/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentaatio kielimalleille">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Litteroi ääntä Obsidianissa yksityisesti: tallennin, laajennukset tai laitteella">
+  <meta property="og:description" content="Obsidianin ydinlaajennus Audio recorder tallentaa mutta ei litteroi. Vertaa pilvi-API-laajennuksia, paikallisia laajennuksia ja laitteella toimivaa sovellusta, joka kirjoittaa vaultiisi, lajiteltuna sen mukaan, minne äänesi menee.">
+  <meta property="og:url" content="https://vox.isolated.tech/fi/blog/obsidian-transcribe-audio/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-01">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Litteroi ääntä Obsidianissa yksityisesti: tallennin, laajennukset tai laitteella">
+  <meta name="twitter:description" content="Obsidianin ydinlaajennus Audio recorder tallentaa mutta ei litteroi. Vertaa pilvi-API-laajennuksia, paikallisia laajennuksia ja laitteella toimivaa sovellusta, joka kirjoittaa vaultiisi, lajiteltuna sen mukaan, minne äänesi menee.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Litteroi ääntä Obsidianissa yksityisesti: tallennin, laajennukset tai laitteella",
+  "description": "Obsidianin ydinlaajennus Audio recorder tallentaa mutta ei litteroi. Vertaa pilvi-API-laajennuksia, paikallisia laajennuksia ja laitteella toimivaa sovellusta, joka kirjoittaa vaultiisi, lajiteltuna sen mukaan, minne äänesi menee.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-01",
+  "dateModified": "2026-12-01",
+  "mainEntityOfPage": "https://vox.isolated.tech/fi/blog/obsidian-transcribe-audio/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "fi",
+  "name": "Litteroi ääntä Obsidianissa yksityisesti: tallennin, laajennukset tai laitteella | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/fi/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Oppaat",
+      "item": "https://vox.isolated.tech/fi/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Litteroi ääntä Obsidianissa yksityisesti: tallennin, laajennukset tai laitteella",
+      "item": "https://vox.isolated.tech/fi/blog/obsidian-transcribe-audio/"
+    }
+  ],
+  "inLanguage": "fi",
+  "name": "Litteroi ääntä Obsidianissa yksityisesti: tallennin, laajennukset tai laitteella | Vox.md",
+  "description": "Obsidianin ydinlaajennus Audio recorder tallentaa mutta ei litteroi. Vertaa pilvi-API-laajennuksia, paikallisia laajennuksia ja laitteella toimivaa sovellusta, joka kirjoittaa vaultiisi, lajiteltuna sen mukaan, minne äänesi menee."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-transcribe-audio/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-transcribe-audio/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Siirry oppaaseen</a>
+<nav aria-label="Ensisijainen navigaatio">
+  <div class="nav-inner">
+    <a href="/fi/" class="logo" aria-label="Vox.md-etusivu">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/fi/#how">Näin se toimii</a></li>
+      <li><a href="/fi/docs/">Dokumentaatio</a></li>
+      <li><a href="/fi/blog/">Oppaat</a></li>
+      <li><a href="/fi/compare/">Vertaa</a></li>
+      <li><a href="/fi/privacy">Yksityisyys</a></li>
+      <li><a href="/fi/terms">Ehdot</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_fi_aa04426cc857">Lataa Vox.md</a>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/obsidian-transcribe-audio/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-transcribe-audio/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-transcribe-audio/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-transcribe-audio/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-transcribe-audio/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-transcribe-audio/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-transcribe-audio/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/obsidian-transcribe-audio/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-transcribe-audio/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-transcribe-audio/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-transcribe-audio/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-transcribe-audio/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-transcribe-audio/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-transcribe-audio/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-transcribe-audio/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-transcribe-audio/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-transcribe-audio/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-transcribe-audio/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-transcribe-audio/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-transcribe-audio/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-transcribe-audio/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-transcribe-audio/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-transcribe-audio/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-transcribe-audio/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-transcribe-audio/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · Äänilitterointi · Yksityisyys</div>
+        <h1 class="hero-title">Litteroi ääntä Obsidianissa yksityisesti: tallennin, laajennukset tai laitteella</h1>
+        <p class="hero-subtitle">Mitä sisäänrakennettu tallennin tekee, kolme tapaa saada teksti ja täsmälleen mikä poistuu laitteeltasi kussakin.</p>
+      </div>
+      <aside class="meta-card" aria-label="Tietoa tästä oppaasta">
+        <dl>
+          <div><dt>Tekijä</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Päivitetty</dt><dd><time datetime="2026-12-01">1. joulukuuta 2026</time></dd></div>
+          <div><dt>Vaatii</dt><dd>Obsidian-laajennukset: katso kunkin laajennuksen sivu. Vox.md: iPhone, iPad, Mac tai Apple Watch.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Litteroi ääntä Obsidianissa yksityisesti: tallennin, laajennukset tai laitteella">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer">
+        <div class="label">Lyhyt vastaus</div>
+        <p>Obsidianin ydin <strong>Audio recorder</strong> tallentaa äänen ja upottaa sen muistiinpanoon; sen ohjesivu ei kuvaa mitään litterointia. Tekstin saamiseen tarvitset yhteisölaajennuksen (joko pilvi-API:a kutsuvan tai laitteellasi mallin ajavan) tai sovelluksen, joka kirjoittaa vaultiisi. Jos yksityisyys on tärkeää, valitse paikallinen vaihtoehto.</p>
+      </div>
+      <p>Jokainen alla oleva Obsidiania tai laajennusta koskeva väite linkittää omalle sivulleen ja se tarkistettiin 1.12.2026. Laajennuslistaukset muuttuvat ja nämä ovat kolmannen osapuolen projekteja, joten tarkista ne ennen asennusta.</p>
+      <nav class="toc" aria-label="Tässä oppaassa">
+        <div class="toc-title">Tässä oppaassa</div>
+        <ol>
+          <li><a href="#audio-recorder">Mitä Obsidianin Audio recorder tekee</a></li>
+          <li><a href="#three-ways">Kolme tapaa saada litteraatti</a></li>
+          <li><a href="#cloud-plugins">Laajennukset, jotka lähettävät ääntä API:lle</a></li>
+          <li><a href="#local-plugins">Laitteellasi toimivat laajennukset</a></li>
+          <li><a href="#vox-md">Tallenna Obsidianin ulkopuolella, litteroi laitteella</a></li>
+          <li><a href="#privacy">Mikä poistuu laitteeltasi</a></li>
+          <li><a href="#faq">UKK</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="audio-recorder">Mitä Obsidianin Audio recorder tekee</h2>
+      <p>Audio recorder on ydinlaajennus. Ota se käyttöön kohdassa <code>Settings → Core plugins</code>, avaa sitten komentopaletti ja suorita <code>Audio recorder: Start recording audio</code>. Suorita <code>Audio recorder: Stop recording audio</code> valmistuaksesi. Kohdan <a href="https://obsidian.md/help/plugins/audio-recorder">Audio recorderin ohjesivu</a>, Obsidian ”saves the recorded audio file to your vault and embeds it at the end of the active note”. Tallenteet pysyvät vaultissa, kun poistat upotuksen; poista tiedosto itse tiedostonhallinnassa.</p>
+      <p>Mihin tiedosto päätyy, määräytyy <code>Settings → Files &amp; Links → Default location for new attachments</code>. Kohdan <a href="https://obsidian.md/help/attachments">Liitteiden ohjesivu</a>, liitteet lisätään oletuksena vaultisi juureen.</p>
+      <p>Kyseinen ohjesivu ei sano mitään litteroinnista, eikä se kerro, missä äänimuodossa tallennin kirjoittaa. Tarkista oman tallenteesi pääte. Mitä Obsidian voi avata, katso äänimuodot sen <a href="https://obsidian.md/help/file-formats">hyväksytyt tiedostomuodot</a> luettelo (tarkistettu 1.12.2026).</p>
+
+      <h2 id="three-ways">Kolme tapaa saada litteraatti</h2>
+      <p>Lajiteltu sen mukaan, minne ääni menee. ”Ei ilmoitettu” tarkoittaa, ettei tarkistamamme lähdesivu kerro sitä. Taulukko ei väitä mitään tarkkuudesta tai nopeudesta.</p>
+      <p class="guide-table-hint">Pienellä näytöllä pyyhkäise taulukkoa sivuttain.</p>
+      <div class="guide-comparison" role="region" aria-label="Tapoja litteroida ääntä Obsidianille; vieritä vaakasuunnassa pienillä näytöillä" tabindex="0">
+        <table class="comparison">
+          <caption>Tapoja litteroida ääntä Obsidianiin, tarkistettu 1.12.2026</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Pilvi-API-laajennus (esimerkki: Whisper, tekijä nikdanilov)</th><th scope="col">Paikallinen laajennus (esimerkki: Offline Whisper)</th><th scope="col">Vox.md</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Missä ääni käsitellään</th><td>Määrittämäsi API-palveluntarjoaja (OpenAI, Groq, Azure tai muu Whisper-yhteensopiva API)</td><td>Laitteellasi, mallin latauksen jälkeen</td><td>Laitteellasi, mahdollisen mallilatauksen jälkeen</td></tr>
+            <tr><th scope="row">API-avain</th><td>Kyllä, lisätty laajennuksen asetuksissa</td><td>Ei ilmoitettu</td><td>Ei</td></tr>
+            <tr><th scope="row">Alustat</th><td>Työpöytä ja mobiili</td><td>Työpöytä (whisper.cpp) ja mobiili (WebAssembly)</td><td>iPhone, iPad, Mac, Apple Watch</td></tr>
+            <tr><th scope="row">Toimii vaultissa jo oleville tiedostoille</th><td>Ei ilmoitettu</td><td>Ei ilmoitettu</td><td>Ei automaattisesti; tuo tiedosto Vox.md:hen</td></tr>
+            <tr><th scope="row">Toimii Obsidianin sisällä</th><td>Kyllä, laajennus</td><td>Kyllä, laajennus</td><td>Ei, erillinen sovellus, joka kirjoittaa vault-kansioon</td></tr>
+            <tr><th scope="row">Lähde</th><td><a href="https://github.com/nikdanilov/whisper-obsidian-plugin">README GitHubissa</a></td><td><a href="https://community.obsidian.md/plugins/offline-whisper">Laajennuksen sivu</a></td><td><a href="/fi/docs/#models">Mallit</a>, <a href="/fi/docs/#presets">Reitit</a>, <a href="/fi/docs/#mac">Mac</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="cloud-plugins">Laajennukset, jotka lähettävät ääntä API:lle</h2>
+      <p>Kohta <a href="https://github.com/nikdanilov/whisper-obsidian-plugin">Nikdanilovin Whisper-laajennus</a> on yksi esimerkki. Sen README sanoo ”Works with OpenAI, Groq, Azure, or any other Whisper-compatible API”, että se toimii työpöydällä ja mobiilissa ja että lisäät API-avaimen sen asetuksiin. Tällaisella laajennuksella äänesi menee palveluntarjoajalle, jonka API:n määrität, ja kyseisen palveluntarjoajan ehdot pätevät siihen.</p>
+
+      <h2 id="local-plugins">Laitteellasi toimivat laajennukset</h2>
+      <p>Kohta <a href="https://community.obsidian.md/plugins/offline-whisper">Offline Whisper -laajennuksen sivu</a> sanoo litteroivansa puheen tekstiksi paikallisesti Whisper-malleilla, käyttävänsä työpöydällä whisper.cpp:tä ja mobiilissa WebAssemblyn kautta ajettavaa transformers.js:ää, ”processes all audio data locally”, ja sen on tarkoitus toimia täysin offline-tilassa alkuperäisen mallilatauksen jälkeen.</p>
+      <p>Laajennuslistaukset muuttuvat ja nämä ovat kolmannen osapuolen projekteja, joten lue nykyinen sivu ja sen käyttöoikeudet itse. Tämä opas ei anna laajennuksille paremmuusjärjestystä.</p>
+
+      <h2 id="vox-md">Tallenna Obsidianin ulkopuolella, litteroi laitteella, kirjoita vaulttiin</h2>
+      <p>Vox.md ei ole Obsidian-laajennus. Se on sovellus iPhonelle, iPadille, Macille, Apple Watchille ja Androidille, joka litteroi laitteella ja kirjoittaa Markdown-tiedoston valitsemaasi kansioon, kuten vaultiisi. Obsidian näyttää tiedoston sitten kuten minkä tahansa muistiinpanon.</p>
+      <ol>
+        <li><strong>Määritä Route</strong> joka osoittaa vault-kansioosi. Katso <a href="/fi/docs/#presets">Reitit</a> dokumentaatiossa, tai <a href="/fi/blog/voice-notes-to-obsidian-iphone/">tallenna iPhonen äänimuistiinpanot Obsidianiin</a> vaiheittaista ohjetta varten.</li>
+        <li><strong>Tallenna</strong> iPhonella, iPadilla, Macilla tai Apple Watchilla.</li>
+        <li><strong>Litteroi paikallisesti</strong> Automaattisella (Apple Speech, tuetulla iOS 26 -laitteella ja kielellä), Whisperillä tai Parakeetilla. Katso <a href="/fi/docs/#models">Mallit</a>, ja <a href="/fi/compare/whisper-vs-parakeet/">Whisper vai Parakeet</a> valitsemista varten.</li>
+        <li><strong>Valitse tuloste</strong>: uusi muistiinpano, rolling daily note tai otsikon alle. Päivittäisen muistiinpanon asetuksista katso <a href="/fi/blog/append-to-obsidian-daily-note-iphone/">lisää Obsidianin päivittäiseen muistiinpanoon</a>.</li>
+        <li><strong>Säilytä halutessasi ääni</strong> ja upota se muistiinpanoon Obsidian-syntaksilla, kuten <code>![[recording.m4a]]</code>.</li>
+        <li><strong>Lisää halutessasi puhujamerkinnät.</strong> Identify Speakers lisää nimettömiä, parhaan arvauksen mukaisia merkintöjä.</li>
+      </ol>
+      <h3>Jo olemassa olevan tiedoston tuonti</h3>
+      <p>iPhonella ja iPadilla käytä <strong>Tuo ääni tai video</strong>; Macilla käytä <strong>Import Audio…</strong>. Dokumentaation mukaan tuonnit hyväksyvät ääni- tai videotiedostot. Käytännössä se tarkoittaa muotoja, jotka Applen järjestelmäkehykset voivat avata, kuten M4A, MP3, WAV, MP4 ja MOV. Jos tallenteesi tuli Obsidianin tallentimesta, tarkista ensin sen tiedostopääte; tämä opas ei väitä, että jokainen Obsidianin toistama muoto voidaan tuoda. Vox.md ei lue tiedostoja vaultin sisältä itsestään: valitset tiedoston. Katso <a href="/fi/blog/transcribe-audio-file-mac/">litteroi äänitiedosto Macilla</a> Mac-vaiheita varten.</p>
+      <h3>Kenen kannattaa pysyä laajennuksessa</h3>
+      <ul>
+        <li><strong>Windows- tai Linux-käyttäjät.</strong> Vox.md toimii Apple-laitteilla ja Androidilla, ei Windowsilla tai Linuxilla.</li>
+        <li><strong>Kaikille, jotka haluavat tekstiä poistumatta Obsidianista.</strong> Vox.md ei anna live-litteraattia avoimeen Obsidian-muistiinpanoon, eikä se ole laajennus. Jos haluat litteroida vaultissasi jo olevia tiedostoja Obsidianin sisältä, katso yllä olevat laajennussivut.</li>
+      </ul>
+      <p>Vox.md:n Obsidian-kohtaiset asetukset jatkuvat kohdassa <a href="/fi/blog/offline-transcription-iphone-markdown/">offline-litterointi iPhonella</a>, <a href="/fi/blog/transcribe-meetings-mac-obsidian/">Macin palaverit Obsidianiin</a>, <a href="/fi/blog/obsidian-meeting-notes-template/">palaverimuistiinpanojen mallipohja</a> ja <a href="/fi/blog/record-and-transcribe-lectures/">luentojen tallennus</a>.</p>
+
+      <h2 id="privacy">Mikä poistuu laitteeltasi</h2>
+      <ul>
+        <li><strong>Pilvi-API-laajennus:</strong> ääni menee määrittämällesi API-palveluntarjoajalle kyseisen palveluntarjoajan ehdoilla.</li>
+        <li><strong>Paikallinen laajennus:</strong> sivunsa mukaan ääni käsitellään paikallisesti; kertaluonteinen mallilataus on verkkovaihe.</li>
+        <li><strong>Vox.md:</strong> litterointi tapahtuu laitteella, eikä tallennussisältöä lähetetä Vox.md-palvelimille. Kertaluonteinen mallilataus tulee Hugging Facesta suoraan tai FluidAudion kautta. Vox.md-näppäimistö ja sen Salli täysi käyttöoikeus -asetus eivät kuulu tähän työnkulkuun. Katso <a href="/fi/privacy">tietosuojakäytäntö</a>.</li>
+        <li><strong>Vaultin synkronointi:</strong> jos vaulttisi synkronoidaan iCloudin tai Obsidian Syncin kautta, kyseinen palvelu synkronoi litteraatin ja äänen, jos säilytit sen, omilla ehdoillaan.</li>
+      </ul>
+
+      <h2 id="faq">UKK</h2>
+      <h3>Litteroiko Obsidian ääntä itse?</h3>
+      <p>Kohta <a href="https://obsidian.md/help/plugins/audio-recorder">Audio recorderin ohjesivu</a> kuvaa vain tallennusta ja upottamista; se ei kuvaa mitään litterointia.</p>
+      <h3>Voinko litteroida iPhonella ilman API-avainta?</h3>
+      <p>Kyllä Vox.md:llä: litterointi tapahtuu iPhonella Automaattisella, Whisperillä tai Parakeetilla eikä tarvitse API-avainta. Katso <a href="/fi/blog/offline-transcription-iphone-markdown/">offline-litterointi iPhonella</a>.</p>
+      <h3>Minne Obsidian-tallenteet menevät?</h3>
+      <p>Vaulttiisi, asetuksesi ”Uusien liitteiden oletussijainti” mukaisesti. Oletus on vaultin juuri.</p>
+      <h3>Tarvitsenko Obsidian-laajennuksen Vox.md:tä varten?</h3>
+      <p>Ei. Vox.md kirjoittaa Markdown-tiedostoja valitsemaasi kansioon, ja Obsidian lukee ne.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Tallenna iPhonella tai Macilla, litteroi laitteella, tallenna vaultiisi.</h2>
+        <p>Määritä Route, tee lyhyt testitallenne ja avaa muistiinpano Obsidianissa. <a href="/fi/docs/">dokumentaatio</a> kattavat asennuksen.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_aa04426cc857">Lataa Vox.md ilmaiseksi</a></p>
+        <p>7 päivän ilmainen kokeilu kelpaaville tileille · tiliä ei tarvita</p>
+      </section>
+      <nav class="toc" aria-label="Aiheeseen liittyvät oppaat">
+        <div class="toc-title">Jatka</div>
+        <ul>
+          <li><a href="/fi/blog/voice-notes-to-obsidian-iphone/">Tallenna iPhonen äänimuistiinpanot Obsidianiin</a></li>
+          <li><a href="/fi/blog/transcribe-audio-file-mac/">Litteroi äänitiedosto Macilla</a></li>
+          <li><a href="/fi/compare/whisper-vs-parakeet/">Whisper vai Parakeet</a></li>
+          <li><a href="/fi/blog/obsidian-quick-capture-iphone/">iPhonen tallennustavat Obsidianiin</a></li>
+        </ul>
+      </nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/fi/">Etusivu</a></li>
+        <li><a href="/fi/docs/">Dokumentaatio</a></li>
+        <li><a href="/fi/blog/">Oppaat</a></li>
+        <li><a href="/fi/compare/">Vertaa</a></li>
+        <li><a href="/fi/privacy">Yksityisyys</a></li>
+        <li><a href="/fi/terms">Ehdot</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Tuki</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_aa04426cc857">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Pikatallennus paikallisille muistiinpanoille · Ei sisällön lähetyksiä.</div>
+    </div>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/obsidian-transcribe-audio/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-transcribe-audio/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-transcribe-audio/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-transcribe-audio/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-transcribe-audio/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-transcribe-audio/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-transcribe-audio/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/obsidian-transcribe-audio/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-transcribe-audio/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-transcribe-audio/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-transcribe-audio/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-transcribe-audio/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-transcribe-audio/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-transcribe-audio/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-transcribe-audio/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-transcribe-audio/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-transcribe-audio/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-transcribe-audio/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-transcribe-audio/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-transcribe-audio/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-transcribe-audio/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-transcribe-audio/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-transcribe-audio/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-transcribe-audio/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-transcribe-audio/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

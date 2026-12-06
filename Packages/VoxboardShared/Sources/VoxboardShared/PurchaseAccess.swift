@@ -187,3 +187,40 @@ public struct PurchaseRestoreDiagnostics: Codable, Equatable, Sendable {
         .joined(separator: " ")
     }
 }
+
+/// What Restore Purchases found. Every restore ends in one of these, and the
+/// store managers always show it (#307): a restore must never end silently.
+public enum PurchaseRestoreOutcome: Equatable, Sendable {
+    /// A purchase or subscription is active after the restore.
+    case restored
+    /// Nothing was found, but this TestFlight/sandbox build unlocks Unlimited
+    /// anyway. App Store purchases are not visible to beta builds.
+    case betaBuild
+    /// The App Store has no Vox.md Unlimited purchase for this account.
+    case nothingFound
+    /// Older access could not be verified yet; trying again may help.
+    case unverified
+    /// The App Store sync itself failed.
+    case failed(String)
+
+    public static func resolve(
+        foundEntitlements: Bool,
+        hasEntitledAccess: Bool,
+        isLegacyAccessClassificationPending: Bool,
+        hasBetaBuildAccess: Bool
+    ) -> PurchaseRestoreOutcome {
+        if foundEntitlements || (hasEntitledAccess && !isLegacyAccessClassificationPending) {
+            return .restored
+        }
+        if hasBetaBuildAccess { return .betaBuild }
+        return isLegacyAccessClassificationPending ? .unverified : .nothingFound
+    }
+
+    /// The outcome is good news; failures are also kept in `errorMessage`.
+    public var isSuccess: Bool {
+        switch self {
+        case .restored, .betaBuild: true
+        case .nothingFound, .unverified, .failed: false
+        }
+    }
+}

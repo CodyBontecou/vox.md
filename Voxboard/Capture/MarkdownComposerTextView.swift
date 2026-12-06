@@ -153,6 +153,9 @@ struct MarkdownComposerTextView: UIViewRepresentable {
     /// Room for chrome that floats over the top of the editor (the iPhone
     /// capture header): the text starts below it and scrolls up beneath it.
     var topContentInset: CGFloat = 0
+    /// Room for glass controls over the bottom of the editor; the text can
+    /// scroll beneath them and rests clear of them at its end.
+    var bottomContentInset: CGFloat = 0
     /// Extra room on a physical side edge (left/right only) for controls that
     /// float over the editor, like the phone route rail, so text and task
     /// boxes never sit beneath them.
@@ -206,6 +209,7 @@ struct MarkdownComposerTextView: UIViewRepresentable {
         )
         textView.keyboardDismissMode = .interactive
         textView.applyTopContentInset(topContentInset)
+        textView.applyBottomContentInset(bottomContentInset)
         textView.smartQuotesType = .no
         textView.smartDashesType = .no
         textView.smartInsertDeleteType = .no
@@ -243,6 +247,7 @@ struct MarkdownComposerTextView: UIViewRepresentable {
         (textView as? MarkdownComposerUITextView)?.showsRawMarkdown = showsRawMarkdown
         (textView as? MarkdownComposerUITextView)?.resolveEmbedURL = resolveEmbedURL
         textView.applyTopContentInset(topContentInset)
+        textView.applyBottomContentInset(bottomContentInset)
         applySideGutter(to: textView)
         defer { (textView as? MarkdownComposerUITextView)?.spokenWordRange = spokenWordRange }
 
@@ -539,6 +544,14 @@ extension UITextView {
     }
 }
 
+extension UITextView {
+    func applyBottomContentInset(_ bottom: CGFloat) {
+        guard abs(contentInset.bottom - bottom) > 0.5 else { return }
+        contentInset.bottom = bottom
+        verticalScrollIndicatorInsets.bottom = bottom
+    }
+}
+
 final class MarkdownComposerUITextView: UITextView {
     var toggleTask: ((Int) -> Void)?
     var contentHeightDidChange: ((CGFloat) -> Void)?
@@ -725,6 +738,8 @@ final class MarkdownComposerUITextView: UITextView {
     private var frontmatterBlock: MarkdownRichBlocks.Frontmatter?
     private var embedBlocks: [MarkdownRichBlocks.Embed] = []
     private var propertiesView: MarkdownPropertiesView?
+    /// The properties card starts collapsed; the toggle lives for this editor.
+    private var propertiesExpanded = false
     private var embedViews: [String: MarkdownRichCardView] = [:]
     private var imageAspectRatios: [String: CGFloat] = [:]
     /// Whether a `.mp4`/`.mov` embed has no video track, by path and
@@ -806,7 +821,7 @@ final class MarkdownComposerUITextView: UITextView {
                 revealedBlockLocations.insert(frontmatter.range.location)
             } else {
                 frontmatterBlock = frontmatter
-                hideBlock(frontmatter.range, reserving: MarkdownPropertiesView.height(for: frontmatter.properties))
+                hideBlock(frontmatter.range, reserving: MarkdownPropertiesView.height(for: frontmatter.properties, expanded: propertiesExpanded))
             }
         }
         for embed in MarkdownRichBlocks.embeds(in: string) where embed.kind != .audio {
@@ -891,13 +906,18 @@ final class MarkdownComposerUITextView: UITextView {
             let view = propertiesView ?? {
                 let view = MarkdownPropertiesView()
                 view.onTap = { [weak self] in self?.revealBlock(at: frontmatter.closingLineRange.location) }
+                view.onToggle = { [weak self] in
+                    guard let self else { return }
+                    self.propertiesExpanded.toggle()
+                    self.restyleMarkdown()
+                }
                 addSubview(view)
                 propertiesView = view
                 return view
             }()
-            view.configure(frontmatter.properties)
+            view.configure(frontmatter.properties, expanded: propertiesExpanded)
             view.isHidden = false
-            view.frame = CGRect(x: inset.left, y: y, width: width, height: MarkdownPropertiesView.height(for: frontmatter.properties))
+            view.frame = CGRect(x: inset.left, y: y, width: width, height: MarkdownPropertiesView.height(for: frontmatter.properties, expanded: propertiesExpanded))
         } else {
             propertiesView?.isHidden = true
         }

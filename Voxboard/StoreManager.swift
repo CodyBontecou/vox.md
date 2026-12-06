@@ -33,6 +33,9 @@ final class StoreManager {
     var isRestoring = false
     var errorMessage: String?
     private(set) var lastRestoreDiagnostics: PurchaseRestoreDiagnostics?
+    /// The result of the last Restore Purchases, shown to the person until
+    /// they dismiss it. Restore never ends without one (#307).
+    var restoreOutcome: PurchaseRestoreOutcome?
     /// True once this launch or restore newly unlocked premium for an owner of
     /// the original paid app. The root view thanks them, then clears it.
     var showsEarlySupporterUnlock = false
@@ -63,6 +66,7 @@ final class StoreManager {
     }
 
     func prepareForPurchases() async {
+        await refreshBetaBuildAccess()
         await verifyAppTransactionIfNeeded()
         await syncCurrentEntitlements()
         await loadProducts()
@@ -155,6 +159,21 @@ final class StoreManager {
         hasVerifiedAppTransaction = true
     }
 
+    // MARK: - TestFlight / Sandbox
+
+    /// TestFlight (sandbox) installs can't see App Store purchases, so they
+    /// unlock Unlimited for the launch (#307). Production and local StoreKit
+    /// (`.xcode`) installs keep the paywall. When the AppTransaction can't be
+    /// read, the current value stands (locked unless a check already passed).
+    private func refreshBetaBuildAccess() async {
+        guard let appTransaction = await Self.loadVerifiedAppTransaction(refresh: false) else { return }
+        let isBetaBuild = UsageTracker.isBetaBuild(environment: appTransaction.environment)
+        if isBetaBuild != usageTracker.hasBetaBuildAccess {
+            print("[StoreManager] Beta build access: \(isBetaBuild) (\(appTransaction.environment.rawValue))")
+        }
+        usageTracker.setBetaBuildAccess(isBetaBuild)
+    }
+
     /// The app's verified AppTransaction for this bundle, or nil when it can't
     /// be read or fails verification.
     private static func loadVerifiedAppTransaction(refresh: Bool) async -> AppTransaction? {
@@ -229,6 +248,8 @@ final class StoreManager {
         guard !isPurchasing, !isRestoring else { return }
         purchasingProductID = purchaseProduct.rawValue
         defer { purchasingProductID = nil }
+        // A new purchase replaces the last restore result, so its own errors show.
+        restoreOutcome = nil
         // Persisted access can be stale after reinstall, refund, or a Family
         // Sharing change. Verify and reconcile before deciding which price applies.
         await verifyAppTransactionIfNeeded()
@@ -298,25 +319,33 @@ final class StoreManager {
         guard !isRestoring, !isPurchasing else { return }
         isRestoring = true
         errorMessage = nil
+        restoreOutcome = nil
         defer { isRestoring = false }
 
         do {
             try await AppStore.sync()
+            await refreshBetaBuildAccess()
             await verifyAppTransactionIfNeeded(isRestore: true)
             let restoredProducts = await syncCurrentEntitlements()
-            let restored = !restoredProducts.isEmpty
-                || (usageTracker.hasUnlocked && !usageTracker.isLegacyAccessClassificationPending)
-
-            if restored {
+            let outcome = PurchaseRestoreOutcome.resolve(
+                foundEntitlements: !restoredProducts.isEmpty,
+                hasEntitledAccess: usageTracker.hasEntitledUnlimitedAccess,
+                isLegacyAccessClassificationPending: usageTracker.isLegacyAccessClassificationPending,
+                hasBetaBuildAccess: usageTracker.hasBetaBuildAccess
+            )
+            switch outcome {
+            case .restored, .betaBuild, .failed:
                 errorMessage = nil
-            } else {
-                errorMessage = usageTracker.isLegacyAccessClassificationPending
-                    ? String(localized: "Could not verify your previous purchase. Please try again.")
-                    : String(localized: "No Vox.md Unlimited purchase was found.")
+            case .unverified:
+                errorMessage = String(localized: "Could not verify your previous purchase. Please try again.")
+            case .nothingFound:
+                errorMessage = String(localized: "No Vox.md Unlimited purchase was found.")
             }
+            restoreOutcome = outcome
             await recordRestoreDiagnostics(syncSucceeded: true, syncError: nil)
         } catch {
             errorMessage = String(localized: "Restore failed: \(error.localizedDescription)")
+            restoreOutcome = .failed(error.localizedDescription)
             await recordRestoreDiagnostics(
                 syncSucceeded: false,
                 syncError: String(describing: type(of: error))

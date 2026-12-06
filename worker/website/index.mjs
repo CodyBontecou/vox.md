@@ -215,7 +215,7 @@ export function createWebsiteHandler(routes, data = {}) {
         return negotiated(new Response('# Page not found\n\nThe requested Vox.md page does not exist. Start with the [homepage](https://vox.isolated.tech/), [documentation](https://vox.isolated.tech/docs/), [sitemap](https://vox.isolated.tech/sitemap.xml), or [agent guide](https://vox.isolated.tech/llms.txt).\n', { status: 404 }), request, 'text/markdown; charset=utf-8');
       }
       if (/^\/api(?:\/|$)/.test(url.pathname) || request.headers.get('Accept')?.includes('application/json')) {
-        return problem(request, 404, 'resource_not_found', 'The requested resource does not exist. Vox.md is a local Apple app; this website publishes product information and documentation.');
+        return problem(request, 404, 'resource_not_found', 'The requested resource does not exist. Vox.md is a local app for Apple devices and Android; this website publishes product information and documentation.');
       }
     }
     return negotiated(response, request);
