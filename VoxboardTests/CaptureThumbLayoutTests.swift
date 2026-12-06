@@ -162,41 +162,44 @@ final class CaptureThumbLayoutTests: XCTestCase {
         )
     }
 
-    /// #236 on #252: the bottom bar's controls scroll as one strip. Speak
-    /// keeps the outer corner under the rail, and the rest mirrors with the
-    /// rail.
+    /// #280 on #236: Speak and Record new stay pinned in the thumb's corner
+    /// (#312) while the rest of the bottom bar scrolls, and "•••" holds the
+    /// far end, away from the thumb. The order mirrors with the rail.
     func testBottomBarStripOrderFollowsTheRail() {
         XCTAssertEqual(
             QuickCaptureView.thumbStripOrder(railIsTrailing: false),
-            [.speak, .recordNew, .hideKeyboard, .more, .divider, .pins]
+            [.speak, .recordNew, .pins, .divider, .more]
         )
         XCTAssertEqual(
             QuickCaptureView.thumbStripOrder(railIsTrailing: true),
-            [.pins, .divider, .more, .hideKeyboard, .recordNew, .speak]
+            [.more, .divider, .pins, .recordNew, .speak]
         )
         XCTAssertEqual(
             CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: true),
-            [.corner, .hideKeyboard, .more, .divider, .pins]
+            [.corner, .companion, .pins, .divider, .more]
         )
         XCTAssertEqual(
             CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: false),
-            [.pins, .divider, .more, .hideKeyboard, .corner]
+            [.more, .divider, .pins, .companion, .corner]
         )
     }
 
-    /// #312: Speak and Record new (the corner) are pinned outside the
-    /// scrolling strip, on either side, and never appear in it again.
-    func testCornerIsPinnedOutsideTheScrollingStrip() {
-        XCTAssertEqual(
-            CaptureEditorToolbar.scrollingSlots(placesControlsLeading: true),
-            [.hideKeyboard, .more, .divider, .pins]
-        )
-        XCTAssertEqual(
-            CaptureEditorToolbar.scrollingSlots(placesControlsLeading: false),
-            [.pins, .divider, .more, .hideKeyboard]
-        )
-        for leading in [true, false] {
-            XCTAssertFalse(CaptureEditorToolbar.scrollingSlots(placesControlsLeading: leading).contains(.corner))
-        }
+    /// #280, #312: only the pins scroll. Speak, Record new and "•••" (with
+    /// its divider) stay pinned at the ends, always on screen.
+    func testOnlyThePinsOfTheBottomBarScroll() {
+        let all: [CaptureEditorToolbar.WholeRowSlot] = [.corner, .companion, .pins, .divider, .more]
+        XCTAssertEqual(all.filter(CaptureEditorToolbar.wholeRowSlotScrolls), [.pins])
+    }
+
+    /// #303: the rail comes down to the bottom bar, past the attachments and
+    /// path line, instead of stopping above them.
+    func testRailComesDownToTheBottomBar() {
+        // Bar starts 90pt above the canvas bottom: the rail stops 4pt above it.
+        XCTAssertEqual(QuickCaptureView.thumbRailBottomInset(canvasHeight: 500, floorY: 410), 94)
+        // Not measured yet: the rail keeps its old small inset.
+        XCTAssertEqual(QuickCaptureView.thumbRailBottomInset(canvasHeight: 500, floorY: nil), Geist.Spacing.one)
+        XCTAssertEqual(QuickCaptureView.thumbRailBottomInset(canvasHeight: 0, floorY: 410), Geist.Spacing.one)
+        // A floor below the canvas never pushes the rail past its bottom.
+        XCTAssertEqual(QuickCaptureView.thumbRailBottomInset(canvasHeight: 500, floorY: 520), Geist.Spacing.one)
     }
 }

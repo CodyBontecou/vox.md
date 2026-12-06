@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="fi" dir="ltr" data-search-section="Osio" data-search-guide="Opas" data-search-empty="Ei osumia haulle ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tietosuojakäytäntö — Vox.md</title>
+  <meta name="description" content="Miten Vox.md käsittelee paikalliset tallennusluonnokset, Markdown-kohteet, liitteet, kertaluonteisen sijainnin, näppäimistösyötteen ja laitteella tapahtuvan äänilitteroinnin.">
+  <link rel="canonical" href="https://vox.isolated.tech/fi/privacy">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentaatio kielimalleille">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tietosuojakäytäntö — Vox.md">
+  <meta property="og:description" content="Tietosuojatiedot pikatallennukselle, kertaluonteiselle sijainnille, paikallisille Markdown-tiedostoille, liitteille, järjestelmälaajennuksille ja laitteella tapahtuvalle äänilitteroinnille.">
+  <meta property="og:url" content="https://vox.isolated.tech/fi/privacy">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/geist.css">
+  <link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json" title="Vox.md Public Information API">
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/privacy">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/privacy">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/privacy">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/privacy">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/privacy">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/privacy">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/privacy">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/privacy">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/privacy">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/privacy">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/privacy">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/privacy">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/privacy">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/privacy">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/privacy">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/privacy">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/privacy">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/privacy">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/privacy">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/privacy">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/privacy">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/privacy">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/privacy">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/privacy">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/privacy">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/privacy">
+<meta name="twitter:title" content="Tietosuojakäytäntö — Vox.md">
+<meta name="twitter:description" content="Miten Vox.md käsittelee paikalliset tallennusluonnokset, Markdown-kohteet, liitteet, kertaluonteisen sijainnin, näppäimistösyötteen ja laitteella tapahtuvan äänilitteroinnin.">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Tietosuojakäytäntö — Vox.md",
+  "description": "Miten Vox.md käsittelee paikalliset tallennusluonnokset, Markdown-kohteet, liitteet, kertaluonteisen sijainnin, näppäimistösyötteen ja laitteella tapahtuvan äänilitteroinnin.",
+  "url": "https://vox.isolated.tech/fi/privacy",
+  "inLanguage": "fi"
+}
+</script>
+</head>
+<body>
+
+<nav aria-label="Ensisijainen navigaatio">
+  <div class="nav-inner">
+    <a href="/fi/" class="logo" aria-label="Vox.md-etusivu">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/fi/docs/">Dokumentaatio</a></li>
+      <li><a href="/fi/blog/">Blogi</a></li>
+    </ul>
+    <div class="legal-tabs" aria-label="Oikeudelliset asiakirjat">
+      <a href="/fi/privacy" aria-current="page">Yksityisyys</a>
+      <a href="/fi/terms">Ehdot</a>
+    </div>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/privacy" lang="en" hreflang="en">English</a></li><li><a href="/ar/privacy" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/privacy" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/privacy" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/privacy" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/privacy" lang="es" hreflang="es">Español</a></li><li><a href="/fi/privacy" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/privacy" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/privacy" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/privacy" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/privacy" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/privacy" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/privacy" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/privacy" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/privacy" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/privacy" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/privacy" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/privacy" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/privacy" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/privacy" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/privacy" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/privacy" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/privacy" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/privacy" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/privacy" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+<main><p class="translation-notice">Tämä käännös on tarjolla mukavuussyistä. Englanninkielinen versio on ensisijainen mahdollisten ristiriitojen yhteydessä. <a href="/privacy" lang="en" hreflang="en">English</a></p>
+<div class="page-layout">
+  <nav class="side-nav" aria-label="Osiot">
+    <div class="side-nav-title">Osiot</div>
+    <ol>
+      <li><a href="#overview">Yleiskatsaus</a></li>
+      <li><a href="#information-we-do-not-collect">Tietoja, joita emme kerää</a></li>
+      <li><a href="#app-analytics">Sovellusanalytiikka ja aiemmat versiot</a></li>
+      <li><a href="#on-device-processing">Laitteella tapahtuva käsittely</a></li>
+      <li><a href="#keyboard-extension">Näppäimistölaajennus</a></li>
+      <li><a href="#microphone-usage">Mikrofonin käyttö</a></li>
+      <li><a href="#location-usage">Sijainnin käyttö</a></li>
+      <li><a href="#speech-models">Puhemallit</a></li>
+      <li><a href="#third-party-services">Kolmannen osapuolen palvelut</a></li>
+      <li><a href="#data-storage-deletion">Tietojen tallennus ja poisto</a></li>
+      <li><a href="#url-delivery">Valinnainen URL-toimitus</a></li>
+      <li><a href="#childrens-privacy">Lasten yksityisyys</a></li>
+      <li><a href="#changes-to-this-policy">Muutokset tähän käytäntöön</a></li>
+      <li><a href="#contact">Yhteystiedot</a></li>
+    </ol>
+  </nav>
+
+  <article class="legal-content">
+    <div class="page-eyebrow">Oikeudelliset · Yksityisyys</div>
+    <h1 class="page-title">Tietosuojakäytäntö</h1>
+    <p class="page-meta">Voimassa: 9. helmikuuta 2026 · Viimeksi päivitetty: 26. marraskuuta 2026</p>
+
+    <div class="callout" role="note" aria-label="Lyhyesti">
+      <span class="callout-label">Lyhyesti</span>
+      <p>Vox.md pitää tallennusluonnokset, liitteet, litteraatit ja muistiinpanoreitit laitteellasi. Se lähettää valmiit tiedostot vain valitsemiisi kohteisiin eikä koskaan lähetä tallennussisältöä Vox.md-palvelimille. Nykyiset versiot eivät lähetä mukautettua sovellusanalytiikkaa tai suorita mainonnan attribuutiota.</p>
+    </div>
+
+    <h2 id="overview">Yleiskatsaus</h2>
+    <p>Tämä tietosuojakäytäntö kuvaa, miten Vox.md (”me”, ”meidän” tai ”sovellus”) käsittelee tietoja, kun käytät iPhone-, iPad-, Mac- ja Apple Watch -sovelluksiamme, Android- ja Wear OS -sovelluksiamme sekä niiden näppäimistöjä, widgetejä, ruutuja ja muita laajennuksia. Ääni, litteraatit, näppäilyt, tallennusluonnokset, liitteet, viedyt tiedostosisällöt ja käyttäjän kirjoittama teksti käsitellään paikallisesti. Tiedostot kirjoitetaan vain valitsemiisi sijainteihin; valitsemasi tallennuspalvelu voi synkronoida kyseiset tiedostot omilla ehdoillaan.</p>
+
+    <h2 id="information-we-do-not-collect">Tietoja, joita emme kerää</h2>
+    <p>Vox.md ei kerää mitään seuraavista kehittäjälle, analytiikkaan, mainontaan tai seurantaan. Nykyiset versiot eivät lähetä käyttöönotto- tai ostovirta-analytiikkaa. Tallennussisältö poistuu laitteelta vain valitsemasi ominaisuuden kautta, kuten kirjoittamalla synkronoituun kansioon tai avaamalla karttapalvelun linkin, kuten alla kuvataan.</p>
+    <ul>
+      <li>Äänitallenteet tai äänidata</li>
+      <li>Litteroitu teksti tai litterointihistoria</li>
+      <li>Näppäilyt, kirjoitettu teksti tai näppäimistösyöte</li>
+      <li>Henkilötiedot, kuten nimesi, sähköpostiosoitteesi tai puhelinnumerosi</li>
+      <li>Sijaintitiedot kehittäjälle, analytiikkaan, mainontaan tai seurantaan</li>
+      <li>Valokuvat, skannaukset, luonnokset, ääni ja tiedostot, jotka valitset nimenomaisesti paikalliseen tallennukseen</li>
+      <li>Tiedostonimet, kansiopolut, mallipohjan teksti, viedyt muistiinpanojen sisällöt tai mallitiedostojen polut</li>
+      <li>Mainostunnisteet, raakojen IP-osoitteiden tallennus tai kolmannen osapuolen seurantatunnisteet</li>
+    </ul>
+
+    <h2 id="app-analytics">Sovellusanalytiikka ja aiemmat versiot</h2>
+    <p><strong>Nykyiset versiot</strong> (iOS ja iPadOS 3.0 ja uudemmat, macOS 3.0.4 ja uudemmat sekä nykyinen Android-sovellus) eivät kerää mukautettua käyttöanalytiikkaa, luo analytiikan asennustunnistetta, lähetä käyttöönotto- tai ostovirtatapahtumia tai suorita sovelluksen mainonnan attribuutiota. Päivityksessä ne poistavat poistetut paikalliset analytiikkatunnisteet ja lähettämättömät tapahtumajonot. Ostot ja välttämättömät palvelut toimivat edelleen.</p>
+    <p><strong>Aiemmat versiot</strong> saattoi lähettää asennukseen sidottuja käyttöönotto- ja ostovirtatapahtumia, kuten käyttöönottovaiheita, käyttöoikeuksien ja mallin asennuksen tilaa, tilausmuurin näyttökertoja sekä oston tai palautuksen tuloksia. Nämä olivat pseudonyymejä tietueita, eivät anonyymejä laskureita, eivätkä ne koskaan sisältäneet ääntä, litteraatteja, näppäilyjä, tiedostopolkuja tai muuta syöttämääsi sisältöä. Sovelluksen päivittäminen tai poistaminen ei poista tietueita, jotka palvelu on jo vastaanottanut. Ota meihin yhteyttä säilytetyistä tietueista.</p>
+
+    <h2 id="on-device-processing">Laitteella tapahtuva käsittely</h2>
+    <p>Kaikki ääni tekstiksi -litterointi tehdään kokonaan laitteellasi. Tuetuilla iOS 26 -laitteilla Automaattinen käyttää Applen järjestelmän hallinnoimaa Speech-kehystä. Voit myös valita paikalliset Whisper- tai Parakeet-mallilataukset. Androidilla litterointi käyttää laitteelle lataamiasi puhemalleja. Mikrofonilla tallennettu ääni käsitellään valitulla laitteella toimivalla taustajärjestelmällä, eikä sitä koskaan lähetetä verkkoyhteyden yli.</p>
+    <p>Jos otat nimenomaisesti käyttöön Tallennustekstin käsittelyn Routelle, kelvollinen kirjoitettu teksti, laitteella tehtävä tekstintunnistus ja äänilitteraatit voidaan siivota tai muotoilla paikallisesti Apple Intelligencella tai Androidilla valinnaisella laitteelle ladatulla kielimallilla. Käsittely palaa deterministiseen muotoiluun tai alkuperäiseen tekstiin, kun laitteella toimiva äly ei ole saatavilla. Vox.md ei lähetä tallennettua tekstiä palvelimilleen tai kolmannen osapuolen tekoäly-API:lle.</p>
+    <p>Litterointitulokset, tallennusluonnokset ja uudelleenyrityspyynnöt tallennetaan paikallisesti sovelluksen hiekkalaatikkosäiliöön ja jaettuun App Groupiin. Nämä tiedot ovat vain allekirjoitettujen Vox.md-sovelluskomponenttien, kuten sovelluksen, näppäimistön, widgetien ja jakolaajennuksen, käytettävissä. Mikään Vox.md-palvelu tai -palvelin ei pääse niihin.</p>
+
+    <h2 id="keyboard-extension">Näppäimistölaajennus</h2>
+    <p>Vox.md sisältää mukautetun näppäimistölaajennuksen, joka mahdollistaa ääni tekstiksi -syötteen kaikissa laitteesi sovelluksissa. Androidilla se on valinnainen syöttötapa, jonka otat käyttöön järjestelmäasetuksissa. Apple vaatii meitä ilmoittamaan seuraavat asiat näppäimistölaajennuksista:</p>
+    <ul>
+      <li><strong>Salli täysi käyttöoikeus vaaditaan nykyiselle näppäimistötyönkululle.</strong> Se antaa näppäimistön käyttää jaettua App Group -tilaa ja koordinoida tallennusta Vox.md-pääsovelluksen kanssa.</li>
+      <li>Vox.md ei käytä täyttä käyttöoikeutta näppäilyjen, sanellun tekstin, litteraattien tai mikrofonin äänen lähettämiseen, myymiseen tai analysoimiseen. Näppäimistö ei lähetä kyseistä sisältöä Vox.md:lle tai kolmannen osapuolen palvelimille.</li>
+      <li>Näppäimistölaajennus kommunikoi allekirjoitettujen Vox.md-sovelluskomponenttien kanssa laitteen jaetun App Group -säiliön kautta.</li>
+    </ul>
+
+    <h2 id="microphone-usage">Mikrofonin käyttö</h2>
+    <p>Vox.md pyytää mikrofonin käyttöoikeutta tallentaakseen ääntä äänilitterointia varten. Mikrofonin ääni on:</p>
+    <ul>
+      <li>Käsitellään paikallisesti Apple Speechillä tai valinnaisella ladatulla puhemallilla</li>
+      <li>Kirjoitetaan väliaikaisesti vain, kun paikallinen litterointi vaatii tiedoston</li>
+      <li>Ei koskaan lähetetä millekään palvelimelle, API:lle tai kolmannen osapuolen palvelulle</li>
+      <li>Poistetaan litteroinnin jälkeen, ellet erikseen määritä Routea säilyttämään ääntä tai lisäämään äänitallennetta tallennusluonnokseen</li>
+    </ul>
+
+    <h2 id="location-usage">Sijainnin käyttö</h2>
+    <p>Vox.md:ssä on kaksi erillistä sijaintiominaisuutta. Itsenäinen Nykyinen sijainti -toiminto Tallennuspalkissa pyytää yhden sijainnin ja lisää Google Maps -linkin paikalliseen luonnokseesi. Erikseen Nykyinen sijainti on oletuksena pois päältä ja sen voi ottaa käyttöön reitti kerrallaan iOS:ssä/iPadOS:ssä, jakovalikossa, Oikotiet-sovelluksessa ja intenteissä, ääni- ja näppäimistöohjatussa reittitallennuksessa, widgeteissä ja ohjaimissa, Markdowniin reititetyissä Apple Watch -tallennuksissa sekä Macilla. Reitti voi käyttää tätä yhtä otosta <code>{location}</code> entry-template-linkki ilman lisämetatietojen kirjoittamista; Kirjoita sijaintimetatiedot on erillinen valinnainen asetus. Pelkkä Watch-tallennus pysyy raakana ääniviennin Tiedostot-vientinä ilman Markdown-sijaintipintaa, eikä se pyydä sijaintia.</p>
+    <p>Käyttöön otettu reitti pyytää yhden alkuperäisen ajan sijainnin Lähetettäessä, kutsuttaessa tai tallennuksen pysäytyksessä tallennuslähteestä riippuen. Tarkka on oletus. Kaupunki-tarkkuus pyöristää leveys- ja pituusasteen kahteen desimaaliin ja poistaa kiinnostavien kohteiden nimet ennen tuloksen säilyttämistä; jokainen johdettu kenttä, mallipohjalinkki ja palveluntarjoajan linkki käyttää samoja yksityisyyden mukaan säädettyjä koordinaatteja. Vox.md ei seuraa sijaintia jatkuvasti, ei suorita taustasijaintiseurantaa, ei sisällytä sijaintia analytiikkaan tai lokeihin eikä lähetä sitä Vox.md-palvelimelle.</p>
+    <p>Jos käyttöön otetut metatiedot tarvitsevat paikan, kaupungin, alueen tai maan, Vox.md käyttää järjestelmän käänteistä geokooderia: Applen Apple-laitteilla ja Androidilla laitteesi tarjoamaa, usein Google Play -palveluita. Pelkkä tunnisteeseen perustuva Nykyinen sijainti ohittaa tämän haun. Palvelu on ilmainen eikä vaadi API-avainta, mutta voi tehdä verkkopyynnön Applelle tai Androidin geokooderin tarjoajalle niiden ehdoilla. Käänteisen geokoodauksen epäonnistuminen ei estä tallennusta; pelkät koordinaattimetatiedot pysyvät saatavilla. Vox.md voi muotoilla linkkejä Apple Mapsille, Google Mapsille ja OpenStreetMapille ottamatta yhteyttä kyseisiin palveluntarjoajiin. Vasta linkin avaaminen paljastaa sen tarkat tai pyöristetyt koordinaatit kyseiselle palveluntarjoajalle.</p>
+    <p>Jos sijainti ei ole saatavilla, interaktiiviset pinnat voivat yrittää uudelleen, peruuttaa, lähettää kerran ilman sijaintia tai tallentaa Lähetä aina ilman sijaintia -valinnan kyseiselle reitille; tallennetun toiminnan voi nollata reittiasetuksissa. Valvomattomat Kysy-pyynnöt säilyttävät alkuperäisen ajan ei-saatavuustuloksensa myöhempää päätöstä varten eivätkä koskaan hanki uudempaa sijaintia uudelleenyrityksen aikana. Odottavat ja epäonnistuneet pyynnöt voivat säilyttää jo yksityisyyden mukaan säädetyn tuloksen, jota paikallinen palautus tarvitsee. Kaikki Markdowniin kirjoitetut koordinaatit tulevat osaksi valitsemaasi muistiinpanoa, ja valitsemasi tiedostosynkronointipalvelu voi käsitellä kyseistä tiedostoa omilla ehdoillaan.</p>
+    <p>Määritysesimerkkejä ja tallennuslähteiden toimintaa varten katso <a href="/fi/docs/location/">Nykyinen sijainti, <code>{location}</code>, ja Metatiedot</a>.</p>
+
+    <h2 id="speech-models">Puhemallit</h2>
+    <p>Vox.md ei sisällä puhemallien painoja. Applen tukemia kieliresursseja hallinnoi iOS. Valinnaiset puhe-, äänitauko- ja tekstinsiivousmallien lataukset alkavat vasta, kun valitset ne, ja ne tallennetaan paikallisesti laitteellesi. Mallin valmisteluun tai lataamiseen ei tarvita tiliä tai henkilötietoja.</p>
+
+    <h2 id="third-party-services">Kolmannen osapuolen palvelut</h2>
+    <p>Vox.md ei integroidu kolmannen osapuolen analytiikka-SDK:ihin, mainosverkostoihin, kaatumisraportointi-SDK:ihin tai sovellusten väliseen seurantaan. Käyttäjän aloittamat mallilataukset ottavat yhteyden Hugging Facen isännöimään mallijakeluinfrastruktuuriin, joko suoraan tai FluidAudion kautta, tai Androidilla Alpha Cepheihin Vosk-puhemalleja varten. Mallipyynnöt eivät koskaan sisällä tallennusluonnoksia, kirjoitettua tekstiä, ääntä, litteraatteja, liitteitä, tiedostopolkuja tai sijaintia, mutta palveluntarjoaja voi saada tavallisia HTTPS-yhteystietoja ja pyydetyn mallin tunnisteen omilla ehdoillaan.</p>
+    <p>Tallennuseditori pyytää innoittavia lainauksia eristä palvelusta <a href="https://zenquotes.io/">ZenQuotes-API</a> ja kiertää niitä laitteen välimuistista. Nämä pyynnöt eivät koskaan sisällä tallennusluonnoksia, kirjoitettua tekstiä, ääntä, liitteitä, tiedostopolkuja, sijaintia, asennustunnisteita tai analytiikkaa. Kuten mikä tahansa HTTPS-palvelu, ZenQuotes voi saada teknisiä yhteystietoja, kuten IP-osoitteen ja user agentin, omien ehtojensa mukaisesti. Poistettu sovellusanalytiikkapalvelu on erillinen näistä toiminnallisista pyynnöistä.</p>
+    <p>Tämä verkkosivusto, sovelluksista erillään, käyttää Cloudflare Web Analyticsia sivunäyttöjen laskemiseen. Se ei aseta tähän evästeitä eikä seuraa sinua muilla sivustoilla; Cloudflare käsittelee vierailutiedot omilla ehdoillaan.</p>
+
+    <h2 id="url-delivery">Valinnainen URL-toimitus</h2>
+    <p>Jos otat URL-toimituksen käyttöön Routella, Vox.md lähettää JSON-sisällön valitsemaasi päätepisteeseen, kun lähetät tallennuksen. Asetuksistasi riippuen se voi sisältää tallennetun tekstin, litteraatin, siivotun tekstin, päivämäärät ja määritetyt metatiedot. Tarkista kohde ennen arkaluonteisen sisällön lähettämistä; vastaanottajan yksityisyys-, säilytys- ja turvallisuusehdot pätevät. URL-toimitus on oletuksena pois päältä ja erillinen paikallisesta litteroinnista.</p>
+    <p>Päätepisteiden tunnistetiedot säilytetään laitteen Keychainissa Apple-laitteilla ja salataan Android Keystorella Androidilla. Epäonnistuneet toimitukset pysyvät laitteella, kunnes yrität uudelleen tai hylkäät ne URL-toimituksissa. Pelkkä HTTP on vain luotetuille paikallisille päätepisteille, jotka erikseen sallit; käytä HTTPS:ää etäpäätepisteille.</p>
+
+    <h2 id="data-storage-deletion">Tietojen tallennus ja poisto</h2>
+    <p>Tallennussisältö ja paikalliset sovellustiedot — mukaan lukien litterointihistoria, tallennusluonnokset, valmistellut liitteet, ladatut mallit, mallipohjat, asetukset ja ilmaiskäytön tietueet — tallennetaan paikallisesti laitteellesi tai tiedostokohteeseen, jonka nimenomaisesti valitset. Sisällötön onnistuneiden tallennusten kirjanpito sisältää vain määrän ja satunnaiset tunnisteet enintään kymmenelle onnistuneelle pyynnölle, mikä estää uudelleenyritysten veloittamisen kahdesti paikallisten sovellustietojen säilyessä. Se ei sisällä tallennettua tekstiä, tiedostonimiä, kohteita tai liitemetatietoja, sitä ei koskaan tallenneta järjestelmän Keychainiin, eikä sitä koskaan lähetetä Vox.md:lle.</p>
+    <p>Ennen tätä käytäntömuutosta julkaistut versiot ovat saattaneet jättää järjestelmän Keychainiin inertin, sisällöttömän ilmaiskäyttökohteen. Nykyiset versiot eivät käytä sitä kohdetta; sen voi poistaa Keychain Accessilla vaikuttamatta tallennuksiin, litteraatteihin tai ostoihin.</p>
+    <p>Paikallinen Viimeisimmät tallennukset -luettelo sisältää vain toimituksen metatiedot: lopputuloksen, lähteen, Route-tunnisteen ja näyttönimen, kohteen tunnisteen ja näyttönimen, suhteellisen muistiinpanopolun, liitteiden määrän, aikaleimat ja karkean virheluokan. Se ei koskaan kahdenna muistiinpanotekstiä, linkkejä, koordinaatteja, sijaintinimiä tai mallipohjia, kirjanmerkkejä, absoluuttisia polkuja tai liitteiden tiedostonimiä. Odottavat ja epäonnistuneet tallennukset säilyttävät vain paikalliseen palautukseen tarvittavan sisällön, joka voi sisältää jo yksityisyyden mukaan säädetyn sijaintiotoksen tai pysyvän ei-saatavuustuloksen. Onnistuneen toimituksen jälkeen palautettava tallennuspyyntö korvataan välittömästi pelkän tunnisteen ja aikaleiman sisältävällä hautakivellä; valmiit Watch-jonon kohteet puhdistetaan samoin, ja päivitykset siivoavat vanhat valmiit pyynnöt.</p>
+    <p>Voit poistaa paikallisesti tallennetun käyttäjäsisällön ja asetukset:</p>
+    <ul>
+      <li>Yksittäisten litterointien poistaminen tai Viimeisimmät tallennukset -metatietojen tyhjentäminen sovelluksen historianäkymistä</li>
+      <li>Ladattujen mallien poistaminen Asetuksista</li>
+      <li>Vox.md:n ja sen paikallisten sovellustietojen poistaminen. Tämä poistaa paikallisen kopion; oston palauttaminen ei palauta poistettua sisältöä. Se ei peruuta tilausta eikä nollaa aloitustarjouksen kelpoisuutta, jonka päättävät Apple ja Google Play. Androidilla se nollaa myös ilmaisen käyttöosuuden. Kelpaavat ostot ovat palautettavissa Applelta tai Google Playstä.</li>
+    </ul>
+
+    <h2 id="childrens-privacy">Lasten yksityisyys</h2>
+    <p>Vox.md ei tietoisesti kerää henkilötietoja keneltäkään, mukaan lukien alle 13-vuotiailta lapsilta. Nykyiset versiot eivät kerää mukautettua sovellusanalytiikkaa. Ota meihin yhteyttä, jos uskot lapsen antaneen henkilötietoja palvelulle, jota hallitsemme.</p>
+
+    <h2 id="changes-to-this-policy">Muutokset tähän käytäntöön</h2>
+    <p>Voimme päivittää tätä tietosuojakäytäntöä aika ajoin. Muutokset näkyvät tällä sivulla päivitetyllä ”Viimeksi päivitetty” -päivämäärällä.</p>
+
+    <h2 id="contact">Yhteystiedot</h2>
+    <p>Jos sinulla on kysyttävää tai huolenaiheita tästä tietosuojakäytännöstä, ota meihin yhteyttä:</p>
+    <p><strong>Sähköposti:</strong> <a href="mailto:codybontecou@gmail.com">codybontecou@gmail.com</a></p>
+
+  </article>
+</div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/fi/developers">Kehittäjät</a></li>
+        <li><a href="/fi/about">Tietoa</a></li>
+        <li><a href="/fi/contact">Yhteystiedot</a></li>
+        <li><a href="/fi/">Etusivu</a></li>
+        <li><a href="/fi/docs/">Dokumentaatio</a></li>
+        <li><a href="/fi/blog/">Blogi</a></li>
+        <li><a href="/fi/privacy" aria-current="page">Yksityisyys</a></li>
+        <li><a href="/fi/terms">Ehdot</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Tuki</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · <a href="https://isolated.tech/">Isolated Tech</a></div>
+    </div>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/privacy" lang="en" hreflang="en">English</a></li><li><a href="/ar/privacy" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/privacy" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/privacy" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/privacy" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/privacy" lang="es" hreflang="es">Español</a></li><li><a href="/fi/privacy" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/privacy" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/privacy" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/privacy" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/privacy" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/privacy" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/privacy" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/privacy" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/privacy" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/privacy" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/privacy" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/privacy" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/privacy" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/privacy" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/privacy" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/privacy" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/privacy" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/privacy" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/privacy" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<script src="/site.js" defer></script>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  function checkAnalyticsGate() {
+    fetch('https://img-host.costream.workers.dev/analytics-gate', {
+      cache: 'no-store',
+      priority: 'low',
+      mode: 'cors',
+      credentials: 'omit'
+    })
+      .then(function (response) {
+        return response.ok ? response.json() : { track: false };
+      })
+      .then(function (gate) {
+        if (gate && gate.track) {
+          loadCloudflareBeacon();
+        }
+      })
+      .catch(function () {
+        // Fail closed so excluded IPs are not accidentally tracked.
+      });
+  }
+
+  // Analytics must not compete with the content visitors came to read.
+  function scheduleAnalytics() {
+    requestAnimationFrame(function () {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(checkAnalyticsGate, { timeout: 2000 });
+      } else {
+        setTimeout(checkAnalyticsGate, 0);
+      }
+    });
+  }
+
+  if (document.readyState === 'complete') {
+    scheduleAnalytics();
+  } else {
+    window.addEventListener('load', scheduleAnalytics, { once: true });
+  }
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

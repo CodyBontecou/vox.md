@@ -265,3 +265,80 @@ final class LiveNoteAttachmentTests: XCTestCase {
         XCTAssertTrue(saved.contains("![[whiteboard 2.png]]"), saved)
     }
 }
+
+/// #303: a new note holding only a photo is written to the vault without
+/// typing, and Save writes a new note at once.
+@MainActor
+final class LiveNoteNewNoteSaveTests: XCTestCase {
+    private func makeModel() async throws -> (QuickCaptureViewModel, URL, URL, () -> Void) {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let vault = root.appendingPathComponent("vault")
+        try FileManager.default.createDirectory(at: vault.appendingPathComponent("Inbox"), withIntermediateDirectories: true)
+        let destination = CaptureDestination(
+            name: "Inbox", rootBookmark: try vault.bookmarkData(), rootName: "Vault",
+            noteTarget: .newNote(pathTemplate: "Inbox/{title}.md")
+        )
+        try await CaptureLibraryStore(fileURL: root.appendingPathComponent(AppConstants.captureLibraryFilename))
+            .save(CaptureLibraryEnvelope(destinations: [destination], defaultDestinationID: destination.id))
+        let suite = "LiveNoteNewSave." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        let model = QuickCaptureViewModel(captureRootURL: root, defaults: defaults, pipeline: CapturePipeline())
+        model.liveNotesEnabled = true
+        await model.load()
+        return (model, root, vault, {
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: root)
+        })
+    }
+
+    private func waitForLiveNote(_ model: QuickCaptureViewModel, timeout: Duration = .seconds(10)) async {
+        let deadline = ContinuousClock.now + timeout
+        while model.liveNote == nil, ContinuousClock.now < deadline {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+    }
+
+    private func vaultNotes(_ vault: URL) throws -> [URL] {
+        try FileManager.default.contentsOfDirectory(at: vault.appendingPathComponent("Inbox"), includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "md" }
+    }
+
+    func testAttachmentDelayIsShortUnlessTheRouteWaitsForAI() {
+        XCTAssertLessThan(QuickCaptureViewModel.attachmentFirstSaveDelay(processesWithAI: false), .seconds(1))
+        XCTAssertEqual(QuickCaptureViewModel.attachmentFirstSaveDelay(processesWithAI: true), .seconds(4))
+    }
+
+    func testPhotoOnlyNewNoteIsWrittenWithoutTyping() async throws {
+        let (model, root, vault, cleanUp) = try await makeModel()
+        defer { cleanUp() }
+        XCTAssertNil(model.liveNote)
+        XCTAssertFalse(model.canSaveNewLiveNoteNow, "nothing to save yet")
+
+        let photo = root.appendingPathComponent("receipt.png")
+        try Data([0x89, 0x50, 0x4E, 0x47]).write(to: photo)
+        _ = await model.stageFile(at: photo, contentTypeIdentifier: "public.png", embedAsImage: true, describeImageImmediately: false)
+
+        await waitForLiveNote(model)
+        XCTAssertNotNil(model.liveNote, "the photo alone saves the new note")
+        let notes = try vaultNotes(vault)
+        XCTAssertEqual(notes.count, 1)
+        let saved = try String(contentsOf: try XCTUnwrap(notes.first), encoding: .utf8)
+        XCTAssertTrue(saved.contains("receipt"), saved)
+        XCTAssertFalse(model.canSaveNewLiveNoteNow, "an open note autosaves; no Save")
+    }
+
+    func testSaveWritesATypedNewNoteAtOnce() async throws {
+        let (model, _, vault, cleanUp) = try await makeModel()
+        defer { cleanUp() }
+        model.draft.text = "Groceries for Sunday"
+        XCTAssertTrue(model.canSaveNewLiveNoteNow)
+
+        await model.saveNewLiveNoteNow()
+
+        XCTAssertNotNil(model.liveNote)
+        let notes = try vaultNotes(vault)
+        XCTAssertEqual(notes.count, 1)
+        let saved = try String(contentsOf: try XCTUnwrap(notes.first), encoding: .utf8)
+        XCTAssertTrue(saved.contains("Groceries for Sunday"), saved)
+    }
+}

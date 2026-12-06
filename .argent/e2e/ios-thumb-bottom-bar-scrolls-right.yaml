@@ -1,29 +1,39 @@
-# Thumb layout (phone), #236 + #312, rail on the right: the mirror of
-# ios-thumb-bottom-bar-scrolls.yaml. Speak and Record new stay pinned in the
-# bottom-right corner, outside the scroll view; the strip (pins, divider,
-# "•••") opens on its trailing end beside them and scrolls the other way.
-# A swipe that starts on Speak must not start a recording.
+# Thumb layout (phone), #312 on #280, #236, rail on the right: Speak is pinned in
+# the bottom-right corner and "•••" (with its divider) at the left end of the
+# bar; only the strip between them scrolls:
+# "•••", divider | pins | Record new, Speak
+# The strip opens on Speak's end. Swiping it either way leaves Speak and "•••"
+# on screen and never starts a recording.
+# The mirror of ios-thumb-bottom-bar-scrolls.yaml.
 #
-# Prerequisites: iOS simulator (iPhone-size, the strip must be wider than
-#   what the corner leaves: "•••" + the demo route's 7 pins) with a DEBUG
-#   build of Vox.md (bontecou.Voxboard) installed and microphone permission
-#   granted (`xcrun simctl privacy <udid> grant microphone bontecou.Voxboard`).
+# #312: Record new is pinned beside Speak, so it stays visible at both ends
+# of the strip, not only once the strip is scrolled home.
+#
+# Prerequisites: iOS simulator (iPhone-size, the strip must be wider than the
+#   room between Speak and "•••": Record new + the demo route's 6 pins) with
+#   a DEBUG build of Vox.md (bontecou.Voxboard) installed and microphone
+#   permission granted
+#   (`xcrun simctl privacy <udid> grant microphone bontecou.Voxboard`).
 #   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault and opens
 #   its "Project sync" note, so Record new shows beside Speak.
 # Side effects: one more "Project sync" entry in today's Meetings note per run
 #   (demo seed). No recording is made.
-# Selectors: the swipes are raw coordinates along the bottom bar (y 0.905,
-#   the chips' row); each one is followed by visibility checks on stable ids:
-#   the first pin (capture_quick_action_timestamp) shows only once the strip
-#   has scrolled to its start, and Speak and Record new
-#   (capture_voice_recording, capture_speak_record_new_note) must stay
-#   visible throughout.
+# Selectors: the swipes are raw coordinates along the strip (y 0.905, the
+#   chips' row, clear of Speak and "•••") because the strip is a scroll area
+#   with no tappable target of its own. Each swipe is followed by visibility
+#   checks on stable ids: Speak (capture_voice_recording) and "•••"
+#   (capture_quick_actions_more) stay visible, Record new
+#   (capture_speak_record_new_note) is back after scrolling home, and no
+#   recording dock (capture_recording_stop_send) appears. Clipped scroll
+#   content keeps its accessibility frame, so how far the strip moved is
+#   shown in the run's screenshots, not asserted.
 version: 2
 requires:
   platform: ios
 steps:
   - echo: Launch Vox.md (DEBUG) with the demo vault, thumb layout, rail on the
-      right. Expect Speak at the end of the bottom bar
+      right. Expect Speak in the bottom-right corner, "•••" at the left end
+      and Record new beside Speak
   - launch:
       native: bontecou.Voxboard
       ios:
@@ -49,43 +59,38 @@ steps:
       timeoutMs: 15000
   - tool: await-ui-element
     args:
-      condition: hidden
+      condition: visible
       selector:
-        identifier: capture_quick_action_timestamp
-      timeoutMs: 3000
-  - echo: Swipe starting on Speak. Expect no recording dock
-  - tool: gesture-swipe
-    args: { fromX: 0.85, fromY: 0.905, toX: 1.0, toY: 0.905, durationMs: 300, momentum: false }
+        identifier: capture_quick_actions_more
+      timeoutMs: 5000
   - await: { idle: true }
-  - tool: await-ui-element
-    args:
-      condition: hidden
-      selector:
-        identifier: capture_recording_stop_send
-      timeoutMs: 3000
-  - echo: Swipe the strip right to its start. Expect the first pin (Insert
-      timestamp) to show while Speak and Record new stay in their corner
+  - echo: Scroll the strip toward "•••". Expect Speak and "•••" to stay put
+      and no recording dock
   - tool: run-sequence
     args:
       steps:
         - tool: gesture-swipe
-          args: { fromX: 0.1, fromY: 0.905, toX: 0.55, toY: 0.905, durationMs: 300 }
+          args: { fromX: 0.25, fromY: 0.905, toX: 0.75, toY: 0.905, durationMs: 300 }
         - tool: gesture-swipe
-          args: { fromX: 0.1, fromY: 0.905, toX: 0.55, toY: 0.905, durationMs: 300 }
-        - tool: gesture-swipe
-          args: { fromX: 0.1, fromY: 0.905, toX: 0.55, toY: 0.905, durationMs: 300 }
+          args: { fromX: 0.25, fromY: 0.905, toX: 0.75, toY: 0.905, durationMs: 300 }
   - await: { idle: true }
-  - tool: await-ui-element
-    args:
-      condition: visible
-      selector:
-        identifier: capture_quick_action_timestamp
-      timeoutMs: 5000
   - tool: await-ui-element
     args:
       condition: visible
       selector:
         identifier: capture_voice_recording
+      timeoutMs: 3000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 3000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_recording_stop_send
       timeoutMs: 3000
   - tool: await-ui-element
     args:
@@ -93,25 +98,37 @@ steps:
       selector:
         identifier: capture_speak_record_new_note
       timeoutMs: 3000
-  - echo: Swipe the strip back left. Expect the first pin to scroll off again
-      and Speak still in its corner
+  - echo: Scroll the strip back. Expect Record new still beside Speak, "•••"
+      still in place
   - tool: run-sequence
     args:
       steps:
         - tool: gesture-swipe
-          args: { fromX: 0.55, fromY: 0.905, toX: 0.05, toY: 0.905, durationMs: 300 }
+          args: { fromX: 0.7, fromY: 0.905, toX: 0.2, toY: 0.905, durationMs: 300 }
         - tool: gesture-swipe
-          args: { fromX: 0.55, fromY: 0.905, toX: 0.05, toY: 0.905, durationMs: 300 }
+          args: { fromX: 0.7, fromY: 0.905, toX: 0.2, toY: 0.905, durationMs: 300 }
   - await: { idle: true }
   - tool: await-ui-element
     args:
-      condition: hidden
+      condition: visible
       selector:
-        identifier: capture_quick_action_timestamp
+        identifier: capture_speak_record_new_note
       timeoutMs: 5000
   - tool: await-ui-element
     args:
       condition: visible
       selector:
         identifier: capture_voice_recording
+      timeoutMs: 3000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 3000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_recording_stop_send
       timeoutMs: 3000

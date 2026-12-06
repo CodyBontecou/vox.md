@@ -75,13 +75,16 @@ struct CaptureEditorToolbar: View {
     /// the leading corner, so the row mirrors and puts Hide keyboard and
     /// "•••" next to it, with the divider and the pins after them.
     var placesControlsLeading = false
-    /// Thumb layout: the bottom bar's corner controls (Speak, Record new).
-    /// With one set, Hide keyboard, "•••" and the pins scroll sideways as
-    /// one strip (#236) while the corner stays pinned outside it (#312).
-    /// Leading or trailing follows `placesControlsLeading`, so the corner
-    /// sits next to "•••" and Hide keyboard as in #252's mirrored row.
+    /// Thumb layout: the bottom bar's corner controls (Speak, with Record new
+    /// as its companion). Both stay pinned on the thumb's side, outside the
+    /// scrolling strip, so Record is always on screen (#312); "•••" holds
+    /// the opposite end (#280) and only the pins scroll sideways (#236).
+    /// Leading or trailing follows `placesControlsLeading`.
     var cornerAccessory: CaptureViewSection? = nil
-    /// Lifts the pins, "•••" and Hide keyboard so their discs line up with
+    /// Rides at the near end of the scrolling strip, next to the corner
+    /// (Record new, or Save while the vault is offline).
+    var cornerCompanion: CaptureViewSection? = nil
+    /// Lifts the pins and "•••" so their discs line up with
     /// the corner's buttons when those carry a caption underneath.
     var accessoryCaptionInset: CGFloat = 0
 
@@ -247,6 +250,13 @@ struct CaptureEditorToolbar: View {
         }
     }
 
+    /// Side inset of the bar. The classic layout's action bar below it insets
+    /// by `Geist.Spacing.four`, so the row matches it and the edges line up
+    /// while the keyboard is up; the thumb layout lines up with the rail.
+    private var barEdgeInset: CGFloat {
+        usesRingedControls ? Geist.Spacing.two : Geist.Spacing.four
+    }
+
     /// The row everywhere but the thumb layout's bottom bar: only the pins
     /// scroll; "•••" (and Hide keyboard) stay put beside them (#252 order).
     private var standardRow: some View {
@@ -264,62 +274,66 @@ struct CaptureEditorToolbar: View {
             }
         }
         .frame(height: rowHeight)
-        .padding(.leading, isInline ? 0 : 8)
-        .padding(.trailing, isInline ? 0 : 8)
+        .padding(.horizontal, isInline ? 0 : barEdgeInset)
         .padding(.vertical, isInline ? 0 : (usesRingedControls ? 5 : 8))
         // Same page black as the resting row, so the bar doesn't change
         // colour when the keyboard comes up.
         .background(showsBand ? Geist.bg : Color.clear)
     }
 
-    // MARK: Whole-row strip (thumb layout, #236)
+    // MARK: Whole-row strip (thumb layout, #236, #280)
 
     enum WholeRowSlot: Equatable {
-        case corner, hideKeyboard, more, divider, pins
+        case corner, companion, more, divider, pins
     }
 
-    /// The strip's order: #252's row with the corner on the side that faces
-    /// it. Rail on the left: corner, Hide keyboard, "•••", divider, pins.
-    /// Rail on the right: the mirror image.
+    /// The bar's order, start to end. The corner (Speak) holds the thumb's
+    /// side and "•••" the opposite end, both pinned; the divider stays with
+    /// "•••". Only the slots between them scroll (#280). The corner's companion
+    /// (Record new) sits next to Speak. Hide keyboard is in the rail (#303).
+    /// Rail on the left: corner, companion, pins, divider,
+    /// "•••". Rail on the right: the mirror image.
     static func wholeRowSlots(placesControlsLeading: Bool) -> [WholeRowSlot] {
-        placesControlsLeading
-            ? [.corner, .hideKeyboard, .more, .divider, .pins]
-            : [.pins, .divider, .more, .hideKeyboard, .corner]
+        let thumbFirst: [WholeRowSlot] = [.corner, .companion, .pins, .divider, .more]
+        return placesControlsLeading ? thumbFirst : thumbFirst.reversed()
     }
 
-    /// What scrolls: every slot but the pinned corner (#312).
-    static func scrollingSlots(placesControlsLeading: Bool) -> [WholeRowSlot] {
-        wholeRowSlots(placesControlsLeading: placesControlsLeading).filter { $0 != .corner }
+    /// Whether a slot rides in the scrolling strip. Speak and Record new
+    /// (#312), the divider and "•••" (#280) stay put at the bar's ends;
+    /// only the pins scroll.
+    static func wholeRowSlotScrolls(_ slot: WholeRowSlot) -> Bool {
+        switch slot {
+        case .corner, .companion, .divider, .more: false
+        case .pins: true
+        }
     }
 
-    private var wholeRowControlSlots: [WholeRowSlot] {
-        Self.scrollingSlots(placesControlsLeading: placesControlsLeading)
-    }
-
-    /// The corner (Speak, Record new) is pinned in its corner, outside the
-    /// scroll view (#312): it never scrolls and is never scrolled off. Only
-    /// Hide keyboard, "•••", the divider and the pins share the rest of the
-    /// width. When those are wider than what is left they scroll, opening
-    /// on the end beside the corner; when they fit they span it as the row
-    /// did before, with the gap after the pins.
+    /// Speak and Record new are pinned on the thumb's side and "•••" at the
+    /// other end, all always on screen (#280, #312). Only the pins between
+    /// them scroll (#236) when wider than the room left; the strip opens on
+    /// the thumb's end.
     private func wholeRowStrip(corner: CaptureViewSection) -> some View {
-        HStack(alignment: .bottom, spacing: 0) {
+        HStack(alignment: .bottom, spacing: Geist.Spacing.two) {
             if placesControlsLeading {
                 pinnedCorner(corner)
+            } else {
+                staticMoreControls
             }
             ViewThatFits(in: .horizontal) {
-                wholeRowControls(fillsWidth: true)
+                scrollingRow(fillsWidth: true)
                 ScrollView(.horizontal, showsIndicators: false) {
-                    wholeRowControls(fillsWidth: false)
+                    scrollingRow(fillsWidth: false)
                 }
-                .defaultScrollAnchor(placesControlsLeading ? .leading : .trailing)
+                .modifier(KeepsNearEndInView(anchor: placesControlsLeading ? .leading : .trailing))
+                .accessibilityIdentifier("capture_bottom_bar_strip")
             }
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("capture_bottom_bar_scroll")
-            if !placesControlsLeading {
+            if placesControlsLeading {
+                staticMoreControls
+            } else {
                 pinnedCorner(corner)
             }
         }
+        .padding(.horizontal, Geist.Spacing.two)
         // Contain first: an id set on the container alone would replace the
         // ids of Speak, Record new and "•••" inside it.
         .accessibilityElement(children: .contain)
@@ -327,51 +341,53 @@ struct CaptureEditorToolbar: View {
         .background(showsBand ? Geist.bg : Color.clear)
     }
 
-    /// Speak and Record new at their natural size, padded off the screen
-    /// edge; the scrolling part gives way to them, never the reverse.
+    /// Speak and Record new at their natural size; the strip gives way to
+    /// them, never the reverse (#312).
     private func pinnedCorner(_ corner: CaptureViewSection) -> some View {
-        corner
-            .fixedSize()
-            .padding(placesControlsLeading ? .leading : .trailing, Geist.Spacing.two)
-            .padding(placesControlsLeading ? .trailing : .leading, Geist.Spacing.one)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("capture_bottom_bar_pinned")
-            .layoutPriority(1)
+        HStack(alignment: .bottom, spacing: Geist.Spacing.two) {
+            if placesControlsLeading {
+                corner
+                if let cornerCompanion { cornerCompanion }
+            } else {
+                if let cornerCompanion { cornerCompanion }
+                corner
+            }
+        }
+        .fixedSize()
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("capture_bottom_bar_pinned")
+        .layoutPriority(1)
     }
 
-    /// The scrolling part. Its far end pads its own margin, so the controls
-    /// scroll out to the screen edge rather than being clipped short of it.
-    private func wholeRowControls(fillsWidth: Bool) -> some View {
+    /// "•••" and its divider, pinned at the end of the bar away from Speak.
+    private var staticMoreControls: some View {
         HStack(spacing: 6) {
-            ForEach(wholeRowControlSlots, id: \.self) { slot in
-                wholeRowControl(slot, fillsWidth: fillsWidth)
+            if placesControlsLeading {
+                rowDivider
+                moreButton
+            } else {
+                moreButton
+                rowDivider
             }
         }
         .frame(height: rowHeight)
-        // Only the controls get the band's vertical padding, so Speak
-        // sits as low and the bar stays as tall as the row it replaced.
         .padding(.vertical, usesRingedControls ? 5 : 8)
         .padding(.bottom, accessoryCaptionInset)
-        .padding(.horizontal, Geist.Spacing.one)
-        .padding(placesControlsLeading ? .trailing : .leading, Geist.Spacing.one)
     }
 
-    @ViewBuilder
-    private func wholeRowControl(_ slot: WholeRowSlot, fillsWidth: Bool) -> some View {
-        switch slot {
-        case .corner:
-            EmptyView()
-        case .hideKeyboard:
-            hideKeyboardButton
-        case .more:
-            moreButton
-        case .divider:
-            rowDivider
-        case .pins:
+    /// The scrolling part: the pins, between the pinned corner and "•••".
+    private func scrollingRow(fillsWidth: Bool) -> some View {
+        HStack(alignment: .bottom, spacing: Geist.Spacing.two) {
+            if fillsWidth, !placesControlsLeading {
+                Spacer(minLength: 0)
+            }
             pinnedChips
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Quick actions")
-            if fillsWidth {
+                .frame(height: rowHeight)
+                .padding(.vertical, usesRingedControls ? 5 : 8)
+                .padding(.bottom, accessoryCaptionInset)
+            if fillsWidth, placesControlsLeading {
                 Spacer(minLength: 0)
             }
         }
@@ -954,6 +970,23 @@ private struct MoreButtonStyle: ButtonStyle {
                 .opacity(configuration.isPressed ? 0.75 : 1)
         } else {
             configuration.label
+        }
+    }
+}
+
+/// Opens the thumb bar's strip on Speak's end and, where the OS allows,
+/// returns to it when the strip's content changes size (Record new showing up
+/// as a note opens), so the controls next to Speak stay in reach.
+private struct KeepsNearEndInView: ViewModifier {
+    let anchor: UnitPoint
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, macOS 15.0, *) {
+            content
+                .defaultScrollAnchor(anchor, for: .initialOffset)
+                .defaultScrollAnchor(anchor, for: .sizeChanges)
+        } else {
+            content.defaultScrollAnchor(anchor)
         }
     }
 }

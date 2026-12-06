@@ -402,6 +402,14 @@ struct MetaSettingsView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settings.familyUpgradeButton")
+                } else if usageTracker.hasBetaBuildAccessOnly {
+                    // Beta builds unlock Unlimited, and App Review runs in the
+                    // same sandbox: keep the plans and purchases reachable (#307).
+                    Button { showPaywall = true } label: {
+                        planRowLabel(value: String(localized: "View Plans"), showsChevron: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("settings.betaViewPlansButton")
                 } else {
                     planRowLabel(value: nil, showsChevron: false)
                         .accessibilityElement(children: .combine)
@@ -498,6 +506,7 @@ struct MetaSettingsView: View {
     }
 
     private var planTitle: String {
+        if usageTracker.hasBetaBuildAccessOnly { return String(localized: "TestFlight Beta") }
         if entitlementProducts.contains(where: { $0 == .individualYearly || $0 == .familyYearly }) {
             return String(localized: "Vox.md Yearly")
         }
@@ -509,6 +518,9 @@ struct MetaSettingsView: View {
     }
 
     private var planDetail: String {
+        if usageTracker.hasBetaBuildAccessOnly {
+            return String(localized: "Unlimited is free in beta builds")
+        }
         let family = usageTracker.hasFamilyAccess
             ? String(localized: "Family Sharing on")
             : String(localized: "Family Sharing off")
