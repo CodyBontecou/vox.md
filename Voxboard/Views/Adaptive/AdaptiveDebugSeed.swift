@@ -106,6 +106,10 @@ enum AdaptiveDebugSeed {
     private static func seedLongDraftIfRequested(viewModel: QuickCaptureViewModel) {
         guard ProcessInfo.processInfo.arguments.contains("-VoxDebugLongDraft") else { return }
         let lines = (1...59).map { "Sample line \($0) of the long note" }
+        // Drop attachments an earlier run left in the restored draft.
+        if !ProcessInfo.processInfo.arguments.contains("-VoxDebugStagePhoto") {
+            viewModel.draft.additionalPayloads = []
+        }
         viewModel.draft.text = (lines + ["END OF LONG NOTE"]).joined(separator: "\n\n")
     }
 
