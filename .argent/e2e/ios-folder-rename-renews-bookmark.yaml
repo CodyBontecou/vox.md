@@ -75,23 +75,12 @@ steps:
       selector:
         identifier: capture_new_note
       timeoutMs: 20000
-  # New note button (keyboard hidden), the Inbox route pill and the note body:
-  # documented iPhone 17 frame centres, as in capture-route-label-suffix.yaml.
+  # Selectors are the composer's accessibility ids; the new note starts blank and
+  # the editor takes focus from the tap.
   - tap:
-      x: 0.895
-      y: 0.915
+      id: capture_new_note
   - tap:
-      x: 0.511
-      y: 0.105
-  - tool: await-ui-element
-    args:
-      condition: visible
-      selector:
-        text: Capture route Vox Notes, Bottom
-      timeoutMs: 10000
-  - tap:
-      x: 0.5
-      y: 0.25
+      id: quick_capture_text
   - tool: keyboard
     args:
       text: Renamed
