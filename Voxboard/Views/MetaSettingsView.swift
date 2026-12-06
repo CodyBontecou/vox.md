@@ -857,7 +857,8 @@ struct MetaSettingsView: View {
             toggleRow(
                 "Haptic Feedback",
                 description: "Vibrate on key press. Requires Allow Full Access.",
-                isOn: $hapticsEnabled
+                isOn: $hapticsEnabled,
+                identifier: "settings_haptics"
             )
             .onChange(of: hapticsEnabled) { _, val in
                 AppConstants.sharedDefaults?.set(val, forKey: AppConstants.hapticsEnabledKey)
