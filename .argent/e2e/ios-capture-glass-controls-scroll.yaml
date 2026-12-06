@@ -1,0 +1,111 @@
+# Issue #258: on iPhone (compact layout) the capture bar at the bottom is liquid
+# glass and the note runs beneath it, so scrolling a long note shows the text
+# moving under the bar, with the keyboard down and with it up.
+# Checks: the long seeded note is shown with the bottom controls (quick actions,
+# Speak, Attach) on top of it; a scroll leaves the controls in place and
+# reachable; tapping the note raises the keyboard and the quick-actions band
+# rides on it; hiding the keyboard brings the resting bar back. The screenshots
+# show the glass (text under the bar, no opaque black band); the structural
+# checks are the controls staying visible and tappable while the note scrolls.
+#
+# Prerequisites: iOS simulator (iPhone layout, compact width) with a DEBUG build
+#   of Vox.md (bontecou.Voxboard) installed. The microphone grant is done here.
+# Side effects: `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault
+#   in the app's own container and opens today's Meetings note; `-VoxDebugLongDraft`
+#   replaces the draft with 60 sample lines. Nothing leaves the app.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Grant the microphone, launch Vox.md (DEBUG) with the demo vault and a long
+      sample note. Expect the note with the bottom controls over it
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugLongDraft
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: Sample line 1 of the long note
+      textMatch: contains
+      timeoutMs: 30000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 10000
+  - tool: screenshot
+    args:
+      scale: 0.5
+  - echo: Scroll the note up with the keyboard down. Expect the controls unchanged
+      over the moving text
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.7
+      toX: 0.5
+      toY: 0.3
+      momentum: false
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_attach
+      timeoutMs: 5000
+  - tool: screenshot
+    args:
+      scale: 0.5
+  - echo: Tap into the note to raise the keyboard. Expect the quick-actions band on it
+  - tap:
+      x: 0.5
+      y: 0.4
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 8000
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.5
+      toX: 0.5
+      toY: 0.2
+      momentum: false
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 5000
+  - tool: screenshot
+    args:
+      scale: 0.5

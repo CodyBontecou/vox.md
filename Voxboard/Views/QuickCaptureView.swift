@@ -207,6 +207,7 @@ struct QuickCaptureView: View {
     @State private var captureCanvasHeight: CGFloat = 0
     @State private var thumbBarTopY: CGFloat?
     @State private var captureControlsTopY: CGFloat?
+    @State private var controlsHeight: CGFloat = 0
     @State private var floatingChromeState = QuickCaptureFloatingChrome.State()
     /// True while an on-screen keyboard (or the ••• panel in its place) is up.
     /// A hardware keyboard only shows the accessory bar, which stays false.
@@ -293,7 +294,9 @@ struct QuickCaptureView: View {
                 floatingChromeHeightChanged: { height in
                     if abs(floatingChromeHeight - height) > 0.5 { floatingChromeHeight = height }
                 },
-                floatingChromeSolidEdge: !usesThumbLayout
+                floatingChromeSolidEdge: !usesThumbLayout,
+                controlsOverlapNote: controlsAreGlass,
+                controlsHeightChanged: { controlsHeight = $0 }
             )
             // Thumb layout: the rail spans the editor, the attachments and the
             // path line, down to the bottom bar (#303).
@@ -333,6 +336,15 @@ struct QuickCaptureView: View {
     /// panes keep their fixed header row.
     private var floatsCaptureHeader: Bool {
         layout == .compact
+    }
+
+    /// Phone: the controls are liquid glass over the note.
+    private var controlsAreGlass: Bool { layout == .compact }
+
+    /// The editor's bottom inset: room for the glass controls when no
+    /// attachment strip sits between them and the note.
+    private var composerBottomInset: CGFloat {
+        controlsAreGlass && viewModel.draft.additionalPayloads.isEmpty ? controlsHeight : 0
     }
 
     /// The editor's top inset: room for the floating header.
@@ -2532,7 +2544,8 @@ struct QuickCaptureView: View {
                 reduceMotion ? nil : .easeInOut(duration: 0.22),
                 value: usesInlineRecordingDock
             )
-            .background(Geist.bg)
+            .background { if !controlsAreGlass { Geist.bg } }
+            .modifier(CaptureControlsGlassModifier(isOn: controlsAreGlass))
             .onGeometryChange(for: CGFloat.self) {
                 $0.frame(in: .named(Self.captureCanvasSpace)).minY
             } action: { captureControlsTopY = $0 }
@@ -2733,6 +2746,7 @@ struct QuickCaptureView: View {
                 showsRawMarkdown: showsRawMarkdown,
                 resolveEmbedURL: { [viewModel] target in viewModel.liveNoteEmbedURL(target) },
                 topContentInset: composerTopInset,
+                bottomContentInset: composerBottomInset,
                 sideGutter: routeSideRailGutter,
                 scrollActivityDidChange: { activity in
                     floatingChromeState = QuickCaptureFloatingChrome.State(

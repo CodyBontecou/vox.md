@@ -1,0 +1,123 @@
+# Issue #258: with the bottom capture controls over the note, the end of a long
+# note must stop above them, and an attachment strip must stay fully visible
+# above them.
+# Checks: scrolled to the end, the note's last line ("END OF LONG NOTE") is in
+# the note and the controls are still all reachable (the note's bottom inset
+# lets it rest clear of the bar; the screenshot shows the last line above the
+# bar). A second launch stages a photo: the attachment strip and its Remove
+# button are visible above the quick actions.
+#
+# Prerequisites: iOS simulator (iPhone layout, compact width) with a DEBUG build
+#   of Vox.md (bontecou.Voxboard) installed. The microphone grant is done here.
+# Side effects: `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault
+#   in the app's own container; `-VoxDebugLongDraft` fills the draft with 60
+#   sample lines; `-VoxDebugStagePhoto` stages a synthetic photo (no Photos
+#   library needed). Nothing leaves the app.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Grant the microphone, launch with a long sample note. Expect it shown
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugLongDraft
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: END OF LONG NOTE
+      textMatch: contains
+      timeoutMs: 30000
+  - echo: Fling to the end of the note. Expect the controls still reachable
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.7
+            toX: 0.5
+            toY: 0.1
+            durationMs: 120
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.7
+            toX: 0.5
+            toY: 0.1
+            durationMs: 120
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.7
+            toX: 0.5
+            toY: 0.1
+            durationMs: 120
+          delayMs: 1500
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_attach
+      timeoutMs: 5000
+  - tool: screenshot
+    args:
+      scale: 0.5
+  - echo: Relaunch with a photo staged on the long note. Expect the attachment strip
+      and its Remove button above the quick actions
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugStagePhoto
+          - -VoxDebugLongDraft
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Capture attachments
+      timeoutMs: 30000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: xmark
+        role: Button
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 5000
+  - tool: screenshot
+    args:
+      scale: 0.5
