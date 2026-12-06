@@ -1,0 +1,154 @@
+# Thumb layout (iPhone, the default): the floating header keeps its translucent
+# material backdrop; the solid scroll edge added for the classic layout (#306)
+# must not apply here. Scrolling a long note past several headings leaves the
+# rail and note readable, and back at scroll position 0 the first content row
+# (the Properties row) is visible. Light and dark mode.
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed. `-VoxScreenshotReset` wipes the app's data first and
+#   `-VoxAdaptiveSeedDemo` builds the local "Vox Notes" demo vault, so a fresh
+#   install needs no onboarding or folder picker. `-VoxSeedSamples` supplies the
+#   long sample note.
+# Side effects: writes one sample note to today's Meetings note in the demo
+#   vault inside the app's container. Uninstall the app to reset.
+# Selectors: stable accessibility ids from the raw tree. The backdrop material
+#   itself is pixel-level and shows in the run's screenshots; the checks prove
+#   the thumb layout is the one under test and still works while scrolled.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch in light mode, thumb layout (default) with a long seeded note
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxScreenshotReset
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxSeedSamples
+          - '{"draft":"# Alpha heading\nbody line one for alpha\nbody line\nbody line\nbody line\nbody line\n\n## Beta heading\nbody line one for beta\nbody line\nbody line\nbody line\nbody line\n\n## Gamma heading\nbody line one for gamma\nbody line\nbody line\nbody line\nbody line\n\n## Delta heading\nbody line one for delta\nbody line\nbody line\nbody line\nbody line\n\n## Epsilon heading\nbody line one for epsilon\nbody line\nbody line\nbody line\nbody line\n\n## Zeta heading\nbody line one for zeta\nbody line\nbody line\nbody line\nbody line\n\n## Eta heading\nbody line one for eta\nbody line\nbody line\nbody line\nbody line\n\n## Theta heading\nbody line one for theta\nbody line\nbody line\nbody line\nbody line\n\nend of note"}'
+          - -AppleInterfaceStyle
+          - Light
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_route_rail
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: quick_capture_text
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Alpha heading
+      timeoutMs: 10000
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.7, toX: 0.5, toY: 0.25, durationMs: 300 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.7, toX: 0.5, toY: 0.25, durationMs: 300 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.7, toX: 0.5, toY: 0.25, durationMs: 300 }
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_route_rail
+      timeoutMs: 20000
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.8, durationMs: 200 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.8, durationMs: 200 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.8, durationMs: 200 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.8, durationMs: 200 }
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: quick_capture_text
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_route_rail
+      timeoutMs: 5000
+  - echo: Launch in dark mode, thumb layout (default) with a long seeded note
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxScreenshotReset
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxSeedSamples
+          - '{"draft":"# Alpha heading\nbody line one for alpha\nbody line\nbody line\nbody line\nbody line\n\n## Beta heading\nbody line one for beta\nbody line\nbody line\nbody line\nbody line\n\n## Gamma heading\nbody line one for gamma\nbody line\nbody line\nbody line\nbody line\n\n## Delta heading\nbody line one for delta\nbody line\nbody line\nbody line\nbody line\n\n## Epsilon heading\nbody line one for epsilon\nbody line\nbody line\nbody line\nbody line\n\n## Zeta heading\nbody line one for zeta\nbody line\nbody line\nbody line\nbody line\n\n## Eta heading\nbody line one for eta\nbody line\nbody line\nbody line\nbody line\n\n## Theta heading\nbody line one for theta\nbody line\nbody line\nbody line\nbody line\n\nend of note"}'
+          - -AppleInterfaceStyle
+          - Dark
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_route_rail
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: quick_capture_text
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Alpha heading
+      timeoutMs: 10000
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.7, toX: 0.5, toY: 0.25, durationMs: 300 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.7, toX: 0.5, toY: 0.25, durationMs: 300 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.7, toX: 0.5, toY: 0.25, durationMs: 300 }
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_route_rail
+      timeoutMs: 20000
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.8, durationMs: 200 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.8, durationMs: 200 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.8, durationMs: 200 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.8, durationMs: 200 }
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: quick_capture_text
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_route_rail
+      timeoutMs: 5000
