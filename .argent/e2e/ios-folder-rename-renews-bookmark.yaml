@@ -75,12 +75,22 @@ steps:
       selector:
         identifier: capture_new_note
       timeoutMs: 20000
-  # Selectors are the composer's accessibility ids; the new note starts blank and
-  # the editor takes focus from the tap.
+  # The runner's directive tree lacks the composer controls (a tap on id
+  # capture_new_note finds nothing), so these are documented points from `describe`
+  # on the job's iPhone simulator: New note (0.829,0.863,0.129,0.059), then the
+  # blank note editor quick_capture_text. Each is followed by a check.
   - tap:
-      id: capture_new_note
+      x: 0.893
+      y: 0.893
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_note_mode
+      timeoutMs: 10000
   - tap:
-      id: quick_capture_text
+      x: 0.5
+      y: 0.4
   - tool: keyboard
     args:
       text: Renamed

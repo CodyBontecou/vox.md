@@ -10,8 +10,8 @@
 #   one kept across the relaunch. The seed skips re-creating it once it exists.
 # Side effects: writes Inbox/Persisted*.md and appends the seed draft to today's
 #   Meetings note in the simulator's demo vault. Uninstall the app to reset.
-# Selectors: accessibility ids of the composer (capture_new_note, quick_capture_text,
-#   live_note_status); checks are raw `tool: await-ui-element` steps.
+# Selectors: the runner's directive tree lacks the composer controls, so checks
+#   are raw `tool: await-ui-element` steps on ids and the two taps are points.
 #   The banner check is an absence check: the banner id is hidden only after the
 #   composer, the route label and the Saved status have all been seen.
 version: 1
@@ -77,12 +77,22 @@ steps:
       selector:
         identifier: capture_new_note
       timeoutMs: 20000
-  # Selectors are the composer's accessibility ids; the new note starts blank and
-  # the editor takes focus from the tap.
+  # The runner's directive tree lacks the composer controls (a tap on id
+  # capture_new_note finds nothing), so these are documented points from `describe`
+  # on the job's iPhone simulator: New note (0.829,0.863,0.129,0.059), then the
+  # blank note editor quick_capture_text. Each is followed by a check.
   - tap:
-      id: capture_new_note
+      x: 0.893
+      y: 0.893
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_note_mode
+      timeoutMs: 10000
   - tap:
-      id: quick_capture_text
+      x: 0.5
+      y: 0.4
   - tool: keyboard
     args:
       text: Persisted
