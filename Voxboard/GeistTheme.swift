@@ -136,6 +136,12 @@ enum Geist {
     static let accentSoft = Palette.blue200
     static let accentText = Palette.blue900
     static let recording = Palette.red700
+    /// Switch track when on. The fixed `accent` indigo sits at ~2.5:1 on the
+    /// dark card; the lifted indigo keeps the track and its white knob readable.
+    static let switchOn = Palette.blue700
+    /// Outline drawn on an off switch in dark mode, where the system's gray track
+    /// otherwise fades into the card. Light mode keeps the native look.
+    static let switchOffOutline = adaptive("#00000000", "#8a8a85")
 
     // MARK: Typography tokens
 
@@ -276,6 +282,39 @@ private func rgbaComponents(_ hex: String) -> (CGFloat, CGFloat, CGFloat, CGFloa
 }
 
 // MARK: - Components
+
+#if os(iOS)
+/// The app-wide switch: the native control, with a high-contrast on tint and an
+/// outlined off track in dark mode. Set once at the app root, so every Toggle
+/// without its own style gets it, whatever `.tint` its screen sets.
+struct GeistSwitchToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Toggle(configuration)
+            .toggleStyle(.switch)
+            .tint(Geist.switchOn)
+            .overlay(alignment: .trailing) {
+                // An invisible switch sizes the outline to the real track; a labeled
+                // switch sits at the trailing edge of its row, centred vertically.
+                Toggle("", isOn: .constant(false))
+                    .toggleStyle(.switch)
+                    .labelsHidden()
+                    .fixedSize()
+                    .hidden()
+                    .overlay {
+                        // iOS 26+ draws the track ~1.5pt past its layout frame on the
+                        // trailing side (measured on iOS 27.2); extend the outline to match.
+                        Capsule()
+                            .strokeBorder(Geist.switchOffOutline, lineWidth: 1)
+                            .padding(.trailing, -1.5)
+                            .opacity(configuration.isOn ? 0 : 1)
+                            .animation(.easeOut(duration: 0.15), value: configuration.isOn)
+                    }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+    }
+}
+#endif
 
 struct GeistButtonStyle: ButtonStyle {
     enum Variant { case primary, accent, secondary, tertiary, destructive }

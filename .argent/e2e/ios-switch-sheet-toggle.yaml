@@ -1,0 +1,210 @@
+# Issue #260: a switch inside a sheet picks up the app-wide
+# GeistSwitchToggleStyle and keeps its row layout and tap target. The "Quick
+# actions" sheet (opened from the bottom bar's •••, pin editor via Configure)
+# ends with "Same actions on Mac, iPad and keyboard", a labeled Toggle in a List.
+# Checks, in dark then light appearance: the switch (`route_quick_actions_sync`)
+# is reachable after scrolling the sheet, reads 1 and toggles 1 -> 0 -> 1 on
+# tap. Screenshots are human evidence for the track colors; colors are not
+# asserted.
+#
+# Prerequisites: iOS simulator (iPhone 18 Pro Max layout) with a DEBUG build of
+#   Vox.md (bontecou.Voxboard) installed; accessibility settings active.
+#   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault.
+# Side effects: seeds the demo vault (never run on a phone with real routes);
+#   the switch is turned off and back on (a setting shared by every route).
+# Selectors: ids where the tree carries them. Coordinate taps: ••• (0.077,0.904)
+#   and Configure (0.834,0.176) as in ios-quick-actions-full-sheet.yaml, and
+#   the switch at the trailing end of its row (frame 0.04,0.826,0.92,0.083
+#   after the two scroll swipes). Each tap is followed by a check.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md in dark appearance, open Quick actions > Configure
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - right
+          - --force-appearance
+          - dark
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 30000
+  - await:
+      idle: true
+  - tap:
+      x: 0.077
+      y: 0.904
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_sheet_edit
+      timeoutMs: 10000
+  - await:
+      idle: true
+  - tap:
+      x: 0.834
+      y: 0.176
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_quick_actions_count
+      timeoutMs: 10000
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.3
+          delayMs: 1000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_quick_actions_sync
+      expectedText: "Same actions on Mac, iPad and keyboard 1"
+      textMatch: equals
+      timeoutMs: 10000
+  - echo: Evidence - sheet switch on in dark mode
+  - tool: screenshot
+    args: {}
+  - tap:
+      x: 0.88
+      y: 0.868
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_quick_actions_sync
+      expectedText: "Same actions on Mac, iPad and keyboard 0"
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Evidence - sheet switch off in dark mode
+  - tool: screenshot
+    args: {}
+  - tap:
+      x: 0.88
+      y: 0.868
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_quick_actions_sync
+      expectedText: "Same actions on Mac, iPad and keyboard 1"
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Launch Vox.md in light appearance, open Quick actions > Configure
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - right
+          - --force-appearance
+          - light
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 30000
+  - await:
+      idle: true
+  - tap:
+      x: 0.077
+      y: 0.904
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_sheet_edit
+      timeoutMs: 10000
+  - await:
+      idle: true
+  - tap:
+      x: 0.834
+      y: 0.176
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_quick_actions_count
+      timeoutMs: 10000
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.3
+          delayMs: 1000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_quick_actions_sync
+      expectedText: "Same actions on Mac, iPad and keyboard 1"
+      textMatch: equals
+      timeoutMs: 10000
+  - echo: Evidence - sheet switch on in light mode
+  - tool: screenshot
+    args: {}
+  - tap:
+      x: 0.88
+      y: 0.868
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_quick_actions_sync
+      expectedText: "Same actions on Mac, iPad and keyboard 0"
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Evidence - sheet switch off in light mode
+  - tool: screenshot
+    args: {}
+  - tap:
+      x: 0.88
+      y: 0.868
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_quick_actions_sync
+      expectedText: "Same actions on Mac, iPad and keyboard 1"
+      textMatch: equals
+      timeoutMs: 5000
