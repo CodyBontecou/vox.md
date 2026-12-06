@@ -95,11 +95,13 @@ enum AdaptiveDebugSeed {
             seedLongDraftIfRequested(viewModel: viewModel)
             return
         }
-        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedFolderCheckNote") {
-            // A fresh note with new sample text on every launch, so each launch
-            // saves a note into the vault (the #353 folder-access e2e tests).
+        if let flag = ProcessInfo.processInfo.arguments.firstIndex(of: "-VoxDebugSeedFolderCheckNote") {
+            // A fresh note holding the token that follows the flag, so a test
+            // can tell this launch's note from an earlier one (the #353
+            // folder-access e2e tests).
+            let arguments = ProcessInfo.processInfo.arguments
             await viewModel.startNewNote()
-            viewModel.draft.text = "Folder check \(UUID().uuidString.prefix(8))"
+            viewModel.draft.text = arguments.indices.contains(flag + 1) ? arguments[flag + 1] : "Folder check"
             return
         }
         if viewModel.draft.text.isEmpty {

@@ -6,7 +6,7 @@
 #   installed. `-VoxAdaptiveSeedDemo` creates the demo vault ("Vox Notes") inside
 #   the app's own container and points the starter routes at it (no system folder
 #   picker, no personal data); `-VoxDebugSeedFolderCheckNote` opens a fresh note
-#   holding "Folder check <id>", which Live Notes saves into that vault. No taps:
+#   holding the token given after the flag, which Live Notes saves into that vault. No taps:
 #   the test only launches and reads accessibility ids, so it does not depend on
 #   screen layout or on the order the tests run in.
 #   The first launch of a fresh simulator shows a one-time system microphone
@@ -19,7 +19,7 @@ version: 1
 requires:
   platform: ios
 steps:
-  - echo: Launch Vox.md (DEBUG) with the seeded demo vault; the new note saves
+  - echo: Launch Vox.md (DEBUG) with the seeded demo vault; the new note saves (after the autosave delay)
   - launch:
       native: bontecou.Voxboard
       ios:
@@ -34,6 +34,7 @@ steps:
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
           - -VoxDebugSeedFolderCheckNote
+          - before-rename-note
   - tool: await-ui-element
     args:
       condition: visible
@@ -44,8 +45,9 @@ steps:
     args:
       condition: visible
       selector:
-        text: Folder check
+        text: before-rename-note
       timeoutMs: 10000
+  - wait: 10000
   - tool: await-ui-element
     args:
       condition: text
@@ -69,6 +71,7 @@ steps:
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
           - -VoxDebugSeedFolderCheckNote
+          - renamed-folder-note
           - -VoxDebugRenameDemoVault
   - tool: await-ui-element
     args:
@@ -80,8 +83,9 @@ steps:
     args:
       condition: visible
       selector:
-        text: Folder check
+        text: renamed-folder-note
       timeoutMs: 10000
+  - wait: 10000
   - tool: await-ui-element
     args:
       condition: text
