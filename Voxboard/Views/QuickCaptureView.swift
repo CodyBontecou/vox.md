@@ -206,6 +206,8 @@ struct QuickCaptureView: View {
     /// path line.
     @State private var captureCanvasHeight: CGFloat = 0
     @State private var thumbBarTopY: CGFloat?
+    /// The rail's bottom edge in the canvas: it runs past the canvas (#403).
+    @State private var thumbRailMaxY: CGFloat?
     @State private var captureControlsTopY: CGFloat?
     @State private var controlsHeight: CGFloat = 0
     @State private var floatingChromeState = QuickCaptureFloatingChrome.State()
@@ -295,15 +297,13 @@ struct QuickCaptureView: View {
                     if abs(floatingChromeHeight - height) > 0.5 { floatingChromeHeight = height }
                 },
                 controlsOverlapNote: controlsAreGlass,
-                controlsHeightChanged: { controlsHeight = $0 }
+                controlsHeightChanged: { controlsHeight = $0 },
+                // Thumb layout: the rail spans the editor, the attachments and
+                // the path line (#303), and scrolls under the header and the
+                // bottom bar (#403).
+                rail: usesThumbLayout ? thumbRail : nil,
+                railAlignment: railPlacement.overlayAlignment(for: layoutDirection)
             )
-            // Thumb layout: the rail spans the editor, the attachments and the
-            // path line, down to the bottom bar (#303).
-            .overlay(alignment: railPlacement.overlayAlignment(for: layoutDirection)) {
-                if usesThumbLayout {
-                    thumbRail
-                }
-            }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { captureCanvasHeight = $0 }
             .coordinateSpace(.named(Self.captureCanvasSpace))
             .overlay { liveRecordingScreen }
@@ -503,12 +503,15 @@ struct QuickCaptureView: View {
                     guard let flow = flows.first(where: { $0.id == id }) else { return }
                     selectFlow(flow)
                 },
-                cornerControl: thumbRailCornerControl
+                cornerControl: thumbRailCornerControl,
+                // Rests below the floating header, right above the bottom row.
+                topInset: composerTopInset + Geist.Spacing.two,
+                bottomInset: thumbRailBottomInset
             )
-            // Below the floating header, right above the bottom row.
-            .padding(.top, composerTopInset + Geist.Spacing.two)
-            .padding(.bottom, thumbRailBottomInset)
             .padding(.horizontal, Geist.Spacing.one)
+            .onGeometryChange(for: CGFloat.self) {
+                $0.frame(in: .named(Self.captureCanvasSpace)).maxY
+            } action: { thumbRailMaxY = $0 }
         }
     }
 
@@ -519,7 +522,9 @@ struct QuickCaptureView: View {
     /// line beside it.
     private var thumbRailBottomInset: CGFloat {
         let floor = usesInlineRecordingDock ? captureControlsTopY : (thumbBarTopY ?? captureControlsTopY)
-        return Self.thumbRailBottomInset(canvasHeight: captureCanvasHeight, floorY: floor)
+        // The rail runs past the canvas into the home indicator area, so
+        // measure from its own bottom.
+        return Self.thumbRailBottomInset(canvasHeight: thumbRailMaxY ?? captureCanvasHeight, floorY: floor)
     }
 
     static func thumbRailBottomInset(canvasHeight: CGFloat, floorY: CGFloat?) -> CGFloat {
@@ -656,7 +661,13 @@ struct QuickCaptureView: View {
                     if !composerIsFocused, captureHintRowHasContent {
                         captureHintRow
                     }
-                    thumbPathLine
+                    if Self.thumbShowsPathLine(
+                        status: viewModel.liveNoteStatus,
+                        needsSaveNow: viewModel.liveNoteStatus == .idle && viewModel.canSaveNewLiveNoteNow,
+                        isAppending: viewModel.noteMode.map(Self.thumbLayoutShowsNoteMode) ?? false
+                    ) {
+                        thumbPathLine
+                    }
                 }
                 .padding(.horizontal, Geist.Spacing.two)
                 // Beside the rail, which comes down to the bottom row (#303).
@@ -682,13 +693,26 @@ struct QuickCaptureView: View {
         }
     }
 
+    /// Thumb layout: the screen is the note, so the file name and "Saved"
+    /// go (#403). The line comes back when it says something the screen
+    /// doesn't: a new note's Save button (#303), a save that is stuck, or
+    /// "Appending to <note>", where the text lands in a note not shown.
+    static func thumbShowsPathLine(status: LiveNoteStatus, needsSaveNow: Bool, isAppending: Bool = false) -> Bool {
+        if needsSaveNow || isAppending { return true }
+        switch status {
+        case .idle, .saving, .saved: return false
+        case .conflict, .unreachable, .missing, .failed: return true
+        }
+    }
+
     private var thumbScrollingBar: CaptureViewSection {
         quickActionsToolbar(
             isInline: false,
             isResting: !composerIsFocused,
             cornerAccessory: thumbSpeakCorner,
             cornerCompanion: thumbSecondaryCornerControl,
-            accessoryCaptionInset: thumbCornerHasCaption ? 14 : 0
+            accessoryCaptionInset: thumbCornerHasCaption ? 14 : 0,
+            hidesActionsAtRest: true
         )
     }
 
@@ -703,8 +727,8 @@ struct QuickCaptureView: View {
     private var thumbSecondaryCornerControl: CaptureViewSection {
         CaptureViewSection {
             if captureFooterIsVaultUnreachable {
+                // Centred on the strip's discs (`captureOrbCenter`).
                 queueSaveControl
-                    .padding(.bottom, thumbCornerHasCaption ? 14 : 0)
             } else if showsSpeakNewNoteButton {
                 CaptureThumbRailItem(control: thumbRecordNewControl, caption: railCaption("Record new", .recordNew, captioned: true))
                     .transition(.opacity)
@@ -2544,7 +2568,12 @@ struct QuickCaptureView: View {
                 value: usesInlineRecordingDock
             )
             .background { if !controlsAreGlass { Geist.bg } }
-            .modifier(CaptureControlsGlassModifier(isOn: controlsAreGlass))
+            .modifier(CaptureControlsGlassModifier(
+                isOn: controlsAreGlass,
+                // The recording dock keeps its glass: its live line and
+                // buttons need a steady backdrop.
+                isClear: usesThumbLayout && !usesInlineRecordingDock
+            ))
             .onGeometryChange(for: CGFloat.self) {
                 $0.frame(in: .named(Self.captureCanvasSpace)).minY
             } action: { captureControlsTopY = $0 }
@@ -2564,7 +2593,8 @@ struct QuickCaptureView: View {
         isResting: Bool = false,
         cornerAccessory: CaptureViewSection? = nil,
         cornerCompanion: CaptureViewSection? = nil,
-        accessoryCaptionInset: CGFloat = 0
+        accessoryCaptionInset: CGFloat = 0,
+        hidesActionsAtRest: Bool = false
     ) -> CaptureViewSection {
         CaptureViewSection {
             CaptureEditorToolbar(
@@ -2602,7 +2632,8 @@ struct QuickCaptureView: View {
                 ),
                 cornerAccessory: cornerAccessory,
                 cornerCompanion: cornerCompanion,
-                accessoryCaptionInset: accessoryCaptionInset
+                accessoryCaptionInset: accessoryCaptionInset,
+                hidesActionsAtRest: hidesActionsAtRest
             )
         }
     }
@@ -2659,13 +2690,13 @@ struct QuickCaptureView: View {
 
     enum ThumbStripItem: Hashable {
         /// `recordNew`: Record new, or Save (queue) while the vault is offline.
-        case speak, recordNew, more, divider, pins
+        case speak, recordNew, more, pins
     }
 
     /// The thumb layout's bottom bar, start to end: Speak pinned in the
-    /// corner under the rail, "•••" pinned at the other end, the rest
-    /// scrolling between them (#236, #280). Hide keyboard is in the rail,
-    /// above Speak (#303).
+    /// corner under the rail, then Record new, the pins and "•••" as one
+    /// scrolling row of orbs that passes under Speak (#236, #403). Hide
+    /// keyboard is in the rail, above Speak (#303).
     static func thumbStripOrder(railIsTrailing: Bool) -> [ThumbStripItem] {
         let placesLeading = quickActionsPlaceControlsLeading(
             usesThumbLayout: true, railIsTrailing: railIsTrailing
@@ -2676,7 +2707,6 @@ struct QuickCaptureView: View {
                 case .corner: return [.speak]
                 case .companion: return [.recordNew]
                 case .more: return [.more]
-                case .divider: return [.divider]
                 case .pins: return [.pins]
                 }
             }

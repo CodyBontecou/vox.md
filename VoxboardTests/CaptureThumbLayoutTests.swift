@@ -105,21 +105,17 @@ final class CaptureThumbLayoutTests: XCTestCase {
         XCTAssertTrue(QuickCaptureView.pathLineShowsLiveNoteStatus(.idle, usesThumbLayout: false))
     }
 
-    /// The rail measures the routes whole before it lets them scroll (#239).
-    func testRoutesContentHeightCountsEveryTileAndTheName() {
-        let tile = CaptureThumbRail.tileHitHeight
-        let name = CaptureThumbRail.selectedNameHeight
-        XCTAssertEqual(CaptureThumbRail.routesContentHeight(routeCount: 4, showsRouteName: true), 4 * tile + name)
-        XCTAssertEqual(CaptureThumbRail.routesContentHeight(routeCount: 4, showsRouteName: false), 4 * tile)
-    }
-
-    /// Short of room, the routes scroll in a window of whole tiles, largest
-    /// first (#239).
-    func testRouteWindowsAreWholeTilesLargestFirst() {
-        XCTAssertEqual(CaptureThumbRail.routeWindowSizes(routeCount: 4), [3, 2, 1])
-        XCTAssertEqual(CaptureThumbRail.routeWindowSizes(routeCount: 2), [1])
-        XCTAssertEqual(CaptureThumbRail.routeWindowSizes(routeCount: 1), [])
-        XCTAssertEqual(CaptureThumbRail.routeWindowSizes(routeCount: 0), [])
+    /// The thumb layout drops the file name and "Saved" (#403); the line
+    /// returns for a new note's Save button (#303) or a stuck save.
+    func testThumbPathLineShowsOnlyWhenItNeedsAction() {
+        XCTAssertFalse(QuickCaptureView.thumbShowsPathLine(status: .idle, needsSaveNow: false))
+        XCTAssertFalse(QuickCaptureView.thumbShowsPathLine(status: .saving, needsSaveNow: false))
+        XCTAssertFalse(QuickCaptureView.thumbShowsPathLine(status: .saved, needsSaveNow: false))
+        XCTAssertTrue(QuickCaptureView.thumbShowsPathLine(status: .idle, needsSaveNow: true))
+        XCTAssertTrue(QuickCaptureView.thumbShowsPathLine(status: .unreachable, needsSaveNow: false))
+        XCTAssertTrue(QuickCaptureView.thumbShowsPathLine(status: .missing, needsSaveNow: false))
+        XCTAssertTrue(QuickCaptureView.thumbShowsPathLine(status: .failed("disk full"), needsSaveNow: false))
+        XCTAssertTrue(QuickCaptureView.thumbShowsPathLine(status: .idle, needsSaveNow: false, isAppending: true))
     }
 
     /// #239: a route tile cut by the scroll window, or a tile drawn over the
@@ -162,35 +158,34 @@ final class CaptureThumbLayoutTests: XCTestCase {
         )
     }
 
-    /// #280 on #236: Speak stays pinned in the thumb's corner while the rest
-    /// of the bottom bar scrolls, and "•••" holds the far end, away from the
-    /// thumb. The order mirrors with the rail.
+    /// #403 on #280: Speak stays pinned in the thumb's corner; Record new,
+    /// the pins and "•••" are one row of orbs, "•••" at the far end, with no
+    /// divider. The order mirrors with the rail.
     func testBottomBarStripOrderFollowsTheRail() {
         XCTAssertEqual(
             QuickCaptureView.thumbStripOrder(railIsTrailing: false),
-            [.speak, .recordNew, .pins, .divider, .more]
+            [.speak, .recordNew, .pins, .more]
         )
         XCTAssertEqual(
             QuickCaptureView.thumbStripOrder(railIsTrailing: true),
-            [.more, .divider, .pins, .recordNew, .speak]
+            [.more, .pins, .recordNew, .speak]
         )
         XCTAssertEqual(
             CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: true),
-            [.corner, .companion, .pins, .divider, .more]
+            [.corner, .companion, .pins, .more]
         )
         XCTAssertEqual(
             CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: false),
-            [.more, .divider, .pins, .companion, .corner]
+            [.more, .pins, .companion, .corner]
         )
     }
 
-    /// #280: only the middle of the bar scrolls. Speak and "•••" (with its
-    /// divider) stay pinned at the two ends, always on screen.
-    func testOnlyTheMiddleOfTheBottomBarScrolls() {
-        let all: [CaptureEditorToolbar.WholeRowSlot] = [.corner, .companion, .pins, .divider, .more]
+    /// #403: everything but Speak scrolls, "•••" included, passing under Speak.
+    func testEverythingButSpeakScrolls() {
+        let all: [CaptureEditorToolbar.WholeRowSlot] = [.corner, .companion, .pins, .more]
         XCTAssertEqual(
             all.filter(CaptureEditorToolbar.wholeRowSlotScrolls),
-            [.companion, .pins]
+            [.companion, .pins, .more]
         )
     }
 
