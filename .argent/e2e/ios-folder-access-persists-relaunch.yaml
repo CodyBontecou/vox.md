@@ -1,0 +1,93 @@
+# Issue #353: a folder chosen once keeps working. After the app is force-quit and
+# relaunched, no "Vault folder access expired" banner shows and a new capture
+# saves to the vault (status "Saved").
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed. `-VoxAdaptiveSeedDemo` creates the demo vault ("Vox Notes") inside
+#   the app's own container and points the starter routes at it (no system folder
+#   picker, no personal data); `-VoxDebugSeedFolderCheckNote` opens a fresh note
+#   holding the token given after the flag, which Live Notes saves into that vault. No taps:
+#   the test only launches and reads accessibility ids, so it does not depend on
+#   screen layout or on the order the tests run in.
+#   No control is tapped or waited for except the Live Note status and
+#   banner ids, so the test does not depend on the screen layout.
+# Side effects: writes a note into the simulator's demo vault on each launch.
+#   Uninstall the app to reset.
+version: 1
+requires:
+  platform: ios
+steps:
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - echo: Launch Vox.md (DEBUG) with the seeded demo vault; the new note saves (after the autosave delay)
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - --localization-screenshot
+          - 01-quick-capture
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedFolderCheckNote
+          - first-launch-note
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: live_note_status
+      timeoutMs: 10000
+  - wait: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 20000
+  - echo: Force-quit and relaunch. The stored folder bookmark must still grant access,
+      so the new note saves again and no expired banner shows
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - --localization-screenshot
+          - 01-quick-capture
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedFolderCheckNote
+          - relaunch-note
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: live_note_status
+      timeoutMs: 10000
+  - wait: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_vault_unreachable
+      timeoutMs: 5000
