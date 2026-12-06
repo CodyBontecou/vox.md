@@ -1,0 +1,128 @@
+# #312: the pinned corner (Speak + Record new) and "•••" fit at the largest
+# Dynamic Type size and in landscape: all three stay visible, the pins strip
+# shrinks and still scrolls, and Speak and Record new stay put when it does.
+# Run on an iPhone SE-size simulator for the tightest case; the same file
+# passes on larger phones.
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed and microphone permission granted
+#   (`xcrun simctl privacy <udid> grant microphone bontecou.Voxboard`; a fresh
+#   install's prompt hides the app's tree). `-VoxAdaptiveSeedDemo` creates the
+#   local "Vox Notes" demo vault and opens its "Project sync" note, so Record
+#   new shows beside Speak. No onboarding, no folder picker, no personal data.
+# Side effects: one more "Project sync" entry in today's Meetings note per
+#   launch (demo seed). No recording is started: Speak and Record new are
+#   only checked, never tapped.
+# Selectors: stable ids through raw `tool: await-ui-element`. Swipes are raw
+#   coordinates along the bar's chips row (y 0.905, portrait). Clipping is
+#   shown in the run's screenshots; the tree checks prove nothing was dropped.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch at the largest accessibility text size, portrait. Expect Speak,
+      Record new and "•••" all on screen
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - left
+          - -UIPreferredContentSizeCategoryName
+          - UICTContentSizeCategoryAccessibilityXXXL
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_speak_record_new_note
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 5000
+  - echo: Scroll the pins strip. Expect the corner and "•••" not to move
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args: { fromX: 0.9, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
+        - tool: gesture-swipe
+          args: { fromX: 0.9, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 3000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_speak_record_new_note
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 5000
+  - echo: Rotate to landscape. Expect the same three controls on screen
+  - tool: rotate
+    args:
+      orientation: LandscapeLeft
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_speak_record_new_note
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 5000
+  - echo: Back to portrait (restore state). Expect the controls again
+  - tool: rotate
+    args:
+      orientation: Portrait
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_speak_record_new_note
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 5000
