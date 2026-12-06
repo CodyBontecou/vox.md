@@ -20,7 +20,8 @@
 #   taps its Allow button by coordinate after the first launch, then relaunches.
 # Layout: classic header and bottom bar (`-capture.layout.thumbRail.v1 NO`).
 # Side effects: rewrites Spoken memo.md and its .wav in the demo vault; types
-#   " edit" into it; plays a few seconds of a 440 Hz tone.
+#   " edit" into it and deletes it again at the end (the edit would otherwise
+#   come back with the restored note and shift the highlight test's words); plays a few seconds of a 440 Hz tone.
 version: 2
 requires:
   platform: ios
@@ -170,3 +171,10 @@ steps:
       expectedText: "Pause recording playback"
       textMatch: equals
       timeoutMs: 2000
+  - echo: Take the typed " edit" back out, so the next launch's seeded note
+      starts as written. Expect the note without it
+  - tool: keyboard
+    args:
+      key: backspace
+      repeat: 5
+  - wait: 2000

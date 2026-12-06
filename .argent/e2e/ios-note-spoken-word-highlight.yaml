@@ -91,7 +91,7 @@ steps:
       expectedText: "|on"
       textMatch: contains
       timeoutMs: 5000
-  - echo: The tone stops at 8 s. Expect the pill on word 27 and holding there
+  - echo: The tone stops at 8 s of audio (the wait allows for start-up lag). Expect the pill on word 27 and holding there
       through the silence
   - tool: await-ui-element
     args:
@@ -100,7 +100,7 @@ steps:
         identifier: capture_spoken_word
       expectedText: "n0027|on|ok"
       textMatch: equals
-      timeoutMs: 8000
+      timeoutMs: 25000
   - wait: 6000
   - tool: await-ui-element
     args:
