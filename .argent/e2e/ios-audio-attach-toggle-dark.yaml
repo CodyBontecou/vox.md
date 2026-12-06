@@ -7,7 +7,7 @@
 # Prerequisites: iOS simulator (iPhone 18 Pro Max layout) with a DEBUG build of
 #   Vox.md (bontecou.Voxboard) installed. `-VoxAdaptiveSeedDemo` creates the
 #   local "Vox Notes" demo vault.
-# Side effects: seeds the "Vox Notes" demo vault (never run on a phone whose
+# Side effects: grants the microphone to Vox.md on the simulator; seeds the "Vox Notes" demo vault (never run on a phone whose
 #   routes point at a real vault). Nothing is recorded; the switch ends off.
 # Selectors: every control in the details panel reports `capture_recording_details`,
 #   so checks match the Button role and its label. Coordinate taps (Speak
@@ -17,7 +17,12 @@ version: 2
 requires:
   platform: ios
 steps:
-  - echo: Launch Vox.md in dark appearance
+  - echo: Grant the microphone (a missing grant adds a banner that shifts the panel), then launch Vox.md in dark appearance
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:
