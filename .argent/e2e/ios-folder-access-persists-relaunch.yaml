@@ -1,31 +1,23 @@
 # Issue #353: a folder chosen once keeps working. After the app is force-quit and
-# relaunched, the vault is reachable (no "Vault folder access expired" banner)
-# and a capture still writes to it.
+# relaunched, no "Vault folder access expired" banner shows and a new capture
+# saves to the vault (status "Saved").
 #
-# Prerequisites: iOS simulator (iPhone 17 layout) with a DEBUG build of Vox.md
-#   (bontecou.Voxboard) installed. The test requests the microphone grant, but a fresh
-#   simulator still shows the one-time system microphone prompt on first launch;
-#   answer Allow once (it hides the app tree and blocks taps). It never returns.
-#   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault inside the
-#   app's own container and points the starter routes at it, so no system folder
-#   picker and no personal data are involved; the demo vault's bookmark is the
-#   one kept across the relaunch. The seed skips re-creating it once it exists.
-# Side effects: writes Inbox/Persisted*.md and appends the seed draft to today's
-#   Meetings note in the simulator's demo vault. Uninstall the app to reset.
-# Selectors: the runner's directive tree lacks the composer controls, so checks
-#   are raw `tool: await-ui-element` steps on ids and the two taps are points.
-#   The banner check is an absence check: the banner id is hidden only after the
-#   composer, the route label and the Saved status have all been seen.
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed. `-VoxAdaptiveSeedDemo` creates the demo vault ("Vox Notes") inside
+#   the app's own container and points the starter routes at it (no system folder
+#   picker, no personal data); `-VoxDebugSeedFolderCheckNote` opens a fresh note
+#   holding "Folder check <id>", which Live Notes saves into that vault. No taps:
+#   the test only launches and reads accessibility ids, so it does not depend on
+#   screen layout or on the order the tests run in.
+#   The first launch of a fresh simulator shows a one-time system microphone
+#   prompt that the runner can't answer; tap Allow once.
+# Side effects: writes a note into the simulator's demo vault on each launch.
+#   Uninstall the app to reset.
 version: 1
 requires:
   platform: ios
 steps:
-  - echo: Grant the microphone, then launch Vox.md (DEBUG) with the seeded demo vault
-  - tool: settings-permissions
-    args:
-      action: grant
-      permission: microphone
-      bundleId: bontecou.Voxboard
+  - echo: Launch Vox.md (DEBUG) with the seeded demo vault; the new note saves
   - launch:
       native: bontecou.Voxboard
       ios:
@@ -39,6 +31,7 @@ steps:
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedFolderCheckNote
   - tool: await-ui-element
     args:
       condition: visible
@@ -49,8 +42,8 @@ steps:
     args:
       condition: visible
       selector:
-        text: Project sync
-      timeoutMs: 15000
+        text: Folder check
+      timeoutMs: 10000
   - tool: await-ui-element
     args:
       condition: text
@@ -59,7 +52,8 @@ steps:
       expectedText: Saved
       textMatch: equals
       timeoutMs: 20000
-  - echo: Force-quit and relaunch. The stored folder bookmark must still grant access
+  - echo: Force-quit and relaunch. The stored folder bookmark must still grant access,
+      so the new note saves again and no expired banner shows
   - launch:
       native: bontecou.Voxboard
       ios:
@@ -73,37 +67,19 @@ steps:
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedFolderCheckNote
   - tool: await-ui-element
     args:
       condition: visible
       selector:
         identifier: capture_new_note
       timeoutMs: 20000
-  # The runner's directive tree lacks the composer controls (a tap on id
-  # capture_new_note finds nothing), so these are documented points from `describe`
-  # on the job's iPhone simulator: New note (0.829,0.863,0.129,0.059), then the
-  # blank note editor quick_capture_text. Each is followed by a check.
-  - tap:
-      x: 0.893
-      y: 0.893
   - tool: await-ui-element
     args:
       condition: visible
       selector:
-        identifier: capture_note_mode
+        text: Folder check
       timeoutMs: 10000
-  - tap:
-      x: 0.5
-      y: 0.4
-  - tool: keyboard
-    args:
-      text: Persisted
-  - tool: await-ui-element
-    args:
-      condition: visible
-      selector:
-        text: Persisted
-      timeoutMs: 5000
   - tool: await-ui-element
     args:
       condition: text
