@@ -1,4 +1,4 @@
-"""App Store destinations. Attribution stays off until given a real Apple link."""
+"""App Store and Google Play destinations. Attribution stays off until given a real Apple link."""
 
 from html import escape, unescape
 import json
@@ -8,6 +8,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 APP_ID = "6758967337"
+PLAY_PACKAGE = "md.vox.android"
 QR_PATH = ROOT / "website/assets/download-qr.svg"
 QR_METADATA = QR_PATH.with_suffix(".json")
 ATTRIBUTE = re.compile(r'''\bhref\s*=\s*(["'])(.*?)\1''', re.I | re.S)
@@ -20,10 +21,20 @@ def is_app_url(url):
             and bool(re.search(rf"/id{APP_ID}/?$", parsed.path)))
 
 
+def is_play_url(url):
+    parsed = urlsplit(url)
+    return (parsed.scheme == "https" and parsed.netloc == "play.google.com"
+            and parsed.path == "/store/apps/details"
+            and parse_qs(parsed.query).get("id") == [PLAY_PACKAGE])
+
+
 def load_config(path=None):
     config = json.loads((path or ROOT / "website-content/downloads.json").read_text())
     if not is_app_url(config["app_store_url"]) or urlsplit(config["app_store_url"]).query:
         raise ValueError("app_store_url must be a direct HTTPS Vox.md App Store URL")
+    play = config.get("google_play_url")
+    if play is not None and (not is_play_url(play) or urlsplit(play).query != "id=" + PLAY_PACKAGE):
+        raise ValueError("google_play_url must be the direct HTTPS Vox.md Google Play URL")
     campaigns = list(config["campaigns"].values()) + [config["qr_campaign"]]
     if any(not re.fullmatch(r"[a-z0-9_]{1,30}", token) for token in campaigns):
         raise ValueError("Campaign names must contain 1–30 lowercase letters, digits or underscores")
@@ -63,6 +74,10 @@ def decorate_html(html, page_path, config=None):
         if not attribute:
             return tag
         original = unescape(attribute[2])
+        if config.get("google_play_url") and is_play_url(original):
+            # Google Play has no Apple campaign; every Android link uses the configured URL.
+            url = escape(config["google_play_url"], quote=True)
+            return tag[:attribute.start()] + f'href="{url}"' + tag[attribute.end():]
         if not is_app_url(original) or "action" in parse_qs(urlsplit(original).query):
             return tag
         token = config["qr_campaign"] if 'data-download-kind="qr"' in tag else campaign

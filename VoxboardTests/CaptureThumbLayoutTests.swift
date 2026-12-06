@@ -162,24 +162,47 @@ final class CaptureThumbLayoutTests: XCTestCase {
         )
     }
 
-    /// #236 on #252: the whole bottom bar scrolls as one strip. Speak keeps
-    /// the outer corner under the rail, and the rest mirrors with the rail.
+    /// #280 on #236: Speak stays pinned in the thumb's corner while the rest
+    /// of the bottom bar scrolls, and "•••" holds the far end, away from the
+    /// thumb. The order mirrors with the rail.
     func testBottomBarStripOrderFollowsTheRail() {
         XCTAssertEqual(
             QuickCaptureView.thumbStripOrder(railIsTrailing: false),
-            [.speak, .recordNew, .hideKeyboard, .more, .divider, .pins]
+            [.speak, .recordNew, .pins, .divider, .more]
         )
         XCTAssertEqual(
             QuickCaptureView.thumbStripOrder(railIsTrailing: true),
-            [.pins, .divider, .more, .hideKeyboard, .recordNew, .speak]
+            [.more, .divider, .pins, .recordNew, .speak]
         )
         XCTAssertEqual(
             CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: true),
-            [.corner, .hideKeyboard, .more, .divider, .pins]
+            [.corner, .companion, .pins, .divider, .more]
         )
         XCTAssertEqual(
             CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: false),
-            [.pins, .divider, .more, .hideKeyboard, .corner]
+            [.more, .divider, .pins, .companion, .corner]
         )
+    }
+
+    /// #280: only the middle of the bar scrolls. Speak and "•••" (with its
+    /// divider) stay pinned at the two ends, always on screen.
+    func testOnlyTheMiddleOfTheBottomBarScrolls() {
+        let all: [CaptureEditorToolbar.WholeRowSlot] = [.corner, .companion, .pins, .divider, .more]
+        XCTAssertEqual(
+            all.filter(CaptureEditorToolbar.wholeRowSlotScrolls),
+            [.companion, .pins]
+        )
+    }
+
+    /// #303: the rail comes down to the bottom bar, past the attachments and
+    /// path line, instead of stopping above them.
+    func testRailComesDownToTheBottomBar() {
+        // Bar starts 90pt above the canvas bottom: the rail stops 4pt above it.
+        XCTAssertEqual(QuickCaptureView.thumbRailBottomInset(canvasHeight: 500, floorY: 410), 94)
+        // Not measured yet: the rail keeps its old small inset.
+        XCTAssertEqual(QuickCaptureView.thumbRailBottomInset(canvasHeight: 500, floorY: nil), Geist.Spacing.one)
+        XCTAssertEqual(QuickCaptureView.thumbRailBottomInset(canvasHeight: 0, floorY: 410), Geist.Spacing.one)
+        // A floor below the canvas never pushes the rail past its bottom.
+        XCTAssertEqual(QuickCaptureView.thumbRailBottomInset(canvasHeight: 500, floorY: 520), Geist.Spacing.one)
     }
 }

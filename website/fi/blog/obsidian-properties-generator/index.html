@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="fi" dir="ltr" data-search-section="Osio" data-search-guide="Opas" data-search-empty="Ei osumia haulle ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidianin muistiinpanon ominaisuuksien (YAML-frontmatter) generaattori ja tarkistin | Vox.md</title>
+  <meta name="description" content="Ilmainen selaimessa toimiva työkalu Obsidian-muistiinpanojen ominaisuuksille. Rakenna kelvollinen YAML-frontmatter jokaiselle ominaisuustyypille tai liitä olemassa oleva frontmatter ja saat rivinumeroidut korjaukset Obsidianin ohjeen sääntöjen perusteella.">
+  <link rel="canonical" href="https://vox.isolated.tech/fi/blog/obsidian-properties-generator/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentaatio kielimalleille">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidianin muistiinpanon ominaisuuksien (YAML-frontmatter) generaattori ja tarkistin">
+  <meta property="og:description" content="Ilmainen selaimessa toimiva työkalu Obsidian-muistiinpanojen ominaisuuksille. Rakenna kelvollinen YAML-frontmatter jokaiselle ominaisuustyypille tai liitä olemassa oleva frontmatter ja saat rivinumeroidut korjaukset Obsidianin ohjeen sääntöjen perusteella.">
+  <meta property="og:url" content="https://vox.isolated.tech/fi/blog/obsidian-properties-generator/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-11-22">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidianin muistiinpanon ominaisuuksien (YAML-frontmatter) generaattori ja tarkistin">
+  <meta name="twitter:description" content="Ilmainen selaimessa toimiva työkalu Obsidian-muistiinpanojen ominaisuuksille. Rakenna kelvollinen YAML-frontmatter jokaiselle ominaisuustyypille tai liitä olemassa oleva frontmatter ja saat rivinumeroidut korjaukset Obsidianin ohjeen sääntöjen perusteella.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidianin muistiinpanon ominaisuuksien (YAML-frontmatter) generaattori ja tarkistin",
+  "description": "Ilmainen selaimessa toimiva työkalu Obsidian-muistiinpanojen ominaisuuksille. Rakenna kelvollinen YAML-frontmatter jokaiselle ominaisuustyypille tai liitä olemassa oleva frontmatter ja saat rivinumeroidut korjaukset Obsidianin ohjeen sääntöjen perusteella.",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-11-22",
+  "dateModified": "2026-11-22",
+  "mainEntityOfPage": "https://vox.isolated.tech/fi/blog/obsidian-properties-generator/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "fi",
+  "name": "Obsidianin muistiinpanon ominaisuuksien (YAML-frontmatter) generaattori ja tarkistin | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/fi/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Oppaat",
+      "item": "https://vox.isolated.tech/fi/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidianin muistiinpanon ominaisuuksien (YAML-frontmatter) generaattori ja tarkistin",
+      "item": "https://vox.isolated.tech/fi/blog/obsidian-properties-generator/"
+    }
+  ],
+  "inLanguage": "fi",
+  "name": "Obsidianin muistiinpanon ominaisuuksien (YAML-frontmatter) generaattori ja tarkistin | Vox.md",
+  "description": "Ilmainen selaimessa toimiva työkalu Obsidian-muistiinpanojen ominaisuuksille. Rakenna kelvollinen YAML-frontmatter jokaiselle ominaisuustyypille tai liitä olemassa oleva frontmatter ja saat rivinumeroidut korjaukset Obsidianin ohjeen sääntöjen perusteella."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-properties-generator/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-properties-generator/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Siirry oppaaseen</a>
+<nav aria-label="Ensisijainen navigaatio">
+  <div class="nav-inner">
+    <a href="/fi/" class="logo" aria-label="Vox.md-etusivu">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/fi/#how">Näin se toimii</a></li>
+      <li><a href="/fi/docs/">Dokumentaatio</a></li>
+      <li><a href="/fi/blog/">Oppaat</a></li>
+      <li><a href="/fi/compare/">Vertaa</a></li>
+      <li><a href="/fi/privacy">Yksityisyys</a></li>
+      <li><a href="/fi/terms">Ehdot</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_fi_292ad7cca3ec">Lataa Vox.md</a>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/obsidian-properties-generator/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-properties-generator/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-properties-generator/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-properties-generator/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-properties-generator/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-properties-generator/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-properties-generator/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/obsidian-properties-generator/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-properties-generator/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-properties-generator/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-properties-generator/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-properties-generator/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-properties-generator/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-properties-generator/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-properties-generator/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-properties-generator/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-properties-generator/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-properties-generator/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-properties-generator/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-properties-generator/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-properties-generator/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-properties-generator/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-properties-generator/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-properties-generator/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-properties-generator/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Ilmainen työkalu</div>
+        <h1 class="hero-title">Obsidianin muistiinpanon ominaisuuksien (YAML-frontmatter) generaattori ja tarkistin</h1>
+        <p class="hero-subtitle">Luo ominaisuudet Obsidianin odottamassa muodossa tai tarkista jo olemassa oleva frontmatter ja katso, miksi ominaisuus ei näy tarkoittamanasi tyyppinä.</p>
+      </div>
+      <aside class="meta-card" aria-label="Tietoa tästä oppaasta">
+        <dl>
+          <div><dt>Tekijä</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Päivitetty</dt><dd><time datetime="2026-11-22">22. marraskuuta 2026</time></dd></div>
+          <div><dt>Vaatii</dt><dd>Obsidian (mikä tahansa alusta). Valinnainen: Vox.md iPhonelle, Apple Watchille tai Macille ominaisuuksien lisäämiseen tallennettuihin muistiinpanoihin.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidianin muistiinpanon ominaisuuksien (YAML-frontmatter) generaattori ja tarkistin">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Lyhyt vastaus</div>
+        <p>Obsidianin muistiinpanon ominaisuudet ovat YAMLia aivan muistiinpanon alussa, kahden välissä <code>---</code> riviä. Jokainen ominaisuus on <code>name: value</code> pari, luettelossa on yksi <code>- value</code> rivi kohdetta kohden, ja sisäisen linkin on oltava lainausmerkeissä. Tämä esimerkki on kelvollinen:</p>
+      </div>
+      <pre class="guide-code" id="default-properties"><code>---
+tags:
+  - journal
+  - idea
+aliases:
+  - Weekly review
+date: 2026-11-21
+project: "[[Vox.md launch]]"
+published: true
+---
+</code></pre>
+      <p>Tarvitsetko muita ominaisuuksia tai haluatko tietää, miksi jokin ei näy tarkoittamanasi tyyppinä? Alla oleva generaattori kirjoittaa YAMLin, ja tarkistin listaa rivinumeroidut ongelmat korjauksineen. Molemmat toimivat kokonaan tällä sivulla: mitään kirjoittamaasi ei lähetetä minnekään. Säännöt tulevat Obsidianin ohjeesta, <a href="https://obsidian.md/help/properties" target="_blank" rel="noopener">Ominaisuudet</a> ja <a href="https://obsidian.md/help/tags" target="_blank" rel="noopener">Tunnisteet</a>.</p>
+      <nav class="toc" aria-label="Tässä oppaassa"><div class="toc-title">Tässä oppaassa</div><ol>
+        <li><a href="#generator">Luo ominaisuudet</a></li>
+        <li><a href="#checker">Tarkista jo olemassa oleva frontmatter</a></li>
+        <li><a href="#types">Ominaisuustyypit ja miten kukin kirjoitetaan</a></li>
+        <li><a href="#rules">Säännöt, jotka rikkovat ominaisuuksia useimmin</a></li>
+        <li><a href="#templates">Ominaisuuksien käyttö mallipohjissa</a></li>
+        <li><a href="#vox">Lisää ominaisuuksia tallentamiisi muistiinpanoihin</a></li>
+        <li><a href="#faq">Kysymykset</a></li>
+      </ol></nav>
+
+      <h2 id="generator">1. Luo ominaisuudet</h2>
+      <p class="mt-nojs" id="pg-nojs">Luontityökalu ja tarkistin tarvitsevat JavaScriptin. Ilman sitä yllä oleva esimerkki, tyyppitaulukko ja alla olevat säännöt toimivat silti viitteenä.</p>
+      <form class="pg-tool" id="pg-tool" aria-label="Ominaisuuksien generaattori" hidden>
+        <div class="pg-bar">
+          <button type="button" class="btn-secondary" id="pg-add">Lisää ominaisuus</button>
+          <button type="button" class="btn-secondary" data-default="tags">Lisää tunnisteita</button>
+          <button type="button" class="btn-secondary" data-default="aliases">Lisää aliakset</button>
+          <button type="button" class="btn-secondary" data-default="cssclasses">Lisää cssclasses</button>
+        </div>
+        <ol class="pg-rows" id="pg-rows"></ol>
+        <fieldset class="mt-group">
+          <legend>Mallipohjalaajennuksen tunnisteet</legend>
+          <label class="mt-option"><input type="radio" name="tokens" value="none" checked> <span>Kirjoita syöttämäni päivämäärät</span></label>
+          <label class="mt-option"><input type="radio" name="tokens" value="core"> <span>Core Templates: päivämääräkentistä tulee <code>{{date:YYYY-MM-DD}}</code></span></label>
+          <label class="mt-option"><input type="radio" name="tokens" value="templater"> <span>Templater: päivämääräkentistä tulee <code>&lt;% tp.date.now("YYYY-MM-DD") %&gt;</code></span></label>
+          <p class="mt-hint">Kun tunniste on päällä, Päivämäärä- ja Päivämäärä ja aika -kentät täytetään, kun mallipohjaa käytetään. Muut arvot kirjoitetaan sellaisina kuin ne kirjoitettiin.</p>
+        </fieldset>
+      </form>
+      <div class="mt-output-head" id="pg-output-head" hidden>
+        <h3 id="pg-output-title">Ominaisuutesi</h3>
+        <div class="mt-actions">
+          <button type="button" class="btn-primary" id="pg-copy">Kopioi</button>
+          <button type="button" class="btn-secondary" id="pg-download">Lataa .md</button>
+        </div>
+      </div>
+      <p class="mt-status" id="pg-status" role="status"></p>
+      <pre class="guide-code" id="pg-output" aria-labelledby="pg-output-title" aria-live="polite" tabindex="0" hidden><code id="pg-output-code"></code></pre>
+      <p class="mt-hint" id="pg-warnings" role="status" hidden></p>
+      <div class="mt-output-head" id="pg-route-head" hidden>
+        <h3 id="pg-route-title">Vox.md-Routelle</h3>
+        <div class="mt-actions"><button type="button" class="btn-secondary" id="pg-route-copy">Kopioi Vox.md Route -metatietoina</button></div>
+      </div>
+      <pre class="guide-code" id="pg-route" aria-labelledby="pg-route-title" tabindex="0" hidden><code id="pg-route-code"></code></pre>
+
+      <h2 id="checker">2. Tarkista jo olemassa oleva frontmatter</h2>
+      <p>Liitä muistiinpanon alku, mukaan lukien <code>---</code> riviä. Tarkistin lukee lohkon rivi riviltä ja listaa jokaisen ongelman rivinumerolla ja korjauksella. Se käyttää kiinteää rivisääntöjoukkoa, ei täyttä YAML-jäsennintä, joten se voi ohittaa virheen, jonka jäsennin löytäisi, ja se tarkistaa vain tässä listatut säännöt.</p>
+      <div class="pg-check" id="pg-check" hidden>
+        <label class="mt-field" for="pg-check-input">Tarkistettava frontmatter <textarea id="pg-check-input" rows="10" spellcheck="false" autocomplete="off" placeholder="---
+tags:
+  - journal
+---"></textarea></label>
+        <div class="mt-actions">
+          <button type="button" class="btn-primary" id="pg-check-run">Tarkista frontmatter</button>
+          <button type="button" class="btn-secondary" id="pg-check-example">Liitä rikkinäinen esimerkki</button>
+        </div>
+        <div id="pg-check-result" role="status" aria-live="polite" tabindex="-1"></div>
+      </div>
+      <p>Tarkistin etsii: sarkaimia sisennyksenä, puuttuvaa avaavaa tai sulkevaa <code>---</code>, sisäisiä linkkejä ilman lainausmerkkejä, tunnisteita, joissa on välilyöntejä, <code>#</code> etuliite, muut merkit, joita tunnisteet eivät voi sisältää, tai pelkät numerot, vanhentuneet nimet <code>tag</code>, <code>alias</code> ja <code>cssclass</code>, sisäkkäiset objektit, Markdown-muotoilu arvoissa, päällekkäiset nimet ja muutama arvo, jonka YAML itse lukee eri tavalla kuin tarkoitit. Mallipohjatunnisteet, kuten <code>{{date}}</code> ja <code>&lt;% %&gt;</code> ohitetaan.</p>
+
+      <div hidden id="pg-messages">
+        <span data-message="name-label">Ominaisuuden nimi</span>
+        <span data-message="type-label">Tyyppi</span>
+        <span data-message="value-label">Arvo</span>
+        <span data-message="remove">Poista</span>
+        <span data-message="remove-label">Poista ominaisuus {name}</span>
+        <span data-message="list-hint">Yksi arvo riviä kohden</span>
+        <span data-message="tags-hint">Yksi tunniste per rivi, #:n kanssa tai ilman</span>
+        <span data-message="checked">Tarkistettu</span>
+        <span data-message="token-set">Mallipohjalaajennuksen täyttämä</span>
+        <span data-message="type-text">Teksti</span>
+        <span data-message="type-list">Luettelo</span>
+        <span data-message="type-number">Luku</span>
+        <span data-message="type-checkbox">Valintaruutu</span>
+        <span data-message="type-date">Päivämäärä</span>
+        <span data-message="type-datetime">Päivämäärä ja aika</span>
+        <span data-message="type-tags">Tunnisteet</span>
+        <span data-message="copied">Kopioitu leikepöydälle.</span>
+        <span data-message="route-copied">Kopioitu. Liitä se Routen Metatiedot-kenttään.</span>
+        <span data-message="copy-failed">Kopiointi epäonnistui. Valitse teksti ja kopioi se itse.</span>
+        <span data-message="downloaded">Ladattu properties.md.</span>
+        <span data-message="added">{name} lisätty.</span>
+        <span data-message="exists">{name} on jo luettelossa.</span>
+        <span data-message="w-empty-name">Ominaisuus ilman nimeä jätetään pois.</span>
+        <span data-message="w-duplicate">{name} esiintyy useammin kuin kerran. Pidä yksi rivi jokaiselle ominaisuudelle.</span>
+        <span data-message="w-number">{name} ei ole luku, joten se jätetään tyhjäksi.</span>
+        <span data-message="w-tag">Tunniste ”{from}” kirjoitettiin muodossa {to}, koska tunnisteet eivät voi sisältää välilyöntejä tai #-etuliitettä ja tarvitsevat ei-numeerisen merkin.</span>
+        <span data-message="w-tag-empty">Tunniste, jota ei voitu tehdä kelvolliseksi, jätettiin pois: {from}</span>
+        <span data-message="w-datetime">{name} tarvitsee sekä päivämäärän että ajan, joten se jätetään tyhjäksi.</span>
+        <span data-message="c-none">Ongelmia ei löytynyt.</span>
+        <span data-message="c-empty">Liitä frontmatter tarkistettavaksi.</span>
+        <span data-message="c-json">Tämä näyttää JSONilta. Obsidian lukee sen ja tallentaa YAMLina. Tässä olevat rivisäännöt koskevat YAMLia, joten liitä YAML-versio tarkistaaksesi sen.</span>
+        <span data-message="c-count">Löydetyt ongelmat: {n}</span>
+        <span data-message="c-line">Rivi {line}</span>
+        <span data-message="c-fix">Korjaus:</span>
+        <span data-message="m-no-open">Lohko ei ala --- -rivillä. Ominaisuudet ovat kahden --- -rivin välissä muistiinpanon alussa.</span>
+        <span data-message="f-no-open">Lisää --- omalle rivilleen ennen ensimmäistä ominaisuutta.</span>
+        <span data-message="m-no-close">Ominaisuuksien jälkeen ei ole sulkevaa --- -riviä.</span>
+        <span data-message="f-no-close">Lisää --- omalle rivilleen viimeisen ominaisuuden jälkeen.</span>
+        <span data-message="m-tabs">Tämä rivi on sisennetty sarkaimella. YAML ei salli sarkaimia sisennykseen.</span>
+        <span data-message="f-tabs">Korvaa jokainen alussa oleva sarkain välilyönneillä, esimerkiksi kahdella.</span>
+        <span data-message="m-not-pair">Tämä rivi ei ole nimi: arvo -pari.</span>
+        <span data-message="f-not-pair">Kirjoita se muodossa nimi: arvo, kaksoispisteen jälkeen välilyönti.</span>
+        <span data-message="m-duplicate">Ominaisuus {key} oli jo asetettu rivillä {first}.</span>
+        <span data-message="f-duplicate">Pidä yksi {key}-rivi ja yhdistä arvot siihen.</span>
+        <span data-message="m-deprecated">{key} on vanhentunut ominaisuuden nimi. Se vanhennettiin Obsidian 1.4:ssä, ja tuki sille oletusominaisuutena poistettiin versiossa 1.9.</span>
+        <span data-message="f-deprecated">Nimeä se uudelleen muotoon {fixed}.</span>
+        <span data-message="m-link-unquoted">Ominaisuuden sisäinen linkki on ympäröitävä lainausmerkeillä.</span>
+        <span data-message="f-link-unquoted">Kirjoita se muodossa {fixed}</span>
+        <span data-message="m-tag-hash">Ominaisuuksien tunnisteet kirjoitetaan ilman #-etuliitettä.</span>
+        <span data-message="f-tag-hash">Kirjoita {fixed}</span>
+        <span data-message="m-tag-space">Tunniste {tag} sisältää välilyönnin. Tunnisteet eivät voi sisältää tyhjiä välilyöntejä.</span>
+        <span data-message="f-tag-space">Käytä yhdysmerkkiä, esimerkiksi {fixed}, tai laita jokainen tunniste omalle rivilleen.</span>
+        <span data-message="m-tag-numeric">Tunnisteessa {tag} ei ole ei-numeerista merkkiä. Tunnisteessa on oltava vähintään yksi.</span>
+        <span data-message="f-tag-numeric">Lisää kirjain, esimerkiksi {fixed}</span>
+        <span data-message="m-tag-chars">Tunniste {tag} sisältää merkin, jota tunnisteet eivät voi sisältää. Tunnisteissa voi käyttää kirjaimia, numeroita, alaviivaa, yhdysmerkkiä ja merkkiä / sisäkkäisyyteen.</span>
+        <span data-message="f-tag-chars">Poista tai korvaa se, esimerkiksi {fixed}</span>
+        <span data-message="m-nested">{key} sisältää sisäkkäisen objektin. Ominaisuudet eivät tue sisäkkäisiä objekteja.</span>
+        <span data-message="f-nested">Litistä se erillisiksi ylätason ominaisuuksiksi tai muokkaa sitä lähdetilassa.</span>
+        <span data-message="m-markdown">Arvo sisältää Markdown-muotoilua ({sample}). Ominaisuudet eivät piirrä Markdownia, tarkoituksella.</span>
+        <span data-message="f-markdown">Poista muotoilumerkit ja säilytä pelkkä teksti.</span>
+        <span data-message="m-bad-colon">Tämä lainausmerkitön arvo sisältää kaksoispisteen ja sen perässä välilyönnin, jonka YAML lukee toisen nimen alkuna.</span>
+        <span data-message="f-bad-colon">Laita arvo lainausmerkkeihin: {fixed}</span>
+        <span data-message="m-bad-start">Tämä lainausmerkitön arvo alkaa merkillä {char}, jota YAML käsittelee erityisesti.</span>
+        <span data-message="f-bad-start">Laita arvo lainausmerkkeihin: {fixed}</span>
+        <span data-message="m-unclosed-quote">Lainaus avataan mutta ei suljeta tällä rivillä.</span>
+        <span data-message="f-unclosed-quote">Lisää sulkeva lainausmerkki.</span>
+        <span data-message="m-comment">YAMLissa välilyönti ja sen jälkeen # aloittaa kommentin, joten rivin loppuosa ei kuulu arvoon.</span>
+        <span data-message="f-comment">Jos # kuuluu arvoon, laita arvo lainausmerkkeihin: {fixed}</span>
+        <span data-message="broken-example">Rikkinäinen esimerkki ladattu.</span>
+      </div>
+
+      <h2 id="types">3. Ominaisuustyypit ja miten kukin kirjoitetaan</h2>
+      <p>Obsidian tukee seitsemää ominaisuustyyppiä. Jokainen kirjoitetaan YAMLiin näin:</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>Tyyppi</th><th>YAML-esimerkki</th><th>Sudenkuoppa</th></tr></thead>
+          <tbody>
+            <tr><td>Teksti</td><td><code>title: Weekly review</code></td><td>Laita lainausmerkkeihin arvo, jonka YAML lukisi väärin, kuten sellainen, jossa on <code>: </code> siinä, tai sellainen, joka alkaa merkillä <code>#</code>. Sisäisten linkkien on oltava lainausmerkeissä.</td></tr>
+            <tr><td>Luettelo</td><td><code>topics:</code><br><code>&nbsp;&nbsp;- sleep</code><br><code>&nbsp;&nbsp;- focus</code></td><td>Jokainen arvo on omalla rivillään, ja sen edessä on yhdysmerkki ja välilyönti.</td></tr>
+            <tr><td>Luku</td><td><code>rating: 4</code></td><td>Kirjoita luku ilman lainausmerkkejä.</td></tr>
+            <tr><td>Valintaruutu</td><td><code>published: true</code></td><td>Arvo on <code>true</code> tai <code>false</code>.</td></tr>
+            <tr><td>Päivämäärä</td><td><code>date: 2026-11-21</code></td><td>Muoto on <code>YYYY-MM-DD</code>.</td></tr>
+            <tr><td>Päivämäärä ja aika</td><td><code>time: 2026-11-21T10:30:00</code></td><td>Muoto on <code>YYYY-MM-DDTHH:MM:SS</code>.</td></tr>
+            <tr><td>Tunnisteet</td><td><code>tags:</code><br><code>&nbsp;&nbsp;- recipe</code><br><code>&nbsp;&nbsp;- cooking</code></td><td>Kirjoitettu ilman <code>#</code>. Ei välilyöntejä ja vähintään yksi ei-numeerinen merkki.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Obsidianilla on myös kolme oletusominaisuutta: <code>tags</code>, <code>aliases</code> ja <code>cssclasses</code>. Generaattorissa on painike kullekin.</p>
+
+      <h2 id="rules">4. Säännöt, jotka rikkovat ominaisuuksia useimmin</h2>
+      <ul>
+        <li><strong>Laita sisäiset linkit lainausmerkkeihin.</strong> <code>project: "[[Vox.md launch]]"</code>, ei <code>project: [[Vox.md launch]]</code>. Tämä koskee tekstiominaisuuksia ja luettelon kohteita.</li>
+        <li><strong>Yksi luettelokohta per rivi.</strong> Jokainen kohta alkaa yhdysmerkillä ja välilyönnillä, sisennettynä ominaisuuden nimen alle. Käytä sisennykseen välilyöntejä, ei sarkaimia.</li>
+        <li><strong>Tunnisteilla on omat sääntönsä.</strong> Ei <code>#</code> YAMLissa, ilman välilyöntejä ja vähintään yksi ei-numeerinen merkki: <code>1984</code> ei ole kelvollinen tunniste mutta <code>y1984</code> on. Käytä <code>/</code> sisäkkäisille tunnisteille, kuten <code>inbox/to-read</code>. Katso <a href="https://obsidian.md/help/tags" target="_blank" rel="noopener">Tunnisteet</a> Obsidianin ohjeessa.</li>
+        <li><strong>Kirjoita päivämäärät tallennetussa muodossa.</strong> <code>2026-11-21</code> päivämäärälle ja <code>2026-11-21T10:30:00</code> päivämäärälle ja ajalle.</li>
+        <li><strong>Käytä nykyisiä nimiä.</strong> <code>tag</code>, <code>alias</code> ja <code>cssclass</code> poistettiin käytöstä Obsidian 1.4:ssä ja korvattiin <code>tags</code>, <code>aliases</code> ja <code>cssclasses</code>, ja tuki niille oletusominaisuuksina poistettiin Obsidian 1.9:ssä.</li>
+        <li><strong>Älä sisennä.</strong> Ominaisuudet eivät tue sisäkkäisiä objekteja. Obsidian ehdottaa lähdetilaa sisäkkäisten ominaisuuksien katseluun, joten litistä ne ylätason nimiksi, kuten <code>project_status</code>.</li>
+        <li><strong>Älä käytä Markdownia.</strong> Lihavointia, linkkejä ja muuta muotoilua ei piirretä ominaisuuksissa. Obsidian kuvaa tämän tarkoitukselliseksi, koska ominaisuudet on tarkoitettu pieniksi, atomisiksi tietopaloiksi.</li>
+      </ul>
+
+      <h2 id="templates">5. Ominaisuuksien käyttö mallipohjissa</h2>
+      <p>Ota käyttöön <strong>Mallipohjalaajennuksen tunnisteet</strong> generaattorissa kirjoittaaksesi päivämääräkentät tunnisteena kiinteän päivämäärän sijaan. Core Templates -laajennus käyttää <code>{{date:YYYY-MM-DD}}</code>; Templater-yhteisölaajennus käyttää <code>&lt;% tp.date.now("YYYY-MM-DD") %&gt;</code> (katso Templaterin <a href="https://silentvoid13.github.io/Templater/" target="_blank" rel="noopener">dokumentaatio</a> ja <a href="/fi/blog/obsidian-templater/">Templater-huijauslehti</a>). Päivämäärä- ja aikakentät käyttävät <code>YYYY-MM-DD[T]HH:mm:ss</code> tunnisteessa, kun <code>T</code> hakasulkeissa, jotta se kirjoitetaan kirjaimena.</p>
+      <p>Linkit vaativat huolellisuutta. Obsidian lisää lainausmerkit linkille, jonka kirjoitat Ominaisuudet-käyttöliittymään, mutta mallipohjalaajennus kirjoittaa tekstin tiedostoon sellaisenaan, joten kirjoita lainausmerkit itse mallipohjaan: <code>project: "[[Vox.md launch]]"</code>.</p>
+      <p>Kokonaisia mallipohjia varten, jotka käyttävät näitä ominaisuuksia, katso <a href="/fi/blog/obsidian-daily-note-template/">päivittäisen muistiinpanon mallipohjan generaattori</a> ja <a href="/fi/blog/obsidian-meeting-notes-template/">palaverimuistiinpanojen mallipohjan generaattori</a>.</p>
+      <p>Kun muistiinpanoilla on ominaisuuksia, voit tehdä niistä kyselyjä basella: <a href="/fi/blog/obsidian-bases-generator/">Obsidian Bases -generaattori</a> rakentaa suodattimet ja näkymät. Dataview-käyttäjät voivat kirjoittaa vastaavan komennolla <a href="/fi/blog/obsidian-dataview-query-builder/">Obsidianin Dataview-kyselyn luontityökalu</a>.</p>
+      <p>Muistiinpanon runkoon <a href="/fi/blog/markdown-table-maker/">Markdown-taulukon luontityökalu</a> muuttaa taulukkolaskennan solut tai CSV:n taulukoksi, jonka voit liittää ominaisuuslohkon alle.</p>
+
+      <h2 id="vox">6. Lisää ominaisuuksia tallentamiisi muistiinpanoihin</h2>
+      <p>Vox.md-Routessa Metatiedot-kenttä ottaa yhden <code>key: value</code> pari per rivi, kuten <code>tags: [journal, idea]</code>. <strong>Muistiinpanon frontmatter</strong> kirjoittaa metatiedot dokumentin tasolla. <strong>Rivinsisäiset merkintäkentät</strong> kirjoittaa <code>key:: value</code> kenttää jokaisen merkinnän viereen rolling-muistiinpanossa. Katso <a href="/fi/docs/#preset-metadata">Metatiedot Reittien viitteessä</a>.</p>
+      <p>Generaattorin <strong>Kopioi Vox.md Route -metatietoina</strong> -painike kirjoittaa ominaisuutesi tässä muodossa, ja luettelot kirjoitetaan muodossa <code>[a, b]</code> ja yksi ominaisuus riviä kohden. Vox.md:n dokumentaatio kuvaa kentän näin: <code>key: value</code> riviä; tämä sivu ei testaa, miten kukin ominaisuustyyppi kirjoitetaan, joten avaa ensimmäinen tallennettu muistiinpano Obsidianissa ja tarkista se. Päivittäisen muistiinpanon ja saapuneet-kansion Routet on käsitelty kohdassa <a href="/fi/blog/append-to-obsidian-daily-note-iphone/">Lisää Obsidianin päivittäiseen muistiinpanoon</a>, <a href="/fi/blog/obsidian-capture-templates/">tallennusmallipohjat</a> ja <a href="/fi/blog/voice-notes-to-obsidian-iphone/">iPhonen äänimuistiinpanot Obsidianiin</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Laita nämä ominaisuudet jokaiseen tallennettuun muistiinpanoon.</h2>
+        <p>Haluatko nämä ominaisuudet jokaiseen iPhonella, Apple Watchilla tai Macilla tallentamaasi muistiinpanoon? Liitä ne Vox.md-Routen Metatietoihin ja valitse Muistiinpanon frontmatter. Kelpaavat tilit saavat 7 päivän ilmaisen kokeilun.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_292ad7cca3ec">Hanki Vox.md App Storesta</a></p>
+      </section>
+
+      <p>Nähdäksesi, miten ominaisuudet sopivat yhteen linkkien, tunnisteiden ja upotusten kanssa, avaa <a href="/fi/blog/obsidian-markdown-cheat-sheet/">Obsidianin Markdown-huijauslehti</a>.</p>
+
+      <h2 id="faq">7. Kysymykset</h2>
+      <h3>Miksi Obsidian ei näytä ominaisuuttani tarkoittamaani tyyppiä?</h3>
+      <p>Obsidian lukee ominaisuudet YAMLina, ja arvo, joka ei noudata tyyppinsä sääntöjä, ei näy kyseisenä tyyppinä. Tavallisia syitä ovat lainausmerkitön linkki, luettelo, jota ei ole kirjoitettu yksi kohta per rivi, päivämäärä, joka ei ole muodossa <code>YYYY-MM-DD</code>, ja tunnisteet, joissa on välilyöntejä. Liitä lohko yllä olevaan tarkistimeen löytääksesi rivin.</p>
+      <h3>Tarvitsevatko tunnisteet #-merkin ominaisuuksissa?</h3>
+      <p>Ei. YAMLissa tunnisteet kirjoitetaan tavallisina sanoina, kuten <code>- recipe</code>. Kohta <code>#</code> on muistiinpanon rungossa oleville tunnisteille.</p>
+      <h3>Voinko sisäkkäistää ominaisuuksia?</h3>
+      <p>Ei. Ominaisuudet eivät tue sisäkkäisiä objekteja. Käytä litteitä nimiä tai sisäkkäisiä tunnisteita merkillä <code>/</code> sisällä <code>tags</code> luettelo.</p>
+      <h3>Voinko kirjoittaa ominaisuudet JSONina?</h3>
+      <p>Obsidian voi lukea JSON-lohkon, mutta se lukee ja tallentaa sen YAMLina. Yllä oleva tarkistin soveltaa rivisääntöjään vain YAMLiin.</p>
+
+      <nav class="toc" aria-label="Aiheeseen liittyvät oppaat" id="related"><div class="toc-title">Jatka asennustasi</div><ul>
+        <li><a href="/fi/blog/obsidian-daily-note-template/">Obsidianin päivittäisen muistiinpanon mallipohjan generaattori</a></li>
+        <li><a href="/fi/blog/obsidian-meeting-notes-template/">Obsidianin palaverimuistiinpanojen mallipohjan luontityökalu</a></li>
+        <li><a href="/fi/blog/obsidian-capture-templates/">Polku- ja mallipohjareseptit</a></li>
+        <li><a href="/fi/blog/append-to-obsidian-daily-note-iphone/">Lisää Obsidianin päivittäiseen muistiinpanoon</a></li>
+        <li><a href="/fi/blog/voice-notes-to-obsidian-iphone/">Tallenna iPhonen äänimuistiinpanot Obsidianiin</a></li>
+        <li><a href="/fi/docs/#preset-metadata">Routen metatietoviite</a></li>
+      </ul></nav>
+<style>
+.pg-tool:not([hidden]) { display: flex; flex-direction: column; gap: 16px; }
+.pg-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.pg-bar button, .pg-check .mt-actions button { font: inherit; font-size: 15px; min-height: 44px; padding: 0 16px; cursor: pointer; }
+.pg-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.pg-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; padding: 14px 16px; background: var(--card); border: 1.5px solid var(--ink); border-radius: 16px; }
+.pg-row .mt-field { margin-top: 0; }
+.pg-row .pg-value, .pg-row .pg-remove-cell { grid-column: 1 / -1; }
+.pg-row input[type="text"], .pg-row input[type="number"], .pg-row input[type="date"], .pg-row input[type="datetime-local"], .pg-row select, .pg-row textarea, .pg-check textarea { font: inherit; font-family: var(--font-mono); font-size: 15px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; min-height: 40px; width: 100%; box-sizing: border-box; }
+.pg-row textarea, .pg-check textarea { resize: vertical; }
+.pg-row input:focus-visible, .pg-row select:focus-visible, .pg-row textarea:focus-visible, .pg-check textarea:focus-visible, #pg-check-result:focus-visible, #pg-route:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pg-remove { font: inherit; font-size: 14px; min-height: 40px; padding: 0 14px; cursor: pointer; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; }
+.pg-remove:hover { background: var(--lime); }
+.pg-check:not([hidden]) { display: flex; flex-direction: column; gap: 12px; }
+.pg-check .mt-field { color: var(--ink); }
+.pg-problems { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.pg-problems li { padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+.pg-problems .pg-line { display: block; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.pg-problems .pg-fix { display: block; margin-top: 4px; }
+.pg-ok { font-weight: 600; color: var(--accent-text); }
+@media (min-width: 720px) { .pg-row { grid-template-columns: minmax(0, 1fr) 180px minmax(0, 2fr) auto; align-items: start; } .pg-row .pg-value, .pg-row .pg-remove-cell { grid-column: auto; } .pg-row .pg-remove-cell { align-self: end; } }
+</style>
+<script>
+/* Properties generator and checker. Runs locally: no network requests. */
+(function () {
+  var NUMERIC = /^[-+]?(\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?$/;
+  var TOKEN = /^(\{\{[^{}]*\}\}|<%[\s\S]*%>)$/;
+  var TAG_BAD = /[^\p{L}\p{N}_\/-]/gu;
+  var DEFAULTS = { tags: 'tags', aliases: 'list', cssclasses: 'list' };
+  var TOKENS = {
+    core: { date: '{{date:YYYY-MM-DD}}', datetime: '{{date:YYYY-MM-DD[T]HH:mm:ss}}' },
+    templater: { date: '<% tp.date.now("YYYY-MM-DD") %>', datetime: '<% tp.date.now("YYYY-MM-DD[T]HH:mm:ss") %>' }
+  };
+
+  function quote(s) { return '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'; }
+  function stripLinkQuotes(s) {
+    var m = /^"(\[\[.*\]\])"$/.exec(s);
+    return m ? m[1] : s;
+  }
+  /* Does YAML need quotes to read this text value as the text you typed? */
+  function needsQuote(s) {
+    if (s === '') return false;
+    if (/^\[\[/.test(s)) return true;
+    if (/^[#\[\]{}*&!%@`'"|>?,]/.test(s)) return true;
+    if (/^[-:]( |$)/.test(s)) return true;
+    if (/:(\s|$)/.test(s) || /\s#/.test(s)) return true;
+    if (/^\s|\s$/.test(s)) return true;
+    if (/^(yes|no|true|false|null|on|off|y|n|~)$/i.test(s)) return true;
+    if (NUMERIC.test(s) || /^0x[0-9a-f]+$/i.test(s)) return true;
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return true;
+    return false;
+  }
+  function textScalar(value, mode) {
+    var s = stripLinkQuotes(String(value).replace(/[\r\n]+/g, ' ').trim());
+    if (mode !== 'none' && TOKEN.test(s)) return s;
+    return needsQuote(s) ? quote(s) : s;
+  }
+  function keyScalar(name) {
+    var odd = /^[#\[\]{}*&!%@`'"|>?,]/.test(name) || /^[-:]( |$)/.test(name) || /:(\s|$)/.test(name) || /\s#/.test(name) || /^\s|\s$/.test(name);
+    return odd ? quote(name) : name;
+  }
+  /* Make a tag valid, or return '' if that is not possible. */
+  function cleanTag(value) {
+    var t = String(value).trim().replace(/^#+/, '').replace(/\s+/g, '-').replace(TAG_BAD, '').replace(/^\/+|\/+$/g, '');
+    return /[^\d\/_-]/.test(t) || /\p{L}/u.test(t) ? t : '';
+  }
+  function lines(value, splitCommas) {
+    return String(value || '').split(splitCommas ? /[\r\n,]+/ : /[\r\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+  function dateTimeValue(v) {
+    var m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::(\d{2}))?/.exec(v || '');
+    return m ? m[1] + 'T' + m[2] + ':' + (m[3] || '00') : '';
+  }
+  function dateValue(v) { return /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : ''; }
+
+  /* rows: [{name, type, value}]. type: text|list|number|checkbox|date|datetime|tags. mode: none|core|templater. */
+  function build(rows, mode) {
+    mode = mode || 'none';
+    var out = [];
+    rows.forEach(function (row) {
+      var name = String(row.name || '').trim();
+      if (!name) return;
+      var key = keyScalar(name) + ':';
+      var v = row.value;
+      switch (row.type) {
+        case 'list':
+        case 'tags':
+          var items = row.type === 'tags'
+            ? lines(v, true).map(cleanTag).filter(Boolean)
+            : lines(v).map(function (s) { return textScalar(s, mode); });
+          if (!items.length) { out.push(key + ' []'); break; }
+          out.push(key);
+          items.forEach(function (item) { out.push('  - ' + item); });
+          break;
+        case 'number': out.push(NUMERIC.test(String(v || '').trim()) ? key + ' ' + String(v).trim() : key); break;
+        case 'checkbox': out.push(key + ' ' + (v === 'true' || v === true ? 'true' : 'false')); break;
+        case 'date':
+          if (mode !== 'none') { out.push(key + ' ' + TOKENS[mode].date); break; }
+          out.push(dateValue(v) ? key + ' ' + dateValue(v) : key); break;
+        case 'datetime':
+          if (mode !== 'none') { out.push(key + ' ' + TOKENS[mode].datetime); break; }
+          out.push(dateTimeValue(v) ? key + ' ' + dateTimeValue(v) : key); break;
+        default: var t = textScalar(v || '', mode); out.push(t ? key + ' ' + t : key);
+      }
+    });
+    return out.length ? '---\n' + out.join('\n') + '\n---\n' : '';
+  }
+  /* Problems with the rows themselves. Each: {id, ...params}. */
+  function warnings(rows, mode) {
+    var found = [], seen = {};
+    rows.forEach(function (row) {
+      var name = String(row.name || '').trim();
+      if (!name) { if (found.every(function (w) { return w.id !== 'w-empty-name'; })) found.push({ id: 'w-empty-name' }); return; }
+      if (seen[name] && found.every(function (w) { return w.id !== 'w-duplicate' || w.name !== name; })) found.push({ id: 'w-duplicate', name: name });
+      seen[name] = true;
+      if (row.type === 'number' && String(row.value || '').trim() && !NUMERIC.test(String(row.value).trim())) found.push({ id: 'w-number', name: name });
+      if (row.type === 'datetime' && mode === 'none' && row.value && !dateTimeValue(row.value)) found.push({ id: 'w-datetime', name: name });
+      if (row.type === 'tags') lines(row.value, true).forEach(function (raw) {
+        var fixed = cleanTag(raw);
+        if (!fixed) found.push({ id: 'w-tag-empty', from: raw });
+        else if (fixed !== raw) found.push({ id: 'w-tag', from: raw, to: fixed });
+      });
+    });
+    return found;
+  }
+  function routeMetadata(rows) {
+    var out = [];
+    rows.forEach(function (row) {
+      var name = String(row.name || '').trim();
+      if (!name) return;
+      var v = row.value, text;
+      if (row.type === 'list' || row.type === 'tags') {
+        var items = row.type === 'tags' ? lines(v, true).map(cleanTag).filter(Boolean) : lines(v).map(function (s) { return textScalar(s, 'none'); });
+        items = items.map(function (s) { return /[,\[\]]/.test(s) && !/^"/.test(s) ? quote(s) : s; });
+        if (!items.length) return;
+        text = '[' + items.join(', ') + ']';
+      } else if (row.type === 'checkbox') text = v === 'true' || v === true ? 'true' : 'false';
+      else if (row.type === 'number') text = NUMERIC.test(String(v || '').trim()) ? String(v).trim() : '';
+      else if (row.type === 'date') text = dateValue(v);
+      else if (row.type === 'datetime') text = dateTimeValue(v);
+      else text = textScalar(v || '', 'none');
+      if (text) out.push(keyScalar(name) + ': ' + text);
+    });
+    return out.join('\n');
+  }
+
+  /* ---- Checker: fixed line rules, not a YAML parser. ---- */
+  var DEPRECATED = { tag: 'tags', alias: 'aliases', cssclass: 'cssclasses' };
+  var PAIR = /^("[^"]*"|'[^']*'|[^\s:#'"\-\[{][^:]*?|-[^\s:][^:]*?):(?:[ ]+(.*)|)$/;
+  var MAP_ITEM = /^[^\s"'\[{#][^:]*:(\s|$)/;
+  var MARKDOWN = [
+    [/\*\*[^*]+\*\*/, 'bold'], [/__[^_]+__/, 'bold'], [/~~[^~]+~~/, 'strikethrough'], [/==[^=]+==/, 'highlight'],
+    [/`[^`]+`/, 'code'], [/\[[^\[\]]+\]\([^)]*\)/, 'link'], [/(^|[^*\w])\*[^*\s][^*]*\*(?!\*)/, 'italic']
+  ];
+  function unquote(s) {
+    var m = /^"(.*)"$|^'(.*)'$/.exec(s);
+    return m ? (m[1] !== undefined ? m[1] : m[2]) : s;
+  }
+
+  function check(text) {
+    var all = String(text).replace(/\r\n?/g, '\n').split('\n');
+    var problems = [];
+    function add(line, rule, params) { problems.push({ line: line, rule: rule, params: params || {} }); }
+    var start = 0;
+    while (start < all.length && all[start].trim() === '') start++;
+    if (start >= all.length) return { empty: true, json: false, problems: [] };
+    if (all[start].trim().charAt(0) === '{' && !TOKEN.test(all[start].trim())) return { empty: false, json: true, problems: [] };
+    var opened = /^---\s*$/.test(all[start]);
+    var first = opened ? start + 1 : start;
+    var end = all.length;
+    for (var c = first; c < all.length; c++) if (/^(---|\.\.\.)\s*$/.test(all[c])) { end = c; break; }
+    if (!opened) add(start + 1, 'no-open');
+    else if (end === all.length) add(start + 1, 'no-close');
+
+    var seen = {}, current = null, block = false, flow = false, nested = {};
+    function quoted(s) { return quote(unquote(s)); }
+    function tagIssues(raw, n) {
+      var t = unquote(raw.trim());
+      if (!t) return;
+      if (t.charAt(0) === '#') { add(n, 'tag-hash', { tag: t, fixed: t.replace(/^#+/, '') }); return; }
+      if (/\s/.test(t)) { add(n, 'tag-space', { tag: t, fixed: t.replace(/\s+/g, '-') }); return; }
+      if (/^\d+$/.test(t)) { add(n, 'tag-numeric', { tag: t, fixed: 'y' + t }); return; }
+      if (TAG_BAD.test(t)) { TAG_BAD.lastIndex = 0; add(n, 'tag-chars', { tag: t, fixed: t.replace(TAG_BAD, '') }); }
+      TAG_BAD.lastIndex = 0;
+    }
+    function value(val, n, key, isItem) {
+      if (TOKEN.test(val)) return;
+      var q = /^"(.*)"$|^'(.*)'$/.exec(val);
+      if (!q && /^["']/.test(val)) { add(n, 'unclosed-quote'); return; }
+      var body = q ? (q[1] !== undefined ? q[1] : q[2]) : val;
+      var comment = false;
+      if (!q) {
+        var hash = val.search(/(^|\s)#/);
+        if (hash !== -1 && !(isItem === false && hash === 0 && !val)) {
+          if (hash === 0 || key === 'tags' || key === 'tag') {
+            if (key === 'tags' || key === 'tag') { tagIssues(val.slice(hash === 0 ? 0 : hash).trim(), n); return; }
+          } else { comment = true; body = val.slice(0, hash).trim(); }
+        }
+      }
+      if (key === 'tags' || key === 'tag') {
+        var parts;
+        if (!q && /^\[/.test(body)) parts = body.replace(/^\[|\]\s*$/g, '').split(',');
+        else parts = isItem || q ? [body] : body.split(',');
+        parts.forEach(function (p) { tagIssues(p, n); });
+        return;
+      }
+      if (!q) {
+        var noQuoted = body.replace(/"[^"]*"|'[^']*'/g, '');
+        if (/^\[\[/.test(body) || (/^\[/.test(body) && /\[\[/.test(noQuoted))) {
+          var fixed = body.replace(/\[\[[^\[\]]*\]\]/g, function (m) { return '"' + m + '"'; });
+          add(n, 'link-unquoted', { fixed: fixed });
+          return;
+        }
+        if (/^\{/.test(body)) { reportNested(n, key); return; }
+        if (!/^\[/.test(body)) {
+          if (/:(\s|$)/.test(body)) { add(n, 'bad-colon', { fixed: quote(body) }); return; }
+          if (/^[@%`*&!]/.test(body)) { add(n, 'bad-start', { char: body.charAt(0), fixed: quote(body) }); return; }
+        }
+        if (comment) { add(n, 'comment', { fixed: quote(val) }); }
+      }
+      var plain = body.replace(/\[\[.*?\]\]/g, '');
+      for (var i = 0; i < MARKDOWN.length; i++) {
+        var m = MARKDOWN[i][0].exec(plain);
+        if (m) { add(n, 'markdown', { sample: m[0].trim() }); break; }
+      }
+    }
+    function reportNested(n, key) {
+      if (nested[key]) return;
+      nested[key] = true;
+      add(n, 'nested', { key: key });
+    }
+
+    for (var i = first; i < end; i++) {
+      var raw = all[i], n = i + 1;
+      if (/^[ ]*\t/.test(raw)) add(n, 'tabs');
+      var line = raw.replace(/^[ \t]+/, function (m) { return m.replace(/\t/g, '  '); });
+      if (line.trim() === '' || /^\s*#/.test(line)) continue;
+      if (block) { if (/^\s/.test(line)) continue; block = false; }
+      if (flow) { if (line.indexOf(']') !== -1) flow = false; continue; }
+      var indent = line.match(/^ */)[0].length;
+      var body = line.trim();
+      if (/^-(\s|$)/.test(body)) {
+        if (!current) { add(n, 'not-pair'); continue; }
+        var item = body.replace(/^-\s*/, '');
+        if (item === '') continue;
+        if (MAP_ITEM.test(item) && !TOKEN.test(item)) { reportNested(n, current); continue; }
+        value(item, n, current, true);
+        continue;
+      }
+      if (indent > 0) {
+        if (current && MAP_ITEM.test(body)) reportNested(n, current);
+        continue;
+      }
+      var m = PAIR.exec(body);
+      if (!m) { add(n, 'not-pair'); continue; }
+      var key = unquote(m[1]), val = (m[2] || '').trim();
+      if (Object.prototype.hasOwnProperty.call(seen, key)) add(n, 'duplicate', { key: key, first: seen[key] });
+      else seen[key] = n;
+      current = key;
+      if (Object.prototype.hasOwnProperty.call(DEPRECATED, key)) add(n, 'deprecated', { key: key, fixed: DEPRECATED[key] });
+      if (val === '') continue;
+      if (/^[|>]/.test(val)) { block = true; continue; }
+      if (/^\[/.test(val) && !/\]\s*(#.*)?$/.test(val)) { flow = true; }
+      value(val, n, key, false);
+    }
+    problems.sort(function (a, b) { return a.line - b.line; });
+    return { empty: false, json: false, problems: problems };
+  }
+
+  var EXAMPLE_BROKEN = '---\ntags:\n\t- #journal\n  - my idea\n  - 2026\nalias: Weekly\nproject: [[Vox.md launch]]\ntitle: Plan: phase 1\nsummary: Done and **dusted**\nsettings:\n  theme: dark\ndate: 2026-11-21\ndate: 2026-11-22\n---\n';
+
+  if (typeof window !== 'undefined') {
+    window.voxProperties = { build: build, warnings: warnings, routeMetadata: routeMetadata, check: check, needsQuote: needsQuote, cleanTag: cleanTag };
+  }
+
+  var form = document.getElementById('pg-tool');
+  if (!form) return;
+  var rowsEl = document.getElementById('pg-rows');
+  var outHead = document.getElementById('pg-output-head');
+  var outPre = document.getElementById('pg-output');
+  var outCode = document.getElementById('pg-output-code');
+  var warnEl = document.getElementById('pg-warnings');
+  var routeHead = document.getElementById('pg-route-head');
+  var routePre = document.getElementById('pg-route');
+  var routeCode = document.getElementById('pg-route-code');
+  var status = document.getElementById('pg-status');
+  var rows = [{ name: 'tags', type: 'tags', value: 'journal\nidea' }, { name: 'date', type: 'date', value: '' }];
+  var TYPES = ['text', 'list', 'number', 'checkbox', 'date', 'datetime', 'tags'];
+  var uid = 0;
+
+  function message(name, fill) {
+    var el = document.querySelector('#pg-messages [data-message="' + name + '"]');
+    var text = el ? el.textContent : '';
+    if (fill) Object.keys(fill).forEach(function (k) { text = text.split('{' + k + '}').join(fill[k]); });
+    return text;
+  }
+  function say(text) { status.textContent = ''; window.setTimeout(function () { status.textContent = text; }, 30); }
+  function mode() { return form.elements.tokens.value; }
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text) e.textContent = text;
+    return e;
+  }
+  function labelled(text, control, id) {
+    var label = el('label', { 'class': 'mt-field', 'for': id });
+    label.appendChild(document.createTextNode(text + ' '));
+    control.id = id;
+    label.appendChild(control);
+    return label;
+  }
+
+  function renderValue(li, row) {
+    var cell = li.querySelector('.pg-value');
+    cell.textContent = '';
+    var id = 'pg-v' + li.getAttribute('data-uid');
+    var control, tokenOn = mode() !== 'none' && (row.type === 'date' || row.type === 'datetime');
+    var label = message('value-label');
+    if (tokenOn) {
+      var note = el('p', { 'class': 'mt-hint' }, message('token-set'));
+      cell.appendChild(note);
+      return;
+    }
+    switch (row.type) {
+      case 'list': case 'tags':
+        control = el('textarea', { rows: '3', spellcheck: 'false', placeholder: message(row.type === 'tags' ? 'tags-hint' : 'list-hint') });
+        break;
+      case 'number': control = el('input', { type: 'number', step: 'any' }); break;
+      case 'checkbox':
+        control = el('input', { type: 'checkbox' });
+        var wrap = el('label', { 'class': 'mt-option', 'for': id });
+        control.id = id;
+        control.checked = row.value === 'true';
+        control.addEventListener('change', function () { row.value = control.checked ? 'true' : 'false'; update(); });
+        wrap.appendChild(control);
+        wrap.appendChild(el('span', {}, message('checked')));
+        cell.appendChild(wrap);
+        return;
+      case 'date': control = el('input', { type: 'date' }); break;
+      case 'datetime': control = el('input', { type: 'datetime-local', step: '1' }); break;
+      default: control = el('input', { type: 'text', autocomplete: 'off', spellcheck: 'false' });
+    }
+    control.value = row.value || '';
+    control.addEventListener('input', function () { row.value = control.value; update(); });
+    cell.appendChild(labelled(label, control, id));
+  }
+  function renderRow(row) {
+    var li = el('li', { 'class': 'pg-row', 'data-uid': String(++uid) });
+    var nameInput = el('input', { type: 'text', autocomplete: 'off', spellcheck: 'false' });
+    nameInput.value = row.name;
+    nameInput.addEventListener('input', function () { row.name = nameInput.value; update(); });
+    li.appendChild(labelled(message('name-label'), nameInput, 'pg-n' + uid));
+    var select = el('select');
+    TYPES.forEach(function (t) { select.appendChild(el('option', { value: t }, message('type-' + t))); });
+    select.value = row.type;
+    select.addEventListener('change', function () {
+      row.type = select.value;
+      row.value = row.type === 'checkbox' ? 'false' : '';
+      renderValue(li, row);
+      update();
+    });
+    li.appendChild(labelled(message('type-label'), select, 'pg-t' + uid));
+    li.appendChild(el('div', { 'class': 'pg-value' }));
+    var removeCell = el('div', { 'class': 'pg-remove-cell' });
+    var remove = el('button', { type: 'button', 'class': 'pg-remove' }, message('remove'));
+    remove.setAttribute('aria-label', message('remove-label', { name: row.name || '' }));
+    remove.addEventListener('click', function () {
+      rows.splice(rows.indexOf(row), 1);
+      li.remove();
+      update();
+    });
+    nameInput.addEventListener('input', function () { remove.setAttribute('aria-label', message('remove-label', { name: row.name })); });
+    removeCell.appendChild(remove);
+    li.appendChild(removeCell);
+    rowsEl.appendChild(li);
+    renderValue(li, row);
+    li._row = row;
+    return li;
+  }
+  function addRow(row) {
+    rows.push(row);
+    var li = renderRow(row);
+    update();
+    return li;
+  }
+
+  function update() {
+    var text = build(rows, mode());
+    outCode.textContent = text;
+    var route = routeMetadata(rows);
+    routeCode.textContent = route;
+    var hasOutput = text !== '';
+    outHead.hidden = !hasOutput; outPre.hidden = !hasOutput;
+    routeHead.hidden = route === ''; routePre.hidden = route === '';
+    var notes = warnings(rows, mode()).map(function (w) { return message(w.id, w); });
+    warnEl.textContent = notes.join(' ');
+    warnEl.hidden = !notes.length;
+  }
+
+  rows.forEach(renderRow);
+  Array.prototype.forEach.call(form.querySelectorAll('[data-default]'), function (button) {
+    button.addEventListener('click', function () {
+      var name = button.getAttribute('data-default');
+      var existing = rows.filter(function (r) { return r.name === name; })[0];
+      if (existing) {
+        var found = Array.prototype.filter.call(rowsEl.children, function (li) { return li._row === existing; })[0];
+        if (found) found.querySelector('input').focus();
+        say(message('exists', { name: name }));
+        return;
+      }
+      var li = addRow({ name: name, type: DEFAULTS[name], value: '' });
+      li.querySelector('textarea').focus();
+      say(message('added', { name: name }));
+    });
+  });
+  document.getElementById('pg-add').addEventListener('click', function () {
+    var li = addRow({ name: '', type: 'text', value: '' });
+    li.querySelector('input').focus();
+  });
+  form.addEventListener('change', function (event) {
+    if (event.target.name !== 'tokens') return;
+    Array.prototype.forEach.call(rowsEl.children, function (li) { renderValue(li, li._row); });
+    update();
+  });
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+
+  function copy(node, okMessage) {
+    var text = node.textContent;
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(node);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      say(message(ok ? okMessage : 'copy-failed'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message(okMessage)); }, fallback);
+    } else fallback();
+  }
+  document.getElementById('pg-copy').addEventListener('click', function () { copy(outCode, 'copied'); });
+  document.getElementById('pg-route-copy').addEventListener('click', function () { copy(routeCode, 'route-copied'); });
+  document.getElementById('pg-download').addEventListener('click', function () {
+    var blob = new Blob([outCode.textContent], { type: 'text/markdown;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'properties.md';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say(message('downloaded'));
+  });
+
+  /* Checker */
+  var checkBox = document.getElementById('pg-check');
+  var checkInput = document.getElementById('pg-check-input');
+  var checkResult = document.getElementById('pg-check-result');
+  function runCheck() {
+    var result = check(checkInput.value);
+    checkResult.textContent = '';
+    if (result.empty) { checkResult.appendChild(el('p', {}, message('c-empty'))); return; }
+    if (result.json) { checkResult.appendChild(el('p', {}, message('c-json'))); return; }
+    if (!result.problems.length) { checkResult.appendChild(el('p', { 'class': 'pg-ok' }, message('c-none'))); return; }
+    checkResult.appendChild(el('p', { 'class': 'pg-ok' }, message('c-count', { n: result.problems.length })));
+    var list = el('ol', { 'class': 'pg-problems' });
+    result.problems.forEach(function (p) {
+      var li = el('li');
+      li.appendChild(el('span', { 'class': 'pg-line' }, message('c-line', { line: p.line })));
+      li.appendChild(document.createTextNode(message('m-' + p.rule, p.params)));
+      li.appendChild(el('span', { 'class': 'pg-fix' }, message('c-fix') + ' ' + message('f-' + p.rule, p.params)));
+      list.appendChild(li);
+    });
+    checkResult.appendChild(list);
+  }
+  document.getElementById('pg-check-run').addEventListener('click', runCheck);
+  document.getElementById('pg-check-example').addEventListener('click', function () {
+    checkInput.value = EXAMPLE_BROKEN;
+    runCheck();
+  });
+
+  document.getElementById('pg-nojs').hidden = true;
+  form.hidden = false;
+  checkBox.hidden = false;
+  update();
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/fi/">Etusivu</a></li>
+        <li><a href="/fi/docs/">Dokumentaatio</a></li>
+        <li><a href="/fi/blog/">Oppaat</a></li>
+        <li><a href="/fi/compare/">Vertaa</a></li>
+        <li><a href="/fi/privacy">Yksityisyys</a></li>
+        <li><a href="/fi/terms">Ehdot</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Tuki</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_292ad7cca3ec">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Pikatallennus paikallisille muistiinpanoille · Ei sisällön lähetyksiä.</div>
+    </div>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/obsidian-properties-generator/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-properties-generator/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-properties-generator/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-properties-generator/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-properties-generator/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-properties-generator/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-properties-generator/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/obsidian-properties-generator/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-properties-generator/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-properties-generator/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-properties-generator/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-properties-generator/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-properties-generator/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-properties-generator/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-properties-generator/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-properties-generator/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-properties-generator/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-properties-generator/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-properties-generator/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-properties-generator/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-properties-generator/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-properties-generator/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-properties-generator/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-properties-generator/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-properties-generator/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
