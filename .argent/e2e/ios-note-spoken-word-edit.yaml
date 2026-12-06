@@ -1,7 +1,8 @@
 # Issue #347: editing the note while its recording plays keeps the pill on the
 # right word, and the note's text is only what was typed. Plays the seeded
-# note, taps the heading line and types " edit": every word after it
-# moves five characters, and the lit text must still be exactly one seeded word.
+# note, taps into the note a few lines below the lit word and types " edit":
+# every word after it moves five characters, and the lit text must still be
+# exactly one seeded word.
 #
 # Prerequisites: iOS simulator (iPhone 17) with a DEBUG build of Vox.md
 #   (bontecou.Voxboard) installed. `-VoxAdaptiveSeedDemo` creates the local
@@ -85,21 +86,21 @@ steps:
         identifier: capture_play_note_recording
       expectedText: Pause recording playback
       timeoutMs: 3000
-  - echo: Wait for a word a few lines down to be lit
+  - echo: Wait for the second word to be lit (the editor is still at the top)
   - tool: await-ui-element
     args:
       condition: text
       selector:
         identifier: capture_spoken_word
-      expectedText: "n0005"
+      expectedText: "n0002"
       textMatch: contains
       pollIntervalMs: 100
       timeoutMs: 8000
-  - echo: Tap the heading line ("# Spoken memo") and type " edit". Expect
+  - echo: Tap into the note a few lines below the lit word, as the follow-scroll test does, and type " edit". Expect
       the keyboard up and the text in the note
   - tap:
-      x: 0.95
-      y: 0.26
+      x: 0.5
+      y: 0.4
   - tool: await-ui-element
     args:
       condition: visible
