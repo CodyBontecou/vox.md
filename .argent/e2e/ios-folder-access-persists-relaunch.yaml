@@ -3,7 +3,9 @@
 # and a capture still writes to it.
 #
 # Prerequisites: iOS simulator (iPhone 17 layout) with a DEBUG build of Vox.md
-#   (bontecou.Voxboard) installed. The test grants the microphone itself.
+#   (bontecou.Voxboard) installed. The test requests the microphone grant, but a fresh
+#   simulator still shows the one-time system microphone prompt on first launch;
+#   answer Allow once (it hides the app tree and blocks taps). It never returns.
 #   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault inside the
 #   app's own container and points the starter routes at it, so no system folder
 #   picker and no personal data are involved; the demo vault's bookmark is the
