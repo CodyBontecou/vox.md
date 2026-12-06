@@ -120,6 +120,10 @@ struct CaptureEditorToolbar: View {
         presentAllActionsInKeyboardArea != nil && !isResting
     }
 
+    /// The capture controls sit on a glass backdrop that shows the note
+    /// moving beneath; the band must not paint over it.
+    @Environment(\.captureControlsAreGlass) private var controlsAreGlass
+
     private var showsBand: Bool {
         !isInline && (!isResting || (showsAllActions && !usesFullScreenPanel))
     }
@@ -277,7 +281,7 @@ struct CaptureEditorToolbar: View {
         .padding(.vertical, isInline ? 0 : (usesRingedControls ? 5 : 8))
         // Same page black as the resting row, so the bar doesn't change
         // colour when the keyboard comes up.
-        .background(showsBand ? Geist.bg : Color.clear)
+        .background(showsBand && !controlsAreGlass ? Geist.bg : Color.clear)
     }
 
     // MARK: Whole-row strip (thumb layout, #236, #280)
@@ -344,7 +348,7 @@ struct CaptureEditorToolbar: View {
         // ids of Speak, Record new and "•••" inside it.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("capture_bottom_bar")
-        .background(showsBand ? Geist.bg : Color.clear)
+        .background(showsBand && !controlsAreGlass ? Geist.bg : Color.clear)
     }
 
     /// "•••" and its divider, pinned at the end of the bar away from Speak.
