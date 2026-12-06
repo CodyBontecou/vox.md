@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="fi" dir="ltr" data-search-section="Osio" data-search-guide="Opas" data-search-empty="Ei osumia haulle ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vox.md-blogi: Quick Capture, Obsidian ja paikalliset muistiinpanot</title>
+  <meta name="description" content="Oppaita ja tuotehuomautuksia pikatallennuksesta, Obsidian-työnkuluista, paikallisesta Markdownista ja yksityisestä laitteella tapahtuvasta äänilitteroinnista.">
+  <link rel="canonical" href="https://vox.isolated.tech/fi/blog/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentaatio kielimalleille">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Vox.md-blogi: Quick Capture ja paikallinen Markdown">
+  <meta property="og:description" content="Käytännön muistiinpanoja tekstin, linkkien, median ja äänen siirtämisestä Obsidianiin tai paikallisiin Markdown-tiedostoihin.">
+  <meta property="og:url" content="https://vox.isolated.tech/fi/blog/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Vox.md-blogi: Quick Capture ja paikalliset muistiinpanot">
+  <meta name="twitter:description" content="Obsidian-työnkulut, Markdown-tallennus, tuotepäivitykset ja yksityiset äänityökalut.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  "name": "Vox.md-blogi",
+  "description": "Oppaita ja tuotehuomautuksia pikatallennuksesta, Obsidian-työnkuluista, paikallisesta Markdownista ja yksityisistä äänityökaluista.",
+  "url": "https://vox.isolated.tech/fi/blog/",
+  "publisher": {
+    "@type": "Person",
+    "name": "Cody Bontecou"
+  },
+  "blogPost": [
+    {
+      "@type": "BlogPosting",
+      "headline": "Obsidianin Dataview-kyselyn luontityökalu: TABLE, LIST, TASK ja CALENDAR",
+      "url": "https://vox.isolated.tech/fi/blog/obsidian-dataview-query-builder/",
+      "datePublished": "2026-12-01"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Obsidianin Tasks-kyselyn luontityökalu: suodattimet, päivämäärät, lajittelu ja ryhmittely",
+      "url": "https://vox.isolated.tech/fi/blog/obsidian-tasks-query-builder/",
+      "datePublished": "2026-11-29"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Obsidianin Templater-huijauslehti: asennus, syntaksi ja kopiointivalmiit esimerkit",
+      "url": "https://vox.isolated.tech/fi/blog/obsidian-templater/",
+      "datePublished": "2026-11-28"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Obsidian Bases -generaattori: suodattimet, näkymät ja kaavat",
+      "url": "https://vox.isolated.tech/fi/blog/obsidian-bases-generator/",
+      "datePublished": "2026-11-28"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Aivoriihisovellus iPhonelle: puhu ulos, saat Markdown-tehtävälistan",
+      "url": "https://vox.isolated.tech/fi/blog/brain-dump-app-iphone/",
+      "datePublished": "2026-11-27"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Obsidianin URI-luontityökalu ja tarkistin: open-, new-, append- ja daily-linkit",
+      "url": "https://vox.isolated.tech/fi/blog/obsidian-uri-builder/",
+      "datePublished": "2026-12-03"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Obsidianin callout-generaattori: jokainen tyyppi, alias ja taittovaihtoehto",
+      "url": "https://vox.isolated.tech/fi/blog/obsidian-callout-generator/",
+      "datePublished": "2026-11-27"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Miten puhelu tallennetaan iPhonella ja litteroidaan yksityisesti",
+      "url": "https://vox.isolated.tech/fi/blog/record-phone-call-iphone/",
+      "datePublished": "2026-11-27"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Miten luentoja tallennetaan ja litteroidaan iPhonella, iPadilla tai Macilla",
+      "url": "https://vox.isolated.tech/fi/blog/record-and-transcribe-lectures/",
+      "datePublished": "2026-11-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Miten ääntä tallennetaan Macilla: oma äänesi tai sovelluksen ääni",
+      "url": "https://vox.isolated.tech/fi/blog/record-audio-on-mac/",
+      "datePublished": "2026-11-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Litteroi video tekstiksi iPhonella tai Macilla ilman lähettämistä",
+      "url": "https://vox.isolated.tech/fi/blog/transcribe-video-to-text/",
+      "datePublished": "2026-11-25"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Puheajan laskuri: sanoista minuutteihin ja todellinen vauhtisi",
+      "url": "https://vox.isolated.tech/fi/blog/speech-time-calculator/",
+      "datePublished": "2026-11-25"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Miten haastattelu litteroidaan yksityisesti puhujamerkinnöillä",
+      "url": "https://vox.isolated.tech/fi/blog/transcribe-interview/",
+      "datePublished": "2026-11-24"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Markdown-taulukon luontityökalu Obsidianille: liitä Excelistä, Sheetsistä tai CSV:stä",
+      "url": "https://vox.isolated.tech/fi/blog/markdown-table-maker/",
+      "datePublished": "2026-11-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Markdown-tehtävälistan luontityökalu: muuta mikä tahansa luettelo tehtäviksi eräpäivineen",
+      "url": "https://vox.isolated.tech/fi/blog/markdown-checklist-maker/",
+      "datePublished": "2026-11-24"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Miten puhe tekstiksi -toimintoa käytetään iPadilla, ja yksityinen paikallinen vaihtoehto",
+      "url": "https://vox.isolated.tech/fi/blog/speech-to-text-ipad/",
+      "datePublished": "2026-11-24"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "SRT- ja VTT-muunnin tekstiksi tai Markdowniksi",
+      "url": "https://vox.isolated.tech/fi/blog/srt-vtt-to-text-markdown/",
+      "datePublished": "2026-11-23"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Miten puhe tekstiksi -toimintoa käytetään iPhonella, ja yksityinen paikallinen vaihtoehto",
+      "url": "https://vox.isolated.tech/fi/blog/speech-to-text-iphone/",
+      "datePublished": "2026-11-23"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Obsidianin muistiinpanon ominaisuuksien (YAML-frontmatter) generaattori ja tarkistin",
+      "url": "https://vox.isolated.tech/fi/blog/obsidian-properties-generator/",
+      "datePublished": "2026-11-22"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Obsidianin Markdown-huijauslehti: jokainen syntaksi kopiointipainikkeilla",
+      "url": "https://vox.isolated.tech/fi/blog/obsidian-markdown-cheat-sheet/",
+      "datePublished": "2026-12-04"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Synkronoi Obsidian iPhonella: iCloud, Obsidian Sync tai Git (ja missä vaulttisi sijaitsee)",
+      "url": "https://vox.isolated.tech/fi/blog/obsidian-sync-iphone/",
+      "datePublished": "2026-12-04"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Litteroi ääntä Obsidianissa yksityisesti: tallennin, laajennukset tai laitteella",
+      "url": "https://vox.isolated.tech/fi/blog/obsidian-transcribe-audio/",
+      "datePublished": "2026-12-01"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Litteroi äänitiedosto Macilla paikallisesti Markdowniksi",
+      "url": "https://vox.isolated.tech/fi/blog/transcribe-audio-file-mac/",
+      "datePublished": "2026-11-22"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Miten sanelet Macilla, ja yksityinen paikallinen vaihtoehto",
+      "url": "https://vox.isolated.tech/fi/blog/dictation-on-mac/",
+      "datePublished": "2026-11-22"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Obsidianin päivittäisen muistiinpanon mallipohjan generaattori",
+      "url": "https://vox.isolated.tech/fi/blog/obsidian-daily-note-template/",
+      "datePublished": "2026-11-22"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Käsinkirjoitetut muistiinpanot iPhonesta Obsidianiin (Markdown-tekstinä)",
+      "url": "https://vox.isolated.tech/fi/blog/handwritten-notes-to-obsidian-iphone/",
+      "datePublished": "2026-11-20"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Pidä yksityistä äänipäiväkirjaa iPhonella (tallennettuna Markdownina)",
+      "url": "https://vox.isolated.tech/fi/blog/private-voice-journal-iphone/",
+      "datePublished": "2026-11-20"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "AudioPen-vaihtoehto, joka siivoaa äänimuistiinpanot laitteellasi: Vox.md vertailussa",
+      "url": "https://vox.isolated.tech/fi/compare/audiopen-alternative/",
+      "datePublished": "2026-12-03"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Just Press Record -vaihtoehto, joka tallentaa Markdowniin ja Obsidianiin: Vox.md vertailussa",
+      "url": "https://vox.isolated.tech/fi/compare/just-press-record-alternative/",
+      "datePublished": "2026-12-02"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Otter.ai-vaihtoehto, joka litteroi laitteellasi: Vox.md vertailussa",
+      "url": "https://vox.isolated.tech/fi/compare/otter-ai-alternative/",
+      "datePublished": "2026-12-01"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Superwhisper-vaihtoehto, joka tallentaa Markdowniin ja Obsidianiin: Vox.md vertailussa",
+      "url": "https://vox.isolated.tech/fi/compare/superwhisper-alternative/",
+      "datePublished": "2026-11-30"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "MacWhisper-vaihtoehto iPhonelle ja Obsidianille: Vox.md vertailussa",
+      "url": "https://vox.isolated.tech/fi/compare/macwhisper-alternative/",
+      "datePublished": "2026-11-29"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Wispr Flow -vaihtoehto, joka litteroi laitteellasi (iPhone, iPad, Mac)",
+      "url": "https://vox.isolated.tech/fi/compare/wispr-flow-alternative/",
+      "datePublished": "2026-11-28"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Whisper vs Parakeet iPhonella ja Macilla: kumpi paikallinen malli?",
+      "url": "https://vox.isolated.tech/fi/compare/whisper-vs-parakeet/",
+      "datePublished": "2026-11-20"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Obsidianin palaverimuistiinpanojen mallipohjan luontityökalu",
+      "url": "https://vox.isolated.tech/fi/blog/obsidian-meeting-notes-template/",
+      "datePublished": "2026-11-19"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Litteroi Macin palaverit paikallisesti Obsidianiin",
+      "url": "https://vox.isolated.tech/fi/blog/transcribe-meetings-mac-obsidian/",
+      "datePublished": "2026-11-18"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Litteroi iPhonen Voice Memos Markdowniksi",
+      "url": "https://vox.isolated.tech/fi/blog/transcribe-voice-memos-iphone/",
+      "datePublished": "2026-10-30"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Pikatallennus Obsidianiin iPhonella: valitse menetelmä",
+      "url": "https://vox.isolated.tech/fi/blog/obsidian-quick-capture-iphone/",
+      "datePublished": "2026-10-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Miten iPhonen äänimuistiinpanot tallennetaan Obsidianiin",
+      "url": "https://vox.isolated.tech/fi/blog/voice-notes-to-obsidian-iphone/",
+      "datePublished": "2026-10-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Lähetä Apple Watchin äänimuistiinpanot Obsidianiin",
+      "url": "https://vox.isolated.tech/fi/blog/apple-watch-obsidian-voice-notes/",
+      "datePublished": "2026-10-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Lisää teksti ja ääni Obsidianin päivittäiseen muistiinpanoon iPhonella",
+      "url": "https://vox.isolated.tech/fi/blog/append-to-obsidian-daily-note-iphone/",
+      "datePublished": "2026-10-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Yksityinen puhe tekstiksi iPhonella: näppäimistön asennus ja vaihtoehdot",
+      "url": "https://vox.isolated.tech/fi/blog/best-voice-to-text-keyboard-iphone/",
+      "datePublished": "2026-06-13"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Litteroi ääni Markdowniksi offline-tilassa iPhonella",
+      "url": "https://vox.isolated.tech/fi/blog/offline-transcription-iphone-markdown/",
+      "datePublished": "2026-10-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Tallenna linkit, valokuvat ja skannaukset Obsidianiin iPhonelta",
+      "url": "https://vox.isolated.tech/fi/blog/save-links-photos-obsidian-iphone/",
+      "datePublished": "2026-10-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Obsidianin tallennusmallipohjat saapuneille, päiväkirjalle ja tehtävälistalle",
+      "url": "https://vox.isolated.tech/fi/blog/obsidian-capture-templates/",
+      "datePublished": "2026-10-26"
+    }
+  ],
+  "inLanguage": "fi"
+}
+</script>
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/geist.css">
+  <link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json" title="Vox.md Public Information API">
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/">
+</head>
+<body>
+
+<nav aria-label="Ensisijainen navigaatio">
+  <div class="nav-inner">
+    <a href="/fi/" class="logo" aria-label="Vox.md-etusivu">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/fi/#how">Miten se toimii</a></li>
+      <li><a href="/fi/docs/">Dokumentaatio</a></li>
+      <li><a href="/fi/blog/" aria-current="page">Blogi</a></li>
+      <li><a href="/fi/privacy">Yksityisyys</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_fi_68a120ac7e20">Lataa Vox.md</a>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+<main>
+  <section class="blog-hero" aria-labelledby="blog-title">
+    <div class="wrap">
+      <p class="hero-label">Vox.md-muistiinpanot · Obsidian-työnkulut · Tuotepäivitykset</p>
+      <h1 class="hero-title" id="blog-title">Huomautuksia nopeammasta tallennuksesta</h1>
+      <p class="hero-subtitle">Tuotehuomautuksia ja käytännön oppaita ajatusten siirtämiseen paikalliseen Markdowniin vähemmällä lajittelulla, napautuksella ja sovellusten vaihtamisella.</p>
+      <p class="mono-note"><strong>Valitse tallennustyönkulkusi.</strong> Valitse natiivin Obsidianin, Oikoteiden ja Vox.md:n välillä ja seuraa sitten asennusopasta iPhonen ääntä, Watch-tallenteita tai päivittäisen muistiinpanon reititystä varten.</p>
+    </div>
+  </section>
+
+  <section class="blog-section" aria-labelledby="latest-posts">
+    <div class="wrap" style="display: flex; flex-direction: column; gap: 56px; padding-top: 16px; padding-bottom: 96px">
+      <div class="section-head">
+        <p class="section-label">01 / Oppaat</p>
+        <h2 class="section-title" id="latest-posts">Tallennustyönkulut alkavat tästä</h2>
+        <p class="section-kicker">Oppaita Vox.md:n käyttöön Obsidianin, paikallisten Markdown-kansioiden, järjestelmän tallennustyökalujen ja yksityisen laitteella tapahtuvan äänen kanssa.</p>
+      </div>
+
+      <div class="post-grid">
+        <article class="post-card">
+          <p class="post-meta">Ilmainen työkalu · <time datetime="2026-12-03">3. jouluk. 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/obsidian-uri-builder/">Obsidianin URI-luontityökalu ja tarkistin: open-, new-, append- ja daily-linkit</a></h3>
+          <p class="post-desc">Rakenna obsidian://-linkkejä toiminnoille open, new, append ja päivittäinen muistiinpano kaikki arvot koodattuina ja tarkista liitetyt linkit virheiden varalta. Mitään ei lähetetä.</p>
+          <span class="post-more" aria-hidden="true">Rakenna linkkisi →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Ilmainen työkalu · <time datetime="2026-12-01">1.12.2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/obsidian-dataview-query-builder/">Obsidianin Dataview-kyselyn luontityökalu: TABLE, LIST, TASK ja CALENDAR</a></h3>
+          <p class="post-desc">Rakenna Dataview-kysely lomakkeesta: kyselytyyppi, FROM, WHERE, SORT, GROUP BY ja LIMIT. Tarkista järjestys ja kopioi koodilohko. Mitään ei lähetetä.</p>
+          <span class="post-more" aria-hidden="true">Rakenna kyselysi →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Ilmainen työkalu · <time datetime="2026-11-29">29. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/obsidian-tasks-query-builder/">Obsidianin Tasks-kyselyn luontityökalu: suodattimet, päivämäärät, lajittelu ja ryhmittely</a></h3>
+          <p class="post-desc">Rakenna Tasks-laajennuksen kysely säätimistä: tila, päivämäärät, sijainti, prioriteetti, lajittelu ja ryhmittely. Tarkista virheet ja kopioi sitten koodilohko. Mitään ei lähetetä.</p>
+          <span class="post-more" aria-hidden="true">Rakenna kyselysi →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Opas · <time datetime="2026-11-28">28. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/obsidian-templater/">Obsidianin Templater-huijauslehti: asennus, syntaksi ja kopiointivalmiit esimerkit</a></h3>
+          <p class="post-desc">Ota Templater-laajennus käyttöön, lue sen tunnisteet ja kopioi kahdeksan mallipohjaa tulosteineen: päivittäinen, palaveri, viikoittainen, kehotteet, kursori ja includet.</p>
+          <span class="post-more" aria-hidden="true">Käytä Templateria →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Ilmainen työkalu · <time datetime="2026-11-28">28. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/obsidian-bases-generator/">Obsidian Bases -generaattori: suodattimet, näkymät ja kaavat</a></h3>
+          <p class="post-desc">Rakenna kelvollista Obsidian Bases -YAMLia suodattimilla, kaavoilla, näkymillä ja yhteenvedoilla ja kopioi sitten .base-tiedosto tai base-koodilohko. Mitään ei lähetetä.</p>
+          <span class="post-more" aria-hidden="true">Rakenna base →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Opas · <time datetime="2026-11-27">27. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/brain-dump-app-iphone/">Aivoriihisovellus iPhonelle: puhu ulos, saat Markdown-tehtävälistan</a></h3>
+          <p class="post-desc">10 minuutin aivoriihimenetelmä, joka toimii minkä tahansa sovelluksen kanssa, ja sitten Vox.md-Route, joka muuttaa äänesi Markdown-valintaruuduiksi Obsidianissa tai Tiedostot-kansiossa.</p>
+          <span class="post-more" aria-hidden="true">Aivoriihi äänellä →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Ilmainen työkalu · <time datetime="2026-11-27">27. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/obsidian-callout-generator/">Obsidianin callout-generaattori: jokainen tyyppi, alias ja taittovaihtoehto</a></h3>
+          <p class="post-desc">Valitse tyyppi, otsikko, runko, taitto ja sisäkkäisyys ja kopioi kelvollinen &gt; [!type] -callout. Listaa jokaisen sisäänrakennetun tyypin ja aliaksen. Mitään ei lähetetä.</p>
+          <span class="post-more" aria-hidden="true">Tee oma callout →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">iPhone · <time datetime="2026-11-27">27. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/record-phone-call-iphone/">Miten puhelu tallennetaan iPhonella ja litteroidaan yksityisesti</a></h3>
+          <p class="post-desc">Applen sisäänrakennettu puhelutallennus vaihe vaiheelta, tallenna sitten ääni Notesista ja litteroi se iPhonellasi Vox.md:llä Markdown-muistiinpanoksi.</p>
+          <span class="post-more" aria-hidden="true">Tallenna puhelu →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Opiskelijat · <time datetime="2026-11-26">26. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/record-and-transcribe-lectures/">Miten luentoja tallennetaan ja litteroidaan iPhonella, iPadilla tai Macilla</a></h3>
+          <p class="post-desc">Tarkista, että saat tallentaa, hanki käyttökelpoista ääntä luentosalista ja muuta litteraatti Markdown-opiskelumuistiinpanoksi. Vox.md litteroi laitteellasi.</p>
+          <span class="post-more" aria-hidden="true">Tallenna ja litteroi luentoja →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Ilmainen työkalu · <time datetime="2026-11-26">26. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/markdown-table-maker/">Markdown-taulukon luontityökalu Obsidianille: liitä Excelistä, Sheetsistä tai CSV:stä</a></h3>
+          <p class="post-desc">Liitä taulukkolaskennan soluja, CSV:tä tai TSV:tä ja kopioi kelvollinen Markdown-taulukko, jossa wikilinkin alias ja kuvan koon pystyviivat on suojattu Obsidiania varten ja solujen rivinvaihdot käsitelty. Mitään ei lähetetä.</p>
+          <span class="post-more" aria-hidden="true">Tee taulukkosi →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Mac · <time datetime="2026-11-26">26. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/record-audio-on-mac/">Miten ääntä tallennetaan Macilla: oma äänesi tai sovelluksen ääni</a></h3>
+          <p class="post-desc">Tallenna QuickTime Playerilla, Voice Memosilla tai Shift-Command-5:llä, tallenna sitten yhden sovelluksen ääni ja mikrofonisi paikallisesti ja säilytä ääni Markdown-muistiinpanon vieressä.</p>
+          <span class="post-more" aria-hidden="true">Tallenna ääntä Macilla →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Video · <time datetime="2026-11-25">25. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/transcribe-video-to-text/">Litteroi video tekstiksi iPhonella tai Macilla ilman lähettämistä</a></h3>
+          <p class="post-desc">Tuo MP4 tai MOV Vox.md:hen, litteroi se laitteellasi ja saat omistamasi Markdown-muistiinpanon. Sisältää, mitä Kuvissa oleville videoille tehdään.</p>
+          <span class="post-more" aria-hidden="true">Litteroi video →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Ilmainen työkalu · <time datetime="2026-11-25">25. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/speech-time-calculator/">Puheajan laskuri: sanoista minuutteihin ja todellinen vauhtisi</a></h3>
+          <p class="post-desc">Muuta skripti minuuteiksi, minuutit sanoiksi tai mittaa oma vauhtisi harjoituslitteraatista. Markdownin huomioiva sanalaskenta; mitään ei lähetetä.</p>
+          <span class="post-more" aria-hidden="true">Laske puheaikasi →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Haastattelut · <time datetime="2026-11-24">24. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/transcribe-interview/">Miten haastattelu litteroidaan yksityisesti puhujamerkinnöillä</a></h3>
+          <p class="post-desc">Menetelmä suostumukseen, tallennukseen, sanatarkkaan tai siistittyyn tekstiin ja tarkistukseen, sitten laitteella toimiva reitti valinnaisilla nimettömillä puhujamerkinnöillä ja omistamasi Markdown-muistiinpano.</p>
+          <span class="post-more" aria-hidden="true">Litteroi haastattelu →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Ilmainen työkalu · <time datetime="2026-11-24">24. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/markdown-checklist-maker/">Markdown-tehtävälistan luontityökalu: muuta mikä tahansa luettelo tehtäviksi eräpäivineen</a></h3>
+          <p class="post-desc">Liitä luettelo ja kopioi kelvolliset - [ ] -tehtävät Obsidianille tai GitHubille sisäkkäisyys säilyttäen ja valinnaisilla Tasks-, Dataview- tai Reminder-eräpäivillä. Mitään ei lähetetä.</p>
+          <span class="post-more" aria-hidden="true">Tee tehtävälistasi →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">iPadin sanelu · <time datetime="2026-11-24">24. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/speech-to-text-ipad/">Miten puhe tekstiksi -toimintoa käytetään iPadilla, ja yksityinen paikallinen vaihtoehto</a></h3>
+          <p class="post-desc">Ota sanelu käyttöön, sanele Magic Keyboardilla, korjaa se, kun se ei toimi, ja vertaa sitä Vox.md-näppäimistöön ja Routeihin, jotka käyttävät paikallisia malleja.</p>
+          <span class="post-more" aria-hidden="true">Ota iPadin sanelu käyttöön →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Ilmainen työkalu · <time datetime="2026-11-23">23. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/srt-vtt-to-text-markdown/">SRT- ja VTT-muunnin tekstiksi tai Markdowniksi</a></h3>
+          <p class="post-desc">Muuta Zoomin, Teamsin tai YouTuben tekstitystiedosto pelkäksi tekstiksi tai Markdown-litteraatiksi puhujavuoroineen tai muunna SRT:n ja VTT:n välillä. Mitään ei lähetetä.</p>
+          <span class="post-more" aria-hidden="true">Avaa muunnin →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">iPhonen sanelu · <time datetime="2026-11-23">23. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/speech-to-text-iphone/">Miten puhe tekstiksi -toimintoa käytetään iPhonella, ja yksityinen paikallinen vaihtoehto</a></h3>
+          <p class="post-desc">Ota sanelu käyttöön vaihe vaiheelta, korjaa se, kun se ei toimi, ja vertaa sitä Vox.md-näppäimistöön ja Routeihin, jotka käyttävät paikallisia malleja ja tallentavat muistiinpanoihin.</p>
+          <span class="post-more" aria-hidden="true">Ota iPhonen sanelu käyttöön →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Ilmainen työkalu · <time datetime="2026-11-22">22. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/obsidian-properties-generator/">Obsidianin muistiinpanon ominaisuuksien (YAML-frontmatter) generaattori ja tarkistin</a></h3>
+          <p class="post-desc">Rakenna kelvolliset ominaisuudet jokaiselle tyypille tai liitä frontmatter ja saat rivinumeroidut korjaukset Obsidianin ohjeen sääntöjen perusteella.</p>
+          <span class="post-more" aria-hidden="true">Avaa työkalu →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Obsidian Markdown · <time datetime="2026-12-04">4. jouluk. 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/obsidian-markdown-cheat-sheet/">Obsidianin Markdown-huijauslehti: jokainen syntaksi kopiointipainikkeilla</a></h3>
+          <p class="post-desc">Yksi taulukko lihavoinnille, korostukselle, wikilinkeille, upotuksille, alaviitteille, kommenteille, matematiikalle ja muulle, merkittynä vain Obsidianille tai tavalliseksi Markdowniksi, korjauksineen sille, mikä ei piirry.</p>
+          <span class="post-more" aria-hidden="true">Avaa huijauslehti →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Obsidian-synkronointi · <time datetime="2026-12-04">4. jouluk. 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/obsidian-sync-iphone/">Synkronoi Obsidian iPhonella: iCloud, Obsidian Sync tai Git (ja missä vaulttisi sijaitsee)</a></h3>
+          <p class="post-desc">Päätöstaulukko Obsidianin ohjeesta, missä vault sijaitsee Tiedostot-sovelluksessa kullekin menetelmälle, korjaukset puuttuvalle vaultille ja miten muut sovellukset lisäävät siihen muistiinpanoja.</p>
+          <span class="post-more" aria-hidden="true">Valitse synkronointitapa →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Obsidian-litterointi · <time datetime="2026-12-01">1.12.2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/obsidian-transcribe-audio/">Litteroi ääntä Obsidianissa yksityisesti: tallennin, laajennukset tai laitteella</a></h3>
+          <p class="post-desc">Mitä ydinlaajennus Audio recorder tekee, sekä pilvi-API-laajennukset, paikalliset laajennukset ja laitteella toimiva sovellus, lajiteltuna sen mukaan, minne äänesi menee.</p>
+          <span class="post-more" aria-hidden="true">Vertaa vaihtoehtoja →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Macin äänitiedostot · <time datetime="2026-11-22">22. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/transcribe-audio-file-mac/">Litteroi äänitiedosto Macilla paikallisesti Markdowniksi</a></h3>
+          <p class="post-desc">Katso ilmaiset vaihtoehdot Voice Memosissa ja Notesissa, tuo sitten tiedosto Vox.md:hen ja tallenna paikallinen litteraatti Markdown-muistiinpanona.</p>
+          <span class="post-more" aria-hidden="true">Litteroi tiedosto →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Macin sanelu · <time datetime="2026-11-22">22. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/dictation-on-mac/">Miten sanelet Macilla, ja yksityinen paikallinen vaihtoehto</a></h3>
+          <p class="post-desc">Ota Applen sanelu käyttöön vaihe vaiheelta, korjaa se, kun se ei toimi, ja vertaa sitä Vox.md-oikotiehen, joka litteroi paikallisesti ja kopioi tekstin.</p>
+          <span class="post-more" aria-hidden="true">Ota Macin sanelu käyttöön →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Ilmainen työkalu · <time datetime="2026-11-22">22. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/obsidian-daily-note-template/">Obsidianin päivittäisen muistiinpanon mallipohjan generaattori</a></h3>
+          <p class="post-desc">Rakenna päivittäisen muistiinpanon mallipohja Core Templatesille tai Templaterille ja esikatsele päivämäärämuotosi tuottamaa tiedostonimeä ja kansiota.</p>
+          <span class="post-more" aria-hidden="true">Rakenna mallipohjasi →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Paperimuistiinpanot · <time datetime="2026-11-20">20. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/handwritten-notes-to-obsidian-iphone/">Käsinkirjoitetut muistiinpanot iPhonesta Obsidianiin (Markdown-tekstinä)</a></h3>
+          <p class="post-desc">Valokuvaa paperisivut, tarkista laitteella tehty tekstintunnistus ja lähetä teksti valitsemaasi Obsidian-muistiinpanoon. Säilytä sivukuva Skannaa asiakirja -toiminnolla.</p>
+          <span class="post-more" aria-hidden="true">Digitoi muistiinpanosi →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Äänipäiväkirjan pito · <time datetime="2026-11-20">20. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/private-voice-journal-iphone/">Pidä yksityistä äänipäiväkirjaa iPhonella (tallennettuna Markdownina)</a></h3>
+          <p class="post-desc">Vertaa tapoja pitää äänipäiväkirjaa, litteroi sitten iPhonellasi ja lisää jokainen merkintä päivättyyn Markdown-tiedostoon, jonka omistat.</p>
+          <span class="post-more" aria-hidden="true">Määritä äänipäiväkirja →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Vertailu · <time datetime="2026-12-03">3. jouluk. 2026</time></p>
+          <h3 class="post-title"><a href="/fi/compare/audiopen-alternative/">AudioPen-vaihtoehto, joka siivoaa äänimuistiinpanot laitteellasi: Vox.md vertailussa</a></h3>
+          <p class="post-desc">AudioPenin omat sivut rajoista, pilvipohjaisesta uudelleenkirjoituksesta ja Obsidian-synkronoinnista, vertailutaulukko ja kenen kannattaa pysyä. Vox.md siivoaa laitteella ja kirjoittaa Markdownia vaulttiisi.</p>
+          <span class="post-more" aria-hidden="true">Lue vertailu →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Vertailu · <time datetime="2026-12-02">2. jouluk. 2026</time></p>
+          <h3 class="post-title"><a href="/fi/compare/just-press-record-alternative/">Just Press Record -vaihtoehto, joka tallentaa Markdowniin ja Obsidianiin: Vox.md vertailussa</a></h3>
+          <p class="post-desc">Just Press Recordin omat sivut Watch-siirrosta, siitä missä litteraatit tallennetaan, ja viennistä, päätöstaulukko ja milloin Vox.md:n Markdown-muistiinpanot sopivat ja milloin kannattaa pysyä.</p>
+          <span class="post-more" aria-hidden="true">Lue vertailu →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Vertailu · <time datetime="2026-12-01">1.12.2026</time></p>
+          <h3 class="post-title"><a href="/fi/compare/otter-ai-alternative/">Otter.ai-vaihtoehto, joka litteroi laitteellasi: Vox.md vertailussa</a></h3>
+          <p class="post-desc">Otterin omat sivut rajoista, palaveribotista ja pilvikäsittelystä, päätöstaulukko ja milloin Vox.md:n laitteella tehdyt Markdown-muistiinpanot sopivat ja milloin kannattaa pysyä Otterissa.</p>
+          <span class="post-more" aria-hidden="true">Lue vertailu →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Vertailu · <time datetime="2026-11-30">30. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/compare/superwhisper-alternative/">Superwhisper-vaihtoehto, joka tallentaa Markdowniin ja Obsidianiin: Vox.md vertailussa</a></h3>
+          <p class="post-desc">Superwhisper liittää sanelun kohdistimesi kohtaan. Katso, mitä sen omat sivut kertovat, kenen kannattaa pysyä ja miten Vox.md tallentaa Markdown-muistiinpanoihin.</p>
+          <span class="post-more" aria-hidden="true">Lue vertailu →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Vertailu · <time datetime="2026-11-29">29. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/compare/macwhisper-alternative/">MacWhisper-vaihtoehto iPhonelle ja Obsidianille: Vox.md vertailussa</a></h3>
+          <p class="post-desc">Molemmat ajavat Whisperiä laitteellasi. Katso, mitä MacWhisperin omat sivut kertovat, missä se on parempi valinta ja miten Vox.md tallentaa äänen Markdown-muistiinpanoihin.</p>
+          <span class="post-more" aria-hidden="true">Lue vertailu →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Vertailu · <time datetime="2026-11-28">28. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/compare/wispr-flow-alternative/">Wispr Flow -vaihtoehto, joka litteroi laitteellasi (iPhone, iPad, Mac)</a></h3>
+          <p class="post-desc">Wisprin omilla sivuilla sanotaan, että litterointi tarvitsee yhteyden. Katso, mitä laitteella tehtävä sanelu Vox.md:llä tekee toisin ja kenen kannattaa pysyä Wispr Flowssa.</p>
+          <span class="post-more" aria-hidden="true">Lue vertailu →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Vertailu · <time datetime="2026-11-20">20. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/compare/whisper-vs-parakeet/">Whisper vs Parakeet iPhonella ja Macilla: kumpi paikallinen malli?</a></h3>
+          <p class="post-desc">Apple Speech, Whisper vai Parakeet? Vertaa kokoja, kieliä ja live- ja erakäyttöä ja testaa sitten kahta mallia omalla äänelläsi.</p>
+          <span class="post-more" aria-hidden="true">Lue vertailu →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Ilmainen työkalu · <time datetime="2026-11-19">19. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/obsidian-meeting-notes-template/">Obsidianin palaverimuistiinpanojen mallipohjan luontityökalu</a></h3>
+          <p class="post-desc">Valitse ominaisuudet ja osiot ja kopioi sitten palaverimuistiinpanojen mallipohja Core Templatesille, Templaterille tai tavalliselle Markdownille. Toimenpidekohteet tulevat tehtävinä.</p>
+          <span class="post-more" aria-hidden="true">Rakenna mallipohjasi →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Macin palaverit · <time datetime="2026-11-18">18. marras 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/transcribe-meetings-mac-obsidian/">Litteroi Macin palaverit paikallisesti Obsidianiin</a></h3>
+          <p class="post-desc">Tallenna yksi puhelusovellus ja mikrofonisi erillisinä raitoina, litteroi molemmat Macillasi ja tallenna puhujamerkitty Markdown-muistiinpano. Ei palaveribottia eikä tiliä.</p>
+          <span class="post-more" aria-hidden="true">Seuraa Macin palaveriopasta →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Olemassa olevat tallenteet · <time datetime="2026-10-30">30. loka 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/transcribe-voice-memos-iphone/">Litteroi iPhonen Voice Memos Markdowniksi</a></h3>
+          <p class="post-desc">Kopioi Applen saatavilla oleva litteraatti tai tuo yksi tallenne Vox.md:hen, tarkista teksti ja varmista sen Markdown-kohde.</p>
+          <span class="post-more" aria-hidden="true">Seuraa tuontiopasta →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Aloita tästä · <time datetime="2026-10-26">26. loka 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/obsidian-quick-capture-iphone/">Pikatallennus Obsidianiin iPhonella: valitse menetelmä</a></h3>
+          <p class="post-desc">Vertaa sisäänrakennettua tallennusta, Oikoteitä ja Vox.md:tä ja valitse sitten yksityiskohtainen asennusopas muistiinpanolle, jonka haluat tallentaa.</p>
+          <span class="post-more" aria-hidden="true">Valitse tallennustapa →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Vertailu · <time datetime="2026-10-26">26. loka 2026</time></p>
+          <h3 class="post-title"><a href="/fi/compare/vox-md-vs-obsidian-quick-capture/">Vox.md vs Obsidianin Quick Capture</a></h3>
+          <p class="post-desc">Milloin sisäänrakennettu vaihtoehto riittää, mihin Vox.md sopii ja mitä asetuksia kukin työnkulku vaatii.</p>
+          <span class="post-more" aria-hidden="true">Lue vertailu →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Obsidian-työnkulku · <time datetime="2026-10-26">26. loka 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/voice-notes-to-obsidian-iphone/">Miten iPhonen äänimuistiinpanot tallennetaan Obsidianiin</a></h3>
+          <p class="post-desc">Yhdistä vaultisi, valitse paikallinen litterointi ja lähetä tallenne uuteen muistiinpanoon tai päivittäiseen muistiinpanoon. Sisältää Markdown-esimerkit, asennuksen rajat ja Obsidianin sisäänrakennetun vaihtoehdon.</p>
+          <span class="post-more" aria-hidden="true">Lue äänimuistiinpano-opas →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Obsidian-työnkulku · <time datetime="2026-10-26">26. loka 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/apple-watch-obsidian-voice-notes/">Lähetä Apple Watchin äänimuistiinpanot Obsidianiin</a></h3>
+          <p class="post-desc">Tallenna Apple Watchilla ja lähetä äänimuistiinpanot Obsidianiin iPhonen kautta. Määritä tallennuksen esiasetus, ymmärrä jono ja korjaa toimitusongelmat.</p>
+          <span class="post-more" aria-hidden="true">Lue opas →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Obsidian-työnkulku · <time datetime="2026-10-26">26. loka 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/append-to-obsidian-daily-note-iphone/">Lisää teksti ja ääni Obsidianin päivittäiseen muistiinpanoon iPhonella</a></h3>
+          <p class="post-desc">Määritä Vox.md-esiasetus lisäämään tekstiä tai ääntä Obsidianin päivittäiseen muistiinpanoon. Täsmäytä tiedostonimet, lisää otsikoiden alle ja muotoile tehtävät ilman päällekkäisiä etuliitteitä.</p>
+          <span class="post-more" aria-hidden="true">Lue opas →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Yksityinen litterointi · <time datetime="2026-10-26">26. loka 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/offline-transcription-iphone-markdown/">Litteroi ääni Markdowniksi offline-tilassa iPhonella</a></h3>
+          <p class="post-desc">Valmistele paikallinen litterointi Vox.md:ssä, tallenna tai tuo ääntä ja tallenna Markdown iPhonella. Ymmärrä mallien lataukset, kansion saatavuus ja offline-tarkistukset.</p>
+          <span class="post-more" aria-hidden="true">Lue opas →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Mediatallennus · <time datetime="2026-10-26">26. loka 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/save-links-photos-obsidian-iphone/">Tallenna linkit, valokuvat ja skannaukset Obsidianiin iPhonelta</a></h3>
+          <p class="post-desc">Tallenna URL-osoitteita, valokuvia, tiedostoja ja asiakirjaskannauksia Obsidian-vaultiin Vox.md:llä. Ymmärrä Markdown-linkit, liitepolut, tekstintunnistus ja tiedostopalveluntarjoajan käyttöoikeus.</p>
+          <span class="post-more" aria-hidden="true">Lue opas →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Mallipohjat · <time datetime="2026-10-26">26. loka 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/obsidian-capture-templates/">Obsidianin tallennusmallipohjat saapuneille, päiväkirjalle ja tehtävälistalle</a></h3>
+          <p class="post-desc">Kopioi Markdown-rakenteita ja määritä Vox.md-etuliitteet Obsidianin saapuneille, päivittäiselle päiväkirjalle ja tehtävälistalle. Sisältää polkureseptit, aikaleimatunnisteet ja tulosteesimerkit.</p>
+          <span class="post-more" aria-hidden="true">Lue opas →</span>
+        </article>
+
+        <article class="post-card">
+          <dl class="post-preview" aria-label="Esimerkkitallennusreitti">
+            <div><dt>Route</dt><dd>Daily Inbox</dd></div>
+            <div><dt>Muistiinpano</dt><dd>Journal/{period}.md</dd></div>
+            <div><dt>Otsikko</dt><dd>## Inbox</dd></div>
+          </dl>
+          <p class="post-meta">Työnkulkuopas · <time datetime="2026-10-25">25. loka 2026</time></p>
+          <h3 class="post-title"><a href="/fi/blog/obsidian-daily-note-iphone/">Tallenna Obsidianin päivittäiseen muistiinpanoon iPhonella</a></h3>
+          <p class="post-desc">Määritä Route, valitse päivittäinen muistiinpano ja otsikko, tarkista tallennettu Markdown ja palauta epäonnistuneet toimitukset.</p>
+          <span class="post-more" aria-hidden="true">Lue päivittäisen muistiinpanon opas →</span>
+        </article>
+
+        <article class="post-card">
+          <div class="post-preview post-preview-rec" aria-hidden="true">
+            <span class="rec-dot"></span>
+            <span class="rec-text">ja päivitetty esiasetusluettelo…</span>
+          </div>
+          <p class="post-meta">Opas · <time datetime="2026-06-13">13. kesäk. 2026</time> · 6 min lukuaika</p>
+          <h3 class="post-title"><a href="/fi/blog/best-voice-to-text-keyboard-iphone/">Yksityinen puhe tekstiksi iPhonella: näppäimistön asennus ja vaihtoehdot</a></h3>
+          <p class="post-desc">Ota yksityinen sanelu käyttöön tuetuissa iPhonen tekstikentissä, ymmärrä Täysi käyttöoikeus ja valmistele paikallinen litterointi.</p>
+          <span class="post-more" aria-hidden="true">Lue opas →</span>
+        </article>
+      </div>
+
+      <div class="start-here">
+        <div>
+          <p class="section-label">Aloita tästä</p>
+          <h2>Lue tuote- ja tietosuojahuomautukset</h2>
+          <p>Etusivu ja oikeudelliset sivut selittävät, miten Vox.md käsittelee tallennusluonnoksia, Markdown-kohteita, liitteitä, paikallista litterointia ja tiedostopalveluntarjoajan synkronointia.</p>
+        </div>
+        <div class="btn-row" aria-label="Aloituslinkit">
+          <a class="btn-secondary" href="/fi/docs/">Ominaisuusdokumentaatio</a>
+          <a class="btn-secondary" href="/fi/#how">Tuotekierros</a>
+          <a class="btn-secondary" href="/fi/privacy">Tietosuojakäytäntö</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/fi/developers">Kehittäjät</a></li>
+        <li><a href="/fi/about">Tietoa</a></li>
+        <li><a href="/fi/contact">Yhteystiedot</a></li>
+        <li><a href="/fi/">Etusivu</a></li>
+        <li><a href="/fi/docs/">Dokumentaatio</a></li>
+        <li><a href="/fi/blog/" aria-current="page">Blogi</a></li>
+        <li><a href="/fi/privacy">Yksityisyys</a></li>
+        <li><a href="/fi/terms">Ehdot</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Tuki</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_68a120ac7e20">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Ei sisällön lähetyksiä</div>
+    </div>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  function checkAnalyticsGate() {
+    fetch('https://img-host.costream.workers.dev/analytics-gate', {
+      cache: 'no-store',
+      priority: 'low',
+      mode: 'cors',
+      credentials: 'omit'
+    })
+      .then(function (response) {
+        return response.ok ? response.json() : { track: false };
+      })
+      .then(function (gate) {
+        if (gate && gate.track) {
+          loadCloudflareBeacon();
+        }
+      })
+      .catch(function () {
+        // Fail closed so excluded IPs are not accidentally tracked.
+      });
+  }
+
+  // Analytics must not compete with the content visitors came to read.
+  function scheduleAnalytics() {
+    requestAnimationFrame(function () {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(checkAnalyticsGate, { timeout: 2000 });
+      } else {
+        setTimeout(checkAnalyticsGate, 0);
+      }
+    });
+  }
+
+  if (document.readyState === 'complete') {
+    scheduleAnalytics();
+  } else {
+    window.addEventListener('load', scheduleAnalytics, { once: true });
+  }
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

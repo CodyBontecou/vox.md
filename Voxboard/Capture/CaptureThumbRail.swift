@@ -2,7 +2,8 @@ import SwiftUI
 import VoxboardShared
 
 /// Phone thumb layout: one column on the Route Rail edge, read from the
-/// bottom corner up. Routes sit nearest the corner (first route lowest), then
+/// bottom corner up. While typing, Hide keyboard sits lowest (#303); routes
+/// come next, nearest the corner (first route lowest), then
 /// the coordinator's actions (New note or Send, Attach, and at rest Files,
 /// Activity and Settings). Speak is the corner itself, in the bottom row.
 ///
@@ -22,6 +23,9 @@ struct CaptureThumbRail: View {
     /// The coordinator's actions, with or without their captions.
     let actions: (_ captioned: Bool) -> CaptureViewSection
     let select: (String) -> Void
+    /// Drawn under the routes, nearest Speak's corner: Hide keyboard while
+    /// typing (#303), so it sits right above Speak instead of in the strip.
+    var cornerControl: CaptureViewSection? = nil
 
     /// The last-resort rail: part of the column is scrolled out above it.
     @State private var columnHidesTop = false
@@ -108,6 +112,11 @@ struct CaptureThumbRail: View {
                         .frame(height: CGFloat(tiles) * Self.tileHitHeight)
                 }
             }
+            if let cornerControl {
+                cornerControl
+                    .fixedSize(horizontal: false, vertical: true)
+                    .captureThumbRailFrame(.control, "corner control")
+            }
         }
     }
 
@@ -116,6 +125,18 @@ struct CaptureThumbRail: View {
     /// controls scroll out fades, and only while something is out there:
     /// scrolled to the top, the first control is drawn in full.
     private var scrollingColumn: some View {
+        VStack(spacing: Geist.Spacing.two) {
+            scrollingActionsAndRoutes
+            // Pinned under the scroll view so it is always on screen (#303).
+            if let cornerControl {
+                cornerControl
+                    .fixedSize(horizontal: false, vertical: true)
+                    .captureThumbRailFrame(.control, "corner control")
+            }
+        }
+    }
+
+    private var scrollingActionsAndRoutes: some View {
         ScrollViewReader { scroller in
             ScrollView(.vertical) {
                 VStack(spacing: Geist.Spacing.two) {
