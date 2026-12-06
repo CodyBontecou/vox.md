@@ -43,6 +43,8 @@ steps:
           - -capture.layout.thumbRail.v1
           - "NO"
           - --disable-release-notes
+          - --localization-screenshot
+          - 01-quick-capture
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
@@ -50,6 +52,12 @@ steps:
           - '{"draft":"# Alpha heading\nbody line one for alpha\nbody line\nbody line\nbody line\nbody line\n\n## Beta heading\nbody line one for beta\nbody line\nbody line\nbody line\nbody line\n\n## Gamma heading\nbody line one for gamma\nbody line\nbody line\nbody line\nbody line\n\n## Delta heading\nbody line one for delta\nbody line\nbody line\nbody line\nbody line\n\n## Epsilon heading\nbody line one for epsilon\nbody line\nbody line\nbody line\nbody line\n\n## Zeta heading\nbody line one for zeta\nbody line\nbody line\nbody line\nbody line\n\n## Eta heading\nbody line one for eta\nbody line\nbody line\nbody line\nbody line\n\n## Theta heading\nbody line one for theta\nbody line\nbody line\nbody line\nbody line\n\nend of note"}'
           - -AppleInterfaceStyle
           - Light
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_new_note
+      timeoutMs: 30000
   - tool: await-ui-element
     args:
       condition: visible
@@ -138,6 +146,8 @@ steps:
           - -capture.layout.thumbRail.v1
           - "NO"
           - --disable-release-notes
+          - --localization-screenshot
+          - 01-quick-capture
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
@@ -145,6 +155,12 @@ steps:
           - '{"draft":"# Alpha heading\nbody line one for alpha\nbody line\nbody line\nbody line\nbody line\n\n## Beta heading\nbody line one for beta\nbody line\nbody line\nbody line\nbody line\n\n## Gamma heading\nbody line one for gamma\nbody line\nbody line\nbody line\nbody line\n\n## Delta heading\nbody line one for delta\nbody line\nbody line\nbody line\nbody line\n\n## Epsilon heading\nbody line one for epsilon\nbody line\nbody line\nbody line\nbody line\n\n## Zeta heading\nbody line one for zeta\nbody line\nbody line\nbody line\nbody line\n\n## Eta heading\nbody line one for eta\nbody line\nbody line\nbody line\nbody line\n\n## Theta heading\nbody line one for theta\nbody line\nbody line\nbody line\nbody line\n\nend of note"}'
           - -AppleInterfaceStyle
           - Dark
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_new_note
+      timeoutMs: 30000
   - tool: await-ui-element
     args:
       condition: visible
