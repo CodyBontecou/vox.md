@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="fi" dir="ltr" data-search-section="Osio" data-search-guide="Opas" data-search-empty="Ei osumia haulle ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown-taulukon luontityökalu Obsidianille: liitä Excelistä, Sheetsistä tai CSV:stä | Vox.md</title>
+  <meta name="description" content="Ilmainen selaimessa toimiva työkalu, joka muuttaa liitetyt taulukkolaskennan solut, CSV:n tai TSV:n Markdown-taulukoksi, suojaa pystyviivat Obsidianin wikilink-aliaksissa ja kuvien koissa, käsittelee solujen rivinvaihdot ja tasaa olemassa olevan taulukon uudelleen. Mitään ei lähetetä.">
+  <link rel="canonical" href="https://vox.isolated.tech/fi/blog/markdown-table-maker/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentaatio kielimalleille">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Markdown-taulukon luontityökalu Obsidianille: liitä Excelistä, Sheetsistä tai CSV:stä">
+  <meta property="og:description" content="Ilmainen selaimessa toimiva työkalu, joka muuttaa liitetyt taulukkolaskennan solut, CSV:n tai TSV:n Markdown-taulukoksi, suojaa pystyviivat Obsidianin wikilink-aliaksissa ja kuvien koissa, käsittelee solujen rivinvaihdot ja tasaa olemassa olevan taulukon uudelleen. Mitään ei lähetetä.">
+  <meta property="og:url" content="https://vox.isolated.tech/fi/blog/markdown-table-maker/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-11-26">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Markdown-taulukon luontityökalu Obsidianille: liitä Excelistä, Sheetsistä tai CSV:stä">
+  <meta name="twitter:description" content="Ilmainen selaimessa toimiva työkalu, joka muuttaa liitetyt taulukkolaskennan solut, CSV:n tai TSV:n Markdown-taulukoksi, suojaa pystyviivat Obsidianin wikilink-aliaksissa ja kuvien koissa, käsittelee solujen rivinvaihdot ja tasaa olemassa olevan taulukon uudelleen. Mitään ei lähetetä.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Markdown-taulukon luontityökalu Obsidianille: liitä Excelistä, Sheetsistä tai CSV:stä",
+  "description": "Ilmainen selaimessa toimiva työkalu, joka muuttaa liitetyt taulukkolaskennan solut, CSV:n tai TSV:n Markdown-taulukoksi, suojaa pystyviivat Obsidianin wikilink-aliaksissa ja kuvien koissa, käsittelee solujen rivinvaihdot ja tasaa olemassa olevan taulukon uudelleen. Mitään ei lähetetä.",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-11-26",
+  "dateModified": "2026-11-26",
+  "mainEntityOfPage": "https://vox.isolated.tech/fi/blog/markdown-table-maker/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "fi",
+  "name": "Markdown-taulukon luontityökalu Obsidianille: liitä Excelistä, Sheetsistä tai CSV:stä | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/fi/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Oppaat",
+      "item": "https://vox.isolated.tech/fi/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Markdown-taulukon luontityökalu Obsidianille: liitä Excelistä, Sheetsistä tai CSV:stä",
+      "item": "https://vox.isolated.tech/fi/blog/markdown-table-maker/"
+    }
+  ],
+  "inLanguage": "fi",
+  "name": "Markdown-taulukon luontityökalu Obsidianille: liitä Excelistä, Sheetsistä tai CSV:stä | Vox.md",
+  "description": "Ilmainen selaimessa toimiva työkalu, joka muuttaa liitetyt taulukkolaskennan solut, CSV:n tai TSV:n Markdown-taulukoksi, suojaa pystyviivat Obsidianin wikilink-aliaksissa ja kuvien koissa, käsittelee solujen rivinvaihdot ja tasaa olemassa olevan taulukon uudelleen. Mitään ei lähetetä."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/markdown-table-maker/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Siirry oppaaseen</a>
+<nav aria-label="Ensisijainen navigaatio">
+  <div class="nav-inner">
+    <a href="/fi/" class="logo" aria-label="Vox.md-etusivu">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/fi/#how">Näin se toimii</a></li>
+      <li><a href="/fi/docs/">Dokumentaatio</a></li>
+      <li><a href="/fi/blog/">Oppaat</a></li>
+      <li><a href="/fi/compare/">Vertaa</a></li>
+      <li><a href="/fi/privacy">Yksityisyys</a></li>
+      <li><a href="/fi/terms">Ehdot</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_fi_7732b417b3db">Lataa Vox.md</a>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/markdown-table-maker/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/markdown-table-maker/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/markdown-table-maker/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/markdown-table-maker/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/markdown-table-maker/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/markdown-table-maker/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/markdown-table-maker/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/markdown-table-maker/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/markdown-table-maker/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/markdown-table-maker/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/markdown-table-maker/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/markdown-table-maker/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/markdown-table-maker/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/markdown-table-maker/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/markdown-table-maker/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/markdown-table-maker/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/markdown-table-maker/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/markdown-table-maker/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/markdown-table-maker/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/markdown-table-maker/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/markdown-table-maker/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/markdown-table-maker/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/markdown-table-maker/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/markdown-table-maker/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/markdown-table-maker/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Ilmainen työkalu</div>
+        <h1 class="hero-title">Markdown-taulukon luontityökalu Obsidianille: liitä Excelistä, Sheetsistä tai CSV:stä</h1>
+        <p class="hero-subtitle">Liitä rivit Excelistä, Google Sheetsistä, Numbersista, CSV:stä tai TSV:stä ja kopioi kelvollinen pystyviivataulukko, jossa pystyviiva merkinnöissä [[Note|Alias]] ja ![[image.png|300]] on suojattu, rivinvaihdot käsitelty ja tasaus sarakekohtainen.</p>
+      </div>
+      <aside class="meta-card" aria-label="Tietoa tästä oppaasta">
+        <dl>
+          <div><dt>Tekijä</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Päivitetty</dt><dd><time datetime="2026-11-26">26. marraskuuta 2026</time></dd></div>
+          <div><dt>Vaatii</dt><dd>Mikä tahansa moderni selain, mukaan lukien Safari iPhonella. Valinnainen: Obsidian taulukoita varten ja Vox.md iPhonelle tai Macille tekstin tallentamiseen muistiinpanoon.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Markdown-taulukon luontityökalu Obsidianille: liitä Excelistä, Sheetsistä tai CSV:stä">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Lyhyt vastaus</div>
+        <p>Markdown-taulukko on otsikkorivi, yhdysmerkeistä koostuva erotinrivi ja sitten yksi rivi per rivi, solut erotettuna <code>|</code>. Liitä solusi <a href="#tool">taulukon luontityökalu</a> alla saadaksesi sellaisen tai aloita tästä esimerkistä.</p>
+      </div>
+      <pre class="guide-code" id="default-table"><code>| Name | Owner | Status |
+| --- | --- | --- |
+| Draft | Ana | Done |
+| Review | Lee | Open |
+</code></pre>
+      <p>Luontityökalu korjaa myös sen, minkä yleiset generaattorit ohittavat Obsidianissa: se suojaa pystyviivan sisällä <code>[[Note|Alias]]</code> ja <code>![[image.png|300]]</code> muodossa <code>\|</code>, ja muuttaa solun sisäisen rivinvaihdon <code>&lt;br&gt;</code> tai välilyönti. Se toimii kokonaan tällä sivulla: tietojasi ei koskaan lähetetä, eikä sivu tee verkkopyyntöjä.</p>
+      <nav class="toc" aria-label="Tässä oppaassa"><div class="toc-title">Tässä oppaassa</div><ol>
+        <li><a href="#tool">Tee taulukkosi</a></li>
+        <li><a href="#syntax">Markdown-taulukon syntaksi</a></li>
+        <li><a href="#obsidian">Taulukot Obsidianissa</a></li>
+        <li><a href="#spreadsheet">Excelistä, Google Sheetsistä tai CSV:stä</a></li>
+        <li><a href="#github">GitHubin ja Obsidianin erot</a></li>
+        <li><a href="#capture">Tuo taulukot ja muistiinpanot vaulttiisi Vox.md:llä</a></li>
+        <li><a href="#faq">Kysymykset</a></li>
+      </ol></nav>
+
+      <h2 id="tool">1. Tee taulukkosi</h2>
+      <p class="mt-nojs" id="tb-nojs">Taulukon luontityökalu tarvitsee JavaScriptin. Ilman sitä alla oleva syntaksi toimii silti viitteenä.</p>
+      <form class="tb-tool" id="tb-tool" aria-label="Markdown-taulukon luontityökalu" hidden>
+        <fieldset class="mt-group">
+          <legend>Tietosi</legend>
+          <label class="mt-field" for="tb-input">Liitä solut taulukkolaskennasta, CSV:stä, TSV:stä tai olemassa olevasta Markdown-taulukosta <textarea id="tb-input" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></label>
+          <div class="mt-actions">
+            <button type="button" class="btn-secondary" id="tb-example">Lataa esimerkki</button>
+            <button type="button" class="btn-secondary" id="tb-clear">Tyhjennä</button>
+          </div>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Syöte</legend>
+          <label class="mt-field" for="tb-delimiter">Erotin <select id="tb-delimiter" name="delimiter">
+            <option value="auto" selected>Tunnista liitteestäni</option>
+            <option value="markdown">Markdown-taulukko</option>
+            <option value="tab">Sarkain (taulukkolaskennan kopio, TSV)</option>
+            <option value="comma">Pilkku (CSV)</option>
+            <option value="semicolon">Puolipiste</option>
+            <option value="pipe">Pystyviiva</option>
+          </select></label>
+          <label class="mt-option"><input type="checkbox" name="header" checked> <span>Ensimmäinen rivi on otsikko</span></label>
+          <p class="mt-hint" id="tb-detected" role="status"></p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Tuloste</legend>
+          <label class="mt-field" for="tb-out">Tulosteen muoto <select id="tb-out" name="out">
+            <option value="md" selected>Markdown-taulukko</option>
+            <option value="csv">CSV</option>
+            <option value="tsv">TSV</option>
+          </select></label>
+          <label class="mt-field" data-show="md" for="tb-pad">Asettelu <select id="tb-pad" name="pad">
+            <option value="pad" selected>Täytä sarakkeet, jotta lähde asettuu riviin</option>
+            <option value="compact">Tiivis</option>
+          </select></label>
+          <label class="mt-field" data-show="md" for="tb-breaks">Rivinvaihto solun sisällä <select id="tb-breaks" name="breaks">
+            <option value="br" selected>Kirjoita &lt;br&gt;</option>
+            <option value="space">Yhdistä rivit välilyönnillä</option>
+          </select></label>
+        </fieldset>
+        <fieldset class="mt-group" id="tb-aligns-group" data-show="md" hidden>
+          <legend>Sarakkeiden tasaus</legend>
+          <div class="tb-aligns" id="tb-aligns"></div>
+        </fieldset>
+      </form>
+      <div class="mt-output-head" id="tb-output-head" hidden>
+        <h3 id="tb-output-title">Taulukkosi</h3>
+        <div class="mt-actions">
+          <button type="button" class="btn-primary" id="tb-copy">Kopioi</button>
+          <button type="button" class="btn-secondary" id="tb-download">Lataa</button>
+        </div>
+      </div>
+      <p class="mt-status" id="tb-status" role="status"></p>
+      <p class="mt-hint" id="tb-info" role="status" hidden></p>
+      <ul class="mt-hint tb-warnings" id="tb-warnings" role="status" hidden></ul>
+      <pre class="guide-code tb-output" id="tb-output" aria-labelledby="tb-output-title" tabindex="0" hidden><code id="tb-output-code"></code></pre>
+      <h3 id="tb-preview-title" hidden>Esikatselu</h3>
+      <div class="tb-preview" id="tb-preview" role="group" aria-labelledby="tb-preview-title" tabindex="0" hidden></div>
+      <p class="mt-hint" id="tb-waiting" role="status">Liitä tietosi nähdäksesi taulukon.</p>
+      <div hidden id="tb-messages">
+        <span data-message="copied">Kopioitu leikepöydälle.</span>
+        <span data-message="copy-failed">Kopiointi epäonnistui. Valitse teksti ja kopioi se itse.</span>
+        <span data-message="loaded">Esimerkki ladattu.</span>
+        <span data-message="cleared">Tyhjennetty.</span>
+        <span data-message="downloaded">Lataus alkoi.</span>
+        <span data-message="title-md">Markdown-taulukkosi</span>
+        <span data-message="title-csv">CSV-tiedostosi</span>
+        <span data-message="title-tsv">TSV-tiedostosi</span>
+        <span data-message="detected">Tunnistettu: {format}. {rows} riviä, {cols} saraketta.</span>
+        <span data-message="fmt-markdown">Markdown-taulukko</span>
+        <span data-message="fmt-tab">sarkaimilla erotetut</span>
+        <span data-message="fmt-comma">pilkuilla erotetut</span>
+        <span data-message="fmt-semicolon">puolipisteellä erotetut</span>
+        <span data-message="fmt-pipe">pystyviivalla erotetut</span>
+        <span data-message="fmt-single">yksi sarake</span>
+        <span data-message="escaped">Pystyviivat suojattu muodossa \|: {n}, joista {m} wikilinkkien tai kuvalinkkien sisällä.</span>
+        <span data-message="no-delimiter">Rivi {line}: erotinrivi puuttuu, joten otsikon jälkeen lisättiin erotinrivi.</span>
+        <span data-message="delim-count">Rivi {line}: erotinrivillä on {found} solua, mutta otsikossa {expected}. GFM-määrittely ei käsittele sitä taulukkona. Tuloste käyttää arvoa {expected}.</span>
+        <span data-message="short">Rivi {line}: {found} solua, otsikossa on {expected}. Tyhjiä soluja lisättiin.</span>
+        <span data-message="long">Rivi {line}: {found} solua, otsikossa on {expected}. Taulukko levennettiin {max} sarakkeeseen.</span>
+        <span data-message="blank">Rivi {line} on tyhjä. Taulukko päättyy ensimmäiseen tyhjään riviin, joten sen jälkeiset rivit eivät kuuluisi taulukkoon.</span>
+        <span data-message="more">Ja {n} muuta riviä, joissa on eri määrä soluja.</span>
+        <span data-message="align-label">Sarake {n}: {name}</span>
+        <span data-message="align-none">Ei mitään</span>
+        <span data-message="align-left">Vasen</span>
+        <span data-message="align-center">Keskitetty</span>
+        <span data-message="align-right">Oikea</span>
+        <span data-message="empty-header">(ei otsikkoa)</span>
+      </div>
+
+      <h2 id="syntax">2. Markdown-taulukon syntaksi</h2>
+      <pre class="guide-code"><code>| Name   | Qty | Price |
+| :----- | :-: | ----: |
+| Apple  |   3 |  1.20 |
+| Pear   |  12 |  0.80 |</code></pre>
+      <p>Kohta <a href="https://github.github.com/gfm/#tables-extension-" target="_blank" rel="noopener">GitHub Flavored Markdown -määrittely</a> määrittelee taulukon yhdeksi otsikkoriviksi, otsikon datasta erottavaksi erotinriviksi ja nollaksi tai useammaksi datariviksi. Solut erotetaan pystyviivoilla.</p>
+      <ul>
+        <li><strong>Erotinrivi.</strong> Sen solut sisältävät vain yhdysmerkkejä, joiden vasemmassa tai oikeassa päässä tai molemmissa on valinnainen kaksoispiste vasemman, oikean tai keskitetyn tasauksen määrittämiseksi. <a href="https://obsidian.md/help/advanced-syntax" target="_blank" rel="noopener">Obsidianin ohje</a> sanoo, että lisäät kaksoispisteitä otsikkoriville tasataksesi tekstin ja että otsikkorivillä on oltava vähintään kaksi yhdysmerkkiä.</li>
+        <li><strong>Ulkoreunan pystyviivat.</strong> Määrittelyssä reunojen pystyviivat ovat valinnaisia. Obsidianin ohje sanoo, että niiden lisääminen on suositeltavaa luettavuuden vuoksi, ja luontityökalu kirjoittaa ne aina.</li>
+        <li><strong>Täyte.</strong> Obsidianin ohjeen mukaan solujen ei tarvitse olla täydellisesti tasattuja. Luontityökalun ”Täytä sarakkeet” -asettelu tasaa lähteen vain luettavuuden helpottamiseksi; ”Tiivis” ohittaa sen.</li>
+        <li><strong>Täsmäävät määrät.</strong> Määrittelyn mukaan otsikkorivillä on oltava sama määrä soluja kuin erotinrivillä. Jos näin ei ole, rivit eivät ole taulukko ja ne piirtyvät kappaleena. Datariville, jolla on vähemmän soluja, lisätään tyhjiä soluja, ja ylimääräiset solut ohitetaan.</li>
+        <li><strong>Solun sisällä.</strong> Määrittely sallii rivinsisäisen muotoilun mutta ei lohkotason sisältöä, joten luettelo tai otsikko ei voi olla solussa. Obsidianin ohjeen mukaan voit käyttää sen perusmuotoilusyntaksia sisällön tyylittelyyn taulukossa.</li>
+        <li><strong>Taulukon loppu.</strong> Määrittelyn mukaan taulukko katkeaa ensimmäiseen tyhjään riviin tai toisen lohkotason rakenteen alkuun.</li>
+      </ul>
+      <p>Luontityökalu kirjoittaa vähintään kolme yhdysmerkkiä jokaiseen erotinsoluun. Se täyttää Obsidianin vähimmäisvaatimuksen kaksi ja kolme, jotka <a href="https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-tables" target="_blank" rel="noopener">GitHub Docs</a> pyytää.</p>
+
+      <h2 id="obsidian">3. Taulukot Obsidianissa</h2>
+      <ul>
+        <li><strong>Lisää taulukko.</strong> Obsidianin ohjeen mukaan voit lisätä taulukon Insert Table -komennolla komentopaletista. Jos haluat rakentaa sellaisen jo olemassa olevasta datasta, liitä se yllä olevaan luontityökaluun.</li>
+        <li><strong>Aliakset ja kuvien koot.</strong> Wikilinkin alias, kuten <code>[[Note|Alias]]</code> ja kuvan koko, kuten <code>![[image.png|300]]</code> molemmat sisältävät pystyviivan. Obsidianin ohjeen mukaan taulukon sisällä sinun on lisättävä <code>\</code> ennen pystyviivaa, joten kirjoita <code>[[Note\|Alias]]</code> ja <code>![[image.png\|300]]</code>. Luontityökalu tekee tämän puolestasi; jo kirjoittamaasi escape-merkkiä ei kahdenneta.</li>
+        <li><strong>Mikä tahansa muu pystyviiva.</strong> GFM-määrittely sanoo, että solun sisällä oleva pystyviiva on suojattava kenoviivalla, myös koodikatkelman sisällä. Luontityökalu suojaa jokaisen suojaamattoman pystyviivan muodossa <code>\|</code>.</li>
+        <li><strong>Rivinvaihdot.</strong> Rivi kirjoitetaan yhdelle riville, joten solun sisäinen rivinvaihto on muutettava joksikin muuksi. Luontityökalu kirjoittaa HTML- <code>&lt;br&gt;</code> -tunnisteen tai yhdistää rivit välilyönnillä, jos niin valitset. Obsidianin ohjeen Taulukot-osio ja GitHub Docs eivät kuvaa rivinvaihtoja soluissa, joten tarkista, että <code>&lt;br&gt;</code> piirtyy omassa vaultissasi, ja valitse välilyöntivaihtoehto, jos et halua tunnisteita lähteeseen.</li>
+        <li><strong>Laajennukset.</strong> Taulukoiden muokkausta auttavia yhteisölaajennuksia on olemassa. Tämä sivu ei arvioi tai suosittele yhtäkään niistä.</li>
+      </ul>
+      <p>Tehtävälistoista katso <a href="/fi/blog/markdown-checklist-maker/">Markdown-tehtävälistan luontityökalu</a>; muistiinpanon yläosan ominaisuuksille <a href="/fi/blog/obsidian-properties-generator/">ominaisuuksien generaattori</a>. Taulukko sopii hyvin päätösten ja vastuuhenkilöiden luetteloon muistiinpanossa kohteesta <a href="/fi/blog/obsidian-meeting-notes-template/">palaverimuistiinpanojen mallipohja</a>.</p>
+
+      <h2 id="spreadsheet">4. Excelistä, Google Sheetsistä tai CSV:stä</h2>
+      <p>Valitse taulukkolaskennan solut, kopioi ja liitä ne yllä olevaan ruutuun. Jos solut liitetään sarkaimilla erotettuina, luontityökalu tunnistaa sen. Se tunnistaa myös pilkut, puolipisteet ja pystyviivat, ja se lukee lainausmerkeissä olevat CSV-kentät, joten <code>"Lee, Sam"</code> pysyy yhtenä solun ja <code>""</code> lainausmerkkien sisällä muuttuu lainaukseksi. Käytä Erotin-valikkoa, jos arvaus on väärä. Valitse tai poista valinta kohdasta ”Ensimmäinen rivi on otsikko” päättääksesi, tuleeko ensimmäisestä rivistä otsikkorivi; ilman sitä lisätään tyhjä otsikkorivi, koska Markdown-taulukko tarvitsee sellaisen.</p>
+      <ul>
+        <li><strong>Yhdistetyt solut.</strong> Määrittely ja molemmat ohjesivut kuvaavat rivin pystyviivoilla erotettuna solulistana, eikä mikään niistä kuvaa tapaa yhdistää soluja. Laita arvo jokaiseen yhdistämisen kattamaan soluun ennen kopiointia.</li>
+        <li><strong>Kaavat.</strong> Luontityökalu lukee vain liittämäsi tekstin. Jos liitetyissä soluissa näkyy kaavoja tulosten sijaan, kopioi arvot taulukkolaskentasovelluksessasi ja liitä uudelleen.</li>
+        <li><strong>Epätasaiset rivit.</strong> Jos rivillä on eri määrä soluja kuin otsikossa, luontityökalu varoittaa kyseisen rivin rivinumerolla ja täyttää taulukon tyhjillä soluilla. Rivi, jossa on enemmän soluja kuin otsikossa, levittää taulukkoa sen sijaan, että tietoja pudotettaisiin.</li>
+        <li><strong>Käännä ja korjaa.</strong> Liitä olemassa oleva Markdown-taulukko tasataksesi sen uudelleen tai aseta Tulosteen muodoksi CSV tai TSV viedäksesi sen. Luontityökalu varoittaa rivinumerolla, kun erotinrivi puuttuu, sen solumäärä ei vastaa otsikkoa tai tyhjä rivi päättäisi taulukon.</li>
+      </ul>
+      <p>Liitetyn Markdown-taulukon tasauskaksoispisteet säilytetään, ja voit muuttaa kutakin saraketta Sarakkeen tasaus -valikoilla.</p>
+
+      <h2 id="github">5. GitHubin ja Obsidianin erot</h2>
+      <p>Obsidianin ohje ja GitHub Docs kuvaavat molemmat pystyviivataulukot otsikkorivillä, yhdysmerkeillä ja valinnaisilla tasauskaksoispisteillä. Sivujen mainitsemat erot ovat pieniä:</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>Aihe</th><th>Obsidianin ohje</th><th>GitHub Docs ja GFM-määrittely</th></tr></thead>
+          <tbody>
+            <tr><td>Yhdysmerkit</td><td>Otsikkorivillä on oltava vähintään kaksi yhdysmerkkiä</td><td>GitHub Docs: vähintään kolme yhdysmerkkiä jokaisessa otsikkosarakkeessa</td></tr>
+            <tr><td>Tyhjä rivi ennen taulukkoa</td><td>Taulukot-osio ei mainitse sitä</td><td>GitHub Docs: taulukon edessä on oltava tyhjä rivi</td></tr>
+            <tr><td>Kirjaimellinen pystyviiva solussa</td><td>Lisää <code>\</code> ennen pystyviivaa aliaksissa ja kuvien koissa</td><td>Suojaa se muodossa <code>\|</code>, jopa koodikatkelman sisällä</td></tr>
+            <tr><td>Ulkoreunan pystyviivat</td><td>Valinnainen, suositeltu luettavuuden vuoksi</td><td>Valinnainen</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Ollaksesi turvassa molemmissa paikoissa kirjoita kolme tai useampi yhdysmerkki, jätä tyhjä rivi taulukon yläpuolelle ja suojaa jokainen pystyviiva. Niin luontityökalu tekee. Wikilinkin alias on Obsidian-syntaksia; GitHubissa se on vain teksti, jossa on pystyviiva. Tehtävälistan luontityökalun opas kattaa <a href="/fi/blog/markdown-checklist-maker/#github">tehtävälistojen erot</a> samalla tavalla.</p>
+
+      <p>Korostaaksesi taulukon tai sitä koskevan huomautuksen, kääri se calloutiin: <a href="/fi/blog/obsidian-callout-generator/">Obsidianin callout-generaattori</a> lisää <code>&gt; </code> etuliitteet puolestasi.</p>
+
+      <p>Taulukkosyntaksi on kaikkien muiden Obsidian-muotojen vieressä kohdassa <a href="/fi/blog/obsidian-markdown-cheat-sheet/">Obsidianin Markdown-huijauslehti</a>, kopiointipainikkeilla.</p>
+
+      <h2 id="capture">6. Tuo taulukot ja muistiinpanot vaultiisi Vox.md:llä</h2>
+      <p>Vox.md ei rakenna taulukoita itse, ja yllä oleva luontityökalu toimii ilman sovellusta. Vox.md tallentaa tekstiä Obsidianiin: Quick Capturessa voit liittää olemassa olevaa tekstiä, ja Route toimittaa sen Markdown-kohteeseen. Katso <a href="/fi/docs/#quick-capture">Quick Capture</a> ja <a href="/fi/docs/#presets">Reitit</a> dokumentaatio.</p>
+      <ol>
+        <li>Tee taulukkosi yllä ja paina Kopioi.</li>
+        <li>Avaa Vox.md:ssä iPhonella, iPadilla tai Macilla Quick Capture ja liitä taulukko tekstieditoriin.</li>
+        <li>Lähetä se Routella, joka säilyttää alkuperäisen tekstin. Dokumentaatio listaa <strong>Säilytä alkuperäinen</strong> käsittelytilaksi, joka säilyttää tallennetun tekstin ilman tekoälyn uudelleenkirjoitusta, ja sano tallennetun tekstin toimitettavan muuttamattomana, kun <strong>Käytä Apple Intelligencea</strong> on pois päältä, mikä on sen oletus. Kirjoitetun tekstin käsittely on valinnainen asetus jokaisella Routella.</li>
+        <li>Routen kohde päättää, minne se päätyy: uusi muistiinpano, rolling note kuten päivittäinen muistiinpanosi tai olemassa oleva muistiinpano, loppuun, alkuun tai valitun otsikon alle.</li>
+      </ol>
+      <p>Jätä tyhjä rivi liitetyn taulukon yläpuolelle, jos kohteessa on jo tekstiä sen yläpuolella. Reittiohjetta varten katso <a href="/fi/blog/obsidian-capture-templates/">tallennusmallipohjat</a>, ja ensin muuttaaksesi Zoom-, Teams- tai YouTube-tekstitystiedoston litteraattimuistiinpanoksi, katso <a href="/fi/blog/srt-vtt-to-text-markdown/">SRT ja VTT Markdowniksi</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Tallenna Obsidianiin iPhonella, iPadilla tai Macilla Vox.md:llä</h2>
+        <p>Vox.md tallentaa puheen ja tekstin Obsidian-muistiinpanoihisi. Äänitys, litterointi ja tallennus vaativat Vox.md Unlimitedin: viikko- tai vuositilauksen, johon kuuluu 7 päivän ilmainen kokeilu kelpaaville tileille, tai kertaluonteisen elinikäisen oston. App Store näyttää paikallisen hintasi.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_7732b417b3db">Tallenna Obsidianiin</a></p>
+        <p>Yllä oleva taulukon luontityökalu toimii täysin ilman sovellusta.</p>
+      </section>
+
+      <h2 id="faq">7. Kysymykset</h2>
+      <h3>Miksi taulukkoni ei piirry Obsidianissa?</h3>
+      <p>Tarkista kolme asiaa. Otsikon alla on oltava heti yhdysmerkeistä koostuva erotinrivi, ja otsikko- ja erotinrivillä on oltava sama määrä soluja, muuten määrittely piirtää rivit kappaleena. Obsidianin ohjeen mukaan otsikkorivillä on oltava vähintään kaksi yhdysmerkkiä. Ja jätä tyhjä rivi taulukon eteen, mitä GitHub Docs vaatii ja mikä ei maksa Obsidianissa mitään. Liitä taulukko luontityökaluun: se varoittaa rivinumerolla, kun erotinrivi puuttuu tai määrät eroavat.</p>
+      <h3>Miten lisään rivinvaihdon soluun?</h3>
+      <p>Pidä rivi yhdellä rivillä ja käytä HTML- <code>&lt;br&gt;</code> solun sisällä, minkä luontityökalu kirjoittaa monirivisille soluille. Mainitut sivut eivät kuvaa rivinvaihtoja soluissa, joten testaa se vaultissasi. Toinen vaihtoehto on yhdistää rivit välilyönnillä.</p>
+      <h3>Miten laitan pystyviivan tai wikilink-aliaksen soluun?</h3>
+      <p>Laita kenoviiva pystyviivan eteen: <code>[[Note\|Alias]]</code>, <code>![[image.png\|300]]</code> tai <code>a \| b</code>. Obsidianin ohje vaatii tämän aliaksille ja kuvien koon muuttamiselle taulukoissa, ja GFM-määrittely vaatii sen mille tahansa solun pystyviivalle.</p>
+      <h3>Voinko yhdistää soluja?</h3>
+      <p>Määrittelyssä tai Obsidianin ohjeessa ei ole siihen syntaksia. Toista arvo jokaisessa solussa sen sijaan.</p>
+      <h3>Kuinka leveä taulukko voi olla?</h3>
+      <p>Mikään mainituista sivuista ei anna sarakkeiden tai rivien enimmäismäärää, eikä luontityökalu aseta rajaa. Hyvin leveä taulukko on vaikea lukea lähteenä, joten käytä Tiivistä asettelua tai jaa se kahteen taulukkoon.</p>
+      <h3>Lähettääkö luontityökalu tietojani?</h3>
+      <p>Ei. Taulukko rakennetaan tämän sivun skriptillä laitteellasi, eikä sivu tee verkkopyyntöjä. Se ei tallenna tietojasi: sivun sulkeminen tai uudelleenlataus tyhjentää ne. Lataa-painike tallentaa tiedoston sivulta laitteellesi.</p>
+
+      <nav class="toc" aria-label="Aiheeseen liittyvät oppaat" id="related"><div class="toc-title">Jatka asennustasi</div><ul>
+        <li><a href="/fi/blog/markdown-checklist-maker/">Markdown-tehtävälistan luontityökalu</a></li>
+        <li><a href="/fi/blog/obsidian-properties-generator/">Obsidianin ominaisuuksien generaattori ja tarkistin</a></li>
+        <li><a href="/fi/blog/srt-vtt-to-text-markdown/">SRT ja VTT tekstiksi ja Markdowniksi</a></li>
+        <li><a href="/fi/blog/obsidian-meeting-notes-template/">Obsidianin palaverimuistiinpanojen mallipohjan luontityökalu</a></li>
+        <li><a href="/fi/blog/obsidian-capture-templates/">Polku- ja mallipohjareseptit</a></li>
+        <li><a href="/fi/docs/#quick-capture">Quick Capture -viite</a></li>
+      </ul></nav>
+<style>
+.tb-tool:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.tb-tool [hidden] { display: none; }
+.mt-output-head[hidden], .tb-output[hidden], #tb-preview-title[hidden], .tb-preview[hidden], .tb-warnings[hidden] { display: none; }
+.tb-tool .mt-field input, .tb-tool .mt-field textarea, .tb-tool .mt-field select { font: inherit; font-family: var(--font-mono); font-size: 16px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; width: 100%; box-sizing: border-box; min-height: 44px; }
+.tb-tool .mt-field textarea { resize: vertical; min-height: 160px; white-space: pre; overflow: auto; }
+.tb-tool input:focus-visible, .tb-tool textarea:focus-visible, .tb-tool select:focus-visible, .tb-output:focus-visible, .tb-preview:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tb-tool .mt-option { min-height: 44px; }
+.tb-tool .mt-option input { width: 22px; height: 22px; }
+.tb-aligns { display: flex; flex-direction: column; gap: 8px; }
+.tb-aligns .mt-field { margin-top: 0; overflow-wrap: anywhere; }
+.tb-warnings { margin: 0; padding-inline-start: 1.2em; }
+.tb-output { white-space: pre; overflow: auto; max-height: 28rem; tab-size: 4; }
+.tb-preview { overflow: auto; max-width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.tb-preview table { border-collapse: collapse; min-width: 100%; font-size: 14.5px; line-height: 1.5; }
+.tb-preview th, .tb-preview td { padding: 8px 12px; border: 1px solid var(--line); vertical-align: top; min-width: 5em; overflow-wrap: break-word; }
+.tb-preview th { font-weight: 700; background: var(--paper); }
+</style>
+<script>
+/* Markdown table maker. Runs locally: no network requests. */
+(function () {
+  var CANDIDATES = [['tab', '\t'], ['comma', ','], ['semicolon', ';'], ['pipe', '|']];
+  var DELIM_ROW = /^\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?$/;
+
+  function chars(s) { return Array.from(s).length; }
+  function normalise(text) { return String(text || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n'); }
+  function isDelimiterRow(line) {
+    var t = line.trim();
+    return t.indexOf('|') !== -1 && t.indexOf('-') !== -1 && DELIM_ROW.test(t);
+  }
+
+  /* Split one Markdown row on unescaped pipes. Cells keep their backslashes. */
+  function splitRow(line) {
+    var t = line.trim();
+    if (t.charAt(0) === '|') t = t.slice(1);
+    var cells = [], cur = '';
+    for (var i = 0; i < t.length; i++) {
+      var c = t.charAt(i);
+      if (c === '\\' && t.charAt(i + 1) === '|') { cur += '\\|'; i++; continue; }
+      if (c === '|') { cells.push(cur); cur = ''; continue; }
+      cur += c;
+    }
+    cells.push(cur);
+    /* A real trailing pipe leaves one empty last cell that is not a cell. */
+    if (cells.length > 1 && !cells[cells.length - 1].trim() && /\|\s*$/.test(t)) cells.pop();
+    return cells;
+  }
+  function mdCellToPlain(s) {
+    return s.replace(/\\\|/g, '|').replace(/<br\s*\/?>/gi, '\n').trim();
+  }
+  function alignOf(cell) {
+    var t = cell.trim(), l = t.charAt(0) === ':', r = t.charAt(t.length - 1) === ':';
+    return l && r ? 'center' : l ? 'left' : r ? 'right' : 'none';
+  }
+
+  /* Parse delimiter-separated text with quoted fields. Returns [{cells, line}]. */
+  function parseDelimited(text, delim) {
+    var rows = [], cells = [], field = '', quoted = false, atStart = true;
+    var line = 1, rowLine = 1;
+    var hadQuote = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (quoted) {
+        if (c === '"') {
+          if (text.charAt(i + 1) === '"') { field += '"'; i++; } else { quoted = false; }
+        } else { field += c; if (c === '\n') line++; }
+        continue;
+      }
+      if (c === '"' && atStart && field === '') { quoted = true; hadQuote = true; atStart = false; continue; }
+      if (delim && c === delim) { cells.push(field); field = ''; atStart = true; continue; }
+      if (c === '\n') {
+        var blank = cells.length === 0 && field === '' && !hadQuote;
+        if (blank) { rowLine = line + 1; line++; continue; }
+        cells.push(field); field = ''; atStart = true;
+        rows.push({ cells: cells, line: rowLine });
+        cells = []; hadQuote = false; line++; rowLine = line;
+        continue;
+      }
+      atStart = false;
+      field += c;
+    }
+    if (field !== '' || cells.length || hadQuote) { cells.push(field); rows.push({ cells: cells, line: rowLine }); }
+    return rows;
+  }
+
+  function detect(text) {
+    var lines = text.split('\n').filter(function (l) { return l.trim(); });
+    if (!lines.length) return 'single';
+    if (lines.length > 1 && isDelimiterRow(lines[1]) && lines[0].indexOf('|') !== -1) return 'markdown';
+    if (lines.length > 1 && lines.every(function (l) { var t = l.trim(); return t.charAt(0) === '|' && t.charAt(t.length - 1) === '|'; })) return 'markdown';
+    var best = null;
+    CANDIDATES.forEach(function (cand) {
+      var rows = parseDelimited(text, cand[1]).slice(0, 5);
+      if (!rows.length || rows[0].cells.length < 2) return;
+      var n = rows[0].cells.length;
+      var same = rows.filter(function (r) { return r.cells.length === n; }).length;
+      if (!best || same > best.same) best = { name: cand[0], same: same };
+    });
+    return best ? best.name : 'single';
+  }
+
+  function plainFromText(s) { return s.replace(/^\n+|\n+$/g, '').split('\n').map(function (l) { return l.replace(/\s+$/, ''); }).join('\n').replace(/^\s+/, ''); }
+
+  /* Escape unescaped pipes. Returns {text, n}. */
+  function escapePipes(s) {
+    var out = '', n = 0, slashes = 0;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      if (c === '|' && slashes % 2 === 0) { out += '\\|'; n++; } else out += c;
+      slashes = c === '\\' ? slashes + 1 : 0;
+    }
+    return { text: out, n: n };
+  }
+  function wikiPipes(s) {
+    var m = s.match(/\[\[[^\[\]\n]*\]\]/g) || [], n = 0;
+    m.forEach(function (w) { n += escapePipes(w).n; });
+    return n;
+  }
+  function mdCell(s, breaks) {
+    var lines = s.split('\n').map(function (l) { return l.trim(); });
+    var joined;
+    if (breaks === 'space') joined = lines.filter(Boolean).join(' ');
+    else joined = lines.join('<br>');
+    return escapePipes(joined);
+  }
+  function quote(s, delim) {
+    if (/["\n]/.test(s) || s.indexOf(delim) !== -1 || /^\s|\s$/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function padCell(s, width, align) {
+    var gap = width - chars(s);
+    if (gap <= 0) return s;
+    if (align === 'right') return new Array(gap + 1).join(' ') + s;
+    if (align === 'center') { var l = Math.floor(gap / 2); return new Array(l + 1).join(' ') + s + new Array(gap - l + 1).join(' '); }
+    return s + new Array(gap + 1).join(' ');
+  }
+  function delimCell(width, align) {
+    var colons = align === 'center' ? 2 : align === 'none' ? 0 : 1;
+    var dashes = new Array(Math.max(3, width - colons) + 1).join('-');
+    return align === 'center' ? ':' + dashes + ':' : align === 'left' ? ':' + dashes : align === 'right' ? dashes + ':' : dashes;
+  }
+
+  /* Convert pasted text. Returns {output, format, rows, cols, aligns, warnings, escaped, wiki}. */
+  function run(input, opts) {
+    opts = opts || {};
+    var text = normalise(input);
+    var empty = { output: '', format: 'single', rows: [], cols: 0, aligns: [], warnings: [], escaped: 0, wiki: 0, header: [] };
+    if (!text.trim()) return empty;
+    var format = !opts.delimiter || opts.delimiter === 'auto' ? detect(text) : opts.delimiter;
+    var hasHeader = opts.header !== false;
+    var warnings = [];
+    var raw = [], found = null, i;
+
+    if (format === 'markdown') {
+      var physical = text.split('\n');
+      var entries = [];
+      physical.forEach(function (l, idx) { if (l.trim()) entries.push({ text: l, line: idx + 1 }); });
+      var lastLine = 0, firstBlank = null;
+      entries.forEach(function (e) {
+        if (lastLine && e.line > lastLine + 1 && firstBlank === null) firstBlank = lastLine + 1;
+        lastLine = e.line;
+      });
+      var body = entries.slice();
+      var headerCells = null;
+      if (body.length) {
+        headerCells = splitRow(body[0].text);
+        if (body.length > 1 && isDelimiterRow(body[1].text)) {
+          var dcells = splitRow(body[1].text);
+          found = dcells.map(alignOf);
+          if (dcells.length !== headerCells.length) warnings.push({ type: 'delim-count', line: body[1].line, found: dcells.length, expected: headerCells.length });
+          body.splice(1, 1);
+        } else {
+          warnings.push({ type: 'no-delimiter', line: body.length > 1 ? body[1].line : body[0].line });
+        }
+      }
+      if (firstBlank !== null) warnings.push({ type: 'blank', line: firstBlank });
+      body.forEach(function (e) { raw.push({ cells: splitRow(e.text).map(mdCellToPlain), line: e.line }); });
+    } else {
+      var delim = { tab: '\t', comma: ',', semicolon: ';', pipe: '|' }[format] || null;
+      parseDelimited(text, delim).forEach(function (r) {
+        if (r.cells.length === 1 && !r.cells[0].trim()) return;
+        raw.push({ cells: r.cells.map(plainFromText), line: r.line });
+      });
+    }
+    if (!raw.length) return empty;
+
+    var expected = raw[0].cells.length, max = expected;
+    raw.forEach(function (r) { if (r.cells.length > max) max = r.cells.length; });
+    var uneven = [];
+    raw.forEach(function (r, idx) {
+      if (idx === 0 || r.cells.length === expected) return;
+      uneven.push({ type: r.cells.length < expected ? 'short' : 'long', line: r.line, found: r.cells.length, expected: expected, max: max });
+    });
+    uneven.slice(0, 5).forEach(function (w) { warnings.push(w); });
+    if (uneven.length > 5) warnings.push({ type: 'more', n: uneven.length - 5 });
+
+    var cols = max;
+    /* The delimiter row's cell count wins when it disagrees with the header. */
+    var rows = raw.map(function (r) {
+      var cells = r.cells.slice();
+      while (cells.length < cols) cells.push('');
+      return cells;
+    });
+    var blankHeader = !hasHeader;
+    if (blankHeader) { var blankRow = []; for (i = 0; i < cols; i++) blankRow.push(''); rows.unshift(blankRow); }
+    var aligns = [];
+    var given = opts.aligns || found || [];
+    for (i = 0; i < cols; i++) aligns.push(given[i] || 'none');
+
+    var escaped = 0, wiki = 0, output;
+    if (opts.out === 'csv' || opts.out === 'tsv') {
+      var d = opts.out === 'csv' ? ',' : '\t';
+      output = rows.slice(blankHeader ? 1 : 0).map(function (r) {
+        return r.map(function (c) { return quote(c, d); }).join(d);
+      }).join('\n');
+    } else {
+      var md = rows.map(function (r) {
+        return r.map(function (c) {
+          if (format !== 'markdown') wiki += wikiPipes(c);
+          var e = mdCell(c, opts.breaks);
+          if (format !== 'markdown') escaped += e.n;
+          return e.text;
+        });
+      });
+      var widths = [];
+      for (i = 0; i < cols; i++) {
+        var w = 3 + (aligns[i] === 'none' ? 0 : aligns[i] === 'center' ? 2 : 1);
+        if (opts.pad !== 'compact') md.forEach(function (r) { w = Math.max(w, chars(r[i])); });
+        widths.push(w);
+      }
+      var compact = opts.pad === 'compact';
+      var fmtRow = function (r) {
+        return '| ' + r.map(function (c, k) { return compact ? c : padCell(c, widths[k], aligns[k]); }).join(' | ') + ' |';
+      };
+      var lines = [fmtRow(md[0])];
+      lines.push('| ' + aligns.map(function (a, k) { return delimCell(compact ? 3 + (a === 'none' ? 0 : a === 'center' ? 2 : 1) : widths[k], a); }).join(' | ') + ' |');
+      md.slice(1).forEach(function (r) { lines.push(fmtRow(r)); });
+      output = lines.join('\n');
+    }
+    return { output: output, format: format, rows: rows, cols: cols, aligns: aligns, warnings: warnings, escaped: escaped, wiki: wiki, header: blankHeader ? null : rows[0] };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.voxTable = { run: run, detect: detect, parseDelimited: parseDelimited, splitRow: splitRow, isDelimiterRow: isDelimiterRow };
+  }
+
+  var form = document.getElementById('tb-tool');
+  if (!form) return;
+  var input = document.getElementById('tb-input');
+  var code = document.getElementById('tb-output-code');
+  var pre = document.getElementById('tb-output');
+  var head = document.getElementById('tb-output-head');
+  var title = document.getElementById('tb-output-title');
+  var preview = document.getElementById('tb-preview');
+  var previewTitle = document.getElementById('tb-preview-title');
+  var status = document.getElementById('tb-status');
+  var info = document.getElementById('tb-info');
+  var warn = document.getElementById('tb-warnings');
+  var detected = document.getElementById('tb-detected');
+  var waiting = document.getElementById('tb-waiting');
+  var alignBox = document.getElementById('tb-aligns');
+  var alignGroup = document.getElementById('tb-aligns-group');
+  var EXAMPLE = 'Page,Owner,Preview,Notes\n[[Project plan|Plan]],"Lee, Sam",![[img.png|200]],"Draft done\nReview on Friday"\n"Say ""hello""",Ana,,Ready to ship';
+  var userAligns = null;
+  var builtFor = '';
+
+  function message(name, fill) {
+    var el = document.querySelector('#tb-messages [data-message="' + name + '"]');
+    var text = el ? el.textContent : '';
+    if (fill) Object.keys(fill).forEach(function (key) { text = text.split('{' + key + '}').join(fill[key]); });
+    return text;
+  }
+  function say(text) {
+    status.textContent = '';
+    window.setTimeout(function () { status.textContent = text; }, 30);
+  }
+  function options() {
+    return {
+      delimiter: form.elements.delimiter.value, header: form.elements.header.checked,
+      out: form.elements.out.value, pad: form.elements.pad.value, breaks: form.elements.breaks.value,
+      aligns: userAligns
+    };
+  }
+
+  function buildAligns(result, force) {
+    var key = result.cols + '|' + (result.header || []).join('\u0001');
+    if (!force && key === builtFor) return;
+    builtFor = key;
+    alignBox.textContent = '';
+    var names = ['none', 'left', 'center', 'right'];
+    for (var i = 0; i < result.cols; i++) {
+      var label = document.createElement('label');
+      label.className = 'mt-field';
+      var name = result.header && result.header[i] ? result.header[i].split('\n')[0] : message('empty-header');
+      label.appendChild(document.createTextNode(message('align-label', { n: i + 1, name: name }) + ' '));
+      var select = document.createElement('select');
+      select.setAttribute('data-col', String(i));
+      names.forEach(function (n) {
+        var o = document.createElement('option');
+        o.value = n;
+        o.textContent = message('align-' + n);
+        if (n === result.aligns[i]) o.selected = true;
+        select.appendChild(o);
+      });
+      label.appendChild(select);
+      alignBox.appendChild(label);
+    }
+  }
+
+  function renderPreview(result) {
+    preview.textContent = '';
+    var table = document.createElement('table');
+    var breaks = form.elements.breaks.value;
+    function fill(cell, text, i) {
+      cell.style.textAlign = result.aligns[i] === 'none' ? '' : result.aligns[i];
+      var lines = text.split('\n').map(function (l) { return l.trim(); });
+      if (breaks === 'space') lines = [lines.filter(Boolean).join(' ')];
+      lines.forEach(function (l, k) {
+        if (k) cell.appendChild(document.createElement('br'));
+        cell.appendChild(document.createTextNode(l));
+      });
+    }
+    var thead = document.createElement('thead'), tr = document.createElement('tr');
+    result.rows[0].forEach(function (c, i) { var th = document.createElement('th'); th.scope = 'col'; fill(th, c, i); tr.appendChild(th); });
+    thead.appendChild(tr);
+    table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    result.rows.slice(1).forEach(function (r) {
+      var row = document.createElement('tr');
+      r.forEach(function (c, i) { var td = document.createElement('td'); fill(td, c, i); row.appendChild(td); });
+      tbody.appendChild(row);
+    });
+    table.appendChild(tbody);
+    preview.appendChild(table);
+  }
+
+  function update(force) {
+    var opts = options();
+    Array.prototype.forEach.call(form.querySelectorAll('[data-show]'), function (el) {
+      el.hidden = el.getAttribute('data-show') !== opts.out;
+    });
+    var result = run(input.value, opts);
+    var has = result.rows.length > 0;
+    head.hidden = pre.hidden = preview.hidden = previewTitle.hidden = !has;
+    alignGroup.hidden = !has || opts.out !== 'md';
+    waiting.hidden = has;
+    warn.textContent = '';
+    info.hidden = true;
+    if (!has) {
+      code.textContent = '';
+      detected.textContent = '';
+      warn.hidden = true;
+      alignBox.textContent = '';
+      builtFor = '';
+      return;
+    }
+    code.textContent = result.output;
+    title.textContent = message('title-' + opts.out);
+    renderPreview(result);
+    buildAligns(result, force);
+    detected.textContent = message('detected', { format: message('fmt-' + result.format), rows: result.rows.length - (opts.header ? 0 : 1), cols: result.cols });
+    result.warnings.forEach(function (w) {
+      var li = document.createElement('li');
+      li.textContent = message(w.type, w);
+      warn.appendChild(li);
+    });
+    warn.hidden = !result.warnings.length;
+    if (opts.out === 'md' && result.escaped) {
+      info.textContent = message('escaped', { n: result.escaped, m: result.wiki });
+      info.hidden = false;
+    }
+  }
+
+  input.addEventListener('input', function () { userAligns = null; update(true); });
+  form.addEventListener('change', function (event) {
+    var t = event.target;
+    if (t && t.getAttribute && t.getAttribute('data-col') !== null) {
+      userAligns = Array.prototype.map.call(alignBox.querySelectorAll('select'), function (s) { return s.value; });
+      update(false);
+    } else if (t === input) {
+      return;
+    } else {
+      update(!!t && (t.name === 'delimiter' || t.name === 'header'));
+    }
+  });
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+  document.getElementById('tb-example').addEventListener('click', function () {
+    input.value = EXAMPLE;
+    userAligns = null;
+    update(true);
+    say(message('loaded'));
+  });
+  document.getElementById('tb-clear').addEventListener('click', function () {
+    input.value = '';
+    userAligns = null;
+    update(true);
+    input.focus();
+    say(message('cleared'));
+  });
+  document.getElementById('tb-copy').addEventListener('click', function () {
+    var text = code.textContent;
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      say(message(ok ? 'copied' : 'copy-failed'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+  document.getElementById('tb-download').addEventListener('click', function () {
+    var out = form.elements.out.value;
+    var types = { md: 'text/markdown', csv: 'text/csv', tsv: 'text/tab-separated-values' };
+    var blob = new Blob([code.textContent + '\n'], { type: types[out] + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'table.' + out;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say(message('downloaded'));
+  });
+
+  document.getElementById('tb-nojs').hidden = true;
+  form.hidden = false;
+  update(true);
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/fi/">Etusivu</a></li>
+        <li><a href="/fi/docs/">Dokumentaatio</a></li>
+        <li><a href="/fi/blog/">Oppaat</a></li>
+        <li><a href="/fi/compare/">Vertaa</a></li>
+        <li><a href="/fi/privacy">Yksityisyys</a></li>
+        <li><a href="/fi/terms">Ehdot</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Tuki</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_7732b417b3db">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Pikatallennus paikallisille muistiinpanoille · Ei sisällön lähetyksiä.</div>
+    </div>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/markdown-table-maker/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/markdown-table-maker/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/markdown-table-maker/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/markdown-table-maker/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/markdown-table-maker/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/markdown-table-maker/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/markdown-table-maker/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/markdown-table-maker/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/markdown-table-maker/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/markdown-table-maker/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/markdown-table-maker/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/markdown-table-maker/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/markdown-table-maker/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/markdown-table-maker/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/markdown-table-maker/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/markdown-table-maker/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/markdown-table-maker/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/markdown-table-maker/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/markdown-table-maker/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/markdown-table-maker/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/markdown-table-maker/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/markdown-table-maker/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/markdown-table-maker/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/markdown-table-maker/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/markdown-table-maker/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

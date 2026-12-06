@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="fi" dir="ltr" data-search-section="Osio" data-search-guide="Opas" data-search-empty="Ei osumia haulle ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidianin Markdown-huijauslehti: jokainen syntaksi kopiointipainikkeilla | Vox.md</title>
+  <meta name="description" content="Obsidianin muotoilu ja syntaksi yhdessä taulukossa kopiointipainikkeilla: lihavointi, korostus, wikilinkit, otsikko- ja lohkolinkit, upotukset, alaviitteet, kommentit, matematiikka, Mermaid, tunnisteet. Merkitsee, mikä on vain Obsidianille.">
+  <link rel="canonical" href="https://vox.isolated.tech/fi/blog/obsidian-markdown-cheat-sheet/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentaatio kielimalleille">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidianin Markdown-huijauslehti: jokainen syntaksi kopiointipainikkeilla">
+  <meta property="og:description" content="Obsidianin muotoilu ja syntaksi yhdessä taulukossa kopiointipainikkeilla: lihavointi, korostus, wikilinkit, otsikko- ja lohkolinkit, upotukset, alaviitteet, kommentit, matematiikka, Mermaid, tunnisteet. Merkitsee, mikä on vain Obsidianille.">
+  <meta property="og:url" content="https://vox.isolated.tech/fi/blog/obsidian-markdown-cheat-sheet/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-04">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidianin Markdown-huijauslehti: jokainen syntaksi kopiointipainikkeilla">
+  <meta name="twitter:description" content="Obsidianin muotoilu ja syntaksi yhdessä taulukossa kopiointipainikkeilla: lihavointi, korostus, wikilinkit, otsikko- ja lohkolinkit, upotukset, alaviitteet, kommentit, matematiikka, Mermaid, tunnisteet. Merkitsee, mikä on vain Obsidianille.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidianin Markdown-huijauslehti: jokainen syntaksi kopiointipainikkeilla",
+  "description": "Obsidianin muotoilu ja syntaksi yhdessä taulukossa kopiointipainikkeilla: lihavointi, korostus, wikilinkit, otsikko- ja lohkolinkit, upotukset, alaviitteet, kommentit, matematiikka, Mermaid, tunnisteet. Merkitsee, mikä on vain Obsidianille.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-04",
+  "dateModified": "2026-12-04",
+  "mainEntityOfPage": "https://vox.isolated.tech/fi/blog/obsidian-markdown-cheat-sheet/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "fi",
+  "name": "Obsidianin Markdown-huijauslehti: jokainen syntaksi kopiointipainikkeilla | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/fi/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Oppaat",
+      "item": "https://vox.isolated.tech/fi/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidianin Markdown-huijauslehti: jokainen syntaksi kopiointipainikkeilla",
+      "item": "https://vox.isolated.tech/fi/blog/obsidian-markdown-cheat-sheet/"
+    }
+  ],
+  "inLanguage": "fi",
+  "name": "Obsidianin Markdown-huijauslehti: jokainen syntaksi kopiointipainikkeilla | Vox.md",
+  "description": "Obsidianin muotoilu ja syntaksi yhdessä taulukossa kopiointipainikkeilla: lihavointi, korostus, wikilinkit, otsikko- ja lohkolinkit, upotukset, alaviitteet, kommentit, matematiikka, Mermaid, tunnisteet. Merkitsee, mikä on vain Obsidianille."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-markdown-cheat-sheet/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Siirry oppaaseen</a>
+<nav aria-label="Ensisijainen navigaatio">
+  <div class="nav-inner">
+    <a href="/fi/" class="logo" aria-label="Vox.md-etusivu">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/fi/#how">Näin se toimii</a></li>
+      <li><a href="/fi/docs/">Dokumentaatio</a></li>
+      <li><a href="/fi/blog/">Oppaat</a></li>
+      <li><a href="/fi/compare/">Vertaa</a></li>
+      <li><a href="/fi/privacy">Yksityisyys</a></li>
+      <li><a href="/fi/terms">Ehdot</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_fi_10b597d829ae">Lataa Vox.md</a>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/obsidian-markdown-cheat-sheet/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-markdown-cheat-sheet/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-markdown-cheat-sheet/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-markdown-cheat-sheet/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-markdown-cheat-sheet/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-markdown-cheat-sheet/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-markdown-cheat-sheet/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/obsidian-markdown-cheat-sheet/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-markdown-cheat-sheet/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-markdown-cheat-sheet/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-markdown-cheat-sheet/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-markdown-cheat-sheet/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-markdown-cheat-sheet/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-markdown-cheat-sheet/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-markdown-cheat-sheet/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-markdown-cheat-sheet/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-markdown-cheat-sheet/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-markdown-cheat-sheet/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-markdown-cheat-sheet/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-markdown-cheat-sheet/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-markdown-cheat-sheet/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-markdown-cheat-sheet/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-markdown-cheat-sheet/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · Markdown · Opas</div>
+        <h1 class="hero-title">Obsidianin Markdown-huijauslehti: jokainen syntaksi kopiointipainikkeilla</h1>
+        <p class="hero-subtitle">Yksi kopioitava taulukko jokaiselle Obsidianin muotoiluelementille, merkittynä vain Obsidianille tai tavalliseksi Markdowniksi, sekä korjaukset syntaksille, joka ei piirry.</p>
+      </div>
+      <aside class="meta-card" aria-label="Tietoa tästä oppaasta">
+        <dl>
+          <div><dt>Tekijä</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Päivitetty</dt><dd><time datetime="2026-12-04">4. joulukuuta 2026</time></dd></div>
+          <div><dt>Vaatii</dt><dd>Obsidian työpöydällä tai mobiilissa. Valinnainen: Vox.md iPhonelle tai Macille muistiinpanojen tallentamiseen puheella tai tekstillä.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidianin Markdown-huijauslehti: jokainen syntaksi kopiointipainikkeilla">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer">
+        <div class="label">Lyhyt vastaus</div>
+        <p>Obsidian käyttää tavallista Markdownia (CommonMark ja GitHub Flavored Markdown sekä LaTeX matematiikkaan) ja lisää päälle oman syntaksinsa: <code>[[wikilinks]]</code>, <code>![[embeds]]</code>, <code>==highlights==</code>, <code>%%comments%%</code>, lohkotunnukset ja calloutit. Viisi katkelmaa, joita ihmiset hakevat eniten, on alla. Jokaisella tämän sivun katkelmalla on kopiointipainike, ja <a href="#full-table">koko taulukko</a> merkitsee, mitkä syntaksit vain Obsidian ymmärtää.</p>
+        <div class="snip-block"><pre class="guide-code"><code>**bold** and *italic* and ==highlight==</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>[[Note name#Heading]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>![[image.png|300]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>This is an %%inline%% comment.</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>$e^{2i\pi} = 1$</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+      </div>
+      <p>Tämän sivun syntaksi tulee lähteestä <a href="https://obsidian.md/help/syntax" target="_blank" rel="noopener">Perusmuotoilusyntaksi</a>, <a href="https://obsidian.md/help/advanced-syntax" target="_blank" rel="noopener">Edistynyt muotoilusyntaksi</a>, <a href="https://obsidian.md/help/links" target="_blank" rel="noopener">Sisäiset linkit</a>, <a href="https://obsidian.md/help/embeds" target="_blank" rel="noopener">Embed files -sivu</a> ja <a href="https://obsidian.md/help/tags" target="_blank" rel="noopener">Tunnisteet</a> Obsidianin ohjeessa, tarkistettu 4.12.2026. Nämä sivut muuttuvat, joten tarkista ne uutuuksien varalta. Kopiointipainikkeet tarvitsevat JavaScriptin eivätkä tee verkkopyyntöjä; ilman sitä voit silti valita koodin.</p>
+      <nav class="toc" id="toc" aria-label="Tässä oppaassa"><div class="toc-title">Tässä oppaassa</div><ol>
+        <li><a href="#basic">Perusmuotoilu</a></li>
+        <li><a href="#lists">Luettelot ja tehtävät</a></li>
+        <li><a href="#links">Linkit ja lohkotunnisteet</a></li>
+        <li><a href="#embeds">Upotukset</a></li>
+        <li><a href="#advanced">Alaviitteet, kommentit, matematiikka, Mermaid, taulukot ja calloutit</a></li>
+        <li><a href="#tags-properties">Tunnisteet ja ominaisuudet</a></li>
+        <li><a href="#full-table">Täydellinen viitetaulukko</a></li>
+        <li><a href="#not-rendering">Miksi syntaksini ei piirry?</a></li>
+        <li><a href="#capture">Tallenna näihin muotoihin iPhonella tai Macilla</a></li>
+        <li><a href="#faq">Kysymykset</a></li>
+      </ol></nav>
+
+      <h2 id="basic">1. Perusmuotoilu</h2>
+      <p>Kaikki tässä on tavallista Markdownia paitsi korostus. Obsidianin ohje listaa lihavoinnin, kursivoinnin ja korostuksen muodot yhdessä:</p>
+      <div class="snip-block"><pre class="guide-code"><code>**Bold text**
+*Italic text*
+***Bold and italic text***
+~~Striked out text~~
+==Highlighted text==</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+      <p><code>__Bold text__</code> ja <code>_Italic text_</code> toimivat myös. Näyttääksesi merkit muotoilun sijaan suojaa ne kenoviivalla, esimerkiksi <code>\*not italic\*</code>.</p>
+      <p>Otsikoissa käytetään yhdestä kuuteen <code>#</code> merkkiä. Rivinsisäinen koodi käyttää takakorotuksia. Koodilohko käyttää kolmea takakorotusta tai kolmea tildeä, ja aloittavan aidan jälkeinen kielen nimi ottaa syntaksikorostuksen käyttöön:</p>
+      <div class="snip-block"><pre class="guide-code"><code>```js
+function fancyAlert(arg) { ... }
+```</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+      <p>Lainaus aloittaa jokaisen rivin <code>&gt; </code>, ja vaakaviiva on <code>---</code>.</p>
+      <h3 id="line-breaks">Rivinvaihdot</h3>
+      <p>Tyhjä rivi erottaa kappaleet. Obsidianin ohjeen mukaan kaksi loppuvälilyöntiä tai <code>Shift+Enter</code> lisää rivinvaihdon kappaleen sisälle, ja <code>&lt;br&gt;</code> toimii myös. Kun Tiukat rivinvaihdot on otettu käyttöön (Asetukset → Editori), yksi rivinvaihto yhdistää rivit, kaksi loppuvälilyöntiä lisää katkon ja kaksi rivinvaihtoa aloittaa uuden kappaleen.</p>
+
+      <h2 id="lists">2. Luettelot ja tehtävät</h2>
+      <div class="snip-block"><pre class="guide-code"><code>- Bullet
+  - Nested bullet
+
+1. First
+2. Second
+
+- [ ] To do
+- [x] Done</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+      <p>Paina <code>Tab</code> tai <code>Shift+Tab</code> sisentääksesi tai poistaaksesi sisennyksen luettelokohdasta. Tehtävälistat ovat GitHub Flavored Markdownia. Rakenna pidempi luettelo työkalulla <a href="/fi/blog/markdown-checklist-maker/">Markdown-tehtävälistan luontityökalu</a>, ja löydä tehtävät koko vaultistasi komennolla <a href="/fi/blog/obsidian-tasks-query-builder/">Tasks-kyselyn luontityökalu</a>.</p>
+
+      <h2 id="links">3. Linkit ja lohkotunnisteet</h2>
+      <p>Sisäiset linkit käyttävät kaksoishakasulkuja. Obsidianin ohje näyttää nämä muodot:</p>
+      <div class="snip-block"><pre class="guide-code"><code>[[Three laws of motion]]
+[[Artificial Intelligence|AI]]
+[[About Obsidian#Links are first-class citizens]]
+[[#Preview a linked file]]
+[[Help and support#Questions and advice#Report bugs and request features]]
+[[2023-01-01#^37066d]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+      <ul>
+        <li><code>|</code> asettaa tekstin, jonka linkki näyttää.</li>
+        <li><code>#</code> linkittää otsikkoon. Toista <code>#</code> seurataksesi sisäkkäisiä otsikoita. Aloita <code>#</code> yksinään linkittää saman muistiinpanon otsikkoon.</li>
+        <li><code>#^</code> linkittää lohkoon sen tunnuksella.</li>
+        <li>Kirjoittaessa <code>[[## header]]</code> hakee otsikoista ja <code>[[^^block]]</code> hakee lohkoja koko vaultista.</li>
+      </ul>
+      <h3 id="block-ids">Lohkotunnukset</h3>
+      <p>Jos haluat linkittää lohkoon, anna sille tunniste. Kappaleelle lisää välilyönti ja <code>^id</code> rivin lopussa. Luettelolle, lainaukselle, calloutille tai taulukolle laita <code>^id</code> omalla rivillään, tyhjä rivi ennen ja jälkeen. Tunnisteissa voi käyttää latinalaisia kirjaimia, numeroita ja ajatusviivoja.</p>
+      <div class="snip-block"><pre class="guide-code"><code>The quick purple gem dashes through the paragraph. ^37066d
+
+&gt; A block quote.
+
+^quote-of-the-day</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+      <h3 id="markdown-links">Markdown-linkit ja välilyönnit</h3>
+      <p>Vakiomuoto toimii myös. Osoitteen välilyönti on kirjoitettava muodossa <code>%20</code>:</p>
+      <div class="snip-block"><pre class="guide-code"><code>[Obsidian Help](https://help.obsidian.md)
+[Three laws of motion](Three%20laws%20of%20motion.md)</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+      <p>Obsidianin ohje sanoo myös, että URL-osoitteen voi kääriä kulmasulkeisiin koodaamisen sijaan, ja sen esimerkki on <code>obsidian://</code> osoite: <code>[My Note](&lt;obsidian://open?vault=MainVault&amp;file=My Note.md&gt;)</code>. Rakentaaksesi nämä osoitteet käytä <a href="/fi/blog/obsidian-uri-builder/">Obsidianin URI-luontityökalu</a>; se kattaa myös linkit Obsidianin ulkopuolelta.</p>
+
+      <h2 id="embeds">4. Upotukset</h2>
+      <p>Aseta <code>!</code> sisäisen linkin edessä näyttääksesi sen sisällön paikallaan. Upotus pysyy ajan tasalla, kun lähde muuttuu.</p>
+      <div class="snip-block"><pre class="guide-code"><code>![[Internal links]]
+![[Internal links#Heading]]
+![[Internal links#^blockid]]
+![[image.jpg]]
+![[image.jpg|300]]
+![[image.jpg|640x480]]
+![[Document.pdf#page=3]]
+![[Document.pdf#page=3&amp;height=400]]
+![[file.ogg]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+      <ul>
+        <li>Kuvan leveys <code>|100</code> säilyttää mittasuhteet; <code>|640x480</code> asettaa leveyden ja korkeuden.</li>
+        <li>PDF-tiedostolle <code>#page=3</code> avaa sivun 3 ja <code>#height=400</code> asettaa katseluikkunan korkeuden. Yhdistä ne merkillä <code>&amp;</code>.</li>
+        <li>Luettelolle lisää siihen lohkotunnus ja upota kyseinen lohko.</li>
+        <li>Verkkokuva käyttää Markdown-syntaksia: <code>![Alt text|100](https://example.com/photo.jpg)</code>.</li>
+      </ul>
+      <p>Ääniupotukset sopivat luontevasti äänimuistiinpanoihin. Obsidianin ohjeen esimerkki on <code>![[file.ogg]]</code>. Vox.md voi säilyttää lähdeäänen liitteenä litteraatin vieressä (katso <a href="/fi/blog/voice-notes-to-obsidian-iphone/">äänimuistiinpanot Obsidianiin iPhonella</a>); katso Embed files -sivulta äänimuodot, joita Obsidian toistaa.</p>
+
+      <h2 id="advanced">5. Alaviitteet, kommentit, matematiikka, Mermaid, taulukot ja callout-lohkot</h2>
+      <h3 id="footnotes">Alaviitteet</h3>
+      <div class="snip-block"><pre class="guide-code"><code>This is a simple footnote[^1].
+
+[^1]: This is the referenced text.
+
+This one is inline.^[This is an inline footnote.]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+      <p>Obsidianin ohjeen mukaan nimetyt alaviitteet, kuten <code>[^note]</code> näkyvät yhä numeroina ja että rivinsisäiset alaviitteet toimivat vain Lukunäkymässä.</p>
+      <h3 id="comments">Kommentit</h3>
+      <div class="snip-block"><pre class="guide-code"><code>This is an %%inline%% comment.
+
+%%
+This is a block comment.
+Block comments can span multiple lines.
+%%</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+      <p>Kommentit näkyvät vain muokkausnäkymässä. Jos haluat piilottaa tekstin myös muissa sovelluksissa, käytä <code>&lt;!-- --&gt;</code>.</p>
+      <h3 id="math">Matematiikka (LaTeX)</h3>
+      <p>Obsidian piirtää matematiikan MathJaxilla ja LaTeX-merkinnällä. Kääri lauseke yksittäisiin dollarimerkkeihin rivinsisäistä varten tai kaksoisdollarimerkkeihin lohkoa varten.</p>
+      <div class="snip-block"><pre class="guide-code"><code>This is an inline math expression $e^{2i\pi} = 1$.
+
+$$
+\begin{vmatrix}a &amp; b\\ c &amp; d \end{vmatrix}=ad-bc
+$$</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+      <p>Katso <a href="https://www.mathjax.org/" target="_blank" rel="noopener">MathJax-dokumentaatio</a> merkintää varten.</p>
+      <h3 id="mermaid">Mermaid-kaaviot</h3>
+      <p>Koodilohko, jossa on kieli <code>mermaid</code> piirtää kaavion. Syntaksi on kohdassa <a href="https://mermaid.js.org/" target="_blank" rel="noopener">Mermaid-dokumentaatio</a>.</p>
+      <div class="snip-block"><pre class="guide-code"><code>```mermaid
+graph TD
+  Idea --&gt; Note
+  Note --&gt; Link
+```</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+      <h3 id="tables">Taulukot</h3>
+      <div class="snip-block"><pre class="guide-code"><code>| First name | Last name |
+| ---------- | --------- |
+| Max | Planck |
+| Marie | Curie |</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+      <p>Kaksoispisteet erotinrivillä määrittävät tasauksen (<code>:--</code>, <code>:--:</code>, <code>--:</code>). Taulukon sisällä suojaa pystyviiva kenoviivalla, esimerkiksi <code>[[Note\|alias]]</code>. Suuremmille taulukoille käytä <a href="/fi/blog/markdown-table-maker/">Markdown-taulukon luontityökalu</a>.</p>
+      <h3 id="callouts">Callout-ruudut</h3>
+      <div class="snip-block"><pre class="guide-code"><code>&gt; [!info] Title
+&gt; Callout text.</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+      <p>Lainaus, jonka ensimmäinen rivi on <code>[!type]</code> muuttuu calloutiksi. Kaikki tyypit, taitto ja sisäkkäisyys ovat kohdassa <a href="/fi/blog/obsidian-callout-generator/">callout-generaattori</a>.</p>
+
+      <h2 id="tags-properties">6. Tunnisteet ja ominaisuudet</h2>
+      <div class="snip-block"><pre class="guide-code"><code>#inbox
+#inbox/to-read</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+      <p>Obsidianin ohjeen mukaan tunniste voi sisältää kirjaimia, numeroita, alaviivoja, yhdysmerkkejä ja vinoviivoja ja tarvitsee vähintään yhden ei-numeerisen merkin, joten <code>#1984</code> on virheellinen ja <code>#y1984</code> on kelvollinen. Tunnisteet eivät erota isoja ja pieniä kirjaimia. Vinoviiva rakentaa hierarkian, ja ylätason tunnisteen haku täsmää myös sen alatunnisteisiin.</p>
+      <p>Ominaisuudet ovat YAML-lohko muistiinpanon aivan alussa. Tunnisteet menevät kohtaan <code>tags</code> ominaisuus luettelona:</p>
+      <div class="snip-block"><pre class="guide-code"><code>---
+tags:
+  - inbox
+aliases:
+  - Doggo
+---</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div>
+      <p>Kohta <a href="/fi/blog/obsidian-properties-generator/">ominaisuuksien generaattori</a> rakentaa ja tarkistaa tämän lohkon. Muistiinpanojen listaamiseen tunnisteen tai ominaisuuden mukaan katso <a href="/fi/blog/obsidian-dataview-query-builder/">Dataview-kyselyn luontityökalu</a>, ja täyttääksesi nämä lohkot automaattisesti, <a href="/fi/blog/obsidian-templater/">Templater-opas</a>.</p>
+
+      <h2 id="full-table">7. Täydellinen viitetaulukko</h2>
+      <p>Kohta <strong>Tyyppi</strong> -sarake kertoo, missä syntaksi toimii. ”Vain Obsidian” tarkoittaa, ettei se kuulu CommonMarkiin tai GFM:ään, ja muut Markdown-sovellukset voivat näyttää sen pelkkänä tekstinä (lähteen <a href="https://obsidian.md/help/obsidian-flavored-markdown" target="_blank" rel="noopener">Obsidian Flavored Markdown -sivu</a>). ”Tavallinen Markdown” on <a href="https://spec.commonmark.org/" target="_blank" rel="noopener">CommonMark-määrittely</a>; ”GFM” on kohdassa <a href="https://github.github.com/gfm/" target="_blank" rel="noopener">GFM-määrittely</a>. ”Laajennus”-syntaksi on yleinen, mutta ei CommonMarkissa. Kapealla näytöllä vieritä taulukkoa sivuttain.</p>
+      <div class="docs-table-wrap"><table class="docs-table snip-table">
+<thead><tr><th>Muotoilueleme</th><th>Syntaksi (kopioi)</th><th>Tyyppi</th><th>Piirtyy muodossa</th></tr></thead><tbody>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Perusmuotoilu</th></tr>
+<tr><td>Otsikko</td><td><div class="snip"><code class="snip-code">## Heading 2</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Tavallinen Markdown</td><td>Tason 2 otsikko. Yhdestä kuuteen #-merkkiä määrittää tason.</td></tr>
+<tr><td>Lihavointi</td><td><div class="snip"><code class="snip-code">**Bold text**</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Tavallinen Markdown</td><td>Lihavoitu teksti</td></tr>
+<tr><td>Kursivoitu</td><td><div class="snip"><code class="snip-code">*Italic text*</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Tavallinen Markdown</td><td>Kursivoitu teksti</td></tr>
+<tr><td>Lihavointi ja kursivointi</td><td><div class="snip"><code class="snip-code">***Bold and italic text***</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Tavallinen Markdown</td><td>Lihavoitu ja kursivoitu teksti</td></tr>
+<tr><td>Yliviivaus</td><td><div class="snip"><code class="snip-code">~~Striked out text~~</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>GFM-laajennus</td><td>Yliviivattu teksti</td></tr>
+<tr><td>Korostus</td><td><div class="snip"><code class="snip-code">==Highlighted text==</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Korostettu teksti. Muut sovellukset näyttävät yhtäläisyysmerkit.</td></tr>
+<tr><td>Rivinsisäinen koodi</td><td><div class="snip"><code class="snip-code">`code`</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Tavallinen Markdown</td><td>Tasalevyinen teksti</td></tr>
+<tr><td>Koodilohko</td><td><div class="snip"><code class="snip-code">```js
+function fancyAlert(arg) { ... }
+```</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Tavallinen Markdown</td><td>Koodilohko, jossa kielen korostus aloittavan aidan jälkeen.</td></tr>
+<tr><td>Lainaus</td><td><div class="snip"><code class="snip-code">&gt; A quote</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Tavallinen Markdown</td><td>Sisennetty lainaus</td></tr>
+<tr><td>Vaakaviiva</td><td><div class="snip"><code class="snip-code">---</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Tavallinen Markdown</td><td>Vaakaviiva</td></tr>
+<tr><td>Rivinvaihto</td><td><div class="snip"><code class="snip-code">line one&lt;br&gt;line two</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Tavallinen Markdown</td><td>Kaksi riviä yhdessä kappaleessa. Kaksi loppuvälilyöntiä toimii myös.</td></tr>
+<tr><td>Suojaa merkki</td><td><div class="snip"><code class="snip-code">\*Not italic\*</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Tavallinen Markdown</td><td>*Ei kursivoitu* tähdet näkyvissä</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Luettelot ja tehtävät</th></tr>
+<tr><td>Luettelo luettelomerkein</td><td><div class="snip"><code class="snip-code">- First item
+- Second item</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Tavallinen Markdown</td><td>Luettelo</td></tr>
+<tr><td>Numeroitu luettelo</td><td><div class="snip"><code class="snip-code">1. First item
+2. Second item</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Tavallinen Markdown</td><td>Numeroitu luettelo</td></tr>
+<tr><td>Sisäkkäinen luettelo</td><td><div class="snip"><code class="snip-code">- Parent
+  - Child</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Tavallinen Markdown</td><td>Luettelo, jossa on sisennetty alakohta</td></tr>
+<tr><td>Tehtävälista</td><td><div class="snip"><code class="snip-code">- [ ] To do
+- [x] Done</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>GFM-laajennus</td><td>Valintaruudut: yksi tyhjä, yksi valittu</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Linkit ja lohkotunnisteet</th></tr>
+<tr><td>Linkki muistiinpanoon</td><td><div class="snip"><code class="snip-code">[[Three laws of motion]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Linkki muistiinpanoon tällä nimellä</td></tr>
+<tr><td>Linkki mukautetulla tekstillä</td><td><div class="snip"><code class="snip-code">[[Artificial Intelligence|AI]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Linkki, joka näyttää tekstin ”AI”</td></tr>
+<tr><td>Linkitä otsikkoon</td><td><div class="snip"><code class="snip-code">[[About Obsidian#Links are first-class citizens]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Linkki kyseiseen otsikkoon muistiinpanossa</td></tr>
+<tr><td>Linkitä tämän muistiinpanon otsikkoon</td><td><div class="snip"><code class="snip-code">[[#Preview a linked file]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Linkki saman muistiinpanon otsikkoon</td></tr>
+<tr><td>Linkki lohkoon</td><td><div class="snip"><code class="snip-code">[[2023-01-01#^37066d]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Linkki lohkoon kyseisellä tunnuksella</td></tr>
+<tr><td>Lohkotunnus</td><td><div class="snip"><code class="snip-code">The quick purple gem dashes through the paragraph. ^37066d</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Kappale. Tunnus ei näy Lukunäkymässä.</td></tr>
+<tr><td>Markdown-linkki verkkoon</td><td><div class="snip"><code class="snip-code">[Obsidian Help](https://help.obsidian.md)</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Tavallinen Markdown</td><td>Linkki, joka näyttää tekstin ”Obsidian Help”</td></tr>
+<tr><td>Markdown-linkki muistiinpanoon</td><td><div class="snip"><code class="snip-code">[Three laws of motion](Three%20laws%20of%20motion.md)</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Tavallinen Markdown</td><td>Linkki muistiinpanoon, jonka nimessä on välilyöntejä</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Upotukset</th></tr>
+<tr><td>Upota muistiinpano</td><td><div class="snip"><code class="snip-code">![[Internal links]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Koko muistiinpano, näytetty paikallaan</td></tr>
+<tr><td>Upota otsikko</td><td><div class="snip"><code class="snip-code">![[Internal links#Heading]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Vain kyseisen otsikon alla oleva sisältö</td></tr>
+<tr><td>Upota lohko</td><td><div class="snip"><code class="snip-code">![[Internal links#^blockid]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Vain kyseinen lohko</td></tr>
+<tr><td>Upota kuva</td><td><div class="snip"><code class="snip-code">![[image.jpg]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Kuva</td></tr>
+<tr><td>Upota kuva, aseta leveys</td><td><div class="snip"><code class="snip-code">![[image.jpg|300]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Kuva, 300 leveä, alkuperäiset mittasuhteet säilytetty</td></tr>
+<tr><td>Upota kuva, leveys ja korkeus</td><td><div class="snip"><code class="snip-code">![[image.jpg|640x480]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Kuva kokoon 640 × 480</td></tr>
+<tr><td>Upota verkkokuva, aseta leveys</td><td><div class="snip"><code class="snip-code">![Alt text|100](https://example.com/photo.jpg)</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Verkkokuva, leveys 100</td></tr>
+<tr><td>Upota PDF-sivu</td><td><div class="snip"><code class="snip-code">![[Document.pdf#page=3]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>PDF, avattu sivulle 3</td></tr>
+<tr><td>Upota PDF-sivu ja korkeus</td><td><div class="snip"><code class="snip-code">![[Document.pdf#page=3&amp;height=400]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>PDF sivulla 3, katseluikkunan korkeus 400</td></tr>
+<tr><td>Upota ääni</td><td><div class="snip"><code class="snip-code">![[file.ogg]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Äänisoitin</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Alaviitteet, kommentit, matematiikka, kaaviot, taulukot, callout-lohkot</th></tr>
+<tr><td>Alaviite</td><td><div class="snip"><code class="snip-code">A claim[^1].
+
+[^1]: The source.</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Laajennus, ei CommonMarkissa</td><td>Numeroitu merkki ja alaviite alareunassa</td></tr>
+<tr><td>Rivinsisäinen alaviite</td><td><div class="snip"><code class="snip-code">A claim.^[The source.]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Laajennus, ei CommonMarkissa</td><td>Alaviite. Toimii vain Lukunäkymässä.</td></tr>
+<tr><td>Rivinsisäinen kommentti</td><td><div class="snip"><code class="snip-code">This is an %%inline%% comment.</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Teksti ilman kommenttia Lukunäkymässä</td></tr>
+<tr><td>Lohkokommentti</td><td><div class="snip"><code class="snip-code">%%
+This is a block comment.
+It can span lines.
+%%</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Ei mitään Lukunäkymässä</td></tr>
+<tr><td>Piilotettu kommentti muille sovelluksille</td><td><div class="snip"><code class="snip-code">&lt;!-- hidden text --&gt;</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Tavallinen Markdown</td><td>Ei mitään, Obsidianissa ja sovelluksissa, jotka tukevat HTML-kommentteja</td></tr>
+<tr><td>Rivinsisäinen matematiikka</td><td><div class="snip"><code class="snip-code">$e^{2i\pi} = 1$</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Laajennus, ei CommonMarkissa</td><td>Kaava rivin sisällä</td></tr>
+<tr><td>Lohkomatematiikka</td><td><div class="snip"><code class="snip-code">$$
+\begin{vmatrix}a &amp; b\\ c &amp; d \end{vmatrix}=ad-bc
+$$</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Laajennus, ei CommonMarkissa</td><td>Pelkkä kaava</td></tr>
+<tr><td>Mermaid-kaavio</td><td><div class="snip"><code class="snip-code">```mermaid
+graph TD
+  Idea --&gt; Note
+  Note --&gt; Link
+```</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Laajennus, ei CommonMarkissa</td><td>Vuokaavio</td></tr>
+<tr><td>Taulukko</td><td><div class="snip"><code class="snip-code">| First name | Last name |
+| ---------- | --------- |
+| Max | Planck |
+| Marie | Curie |</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>GFM-laajennus</td><td>Taulukko, jossa on otsikkorivi</td></tr>
+<tr><td>Taulukon sarakkeiden tasaus</td><td><div class="snip"><code class="snip-code">Left | Center | Right
+:-- | :--: | --:
+A | B | C</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>GFM-laajennus</td><td>Taulukko tasatuilla sarakkeilla</td></tr>
+<tr><td>Pystyviiva taulukon solussa</td><td><div class="snip"><code class="snip-code">| Link | Image |
+| -- | -- |
+| [[Note\|alias]] | ![[image.jpg\|200]] |</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Taulukko, jonka solut sisältävät aliaslinkin ja kokoon säädetyn kuvan</td></tr>
+<tr><td>Callout-ruutu</td><td><div class="snip"><code class="snip-code">&gt; [!info] Title
+&gt; Callout text.</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Tyylitelty laatikko otsikolla</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Tunnisteet ja ominaisuudet</th></tr>
+<tr><td>Tunniste</td><td><div class="snip"><code class="snip-code">#inbox</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Napsautettava tunniste</td></tr>
+<tr><td>Sisäkkäinen tunniste</td><td><div class="snip"><code class="snip-code">#inbox/to-read</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Vain Obsidianille</td><td>Tunniste hierarkian sisällä</td></tr>
+<tr><td>Ominaisuudet</td><td><div class="snip"><code class="snip-code">---
+tags:
+  - inbox
+aliases:
+  - Doggo
+---</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopioi</button></div></td><td>Laajennus, ei CommonMarkissa</td><td>Ominaisuuspaneeli muistiinpanon yläosassa</td></tr>
+</tbody></table></div>
+
+      <h2 id="not-rendering">8. Miksi syntaksini ei piirry?</h2>
+      <ul>
+        <li><strong>Luettelo tai taulukko näkyy pelkkänä tekstinä.</strong> Jätä tyhjä rivi sen eteen. CommonMark sanoo, että järjestetty luettelo voi keskeyttää kappaleen vain, jos se alkaa luvusta 1, ja GFM-määrittely sanoo, että taulukko päättyy ensimmäiseen tyhjään riviin tai toisen lohkon alkuun, joten tyhjä rivi edessä on turvallinen tapa. Luettelon, lainauksen, calloutin tai taulukon lohkotunnus tarvitsee myös tyhjät rivit ympärilleen.</li>
+        <li><strong>Taulukon solu katkeaa pystyviivaan.</strong> Suojaa se muodossa <code>\|</code>, kuten kohdassa <code>[[Note\|alias]]</code> tai <code>![[image.jpg\|200]]</code>.</li>
+        <li><strong>Korostukset, wikilinkit tai kommentit näyttävät väärältä muualla.</strong> Ne ovat Obsidian-kohtaisia. Muut sovellukset voivat näyttää <code>==text==</code>, <code>[[Note]]</code> ja <code>%%comment%%</code> pelkkänä tekstinä. Käytä <code>&lt;!-- --&gt;</code> piilottaaksesi tekstin kaikkialta.</li>
+        <li><strong>Otsikkolinkki ei johda mihinkään.</strong> Kirjoita linkki muodossa <code>[[Note#</code> ja valitse otsikko ehdotuksista tai hae komennolla <code>[[## header]]</code>, jotta teksti vastaa otsikkoa. Muokkaa linkkiä, jos nimeät otsikon uudelleen.</li>
+        <li><strong>Se piirtyy yhdessä näkymässä mutta ei toisessa.</strong> Sisäiset alaviitteet toimivat vain Lukunäkymässä. Kommentit näkyvät vain muokkausnäkymässä, ja sulkematon <code>%%</code> -lohkokommentti piilottaa muistiinpanon loppuosan Lukunäkymässä. Obsidianin ohje kertoo myös, että Lähdetila ja Live Preview voivat näyttää koodin korostuksen eri tavalla.</li>
+        <li><strong>Markdown HTML:n sisällä pysyy tavallisena.</strong> Obsidian ei piirrä Markdownia sisällä <code>&lt;div&gt;</code>, <code>&lt;span&gt;</code>, <code>&lt;table&gt;</code> tai muita HTML-tunnisteita.</li>
+        <li><strong>Rivit sulautuvat yhteen.</strong> Lukunäkymä tiivistää yksittäiset rivinvaihdot, ellet lisää kahta loppuvälilyöntiä, <code>&lt;br&gt;</code> tai poista Tiukat rivinvaihdot käytöstä.</li>
+        <li><strong>”1.” muuttuu luetteloksi.</strong> Suojaa piste: <code>1\. text</code>.</li>
+        <li><strong>Tunniste hylätään.</strong> Pelkistä numeroista koostuva tunniste on virheellinen; lisää kirjain.</li>
+      </ul>
+
+      <h2 id="capture">9. Tallenna näihin muotoihin iPhonella tai Macilla</h2>
+      <p>Vox.md tallentaa tekstin ja laitteella tehdyt äänilitteraatit tavallisina Markdown-muistiinpanoina valitsemaasi vault-kansioon, joten kaikki tällä sivulla pätee niihin. Tämä sivu ei väitä Vox.md:n lisäävän mitään tästä muotoilusta puolestasi: lisää syntaksi Obsidianissa jälkikäteen tai liitä se täältä. Asennuksesta katso <a href="/fi/blog/voice-notes-to-obsidian-iphone/">tallenna iPhonen äänimuistiinpanot Obsidianiin</a> ja <a href="/fi/blog/obsidian-quick-capture-iphone/">iPhonen tallennustavat Obsidianiin</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Tallenna suoraan Markdowniksi Vox.md:llä</h2>
+        <p>Vox.md litteroi laitteellasi ja tallentaa Markdownin Obsidian-vaultiisi. Äänitys, litterointi ja tallennus vaativat Vox.md Unlimitedin: viikko- tai vuositilauksen, johon kuuluu 7 päivän ilmainen kokeilu kelpaaville tileille, tai kertaluonteisen elinikäisen oston. App Store näyttää paikallisen hintasi.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_10b597d829ae">Lataa Vox.md ilmaiseksi</a></p>
+        <p>Yllä oleva huijauslehti toimii täysin ilman sovellusta.</p>
+      </section>
+
+      <h2 id="faq">10. Kysymykset</h2>
+      <h3>Käyttääkö Obsidian tavallista Markdownia?</h3>
+      <p>Kyllä. Obsidianin ohjeen mukaan se tukee CommonMarkia, GitHub Flavored Markdownia ja LaTeXia ja lisää oman syntaksinsa, kuten sisäiset linkit, kommentit ja korostukset.</p>
+      <h3>Miten korostan tekstiä?</h3>
+      <p>Ympäröi se kahdella yhtäläisyysmerkillä: <code>==Highlighted text==</code>. Se on Obsidian-kohtainen, joten muut sovellukset voivat näyttää yhtäläisyysmerkit.</p>
+      <h3>Miten lisään kommentin, joka ei näy?</h3>
+      <p>Käytä <code>%%comment%%</code> rivinsisäisenä tai laita <code>%%</code> rivillä ennen lohkoa ja sen jälkeen. Se näkyy vain muokkausnäkymässä. Käytä <code>&lt;!-- --&gt;</code> piilottaaksesi tekstin myös muissa sovelluksissa.</p>
+      <h3>Miten linkitän otsikkoon?</h3>
+      <p>Kirjoita <code>[[Note name#Heading text]]</code>. Käytä <code>[[#Heading text]]</code> saman muistiinpanon otsikolle, ja <code>[[Note#^block-id]]</code> lohkolle.</p>
+      <h3>Tukeeko Obsidian LaTeXia?</h3>
+      <p>Kyllä, MathJaxin kautta: <code>$...$</code> rivinsisäinen ja <code>$$...$$</code> lohkolle.</p>
+      <h3>Mitkä ovat lihavoinnin ja kursivoinnin pikanäppäimet?</h3>
+      <p>Obsidianin ohjeen Editing shortcuts -sivu listaa <code>Cmd+B</code> lihavointia varten ja <code>Cmd+I</code> kursiivia varten macOS:llä. Se ei listaa Windows- tai Linux-vastineita; tarkista siellä pikanäppäinluettelo Asetuksista.</p>
+
+      <nav class="toc" aria-label="Aiheeseen liittyvät oppaat" id="related"><div class="toc-title">Jatka</div><ul>
+        <li><a href="/fi/blog/obsidian-callout-generator/">Obsidianin callout-generaattori</a></li>
+        <li><a href="/fi/blog/markdown-table-maker/">Markdown-taulukon luontityökalu</a></li>
+        <li><a href="/fi/blog/markdown-checklist-maker/">Markdown-tehtävälistan luontityökalu</a></li>
+        <li><a href="/fi/blog/obsidian-properties-generator/">Obsidianin ominaisuuksien generaattori</a></li>
+        <li><a href="/fi/blog/obsidian-dataview-query-builder/">Dataview-kyselyn luontityökalu</a></li>
+        <li><a href="/fi/blog/obsidian-tasks-query-builder/">Tasks-kyselyn luontityökalu</a></li>
+        <li><a href="/fi/blog/obsidian-templater/">Templater-mallipohjat</a></li>
+        <li><a href="/fi/blog/obsidian-uri-builder/">Obsidianin URI-luontityökalu</a></li>
+        <li><a href="/fi/blog/obsidian-quick-capture-iphone/">iPhonen tallennustavat Obsidianiin</a></li>
+      </ul></nav>
+<style>
+.snip { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0; }
+.snip-code { display: block; flex: 1 1 auto; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.snip-table .snip-code { min-width: 14rem; }
+.snip-block { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; }
+.snip-block .guide-code { flex: 1 1 auto; min-width: 0; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.snip-copy { font: inherit; font-size: 14px; min-height: 44px; min-width: 44px; padding: 0 12px; cursor: pointer; }
+.snip-copy[hidden] { display: none; }
+.snip-table { min-width: 44rem; }
+.snip-table .snip-group th { text-align: start; background: var(--card); }
+.snip-table td, .snip-table th { vertical-align: top; }
+.snip-status { position: fixed; inset-inline-start: 12px; bottom: 12px; padding: 8px 14px; background: var(--ink); color: var(--paper); border-radius: 10px; z-index: 20; }
+.snip-status[hidden] { display: none; }
+</style>
+<p class="snip-status" id="snip-status" role="status" hidden></p>
+<div hidden id="snip-messages">
+  <span data-message="copied">Kopioitu leikepöydälle.</span>
+  <span data-message="copy-failed">Kopiointi epäonnistui. Valitse teksti ja kopioi se itse.</span>
+</div>
+<script>
+/* Copy buttons for every snippet. Runs locally: no network requests. */
+(function () {
+  var status = document.getElementById('snip-status');
+  var timer = null;
+  function message(name) {
+    var el = document.querySelector('#snip-messages [data-message="' + name + '"]');
+    return el ? el.textContent : '';
+  }
+  function say(text) {
+    status.hidden = false;
+    status.textContent = '';
+    window.setTimeout(function () { status.textContent = text; }, 30);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(function () { status.hidden = true; }, 2500);
+  }
+  function fallback(code) {
+    var range = document.createRange();
+    range.selectNodeContents(code);
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    say(message(ok ? 'copied' : 'copy-failed'));
+  }
+  function copy(button) {
+    var holder = button.parentNode;
+    var code = holder.querySelector('code');
+    if (!code) return;
+    var text = code.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, function () { fallback(code); });
+    } else {
+      fallback(code);
+    }
+  }
+  var buttons = document.querySelectorAll('.snip-copy');
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].hidden = false;
+    buttons[i].addEventListener('click', function (event) { copy(event.currentTarget); });
+  }
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/fi/">Etusivu</a></li>
+        <li><a href="/fi/docs/">Dokumentaatio</a></li>
+        <li><a href="/fi/blog/">Oppaat</a></li>
+        <li><a href="/fi/compare/">Vertaa</a></li>
+        <li><a href="/fi/privacy">Yksityisyys</a></li>
+        <li><a href="/fi/terms">Ehdot</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Tuki</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_10b597d829ae">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Pikatallennus paikallisille muistiinpanoille · Ei sisällön lähetyksiä.</div>
+    </div>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/obsidian-markdown-cheat-sheet/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-markdown-cheat-sheet/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-markdown-cheat-sheet/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-markdown-cheat-sheet/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-markdown-cheat-sheet/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-markdown-cheat-sheet/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-markdown-cheat-sheet/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/obsidian-markdown-cheat-sheet/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-markdown-cheat-sheet/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-markdown-cheat-sheet/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-markdown-cheat-sheet/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-markdown-cheat-sheet/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-markdown-cheat-sheet/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-markdown-cheat-sheet/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-markdown-cheat-sheet/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-markdown-cheat-sheet/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-markdown-cheat-sheet/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-markdown-cheat-sheet/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-markdown-cheat-sheet/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-markdown-cheat-sheet/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-markdown-cheat-sheet/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-markdown-cheat-sheet/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-markdown-cheat-sheet/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
