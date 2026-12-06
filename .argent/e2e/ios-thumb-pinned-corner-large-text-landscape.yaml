@@ -4,6 +4,9 @@
 # Run on an iPhone SE-size simulator for the tightest case; the same file
 # passes on larger phones.
 #
+# The microphone is granted by the first steps, so no system prompt hides the
+# app's tree (a recording is never started: Speak keeps its idle label).
+#
 # Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
 #   installed and microphone permission granted
 #   (`xcrun simctl privacy <udid> grant microphone bontecou.Voxboard`; a fresh
@@ -22,6 +25,11 @@ requires:
 steps:
   - echo: Launch at the largest accessibility text size, portrait. Expect Speak,
       Record new and "•••" all on screen
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:

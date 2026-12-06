@@ -3,6 +3,9 @@
 # one). The checks match each id together with its accessibility label and
 # the Button role, so a merged or relabelled element fails.
 #
+# The microphone is granted by the first steps, so no system prompt hides the
+# app's tree (a recording is never started: Speak keeps its idle label).
+#
 # Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
 #   installed and microphone permission granted
 #   (`xcrun simctl privacy <udid> grant microphone bontecou.Voxboard`; a fresh
@@ -18,6 +21,11 @@ requires:
   platform: ios
 steps:
   - echo: Launch. Expect Speak and Record new as separate buttons with their labels
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:
