@@ -1,0 +1,117 @@
+# Issue #353: when a destination's folder is renamed or moved, its stored bookmark
+# goes stale. The app renews it on foreground / next delivery instead of throwing
+# staleDestination, so the capture saves and no "folder access expired" banner shows.
+#
+# Prerequisites: iOS simulator (iPhone 17 layout) with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed. The test grants the microphone itself.
+#   `-VoxAdaptiveSeedDemo` creates the demo vault ("Vox Notes") inside the app's
+#   own container; `-VoxDebugRenameDemoVault` renames that folder on the second
+#   launch (Vox Notes <-> Vox Notes Moved, flipping each launch) so the bookmark
+#   made earlier is stale. No system folder picker, no personal data.
+# Side effects: renames the demo vault folder and writes Inbox/Renamed*.md into it.
+#   Uninstall the app to reset.
+# Selectors: as in ios-folder-access-persists-relaunch.yaml.
+version: 1
+requires:
+  platform: ios
+steps:
+  - echo: Grant the microphone, then launch Vox.md (DEBUG) with the seeded demo vault
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - --localization-screenshot
+          - 01-quick-capture
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_new_note
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Project sync
+      timeoutMs: 15000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 20000
+  - echo: Force-quit, then relaunch with the demo vault folder renamed (stale bookmark)
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - --localization-screenshot
+          - 01-quick-capture
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugRenameDemoVault
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_new_note
+      timeoutMs: 20000
+  # New note button (keyboard hidden), the Inbox route pill and the note body:
+  # documented iPhone 17 frame centres, as in capture-route-label-suffix.yaml.
+  - tap:
+      x: 0.895
+      y: 0.915
+  - tap:
+      x: 0.511
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Capture route Vox Notes, Bottom
+      timeoutMs: 10000
+  - tap:
+      x: 0.5
+      y: 0.25
+  - tool: keyboard
+    args:
+      text: Renamed
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Renamed
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_vault_unreachable
+      timeoutMs: 5000
