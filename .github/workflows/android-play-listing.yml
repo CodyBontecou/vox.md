@@ -11,9 +11,10 @@ on:
         type: boolean
         default: true
 
+# OIDC tokens (id-token: write) are granted only to the jobs that
+# authenticate to Google Play; see the google-play environment jobs below.
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: android-google-play-mutation
@@ -25,6 +26,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: google-play
+    permissions:
+      contents: read
+      id-token: write # Workload Identity Federation to Google Play
     steps:
       - name: Require main
         if: github.ref != 'refs/heads/main'

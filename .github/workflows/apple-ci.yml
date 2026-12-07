@@ -38,7 +38,8 @@ jobs:
       - name: Choose the Mac mini or hosted macOS
         id: pick
         env:
-          RUNNER_TOKEN: ${{ secrets.VOX_CI_RUNNER_TOKEN }}
+          # Only needed off pull requests; keep it out of PR runs entirely.
+          RUNNER_TOKEN: ${{ github.event_name != 'pull_request' && secrets.VOX_CI_RUNNER_TOKEN || '' }}
           SAME_REPO: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
           EVENT: ${{ github.event_name }}
           ACTOR: ${{ github.actor }}

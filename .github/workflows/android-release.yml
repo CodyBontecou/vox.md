@@ -11,9 +11,10 @@ on:
         required: true
         type: string
 
+# OIDC tokens (id-token: write) are granted only to the jobs that
+# authenticate to Google Play; see the google-play environment jobs below.
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: android-google-play-mutation
@@ -215,6 +216,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: google-play
+    permissions:
+      contents: read
+      id-token: write # Workload Identity Federation to Google Play
     steps:
       - name: Check out release tooling
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -296,6 +300,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: google-play
+    permissions:
+      contents: read
+      id-token: write # Workload Identity Federation to Google Play
     steps:
       - name: Check out release tooling
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -385,6 +392,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: google-play
+    permissions:
+      contents: read
+      id-token: write # Workload Identity Federation to Google Play
     steps:
       - name: Check out the release's listing graphics
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
