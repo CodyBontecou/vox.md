@@ -21,8 +21,8 @@
 #   recording (written failed, so nothing tries to deliver it).
 # Side effects: rewrites "Voice memo.md" (and its .wav) in the demo vault
 #   and closes it at the end (New note), leaving a blank note open;
-#   leaves the failed Watch recording in the inbox until the next demo launch
-#   without `-VoxDebugSeedWatchAttention` discards it; sets the Route Rail to
+#   relaunches at the end without the Watch seed, which discards the seeded
+#   failed recording; sets the Route Rail to
 #   the left (other thumb tests pass their own side).
 # Selectors: the runner's directive tree carries none of the capture controls
 #   (as in ios-thumb-layout.yaml), so checks stay raw `tool: await-ui-element`
@@ -94,3 +94,26 @@ steps:
   - tap:
       x: 0.074
       y: 0.672
+  - echo: "Clean up: relaunch without the Watch seed, which discards the seeded
+      failed recording so it does not linger in the app's inbox"
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: watch_recording_status
+      timeoutMs: 10000

@@ -120,3 +120,26 @@ steps:
       expectedText: Rail layout check none
       textMatch: equals
       timeoutMs: 5000
+  - echo: "Clean up: relaunch without the Watch seed, which discards the seeded
+      failed recording so it does not linger in the app's inbox"
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: watch_recording_status
+      timeoutMs: 10000
