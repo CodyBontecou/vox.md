@@ -1,0 +1,144 @@
+<!--{
+  "slug": "granola-alternative",
+  "title": "Granola alternative that transcribes meetings on your Mac: Vox.md compared",
+  "description": "Looking for a Granola alternative that transcribes on your own Mac and saves Markdown to Obsidian? See what Granola’s own pages say, a decision table, how Vox.md records a call without a bot, and who should stay with Granola.",
+  "subtitle": "What Granola’s own pages say, a decision table, and an honest answer on who should switch and who should stay.",
+  "eyebrow": "Compare",
+  "requirements": "Vox.md Mac meeting capture: macOS 14 or later, a downloaded Whisper or Parakeet model, a writable folder.",
+  "published": "2026-12-06",
+  "modified": "2026-12-06",
+  "image": "/screenshots/00-capture-light.png",
+  "section": "compare",
+  "fact_label": "Scope"
+}-->
+<div class="answer-box" id="quick-answer-box"><div class="label">The short answer</div>
+        <p>Vox.md for Mac records one app’s audio plus your microphone, transcribes both on your Mac, and saves a speaker-labelled Markdown note to your Obsidian vault or any folder. No meeting bot joins the call and there is no account.</p>
+        <p>Granola, per its own documentation, sends audio to third-party transcription providers and keeps your notes and transcripts in its US-hosted cloud. Stay with Granola if you want its live note canvas, cloud summaries, chat across meetings or team sharing. Using Otter instead? See the <a href="../otter-ai-alternative/">Otter.ai alternative</a> comparison.</p>
+      </div>
+      <p>This page is published by Vox.md, so read it as one side of the comparison. Every statement about Granola comes from a Granola-owned page, linked next to it, and was read on December 6, 2026. Where those pages do not say something, this page does not guess. We ran no accuracy or speed tests, and we do not quote Granola’s prices; see <a href="https://www.granola.ai/pricing">Granola’s pricing page</a>. Statements about Vox.md follow the <a href="../../docs/#mac-meeting">Mac meeting documentation</a>.</p>
+      <nav class="toc" aria-label="In this comparison"><div class="toc-title">In this comparison</div><ol>
+        <li><a href="#at-a-glance">At a glance</a></li>
+        <li><a href="#how-granola-works">How Granola works, per its own pages</a></li>
+        <li><a href="#how-vox-works">How Vox.md records a Mac meeting</a></li>
+        <li><a href="#move-from-granola">Moving from Granola</a></li>
+        <li><a href="#stay-with-granola">Who should stay with Granola</a></li>
+        <li><a href="#limits">What Vox.md does not do</a></li>
+        <li><a href="#consent">Tell people you are recording</a></li>
+        <li><a href="#faq">Questions</a></li>
+      </ol></nav>
+
+      <h2 id="at-a-glance">At a glance</h2>
+      <p>The Granola column repeats only what Granola’s pages state. “Not covered” means those pages did not say. The table says nothing about which app is more accurate.</p>
+      <p class="guide-table-hint">On a small screen, swipe the table sideways.</p>
+      <div class="guide-comparison" role="region" aria-label="Granola and Vox.md comparison; scroll horizontally on small screens" tabindex="0">
+        <table class="comparison">
+          <caption>Granola and Vox.md, Granola pages read December 6, 2026</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Granola (per Granola’s pages)</th><th scope="col">Vox.md for Mac</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Where speech is transcribed</th><td>Capture happens on your device; transcription uses cloud processing, in real time on Mac and Windows (<a href="https://www.granola.ai/blog/local-first-ai-notetaker-vs-cloud">blog post</a>)</td><td>On your Mac, with Whisper or Parakeet. Audio is not uploaded for transcription</td></tr>
+            <tr><th scope="row">Where notes are stored</th><td>In a US-hosted AWS environment, with a local copy kept on your device (<a href="https://docs.granola.ai/help-center/consent-security-privacy/security-privacy-data-faqs">help center</a>)</td><td>As files in a folder or vault you choose</td></tr>
+            <tr><th scope="row">File format you get</th><td>The help center describes an in-app CSV export of notes, summaries and transcripts (<a href="https://docs.granola.ai/help-center/consent-security-privacy/security-privacy-data-faqs">help center</a>)</td><td>A Markdown note per meeting, for example <code>Meetings/{date}-{hour}{minute}.md</code></td></tr>
+            <tr><th scope="row">Audio kept</th><td>Granola says it does not store the audio from meetings (<a href="https://www.granola.ai/security">security page</a>)</td><td>Optional. Save Audio is a Route setting; leave it off for text only</td></tr>
+            <tr><th scope="row">AI summary</th><td>Cloud LLM providers such as OpenAI and Anthropic (<a href="https://www.granola.ai/security">security page</a>)</td><td>Optional on-device Apple Intelligence on a compatible Mac running macOS 26; otherwise a deterministic Meeting Notes formatter</td></tr>
+            <tr><th scope="row">Meeting bot</th><td>Not covered. Granola captures device audio (<a href="https://www.granola.ai/blog/local-first-ai-notetaker-vs-cloud">blog post</a>)</td><td>No bot. It records what your Mac plays and hears</td></tr>
+            <tr><th scope="row">Speaker labels</th><td>Not covered on the pages above</td><td><code>You</code> and <code>Speaker 2</code> from separate tracks; optional Identify Speakers, best-effort</td></tr>
+            <tr><th scope="row">Platforms</th><td>Mac and Windows in real time; iPhone and Android transcribe after the meeting (<a href="https://www.granola.ai/blog/local-first-ai-notetaker-vs-cloud">blog post</a>)</td><td>Meeting capture is Mac only. Vox.md has no Windows app</td></tr>
+            <tr><th scope="row">Account required</th><td>Not covered on the pages above</td><td>No account</td></tr>
+            <tr><th scope="row">Pricing model</th><td>See <a href="https://www.granola.ai/pricing">Granola’s pricing</a></td><td>Vox.md Unlimited: weekly or yearly subscription with a 7-day free trial for eligible accounts, or a lifetime purchase</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener">Download Vox.md free</a></p>
+
+      <h2 id="how-granola-works">How Granola works, per its own pages</h2>
+      <p>Only what Granola documents, read on December 6, 2026:</p>
+      <ul>
+        <li><strong>Real-time transcription on desktop.</strong> <a href="https://www.granola.ai/blog/local-first-ai-notetaker-vs-cloud">Granola’s blog post on device versus cloud</a> says it “captures device audio and transcribes it using secure cloud processing, in real time on Mac and Windows,” while on iPhone and Android “transcription happens after the meeting from temporarily cached audio.”</li>
+        <li><strong>Audio storage.</strong> The <a href="https://www.granola.ai/security">security page</a> says Granola doesn’t store the audio from meetings. The <a href="https://docs.granola.ai/help-center/consent-security-privacy/security-privacy-data-faqs">help center FAQ</a> says audio is temporarily cached during the meeting for transcription only.</li>
+        <li><strong>Providers.</strong> The security page names transcription providers “like Deepgram and Assembly” and AI providers “like OpenAI and Anthropic” to summarize your meeting.</li>
+        <li><strong>Storage.</strong> The security page says notes are stored in a US-hosted AWS Virtual Private Cloud, and the help center says all data is stored on AWS servers in the United States.</li>
+        <li><strong>Local copies.</strong> The help center says meeting notes are also cached locally so you can open and edit them quickly, including offline.</li>
+        <li><strong>Training on data.</strong> The security page says third parties like OpenAI or Anthropic may not use your data to train their models, and that Granola trains on your anonymized data. Read the page itself for the details.</li>
+      </ul>
+
+      <h2 id="how-vox-works">How Vox.md records a Mac meeting</h2>
+      <ol>
+        <li>Set the audio source to <strong>Meeting</strong>, then start recording.</li>
+        <li>Pick exactly one app in the macOS picker. Vox.md uses Apple’s <a href="https://developer.apple.com/documentation/screencapturekit" target="_blank" rel="noopener">ScreenCaptureKit</a>; macOS may ask you to allow <a href="https://support.apple.com/guide/mac-help/control-access-screen-system-audio-recording-mchld6aa7d23/mac" target="_blank" rel="noopener">screen and system audio recording</a>.</li>
+        <li>The app’s audio (System) and your microphone (Mic) are recorded as separate tracks.</li>
+        <li>After you stop, each track is transcribed on your Mac with Whisper (<a href="https://github.com/ggml-org/whisper.cpp" target="_blank" rel="noopener">whisper.cpp</a>) or Parakeet (<a href="https://github.com/FluidInference/FluidAudio" target="_blank" rel="noopener">FluidAudio</a>). See <a href="../whisper-vs-parakeet/">Whisper vs Parakeet</a> and the <a href="../../docs/#models">models documentation</a>.</li>
+        <li>Your track is labelled <code>You</code> and the app’s track <code>Speaker 2</code>. Optional Identify Speakers tries to split the remote voices; labels are anonymous and best-effort.</li>
+        <li>Pick a processing mode: <strong>Keep Original</strong>, <strong>Meeting Notes</strong> or <strong>Custom Instruction</strong> (see <a href="../../docs/#processing-modes">processing modes</a>).</li>
+        <li>The Route writes a <strong>New Note</strong> at a path template such as <code>Meetings/{date}-{hour}{minute}.md</code>. Optional <strong>Save Audio</strong> keeps the recording too.</li>
+      </ol>
+      <p>An illustrative Keep Original note body (not a real call):</p>
+      <pre class="guide-code"><code>You:
+Can we lock the launch date today?
+
+Speaker 2:
+Yes. Legal signed off this morning.
+
+You:
+Great, I’ll send the checklist.</code></pre>
+      <p>The full setup, including recovery from interrupted recordings, is in <a href="../../blog/transcribe-meetings-mac-obsidian/">transcribe Mac meetings locally into Obsidian</a>; the reference is <a href="../../docs/#mac-meeting">Mac meeting capture</a>.</p>
+
+      <h2 id="move-from-granola">Moving from Granola</h2>
+      <ol>
+        <li><strong>Keep your old meetings.</strong> Granola’s <a href="https://docs.granola.ai/help-center/consent-security-privacy/security-privacy-data-faqs">help center</a> says its in-app CSV export includes notes, summaries and transcripts in a machine-readable format. Export what you want to keep; it stays in Granola’s format.</li>
+        <li><strong>Set up a Meetings Route</strong> that writes a New Note per meeting into your vault, as in the <a href="../../blog/transcribe-meetings-mac-obsidian/">meetings guide</a>.</li>
+        <li><strong>Add a meeting notes template</strong> for agenda, decisions and action items with the <a href="../../blog/obsidian-meeting-notes-template/">Obsidian meeting notes template</a>.</li>
+        <li><strong>Test with a short call</strong> with someone who has agreed to it, then open the note.</li>
+      </ol>
+      <p>For one-to-one conversations, see <a href="../../blog/transcribe-interview/">how to transcribe an interview</a>. For a plain recording, see <a href="../../blog/record-audio-on-mac/">how to record audio on a Mac</a>.</p>
+
+      <h2 id="stay-with-granola">Who should stay with Granola</h2>
+      <ul>
+        <li><strong>Windows users.</strong> <a href="https://www.granola.ai/blog/local-first-ai-notetaker-vs-cloud">Granola’s blog post</a> describes Mac and Windows transcription. Vox.md has no Windows app.</li>
+        <li><strong>Teams that share notes.</strong> Vox.md has no shared workspace; you share the Markdown file however you share files.</li>
+        <li><strong>People who type notes during the call</strong> and want AI to merge them with the transcript. Vox.md makes the note after you stop.</li>
+        <li><strong>People who want AI chat across meetings</strong> or cloud LLM summaries. Vox.md has no chat across meetings.</li>
+        <li><strong>People who want Granola on iPhone for meetings.</strong> Granola’s blog says its iPhone and Android apps transcribe after the meeting. Vox.md meeting capture is Mac only.</li>
+        <li><strong>Calendar integration.</strong> Vox.md has none.</li>
+      </ul>
+      <p>If your audio can go to a cloud service under Granola’s terms, the on-device difference may not matter to you.</p>
+
+      <h2 id="limits">What Vox.md does not do</h2>
+      <ul>
+        <li><strong>Meeting capture cannot be paused</strong> and cannot switch apps partway through.</li>
+        <li><strong>One app per recording.</strong> For a call in a browser, the browser’s audio is recorded whole, so mute other tabs.</li>
+        <li><strong>Speaker labels are best-effort.</strong> They never carry real names.</li>
+        <li><strong>No live transcript</strong> during the call.</li>
+        <li><strong>Apple Intelligence processing</strong> needs a compatible Mac running macOS 26. Without it, the deterministic formatter is used.</li>
+        <li><strong>Recording, transcription and Capture need Vox.md Unlimited:</strong> a weekly or yearly subscription with a 7-day free trial for eligible accounts, or a one-time lifetime purchase. The App Store shows your local price.</li>
+      </ul>
+
+      <h2 id="consent">Tell people you are recording</h2>
+      <p>Recording laws and workplace policies differ. Tell the other participants you are recording and transcribing, and get their consent before you start. See <a href="../../blog/transcribe-meetings-mac-obsidian/#consent">the consent section of the meetings guide</a>. This is not legal advice.</p>
+
+      <h2 id="faq">Questions</h2>
+      <h3>Does Granola run locally?</h3>
+      <p>Partly. <a href="https://www.granola.ai/blog/local-first-ai-notetaker-vs-cloud">Granola’s blog post</a> says capture happens on your device, while transcription and AI summaries use secure cloud processing. Its <a href="https://docs.granola.ai/help-center/consent-security-privacy/security-privacy-data-faqs">help center</a> says notes are also cached locally.</p>
+      <h3>Does Granola store audio?</h3>
+      <p>The <a href="https://www.granola.ai/security">security page</a> says Granola doesn’t store the audio from meetings, and the <a href="https://docs.granola.ai/help-center/consent-security-privacy/security-privacy-data-faqs">help center</a> says audio is temporarily cached during the meeting for transcription only.</p>
+      <h3>Is there a Granola alternative for Obsidian?</h3>
+      <p>Vox.md for Mac writes each meeting as a Markdown note to a folder or Obsidian vault you choose, on your Mac. See the <a href="../../blog/transcribe-meetings-mac-obsidian/">setup guide</a>.</p>
+      <h3>Does Vox.md join the call as a bot?</h3>
+      <p>No. It records the audio of one app you choose plus your microphone, and does not join the call as a participant.</p>
+      <h3>Does Vox.md work on Windows?</h3>
+      <p>No. Vox.md has no Windows app, and the meeting capture described here runs on a Mac.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Keep your meetings as files you own.</h2>
+        <p>The 7-day free trial for eligible accounts is enough to record a test call and open the Markdown note.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener">Download Vox.md free</a></p>
+        <p>Recording, transcription and Capture need Vox.md Unlimited: a weekly or yearly subscription with a 7-day free trial for eligible accounts, or a one-time lifetime purchase. The App Store shows your local price.</p>
+      </section>
+      <nav class="toc" aria-label="Related guides"><div class="toc-title">Continue</div><ul>
+        <li><a href="../../blog/transcribe-meetings-mac-obsidian/">Transcribe Mac meetings locally into Obsidian</a></li>
+        <li><a href="../otter-ai-alternative/">Otter.ai alternative</a></li>
+        <li><a href="../whisper-vs-parakeet/">Whisper vs Parakeet on iPhone and Mac</a></li>
+        <li><a href="../../blog/obsidian-meeting-notes-template/">Obsidian meeting notes template</a></li>
+        <li><a href="../../blog/transcribe-interview/">Transcribe an interview</a></li>
+        <li><a href="../../blog/record-audio-on-mac/">Record audio on a Mac</a></li>
+        <li><a href="../../docs/#mac-meeting">Mac meeting capture in the docs</a></li>
+      </ul></nav>

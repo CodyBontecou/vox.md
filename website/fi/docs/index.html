@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="fi" dir="ltr" data-search-section="Osio" data-search-guide="Opas" data-search-empty="Ei osumia haulle ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vox.md-dokumentaatio: Täydellinen ominaisuusopas</title>
+  <meta name="description" content="Täydellinen dokumentaatio Vox.md Quick Capturelle, Routeille, Markdown-kohteille, iOS-näppäimistölle, paikallisille litterointimalleille, widgeteille, Oikoteille, Apple Watchille ja Macille.">
+  <link rel="canonical" href="https://vox.isolated.tech/fi/docs/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentaatio kielimalleille">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Vox.md-dokumentaatio: Täydellinen ominaisuusopas">
+  <meta property="og:description" content="Opi kaikki toimitetut Vox.md-ominaisuudet pysyvästä Markdown-tallennuksesta ja reiteistä paikallisiin puhemalleihin, näppäimistöön, Apple Watchiin ja Maciin.">
+  <meta property="og:url" content="https://vox.isolated.tech/fi/docs/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Vox.md-dokumentaatio">
+  <meta name="twitter:description" content="Täydellinen opas Vox.md-tallennukseen, reititykseen, litterointiin ja järjestelmäintegraatioihin.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Vox.md:n täydellinen ominaisuusopas",
+  "description": "Dokumentaatio jokaiselle toimitetulle Vox.md-ominaisuudelle: tallennus, reititys, litterointi, näppäimistö, järjestelmäintegraatiot, Apple Watch ja Mac.",
+  "dateModified": "2026-10-26",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Cody Bontecou"
+  },
+  "mainEntityOfPage": "https://vox.isolated.tech/fi/docs/",
+  "inLanguage": "fi",
+  "name": "Vox.md-dokumentaatio: Täydellinen ominaisuusopas"
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/fi/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Dokumentaatio",
+      "item": "https://vox.isolated.tech/fi/docs/"
+    }
+  ],
+  "inLanguage": "fi",
+  "name": "Vox.md-dokumentaatio: Täydellinen ominaisuusopas",
+  "description": "Täydellinen dokumentaatio Vox.md Quick Capturelle, Routeille, Markdown-kohteille, iOS-näppäimistölle, paikallisille litterointimalleille, widgeteille, Oikoteille, Apple Watchille ja Macille."
+}
+</script>
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/geist.css">
+  <link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json" title="Vox.md Public Information API">
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/docs/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/docs/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/docs/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/docs/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/docs/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/docs/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/docs/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/docs/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/docs/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/docs/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/docs/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/docs/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/docs/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/docs/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/docs/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/docs/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/docs/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/docs/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/docs/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/docs/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/docs/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/docs/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/docs/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/docs/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/docs/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/docs/">
+</head>
+<body>
+
+<header class="docs-header">
+<nav aria-label="Ensisijainen navigaatio">
+  <div class="nav-inner docs-header-inner">
+    <a href="/fi/" class="logo" aria-label="Vox.md-etusivu">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md <span class="logo-sub">/ docs</span></span>
+    </a>
+    <form class="docs-search" role="search" action="./" onsubmit="return false">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="docs-search-input" type="search" placeholder="Hae dokumentaatiosta" aria-label="Hae dokumentaatiosta" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="docs-search-results" aria-keyshortcuts="/">
+      <kbd aria-hidden="true">/</kbd>
+      <ul class="docs-search-results" id="docs-search-results" role="listbox" aria-label="Hakutulokset" hidden></ul>
+    </form>
+    <ul class="docs-header-links">
+      <li><a href="/fi/blog/">Blogi</a></li>
+      <li><a href="/fi/privacy">Yksityisyys</a></li>
+      <li><a class="mono" href="/llms.txt">llms.txt</a></li>
+    </ul>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/docs/" lang="en" hreflang="en">English</a></li><li><a href="/ar/docs/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/docs/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/docs/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/docs/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/docs/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/docs/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/docs/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/docs/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/docs/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/docs/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/docs/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/docs/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/docs/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/docs/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/docs/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/docs/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/docs/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/docs/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/docs/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/docs/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/docs/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/docs/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/docs/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+</header>
+
+<main>
+
+
+  <div class="docs-shell">
+    <aside class="docs-sidebar" aria-label="Tällä sivulla">
+      <div class="docs-sidebar-title">Tällä sivulla</div>
+      <ol>
+        <li><a href="#getting-started">Aloittaminen</a></li>
+        <li><a href="#quick-capture">Quick Capture</a></li>
+        <li><a href="#presets">Reitit</a></li>
+        <li><a href="/fi/docs/location/">Nykyinen sijainti ja {location}</a></li>
+        <li><a href="#models">Mallit ja litterointi</a></li>
+        <li><a href="#keyboard">iOS-näppäimistö</a></li>
+        <li><a href="#system-integrations">Järjestelmäintegraatiot</a></li>
+        <li><a href="#apple-watch">Apple Watch</a></li>
+        <li><a href="#mac">Macin kumppani</a></li>
+        <li><a href="#history-settings">Kirjasto, asetukset ja yksityisyys</a></li>
+        <li><a href="#troubleshooting">Vianmääritys</a></li>
+      </ol>
+    </aside>
+
+    <div class="docs-main">
+      <header class="docs-intro" aria-labelledby="docs-title">
+      <div class="page-eyebrow">Dokumentaatio · Nykyinen tuoteopas</div>
+      <h1 class="page-title" id="docs-title">Kaikki mitä voit tehdä Vox.md:llä</h1>
+      <p class="docs-hero-copy">Täydellinen opas tallennukseen, reitteihin, Markdown-reititykseen, ääninäppäimistöön, paikallisiin malleihin, Applen järjestelmäintegraatioihin, Apple Watchiin, Maciin, historiaan, asetuksiin ja yksityisyyteen.</p>
+      <div class="docs-meta-row" aria-label="Dokumentaation tiedot">
+        <span>Päivitetty 26. loka 2026</span>
+        <span>iOS 17.6+</span>
+        <span>macOS 14+</span>
+        <span>watchOS 10+</span>
+      </div>
+      </header>
+
+      <section class="docs-directory" aria-labelledby="browse-docs">
+      <h2 class="visually-hidden" id="browse-docs">Selaa luokittain</h2>
+      <div class="docs-category-grid">
+        <a class="docs-category-card" href="#getting-started"><span>01</span><strong>Aloittaminen</strong><small>Alustat, asennus, käyttöoikeudet ja ensimmäinen tallennus</small></a>
+        <a class="docs-category-card" href="#quick-capture"><span>02</span><strong>Quick Capture</strong><small>Kirjoitusikkuna, media, ääni, Tallennuspalkki ja luonnokset</small></a>
+        <a class="docs-category-card" href="#presets"><span>03</span><strong>Reitit</strong><small>Käsittely, metatiedot, kohteet ja mallipohjat</small></a>
+        <a class="docs-category-card is-guide" href="/fi/docs/location/"><span>Opas</span><strong>Nykyinen sijainti ja <code>{location}</code></strong><small>Vain tunnisteella toimivat linkit, valinnaiset metatiedot, tarkkuus, yksityisyys ja siirtyminen</small></a>
+        <a class="docs-category-card" href="#models"><span>04</span><strong>Mallit</strong><small>Automaattinen, Apple Speech, Whisper ja Parakeet</small></a>
+        <a class="docs-category-card" href="#keyboard"><span>05</span><strong>Näppäimistö</strong><small>Asennus, sanelu, lisäys, haptiikka ja automaattinen pysäytys</small></a>
+        <a class="docs-category-card" href="#system-integrations"><span>06</span><strong>Järjestelmäintegraatiot</strong><small>Widgetit, jakovalikko, Oikotiet ja syvälinkit</small></a>
+        <a class="docs-category-card" href="#apple-watch"><span>07</span><strong>Apple Watch</strong><small>Tallennus, reittisynkronointi, jono ja komplikaatiot</small></a>
+        <a class="docs-category-card" href="#mac"><span>08</span><strong>Mac</strong><small>Palaveritallennus, työtila, valikkorivi ja yleiset pikanäppäimet</small></a>
+        <a class="docs-category-card" href="#history-settings"><span>09</span><strong>Kirjasto ja asetukset</strong><small>Palautus, tilastot, yksityisyys, rajat, osto ja tuki</small></a>
+      </div>
+      </section>
+
+
+    <article class="docs-content">
+      <section class="docs-section" id="getting-started">
+        <div class="docs-section-label">01 / Aloittaminen</div>
+        <h2>Tallenna Markdowniin rakentamatta uutta muistiinpanosilokkoa</h2>
+        <p>Vox.md on paikallinen ensin -pikatallennussovellus. Se kirjoittaa tavallista Markdownia ja liitteitä Obsidian-vaultiin tai muuhun kirjoitettavaan kansioon, jonka valitset Tiedostojen kautta. Vox.md-tiliä, laajennusta tai isännöityä muistiinpanotietokantaa ei tarvita.</p>
+
+        <p>Täydellistä äänityönkulkua varten, <a href="/fi/blog/voice-notes-to-obsidian-iphone/">seuraa iPhonen äänimuistiinpanojen Obsidianiin -opasta</a>, kansion valinnasta syntyneen Markdownin tarkistamiseen.</p>
+
+        <p>Valitsemassa tallennustapaa? Lue <a href="/fi/blog/obsidian-quick-capture-iphone/">iPhonen tallennuspäätösopas</a> tai <a href="/fi/compare/vox-md-vs-obsidian-quick-capture/">vertaa Vox.md:tä natiiviin Obsidianiin</a>.</p>
+
+        <div class="docs-table-wrap" id="platform-availability">
+          <table class="docs-table">
+            <thead><tr><th>Alusta</th><th>Vaatimus</th><th>Mitä on saatavilla</th></tr></thead>
+            <tbody>
+              <tr><td>iPhone ja iPad</td><td class="req">iOS/iPadOS 17.6+</td><td>Quick Capture, näppäimistö, jakovalikko, widgetit, Oikotiet, Live Activities, historia ja asetukset</td></tr>
+              <tr><td>Mac</td><td class="req">macOS 14+</td><td>Tallennustyötila, tallennus/tuonti, reitit, mallit, historia, valikkorivi ja yleiset pikanäppäimet</td></tr>
+              <tr><td>Apple Watch</td><td class="req">watchOS 10+</td><td>Paikallinen tallennus, reitin valinta, synkronointijono, vain tallennetta sisältävä toimitus ja komplikaatio</td></tr>
+              <tr><td>Android-puhelimet ja -tabletit</td><td class="req">Android 9+, osoitteesta <a href="https://play.google.com/store/apps/details?id=md.vox.android">Google Play</a></td><td>Tallennus, reitit, laitteella tapahtuva litterointi, näppäimistö (syöttötapa), jakovalikko, widgetit, Pika-asetusten ruutu ja historia</td></tr>
+              <tr><td>Wear OS</td><td class="req">Wear OS 3+, pariksi liitettynä Android-sovelluksen kanssa</td><td>Paikallinen tallennus, reitin valinta, ruutu, komplikaatio ja synkronointi puhelimeen</td></tr>
+              <tr><td>Ohjauskeskuksen hallinnat</td><td class="req">iOS 18+</td><td>Quick Capture ja reittitietoiset tallennuksen hallinnat</td></tr>
+              <tr><td>Apple Speech Automaattinen-taustajärjestelmä</td><td class="req">Tuettu iOS 26 -laite ja kieli</td><td>Järjestelmän hallinnoima, laitteella tapahtuva live- ja eralitterointi</td></tr>
+              <tr><td>Apple Intelligence -käsittely</td><td class="req">Yhteensopiva iOS/macOS 26 -laite</td><td>Laitteella tapahtuva siivous, jäsennelty tuloste ja mukautetut ohjeet varatoiminnoin</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="docs-callout">
+          <p><strong>Perustyönkulku.</strong> Valitse Route, yhdistä sen kohde, kirjoita tai lisää sisältöä Quick Capturessa ja napauta sitten Lähetä. Route päättää, miten sisältö käsitellään, muotoillaan ja sijoitetaan muistiinpanoihisi.</p>
+        </div>
+
+
+        <h3 id="first-capture">Tee ensimmäinen tallennuksesi</h3>
+        <ol class="docs-steps">
+          <li><strong>Avaa Vox.md.</strong><span>Sovellus avautuu suoraan pysyvään Markdown-kirjoitusikkunaan.</span></li>
+          <li><strong>Valitse Route.</strong><span>Sisäänrakennettua Oletus-reittiä ei voi poistaa, mutta sen voi poistaa käytöstä. Pidä vähintään yksi reitti käytössä ja anna sille kohde.</span></li>
+          <li><strong>Määritä sen kohde.</strong><span>Napauta <em>Määritä kohde</em>, valitse Obsidian-vault tai Tiedostot-kansio ja valitse sitten uusi, rolling- tai olemassa oleva muistiinpano.</span></li>
+          <li><strong>Lisää sisältöä.</strong><span>Kirjoita Markdownia tai lisää linkki, valokuva, tiedosto, skannaus, luonnos, sijainti tai äänitallenne.</span></li>
+          <li><strong>Napauta Lähetä.</strong><span>Vox.md tallentaa valittuun reittiin ja raportoi <em>Tallennus lähetetty</em>. Epäonnistunut tai jonossa oleva työ säilyy palautettavissa.</span></li>
+        </ol>
+
+        <h3 id="permissions">Käyttöoikeudet ja järjestelmän käyttö</h3>
+        <ul>
+          <li><strong>Mikrofoni:</strong> äänitys, paikallinen litterointi, näppäimistökuuntelu ja äänen tallennus. Quick Capture voi näyttää tämän pyynnön, kun työtila avataan ensimmäisen kerran, ennen kuin aloitat tallennuksen.</li>
+          <li><strong>Puheentunnistus:</strong> Apple Speech tuetuissa järjestelmissä.</li>
+          <li><strong>Tiedostokansion käyttöoikeus:</strong> kohteet, mallipohjat, tuonnit ja vain tallennetta sisältävä Watch-tuloste.</li>
+          <li><strong>Kamera ja valitut valokuvat:</strong> vain, kun lisäät mediaa, kuvakaappauksia, päiväkirjan valokuvia tai skannauksia.</li>
+          <li><strong>Sijainti käytön aikana:</strong> vain itsenäistä Nykyinen sijainti -komentoa Tallennuspalkissa varten tai kun mukaan otettu Route tarvitsee yhden alkuperäisen ajan sijaintinsa. Vox.md ei koskaan seuraa sijaintia jatkuvasti tai taustalla.</li>
+          <li><strong>Ilmoitukset:</strong> valinnainen toimituksen tila, mukaan lukien valvomattomat Apple Watch -virheet.</li>
+          <li><strong>Näppäimistön Salli täysi käyttöoikeus:</strong> vaaditaan, jotta Vox.md-näppäimistö voi käyttää jaettua laitteella toimivaa sovellustyönkulkuaan. Katso <a href="#keyboard-setup">Näppäimistön asennus</a>.</li>
+        </ul>
+      </section>
+
+      <section class="docs-section" id="quick-capture">
+        <div class="docs-section-label">02 / Quick Capture</div>
+        <h2>Yksi pysyvä kirjoitusikkuna tekstille, medialle, tiedostoille ja äänelle</h2>
+        <p>Quick Capture on iOS:n ja iPadOS:n pääasiallinen työtila. Reittivalikko muuttaa nykyistä työnkulkua; kohdevalikko esikatselee tai tilapäisesti ohittaa, minne tämä luonnos toimitetaan. Alapalkki avaa myös Kirjaston ja Asetukset ja voi näyttää tai piilottaa ohjelmistonäppäimistön.</p>
+
+        <h3 id="durable-drafts">Pysyvät luonnokset ja turvallinen toimitus</h3>
+        <ul>
+          <li>Teksti, liitteet, valittu reitti, kohteen ohitukset ja tallennuslähde säilyvät keskeytyksen ja uudelleenkäynnistyksen yli.</li>
+          <li>Muokkaukset tallennetaan lyhyen viiveen jälkeen, ja sovelluksen siirtäminen taustalle käynnistää välittömän tallennuksen.</li>
+          <li>Jos jatkat muokkausta lähetyksen ollessa käynnissä, nämä uudemmat muokkaukset säilytetään uudessa luonnoksessa sen sijaan, että ne hylättäisiin.</li>
+          <li>Kohde on määritettävä ennen toimitusta. Kirjoitusikkuna näyttää <em>Kohdetta ei ole määritetty</em> Määritä-toiminnolla tarvittaessa.</li>
+          <li>Uudelleenyrityskelpoiset tallennuspyynnöt kirjataan paikallisesti, jotta käyttöoikeus-, tiedostopalveluntarjoaja- tai synkronointivirheen voi yrittää uudelleen.</li>
+          <li>Tyhjä kirjoitusikkuna näyttää välimuistissa olevan innoittavan lainauksen, kunnes lisäät tekstiä, vaikka valitsisit reitin tai liittäisit tiedoston; lainauspyynnöt eivät koskaan sisällä luonnostasi.</li>
+        </ul>
+
+        <p>Tehtäväkeskeistä läpikäyntiä varten katso <a href="/fi/blog/save-links-photos-obsidian-iphone/">tallenna linkit, valokuvat ja skannaukset Obsidianiin</a>.</p>
+
+        <h3 id="capture-types">Tallennustyypit</h3>
+        <div class="docs-feature-grid">
+          <div><strong>Teksti ja Markdown</strong><p>Kirjoita suoraan valintatietoisessa Markdown-editorissa, liitä olemassa olevaa tekstiä ja yhdistä teksti muihin sisältöihin.</p></div>
+          <div><strong>Verkkolinkit</strong><p>Lisää HTTP- tai HTTPS-URL Markdown-linkkimuotoilulla.</p></div>
+          <div><strong>Valokuvat ja kamera</strong><p>Valitse valokuvia tai kuvakaappauksia tai ota uusi valokuva. Kuvat valmistellaan ja upotetaan toimitettuun muistiinpanoon.</p></div>
+          <div><strong>Tiedostot</strong><p>Valitse useita Tiedostot-kohteita. Kuvista tulee upotuksia, ääni pysyy äänisisältönä ja muut tiedostot käyttävät Obsidian-tyylisiä linkkejä.</p></div>
+          <div><strong>Asiakirjaskannaukset</strong><p>Skannaa sivut VisionKitillä. Vox.md säilyttää sivukuvat, luo PDF:n ja sisältää parhaan kyvyn mukaisen laitteella tehtävän tekstintunnistuksen.</p></div>
+          <div><strong>Päiväkirjan tekstintunnistus</strong><p>Tallenna enintään 10 manuaalisesti suljinta painamalla otettua päiväkirjasivua tai valitse päiväkirjan valokuvia. Tarkka Vision-tekstintunnistus käyttää automaattista kielentunnistusta. Katso <a href="/fi/blog/handwritten-notes-to-obsidian-iphone/">käsinkirjoitetut muistiinpanot Obsidianiin</a>.</p></div>
+          <div><strong>Luonnokset</strong><p>Piirrä valkoiselle PencilKit-kankaalle mustalla kynällä. Vox.md tallentaa muokattavan piirustusdatan ja PNG-esikatselun.</p></div>
+          <div><strong>Nykyinen sijainti -toiminto</strong><p>Pyydä yksi sijainti ja lisää luonnokseen vahvistettu Google Maps -Markdown-linkki. Tämä itsenäinen Tallennuspalkin toiminto ei muuta kumpaakaan reittikohtaista sijaintihallintaa.</p></div>
+          <div><strong>Ääni ja tuotu ääni</strong><p>Tallenna kirjoitusikkunasta tai tuo ääni/video, litteroi paikallisesti ja lisää tulos luonnokseen tai lähetä heti.</p></div>
+        </div>
+        <p class="docs-note">Saavutettavuus: tekstintunnistus näyttää ”Poimitaan tekstiä tällä laitteella” -edistymisbannerin, ja VoiceOver ilmoittaa tekstintunnistuksen edistymisen ja valmistumisen, ”Tallennus lähetetty” ja ”Litteraatti lisätty tallennukseen” kaikissa tallennustyönkuluissa.</p>
+
+        <h3 id="capture-bar">Tallennuspalkki</h3>
+        <p>Asetukset → Tallennuspalkki antaa järjestää toimintoja uudelleen tai piilottaa niitä. Jokainen toiminto on oletuksena näkyvissä.</p>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Toiminto</th><th>Toiminta</th></tr></thead>
+            <tbody>
+              <tr><td>Lisää media</td><td>Avaa Luonnos-, Kamera-, Valokuva-, Kuvakaappaus- ja Verkkolinkki-valinnat.</td></tr>
+              <tr><td>Lisää tiedostoja</td><td>Valitsee useita tiedostoja Tiedostoista ja liittää ne luonnokseen.</td></tr>
+              <tr><td>Skannaa asiakirja</td><td>Tallentaa monisivuisen skannauksen, PDF:n, sivukuvat ja parhaan kyvyn mukaisen tekstintunnistuksen.</td></tr>
+              <tr><td>Poimi teksti</td><td>Tarjoaa Tallenna päiväkirjasivut ja Valitse päiväkirjan valokuvat tekstintunnistukseen keskittyvää tallennusta varten.</td></tr>
+              <tr><td>Kumoa</td><td>Kumoaa viimeisen editorin toiminnon.</td></tr>
+              <tr><td>Muotoile Markdown</td><td>Käyttää Lihavointia, Kursivointia, Hashtagia tai Otsikkoa 1–Otsikko 6.</td></tr>
+              <tr><td>Markdown-linkki</td><td>Lisää <code>[link text](url)</code> ja valitsee muokattavan osan.</td></tr>
+              <tr><td>Sisäinen linkki</td><td>Lisää Obsidian-tyylisen <code>[[Target]]</code> wikilinkki.</td></tr>
+              <tr><td>Aseta eräpäivä</td><td>Käyttää arvoja Tänään, Huomenna tai Tämä viikonloppu; valinnaista aikaa; ja ±15m, ±30m tai ±1h -säätöjä. Lisää <code>(@yyyy-MM-dd)</code> tai ajastettu muoto.</td></tr>
+              <tr><td>Tarkistuslista</td><td>Käyttää Markdown-tehtävän etuliitettä <code>- [ ]</code>.</td></tr>
+              <tr><td>Luettelomerkkiluettelo</td><td>Käyttää Markdown-luettelomerkin etuliitettä.</td></tr>
+              <tr><td>Liitä</td><td>Liittää leikepöydän tekstin nykyiseen valintaan.</td></tr>
+              <tr><td>Luonnos</td><td>Avaa muokattavan PencilKit-luonnostallennuksen.</td></tr>
+              <tr><td>Nykyinen sijainti</td><td>Pyytää yhden sijainnin ja lisää Google Maps -linkin.</td></tr>
+              <tr><td>Lisää aikaleima</td><td>Lisää paikallisen ajan ja päivämäärän muodossa <code>h:mm a yyyy-MM-dd</code>.</td></tr>
+              <tr><td>Lisää päivämäärä</td><td>Lisää <code>yyyy-MM-dd</code>.</td></tr>
+              <tr><td>Muuta kirjainkokoa</td><td>Tarjoaa Pienet kirjaimet, Isot kirjaimet, Lauseen kirjainkoko, Isot alkukirjaimet ja Slugify-kirjainkoon.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="docs-note">Muotoilu kunnioittaa nykyistä valintaa, normalisoi rivinvaihdot, rajaa virheelliset valinta-alueet ja välttää yhdistettyjen merkkien, kuten emojien, jakamista.</p>
+
+        <h3 id="inline-voice">Sisäiset ääniohjaimet</h3>
+        <ul>
+          <li>Aloita tai lopeta napauttamalla äänipainiketta. Paina pitkään noin 0,45 sekuntia näyttääksesi yksityiskohtaiset hallinnat.</li>
+          <li>Tallennuksen aikana <strong>Tauko</strong> -painike tulee äänipainikkeen viereen — yksi napautus keskeyttää, toinen jatkaa. Lopullinen muistiinpano pysyy yhtenä äänityksenä, josta keskeytetty ääni ja aika on jätetty pois. Keskeytys myös pysäyttää live-litteroinnin esikatselun ja äänen automaattisen pysäytyksen, kunnes jatkat.</li>
+          <li><strong>Lisää luonnokseen</strong> lisää valmiin litteraatin loppuun. <strong>Lähetä heti</strong> suorittaa valitun reitin ja sen kohteen.</li>
+          <li><strong>Lähetä heti on valittu oletuksena</strong> iOS:n ja Macin tallennustyötiloissa. iOS:n äänitoiminnon avaaminen <code>voxboard://capture?action=voice</code> vaihtaa kyseisen tallenteen tilaan Lisää luonnokseen.</li>
+          <li>Kohta <strong>Ääni</strong> valinta säilyttää lähdetallenteen osana luonnosta pyydettäessä.</li>
+          <li><strong>Tuo ääni</strong> hyväksyy ääni- tai videotiedostot ja käyttää samaa paikallista litterointiputkea.</li>
+          <li><strong>Identify Speakers</strong> on valinnainen Routen äänenkäsittelyvaihe tallenteille ja tuodulle äänelle. Se valmistelee erillisen puhujamallin ensimmäisellä käyttökerralla, lisää nimettömät parhaan arvauksen mukaiset merkinnät paikallisesti ja säilyttää tavallisen litteraatin näkyvällä Kirjaston syyllä, kun se ei voi toimia.</li>
+          <li>Automaattinen voi näyttää valmiin ja alustavan Apple Speech -tekstin suoraan muokattavassa kirjoitusikkunassa tallennuksen aikana. Erikseen valitut Whisper- ja Parakeet-mallit litteroivat tallennuksen päätyttyä.</li>
+          <li>Epäonnistunut litterointi ei tuhoa lähdetallennetta; se pysyy palautettavissa.</li>
+          <li>Pysyvä näppäimistökuuntelu säilyy käynnistysten yli vain, kun se on nimenomaisesti otettu käyttöön. Kertaluonteinen sovellustallenne palauttaa ääniistunnon lepotilaan.</li>
+        </ul>
+
+        <h3 id="capture-limits">Tallennuksen syöterajat</h3>
+        <div class="docs-callout docs-callout-neutral">
+          <p>Pyyntö voi sisältää enintään <strong>100 000 merkkiä</strong> jaetusta tekstistä, <strong>10 jaettua kohdetta</strong>, ja <strong>250 Mt</strong> koostettujen valmisteltujen aineistojen kokonaiskoosta. Valokuva- ja kuvakaappausvalitsimet hyväksyvät enintään 10 kohdetta; päiväkirjatallennus hyväksyy enintään 10 sivua. Vox.md hylkää ylimenevät kohteet sen sijaan, että jättäisi niitä äänettömästi pois.</p>
+        </div>
+      </section>
+
+      <section class="docs-section" id="presets">
+        <div class="docs-section-label">03 / Reitit</div>
+        <h2>Tallenna koko työnkulku, ei pelkkää kansiota</h2>
+        <p>Route tallentaa, mitä tallennus tarkoittaa, käsitelläänkö teksti, miten metatiedot ja ääni hoidetaan ja täsmälleen minne Markdown kirjoitetaan. Routet koskevat kirjoitettua tekstiä, linkkejä, mediaa, skannauksia, tiedostoja, luonnoksia, ääntä, Oikoteitä, widgetejä, jakovalikkoa, Watchia ja Macia.</p>
+
+        <h3 id="preset-management">Luo ja hallitse reittejä</h3>
+        <ul>
+          <li>Avaa Asetukset → Reitit luodaksesi, nimetäksesi uudelleen, ottaaksesi käyttöön, poistaaksesi käytöstä, valitaksesi kuvakkeen tai poistaaksesi mukautetun reitin.</li>
+          <li>Haettava kuvakevalitsin ryhmittelee symbolit otsikoiden Kirjoittaminen, Ääni, Tehtävät, Henkilökohtainen ja Työ alle.</li>
+          <li>Käytöstä poistetut reitit piilotetaan tavallisista valitsimista. Sisäänrakennettua Oletus-reittiä ei voi poistaa.</li>
+          <li>Sisäänrakennettu Oletus-reitti käyttää aaltomuotosymbolia, kehotetta <em>Tallenna idea, tehtävä, linkki, tiedosto, skannaus tai äänite.</em>, <code>type: capture</code> metatiedot, Siisti teksti -käsittely <strong>Käytä Apple Intelligencea</strong> pois päältä ja äänen tallennus pois päältä.</li>
+          <li>Uusi mukautettu reitti alkaa muodossa <em>Mukautettu Route</em>, käyttää liukusäädinkuvaketta ja <em>Mitä haluat tallentaa?</em> kehote, ja alkaa Mukautettu ohje valittuna mutta <strong>Käytä Apple Intelligencea</strong> pois.</li>
+        </ul>
+
+        <h3 id="processing-modes">Käsittelytilat</h3>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Tila</th><th>Tulos</th><th>Varatoiminto</th></tr></thead>
+            <tbody>
+              <tr><td>Säilytä alkuperäinen</td><td>Säilyttää tallennetun tekstin ilman tekoälyn uudelleenkirjoitusta.</td><td>Alkuperäinen teksti toimitetaan.</td></tr>
+              <tr><td>Siisti teksti</td><td>Siivoaa kirjainkoon ja välimerkit säilyttäen merkityksen ja Markdownin.</td><td>Alkuperäinen teksti, kun laitteella tapahtuva rikastus ei ole saatavilla.</td></tr>
+              <tr><td>Tehtävälista</td><td>Tuottaa Markdownia <code>- [ ]</code> tehtäväkohtaa.</td><td>Deterministinen tehtävälistan muotoilija.</td></tr>
+              <tr><td>Palaverimuistiinpanot</td><td>Tuottaa <code>## Notes</code> osio ja, jos läsnä, <code>## Action Items</code>.</td><td>Deterministinen palaverimuistiinpanojen rakenne äänilitteraateille; tallennettu teksti toimitetaan muuttamattomana.</td></tr>
+              <tr><td>Mukautettu ohje</td><td>Seuraa ohjettasi laitteella toimivalla Apple Intelligencella, kun se on saatavilla.</td><td>Alkuperäinen teksti, kun ohjetta ei voi suorittaa paikallisesti.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Lisätäksesi esityslista-, osallistuja- ja päätösotsikot Palaverimuistiinpanot-tulosteen ympärille, <a href="/fi/blog/obsidian-meeting-notes-template/">luo Obsidianin palaverimuistiinpanojen mallipohja</a>. Muuttaaksesi olemassa olevan luettelon <code>- [ ]</code> tehtäviä, käytä <a href="/fi/blog/markdown-checklist-maker/">Markdown-tehtävälistan luontityökalu</a>.</p>
+        <p><strong>Käytä Apple Intelligencea</strong>, oletuksena pois päältä, ottaa käyttöön reitin käsittelytilan. <strong>Käytä kohteeseen</strong> valitsee sitten, mitä se käsittelee: <strong>Ääni ja teksti</strong> (oletus), <strong>Vain ääni</strong> tai <strong>Vain teksti</strong>. Teksti tarkoittaa kirjoitettua Markdownia, valokuvista tai skannauksista poimittua tekstiä ja muita tekstiä sisältäviä tallennuksia; valitse <strong>Vain ääni</strong> jotta kirjoitettu Markdown ei kirjoitu uudelleen. Kun valinta on pois päältä, äänilitteraatit saavat silti deterministisen Tehtävälista- ja Palaverimuistiinpanot-rakenteen, ja tallennettu teksti toimitetaan muuttamattomana. Täsmällinen käsitelty pyyntö tallennetaan ennen toimitusta, joten uudelleenyritykset eivät aja käsittelyä uudelleen muuttuneilla asetuksilla.</p>
+
+        <h3 id="preset-metadata">Metatiedot</h3>
+        <ul>
+          <li>Syötä staattiset metatiedot yhtenä <code>key: value</code> pari per rivi, kuten <code>tags: [journal, idea]</code>. Rakentaaksesi kelvollisen frontmatterin Muistiinpanon frontmatterille käytä <a href="/fi/blog/obsidian-properties-generator/">ominaisuuksien generaattori</a>.</li>
+          <li><strong>Muistiinpanon frontmatter</strong> kirjoittaa metatiedot dokumentin tasolla.</li>
+          <li><strong>Rivinsisäiset merkintäkentät</strong> kirjoittaa <code>key:: value</code> kenttää jokaisen merkinnän viereen rolling-muistiinpanossa.</li>
+          <li>Kun saatavilla, laitteella tapahtuva rikastus voi lisätä otsikon, tunnisteet, luokan ja siivotun tekstin staattisten reittimetatietojen rinnalle.</li>
+        </ul>
+
+        <h3 id="preset-location">Valinnainen sijainti</h3>
+        <p>Nykyinen sijainti on oletuksena pois päältä ja kuuluu kullekin Routelle. Kun se on käytössä, Vox.md pyytää yhden sijainnin tallennuksen alkuperässä: Lähetettäessä iOS:llä/iPadOS:llä, jakovalikossa, syvälinkissä/kirjoitusikkunassa, Macilla ja järjestelmätoiminnoissa, jotka avaavat kirjoitusikkunan; kutsun aikana suoraan jonoon lisättäville teksti-, linkki- ja tiedostointenteille; tai kun välitön äänitallenne, näppäimistöohjattu reittitallennus, widget-/hallintatallennus tai normaalin tallennustoimituksen kautta reititetty Apple Watch -tallenne päättyy. Pelkkä Watch-tallenne on raaka äänivienti Tiedostoihin ilman Markdown-sijaintipintaa, eikä se pyydä sijaintia. Vox.md ei koskaan seuraa sijaintia jatkuvasti eikä suorita taustasijaintiseurantaa.</p>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Asetus</th><th>Toiminta</th></tr></thead>
+            <tbody>
+              <tr><td>Käytä nykyistä sijaintia</td><td>Pyytää yhden alkuperäisen ajan sijainnin tälle reitille ja ohjaa <code>{location}</code>. Se ei kirjoita metatietoja automaattisesti.</td></tr>
+              <tr><td>Tarkka (oletus)</td><td>Säilyttää yksityisyyden mukaan säädetyn alkuperäisen sijainnin ja voi sisältää kiinnostavan kohteen nimen, kun valitut metatiedot sitä tarvitsevat.</td></tr>
+              <tr><td>Kaupunki</td><td>Pyöristää leveys- ja pituusasteen kahteen desimaaliin ja jättää pois kiinnostavien kohteiden nimet. Kaikki johdetut kentät ja linkit käyttävät näitä pyöristettyjä koordinaatteja.</td></tr>
+              <tr><td>Kirjoita sijaintimetatiedot</td><td>Ottaa erikseen käyttöön jäsennellyt tai edistyneet metatiedot kaiken lisäksi <code>{location}</code> merkintämallipohjan linkki.</td></tr>
+              <tr><td>Jäsennellyt kentät</td><td>Valitse ja nimeä uudelleen koordinaatit, leveysaste, pituusaste, paikka, kaupunki, alue, maa, Apple Maps, Google Maps, OpenStreetMap, <code>geo:</code> URI, tarkkuus, aikaleima, lähde ja Capture ID.</td></tr>
+              <tr><td>Edistynyt YAML-mallipohja</td><td>Käyttää validoitua, rajattua YAMLia Muistiinpanon frontmatterille. Se ei voi korvata aiheetonta frontmatteria eikä ole käytettävissä rivinsisäisille merkintäkentille.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Kun Kirjoita sijaintimetatiedot on käytössä, dokumenttitaso lisää jokaisen tuloksen määritettyyn frontmatter-kokoelmaan Capture ID:n mukaan. Yksi muistiinpano voi säilyttää useita sijainteja, kun taas idempotentti uudelleenyritys ei voi lisätä samaa sijaintia kahdesti. Merkintätaso sen sijaan piirtää valitut jäsennellyt kentät muodossa <code>key:: value</code> tämän tallennetun merkinnän viereen.</p>
+        <p>Paikka, kaupunki, alue ja maa käyttävät Applen järjestelmän käänteistä geokooderia vain, kun käyttöön otetut metatietokentät tarvitsevat niitä. Pelkkä tunnisteeseen perustuva sijainti ohittaa käänteisen geokoodauksen. Palvelu on ilmainen eikä vaadi API-avainta, mutta voi käyttää verkkoyhteyttä; jos haku epäonnistuu, tallennus jatkuu pelkillä koordinaattimetatiedoilla. Merkintöjen etuliitteet, jälkiliitteet ja vaultin Markdown-mallipohjat voivat käyttää <code>{location}</code> lisätäksesi napsautettavan Google Maps -linkin reitin saatavilla olevasta yksityisyyden mukaan säädetystä otoksesta ottamatta metatietotulostetta käyttöön; tunniste on tyhjä, kun Nykyinen sijainti on pois päältä tai ei saatavilla. Palveluntarjoajan linkin luominen ei ota yhteyttä Appleen, Googleen tai OpenStreetMapiin. Linkin avaaminen paljastaa kyseiselle palveluntarjoajalle saman linkkiin tallennetun tarkan tai pyöristetyn koordinaatin.</p>
+        <p>Uudet ja aiemmin käytöstä poistetut reitit pitävät molemmat hallinnat pois päältä. Reitit, jotka kirjoittivat jo sijaintimetatietoja, pitävät molemmat hallinnat päällä päivityksen jälkeen säilyttäen olemassa olevan tulosteensa.</p>
+        <div class="docs-callout">
+          <strong>Täydellinen Nykyinen sijainti -opas</strong>
+          <p>Katso <a href="/fi/docs/location/">Nykyinen sijainti, <code>{location}</code>, ja Metatiedot</a> asennusmalleja, esimerkkejä, tallennuslähteen ajoitusta, siirtymäkäyttäytymistä, yksityisyyttä ja vianmääritystä varten.</p>
+        </div>
+        <div class="docs-callout docs-callout-neutral">
+          <strong>Sijainti ei saatavilla</strong>
+          <p>Vuorovaikutteiset pinnat voivat yrittää uudelleen, peruuttaa, lähettää kerran ilman sijaintia tai valita <em>Lähetä aina ilman sijaintia</em> kyseiselle reitille. Nollaa tallennettu valinta reitin Sijainti-asetuksissa. Valvomaton <em>Kysy</em> tallennus säilyttää ei-saatavuuden alkuperäisen ajan tuloksen, kunnes päätät; uudelleenyritys ja palautus eivät koskaan hanki myöhempää sijaintia.</p>
+        </div>
+
+        <h3 id="destinations">Markdown-kohteet</h3>
+        <p>Jokaisella reitillä on yksi kohde, jonka juuri on Obsidian-vaultissa tai kirjoitettavassa Tiedostot-kansiossa.</p>
+        <div class="docs-feature-grid docs-feature-grid-three">
+          <div><strong>Uusi muistiinpano</strong><p>Luo erillinen Markdown-tiedosto jokaiselle tallennukselle tunnisteilla, kuten <code>{timestamp}</code>, <code>{date}</code>, <code>{time}</code>, <code>{year}</code>, <code>{YR}</code>, <code>{month}</code>, <code>{day}</code>, <code>{id8}</code>, ja <code>{id}</code>.</p></div>
+          <div><strong>Rolling Note</strong><p>Lisää päivittäisiin, viikoittaisiin, kuukausittaisiin, neljännesvuosittaisiin tai vuosittaisiin muistiinpanoihin. Polut tukevat myös <code>{period}</code> ja <code>{week}</code>. Uuden kohteen oletus on <code>Journal/{period}.md</code> päivittäisellä jaksolla.</p></div>
+          <div><strong>Olemassa oleva muistiinpano</strong><p>Valitse Markdown-tiedosto, joka on jo valitussa vaultissa tai kansiossa. Vox.md varmistaa, että kohde pysyy turvallisesti kyseisen juuren sisällä.</p></div>
+        </div>
+
+        <p>Täydellistä reittireseptiä varten katso <a href="/fi/blog/append-to-obsidian-daily-note-iphone/">lisää teksti ja ääni Obsidianin päivittäiseen muistiinpanoon</a>.</p>
+
+        <p><a href="/fi/blog/obsidian-capture-templates/">Käytä saapuneet-, päiväkirja- tai tehtävämallipohjan reseptiä</a> pitääksesi merkintöjen muotoilun ennustettavana.</p>
+
+        <h3 id="placement-templates">Sijoittelu, otsikot ja mallipohjat</h3>
+        <ul>
+          <li><strong>Alaosa</strong> lisää loppuun; <strong>Alku</strong> lisää alkuun; <strong>Otsikko</strong> lisää valitun otsikon alle tasoilta 1–6.</li>
+          <li>Jos otsikko puuttuu, valitse <strong>Näytä virhe</strong> tai <strong>Luo otsikko</strong>.</li>
+          <li>Käytä vaultin live-Markdown-mallipohjatiedostoa, uudelleenkäytettävää merkintämallipohjaa tai mukautettua etu- ja jälkiliiteteksiä.</li>
+          <li>Merkintöjen muotoilu tukee <code>{date}</code>, <code>{time}</code>, <code>{hour}</code>, <code>{minute}</code>, <code>{second}</code>, <code>{timestamp}</code>, <code>{year}</code>, <code>{YR}</code>, <code>{month}</code>, <code>{day}</code>, <code>{week}</code>, <code>{source}</code>, <code>{id8}</code>, <code>{id}</code>, ja <code>{location}</code>.</li>
+          <li>Oletusliitteiden alikansio on <code>attachments</code>.</li>
+          <li><strong>Uudelleenyrityssuoja</strong>, oletuksena pois päältä, kirjoittaa näkyvän <code>vox-capture</code> HTML-kommentti, jotta kaksoisyritykset voidaan tunnistaa.</li>
+          <li>Vox.md hylkää absoluuttiset polut, kenoviivat, hakemistosiirtymät, vaaralliset nimet ja symlink-pakoyritykset.</li>
+        </ul>
+
+        <h3 id="capture-overrides">Yhden tallennuksen ohitukset</h3>
+        <p>Kohde-hallinta voi käyttää Routen oletusta, sijoittaa tämän tallennuksen alkuun tai loppuun, soveltaa kertaluonteista merkintämallipohjaa tai valita toisen muistiinpanon samassa vaultissa. <strong>Käytä Routen kohteen oletuksia</strong> poistaa ohituksen. Nämä valinnat vaikuttavat vain nykyiseen luonnokseen eivätkä koskaan muuta reittiä.</p>
+
+        <h3 id="audio-export">Äänen säilytys ja yhteensopivuusvienti</h3>
+        <ul>
+          <li>Äänen tallennustilat ovat <strong>Pois</strong>, <strong>Muistiinpanon rinnalla</strong>, tai <strong>Liitteiden kansio</strong>.</li>
+          <li>Markdown voi upottaa säilytetyn äänen alkuun tai loppuun Obsidian-syntaksilla, kuten <code>![[recording.m4a]]</code>.</li>
+          <li>Vanhoissa suoran äänen määrityksissä, joissa ei ole yhtenäistä Markdown-kohdetta, <strong>Tallenna muistiinpanot Tiedostoihin</strong> tukee TXT-, MD-, JSON- ja YAML-muotoja; Uusi tiedosto tai Lisää loppuun; tiedostonimitunnisteita, mukaan lukien malli ja kieli; Markdown-mallipohjia; Obsidian Bases -asetuksia (kyselläksesi muistiinpanojasi basella, katso <a href="/fi/blog/obsidian-bases-generator/">Obsidian Bases -generaattori</a>); valittavat YAML-ominaisuudet; ja valinnainen <code>.md</code> laajennus YAMLille.</li>
+          <li>Yhteensopivuusvientiasetukset koskevat vain suoria ääniajoja, kun reitillä ei ole yhtenäistä Tallennuskohdetta.</li>
+        </ul>
+      </section>
+
+      <section class="docs-section" id="models">
+        <div class="docs-section-label">04 / Mallit ja litterointi</div>
+        <h2>Valitse järjestelmätaustajärjestelmä tai valinnainen paikallinen malli</h2>
+        <p>Kaikki litterointi tapahtuu Apple-laitteella. Automaattinen on iOS:n oletus. Valinnaiset Whisper- ja Parakeet-mallitiedostot ladataan vain, kun pyydät niitä, ja ne voi valita, perua latauksen aikana tai poistaa myöhemmin.</p>
+
+        <p><a href="/fi/blog/offline-transcription-iphone-markdown/">Valmistele offline-litterointityönkulku</a> paikallisella taustajärjestelmällä ja kirjoitettavalla kohteella.</p>
+
+        <h3 id="model-options">Käytettävissä olevat litterointivaihtoehdot</h3>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Option</th><th>Likimääräinen koko</th><th>Sopii parhaiten</th></tr></thead>
+            <tbody>
+              <tr><td>Automaattinen</td><td>Järjestelmän hallinnoima</td><td>Suosii Apple Speechiä tuetulla iOS 26 -laitteella ja kielellä; varamallina käyttää vain paikallista mallia, jonka olet nimenomaisesti ladannut.</td></tr>
+              <tr><td>Whisper Tiny</td><td>75 Mt</td><td>Pienin lataus ja nopein Whisper-vaihtoehto.</td></tr>
+              <tr><td>Whisper Base</td><td>142 Mt</td><td>Tasapainoinen pieni paikallinen malli; vanha Macin oletus.</td></tr>
+              <tr><td>Whisper Small</td><td>466 Mt</td><td>Parempi tarkkuus suuremmalla tallennustila- ja suorituskykykustannuksella.</td></tr>
+              <tr><td>Whisper Medium</td><td>1,5 Gt</td><td>Suurempi monikielinen Whisper-malli.</td></tr>
+              <tr><td>Whisper Large v3 Turbo</td><td>1,6 Gt</td><td>Suurin saatavilla oleva Whisper-vaihtoehto.</td></tr>
+              <tr><td>Parakeet v2</td><td>~800 Mt</td><td>Core ML/FluidAudio -malli, joka on optimoitu englannille.</td></tr>
+              <tr><td>Parakeet v3</td><td>~800 Mt</td><td>Core ML/FluidAudio -malli, joka tukee 25 kieltä.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Etkö ole varma, minkä mallin lataat? <a href="/fi/compare/whisper-vs-parakeet/">Vertaa Whisperiä ja Parakeetia</a> ja testaa molempia omalla äänelläsi.</p>
+
+        <h3 id="automatic-model">Miten Automaattinen toimii</h3>
+        <ul>
+          <li>Tuetulla iOS 26 -laitteella Automaattinen tarkistaa Applen järjestelmän hallinnoiman Speech-tunnistimen valitulle kielelle ja valmistelee sen kieliresurssin tarvittaessa.</li>
+          <li><strong>Järjestelmän kieli</strong> seuraa laitteen kieltä. Valitse tietty kieli, kun tallenne käyttää toista kieltä.</li>
+          <li>Automaattinen ei koskaan lataa Whisper- tai Parakeet-varamallia äänettömästi. Se voi käyttää vain mallia, jonka olet aiemmin valinnut ladattavaksi.</li>
+          <li>Live Apple Speech erottaa valmiin tekstin, jonka voi turvallisesti lisätä, vielä muuttuvasta alustavasta tekstistä.</li>
+          <li>Nimenomaiset Whisper- ja Parakeet-valinnat käyttävät eralitterointia segmentin päätyttyä.</li>
+        </ul>
+
+        <h3 id="model-languages">Kielet</h3>
+        <ul>
+          <li><strong>Whisper:</strong> Automaattinen tunnistus, englanti, espanja, ranska, saksa, italia, portugali, hollanti, puola, venäjä, kiina, japani, korea, arabia, hindi, turkki, vietnam, thai, ukraina, ruotsi, tanska, norja ja suomi.</li>
+          <li><strong>Automaattinen:</strong> Järjestelmän kieli sekä Whisperille listatut nimenomaiset kielet, kun Apple tukee kyseistä aluetta.</li>
+          <li><strong>Parakeet v2:</strong> Englanti.</li>
+          <li><strong>Parakeet v3:</strong> bulgaria, kroatia, tšekki, tanska, hollanti, englanti, viro, suomi, ranska, saksa, kreikka, unkari, italia, latvia, liettua, malta, puola, portugali, romania, slovakki, sloveeni, espanja, ruotsi, venäjä ja ukraina. Kieli tunnistetaan automaattisesti Parakeet-työnkulussa.</li>
+        </ul>
+
+        <h3 id="parakeet-autostop">Parakeet-näppäimistön automaattinen pysäytys</h3>
+        <p>Valinnainen noin 1 Mt <strong>Äänitauon tunnistus</strong> malli voi pysäyttää nimenomaisen Parakeet v2- tai v3-näppäimistötallennuksen hiljaisuuden jälkeen. Ota käyttöön <strong>Pysäytä Parakeet tauon jälkeen</strong> ja valitse noin 0,5, 0,75, 1, 1,5 tai 2 sekuntia. Oletuksena se on käytössä 0,75 sekunnin tauolla, kun apumalli on käytettävissä. Automaattinen ja Whisper pysyvät manuaalisen pysäytyksen työnkulkuina.</p>
+
+        <h3 id="audio-pipeline">Paikallisen äänen toiminta</h3>
+        <ul>
+          <li>Whisper-syöte normalisoidaan 16 kHz:n mono-, 16-bittiseksi ääneksi.</li>
+          <li>Pysyvä iOS-kuuntelu käyttää 10 minuutin kehäpuskuria ja sisältää kahden sekunnin esikelauksen, kun segmentti alkaa.</li>
+          <li>Whisper käyttää <code>whisper.cpp</code>; Parakeet käyttää FluidAudiota ja Core ML:ää. Whisper käyttää Metal-kiihdytystä Macilla.</li>
+          <li>Mallien lataus vaatii verkkoyhteyden, mutta litterointi toimii paikallisesti, kun valittu taustajärjestelmä on valmis.</li>
+        </ul>
+      </section>
+
+      <section class="docs-section" id="keyboard">
+        <div class="docs-section-label">05 / iOS-näppäimistö</div>
+        <h2>Sanele tekstikenttään, jota jo muokkaat</h2>
+        <p>Vox.md-näppäimistö toimii sovelluksissa kuten Messages, Notes, Mail, Safari, Slack ja kaikissa muissa sovelluksissa, jotka hyväksyvät tavallisen iOS-näppäimistön. Ääniverkkopalkki sijaitsee KeyboardKit-asettelun yläpuolella ja kommunikoi Vox.md-pääsovelluksen kanssa yksityisen jaetun App Groupin kautta.</p>
+
+        <h3 id="keyboard-setup">Määritä näppäimistö</h3>
+        <ol class="docs-steps">
+          <li><strong>Valmistele litterointi Vox.md:ssä.</strong><span>Pidä Automaattinen valittuna tuetulla laitteella tai lataa ja valitse Whisper tai Parakeet kohdassa Asetukset → Mallit.</span></li>
+          <li><strong>Lisää näppäimistö.</strong><span>Avaa iOS-asetukset → Yleiset → Näppäimistö → Näppäimistöt → Lisää uusi näppäimistö ja valitse Vox.md.</span></li>
+          <li><strong>Ota Salli täysi käyttöoikeus käyttöön.</strong><span>Nykyinen näppäimistötyönkulku vaatii sen jaetun App Group -tilan käyttöön ja tallennuksen koordinointiin pääsovelluksen kanssa.</span></li>
+          <li><strong>Vaihda näppäimistöä.</strong><span>Avaa tekstikenttä, valitse maapallonäppäimellä Vox.md ja napauta sitten mikrofonia.</span></li>
+        </ol>
+        <div class="docs-callout">
+          <strong>Mitä täysi käyttöoikeus tekee täällä</strong>
+          <p>iOS nimeää luvan laajasti. Vox.md käyttää sitä laitteella toimivaan sovellus- ja näppäimistötyönkulkuunsa, jaettuun tilaan ja valinnaiseen haptiikkaan. Vox.md ei lähetä näppäilyjä, sanellua tekstiä, litteraatteja tai mikrofonin ääntä Vox.md-palvelimille. Katso <a href="/fi/privacy">Tietosuojakäytäntö</a>.</p>
+        </div>
+
+        <h3 id="keyboard-workflow">Äänityökalupalkki ja lisäys</h3>
+        <ul>
+          <li>Työkalupalkki näyttää nykyisen taustajärjestelmän, tilan, tallennuksen keston, live-aaltomuodon ja mikrofoni-/pysäytystoiminnon.</li>
+          <li>Edellinen- ja Seuraava-hallinnat kiertävät käytettävissä olevia ladattuja taustajärjestelmiä.</li>
+          <li>Jos kuuntelu ei ole aktiivista, näppäimistö avaa Vox.md:n kerran, aloittaa kuuntelun ja voi palauttaa sinut alkuperäiseen tekstikenttään.</li>
+          <li>Automaattisessa tilassa valmiit litteraatin muutokset lisätään puhuessasi; alustavat sanat pysyvät vain näytöllä, kunnes Apple viimeistelee ne.</li>
+          <li>Whisperillä tai Parakeetilla valmis litteraatti lisätään, kun lopetat tai segmentti pysähtyy automaattisesti.</li>
+          <li>Jos lisäys keskeytyy tai jäädytetään, odottava teksti tallennetaan pysyvästi ja yritetään uudelleen seuraavalla kerralla, kun näppäimistö ilmestyy.</li>
+          <li>Työkalupalkki raportoi tiloja, kuten <em>Avaa Vox.md</em>, <em>Litteroidaan…</em>, ja <em>Ota täysi käyttöoikeus käyttöön</em>.</li>
+        </ul>
+
+        <h3 id="keyboard-customization">Näppäimistön mukauttaminen</h3>
+        <ul>
+          <li><strong>Haptinen palaute</strong> on oletuksena käytössä ja sen voi muuttaa Vox.md-asetuksissa.</li>
+          <li>Pitkällä painalluksella avautuvat vaihtoehtoiset merkit ovat saatavilla englannille, saksalle, espanjalle, ranskalle, italialle, portugalille, hollannille, ruotsille, tanskalle ja norjalle.</li>
+          <li>Nimenomaiset Parakeet-käyttäjät voivat lisätä taukopohjaisen automaattisen pysäytyksen kohdasta Asetukset → Mallit.</li>
+          <li>Näppäimistösanelu vaatii Vox.md Unlimitedin, kuten sovelluksen tallenteet ja tuonnit.</li>
+        </ul>
+      </section>
+
+      <section class="docs-section" id="system-integrations">
+        <div class="docs-section-label">06 / Järjestelmäintegraatiot</div>
+        <h2>Aloita tallennus jakovalikosta, Koti-valikosta, Lukitusnäytöltä tai Oikoteistä</h2>
+
+        <h3 id="share-extension">Jakolaajennus</h3>
+        <p>iOS-jakovalikon toiminto on nimeltään <strong>Tallenna Vox.md:hen</strong>. Se hyväksyy tekstiä, HTTP/HTTPS-URL-osoitteita, kuvia, tiedostoja ja videoita jaettuihin kohde- ja resurssirajoihin asti. Valitse Route ja kohde, lisää valinnainen huomautus ja lähetä. Jos kyseinen reitti käyttää Nykyistä sijaintia, Jako pyytää sen yhden alkuperäisen ajan sijainnin tässä Lähetä-toiminnossa riippumatta siitä, onko metatietotuloste käytössä. Sisältö valmistellaan yksityisessä App Groupissa, asetetaan pysyvästi jonoon ja avataan Vox.md:ssä toimitusta varten. Jos toimitus tarvitsee pääsovelluksen, käytä <strong>Avaa Vox.md</strong>.</p>
+
+        <h3 id="widgets">Koti- ja Lukitusnäytön widgetit</h3>
+        <div class="docs-feature-grid docs-feature-grid-three">
+          <div><strong>Quick Capture</strong><p>Avaa pysyvän Markdown-luonnoksen. Keskikokoiset ja suuret widgetit tarjoavat toiminnot Muistiinpano, Valokuva, Kuvakaappaus, Kamera, Tiedosto, Linkki, Skannaus, Luonnos ja Ääni.</p></div>
+          <div><strong>Pikatallennus</strong><p>Aloittaa määritetyn tallennusvirran ja heijastaa tilat valmis, kuuntelee tai poissa käytöstä tuetuissa Koti- ja Lukitusnäyttöperheissä.</p></div>
+          <div><strong>Widgetin turvallisuusasetus</strong><p>Poista Lukitusnäytön äänityspainike käytöstä Asetuksissa, jotta se näyttää pois-tilan eikä aloita äänitystä heti.</p></div>
+        </div>
+
+        <h3 id="control-center-live-activities">Ohjauskeskus, Live Activities ja Dynamic Island</h3>
+        <ul>
+          <li>iOS 18+:ssa lisää käytettävissä olevat Vox.md:n tallennus- ja äänityshallinnat Ohjauskeskuksesta. Määritä Route ja asennetun versiosi tarjoamat asetukset.</li>
+          <li>Viimeistele mikrofonin, mallin ja kohteen asetukset Vox.md:ssä ennen tallennuksen hallintojen käyttöä. iOS-version ja asennetun sovellusversion mukaan tallennus voi avata sovelluksen. Varmista lyhyt tallennus laitteellasi, ennen kuin luotat taustatallennukseen.</li>
+          <li>Kohta <strong>Live Activity -valvonta</strong> -asetus ohjaa tallennuksen tilaa sekä Tallenna/Lopeta-toimintoja Lukitusnäytöllä ja Dynamic Islandissa.</li>
+          <li>Live Activity -tilat sisältävät Tallennus, ajastin, Käsittely, Valmis, Tallenna ja Lopeta.</li>
+          <li>Live Activities ovat saatavilla iOS 17:stä alkaen; Ohjauskeskuksen hallinnat vaativat iOS 18:n.</li>
+        </ul>
+
+        <h3 id="shortcuts">Oikotiet ja App Intents</h3>
+        <p>Routet näkyvät valittavina kohteina Oikoteissä ja tuetuissa hallinnoissa. Kun Käytä nykyistä sijaintia on käytössä, suoraan jonoon lisättävät teksti-, linkki- ja tiedostointentit pyytävät sijaintia kutsun aikana; Quick Capturen avaavat toiminnot pyytävät sitä Lähetettäessä; ja tallennustoiminnot pyytävät sitä, kun tallennus pysähtyy. Metatietotuloste ei muuta tätä ajoitusta. Jos valvomaton <em>Kysy</em> pyyntö ei saa sijaintia, sen ei-saatavilla oleva alkuperäisen ajan tulos säilytetään myöhempää päätöstä varten sen sijaan, että se hankittaisiin uudelleen. Käytä asennetussa Vox.md-versiossasi käytettävissä olevia toimintoja. Tallennustoimintoja ovat:</p>
+        <ul class="docs-columns">
+          <li>Avaa Quick Capture</li>
+          <li>Tee tallennus</li>
+          <li>Tallenna kuvakaappaus</li>
+          <li>Tallenna teksti Markdowniksi</li>
+          <li>Tallenna linkki Markdowniksi</li>
+          <li>Tallenna tiedosto Markdowniksi</li>
+        </ul>
+
+        <h3 id="action-button-recording">Toimintopainikkeen tallennuksen asetus</h3>
+        <p>Avaa Vox.md kerran myöntääksesi mikrofonin käyttöoikeuden, valmistellaksesi litterointitaustajärjestelmän ja yhdistääksesi Routen kohteeseen. Lisää Oikoteissä käytettävissä oleva Vox.md-tallennustoiminto ja valitse Routesi. Suorita oikotie puhelimen ollessa avattuna varmistaaksesi, että se tallentaa aiottuun muistiinpanoon, ennen kuin määrität sen kohdassa Asetukset → Toimintopainike → Oikotie.</p>
+        <p class="docs-note">Käytettävissä olevat toiminnot ja taustatallennuksen toiminta riippuvat asennetusta versiostasi ja iOS:stä. Käytä Oikoteissä laitteellasi näkyviä toimintoja. Jos tallennus vaatii sovelluksen auki, avaa Vox.md tallentaaksesi. Oikotie, joka näkyy valitsimessa, ei takaa tallennusta lukitulta puhelimelta.</p>
+
+        <h3 id="deep-links">Syvälinkit</h3>
+        <p>Vox.md rekisteröi <code>voxboard://</code> URI-skeema. Käytä URL-koodausta kyselyarvoille.</p>
+        <div class="docs-table-wrap">
+          <table class="docs-table docs-code-table">
+            <thead><tr><th>URL</th><th>Toiminta</th></tr></thead>
+            <tbody>
+              <tr><td><code>voxboard://capture</code></td><td>Avaa pysyvä Quick Capture -kirjoitusikkuna.</td></tr>
+              <tr><td><code>voxboard://capture?action=photos</code></td><td>Avaa valokuvavalitsin. Muut toiminnot: <code>screenshots</code>, <code>camera</code>, <code>files</code>, <code>scan</code>, <code>sketch</code>, <code>link</code>, ja <code>voice</code>.</td></tr>
+              <tr><td><code>voxboard://capture?text=...</code></td><td>Avaa luonnos rajatulla tekstillä.</td></tr>
+              <tr><td><code>voxboard://capture?url=https%3A%2F%2F...</code></td><td>Avaa luonnos, jossa on HTTP/HTTPS-linkki.</td></tr>
+              <tr><td><code>voxboard://capture?route=...</code></td><td>Valitse käytössä oleva Route. Sen voi yhdistää tuettuun toimintoon, tekstiin tai URL-osoitteeseen.</td></tr>
+              <tr><td><code>voxboard://capture-request?id=...</code></td><td>Lunasta järjestelmälaajennuksen tai intentin luoma pysyvä pyyntö.</td></tr>
+              <tr><td><code>voxboard://listen</code></td><td>Käynnistä näppäimistön kuuntelun aloitusvirta.</td></tr>
+              <tr><td><code>voxboard://record</code></td><td>Vanha tallennuksen sisääntulopiste ohjattiin kuunteluun.</td></tr>
+              <tr><td><code>voxboard://widget-record</code></td><td>Vanha widget-tallennuksen sisääntulopiste.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="docs-note">Tuntemattomat tai päällekkäiset parametrit, virheelliset UUID-tunnukset, vaaralliset reittitunnisteet, ei-HTTP-URL-osoitteet ja jaetun rajan ylittävä teksti hylätään.</p>
+      </section>
+
+      <section class="docs-section" id="apple-watch">
+        <div class="docs-section-label">07 / Apple Watch</div>
+        <h2>Tallenna paikallisesti Watchilla ja toimita sitten iPhonen kautta</h2>
+
+        <p><a href="/fi/blog/apple-watch-obsidian-voice-notes/">Seuraa Apple Watchista Obsidianiin -asennusopasta</a> reitin valintaa, siirtoa ja toimituksen tarkistuksia varten.</p>
+
+        <h3 id="watch-recording">Tallennustyönkulku</h3>
+        <ul>
+          <li>Watch-sovellus näyttää tilat Valmis, Tallennetaan, Keskeytetty, Synkronoidaan, Jonossa, Litteroidaan, Kirjoitetaan, Lähetetty ja Vaatii huomiota.</li>
+          <li>Käytä Tallenna-, Keskeytä/Jatka-, Lopeta-, Peruuta-, Synkronoi- ja Päivitä-toimintoja. Keskeytys antaa koota ajatuksesi jakamatta muistiinpanoa — keskeytetty aika pysäyttää ajastimen ja jätetään tallenteesta pois. Peruuta poistaa paikallisen tallenteen nimenomaisesti sen sijaan, että synkronoisi sen.</li>
+          <li>Tallenteet kirjataan paikallisesti ja palautetaan keskeytysten tai kaatumisten jälkeen.</li>
+          <li>Tallenne pysyy Watchilla, kunnes iPhone vahvistaa toimituksen tai hylkäämisen.</li>
+          <li>Reitillä, jossa Käytä nykyistä sijaintia on käytössä ja joka kulkee normaalin tallennustoimituksen kautta, Watch pyytää yhden Watchin alkuperäisen sijainnin, kun tallennus pysähtyy, ja siirtää tämän yksityisyyden mukaan säädetyn tuloksen reittiotoksen mukana. iPhone ei koskaan korvaa sitä omalla sijainnillaan. Vain äänitys ohittaa sijainnin, koska se vie raakaa ääntä ilman Markdown-pintaa.</li>
+        </ul>
+
+        <h3 id="watch-presets">Reitit Watchilla</h3>
+        <p>Valitse Watchilla käytössä oleva iPhone-Route <strong>Route</strong> -kortti. Vox.md siirtää turvallisen otoksen tallenteen mukana. Jos iPhone ei ole käytettävissä, pyydetty valinta jää odottamaan ja viimeksi vahvistettu reitti pysyy aktiivisena.</p>
+
+        <h3 id="watch-queue">Watch-tallennusten jono iPhonella</h3>
+        <p>iPhonen jono näyttää tallennusajan, keston, reitin, käsittelytilan ja toimitustoiminnot. Epäonnistuneita kohteita voi yrittää uudelleen, niille voi määrittää toisen reitin, ne voi hylätä tai tallentaa ilman litteraattia. Hylkääminen poistaa säilytetyn äänen ja jonossa olevan toimituksen.</p>
+
+        <h3 id="watch-recording-only">Vain äänitys -tuloste</h3>
+        <ul>
+          <li>Aseta reitin Tulosteeksi <strong>Vain äänitys</strong> kopioidaksesi M4A-äänen Tiedostot-kansioon ilman litterointia, tekoälykäsittelyä tai litterointikiintiön käyttöä.</li>
+          <li>Oletustiedostonimimalli on <code>recording-{timestamp}-{id8}</code>.</li>
+          <li>Valitse tallennuskansio kerran iPhonella ennen reitin käyttöä.</li>
+          <li>iOS voi viivästyttää taustatoimitusta. Vox.md:n pakkolopetus estää toimituksen, kunnes sovellus avataan uudelleen.</li>
+        </ul>
+
+        <h3 id="watch-complication">Komplikaatio ja widget</h3>
+        <p>Kohta <strong>Tallenna äänimuistiinpano</strong> komplikaatio tukee pyöreää, suorakulmaista, rivinsisäistä ja kulmaperhettä. Se avaa tai kytkee paikallisen Watch-tallennuksen ja näyttää ajastimen tai tilasta riippuvat tekstit.</p>
+      </section>
+
+      <section class="docs-section" id="mac">
+        <div class="docs-section-label">08 / Macin kumppani</div>
+        <h2>Käytä samaa tallennusjärjestelmää macOS:ltä</h2>
+        <p>Mac-sovelluksessa on Tallennus-, Kirjasto- ja Asetukset-kohteet, ja se jakaa iOS:n käyttämän paikallisen mallin, reitin, viennin ja uudelleenyrityksen arkkitehtuurin.</p>
+
+        <h3 id="mac-workspace">Tallennustyötila</h3>
+        <ul>
+          <li>Kirjoita ja muokkaa Markdownia, liitä tai vedä ja pudota tiedostoja, kuvia ja ääntä.</li>
+          <li>Käytä kamerasyötettä sisäänrakennetusta, ulkoisesta tai Continuity Camera -laitteesta.</li>
+          <li>Tuo skannaus tai PDF, tee luonnos hiirellä, ohjauslevyllä tai kytketyllä tabletilla ja lisää linkkejä, wikilinkkejä, eräpäiviä ja tekstimuunnoksia.</li>
+          <li>Tallenna käyttäen <strong>Lisää luonnokseen</strong> tai <strong>Lähetä heti</strong>; säilytä halutessasi ääni luonnostilassa.</li>
+          <li><strong>Tauko</strong> ja <strong>Jatka</strong> mikrofonitallenne tilariviltä. Keskeytetty ääni jätetään pois, joten yksi valmis muistiinpano voidaan tallentaa paloina. Palaveritallennusta ei voi keskeyttää.</li>
+          <li>Tuo ääni tai video paikalliseen litterointiin.</li>
+          <li>Lähetä tallennus painamalla Command-Return. Reitti, jossa Käytä nykyistä sijaintia on käytössä, pyytää yhden Macin alkuperäisen sijainnin Lähetettäessä tai tallennuksen pysäytyksessä, riippumatta siitä, onko metatietotuloste käytössä.</li>
+          <li>Kohteen asetusbanneri ja reittitarkastin näyttävät valitun reitin ratkaistun muistiinpanon ja sijoittelun.</li>
+        </ul>
+        <p>Vaiheittaiset asetukset löydät kohdasta <a href="/fi/blog/transcribe-audio-file-mac/">litteroi äänitiedosto Macilla paikallisesti Markdowniksi</a>, tai <a href="/fi/blog/record-audio-on-mac/">miten ääntä tallennetaan Macilla</a>.</p>
+
+        <h3 id="mac-meeting">Palaveritallennus erillisillä raidoilla</h3>
+        <p>Vaiheittaiset asetukset: <a href="/fi/blog/transcribe-meetings-mac-obsidian/">litteroi Macin palaverit paikallisesti Obsidianiin</a>.</p>
+        <p>Vaihda syöttötilan valitsin <strong>Mikrofoni</strong> – <strong>Palaveri</strong> tallentaaksesi, mitä sovellus toistaa Macillasi, ja oman mikrofonisi kahtena selkeästi erillisenä äänivirtana. Vox.md käyttää ScreenCaptureKitia yhden sovelluksen tilassa, joten valitset täsmälleen yhden sovelluksen eikä Vox.md itse koskaan tallennu.</p>
+        <ul>
+          <li>Tallennuksen aikana tilarivi näyttää live-järjestelmän ja mikrofonin tasomittarit, lähdekohtaisen tilan ja mahdolliset tallennusvaroitukset.</li>
+          <li>Molemmat raidat kirjoitetaan kestävinä paloina palautusmanifestin kanssa, joten keskeytys — pysäytetty virta, irrotettu mikrofoni tai pakotettu lopetus — viimeistellään turvallisesti ja palaveri voidaan silti litteroida. Keskeytyneet istunnot palautetaan automaattisesti, kun tallennusjono seuraavan kerran jatkuu.</li>
+          <li>Pysäytyksen jälkeen jokainen raita litteroidaan erikseen laitteella ja tulokset lomitetaan jaetulle aikajanalle: mikrofonisi näkyy nimellä <strong>Sinä</strong>, ja sovelluksen raita on merkitty etäpuhujaksi. Valinnainen puhujantunnistus voi erottaa useita etääänsiä toisistaan.</li>
+          <li>Molempien raitojen toistomiksaus säilytetään tallenteen äänenä, ja valmis litteraatti noudattaa Routea, Lisää luonnokseen tai Lähetä heti -valintaa ja leikepöytäasetuksia kuten mikä tahansa muu tallenne.</li>
+        </ul>
+
+        <h3 id="mac-keybinds">Yleiset pikanäppäimet</h3>
+        <p>Vaiheittaiset asetukset löydät kohdasta <a href="/fi/blog/dictation-on-mac/">sanele Macilla yksityisesti paikallisella vaihtoehdolla</a>.</p>
+        <p>Kohdassa Asetukset → Global Keybinds voit määrittää pikanäppäimiä toiminnoille <strong>Litteroi leikepöydälle</strong>, <strong>Valittu Route</strong>, tai mikä tahansa käytössä oleva reitti. Pikanäppäimet ovat oletuksena pois päältä, vaativat muun kuin muokkausnäppäimen sekä Controlin, Optionin tai Commandin, voivat sisältää myös Shiftin ja hylkäävät ristiriidat. Lopeta tallennus painamalla aktiivista pikanäppäintä uudelleen.</p>
+        <div class="docs-callout docs-callout-neutral">
+          <p><strong>Litteroi leikepöydälle</strong> ei luo muistiinpanoa, Kirjasto-kohdetta eikä säilytettyä ääntä. Se on tarkoitettu nopeaan sanelemiseen mihin tahansa Mac-sovellukseen.</p>
+        </div>
+
+        <h3 id="mac-menu-bar">Valikkorivi ja sovelluksen näkyvyys</h3>
+        <ul>
+          <li>Näkyvyysvaihtoehdot ovat <strong>Dock + valikkorivi</strong> (oletus), <strong>Vain valikkorivi</strong>, <strong>Vain Dock</strong>, ja <strong>Piilotettu</strong>.</li>
+          <li>Valikkorivi raportoi tallennuksen, litteroinnin ja viennin tilan.</li>
+          <li>Valikkotoimintoja ovat Aloita tallennus, Pysäytä + litteroi, Tuo ääni…, Kopioi viimeisin litteraatti, Näytä viimeisin vienti, Reitin valinta, Näytä tallennus, Näytä kirjasto, Näytä datakansio ja Lopeta Vox.md.</li>
+          <li>Paina Control-B Mac-sovelluksessa näyttääksesi näppäinvihjeet napsautettavien hallintojen päällä.</li>
+        </ul>
+
+        <h3 id="mac-history">Macin historia ja mallit</h3>
+        <p>Hae, lataa uudelleen, tyhjennä, kopioi tai poista paikallinen historia; avaa siivotun ja raa&#x27;an litteraatin tiedot; ja näytä toimitettu muistiinpano Finderissa. Mallit-näyttö lataa, valitsee ja poistaa Whisper- tai Parakeet-malleja ja vaihtaa litterointikieltä. Whisper käyttää Metal-kiihdytystä tuetuilla Maceilla.</p>
+      </section>
+
+      <section class="docs-section" id="history-settings">
+        <div class="docs-section-label">09 / Kirjasto, asetukset ja yksityisyys</div>
+        <h2>Palauta työ, hallitse paikallista dataa ja avaa rajaton käyttö</h2>
+
+        <h3 id="history">Yhtenäinen kirjasto iOS:llä</h3>
+        <ul>
+          <li>Kirjasto yhdistää paikalliset äänilitteraatit ja tallennuksen toimitustietueet yhteen haettavaan luetteloon.</li>
+          <li>Hae raakatekstistä, siivotusta tekstistä, otsikoista, tunnisteista ja luokista; päivitä vetämällä.</li>
+          <li>Kopioi siivottu tai raaka litteraattiteksti, muokkaa litteraatin metatietoja ja tekstiä tai vie Markdown-kopio jakovalikon kautta.</li>
+          <li>Poista yksi litteraatti tai tyhjennä koko paikallinen historia. Historian tyhjentäminen ei poista Markdown-muistiinpanoja tai liitteitä, jotka on jo kirjoitettu kohteeseesi.</li>
+          <li>Yritä uudelleen jonossa olevia tallennuksia ja tarkastele karkeaa lähdettä, reittiä, kohdetta, muistiinpanon polkua, liitteiden määrää, aikaa, lopputulosta ja virheluokkaa.</li>
+          <li>Litteraatin muokkaukseen kuuluvat Otsikko, Tunnisteet, Luokka, Siivottu teksti ja Raaka litteraatti.</li>
+        </ul>
+
+        <h3 id="stats">Yksityiset toimintatilastot</h3>
+        <p>Avaa Asetukset → Toiminta → Tilastot nähdäksesi käyttösi elinikäisen yleiskatsauksen: tallenteiden ja tallennusten kokonaismäärä, tallennettu kesto ja liitteiden määrä sekä viimeisen seitsemän päivän kaavio ja erittely siitä, mistä tallennukset tulivat (sovellus, näppäimistö, jakovalikko, widgetit, Oikotiet, Apple Watch, Mac, syvälinkit, tiedostotuonti ja ääni).</p>
+        <ul>
+          <li>Tilastot laskevat vain toimitetut tallennukset; päivitä vetämällä uuden toiminnan jälkeen.</li>
+          <li>Kirjanpito pysyy laitteellasi eikä tallenna tallennettua sisältöä, tiedostonimiä tai kohteita.</li>
+        </ul>
+
+        <h3 id="settings-map">Asetuskartta</h3>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Osio</th><th>Hallinnat</th></tr></thead>
+            <tbody>
+              <tr><td>Vox.md Unlimited</td><td>Tilauksen tila, osto-vaihtoehdot ja Palauta osto.</td></tr>
+              <tr><td>Mukauttaminen</td><td>Mallit; Reitit; Tallennuspalkin toimintojen näkyvyys ja järjestys.</td></tr>
+              <tr><td>Näppäimistö</td><td>Haptinen palaute.</td></tr>
+              <tr><td>Lukitusnäyttö</td><td>Live Activity -valvonta ja Lukitusnäytön äänityspainike.</td></tr>
+              <tr><td>Tietoa</td><td>Oletuslitterointi, Whisper, Parakeet, laitteella tapahtuva käsittely, yksityisyys, sovellusversio ja Apple Intelligencen saatavuus.</td></tr>
+              <tr><td>Palaute</td><td>Liity Isolated Tech Discordiin tai kirjoita diagnostinen palautesähköposti.</td></tr>
+              <tr><td>Virheenkorjaus</td><td>Näytä paikallinen virheenkorjausloki.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Julkaisutiedotteet voivat ilmestyä päivityksen jälkeen ja kuvata nykyisiä ominaisuuksia, kuten Watch-synkronointia, Macin yleisiä pikanäppäimiä, reittikuvakkeita, Lukitusnäytön hallintoja, reitityksen, ääni- ja jälkikäsittelysääntöjä.</p>
+
+        <h3 id="pricing-limits">Tilaukset ja hinnoittelu</h3>
+        <ul>
+          <li>iPhonella, iPadilla ja Macilla tallennus, litterointi, näppäimistösanelu, tuonnit ja tallennus vaativat Vox.md Unlimitedin. Ilman tilausta voit silti katsella, hakea, kopioida ja viedä olemassa olevaa historiaasi.</li>
+          <li>Valitse viikko- tai vuositilaus, johon kuuluu 7 päivän ilmainen kokeilu kelpaaville tileille, tai kertaluonteinen elinikäinen osto. Tilaukset uusiutuvat automaattisesti, kunnes ne peruutetaan Apple-tilisi asetuksissa. Elinikäisessä ei ole kokeilua eikä uusiutumista.</li>
+          <li>Yksilötilaukset kattavat Apple-tilisi. Perhetilaukset käyttävät Apple Perhekäyttöä, ja Yksilön elinikäisen oston omistajat voivat päivittää Perhetilaukseen.</li>
+          <li>Lokalisoitu App Store -hinta on ratkaiseva. Yhdysvaltain hinnat ovat 2,99 $ viikossa, 29,99 $ vuodessa tai 49,99 $ elinikäinen Yksilölle, ja 4,99 $ viikossa, 49,99 $ vuodessa tai 99,99 $ elinikäinen Perheelle. Perhepäivitys on 49,99 $. Muut kaupat käyttävät ostovoimapariteettihinnoittelua.</li>
+          <li>Androidilla Google Play -versio sisältää 15 minuuttia paikallista litterointia ja 10 onnistunutta tallennustoimitusta ilmaiseksi, minkä jälkeen tarjolla on viikkotilaus (2,99 $) tai vuositilaus (29,99 $) 7 päivän ilmaisella kokeilulla kelpaaville tileille tai elinikäinen osto (49,99 $). Äänilitteraatti, joka on jo veloitettu litterointiajasta, ei käytä lisäksi tallennustoimitusta, eivätkä epäonnistuneet kirjoitukset ja idempotentit uudelleenyritykset käytä sitä.</li>
+          <li>Palauta osto palauttaa kelvollisen oston. Käyttäjät, joilla on aiemmat oikeuttavat maksulliset versiot, saavat rajattoman käytön siirtymäetuna.</li>
+        </ul>
+
+        <h3 id="privacy-data">Mikä pysyy paikallisena</h3>
+        <div class="docs-feature-grid docs-feature-grid-three">
+          <div><strong>Tallennussisältö</strong><p>Luonnoksia, tekstiä, linkkejä, mallipohjia, reittejä, liitteitä, ääntä, tekstintunnistusta ja litteraatteja ei lähetetä Vox.md-palvelimille.</p></div>
+          <div><strong>Käsittely</strong><p>Apple Speech, Whisper, Parakeet, Vision-tekstintunnistus ja tuettu Apple Intelligence -käsittely toimivat laitteella.</p></div>
+          <div><strong>Kohteesi</strong><p>Valmiit tiedostot menevät vain valitsemaasi kansioon. Kolmannen osapuolen tiedostopalveluntarjoaja voi synkronoida ne omilla ehdoillaan.</p></div>
+        </div>
+        <ul>
+          <li>Onnistuneen toimituksen jälkeen palautettavista tallennuspyynnöistä tulee sisällöttömiä kuitteja, ja valmiit Watch-jonon kohteet säilyttävät vain karkeat päättyneen toimituksen kentät. Kumpikaan ei säilytä koordinaatteja, nimiä, palveluntarjoajan URL-osoitteita, sijaintimallipohjia tai reittisisältöä.</li>
+          <li>Valmis tallennushistoria tallentaa toimituksen metatiedot, ei muistiinpanotekstiä, URL-osoitteita, koordinaatteja, sijaintinimiä tai mallipohjia, kirjanmerkkejä, absoluuttisia polkuja tai liitteiden tiedostonimiä.</li>
+          <li>Odottavat ja epäonnistuneet kohteet säilyttävät vain paikalliseen palautukseen tarvittavan, mikä voi sisältää reittiotoksen ja sen jo yksityisyyden mukaan säädetyn sijainnin tai ei-saatavuustuloksen.</li>
+          <li>Tuotannon käyttöönoton analytiikka on oletuksena pois käytöstä. Sovellus ei sisällä kolmannen osapuolen analytiikka-SDK:ta, mainosverkkoa tai sovellusten välistä seurantaa.</li>
+          <li>Kirjoitusikkuna hakee välimuistissa olevia innoittavia lainauksia ZenQuotesista lähettämättä luonnoksen sisältöä tai tunnisteita.</li>
+        </ul>
+        <p>Täydelliset tiedot tietojen käsittelystä, säilytyksestä ja kolmannen osapuolen palveluista löydät kohdasta <a href="/fi/privacy">Tietosuojakäytäntö</a>.</p>
+      </section>
+
+      <section class="docs-section" id="troubleshooting">
+        <div class="docs-section-label">10 / Vianmääritys</div>
+        <h2>Yleiset asennus- ja toimitusongelmat</h2>
+        <div class="docs-troubleshooting">
+          <details open>
+            <summary>Tallennus ei voi lähettää</summary>
+            <p>Avaa Kohde-hallinta ja määritä valittu Route. Jos kansio siirrettiin tai käyttöoikeus vanheni, valitse vault/kansio uudelleen. Jonossa oleva työ pysyy saatavilla Kirjastossa.</p>
+          </details>
+          <details>
+            <summary>Näppäimistö sanoo Ota käyttöön täysi käyttöoikeus</summary>
+            <p>Avaa iOS-asetukset → Yleiset → Näppäimistö → Näppäimistöt → Vox.md ja ota käyttöön Salli täysi käyttöoikeus. Palaa sovellukseen kerran, jotta Vox.md voi jatkaa jaettua kuuntelutyönkulkua.</p>
+          </details>
+          <details>
+            <summary>Automaattinen ei ole käytettävissä</summary>
+            <p>Automaattinen Apple Speech vaatii tuetun iOS 26 -laitteen ja kielen. Valitse ja lataa Whisper- tai Parakeet-malli ja valitse se sitten nimenomaisesti tai palaa Automaattiseen, jotta se voi toimia käyttäjän hyväksymänä varamallina.</p>
+          </details>
+          <details>
+            <summary>Litterointi epäonnistui</summary>
+            <p>Varmista, että valittu malli on ladattu kokonaan ja kieli on sopiva. Vox.md säilyttää palautettavissa olevan lähdeäänen mahdollisuuksien mukaan, jotta voit valita toisen mallin ja yrittää uudelleen.</p>
+          </details>
+          <details>
+            <summary>Otsikkoreitti epäonnistuu</summary>
+            <p>Muokkaa reitin kohdetta ja vahvista otsikon teksti ja taso. Valitse Luo otsikko, jos toimituksen pitäisi luoda puuttuva otsikko pysähtymisen sijaan.</p>
+          </details>
+          <details>
+            <summary>Watch-tallenne on jonossa</summary>
+            <p>Avaa Vox.md iPhonella ja avaa sitten Watch-tallenteet. Päivitä tai yritä uudelleen, valitse kelvollinen reitti pyydettäessä ja pidä sovellus asennettuna ja käytettävissä taustasiirtoa varten. Pakkolopetus estää taustatoimituksen, kunnes sovellus avataan uudelleen.</p>
+          </details>
+          <details>
+            <summary><code>{location}</code> piirtyy tyhjänä</summary>
+            <p>Ota Käytä nykyistä sijaintia käyttöön toimittavalle reitille; havaituille merkinnän etuliitteille, jälkiliitteille ja uudelleenkäytettäville merkintämallipohjille kirjoitusikkunan yhden napautuksen korjaus tekee tämän ottamatta metatietoja käyttöön. Live-vaultin mallipohjatiedostot vaativat manuaalisen reittiasetuksen. Jos lupa ei ole saatavilla tai tallennus jatkuu ilman sijaintia, tunniste tarkoituksella piirtyy tyhjänä. Katso <a href="/fi/docs/location/">täydellinen sijaintiopas</a>.</p>
+          </details>
+          <details>
+            <summary>Reitin sijainti ei ole saatavilla</summary>
+            <p>Käytä Yritä uudelleen -toimintoa vain, kun vielä ratkaiset alkuperäistä vuorovaikutteista Lähetystä. Voit sen sijaan peruuttaa, lähettää kerran ilman sijaintia tai lähettää aina ilman sijaintia kyseiselle reitille. Nollaa tallennettu valinta reitin Sijainti-asetuksissa. Jonossa oleva valvomaton pyyntö säilyttää alkuperäisen ei-saatavuustuloksensa eikä hae uudempaa sijaintia.</p>
+          </details>
+        </div>
+        <div class="docs-callout docs-support-callout">
+          <strong>Edelleen jumissa?</strong>
+          <p>Avaa Asetukset → Näytä virheenkorjausloki ja käytä sitten Lähetä palaute, jotta sovellusversio, alusta, käyttöjärjestelmä ja laitetiedot voidaan sisällyttää. Voit myös liittyä <a href="https://discord.gg/RaQYS4t6gn">Isolated Tech Discord</a>.</p>
+        </div>
+      </section>
+    </article>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/fi/developers">Kehittäjät</a></li>
+        <li><a href="/fi/about">Tietoa</a></li>
+        <li><a href="/fi/contact">Yhteystiedot</a></li>
+        <li><a href="/fi/">Etusivu</a></li>
+        <li><a href="/fi/docs/" aria-current="page">Dokumentaatio</a></li>
+        <li><a href="/fi/blog/">Blogi</a></li>
+        <li><a href="/fi/privacy">Yksityisyys</a></li>
+        <li><a href="/fi/terms">Ehdot</a></li>
+        <li><a href="/llms.txt">llms.txt</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Tuki</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_60877eba17c1">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Täydellinen ominaisuusdokumentaatio · Paikallinen ensin -tallennus.</div>
+    </div>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/docs/" lang="en" hreflang="en">English</a></li><li><a href="/ar/docs/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/docs/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/docs/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/docs/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/docs/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/docs/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/docs/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/docs/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/docs/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/docs/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/docs/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/docs/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/docs/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/docs/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/docs/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/docs/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/docs/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/docs/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/docs/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/docs/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/docs/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/docs/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/docs/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+
+<script src="/site.js" defer></script>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  function checkAnalyticsGate() {
+    fetch('https://img-host.costream.workers.dev/analytics-gate', {
+      cache: 'no-store',
+      priority: 'low',
+      mode: 'cors',
+      credentials: 'omit'
+    })
+      .then(function (response) {
+        return response.ok ? response.json() : { track: false };
+      })
+      .then(function (gate) {
+        if (gate && gate.track) {
+          loadCloudflareBeacon();
+        }
+      })
+      .catch(function () {
+        // Fail closed so excluded IPs are not accidentally tracked.
+      });
+  }
+
+  // Analytics must not compete with the content visitors came to read.
+  function scheduleAnalytics() {
+    requestAnimationFrame(function () {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(checkAnalyticsGate, { timeout: 2000 });
+      } else {
+        setTimeout(checkAnalyticsGate, 0);
+      }
+    });
+  }
+
+  if (document.readyState === 'complete') {
+    scheduleAnalytics();
+  } else {
+    window.addEventListener('load', scheduleAnalytics, { once: true });
+  }
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
