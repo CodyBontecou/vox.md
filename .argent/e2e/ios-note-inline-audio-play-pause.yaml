@@ -23,6 +23,11 @@ requires:
 steps:
   - echo: Launch Vox.md (DEBUG) with Voice memo open. Expect the audio card with
       its play button and the slider at 0%
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:

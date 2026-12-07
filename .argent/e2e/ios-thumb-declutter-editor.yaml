@@ -32,6 +32,11 @@ steps:
   - echo: Launch Vox.md (DEBUG) with the demo vault, thumb layout, rail on the
       right. Expect the open note with no mode line, Aa first in the rail and
       no path line or Saved status (#403)
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:

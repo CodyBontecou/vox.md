@@ -22,6 +22,11 @@ steps:
   - echo: Launch with the demo vault, Voice memo open (Play joins the rail), a Watch
       recording needing attention, rail on the left. Expect every route tile
       whole and the rail layout check clean
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:

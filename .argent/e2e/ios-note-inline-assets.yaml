@@ -28,6 +28,11 @@ steps:
   - echo: Launch Vox.md (DEBUG) with the Site visit note open. Expect the
       frontmatter place as a map under Properties, the Ferry Building link as
       a map, a PDF file card and the image card
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:
