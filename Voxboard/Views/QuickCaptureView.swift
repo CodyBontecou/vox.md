@@ -296,6 +296,7 @@ struct QuickCaptureView: View {
                 floatingChromeHeightChanged: { height in
                     if abs(floatingChromeHeight - height) > 0.5 { floatingChromeHeight = height }
                 },
+                floatingChromeSolidEdge: !usesThumbLayout,
                 controlsOverlapNote: controlsAreGlass,
                 controlsHeightChanged: { controlsHeight = $0 },
                 // Thumb layout: the rail spans the editor, the attachments and
@@ -4005,6 +4006,7 @@ struct QuickCaptureView: View {
             reloadFlows()
             // Returning from Settings may have changed folder access.
             refreshVaultReachability()
+            Task { await viewModel.renewStaleFolderAccess() }
             Task { await refreshPendingCaptureCount() }
             Task { await viewModel.liveNoteSceneDidBecomeActive() }
         }
