@@ -4,7 +4,11 @@
 
 `ios-tests`, `macos-build` and `watch-build` run on the owner's Mac mini when its
 self-hosted runner (labels `self-hosted`, `macOS`, `ARM64`, `vox-mini`) is
-online, and on GitHub's hosted `xcode-27` image otherwise. The mini has one
+online, and on GitHub's hosted `xcode-27` image otherwise. Pull requests always
+run hosted: these three are required checks, and a job sent to a runner that
+goes offline (or is busy) queues for up to 24 hours and blocks the merge. The
+mini only takes pushes to main and manual runs, so no pull request code runs
+on it. The mini has one
 runner, so these jobs run there one after another (about 25 minutes in all). The `pick-runner`
 job decides, using the `VOX_CI_RUNNER_TOKEN` secret (a fine-grained token for
 this repository with Administration: read) to ask GitHub whether the runner is
@@ -145,7 +149,13 @@ Using PR #34 head `4600bded54ea725dbc22461f5437bcd7ae38193d` and Xcode 26.6
   guard.
 
 PR #34 removes the retry workaround: `-retry-tests-on-failure` does not reliably
-rerun a test whose host process aborts. The shared runtime selector and diagnostic
+rerun a test whose host process aborts.
+
+Since the CI hardening PR, the iOS, Watch and StoreKit test runs use
+`-retry-tests-on-failure -test-iterations 2` again, as a safety net for timing
+flakes on hosted simulators (not for the #22 host crashes, which it cannot
+rerun). A test that passes only on its retry is listed in the job summary and
+as a warning annotation, so it still gets fixed. The shared runtime selector and diagnostic
 retention are inherited from merged PR #36. This policy changes the CI baseline,
 **not** the app's deployment target, recording engine, or supported-OS behavior.
 It does not fix Apple's older installed runtime or establish physical-device

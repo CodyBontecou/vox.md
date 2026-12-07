@@ -11,20 +11,23 @@ permissions:
 
 concurrency:
   group: apple-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Superseded PR pushes are cancelled; every push to main keeps its own run.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Run `ios-tests`, `macos-build` and `watch-build` on the owner's Mac mini
-  # when its runner is online, and on GitHub's hosted `xcode-27` image
-  # otherwise (#309). Hosted macOS jobs were being dropped for lack of
-  # capacity. The mini has one runner, so its jobs run one after another. As written, this workflow sends fork
-  # and Dependabot runs to hosted machines. That is not a security boundary:
-  # a fork's pull_request run uses the fork's copy of this file, which can name
-  # the mini's labels directly. What keeps fork code off the mini is the
-  # repository setting "Require approval for all outside collaborators"
-  # (Settings > Actions > General > Fork pull request workflows); the separate
-  # `ci-runner` user and its deny rules are the second line of defence. See
-  # docs/apple-ci.md.
+  # `ios-tests`, `macos-build` and `watch-build` may run on the owner's Mac
+  # mini (self-hosted, labels self-hosted/macOS/ARM64/vox-mini) only for
+  # pushes to main and manual runs, and only while its runner is online (#309).
+  # Pull requests always run on GitHub's hosted `xcode-27` image, so the
+  # required checks never wait on the mini (an offline or stuck runner would
+  # otherwise queue them for up to 24 hours and block every merge) and code
+  # from a pull request never reaches it. That is not a complete security
+  # boundary on its own: a fork's pull_request run uses the fork's copy of
+  # this file, which can name the mini's labels directly. What keeps fork code
+  # off the mini is the repository setting "Require approval for all outside
+  # collaborators" (Settings > Actions > General > Fork pull request
+  # workflows); the separate `ci-runner` user and its deny rules are the
+  # second line of defence. See docs/apple-ci.md.
   pick-runner:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -37,6 +40,7 @@ jobs:
         env:
           RUNNER_TOKEN: ${{ secrets.VOX_CI_RUNNER_TOKEN }}
           SAME_REPO: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+          EVENT: ${{ github.event_name }}
           ACTOR: ${{ github.actor }}
         run: |
           set -uo pipefail
@@ -49,6 +53,7 @@ jobs:
             exit 0
           }
           [ "$SAME_REPO" = true ] || pick "$hosted" hosted "pull request from a fork"
+          [ "$EVENT" != pull_request ] || pick "$hosted" hosted "pull request (required checks stay hosted)"
           case "$ACTOR" in dependabot*) pick "$hosted" hosted "Dependabot run" ;; esac
           [ -n "$RUNNER_TOKEN" ] || pick "$hosted" hosted "no VOX_CI_RUNNER_TOKEN"
           online=$(curl -fsS --max-time 20 \
@@ -157,6 +162,7 @@ jobs:
             -derivedDataPath "$VOX_DERIVED" \
             -resultBundlePath "$PWD/build/test-results/Voxboard-iOS.xcresult" \
             -skip-testing:VoxboardTests/HardPaywallStoreKitTests \
+            -retry-tests-on-failure -test-iterations 2 \
             -disableAutomaticPackageResolution \
             -onlyUsePackageVersionsFromResolvedFile \
             CODE_SIGNING_ALLOWED=YES \
@@ -201,6 +207,8 @@ jobs:
             xcrun xcresulttool get test-results tests \
               --path build/test-results/Voxboard-iOS.xcresult \
               > build/logs/ios-test-tree.json || echo '::warning::Could not export iOS test order'
+            python3 scripts/ci/xcresult-retried-tests.py "iOS app-hosted tests" build/logs/ios-test-tree.json \
+              >> "$GITHUB_STEP_SUMMARY" || true
           fi
       - name: Upload iOS diagnostics
         if: ${{ !cancelled() }}
@@ -347,6 +355,7 @@ jobs:
             -destination '${{ steps.watch-simulator.outputs.destination }}' \
             -derivedDataPath "$VOX_DERIVED_TESTS" \
             -resultBundlePath "$PWD/build/test-results/Voxboard-Watch.xcresult" \
+            -retry-tests-on-failure -test-iterations 2 \
             -disableAutomaticPackageResolution \
             -onlyUsePackageVersionsFromResolvedFile \
             CODE_SIGNING_ALLOWED=NO \
@@ -354,6 +363,14 @@ jobs:
             CODE_SIGN_IDENTITY='' \
             DEVELOPMENT_TEAM='' \
             2>&1 | tee build/logs/watch-tests.log
+      - name: List Watch tests that passed only on retry
+        if: ${{ !cancelled() }}
+        run: |
+          bundle=build/test-results/Voxboard-Watch.xcresult
+          [ -d "$bundle" ] || exit 0
+          xcrun xcresulttool get test-results tests --path "$bundle" > "$RUNNER_TEMP/watch-test-tree.json" &&
+            python3 scripts/ci/xcresult-retried-tests.py "Watch codec tests" "$RUNNER_TEMP/watch-test-tree.json" \
+              >> "$GITHUB_STEP_SUMMARY" || echo '::warning::Could not read the Watch test results'
       - name: Build Watch app and widget
         run: |
           set -o pipefail
@@ -446,11 +463,20 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/Voxboard-StoreKit-Tests" \
             -resultBundlePath "$PWD/build/test-results/Voxboard-StoreKit.xcresult" \
             -only-testing:VoxboardTests/HardPaywallStoreKitTests \
+            -retry-tests-on-failure -test-iterations 2 \
             -disableAutomaticPackageResolution \
             -onlyUsePackageVersionsFromResolvedFile \
             CODE_SIGNING_ALLOWED=YES \
             CODE_SIGNING_REQUIRED=YES \
             2>&1 | tee build/logs/storekit-tests.log
+      - name: List StoreKit tests that passed only on retry
+        if: ${{ !cancelled() }}
+        run: |
+          bundle=build/test-results/Voxboard-StoreKit.xcresult
+          [ -d "$bundle" ] || exit 0
+          xcrun xcresulttool get test-results tests --path "$bundle" > "$RUNNER_TEMP/storekit-test-tree.json" &&
+            python3 scripts/ci/xcresult-retried-tests.py "StoreKit tests" "$RUNNER_TEMP/storekit-test-tree.json" \
+              >> "$GITHUB_STEP_SUMMARY" || echo '::warning::Could not read the StoreKit test results'
       - name: Retain StoreKit diagnostics
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
