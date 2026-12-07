@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="da" dir="ltr" data-search-section="Sektion" data-search-guide="Vejledning" data-search-empty="Ingen resultater for “{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian Templater-snydeark: opsætning, syntaks og færdige eksempler | Vox.md</title>
+  <meta name="description" content="Sådan sætter du Obsidian-pluginet Templater op, hvad &lt;% %&gt; og &lt;%* %&gt; betyder, et snydeark med de kommandoer, folk bruger, otte færdige skabeloner med deres output samt Templater vs. kerne-Templates.">
+  <link rel="canonical" href="https://vox.isolated.tech/da/blog/obsidian-templater/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation til sprogmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian Templater-snydeark: opsætning, syntaks og eksempler klar til kopiering">
+  <meta property="og:description" content="Sådan sætter du Obsidian-pluginet Templater op, hvad &lt;% %&gt; og &lt;%* %&gt; betyder, et snydeark med de kommandoer, folk bruger, otte færdige skabeloner med deres output samt Templater vs. kerne-Templates.">
+  <meta property="og:url" content="https://vox.isolated.tech/da/blog/obsidian-templater/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-11-28">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian Templater-snydeark: opsætning, syntaks og eksempler klar til kopiering">
+  <meta name="twitter:description" content="Sådan sætter du Obsidian-pluginet Templater op, hvad &lt;% %&gt; og &lt;%* %&gt; betyder, et snydeark med de kommandoer, folk bruger, otte færdige skabeloner med deres output samt Templater vs. kerne-Templates.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidian Templater-snydeark: opsætning, syntaks og eksempler klar til kopiering",
+  "description": "Sådan sætter du Obsidian-pluginet Templater op, hvad \u003c% %> og \u003c%* %> betyder, et snydeark med de kommandoer, folk bruger, otte færdige skabeloner med deres output samt Templater vs. kerne-Templates.",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-11-28",
+  "dateModified": "2026-11-28",
+  "mainEntityOfPage": "https://vox.isolated.tech/da/blog/obsidian-templater/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "da",
+  "name": "Obsidian Templater-snydeark: opsætning, syntaks og færdige eksempler | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/da/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/da/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian Templater-snydeark: opsætning, syntaks og eksempler klar til kopiering",
+      "item": "https://vox.isolated.tech/da/blog/obsidian-templater/"
+    }
+  ],
+  "inLanguage": "da",
+  "name": "Obsidian Templater-snydeark: opsætning, syntaks og færdige eksempler | Vox.md",
+  "description": "Sådan sætter du Obsidian-pluginet Templater op, hvad \u003c% %> og \u003c%* %> betyder, et snydeark med de kommandoer, folk bruger, otte færdige skabeloner med deres output samt Templater vs. kerne-Templates."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-templater/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-templater/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/obsidian-templater/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-templater/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-templater/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/obsidian-templater/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-templater/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-templater/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-templater/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-templater/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-templater/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-templater/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-templater/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-templater/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-templater/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-templater/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-templater/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-templater/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-templater/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-templater/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Gå til guiden</a>
+<nav aria-label="Primær navigation">
+  <div class="nav-inner">
+    <a href="/da/" class="logo" aria-label="Vox.md forside">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/da/#how">Sådan virker det</a></li>
+      <li><a href="/da/docs/">Dokumentation</a></li>
+      <li><a href="/da/blog/">Guider</a></li>
+      <li><a href="/da/compare/">Sammenlign</a></li>
+      <li><a href="/da/privacy">Privatliv</a></li>
+      <li><a href="/da/terms">Vilkår</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_da_b49036d26c5d">Hent Vox.md</a>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/obsidian-templater/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-templater/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-templater/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-templater/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/obsidian-templater/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-templater/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-templater/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/obsidian-templater/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-templater/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-templater/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-templater/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-templater/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-templater/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-templater/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-templater/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-templater/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-templater/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-templater/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-templater/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-templater/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-templater/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-templater/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-templater/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-templater/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-templater/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · Templater · Vejledning</div>
+        <h1 class="hero-title">Obsidian Templater-snydeark: opsætning, syntaks og eksempler klar til kopiering</h1>
+        <p class="hero-subtitle">Installér og konfigurér Templater, læs dens syntaks, og kopiér otte skabeloner kontrolleret mod dokumentationen til daglige noter, mødenoter, ugenoter og andre noter.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om denne guide">
+        <dl>
+          <div><dt>Af</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Opdateret</dt><dd><time datetime="2026-11-28">28. november 2026</time></dd></div>
+          <div><dt>Kræver</dt><dd>Obsidian med community-pluginet Templater. Valgfrit: Vox.md til iPhone, iPad eller Mac for at føje optagelser til de noter, dine skabeloner opretter.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian Templater-snydeark: opsætning, syntaks og eksempler klar til kopiering">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Det korte svar</div>
+        <p><strong>Templater</strong> er et community-plugin til Obsidian, adskilt fra kernepluginet Templates. Det har to slags tags: <code>&lt;% %&gt;</code> indsætter resultatet af et udtryk, og <code>&lt;%* %&gt;</code> kører JavaScript. Tre indstillinger forårsager de fleste problemer: <strong><code>Template folder location</code></strong>, <strong><code>Trigger Templater on new file creation</code></strong>og mappeskabeloner. Hvis en note stadig viser rå <code>&lt;% %&gt;</code> -tekst, har Templater ikke behandlet den.</p>
+      </div>
+      <p>Denne side følger den officielle <a href="https://silentvoid13.github.io/Templater/introduction.html" target="_blank" rel="noopener">Templater-dokumentation</a>. Hver funktion, hvert argument og hver indstilling nedenfor er noget, som dokumentationen oplister. Datoerne i eksemplerne forudsætter en note oprettet den 2026-11-28.</p>
+      <nav class="toc" aria-label="I denne guide"><div class="toc-title">I denne guide</div><ol>
+        <li><a href="#install">Installér og opsæt pluginet</a></li>
+        <li><a href="#syntax">Tags og syntaks</a></li>
+        <li><a href="#cheat-sheet">Snydeark</a></li>
+        <li><a href="#examples">Otte færdige eksempler</a></li>
+        <li><a href="#core-vs-templater">Core Templates eller Templater</a></li>
+        <li><a href="#troubleshooting">Fejlfinding</a></li>
+        <li><a href="#capture">Føj optagelser til Templater-noter fra iPhone eller Mac</a></li>
+        <li><a href="#faq">Spørgsmål</a></li>
+      </ol></nav>
+
+      <h2 id="install">1. Installér og opsæt pluginet</h2>
+      <p>Installér Templater fra Community plugins i Obsidians indstillinger, og slå det til. <a href="https://github.com/SilentVoid13/Templater" target="_blank" rel="noopener">Templater-repositoriet</a> linker til den fulde dokumentation. Åbn derefter pluginets indstillinger; <a href="https://silentvoid13.github.io/Templater/settings.html" target="_blank" rel="noopener">indstillingssiden</a> beskriver hver indstilling.</p>
+      <ol>
+        <li><strong><code>Template folder location</code>.</strong> Templater henter sine skabeloner fra denne mappe. Læg dine skabelonfiler der, f.eks. i en mappe kaldet <code>Templates</code>.</li>
+        <li><strong><code>Trigger Templater on new file creation</code>.</strong> Når den er slået til, behandler Templater kommandoerne i nye filer. Uden den beholder en ny note sin <code>&lt;% %&gt;</code> -tekst, indtil du selv indsætter en skabelon. Dokumentationen advarer om, at det kan være farligt med usikkert indhold, så se <a href="#troubleshooting">sikkerhed</a>.</li>
+        <li><strong><code>Template matching mode</code>.</strong> Mulighederne er None, Folder templates og File regex templates. Med <strong><code>Folder templates</code></strong> knytter du en mappe til en skabelonfil, så hver ny note i den mappe får skabelonen. Når flere regler matcher, vinder den dybeste matchende mappe. <strong><code>Only trigger for files matching a template rule</code></strong> begrænser behandlingen til nye filer, der matcher en af dine regler.</li>
+        <li><strong><code>Automatic jump to cursor</code>.</strong> Kører cursor-kommandoen, efter en skabelon er indsat, hvilket er det, der gør <code>tp.file.cursor</code> nyttig (se <a href="#cursor">eksempel 6</a>).</li>
+      </ol>
+      <p>For at indsætte en skabelon i den aktuelle note, brug kommandoen <code>Templater: Open insert template modal</code> fra kommandopaletten.</p>
+
+      <h2 id="syntax">2. Tags og syntaks</h2>
+      <p>En Templater-kommando kræver et åbnende og et afsluttende tag <code>%&gt;</code>. Den <a href="https://silentvoid13.github.io/Templater/commands/overview.html" target="_blank" rel="noopener">kommandooversigten</a> oplister to slags, adskilt af det åbnende tag:</p>
+      <ul>
+        <li><code>&lt;% %&gt;</code> er en <strong>interpolationskommando</strong>. Den udskriver resultatet af udtrykket indeni, f.eks. <code>&lt;% tp.date.now() %&gt;</code>.</li>
+        <li><code>&lt;%* %&gt;</code> er en <strong>JavaScript-udførelseskommando</strong>. Den kører JavaScriptet indeni og udskriver som standard ingenting.</li>
+      </ul>
+      <pre class="guide-code"><code>&lt;% tp.date.now("YYYY-MM-DD") %&gt;
+
+&lt;%* const name = await tp.system.prompt("Name"); -%&gt;
+Hello &lt;% name %&gt;</code></pre>
+      <p>Inde i en udførelseskommando kan du bruge <code>tp</code> -objektet, variabler, du selv definerer, og globale objekter som <code>app</code> og <code>moment</code>. Nogle funktioner er asynkrone, så kald dem med <code>await</code>; siden <a href="https://silentvoid13.github.io/Templater/commands/execution-command.html" target="_blank" rel="noopener">om udførelseskommandoer</a> bemærker, at <code>tp.system.prompt()</code> og <code>tp.system.suggester()</code> har brug for <code>await</code> for at gemme deres værdi i en variabel.</p>
+      <p>Outputtet fra en udførelseskommando gemmes i en variabel med navnet <code>tR</code>. Føj til den for at skrive tekst fra JavaScript:</p>
+      <pre class="guide-code"><code>&lt;%* tR += "test" -%&gt;</code></pre>
+      <p>Det skriver <code>test</code> ind i noten.</p>
+      <p><strong>Kontrol af mellemrum.</strong> Som standard fjerner Templater ingen linjeskift, så udførelseskommandoer kan efterlade tomme linjer. Sæt et tegn på tagget for at trimme: <code>&lt;%-</code> trimmer ét linjeskift før kommandoen, <code>-%&gt;</code> trimmer ét linjeskift efter den, og en understregning (<code>&lt;%_</code> eller <code>_%&gt;</code>) trimmer alle mellemrum før eller efter. Se <a href="https://silentvoid13.github.io/Templater/commands/whitespace-control.html" target="_blank" rel="noopener">kontrol af mellemrum</a>.</p>
+      <pre class="guide-code"><code>&lt;%* if (tp.file.title.startsWith("Meeting")) { -%&gt;
+This is a meeting.
+&lt;%* } else { -%&gt;
+This is not a meeting.
+&lt;%* } -%&gt;</code></pre>
+      <p>Med <code>-%&gt;</code> på hvert udførelsestag får en note med titlen <code>Meeting notes</code> kun linjen <code>This is a meeting.</code>, uden tomme linjer omkring.</p>
+
+      <h2 id="cheat-sheet">3. Snydeark</h2>
+      <p>Det er de kommandoer, de fleste skabeloner bruger. Hver linker til sin dokumentationsside. Formatstrenge bruger Moment.js-tokens.</p>
+      <table class="docs-table">
+        <thead><tr><th>Kommando</th><th>Hvad den gør</th><th>Dokumentation</th></tr></thead>
+        <tbody>
+          <tr><td><code>tp.date.now(format, offset, reference, reference_format)</code></td><td>Dags dato. <code>format</code> er som standard <code>"YYYY-MM-DD"</code>. Et tal <code>offset</code> lægger dage til; en streng bruger ISO 8601-varighedsnotation, f.eks. <code>"P-1M"</code>. <code>reference</code> er en dato, der bruges i stedet for i dag, f.eks. notens titel, og <code>reference_format</code> er den dato’s format.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">datomodul</a></td></tr>
+          <tr><td><code>tp.date.tomorrow(format)</code><br><code>tp.date.yesterday(format)</code></td><td>Dato for i morgen eller i går. <code>format</code> er som standard <code>"YYYY-MM-DD"</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">datomodul</a></td></tr>
+          <tr><td><code>tp.date.weekday(format, weekday, reference, reference_format)</code></td><td>En ugedag i forhold til sprogområdets første ugedag. Med mandag som første dag er <code>0</code> mandag og <code>-7</code> er mandagen i den forrige uge.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">datomodul</a></td></tr>
+          <tr><td><code>tp.file.title</code></td><td>Filens titel.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">file-modulet</a></td></tr>
+          <tr><td><code>tp.file.creation_date(format)</code></td><td>Filens oprettelsesdato. <code>format</code> er som standard <code>"YYYY-MM-DD HH:mm"</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">file-modulet</a></td></tr>
+          <tr><td><code>tp.file.cursor(order)</code></td><td>Placerer markøren her, efter skabelonen er indsat. <code>order</code> angiver springrækkefølgen, og samme nummer to gange giver flere markører.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">file-modulet</a></td></tr>
+          <tr><td><code>tp.file.rename(new_title)</code></td><td>Omdøber filen og beholder dens filtypenavn. Brug <code>await</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">file-modulet</a></td></tr>
+          <tr><td><code>tp.file.move(new_path)</code></td><td>Flytter filen. Stien er relativ til vaulten, indeholder mappen og filnavnet og har intet filtypenavn. Brug <code>await</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">file-modulet</a></td></tr>
+          <tr><td><code>tp.file.include(include_link)</code></td><td>Indsætter en anden fil’s indhold, f.eks. <code>"[[MyFile]]"</code>. Skabeloner i det indsatte indhold bliver behandlet. Sektioner (<code>"[[MyFile#Section1]]"</code>) og blokke virker også. Brug <code>await</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">file-modulet</a></td></tr>
+          <tr><td><code>tp.system.prompt(prompt_text, default_value, throw_on_cancel, multiline, select_default_value)</code></td><td>Beder om tekst. Som standard returnerer den <code>null</code> hvis du annullerer; <code>throw_on_cancel</code> får den i stedet til at kaste en fejl. Brug <code>await</code> for at gemme svaret.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/system-module.html" target="_blank" rel="noopener">system-modulet</a></td></tr>
+          <tr><td><code>tp.system.suggester(text_items, items, throw_on_cancel, placeholder, limit, default_value)</code></td><td>Viser en liste at vælge fra. <code>text_items</code> er det, du ser, og <code>items</code> indeholder værdierne i samme rækkefølge. Brug <code>await</code> for at gemme valget.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/system-module.html" target="_blank" rel="noopener">system-modulet</a></td></tr>
+          <tr><td><code>tp.frontmatter.&lt;key&gt;</code></td><td>Værdien af en frontmatter-variabel i filen. For et navn med mellemrum, brug <code>tp.frontmatter["note type"]</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/frontmatter-module.html" target="_blank" rel="noopener">frontmatter-modulet</a></td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="examples">4. Otte færdige eksempler</h2>
+      <p>Hvert eksempel viser skabelonen og derefter, hvad den giver. Gem en skabelon som en fil i din skabelonmappe, eller brug den som mappeskabelon.</p>
+
+      <h3 id="daily">1. En daglig note med links til forrige og næste dag</h3>
+      <p>Navngiv noten med datoen, f.eks. <code>2026-11-28</code>. Datokommandoerne læser titlen som reference, så linkene passer til notens egen dag, selv hvis du opretter den en anden dag. Det sidste argument skal passe til dit filnavnsformat. <a href="/da/blog/obsidian-daily-note-template/">generatoren til skabelon for dagnoter</a> bygger en fyldigere version.</p>
+      <pre class="guide-code"><code>---
+date: &lt;% tp.file.title %&gt;
+---
+# &lt;% tp.date.now("dddd, MMMM D, YYYY", 0, tp.file.title, "YYYY-MM-DD") %&gt;
+
+[[&lt;% tp.date.now("YYYY-MM-DD", -1, tp.file.title, "YYYY-MM-DD") %&gt;]] | [[&lt;% tp.date.now("YYYY-MM-DD", 1, tp.file.title, "YYYY-MM-DD") %&gt;]]</code></pre>
+      <p>Output for en note med titlen <code>2026-11-28</code>:</p>
+      <pre class="guide-code"><code>---
+date: 2026-11-28
+---
+# Saturday, November 28, 2026
+
+[[2026-11-27]] | [[2026-11-29]]</code></pre>
+
+      <h3 id="meeting">2. En mødenote, der spørger efter deltagerne</h3>
+      <p>Templater spørger efter deltagerne, når skabelonen kører, og skriver svaret ind i egenskaberne. <a href="/da/blog/obsidian-meeting-notes-template/">generatoren til skabeloner for mødenoter</a> tilføjer sektioner til dagsorden og handlingspunkter.</p>
+      <pre class="guide-code"><code>&lt;%* const attendees = await tp.system.prompt("Attendees, separated by commas"); -%&gt;
+---
+date: &lt;% tp.date.now("YYYY-MM-DD") %&gt;
+attendees: &lt;% attendees %&gt;
+---
+# &lt;% tp.file.title %&gt;
+
+## Notes</code></pre>
+      <p>Output for en note med titlen <code>Design review</code>, med svaret <code>Ana, Ben</code>:</p>
+      <pre class="guide-code"><code>---
+date: 2026-11-28
+attendees: Ana, Ben
+---
+# Design review
+
+## Notes</code></pre>
+
+      <h3 id="rename-move">3. En note, der omdøber sig selv fra en prompt og flytter til en mappe</h3>
+      <p>Stierne er relative til vaulten, uden filtypenavn. Dette udkast flytter en ny note til <code>Projects</code>.</p>
+      <pre class="guide-code"><code>&lt;%* const name = await tp.system.prompt("Note name");
+await tp.file.rename(name);
+await tp.file.move("/Projects/" + name); -%&gt;
+# &lt;% name %&gt;</code></pre>
+      <p>Svaret <code>Project kickoff</code> giver en fil på <code>Projects/Project kickoff.md</code> med dette indhold:</p>
+      <pre class="guide-code"><code>Projects/Project kickoff.md
+
+# Project kickoff</code></pre>
+
+      <h3 id="suggester">4. En suggester til valg af notetype</h3>
+      <p>Den første liste er det, du ser, og den anden er den værdi, der gemmes. Værdien havner i en egenskab, du senere kan filtrere på.</p>
+      <pre class="guide-code"><code>&lt;%* const type = await tp.system.suggester(["Meeting", "Idea", "Book"], ["meeting", "idea", "book"]); -%&gt;
+---
+type: &lt;% type %&gt;
+---
+# &lt;% tp.file.title %&gt;</code></pre>
+      <p>Valget <strong><code>Idea</code></strong> i en ny note:</p>
+      <pre class="guide-code"><code>---
+type: idea
+---
+# Untitled</code></pre>
+
+      <h3 id="properties">5. Egenskaber, som Templater udfylder</h3>
+      <p>Templater skriver teksten ind i frontmatter, og Obsidian læser den som egenskaber. Sæt citationstegn om enhver linkværdi, som i <code>"[[Name]]"</code>. Se <a href="/da/blog/obsidian-properties-generator/">egenskabsgeneratoren</a> for gyldig YAML.</p>
+      <pre class="guide-code"><code>---
+created: &lt;% tp.date.now("YYYY-MM-DD") %&gt;
+title: &lt;% tp.file.title %&gt;
+status: draft
+---</code></pre>
+      <p>Output for en note med titlen <code>Reading list</code>:</p>
+      <pre class="guide-code"><code>---
+created: 2026-11-28
+title: Reading list
+status: draft
+---</code></pre>
+      <p>For at læse egenskaber, der allerede findes i en fil, brug <code>tp.frontmatter</code>:</p>
+      <pre class="guide-code"><code>---
+alias: Ana
+note type: person
+---
+&lt;% tp.frontmatter.alias %&gt; is a &lt;% tp.frontmatter["note type"] %&gt;.</code></pre>
+      <p>Hvilket giver:</p>
+      <pre class="guide-code"><code>---
+alias: Ana
+note type: person
+---
+Ana is a person.</code></pre>
+      <p>Når dine noter har disse egenskaber, kan du filtrere på dem med en base: <a href="/da/blog/obsidian-bases-generator/">Obsidian Bases-generator</a> bygger filtrene og visningerne.</p>
+
+      <h3 id="cursor">6. Placering af markøren</h3>
+      <p><code>tp.file.cursor</code> skriver ingen tekst. Den markerer, hvor markøren havner efter indsættelsen, og du flytter mellem markeringerne med den genvejstast, du indstiller i Obsidians indstillinger. Med <strong><code>Automatic jump to cursor</code></strong> slået til kører Templater cursor-kommandoen efter indsættelse af skabelonen.</p>
+      <pre class="guide-code"><code># &lt;% tp.file.title %&gt;
+
+## Summary
+&lt;% tp.file.cursor(1) %&gt;
+
+## Next steps
+&lt;% tp.file.cursor(2) %&gt;</code></pre>
+      <p>Output for en note med titlen <code>Weekly review</code>, med markøren (vist her som <code>|</code>) ved den første markering:</p>
+      <pre class="guide-code"><code># Weekly review
+
+## Summary
+|
+
+## Next steps</code></pre>
+
+      <h3 id="include">7. Et genbrugeligt uddrag med <code>tp.file.include</code></h3>
+      <p>Læg uddraget i sin egen note, her kaldet <code>Footer snippet</code>:</p>
+      <pre class="guide-code"><code>---
+Created on &lt;% tp.date.now("YYYY-MM-DD") %&gt;</code></pre>
+      <p>Indsæt det så i andre skabeloner. Skabeloner inde i det indsatte indhold bliver også behandlet.</p>
+      <pre class="guide-code"><code># &lt;% tp.file.title %&gt;
+
+&lt;% await tp.file.include("[[Footer snippet]]") %&gt;</code></pre>
+      <p>Output for en note med titlen <code>Project plan</code>:</p>
+      <pre class="guide-code"><code># Project plan
+
+---
+Created on 2026-11-28</code></pre>
+
+      <h3 id="weekly">8. En ugenote</h3>
+      <p>Navngiv noten med en vilkårlig dato i ugen, f.eks. <code>2026-11-28</code>. Med mandag som ugens første dag er <code>0</code> den uges mandag, og <code>-7</code> og <code>7</code> er mandagene før og efter.</p>
+      <pre class="guide-code"><code>---
+week_start: &lt;% tp.date.weekday("YYYY-MM-DD", 0, tp.file.title, "YYYY-MM-DD") %&gt;
+---
+# Week of &lt;% tp.date.weekday("YYYY-MM-DD", 0, tp.file.title, "YYYY-MM-DD") %&gt;
+
+Previous: [[&lt;% tp.date.weekday("YYYY-MM-DD", -7, tp.file.title, "YYYY-MM-DD") %&gt;]]
+Next: [[&lt;% tp.date.weekday("YYYY-MM-DD", 7, tp.file.title, "YYYY-MM-DD") %&gt;]]</code></pre>
+      <p>Output for en note med titlen <code>2026-11-28</code>:</p>
+      <pre class="guide-code"><code>---
+week_start: 2026-11-23
+---
+# Week of 2026-11-23
+
+Previous: [[2026-11-16]]
+Next: [[2026-11-30]]</code></pre>
+      <p>Ugedagsnummeret tælles fra dit sprogområdes første ugedag, så et andet sprogområde kan give en anden mandag.</p>
+
+      <h2 id="core-vs-templater">5. Kerne-Templates vs. Templater</h2>
+      <p>Kerne-Templates er det plugin, der følger med Obsidian. Dets <a href="https://obsidian.md/help/plugins/templates" target="_blank" rel="noopener">hjælpeside</a> dokumenterer variablerne <code>{{title}}</code>, <code>{{date}}</code> og <code>{{time}}</code>. Templater er et community-plugin med et større sprog.</p>
+      <table class="docs-table">
+        <thead><tr><th></th><th>Core Templates</th><th>Templater</th></tr></thead>
+        <tbody>
+          <tr><td>Dato-tokens</td><td><code>{{date}}</code> og <code>{{time}}</code>, med et Moment.js-format efter et kolon, f.eks. <code>{{date:YYYY-MM-DD}}</code></td><td><code>tp.date.now</code>, <code>tp.date.tomorrow</code>, <code>tp.date.yesterday</code> og <code>tp.date.weekday</code>, med Moment.js-formater</td></tr>
+          <tr><td>Forskydninger</td><td>Hjælpesiden dokumenterer ingen</td><td>Ja: et antal dage eller en ISO 8601-varighed samt en valgfri referencedato</td></tr>
+          <tr><td>Prompter</td><td>Hjælpesiden dokumenterer ingen</td><td><code>tp.system.prompt</code> og <code>tp.system.suggester</code></td></tr>
+          <tr><td>Scripts</td><td>Hjælpesiden dokumenterer ingen</td><td>Ja, med <code>&lt;%* %&gt;</code></td></tr>
+          <tr><td>Mobilunderstøttelse</td><td>Hjælpesiden nævner det ikke</td><td>Dokumentationen har en <strong><code>Syntax Highlighting on Mobile</code></strong> -indstilling, men ingen liste over, hvad der virker på mobil</td></tr>
+          <tr><td>Sikkerhed</td><td>Erstatter de variabler, den oplister</td><td>Kører JavaScript, så brug kun skabeloner, du stoler på</td></tr>
+        </tbody>
+      </table>
+      <p>For en daglig note kan <a href="https://obsidian.md/help/plugins/daily-notes" target="_blank" rel="noopener">Daglige noter</a> bruge en kerneskabelon via dens <strong>Placering af skabelonfil</strong> -indstilling. Hvis du har brug for links til forrige og næste dag læst fra titlen, skal du bruge Templater; den <a href="/da/blog/obsidian-daily-note-template/">generatoren til skabelon for dagnoter</a> skriver begge versioner.</p>
+      <p><strong>Sikkerhed.</strong> Templater kan køre vilkårligt JavaScript, og repositoriet advarer om, at det også kan køre systemkommandoer. Brug kun skabeloner og uddrag, du forstår og stoler på, og vær forsigtig med <strong><code>Trigger Templater on new file creation</code></strong>: den behandler kommandoer i nye filer, så en note fra en ukendt kilde, der indeholder <code>&lt;%* %&gt;</code> -kode, kunne blive kørt. <strong><code>Only trigger for files matching a template rule</code></strong> -indstillingen indsnævrer dette.</p>
+
+      <h2 id="troubleshooting">6. Fejlfinding</h2>
+      <h3>Kommandoer forbliver som rå tekst</h3>
+      <p>Templater behandlede ikke noten. Tjek, at pluginet er slået til, at <strong><code>Trigger Templater on new file creation</code></strong> er slået til, og at noten ligger i en mappe med en mappeskabelon (eller indsæt skabelonen med <code>Templater: Open insert template modal</code>). Hvis en note er oprettet af noget andet, så indsæt skabelonen manuelt. Tjek også, at skabelonen ligger i din <strong><code>Template folder location</code></strong>.</p>
+      <h3>Forkert dato i daglige noter</h3>
+      <p><code>tp.date.now()</code> alene giver dags dato. For at få notens dato, sæt referencedatoen fra titlen: <code>tp.date.now("YYYY-MM-DD", 0, tp.file.title, "YYYY-MM-DD")</code>. Det sidste argument skal passe til formatet på dine filnavne.</p>
+      <h3>Ekstra tomme linjer</h3>
+      <p>Udførelseskommandoer efterlader et linjeskift. Afslut tagget med <code>-%&gt;</code> for at fjerne det. Se <a href="#syntax">kontrol af mellemrum</a> og <a href="https://silentvoid13.github.io/Templater/commands/whitespace-control.html" target="_blank" rel="noopener">den officielle side</a>.</p>
+      <h3>Skabeloner på mobil</h3>
+      <p>Den dokumentation, jeg har set på, siger ikke, hvilke Templater-funktioner der virker på mobil, ud over en indstilling til syntaksfremhævning på mobil, som den advarer kan ødelægge live preview. Prøv en lille skabelon på din egen enhed, før du stoler på den.</p>
+      <h3>En prompt returnerer <code>null</code></h3>
+      <p>Annullering <code>tp.system.prompt</code> returnerer <code>null</code> medmindre du angiver <code>throw_on_cancel</code>. Håndtér det i en udførelseskommando, hvis resten af skabelonen har brug for en værdi.</p>
+
+      <p>Skriver du indholdet til en skabelon? Se <a href="/da/blog/obsidian-markdown-cheat-sheet/">Obsidian Markdown-snydearket</a> med den Markdown, du kan bruge i den.</p>
+
+      <h2 id="capture">7. Tilføj optagelser til Templater-noter fra iPhone eller Mac</h2>
+      <p>En skabelon giver en note dens form. Vox.md kan derefter tilføje tekst eller tale til den fra iPhone, iPad eller Mac. Tale transskriberes på enheden, og teksten føjes til en eksisterende Markdown-note: en løbende daglig note eller under en valgt overskrift. En Route kan også bruge en skabelonfil fra dit vault, en Entry Template eller præfiks- og suffikstekst med Vox.md-tokens som <code>{location}</code>. Den <a href="/da/docs/#presets">Routes-reference</a> opregner mulighederne.</p>
+      <p><strong>Vox.md skriver almindelig Markdown. Den kører ikke Templater-kommandoer.</strong> Hvis Vox.md opretter en fil, der indeholder <code>&lt;% %&gt;</code> kommandoer, kører Vox.md dem ikke, og denne side hævder ikke, at Templater vil behandle filer, Vox.md skriver. Et sikkert mønster er at lade Obsidian og Templater oprette den daglige note og derefter pege Vox.md-Routen på den eksisterende note og overskrift, som <code>## Inbox</code>.</p>
+      <p>Disse trin gennemgås i <a href="/da/blog/append-to-obsidian-daily-note-iphone/">guiden til daglige noter</a> dækker opsætningen af Route, og <a href="/da/blog/obsidian-capture-templates/">skabeloner til optagelse</a> dækker Vox.md-tokens. Optagelses- og transskriptionsfunktionerne kræver Vox.md Unlimited, som har en gratis prøveperiode på 7 dage for berettigede konti.</p>
+      <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_b49036d26c5d">Tilføj tale- og tekstoptagelser til din daglige Templater-note fra iPhone eller Mac.</a></p>
+
+      <h2 id="faq">8. Spørgsmål</h2>
+      <h3>Er Templater sikker?</h3>
+      <p>Den er lige så sikker som de skabeloner, du kører. Templater kan køre JavaScript, og dets repository advarer om, at det kan køre systemkommandoer. Brug skabeloner, du selv har skrevet eller forstår, og hold triggeren for nye filer begrænset til mapperegler, du styrer.</p>
+      <h3>Virker Templater på mobil?</h3>
+      <p>Den dokumentation, jeg har set på, har en indstilling kaldet <strong><code>Syntax Highlighting on Mobile</code></strong> men angiver ikke, hvilke funktioner der virker der. Test din skabelon på den enhed, du vil bruge.</p>
+      <h3>Templater eller kerneskabeloner til daglige noter?</h3>
+      <p>Kerneskabeloner er nok til en titel, en dato og et klokkeslæt. Vælg Templater, hvis du vil have links til forrige og næste dag, prompts eller mappeskabeloner. Den <a href="#core-vs-templater">sammenligningstabel</a> viser forskellene, og <a href="/da/blog/obsidian-daily-note-template/">generatoren til skabelon for dagnoter</a> bygger begge dele.</p>
+      <h3>Hvad er forskellen på <code>&lt;% %&gt;</code> og <code>&lt;%* %&gt;</code>?</h3>
+      <p><code>&lt;% %&gt;</code> udskriver resultatet af et udtryk. <code>&lt;%* %&gt;</code> kører JavaScript og udskriver intet, medmindre du tilføjer til <code>tR</code>.</p>
+      <nav class="toc" aria-label="Relaterede guider" id="related"><div class="toc-title">Fortsæt din opsætning</div><ul>
+        <li><a href="/da/blog/obsidian-daily-note-template/">Generator af skabelon til daglige noter</a></li>
+        <li><a href="/da/blog/obsidian-meeting-notes-template/">Generator til skabelon for mødenoter</a></li>
+        <li><a href="/da/blog/obsidian-properties-generator/">Egenskabsgenerator og -kontrol</a></li>
+        <li><a href="/da/blog/obsidian-bases-generator/">Obsidian Bases-generator</a></li>
+        <li><a href="/da/blog/obsidian-capture-templates/">Optagelsesskabeloner til Vox.md</a></li>
+        <li><a href="/da/blog/append-to-obsidian-daily-note-iphone/">Tilføj til en daglig note i Obsidian</a></li>
+        <li><a href="/da/docs/#presets">Routes-reference</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/da/">Forside</a></li>
+        <li><a href="/da/docs/">Dokumentation</a></li>
+        <li><a href="/da/blog/">Guider</a></li>
+        <li><a href="/da/compare/">Sammenlign</a></li>
+        <li><a href="/da/privacy">Privatliv</a></li>
+        <li><a href="/da/terms">Vilkår</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_b49036d26c5d">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Hurtig optagelse til lokale noter · Ingen upload af indhold.</div>
+    </div>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/obsidian-templater/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-templater/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-templater/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-templater/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/obsidian-templater/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-templater/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-templater/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/obsidian-templater/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-templater/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-templater/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-templater/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-templater/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-templater/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-templater/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-templater/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-templater/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-templater/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-templater/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-templater/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-templater/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-templater/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-templater/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-templater/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-templater/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-templater/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

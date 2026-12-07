@@ -93,12 +93,12 @@ def main():
             canonical = canonical[:-len(".html")]
         if page.canonicals != [canonical]:
             fail(page, f"expected canonical {canonical}")
-        from build_locales import HOST as LOCALE_HOST, LANGUAGES, active_locales, localized, route
+        from build_locales import HOST as LOCALE_HOST, LANGUAGES, RTL, active_locales, localized, route
         locale = next((l for l in LANGUAGES if relative.parts[0] == l.lower() and l != 'en'), 'en')
         english_relative = Path(*relative.parts[1:]) if locale != 'en' else relative
         if page.languages != [locale]:
             fail(page, f'expected html lang={locale}')
-        if page.direction != ('rtl' if locale in {'ar', 'ur'} else 'ltr'):
+        if page.direction != ('rtl' if locale in RTL else 'ltr'):
             fail(page, 'unexpected text direction')
         expected_alternates = [(l, LOCALE_HOST + localized(route(english_relative),l)) for l in active_locales()]
         expected_alternates.append(('x-default', LOCALE_HOST + route(english_relative)))

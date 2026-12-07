@@ -1,0 +1,250 @@
+# Issue #260: the other Settings switches (Keyboard > Haptic Feedback and the
+# Lock Screen group, further down the list) pick up the app-wide
+# GeistSwitchToggleStyle and keep their row layout and tap targets, in dark and
+# light appearance (`--force-appearance`, DEBUG).
+# Checks: after scrolling to the end of Settings, `settings_haptics` is visible,
+# its row neighbours (Live Activity Monitor) are still on screen with their
+# switches, and Haptic Feedback toggles 1 -> 0 -> 1 on tap. The screenshots are
+# human evidence for the track colors; colors are not asserted.
+#
+# Prerequisites: iOS simulator (iPhone 18 Pro Max layout) with a DEBUG build of
+#   Vox.md (bontecou.Voxboard) installed. The simulator's accessibility
+#   settings must be active (boot-device force=true if the tree is empty).
+# Side effects: none kept; Haptic Feedback is turned off and back on.
+# Selectors: `settings_haptics` and `settings_debug_log` are ids. The scroll is
+#   five raw swipes (a Settings list end is stable, extra swipes do nothing) and
+#   the id checks after it prove where it landed. The coordinate tap is the
+#   Haptic Feedback switch, frame (0.774,0.200,0.156,0.032) at the scroll end,
+#   followed by a value check, so a mis-hit fails the run.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md in dark appearance, open Settings and scroll to the end
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - --force-appearance
+          - dark
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 30000
+  - tap:
+      x: 0.905
+      y: 0.096
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_autosave
+      timeoutMs: 10000
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+          delayMs: 1500
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_debug_log
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings_haptics
+      expectedText: "Haptic Feedback 1"
+      textMatch: equals
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        text: Live Activity Monitor
+        role: Button
+      expectedText: Live Activity Monitor 1
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Evidence - switches on in dark mode
+  - tool: screenshot
+    args: {}
+  - tap:
+      x: 0.852
+      y: 0.216
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings_haptics
+      expectedText: "Haptic Feedback 0"
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Evidence - Haptic Feedback off in dark mode
+  - tool: screenshot
+    args: {}
+  - tap:
+      x: 0.852
+      y: 0.216
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings_haptics
+      expectedText: "Haptic Feedback 1"
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Launch Vox.md in light appearance, open Settings and scroll to the end
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - --force-appearance
+          - light
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 30000
+  - tap:
+      x: 0.905
+      y: 0.096
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_autosave
+      timeoutMs: 10000
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+          delayMs: 1500
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_debug_log
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings_haptics
+      expectedText: "Haptic Feedback 1"
+      textMatch: equals
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        text: Live Activity Monitor
+        role: Button
+      expectedText: Live Activity Monitor 1
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Evidence - switches on in light mode
+  - tool: screenshot
+    args: {}
+  - tap:
+      x: 0.852
+      y: 0.216
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings_haptics
+      expectedText: "Haptic Feedback 0"
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Evidence - Haptic Feedback off in light mode
+  - tool: screenshot
+    args: {}
+  - tap:
+      x: 0.852
+      y: 0.216
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings_haptics
+      expectedText: "Haptic Feedback 1"
+      textMatch: equals
+      timeoutMs: 5000

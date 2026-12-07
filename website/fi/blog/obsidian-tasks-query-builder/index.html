@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="fi" dir="ltr" data-search-section="Osio" data-search-guide="Opas" data-search-empty="Ei osumia haulle ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidianin Tasks-kyselyn luontityökalu: suodattimet, päivämäärät, lajittelu ja ryhmittely | Vox.md</title>
+  <meta name="description" content="Ilmainen selaimessa toimiva luontityökalu Obsidianin Tasks-laajennuksen kyselyille. Valitse tila, päivämäärät, sijainti, prioriteetti, lajittelu ja ryhmittely, tarkista lohko virheiden varalta ja kopioi sitten tasks-koodilohko. Sisältää kymmenen kopiointivalmista kyselyä. Mitään ei lähetetä.">
+  <link rel="canonical" href="https://vox.isolated.tech/fi/blog/obsidian-tasks-query-builder/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentaatio kielimalleille">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidianin Tasks-kyselyn luontityökalu: suodattimet, päivämäärät, lajittelu ja ryhmittely">
+  <meta property="og:description" content="Ilmainen selaimessa toimiva luontityökalu Obsidianin Tasks-laajennuksen kyselyille. Valitse tila, päivämäärät, sijainti, prioriteetti, lajittelu ja ryhmittely, tarkista lohko virheiden varalta ja kopioi sitten tasks-koodilohko. Sisältää kymmenen kopiointivalmista kyselyä. Mitään ei lähetetä.">
+  <meta property="og:url" content="https://vox.isolated.tech/fi/blog/obsidian-tasks-query-builder/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-11-29">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidianin Tasks-kyselyn luontityökalu: suodattimet, päivämäärät, lajittelu ja ryhmittely">
+  <meta name="twitter:description" content="Ilmainen selaimessa toimiva luontityökalu Obsidianin Tasks-laajennuksen kyselyille. Valitse tila, päivämäärät, sijainti, prioriteetti, lajittelu ja ryhmittely, tarkista lohko virheiden varalta ja kopioi sitten tasks-koodilohko. Sisältää kymmenen kopiointivalmista kyselyä. Mitään ei lähetetä.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidianin Tasks-kyselyn luontityökalu: suodattimet, päivämäärät, lajittelu ja ryhmittely",
+  "description": "Ilmainen selaimessa toimiva luontityökalu Obsidianin Tasks-laajennuksen kyselyille. Valitse tila, päivämäärät, sijainti, prioriteetti, lajittelu ja ryhmittely, tarkista lohko virheiden varalta ja kopioi sitten tasks-koodilohko. Sisältää kymmenen kopiointivalmista kyselyä. Mitään ei lähetetä.",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-11-29",
+  "dateModified": "2026-11-29",
+  "mainEntityOfPage": "https://vox.isolated.tech/fi/blog/obsidian-tasks-query-builder/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "fi",
+  "name": "Obsidianin Tasks-kyselyn luontityökalu: suodattimet, päivämäärät, lajittelu ja ryhmittely | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/fi/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Oppaat",
+      "item": "https://vox.isolated.tech/fi/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidianin Tasks-kyselyn luontityökalu: suodattimet, päivämäärät, lajittelu ja ryhmittely",
+      "item": "https://vox.isolated.tech/fi/blog/obsidian-tasks-query-builder/"
+    }
+  ],
+  "inLanguage": "fi",
+  "name": "Obsidianin Tasks-kyselyn luontityökalu: suodattimet, päivämäärät, lajittelu ja ryhmittely | Vox.md",
+  "description": "Ilmainen selaimessa toimiva luontityökalu Obsidianin Tasks-laajennuksen kyselyille. Valitse tila, päivämäärät, sijainti, prioriteetti, lajittelu ja ryhmittely, tarkista lohko virheiden varalta ja kopioi sitten tasks-koodilohko. Sisältää kymmenen kopiointivalmista kyselyä. Mitään ei lähetetä."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-tasks-query-builder/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-tasks-query-builder/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Siirry oppaaseen</a>
+<nav aria-label="Ensisijainen navigaatio">
+  <div class="nav-inner">
+    <a href="/fi/" class="logo" aria-label="Vox.md-etusivu">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/fi/#how">Näin se toimii</a></li>
+      <li><a href="/fi/docs/">Dokumentaatio</a></li>
+      <li><a href="/fi/blog/">Oppaat</a></li>
+      <li><a href="/fi/compare/">Vertaa</a></li>
+      <li><a href="/fi/privacy">Yksityisyys</a></li>
+      <li><a href="/fi/terms">Ehdot</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_fi_5451e7d80133">Lataa Vox.md</a>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/obsidian-tasks-query-builder/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-tasks-query-builder/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-tasks-query-builder/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-tasks-query-builder/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-tasks-query-builder/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-tasks-query-builder/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-tasks-query-builder/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/obsidian-tasks-query-builder/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-tasks-query-builder/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-tasks-query-builder/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-tasks-query-builder/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-tasks-query-builder/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-tasks-query-builder/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-tasks-query-builder/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-tasks-query-builder/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-tasks-query-builder/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-tasks-query-builder/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-tasks-query-builder/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-tasks-query-builder/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-tasks-query-builder/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-tasks-query-builder/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-tasks-query-builder/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-tasks-query-builder/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-tasks-query-builder/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-tasks-query-builder/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Ilmainen työkalu</div>
+        <h1 class="hero-title">Obsidianin Tasks-kyselyn luontityökalu: suodattimet, päivämäärät, lajittelu ja ryhmittely</h1>
+        <p class="hero-subtitle">Rakenna toimiva tasks-koodilohko säätimistä dokumentaation sijaan: avoimet tehtävät, jotka erääntyvät tänään, myöhästyneet, yhdestä kansiosta, ryhmiteltynä tiedostoittain. Jokainen ohje linkittää virallisiin Tasks-dokumentteihin.</p>
+      </div>
+      <aside class="meta-card" aria-label="Tietoa tästä oppaasta">
+        <dl>
+          <div><dt>Tekijä</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Päivitetty</dt><dd><time datetime="2026-11-29">29. marraskuuta 2026</time></dd></div>
+          <div><dt>Vaatii</dt><dd>Mikä tahansa moderni selain, mukaan lukien Safari iPhonella. Kyselyjen ajamiseen tarvitset Obsidianin ja Tasks-yhteisölaajennuksen. Valinnainen: Vox.md iPhonelle tai Macille tehtävien tallentamiseen puheella.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidianin Tasks-kyselyn luontityökalu: suodattimet, päivämäärät, lajittelu ja ryhmittely">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Lyhyt vastaus</div>
+        <p>Tasks-kysely on <code>tasks</code> koodilohko, jossa on yksi ohje per rivi. Jokainen rivi on suodatin, lajittelu, ryhmä tai asetteluasetus, ja laajennus listaa vastaavat tehtävät vaultistasi. Kohta <a href="#tool">luontityökalu</a> alla kirjoittaa lohkon puolestasi. Tämä on lyhin hyödyllinen, joka listaa ennen huomista erääntyvät avoimet tehtävät, eli myöhästyneet ja tämän päivän:</p>
+      </div>
+      <pre class="guide-code" id="default-query"><code>```tasks
+not done
+due before tomorrow
+```</code></pre>
+      <p>Luontityökalu toimii kokonaan tällä sivulla. Mitään kirjoittamaasi ei lähetetä, eikä sivu tee verkkopyyntöjä. Ohjeiden kirjoitusasut tarkistettiin lähteestä <a href="https://publish.obsidian.md/tasks/Queries/About+Queries" target="_blank" rel="noopener">Tasks-dokumentaatio</a> 29. marraskuuta 2026.</p>
+      <nav class="toc" aria-label="Tässä oppaassa"><div class="toc-title">Tässä oppaassa</div><ol>
+        <li><a href="#tool">Rakenna kyselysi</a></li>
+        <li><a href="#syntax">Kyselysyntaksi yhdellä silmäyksellä</a></li>
+        <li><a href="#examples">Kopiointivalmiit kyselyt</a></li>
+        <li><a href="#dates">Päivämäärät, jotka Tasks-laajennus lukee</a></li>
+        <li><a href="#voice">Kerää puheella tallentamasi tehtävät</a></li>
+        <li><a href="#troubleshooting">Vianmääritys</a></li>
+        <li><a href="#faq">Kysymykset</a></li>
+      </ol></nav>
+
+      <h2 id="tool">1. Rakenna kyselysi</h2>
+      <p class="mt-nojs" id="tq-nojs">Luontityökalu tarvitsee JavaScriptin. Ilman sitä syntaksitaulukko ja alla olevat kopiointivalmiit kyselyt toimivat silti.</p>
+      <form class="tq-tool" id="tq-tool" aria-label="Obsidianin Tasks-kyselyn luontityökalu" hidden>
+        <fieldset class="mt-group tq-wide">
+          <legend>Esiasetukset</legend>
+          <div class="mt-actions" id="tq-presets"></div>
+          <p class="mt-hint">Esiasetus täyttää lomakkeen. Muokkaa sen jälkeen mitä tahansa.</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Status</legend>
+          <label class="mt-field" for="tq-status">Näytä tehtävät, jotka ovat <select id="tq-status" data-k="status"></select></label>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">Suodattimet</a>: <code>not done</code> ja <code>done</code>.</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Useita suodattimia kerralla</legend>
+          <label class="mt-field" for="tq-mode">Päivämäärä-, sijainti- ja prioriteettisuodattimien on täsmättävä <select id="tq-mode" data-k="mode"></select></label>
+          <p class="mt-hint">OR kirjoitetaan muodossa <code>(…) OR (…)</code> samalla rivillä. Katso <a href="https://publish.obsidian.md/tasks/Queries/Combining+Filters" target="_blank" rel="noopener">Combining Filters</a>.</p>
+        </fieldset>
+        <fieldset class="mt-group tq-wide">
+          <legend>Päivämäärät</legend>
+          <div id="tq-date-rows"></div>
+          <div class="mt-actions"><button type="button" class="btn-secondary" id="tq-add-date">Lisää päivämääräsuodatin</button></div>
+          <p class="mt-hint">Tasksin päivämäärät ovat <code>YYYY-MM-DD</code>. Katso <a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">Suodattimet</a> ja <a href="https://publish.obsidian.md/tasks/Getting+Started/Dates" target="_blank" rel="noopener">Päivämäärät</a>.</p>
+        </fieldset>
+        <fieldset class="mt-group tq-wide">
+          <legend>Sijainti ja teksti</legend>
+          <div id="tq-loc-rows"></div>
+          <div class="mt-actions"><button type="button" class="btn-secondary" id="tq-add-loc">Lisää sijaintisuodatin</button></div>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">Suodattimet</a>: polku, kansio, tiedostonimi, otsikko, tunnisteet ja kuvaus.</p>
+        </fieldset>
+        <fieldset class="mt-group tq-wide">
+          <legend>Prioriteetti</legend>
+          <div id="tq-prio-rows"></div>
+          <div class="mt-actions"><button type="button" class="btn-secondary" id="tq-add-prio">Lisää prioriteettisuodatin</button></div>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">Suodattimet</a>: <code>priority is above none</code> ja vastaavat.</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Lajittele</legend>
+          <div id="tq-sort-rows"></div>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Sorting" target="_blank" rel="noopener">Lajittelu</a>: ensimmäisellä rivillä on korkein prioriteetti.</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Ryhmä</legend>
+          <div id="tq-group-rows"></div>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Grouping" target="_blank" rel="noopener">Ryhmittely</a>: yksi otsikko per arvo.</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Asettelu</legend>
+          <label class="mt-option"><input type="checkbox" data-k="tree"> <span><code>show tree</code></span></label>
+          <label class="mt-option"><input type="checkbox" data-k="noedit"> <span><code>hide edit button</code></span></label>
+          <label class="mt-option"><input type="checkbox" data-k="nobacklink"> <span><code>hide backlink</code></span></label>
+          <label class="mt-option"><input type="checkbox" data-k="short"> <span><code>short mode</code></span></label>
+          <label class="mt-field" for="tq-limit">Rajoita tähän määrään tehtäviä <input type="text" id="tq-limit" data-k="limit" inputmode="numeric" autocomplete="off" placeholder="20"></label>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Layout" target="_blank" rel="noopener">Asettelu</a> ja <a href="https://publish.obsidian.md/tasks/Queries/Limiting" target="_blank" rel="noopener">Rajaus</a>.</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Asetukset</legend>
+          <label class="mt-option"><input type="checkbox" data-k="explain"> <span><code>explain</code></span></label>
+          <label class="mt-option"><input type="checkbox" data-k="ignoreGlobal"> <span><code>ignore global query</code></span></label>
+          <label class="mt-option"><input type="checkbox" data-k="callout"> <span>Kääri lohko callout-lohkoon</span></label>
+          <label class="mt-field" for="tq-callout-type">Calloutin tyyppi <input type="text" id="tq-callout-type" data-k="calloutType" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+          <label class="mt-field" for="tq-callout-title">Calloutin otsikko <input type="text" id="tq-callout-title" data-k="calloutTitle" autocomplete="off"></label>
+          <p class="mt-hint"><a href="https://publish.obsidian.md/tasks/Queries/Explaining+Queries" target="_blank" rel="noopener">Kyselyjen selittäminen</a>, <a href="https://publish.obsidian.md/tasks/Queries/About+Queries" target="_blank" rel="noopener">About Queries</a>. Callout-syntaksi on Obsidianin: katso <a href="/fi/blog/obsidian-callout-generator/">callout-generaattori</a>.</p>
+        </fieldset>
+        <fieldset class="mt-group tq-wide">
+          <legend>Omat ohjerivisi (valinnainen)</legend>
+          <label class="mt-field" for="tq-extra">Yksi ohje per rivi. Luontityökalu tarkistaa ne mutta kirjoittaa ne sellaisina kuin kirjoitit. <textarea id="tq-extra" data-k="extra" rows="3" spellcheck="false" autocapitalize="off"></textarea></label>
+        </fieldset>
+      </form>
+      <div class="mt-output-head" id="tq-output-head" hidden>
+        <h3 id="tq-output-title">Kyselysi</h3>
+        <div class="mt-actions"><button type="button" class="btn-primary" id="tq-copy">Kopioi</button></div>
+      </div>
+      <p class="mt-status" id="tq-status-msg" role="status"></p>
+      <pre class="guide-code tq-output" id="tq-output" aria-labelledby="tq-output-title" tabindex="0" hidden><code id="tq-output-code"></code></pre>
+      <div id="tq-summary-wrap" hidden>
+        <h3 id="tq-summary-title">Mitä se vastaa</h3>
+        <ul id="tq-summary" aria-labelledby="tq-summary-title"></ul>
+      </div>
+      <div id="tq-issues-wrap" hidden>
+        <h3 id="tq-issues-title">Tarkistukset</h3>
+        <ul id="tq-issues" aria-labelledby="tq-issues-title"></ul>
+      </div>
+      <div id="tq-docs-wrap" hidden>
+        <h3 id="tq-docs-title">Dokumentaatio käyttämästäsi</h3>
+        <ul id="tq-docs" aria-labelledby="tq-docs-title">
+          <li data-doc="filters"><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">Suodattimet</a></li>
+          <li data-doc="combining"><a href="https://publish.obsidian.md/tasks/Queries/Combining+Filters" target="_blank" rel="noopener">Combining Filters</a></li>
+          <li data-doc="sorting"><a href="https://publish.obsidian.md/tasks/Queries/Sorting" target="_blank" rel="noopener">Lajittelu</a></li>
+          <li data-doc="grouping"><a href="https://publish.obsidian.md/tasks/Queries/Grouping" target="_blank" rel="noopener">Ryhmittely</a></li>
+          <li data-doc="layout"><a href="https://publish.obsidian.md/tasks/Queries/Layout" target="_blank" rel="noopener">Asettelu</a></li>
+          <li data-doc="limiting"><a href="https://publish.obsidian.md/tasks/Queries/Limiting" target="_blank" rel="noopener">Rajaus</a></li>
+          <li data-doc="explain"><a href="https://publish.obsidian.md/tasks/Queries/Explaining+Queries" target="_blank" rel="noopener">Kyselyjen selittäminen</a></li>
+          <li data-doc="about"><a href="https://publish.obsidian.md/tasks/Queries/About+Queries" target="_blank" rel="noopener">About Queries</a></li>
+        </ul>
+      </div>
+      <div hidden id="tq-messages">
+        <span data-message="copied">Kopioitu leikepöydälle.</span>
+        <span data-message="copy-failed">Kopiointi epäonnistui. Valitse teksti ja kopioi se itse.</span>
+        <span data-message="preset-loaded">Esiasetus ladattu: {name}.</span>
+        <span data-message="remove">Poista</span>
+        <span data-message="mode-and">kaikki (AND)</span>
+        <span data-message="mode-or">mikä tahansa niistä (OR)</span>
+        <span data-message="st-open">ei tehty</span>
+        <span data-message="st-done">tehty</span>
+        <span data-message="st-any">mikä tahansa tila (ei tilariviä)</span>
+        <span data-message="none">Ei mitään</span>
+        <span data-message="reverse">käänteinen</span>
+        <span data-message="l-field">Päivämääräkenttä</span>
+        <span data-message="l-cond">Ehto</span>
+        <span data-message="l-date">Päivämäärä</span>
+        <span data-message="l-locfield">Sijaintikenttä</span>
+        <span data-message="l-locneg">Vastaa</span>
+        <span data-message="l-locvalue">Teksti</span>
+        <span data-message="loc-inc">sisältää</span>
+        <span data-message="loc-exc">ei sisällä</span>
+        <span data-message="l-prel">Vertailu</span>
+        <span data-message="l-plevel">Taso</span>
+        <span data-message="l-sort">Lajittele</span>
+        <span data-message="l-group">Ryhmittele</span>
+        <span data-message="s-open">Tehtävät, joita ei ole tehty: tila on to do, in progress tai on hold.</span>
+        <span data-message="s-done">Valmiit tehtävät: tila on done, cancelled tai non-task.</span>
+        <span data-message="s-or">Vähintään yhden näistä on oltava tosi:</span>
+        <span data-message="s-date">Kenttä {field} {cond}.</span>
+        <span data-message="f-due">eräpäivä</span>
+        <span data-message="f-scheduled">ajastettu päivämäärä</span>
+        <span data-message="f-starts">alkamispäivä</span>
+        <span data-message="f-happens">happens-päivämäärä (aikaisin start-, scheduled- ja due-päivämääristä)</span>
+        <span data-message="f-done">valmistumispäivä</span>
+        <span data-message="c-today">on tänään</span>
+        <span data-message="c-tomorrow">on huomenna</span>
+        <span data-message="c-before-today">on ennen tätä päivää</span>
+        <span data-message="c-before-tomorrow">on ennen huomista, eli tänään tai aiemmin</span>
+        <span data-message="c-on-or-before-today">on tänään tai aiemmin</span>
+        <span data-message="c-this-week">osuu tälle viikolle</span>
+        <span data-message="c-next-week">osuu ensi viikolle</span>
+        <span data-message="c-last-week">osuu viime viikolle</span>
+        <span data-message="c-this-month">osuu tälle kuulle</span>
+        <span data-message="c-next-month">osuu ensi kuulle</span>
+        <span data-message="c-before-date">on ennen {date}</span>
+        <span data-message="c-after-date">on {date}:n jälkeen</span>
+        <span data-message="c-on-date">on {date}</span>
+        <span data-message="c-none">ei ole asetettu</span>
+        <span data-message="c-has">on asetettu</span>
+        <span data-message="s-loc-inc">Kenttä {field} sisältää arvon ”{value}”.</span>
+        <span data-message="s-loc-exc">Kenttä {field} ei sisällä arvoa ”{value}”.</span>
+        <span data-message="lf-path">tiedostopolku</span>
+        <span data-message="lf-folder">kansio</span>
+        <span data-message="lf-filename">tiedostonimi</span>
+        <span data-message="lf-heading">otsikko tehtävän yläpuolella</span>
+        <span data-message="lf-tags">tunnisteet</span>
+        <span data-message="lf-description">kuvaus</span>
+        <span data-message="s-prio-is">Prioriteetti on {level}.</span>
+        <span data-message="s-prio-above">Prioriteetti on yli {level}.</span>
+        <span data-message="s-prio-below">Prioriteetti on alle {level}.</span>
+        <span data-message="s-prio-not">Prioriteetti ei ole {level}.</span>
+        <span data-message="s-sort">Lajiteltu {key} mukaan.</span>
+        <span data-message="s-sort-rev">Lajiteltu {key} mukaan, käänteisesti.</span>
+        <span data-message="s-group">Ryhmitelty {key} mukaan.</span>
+        <span data-message="s-group-rev">Ryhmitelty {key} mukaan, ryhmäjärjestys käänteisenä.</span>
+        <span data-message="s-tree">Näyttää alatehtävät ja luettelokohdat puuna.</span>
+        <span data-message="s-noedit">Piilottaa muokkauspainikkeen jokaisesta tehtävästä.</span>
+        <span data-message="s-nobacklink">Piilottaa linkin takaisin tiedostoon jokaisessa tehtävässä.</span>
+        <span data-message="s-short">Käyttää lyhyttä tilaa: tulokset näyttävät vain emojit, ei päivämääriä tai toistosääntöä.</span>
+        <span data-message="s-limit">Näyttää enintään {n} tehtävää.</span>
+        <span data-message="s-explain">Lisää tulosten alkuun selityksen siitä, miten Tasks lukee kyselyn.</span>
+        <span data-message="s-ignore">Ohittaa Tasks-asetusten Global Queryn.</span>
+        <span data-message="s-extra">Oma rivisi: {line}</span>
+        <span data-message="s-callout">Lohko on kääritty {type}-calloutiin.</span>
+        <span data-message="w-no-filter">Suodatinta ei ole asetettu, joten kysely listaa jokaisen tehtävän vaultissasi.</span>
+        <span data-message="w-empty-value">Suodatinrivillä ei ole arvoa, joten se jätettiin pois.</span>
+        <span data-message="w-date-bad">{date} ei ole päivämäärä muodossa YYYY-MM-DD, joten kyseinen päivämääräsuodatin jätettiin pois.</span>
+        <span data-message="w-conflict-date">Tämän kyselyn kentät {field} ovat ristiriidassa keskenään, joten mikään ei voi täsmätä, kun kaikkien on oltava tosia.</span>
+        <span data-message="w-conflict-prio">Prioriteettisuodattimet nimeävät eri tasoja, joten mikään ei voi täsmätä, kun kaikkien on oltava tosia.</span>
+        <span data-message="w-never-done">Tehtävällä, jota ei ole tehty, ei yleensä ole valmistumispäivää, joten tämä ei todennäköisesti täsmää mihinkään.</span>
+        <span data-message="i-overdue-done">Myöhästyneet tehtävät ovat yleensä tekemättömiä. Tilalla done menneisyydessä oleva eräpäivä täsmää valmiisiin tehtäviin.</span>
+        <span data-message="w-or-single">OR vaatii kaksi tai useampia suodattimia, joten yksittäinen suodatin kirjoitetaan omalle rivilleen.</span>
+        <span data-message="w-dup">{line} esiintyy kahdesti.</span>
+        <span data-message="w-sort-dup">Lajittelu {key} esiintyy kahdesti. Toinen rivi ei lisää mitään.</span>
+        <span data-message="w-limit">Rajan on oltava nollaa suurempi kokonaisluku, joten se jätettiin pois.</span>
+        <span data-message="i-tag-hash">Tunniste tarvitsee #-merkin, joten # lisättiin: {tag}.</span>
+        <span data-message="w-paren-end">Teksti {value} päättyy sulkevaan sulkumerkkiin. OR-rivin sisällä se voi rikkoa kyselyn. Muotoile se uudelleen tai kirjoita rivi itse käyttäen [ ] merkkien ( ) sijaan.</span>
+        <span data-message="w-lower-op">Totuusarvo-operaattori on pienillä kirjaimilla kohdassa {line}. AND, OR, NOT ja XOR on kirjoitettava isoilla kirjaimilla.</span>
+        <span data-message="w-no-delim">Jokainen suodatin kohdassa {line} on kääritty yhteen hakasulkupariin, kuten (…) OR (…).</span>
+        <span data-message="w-parens">Kohdan {line} hakasulut tai lainausmerkit eivät täsmää.</span>
+        <span data-message="w-date-format">Päivämäärä {date} rivillä {line} ei ole muodossa YYYY-MM-DD, ainoassa muodossa, jonka Tasks lukee.</span>
+        <span data-message="i-fence">Jätä koodiaita pois. Luontityökalu lisää sen: {line}</span>
+        <span data-message="i-explain">Poista explain, kun kysely toimii, koska se lisää tulostetta tehtäviesi yläpuolelle.</span>
+        <span data-message="i-ok">Ongelmia ei löytynyt.</span>
+      </div>
+
+      <h2 id="syntax">2. Kyselysyntaksi yhdellä silmäyksellä</h2>
+      <p>Nämä ovat ohjeet, jotka luontityökalu kirjoittaa, lähteestä <a href="https://publish.obsidian.md/tasks/Queries/About+Queries" target="_blank" rel="noopener">About Queries</a> sivu ja sivut, joihin se linkittää. Laita jokainen ohje omalle rivilleen <code>tasks</code> koodilohko.</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>Laji</th><th>Esimerkit</th><th>Dokumentaatio</th></tr></thead>
+          <tbody>
+            <tr><td>Tilasuodatin</td><td><code>not done</code>, <code>done</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">Suodattimet</a></td></tr>
+            <tr><td>Päivämääräsuodatin</td><td><code>due today</code>, <code>due before today</code>, <code>due in this week</code>, <code>no due date</code>, <code>scheduled on or before today</code>, <code>starts after 2026-12-01</code>, <code>happens before tomorrow</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">Suodattimet</a></td></tr>
+            <tr><td>Sijaintisuodatin</td><td><code>path includes Inbox</code>, <code>folder includes Daily</code>, <code>filename includes Tasks</code>, <code>heading includes Today</code>, <code>tags include #work</code>, <code>description includes call</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">Suodattimet</a></td></tr>
+            <tr><td>Prioriteettisuodatin</td><td><code>priority is high</code>, <code>priority is above none</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Filters" target="_blank" rel="noopener">Suodattimet</a></td></tr>
+            <tr><td>Yhdistä suodattimet</td><td><code>(path includes Inbox) OR (tags include #todo)</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Combining+Filters" target="_blank" rel="noopener">Combining Filters</a></td></tr>
+            <tr><td>Lajittele</td><td><code>sort by due</code>, <code>sort by priority</code>, <code>sort by path reverse</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Sorting" target="_blank" rel="noopener">Lajittelu</a></td></tr>
+            <tr><td>Ryhmä</td><td><code>group by filename</code>, <code>group by due</code>, <code>group by folder reverse</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Grouping" target="_blank" rel="noopener">Ryhmittely</a></td></tr>
+            <tr><td>Asettelu</td><td><code>show tree</code>, <code>hide edit button</code>, <code>hide backlink</code>, <code>short mode</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Layout" target="_blank" rel="noopener">Asettelu</a></td></tr>
+            <tr><td>Raja</td><td><code>limit 20</code> (lyhenne sanoista <code>limit to 20 tasks</code>)</td><td><a href="https://publish.obsidian.md/tasks/Queries/Limiting" target="_blank" rel="noopener">Rajaus</a></td></tr>
+            <tr><td>Virheenkorjaus</td><td><code>explain</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/Explaining+Queries" target="_blank" rel="noopener">Kyselyjen selittäminen</a></td></tr>
+            <tr><td>Ohita yleinen kysely</td><td><code>ignore global query</code></td><td><a href="https://publish.obsidian.md/tasks/Queries/About+Queries" target="_blank" rel="noopener">About Queries</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>Tila.</strong> Filters-sivulla sanotaan <code>not done</code> vastaa tehtäviä, joiden tilatyyppi on tekemättä, kesken tai pidossa, ja <code>done</code> täsmää valmiisiin, peruutettuihin ja ei-tehtäviin.</li>
+        <li><strong>Useita suodattimia.</strong> Rivit yhdistetään implisiittisellä AND-operaattorilla. Jos tarkoitat OR, käytä Combining Filters -syntaksia: jokainen suodatin hakasulkeissa, yhdistettynä <code>OR</code>. <code>AND</code>, <code>OR</code>, <code>NOT</code> ja <code>XOR</code> on kirjoitettava isoilla kirjaimilla. Useimmat muut ohjeet eivät erota isoja ja pieniä kirjaimia.</li>
+        <li><strong>Lajittele ja ryhmittele.</strong> Useita <code>sort by</code> rivit sovelletaan järjestyksessä, ja ensimmäisellä on korkein prioriteetti. Lisää <code>reverse</code> ominaisuuden perässä kääntääksesi sen. Tasks lisää aina oman oletuslajittelunsa sinun jälkeesi.</li>
+        <li><strong>Mitä tapahtuu ennen lohkoasi.</strong> About Queries -sivun mukaan kysely alkaa <strong>Global Query</strong> laajennuksen asetuksista (poistetaan, jos <code>ignore global query</code> on olemassa), sitten <strong>Query File Defaults</strong> muistiinpanon ominaisuuksista, sitten lohkosi ohjeet. Globaalisti asetettu suodatin koskee siksi jokaista kirjoittamaasi lohkoa, vaikka lohko itse ei mainitsisi sitä.</li>
+      </ul>
+
+      <h2 id="examples">3. Kopiointivalmiit kyselyt</h2>
+      <p>Nämä ovat luontityökalun esiasetukset pelkkänä koodina, joten ne toimivat ilman JavaScriptiä. Korvaa <code>Inbox</code>, <code>Daily</code> ja tunnisteiden nimet omillasi. Jokainen ohje on yllä linkitetyillä Tasks-dokumentaatiosivuilla.</p>
+      <h3>Erääntyy tänään</h3>
+      <p>Avoimet tehtävät, joiden eräpäivä on tänään.</p>
+      <pre class="guide-code" id="example-today"><code>```tasks
+not done
+due today
+```</code></pre>
+      <h3>Myöhässä</h3>
+      <p>Avoimet tehtävät, joiden eräpäivä on ennen tätä päivää, myöhästynein ensin.</p>
+      <pre class="guide-code" id="example-overdue"><code>```tasks
+not done
+due before today
+sort by due
+```</code></pre>
+      <h3>Tämä viikko, ryhmiteltynä eräpäivän mukaan</h3>
+      <p>Avoimet tehtävät, joiden eräpäivä on kuluvalla viikolla, yhden otsikon alla päivää kohden.</p>
+      <pre class="guide-code" id="example-week"><code>```tasks
+not done
+due in this week
+group by due
+```</code></pre>
+      <h3>Vain Inbox-muistiinpano</h3>
+      <p>Avoimet tehtävät missä tahansa tiedostossa, jonka polku sisältää <code>Inbox</code>.</p>
+      <pre class="guide-code" id="example-inbox"><code>```tasks
+not done
+path includes Inbox
+```</code></pre>
+      <h3>Päivittäiset muistiinpanot, ryhmiteltynä tiedostonimen mukaan</h3>
+      <p>Avoimet tehtävät kansiosta, jonka nimi sisältää <code>Daily</code>, yksi otsikko per muistiinpano.</p>
+      <pre class="guide-code" id="example-daily"><code>```tasks
+not done
+folder includes Daily
+group by filename
+```</code></pre>
+      <h3>Ei eräpäivää</h3>
+      <p>Avoimet tehtävät, joilla ei ole eräpäivää, lajiteltuna tiedostopolun mukaan.</p>
+      <pre class="guide-code" id="example-nodue"><code>```tasks
+not done
+no due date
+sort by path
+```</code></pre>
+      <h3>Lajiteltu prioriteetin ja sitten eräpäivän mukaan</h3>
+      <p>Avoimet tehtävät, joiden prioriteetti on yli none, lajiteltuna prioriteetin ja sitten eräpäivän mukaan. Sorting-sivu ei kerro, mihin suuntaan prioriteetti lajittuu, joten lisää <code>reverse</code> jos omasi tulee väärin päin.</p>
+      <pre class="guide-code" id="example-priority"><code>```tasks
+not done
+priority is above none
+sort by priority
+sort by due
+```</code></pre>
+      <h3>Tehty tällä viikolla</h3>
+      <p>Tämän viikon aikana tehdyt tehtävät, ryhmiteltynä tekopäivän mukaan.</p>
+      <pre class="guide-code" id="example-done"><code>```tasks
+done
+done in this week
+group by done
+```</code></pre>
+      <h3>Inbox tai tunnisteella #todo</h3>
+      <p>Avoimet tehtävät, jotka ovat Inbox-tiedostossa tai merkitty tunnisteella <code>#todo</code>. Tämä on OR-malli Combining Filters -sivulta, isoilla kirjaimilla kirjoitettuna <code>OR</code> ja jokainen suodatin hakasulkeissa.</p>
+      <pre class="guide-code" id="example-or"><code>```tasks
+not done
+(path includes Inbox) OR (tags include #todo)
+```</code></pre>
+      <h3>Äänellä tallennettu saapuneet-kansio</h3>
+      <p>Avoimet tehtävät kohteessa <code>Inbox</code>, ryhmiteltynä tiedostoittain. Katso <a href="#voice">ääniaineiston osio</a> miten tehtävät pääsevät sinne.</p>
+      <pre class="guide-code" id="example-voice"><code>```tasks
+not done
+path includes Inbox
+group by filename
+```</code></pre>
+      <p>Tarvitsetko calloutin lohkon ympärille? Valitse callout-asetus luontityökalussa ja katso <a href="/fi/blog/obsidian-callout-generator/">callout-generaattori</a> tyyppejä ja taittoa varten. Tehtävien sijaan muistiinpanojen tietokantatyylisiä näkymiä varten katso <a href="/fi/blog/obsidian-bases-generator/">Bases-generaattori</a>.</p>
+
+      <h2 id="dates">4. Päivämäärät, jotka Tasks-laajennus lukee</h2>
+      <p>Päivämääräsuodattimet näkevät vain päivämäärät, jotka laajennus osaa jäsentää. <a href="https://publish.obsidian.md/tasks/Getting+Started/Dates" target="_blank" rel="noopener">Päivämääräsivu</a> listaa nämä emoji-merkinnät, joiden perässä on päivämäärä muodossa <code>YYYY-MM-DD</code>:</p>
+      <ul>
+        <li><code>📅</code> due: <code>- [ ] Send invoice 📅 2026-12-01</code></li>
+        <li><code>⏳</code> ajastettu</li>
+        <li><code>🛫</code> aloitus</li>
+      </ul>
+      <p>Samalla sivulla sanotaan <code>YYYY-MM-DD</code> on ainoa muoto, jonka Tasks tunnistaa, ja että teksti, kuten <code>📅 today</code> ei ole ymmärretty. Tehtävä, jolla ei ole tällaista päivämäärää, täsmää silti <code>no due date</code>. Lisätäksesi päivämäärät olemassa olevaan luetteloon käytä <a href="/fi/blog/markdown-checklist-maker/">Markdown-tehtävälistan luontityökalu</a>, joka voi kirjoittaa eräpäivän Tasks-muodossa.</p>
+
+      <h2 id="voice">5. Kerää puheella tallentamasi tehtävät</h2>
+      <p>Vox.md:n <strong>Tehtävälista</strong> käsittelytila muuttaa tallennuksen Markdowniksi <code>- [ ]</code> tehtäväkohtaa. Route voi kirjoittaa ne valittuun muistiinpanoon, kuten <code>Inbox.md</code>, tai rolling daily noteen otsikon alle. Tasks-laajennus kerää ne sitten.</p>
+      <ol>
+        <li>Avaa Vox.md:ssä <strong>Asetukset → Reitit</strong> ja luo Route. Aseta käsittelytilaksi <strong>Tehtävälista</strong> ja <strong>Käytä kohteeseen</strong> – <strong>Vain ääni</strong>. Katso <a href="/fi/docs/#presets">Reittien dokumentaatio</a>.</li>
+        <li>Osoita se <code>Inbox.md</code>, tai rolling daily noteen otsikon alle, kuten <code>## Tasks</code>. <a href="/fi/blog/brain-dump-app-iphone/">Aivoriihisovellus iPhonelle</a> ja <a href="/fi/blog/append-to-obsidian-daily-note-iphone/">Lisää Obsidianin päivittäiseen muistiinpanoon</a> käy läpi nämä asetukset, ja <a href="/fi/blog/obsidian-daily-note-template/">päivittäisen muistiinpanon mallipohjan generaattori</a> kirjoittaa muistiinpanon rakenteen.</li>
+        <li>Liitä tämä kysely mihin tahansa muistiinpanoon Obsidianissa:</li>
+      </ol>
+      <pre class="guide-code"><code>```tasks
+not done
+path includes Inbox
+group by filename
+```</code></pre>
+      <p><strong>Päivämäärät.</strong> Vox.md kirjoittaa <code>- [ ]</code> tehtävää. Sen <strong>Aseta eräpäivä</strong> -painike Tallennuspalkissa kirjoittaa <code>(@yyyy-MM-dd)</code>, kuten luetellaan kohdassa <a href="/fi/docs/#quick-capture">Vox.md-dokumentaatio</a>, ei Tasksin emoji-päivämääriä. Tasks löytää tehtävät silti, joten tila-, polku-, otsikko- ja tunnistesuodattimet toimivat. Eräpäiväsuodattimille, kuten <code>due today</code>, lisää <code>📅</code> päivämäärät itse tai tehtävälistan luontityökalulla. Vox.md ei suorita, renderöi tai muokkaa kyselyjä, eikä se tarvitse laajennusta: se vain kirjoittaa Markdownia vaultiisi. Palaverien toimenpidekohteet toimivat samalla tavalla, katso <a href="/fi/blog/obsidian-meeting-notes-template/">palaverimuistiinpanojen mallipohja</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Tallenna tehtäviä puheella vaultiisi Vox.md:llä</h2>
+        <p>Sano tehtäväsi ääneen ja anna niiden päätyä <code>- [ ]</code> kohtaa Inbox.md-tiedostossa tai päivittäisessä muistiinpanossasi, valmiina Tasks-kyselyyn. Äänitys, litterointi ja tallennus vaativat Vox.md Unlimitedin; kelpaavat tilit saavat 7 päivän ilmaisen kokeilun.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_5451e7d80133">Tallenna tehtäviä puheella vaultiisi Vox.md:llä</a></p>
+        <p>Yllä oleva luontityökalu toimii täysin ilman sovellusta.</p>
+      </section>
+
+      <h2 id="troubleshooting">6. Vianmääritys</h2>
+      <ul>
+        <li><strong>Tulos on tyhjä.</strong> Lisää <code>explain</code> ja lue tuloste: se listaa päivämäärät todellisina kalenteripäivinä, totuusarvologiikan ja mahdolliset Global Query- tai Query File Defaults -asetukset, jotka voivat piilottaa odottamasi tehtävät. Lisää <code>ignore global query</code> testataksesi ilman yleistä. Tarkista myös, etteivät tehtävät ole koodilohkon sisällä ja että tila täsmää: <code>not done</code> ei listaa tehtyjä tai peruutettuja tehtäviä.</li>
+        <li><strong>Pieni <code>and</code> tai <code>or</code>.</strong> <code>AND</code>, <code>OR</code>, <code>NOT</code> ja <code>XOR</code> on kirjoitettava isoilla kirjaimilla, ja jokainen suodatin on kääritty hakasulkuihin: <code>(due today) OR (due tomorrow)</code>. Luontityökalu varoittaa tästä itse lisäämillesi riveille.</li>
+        <li><strong>Päivämääräsuodatin ei löydä mitään.</strong> Tasks lukee <code>YYYY-MM-DD</code> vain, etunollilla. <code>📅 today</code> ja <code>25/11/2026</code> eivät ole ymmärrettyjä. Kirjoita <code>📅 2026-11-25</code>.</li>
+        <li><strong>Koodilohkon tehtävät eivät näy.</strong> Rivi, kuten <code>- [ ] task</code> hakasulkuja koodilohkon sisällä on koodia, ei tehtävä.</li>
+        <li><strong>Sekalaiset hakasulut.</strong> Combining Filters -sivulla neuvotaan käyttämään yhtä erotintyyppiä riviä kohden. Älä sekoita <code>( )</code> lainausmerkeillä samalla rivillä.</li>
+      </ul>
+
+      <h2 id="faq">7. Kysymykset</h2>
+      <h3>Tarvitsenko Tasks-laajennuksen luontityökalun käyttöön?</h3>
+      <p>Ei. Luontityökalu kirjoittaa tekstiä ja toimii selaimessasi. Tulosten näkemiseen tarvitset Tasks-yhteisölaajennuksen asennettuna Obsidianiin.</p>
+      <h3>Lähettääkö luontityökalu kyselyjäni?</h3>
+      <p>Ei. Tämän sivun skripti rakentaa lohkon laitteellasi, eikä sivu tee verkkopyyntöjä. Sivun uudelleenlataus tyhjentää kaiken.</p>
+      <h3>Miten saan tämän viikon erääntyvät tehtävät?</h3>
+      <p>Käytä <code>due in this week</code> kanssa <code>not done</code>. Filters-sivu listaa <code>this</code>, <code>next</code> ja <code>last</code> viikolle, kuukaudelle, neljännekselle ja vuodelle.</p>
+      <h3>Dataview Tasksin sijaan?</h3>
+      <p>Ne ovat erillisiä laajennuksia erillisellä syntaksilla. <code>tasks</code> -lohko käyttää Tasks-laajennusta; a <code>dataview</code> -lohko käyttää Dataviewia. Dataviewin TASK-, TABLE-, LIST- ja CALENDAR-kyselyihin käytä <a href="/fi/blog/obsidian-dataview-query-builder/">Obsidianin Dataview-kyselyn luontityökalu</a>.</p>
+      <h3>Kirjoittaako Vox.md Tasks-emojipäivämääriä?</h3>
+      <p>Ei. Se kirjoittaa <code>- [ ]</code> kohdetta, ja sen Aseta eräpäivä -painike kirjoittaa <code>(@yyyy-MM-dd)</code>. Lisää <code>📅</code> päivämäärät itse, jos suodatat eräpäivän mukaan.</p>
+
+      <nav class="toc" aria-label="Aiheeseen liittyvät oppaat" id="related"><div class="toc-title">Jatka asennustasi</div><ul>
+        <li><a href="/fi/blog/markdown-checklist-maker/">Markdown-tehtävälistan luontityökalu</a></li>
+        <li><a href="/fi/blog/obsidian-bases-generator/">Obsidian Bases -generaattori</a></li>
+        <li><a href="/fi/blog/obsidian-callout-generator/">Obsidianin callout-generaattori</a></li>
+        <li><a href="/fi/blog/brain-dump-app-iphone/">Aivoriihisovellus iPhonelle</a></li>
+        <li><a href="/fi/blog/append-to-obsidian-daily-note-iphone/">Lisää Obsidianin päivittäiseen muistiinpanoon iPhonella</a></li>
+        <li><a href="/fi/blog/obsidian-daily-note-template/">Obsidianin päivittäisen muistiinpanon mallipohjan generaattori</a></li>
+        <li><a href="/fi/blog/obsidian-meeting-notes-template/">Obsidianin palaverimuistiinpanojen mallipohja</a></li>
+      </ul></nav>
+<style>
+.tq-tool:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.tq-tool [hidden], #tq-summary-wrap[hidden], #tq-issues-wrap[hidden], #tq-docs-wrap[hidden] { display: none; }
+.tq-wide { grid-column: 1 / -1; min-width: 0; }
+.mt-output-head[hidden], .tq-output[hidden] { display: none; }
+.tq-tool fieldset { min-width: 0; }
+.tq-tool input[type="text"], .tq-tool input[type="date"], .tq-tool textarea, .tq-tool select { font: inherit; font-family: var(--font-mono); font-size: 16px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; width: 100%; box-sizing: border-box; min-height: 44px; }
+.tq-tool textarea { resize: vertical; min-height: 90px; }
+.tq-tool input:focus-visible, .tq-tool textarea:focus-visible, .tq-tool select:focus-visible, .tq-output:focus-visible, .tq-tool button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tq-tool .mt-option { min-height: 44px; }
+.tq-tool .mt-option input { width: 22px; height: 22px; }
+.tq-tool button, .mt-actions button { font: inherit; font-size: 15px; min-height: 44px; padding: 0 18px; cursor: pointer; }
+.tq-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 8px 0; align-items: end; }
+.tq-row > * { min-width: 0; }
+.tq-output { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 32rem; overflow: auto; }
+.tq-issues-warn, .tq-issues-error { font-weight: 700; }
+#tq-summary ul { margin: 4px 0; }
+</style>
+<script>
+/* Obsidian Tasks query builder. Runs locally: no network requests. */
+(function () {
+  var FIELDS = ['due', 'scheduled', 'starts', 'happens', 'done'];
+  var NOUN = { due: 'due', scheduled: 'scheduled', starts: 'start', happens: 'happens', done: 'done' };
+  var CONDS = ['today', 'tomorrow', 'before-today', 'before-tomorrow', 'on-or-before-today', 'this-week', 'next-week', 'last-week', 'this-month', 'next-month', 'before-date', 'after-date', 'on-date', 'none', 'has'];
+  var COND_TEXT = { 'today': 'today', 'tomorrow': 'tomorrow', 'before-today': 'before today', 'before-tomorrow': 'before tomorrow', 'on-or-before-today': 'on or before today', 'this-week': 'in this week', 'next-week': 'in next week', 'last-week': 'in last week', 'this-month': 'in this month', 'next-month': 'in next month' };
+  var COND_LABEL = { 'before-date': 'before a date', 'after-date': 'after a date', 'on-date': 'on a date', 'none': 'no date', 'has': 'has a date' };
+  var DATE_CONDS = { 'before-date': 'before', 'after-date': 'after', 'on-date': 'on' };
+  var LOCS = { path: ['path includes', 'path does not include'], folder: ['folder includes', 'folder does not include'], filename: ['filename includes', 'filename does not include'], heading: ['heading includes', 'heading does not include'], tags: ['tags include', 'tags do not include'], description: ['description includes', 'description does not include'] };
+  var LOC_KEYS = ['path', 'folder', 'filename', 'heading', 'tags', 'description'];
+  var RELS = ['', 'above', 'below', 'not'];
+  var LEVELS = ['lowest', 'low', 'none', 'medium', 'high', 'highest'];
+  var SORTS = ['due', 'scheduled', 'start', 'happens', 'priority', 'path', 'filename', 'status', 'status.type', 'urgency', 'description', 'done', 'created'];
+  var GROUPS = ['filename', 'folder', 'path', 'due', 'done', 'scheduled', 'start', 'happens', 'priority', 'heading', 'status', 'tags'];
+  var STATUSES = ['not done', 'done', 'any'];
+
+  function bare(s) { return String(s == null ? '' : s).replace(/[\r\n]+/g, ' ').trim(); }
+  function isDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return false;
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
+  }
+
+  /* Check one line the user typed. Returns false when the line should be skipped. */
+  function checkExtra(line, issues) {
+    if (/^`{3}/.test(line)) { issues.push({ level: 'info', code: 'i-fence', fill: { line: line } }); return false; }
+    var re = /(^|[)\]}"]\s*|\b(?:AND|OR|XOR)\s+)(and|or|xor|not)\s*(?=[(\[{"])/gi;
+    var m;
+    while ((m = re.exec(line))) {
+      if (m[2] !== m[2].toUpperCase()) { issues.push({ level: 'warn', code: 'w-lower-op', fill: { line: line } }); break; }
+    }
+    if (/\s(AND|OR|XOR)\s/.test(line) && !/^(NOT\s*)?[(\[{"]/.test(line)) issues.push({ level: 'warn', code: 'w-no-delim', fill: { line: line } });
+    if (/^\(/.test(line) && (line.split('(').length !== line.split(')').length)) issues.push({ level: 'warn', code: 'w-parens', fill: { line: line } });
+    else if (/^"/.test(line) && (line.split('"').length - 1) % 2) issues.push({ level: 'warn', code: 'w-parens', fill: { line: line } });
+    var dre = /\b(?:due|scheduled|starts?|happens|done|created)\s+(?:(?:on|in|before|after|or)\s+)*(\d[\d\/.\-]*\d)/gi;
+    while ((m = dre.exec(line))) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(m[1])) issues.push({ level: 'warn', code: 'w-date-format', fill: { date: m[1], line: line } });
+    }
+    return true;
+  }
+
+  /* state -> { lines, output, issues, summary, docs } */
+  function build(state) {
+    state = state || {};
+    var issues = [], docs = {}, summary = [], lines = [], filters = [], dateRows = [];
+    var status = STATUSES.indexOf(state.status) !== -1 ? state.status : 'not done';
+    var or = state.mode === 'or';
+
+    if (state.ignoreGlobal) { lines.push('ignore global query'); summary.push({ code: 's-ignore' }); docs.about = 1; }
+    if (status === 'not done') { lines.push('not done'); summary.push({ code: 's-open' }); docs.filters = 1; }
+    if (status === 'done') { lines.push('done'); summary.push({ code: 's-done' }); docs.filters = 1; }
+
+    (state.dates || []).forEach(function (r) {
+      var field = FIELDS.indexOf(r.field) !== -1 ? r.field : 'due';
+      var cond = CONDS.indexOf(r.cond) !== -1 ? r.cond : 'today';
+      var text, fill = { field: field, date: bare(r.date) };
+      if (cond === 'none') text = 'no ' + NOUN[field] + ' date';
+      else if (cond === 'has') text = 'has ' + NOUN[field] + ' date';
+      else if (DATE_CONDS[cond]) {
+        if (!isDate(bare(r.date))) { issues.push({ level: 'warn', code: bare(r.date) ? 'w-date-bad' : 'w-empty-value', fill: fill }); return; }
+        text = field + ' ' + DATE_CONDS[cond] + ' ' + bare(r.date);
+      } else text = field + ' ' + COND_TEXT[cond];
+      filters.push({ text: text, code: 's-date', fill: { field: 'f-' + field, cond: 'c-' + cond, date: bare(r.date) }, msgFill: true });
+      dateRows.push({ field: field, cond: cond });
+    });
+
+    (state.locs || []).forEach(function (r) {
+      var kind = LOCS[r.kind] ? r.kind : 'path';
+      var value = bare(r.value);
+      if (!value) { issues.push({ level: 'warn', code: 'w-empty-value' }); return; }
+      if (kind === 'tags' && value.charAt(0) !== '#') { value = '#' + value; issues.push({ level: 'info', code: 'i-tag-hash', fill: { tag: value } }); }
+      if (or && /\)$/.test(value)) issues.push({ level: 'warn', code: 'w-paren-end', fill: { value: value } });
+      filters.push({ text: LOCS[kind][r.neg ? 1 : 0] + ' ' + value, code: r.neg ? 's-loc-exc' : 's-loc-inc', fill: { field: 'lf-' + kind, value: value }, msgFill: true });
+    });
+
+    var levels = [];
+    (state.prios || []).forEach(function (r) {
+      var rel = RELS.indexOf(r.rel) !== -1 ? r.rel : '';
+      var level = LEVELS.indexOf(r.level) !== -1 ? r.level : 'none';
+      filters.push({ text: 'priority is ' + (rel ? rel + ' ' : '') + level, code: 's-prio-' + (rel || 'is'), fill: { level: level } });
+      if (!rel) levels.push(level);
+    });
+
+    var seen = {}, unique = [];
+    filters.forEach(function (f) {
+      if (seen[f.text]) { issues.push({ level: 'info', code: 'w-dup', fill: { line: f.text } }); return; }
+      seen[f.text] = 1; unique.push(f);
+    });
+    filters = unique;
+    if (filters.length) docs.filters = 1;
+
+    if (!or) {
+      FIELDS.forEach(function (f) {
+        var mine = dateRows.filter(function (d) { return d.field === f; });
+        var none = mine.some(function (d) { return d.cond === 'none'; });
+        if (mine.length > 1 && none) issues.push({ level: 'warn', code: 'w-conflict-date', fill: { field: f } });
+      });
+      var distinct = levels.filter(function (l, i) { return levels.indexOf(l) === i; });
+      if (distinct.length > 1) issues.push({ level: 'warn', code: 'w-conflict-prio' });
+      if (status === 'not done' && dateRows.some(function (d) { return d.field === 'done' && d.cond !== 'none'; })) issues.push({ level: 'warn', code: 'w-never-done' });
+    }
+    if (status === 'done' && dateRows.some(function (d) { return d.field === 'due' && (d.cond === 'before-today' || d.cond === 'before-tomorrow' || d.cond === 'on-or-before-today'); })) issues.push({ level: 'info', code: 'i-overdue-done' });
+
+    if (or && filters.length >= 2) {
+      lines.push(filters.map(function (f) { return '(' + f.text + ')'; }).join(' OR '));
+      summary.push({ code: 's-or', children: filters });
+      docs.combining = 1;
+    } else {
+      if (or && filters.length === 1) issues.push({ level: 'info', code: 'w-or-single' });
+      filters.forEach(function (f) { lines.push(f.text); summary.push(f); });
+    }
+
+    var extra = String(state.extra || '').split(/\r?\n/).map(bare).filter(Boolean);
+    var hasExtra = false;
+    extra.forEach(function (l) {
+      if (checkExtra(l, issues)) { lines.push(l); summary.push({ code: 's-extra', fill: { line: l } }); hasExtra = true; }
+    });
+
+    var sortSeen = {};
+    [1, 2, 3].forEach(function (n) {
+      var k = state['sort' + n];
+      if (SORTS.indexOf(k) === -1) return;
+      var rev = !!state['sort' + n + 'r'];
+      if (sortSeen[k]) { issues.push({ level: 'info', code: 'w-sort-dup', fill: { key: k } }); return; }
+      sortSeen[k] = 1;
+      lines.push('sort by ' + k + (rev ? ' reverse' : ''));
+      summary.push({ code: rev ? 's-sort-rev' : 's-sort', fill: { key: k } });
+      docs.sorting = 1;
+    });
+    if (GROUPS.indexOf(state.group) !== -1) {
+      lines.push('group by ' + state.group + (state.groupr ? ' reverse' : ''));
+      summary.push({ code: state.groupr ? 's-group-rev' : 's-group', fill: { key: state.group } });
+      docs.grouping = 1;
+    }
+    [['tree', 'show tree', 's-tree'], ['noedit', 'hide edit button', 's-noedit'], ['nobacklink', 'hide backlink', 's-nobacklink'], ['short', 'short mode', 's-short']].forEach(function (x) {
+      if (state[x[0]]) { lines.push(x[1]); summary.push({ code: x[2] }); docs.layout = 1; }
+    });
+    var limitText = bare(state.limit);
+    if (limitText) {
+      if (/^\d+$/.test(limitText) && parseInt(limitText, 10) > 0) {
+        var n = parseInt(limitText, 10);
+        lines.push('limit ' + n); summary.push({ code: 's-limit', fill: { n: n } }); docs.limiting = 1;
+      } else issues.push({ level: 'warn', code: 'w-limit' });
+    }
+    if (state.explain) { lines.push('explain'); summary.push({ code: 's-explain' }); docs.explain = 1; issues.push({ level: 'info', code: 'i-explain' }); }
+
+    var hasFilter = status !== 'any' || filters.length || hasExtra;
+    if (!hasFilter) issues.push({ level: 'warn', code: 'w-no-filter' });
+
+    var block = ['```tasks'].concat(lines, ['```']);
+    var output = block.join('\n');
+    if (state.callout) {
+      var type = /^[A-Za-z][\w-]*$/.test(bare(state.calloutType)) ? bare(state.calloutType) : 'note';
+      var title = bare(state.calloutTitle);
+      output = ['> [!' + type + ']' + (title ? ' ' + title : '')].concat(block.map(function (l) { return '> ' + l; })).join('\n');
+      summary.push({ code: 's-callout', fill: { type: type } });
+    }
+    return { lines: lines, output: output, issues: issues, summary: summary, docs: docs };
+  }
+
+  function blank() {
+    return { status: 'not done', mode: 'and', dates: [], locs: [], prios: [], sort1: '', sort1r: false, sort2: '', sort2r: false, sort3: '', sort3r: false, group: '', groupr: false,
+      tree: false, noedit: false, nobacklink: false, short: false, limit: '', explain: false, ignoreGlobal: false, callout: false, calloutType: 'note', calloutTitle: '', extra: '' };
+  }
+  function make(extra) { var s = blank(); Object.keys(extra).forEach(function (k) { s[k] = extra[k]; }); return s; }
+  function D(field, cond, date) { return { field: field, cond: cond, date: date || '' }; }
+  function L(kind, value, neg) { return { kind: kind, value: value, neg: !!neg }; }
+  function P(rel, level) { return { rel: rel, level: level }; }
+  var PRESETS = {
+    today: { name: 'Due today', state: make({ dates: [D('due', 'today')] }) },
+    overdue: { name: 'Overdue', state: make({ dates: [D('due', 'before-today')], sort1: 'due' }) },
+    week: { name: 'This week by due date', state: make({ dates: [D('due', 'this-week')], group: 'due' }) },
+    inbox: { name: 'Inbox note only', state: make({ locs: [L('path', 'Inbox')] }) },
+    daily: { name: 'Daily notes by file', state: make({ locs: [L('folder', 'Daily')], group: 'filename' }) },
+    nodue: { name: 'No due date', state: make({ dates: [D('due', 'none')], sort1: 'path' }) },
+    priority: { name: 'By priority', state: make({ prios: [P('above', 'none')], sort1: 'priority', sort2: 'due' }) },
+    done: { name: 'Done this week', state: make({ status: 'done', dates: [D('done', 'this-week')], group: 'done' }) },
+    or: { name: 'Inbox or #todo', state: make({ mode: 'or', locs: [L('path', 'Inbox'), L('tags', '#todo')] }) },
+    voice: { name: 'Voice-captured inbox', state: make({ locs: [L('path', 'Inbox')], group: 'filename' }) }
+  };
+  var SHORTEST = make({ dates: [D('due', 'before-tomorrow')] });
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  if (typeof window !== 'undefined') {
+    window.voxTasks = { build: build, presets: PRESETS, shortest: SHORTEST, blank: blank };
+  }
+
+  var form = document.getElementById('tq-tool');
+  if (!form) return;
+  var state = clone(PRESETS.today.state);
+  var statusEl = document.getElementById('tq-status-msg');
+
+  function message(name, fill) {
+    var el = document.querySelector('#tq-messages [data-message="' + name + '"]');
+    var text = el ? el.textContent : name;
+    if (fill) Object.keys(fill).forEach(function (k) { text = text.split('{' + k + '}').join(fill[k]); });
+    return text;
+  }
+  function say(text) {
+    statusEl.textContent = '';
+    window.setTimeout(function () { statusEl.textContent = text; }, 30);
+  }
+  function el(tag, attrs, children) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { e.appendChild(c); });
+    return e;
+  }
+  function options(select, values, labels, none) {
+    select.textContent = '';
+    if (none) select.appendChild(el('option', { value: '', text: message('none') }));
+    values.forEach(function (v, i) { select.appendChild(el('option', { value: v, text: labels ? labels[i] : v })); });
+  }
+  function sel(obj, prop, label, values, labels, none) {
+    var s = el('select', { 'aria-label': label });
+    options(s, values, labels, none);
+    s.value = obj[prop];
+    s.addEventListener('change', function () { obj[prop] = s.value; if (prop === 'cond') rebuild(); else render(); });
+    return s;
+  }
+  function txt(obj, prop, label, extra) {
+    var i = el('input', Object.assign({ type: 'text', 'aria-label': label, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off' }, extra || {}));
+    i.value = obj[prop] || '';
+    i.addEventListener('input', function () { obj[prop] = i.value; render(); });
+    return i;
+  }
+  function removeBtn(list, i) {
+    var b = el('button', { type: 'button', class: 'btn-secondary', text: message('remove') });
+    b.addEventListener('click', function () { list.splice(i, 1); rebuild(); });
+    return b;
+  }
+  function fill(id, list, make) {
+    var box = document.getElementById(id);
+    box.textContent = '';
+    list.forEach(function (_, i) { box.appendChild(make(list, i)); });
+  }
+  function pairRow(box, obj, keyProp, revProp, label, values) {
+    var s = sel(obj, keyProp, label, values, null, true);
+    var cb = el('input', { type: 'checkbox', 'aria-label': label + ': ' + message('reverse') });
+    cb.checked = !!obj[revProp];
+    cb.addEventListener('change', function () { obj[revProp] = cb.checked; render(); });
+    var lab = el('label', { class: 'mt-option' }, [cb, el('span', { text: message('reverse') })]);
+    box.appendChild(el('div', { class: 'tq-row' }, [s, lab]));
+  }
+
+  function rebuild() {
+    var st = document.getElementById('tq-status');
+    options(st, STATUSES, [message('st-open'), message('st-done'), message('st-any')]);
+    var md = document.getElementById('tq-mode');
+    options(md, ['and', 'or'], [message('mode-and'), message('mode-or')]);
+    fill('tq-date-rows', state.dates, function (list, i) {
+      var r = list[i];
+      var cl = CONDS.map(function (c) { return COND_TEXT[c] || COND_LABEL[c]; });
+      var kids = [sel(r, 'field', message('l-field'), FIELDS), sel(r, 'cond', message('l-cond'), CONDS, cl)];
+      if (DATE_CONDS[r.cond]) {
+        var d = el('input', { type: 'date', 'aria-label': message('l-date') });
+        d.value = r.date || '';
+        d.addEventListener('input', function () { r.date = d.value; render(); });
+        kids.push(d);
+      }
+      kids.push(removeBtn(list, i));
+      return el('div', { class: 'tq-row' }, kids);
+    });
+    fill('tq-loc-rows', state.locs, function (list, i) {
+      var r = list[i];
+      var neg = el('select', { 'aria-label': message('l-locneg') });
+      options(neg, ['0', '1'], [message('loc-inc'), message('loc-exc')]);
+      neg.value = r.neg ? '1' : '0';
+      neg.addEventListener('change', function () { r.neg = neg.value === '1'; render(); });
+      return el('div', { class: 'tq-row' }, [sel(r, 'kind', message('l-locfield'), LOC_KEYS), neg, txt(r, 'value', message('l-locvalue')), removeBtn(list, i)]);
+    });
+    fill('tq-prio-rows', state.prios, function (list, i) {
+      var r = list[i];
+      return el('div', { class: 'tq-row' }, [sel(r, 'rel', message('l-prel'), RELS, ['is', 'is above', 'is below', 'is not']), sel(r, 'level', message('l-plevel'), LEVELS), removeBtn(list, i)]);
+    });
+    var sortBox = document.getElementById('tq-sort-rows');
+    sortBox.textContent = '';
+    [1, 2, 3].forEach(function (n) { pairRow(sortBox, state, 'sort' + n, 'sort' + n + 'r', message('l-sort'), SORTS); });
+    var groupBox = document.getElementById('tq-group-rows');
+    groupBox.textContent = '';
+    pairRow(groupBox, state, 'group', 'groupr', message('l-group'), GROUPS);
+    Array.prototype.forEach.call(form.querySelectorAll('[data-k]'), function (c) {
+      var k = c.getAttribute('data-k');
+      if (c.type === 'checkbox') c.checked = !!state[k]; else c.value = state[k];
+    });
+    render();
+  }
+
+  var code = document.getElementById('tq-output-code');
+  function describe(item) {
+    var f = {};
+    if (item.msgFill) {
+      Object.keys(item.fill).forEach(function (k) { f[k] = k === 'field' || k === 'cond' ? message(item.fill[k], item.fill) : item.fill[k]; });
+    } else f = item.fill;
+    return message(item.code, f);
+  }
+  function summaryList(items) {
+    var ul = el('ul');
+    items.forEach(function (it) {
+      var li = el('li', { text: describe(it) });
+      if (it.children) li.appendChild(summaryList(it.children));
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+  function render() {
+    var r = build(state);
+    code.textContent = r.output;
+    document.getElementById('tq-output').hidden = false;
+    document.getElementById('tq-output-head').hidden = false;
+    var sum = document.getElementById('tq-summary');
+    sum.textContent = '';
+    r.summary.forEach(function (it) {
+      var li = el('li', { text: describe(it) });
+      if (it.children) li.appendChild(summaryList(it.children));
+      sum.appendChild(li);
+    });
+    document.getElementById('tq-summary-wrap').hidden = !r.summary.length;
+    var list = document.getElementById('tq-issues');
+    list.textContent = '';
+    var seen = {};
+    (r.issues.length ? r.issues : [{ level: 'info', code: 'i-ok' }]).forEach(function (it) {
+      var text = message(it.code, it.fill);
+      if (seen[text]) return;
+      seen[text] = true;
+      list.appendChild(el('li', { class: 'tq-issues-' + it.level, text: text }));
+    });
+    document.getElementById('tq-issues-wrap').hidden = false;
+    var any = false;
+    Array.prototype.forEach.call(document.querySelectorAll('#tq-docs [data-doc]'), function (li) {
+      var on = !!r.docs[li.getAttribute('data-doc')];
+      li.hidden = !on;
+      any = any || on;
+    });
+    document.getElementById('tq-docs-wrap').hidden = !any;
+    return r;
+  }
+
+  Array.prototype.forEach.call(form.querySelectorAll('[data-k]'), function (c) {
+    var k = c.getAttribute('data-k');
+    var handler = function () { state[k] = c.type === 'checkbox' ? c.checked : c.value; render(); };
+    c.addEventListener(c.tagName === 'SELECT' || c.type === 'checkbox' ? 'change' : 'input', handler);
+  });
+  var presetBox = document.getElementById('tq-presets');
+  Object.keys(PRESETS).forEach(function (k) {
+    var b = el('button', { type: 'button', class: 'btn-secondary', text: PRESETS[k].name });
+    b.addEventListener('click', function () {
+      state = clone(PRESETS[k].state);
+      rebuild();
+      say(message('preset-loaded', { name: PRESETS[k].name }));
+    });
+    presetBox.appendChild(b);
+  });
+  document.getElementById('tq-add-date').addEventListener('click', function () { state.dates.push(D('due', 'today')); rebuild(); });
+  document.getElementById('tq-add-loc').addEventListener('click', function () { state.locs.push(L('path', '')); rebuild(); });
+  document.getElementById('tq-add-prio').addEventListener('click', function () { state.prios.push(P('above', 'none')); rebuild(); });
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+
+  document.getElementById('tq-copy').addEventListener('click', function () {
+    var text = code.textContent;
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      say(message(ok ? 'copied' : 'copy-failed'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  document.getElementById('tq-nojs').hidden = true;
+  form.hidden = false;
+  rebuild();
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/fi/">Etusivu</a></li>
+        <li><a href="/fi/docs/">Dokumentaatio</a></li>
+        <li><a href="/fi/blog/">Oppaat</a></li>
+        <li><a href="/fi/compare/">Vertaa</a></li>
+        <li><a href="/fi/privacy">Yksityisyys</a></li>
+        <li><a href="/fi/terms">Ehdot</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Tuki</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_5451e7d80133">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Pikatallennus paikallisille muistiinpanoille · Ei sisällön lähetyksiä.</div>
+    </div>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/obsidian-tasks-query-builder/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-tasks-query-builder/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-tasks-query-builder/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-tasks-query-builder/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-tasks-query-builder/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-tasks-query-builder/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-tasks-query-builder/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/obsidian-tasks-query-builder/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-tasks-query-builder/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-tasks-query-builder/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-tasks-query-builder/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-tasks-query-builder/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-tasks-query-builder/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-tasks-query-builder/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-tasks-query-builder/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-tasks-query-builder/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-tasks-query-builder/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-tasks-query-builder/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-tasks-query-builder/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-tasks-query-builder/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-tasks-query-builder/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-tasks-query-builder/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-tasks-query-builder/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-tasks-query-builder/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-tasks-query-builder/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

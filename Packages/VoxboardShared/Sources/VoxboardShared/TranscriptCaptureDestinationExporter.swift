@@ -600,6 +600,10 @@ public enum ConfiguredTranscriptCaptureDestinationExporter {
 
             let rootResolution = try CaptureBookmarkResolver.resolve(destination.rootBookmark)
             let destinationRootURL = rootResolution.url
+            if rootResolution.refreshedBookmark != nil {
+                // Save the renewed bookmark so the next delivery resolves cleanly.
+                await CaptureDestinationBookmarkRefresher.refreshStaleBookmarks(in: libraryStore)
+            }
             guard !rootResolution.isStale else {
                 throw ConfiguredTranscriptCaptureError.staleDestination(destination.name)
             }

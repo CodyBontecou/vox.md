@@ -33,6 +33,9 @@ enum CapturePreferenceKeys {
     static let scanPageSize = "capture.scan.pageSize.v1"
     static let scanJPEGQuality = "capture.scan.jpegQuality.v1"
     static let scanRecognizesText = "capture.scan.recognizesText.v1"
+    /// Order and visibility of the thumb rail's buttons (#384): see
+    /// `CaptureThumbRailLayout`. Absent means the default order, all shown.
+    static let thumbRailButtons = "capture.layout.thumbRail.buttons.v1"
     /// Pre-3.0 rail keys, read once to restore the rail for users who had it open.
     static let legacyPresetQuickAccessRailExpanded = "capture.presets.quickAccess.railExpanded.v1"
     static let legacyPresetQuickAccessRailSide = "capture.presets.quickAccess.railSide.v1"
@@ -51,6 +54,106 @@ enum CaptureThumbLayout {
     /// The thumb layout always has a rail; "Off" falls back to the right edge.
     static func railPlacement(for placement: CaptureRouteRailPlacement) -> CaptureRouteRailPlacement {
         placement == .off ? .right : placement
+    }
+}
+
+/// A rail button the user can hold down to move or remove (#384). Raw values
+/// are stored. New note / Send and Play follow the note's state, so they
+/// stay put at the corner end of the column.
+enum CaptureThumbRailButton: String, CaseIterable, Identifiable {
+    case format
+    case settings
+    case activity
+    case files
+    case attach
+
+    var id: String { rawValue }
+
+    /// Settings holds the list that restores removed buttons, and the thumb
+    /// layout has no header to reach it from, so it can move but never leave.
+    var isRemovable: Bool { self != .settings }
+
+    var title: String {
+        switch self {
+        case .format: String(localized: "Format")
+        case .settings: String(localized: "Settings")
+        case .activity: String(localized: "Activity")
+        case .files: String(localized: "Files")
+        case .attach: String(localized: "Attach")
+        }
+    }
+}
+
+/// The order (top to bottom) and visibility of the thumb rail's buttons,
+/// stored as one comma-separated string such as `"settings,-activity,files"`:
+/// a leading `-` marks a removed button. Unknown names (from a newer build)
+/// are dropped; buttons missing from the string are shown after the listed
+/// ones, in default order.
+enum CaptureThumbRailLayout {
+    struct Entry: Equatable {
+        let button: CaptureThumbRailButton
+        var isShown: Bool
+    }
+
+    /// Every button, in stored order, including removed ones.
+    static func entries(from stored: String) -> [Entry] {
+        var seen = Set<CaptureThumbRailButton>()
+        var result: [Entry] = []
+        for token in stored.split(separator: ",") {
+            let hidden = token.hasPrefix("-")
+            guard let button = CaptureThumbRailButton(rawValue: String(hidden ? token.dropFirst() : token)),
+                  seen.insert(button).inserted else { continue }
+            result.append(Entry(button: button, isShown: !hidden || !button.isRemovable))
+        }
+        for button in CaptureThumbRailButton.allCases where seen.insert(button).inserted {
+            result.append(Entry(button: button, isShown: true))
+        }
+        return result
+    }
+
+    static func storedValue(for entries: [Entry]) -> String {
+        entries.map { ($0.isShown ? "" : "-") + $0.button.rawValue }.joined(separator: ",")
+    }
+
+    /// The buttons on the rail, top to bottom.
+    static func shown(from stored: String) -> [CaptureThumbRailButton] {
+        entries(from: stored).filter(\.isShown).map(\.button)
+    }
+
+    static func removed(from stored: String) -> [CaptureThumbRailButton] {
+        entries(from: stored).filter { !$0.isShown }.map(\.button)
+    }
+
+    /// Takes `button` off the rail; it can be put back from Settings.
+    static func removing(_ button: CaptureThumbRailButton, from stored: String) -> String {
+        guard button.isRemovable else { return stored }
+        var all = entries(from: stored)
+        if let index = all.firstIndex(where: { $0.button == button }) { all[index].isShown = false }
+        return storedValue(for: all)
+    }
+
+    static func restoring(_ button: CaptureThumbRailButton, in stored: String) -> String {
+        var all = entries(from: stored)
+        if let index = all.firstIndex(where: { $0.button == button }) { all[index].isShown = true }
+        return storedValue(for: all)
+    }
+
+    /// Moves `button` past its neighbour among the shown buttons (`offset`
+    /// -1 is up, 1 is down). No change at either end.
+    static func moving(_ button: CaptureThumbRailButton, by offset: Int, in stored: String) -> String {
+        var all = entries(from: stored)
+        let shownIndices = all.indices.filter { all[$0].isShown }
+        guard let position = shownIndices.firstIndex(where: { all[$0].button == button }) else { return stored }
+        let target = position + offset
+        guard shownIndices.indices.contains(target) else { return stored }
+        all.swapAt(shownIndices[position], shownIndices[target])
+        return storedValue(for: all)
+    }
+
+    static func canMove(_ button: CaptureThumbRailButton, by offset: Int, in stored: String) -> Bool {
+        let shown = shown(from: stored)
+        guard let index = shown.firstIndex(of: button) else { return false }
+        return shown.indices.contains(index + offset)
     }
 }
 
@@ -611,6 +714,23 @@ struct CaptureToolbarSettingsView: View {
                 Text("Show a short name under the capture screen’s buttons. Turn off any you don’t need.")
             }
 
+            if !CaptureThumbRailLayout.removed(from: thumbRailButtons).isEmpty {
+                Section {
+                    ForEach(CaptureThumbRailLayout.removed(from: thumbRailButtons)) { button in
+                        Button {
+                            thumbRailButtons = CaptureThumbRailLayout.restoring(button, in: thumbRailButtons)
+                        } label: {
+                            Label(button.title, systemImage: "plus.circle")
+                        }
+                        .accessibilityIdentifier("capture_rail_button_restore_\(button.rawValue)")
+                    }
+                } header: {
+                    Text("Removed Rail Buttons")
+                } footer: {
+                    Text("Hold a button on the capture rail to move or remove it. Tap one here to put it back.")
+                }
+            }
+
             Section {
                 ForEach(preferences.orderedActions) { action in
                     HStack(spacing: Geist.Spacing.three) {
@@ -822,6 +942,9 @@ struct CaptureToolbarSettingsView: View {
 
     @AppStorage(CapturePreferenceKeys.hiddenBarButtonLabels)
     private var hiddenBarButtonLabels = ""
+
+    @AppStorage(CapturePreferenceKeys.thumbRailButtons)
+    private var thumbRailButtons = ""
 
     @AppStorage(CapturePreferenceKeys.thumbLayout)
     private var usesThumbLayout = CaptureThumbLayout.defaultValue

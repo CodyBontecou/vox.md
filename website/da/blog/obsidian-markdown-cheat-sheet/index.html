@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="da" dir="ltr" data-search-section="Sektion" data-search-guide="Vejledning" data-search-empty="Ingen resultater for “{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian Markdown-snydeark: al syntaks med kopieringsknapper | Vox.md</title>
+  <meta name="description" content="Obsidian-formatering og syntaks i én tabel med kopieringsknapper: fed, fremhævning, wikilinks, overskrifts- og blokklinks, indlejringer, fodnoter, kommentarer, matematik, Mermaid, tags. Markerer, hvad der kun findes i Obsidian.">
+  <link rel="canonical" href="https://vox.isolated.tech/da/blog/obsidian-markdown-cheat-sheet/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation til sprogmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian Markdown-snydeark: al syntaks med kopiknapper">
+  <meta property="og:description" content="Obsidian-formatering og syntaks i én tabel med kopieringsknapper: fed, fremhævning, wikilinks, overskrifts- og blokklinks, indlejringer, fodnoter, kommentarer, matematik, Mermaid, tags. Markerer, hvad der kun findes i Obsidian.">
+  <meta property="og:url" content="https://vox.isolated.tech/da/blog/obsidian-markdown-cheat-sheet/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-04">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian Markdown-snydeark: al syntaks med kopiknapper">
+  <meta name="twitter:description" content="Obsidian-formatering og syntaks i én tabel med kopieringsknapper: fed, fremhævning, wikilinks, overskrifts- og blokklinks, indlejringer, fodnoter, kommentarer, matematik, Mermaid, tags. Markerer, hvad der kun findes i Obsidian.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidian Markdown-snydeark: al syntaks med kopiknapper",
+  "description": "Obsidian-formatering og syntaks i én tabel med kopieringsknapper: fed, fremhævning, wikilinks, overskrifts- og blokklinks, indlejringer, fodnoter, kommentarer, matematik, Mermaid, tags. Markerer, hvad der kun findes i Obsidian.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-04",
+  "dateModified": "2026-12-04",
+  "mainEntityOfPage": "https://vox.isolated.tech/da/blog/obsidian-markdown-cheat-sheet/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "da",
+  "name": "Obsidian Markdown-snydeark: al syntaks med kopieringsknapper | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/da/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/da/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian Markdown-snydeark: al syntaks med kopiknapper",
+      "item": "https://vox.isolated.tech/da/blog/obsidian-markdown-cheat-sheet/"
+    }
+  ],
+  "inLanguage": "da",
+  "name": "Obsidian Markdown-snydeark: al syntaks med kopieringsknapper | Vox.md",
+  "description": "Obsidian-formatering og syntaks i én tabel med kopieringsknapper: fed, fremhævning, wikilinks, overskrifts- og blokklinks, indlejringer, fodnoter, kommentarer, matematik, Mermaid, tags. Markerer, hvad der kun findes i Obsidian."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-markdown-cheat-sheet/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-markdown-cheat-sheet/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Gå til guiden</a>
+<nav aria-label="Primær navigation">
+  <div class="nav-inner">
+    <a href="/da/" class="logo" aria-label="Vox.md forside">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/da/#how">Sådan virker det</a></li>
+      <li><a href="/da/docs/">Dokumentation</a></li>
+      <li><a href="/da/blog/">Guider</a></li>
+      <li><a href="/da/compare/">Sammenlign</a></li>
+      <li><a href="/da/privacy">Privatliv</a></li>
+      <li><a href="/da/terms">Vilkår</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_da_10b597d829ae">Hent Vox.md</a>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/obsidian-markdown-cheat-sheet/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-markdown-cheat-sheet/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-markdown-cheat-sheet/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-markdown-cheat-sheet/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/obsidian-markdown-cheat-sheet/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-markdown-cheat-sheet/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-markdown-cheat-sheet/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/obsidian-markdown-cheat-sheet/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-markdown-cheat-sheet/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-markdown-cheat-sheet/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-markdown-cheat-sheet/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-markdown-cheat-sheet/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-markdown-cheat-sheet/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-markdown-cheat-sheet/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-markdown-cheat-sheet/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-markdown-cheat-sheet/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-markdown-cheat-sheet/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-markdown-cheat-sheet/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-markdown-cheat-sheet/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-markdown-cheat-sheet/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-markdown-cheat-sheet/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-markdown-cheat-sheet/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-markdown-cheat-sheet/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · Markdown · Vejledning</div>
+        <h1 class="hero-title">Obsidian Markdown-snydeark: al syntaks med kopiknapper</h1>
+        <p class="hero-subtitle">Én tabel, der kan kopieres, med alle Obsidian-formateringselementer, mærket som kun Obsidian eller standard Markdown, plus løsninger til syntaks, der ikke vises korrekt.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om denne guide">
+        <dl>
+          <div><dt>Af</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Opdateret</dt><dd><time datetime="2026-12-04">4. december 2026</time></dd></div>
+          <div><dt>Kræver</dt><dd>Obsidian på computer eller mobil. Valgfrit: Vox.md til iPhone eller Mac for at oprette noter med stemme eller tekst.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian Markdown-snydeark: al syntaks med kopiknapper">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer">
+        <div class="label">Det korte svar</div>
+        <p>Obsidian bruger standard Markdown (CommonMark og GitHub Flavored Markdown samt LaTeX til matematik) og tilføjer sin egen syntaks ovenpå: <code>[[wikilinks]]</code>, <code>![[embeds]]</code>, <code>==highlights==</code>, <code>%%comments%%</code>, blok-id&#x27;er og callouts. De fem uddrag, folk slår mest op, står herunder. Hvert uddrag på denne side har en kopieringsknap, og <a href="#full-table">den fulde tabel</a> markerer, hvilken syntaks kun Obsidian forstår.</p>
+        <div class="snip-block"><pre class="guide-code"><code>**bold** and *italic* and ==highlight==</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>[[Note name#Heading]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>![[image.png|300]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>This is an %%inline%% comment.</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>$e^{2i\pi} = 1$</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+      </div>
+      <p>Syntaksen på denne side stammer fra <a href="https://obsidian.md/help/syntax" target="_blank" rel="noopener">Grundlæggende formateringssyntaks</a>, <a href="https://obsidian.md/help/advanced-syntax" target="_blank" rel="noopener">Avanceret formateringssyntaks</a>, <a href="https://obsidian.md/help/links" target="_blank" rel="noopener">Interne links</a>, <a href="https://obsidian.md/help/embeds" target="_blank" rel="noopener">siden Indlejr filer</a> og <a href="https://obsidian.md/help/tags" target="_blank" rel="noopener">Tags</a> i Obsidian Help, tjekket den 2026-12-04. Siderne ændrer sig, så tjek dem for nyt. Kopieringsknapperne kræver JavaScript og laver ingen netværksforespørgsler; uden det kan du stadig markere koden.</p>
+      <nav class="toc" id="toc" aria-label="I denne guide"><div class="toc-title">I denne guide</div><ol>
+        <li><a href="#basic">Grundlæggende formatering</a></li>
+        <li><a href="#lists">Lister og opgaver</a></li>
+        <li><a href="#links">Links og blok-id&#x27;er</a></li>
+        <li><a href="#embeds">Indlejringer</a></li>
+        <li><a href="#advanced">Fodnoter, kommentarer, matematik, Mermaid, tabeller og callouts</a></li>
+        <li><a href="#tags-properties">Tags og egenskaber</a></li>
+        <li><a href="#full-table">Den fulde referencetabel</a></li>
+        <li><a href="#not-rendering">Hvorfor vises min syntaks ikke?</a></li>
+        <li><a href="#capture">Opret i disse formater fra iPhone eller Mac</a></li>
+        <li><a href="#faq">Spørgsmål</a></li>
+      </ol></nav>
+
+      <h2 id="basic">1. Grundlæggende formatering</h2>
+      <p>Alt her er standard Markdown undtagen fremhævning. Obsidian Help opregner formerne for fed, kursiv og fremhævning sammen:</p>
+      <div class="snip-block"><pre class="guide-code"><code>**Bold text**
+*Italic text*
+***Bold and italic text***
+~~Striked out text~~
+==Highlighted text==</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+      <p><code>__Bold text__</code> og <code>_Italic text_</code> virker også. For at vise tegnene i stedet for at formatere skal du escape dem med et backslash, f.eks. <code>\*not italic\*</code>.</p>
+      <p>Overskrifter bruger ét til seks <code>#</code> tegn. Inline-kode bruger backticks. En kodeblok bruger tre backticks eller tre tilder, og et sprognavn efter den åbnende afgrænsning slår syntaksfremhævning til:</p>
+      <div class="snip-block"><pre class="guide-code"><code>```js
+function fancyAlert(arg) { ... }
+```</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+      <p>Et blokcitat starter hver linje med <code>&gt; </code>, og en vandret streg er <code>---</code>.</p>
+      <h3 id="line-breaks">Linjeskift</h3>
+      <p>En tom linje adskiller afsnit. Ifølge Obsidian Help tilføjer to efterstillede mellemrum eller <code>Shift+Enter</code> et linjeskift inde i et afsnit, og <code>&lt;br&gt;</code> virker også. Med Strict line breaks slået til (Settings → Editor) samler et enkelt linjeskift linjerne, to efterstillede mellemrum tilføjer et skift, og to linjeskift starter et nyt afsnit.</p>
+
+      <h2 id="lists">2. Lister og opgaver</h2>
+      <div class="snip-block"><pre class="guide-code"><code>- Bullet
+  - Nested bullet
+
+1. First
+2. Second
+
+- [ ] To do
+- [x] Done</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+      <p>Tryk <code>Tab</code> eller <code>Shift+Tab</code> for at indrykke eller fjerne indrykning af et listepunkt. Opgavelister er GitHub Flavored Markdown. Byg en længere liste med <a href="/da/blog/markdown-checklist-maker/">Markdown-tjeklistegeneratoren</a>, og find opgaver i hele din vault med <a href="/da/blog/obsidian-tasks-query-builder/">Tasks-forespørgselsbygger</a>.</p>
+
+      <h2 id="links">3. Links og blok-id&#x27;er</h2>
+      <p>Interne links bruger dobbelte kantede parenteser. Obsidian Help viser disse former:</p>
+      <div class="snip-block"><pre class="guide-code"><code>[[Three laws of motion]]
+[[Artificial Intelligence|AI]]
+[[About Obsidian#Links are first-class citizens]]
+[[#Preview a linked file]]
+[[Help and support#Questions and advice#Report bugs and request features]]
+[[2023-01-01#^37066d]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+      <ul>
+        <li><code>|</code> bestemmer den tekst, linket viser.</li>
+        <li><code>#</code> linker til en overskrift. Gentag <code>#</code> for at følge indlejrede overskrifter. Start med <code>#</code> alene for at linke til en overskrift i samme note.</li>
+        <li><code>#^</code> linker til en blok via dens id.</li>
+        <li>Mens du skriver, <code>[[## header]]</code> søger i overskrifter og <code>[[^^block]]</code> søger i blokke i hele vaulten.</li>
+      </ul>
+      <h3 id="block-ids">Blok-id&#x27;er</h3>
+      <p>For at linke til en blok skal du give den et id. For et afsnit tilføjer du et mellemrum og <code>^id</code> i slutningen af linjen. For en liste, et citat, en callout eller en tabel sætter du <code>^id</code> på sin egen linje med en tom linje før og efter. Id&#x27;er kan bruge latinske bogstaver, tal og bindestreger.</p>
+      <div class="snip-block"><pre class="guide-code"><code>The quick purple gem dashes through the paragraph. ^37066d
+
+&gt; A block quote.
+
+^quote-of-the-day</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+      <h3 id="markdown-links">Markdown-links og mellemrum</h3>
+      <p>Standardformen virker også. Et mellemrum i adressen skal skrives som <code>%20</code>:</p>
+      <div class="snip-block"><pre class="guide-code"><code>[Obsidian Help](https://help.obsidian.md)
+[Three laws of motion](Three%20laws%20of%20motion.md)</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+      <p>Obsidian Help siger også, at du kan omgive en URL med vinkelparenteser i stedet for at kode den, og dens eksempel er en <code>obsidian://</code> adresse: <code>[My Note](&lt;obsidian://open?vault=MainVault&amp;file=My Note.md&gt;)</code>. For at bygge disse adresser kan du bruge <a href="/da/blog/obsidian-uri-builder/">Obsidian URI-bygger</a>; den dækker også links udefra Obsidian.</p>
+
+      <h2 id="embeds">4. Indlejringer</h2>
+      <p>Sæt <code>!</code> foran et internt link for at vise dets indhold på stedet. Indlejringen er opdateret, når kilden ændres.</p>
+      <div class="snip-block"><pre class="guide-code"><code>![[Internal links]]
+![[Internal links#Heading]]
+![[Internal links#^blockid]]
+![[image.jpg]]
+![[image.jpg|300]]
+![[image.jpg|640x480]]
+![[Document.pdf#page=3]]
+![[Document.pdf#page=3&amp;height=400]]
+![[file.ogg]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+      <ul>
+        <li>En billedbredde på <code>|100</code> bevarer proportionerne; <code>|640x480</code> angiver bredde og højde.</li>
+        <li>For en PDF <code>#page=3</code> åbner side 3, og <code>#height=400</code> angiver viserens højde. Sæt dem sammen med <code>&amp;</code>.</li>
+        <li>For en liste skal du give den et blok-id og indlejre den blok.</li>
+        <li>Et webbillede bruger Markdown-syntaks: <code>![Alt text|100](https://example.com/photo.jpg)</code>.</li>
+      </ul>
+      <p>Lydindlejringer passer naturligt til stemmenoter. Obsidian Helps eksempel er <code>![[file.ogg]]</code>. Vox.md kan beholde kildelyden som en vedhæftning ved siden af en transskription (se <a href="/da/blog/voice-notes-to-obsidian-iphone/">stemmenoter til Obsidian på iPhone</a>); tjek siden Embed files for de lydformater, Obsidian afspiller.</p>
+
+      <h2 id="advanced">5. Fodnoter, kommentarer, matematik, Mermaid, tabeller og callouts</h2>
+      <h3 id="footnotes">Fodnoter</h3>
+      <div class="snip-block"><pre class="guide-code"><code>This is a simple footnote[^1].
+
+[^1]: This is the referenced text.
+
+This one is inline.^[This is an inline footnote.]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+      <p>Obsidian Help siger, at navngivne fodnoter som <code>[^note]</code> stadig vises som numre, og at inline-fodnoter kun virker i læsevisning.</p>
+      <h3 id="comments">Kommentarer</h3>
+      <div class="snip-block"><pre class="guide-code"><code>This is an %%inline%% comment.
+
+%%
+This is a block comment.
+Block comments can span multiple lines.
+%%</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+      <p>Kommentarer er kun synlige i redigeringsvisning. For også at skjule tekst i andre apps skal du bruge <code>&lt;!-- --&gt;</code>.</p>
+      <h3 id="math">Matematik (LaTeX)</h3>
+      <p>Obsidian gengiver matematik med MathJax og LaTeX-notation. Omgiv et udtryk med enkelte dollartegn for at sætte det inline, eller med dobbelte dollartegn for en blok.</p>
+      <div class="snip-block"><pre class="guide-code"><code>This is an inline math expression $e^{2i\pi} = 1$.
+
+$$
+\begin{vmatrix}a &amp; b\\ c &amp; d \end{vmatrix}=ad-bc
+$$</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+      <p>Se <a href="https://www.mathjax.org/" target="_blank" rel="noopener">MathJax-dokumentation</a> for notationen.</p>
+      <h3 id="mermaid">Mermaid-diagrammer</h3>
+      <p>En kodeblok med sproget <code>mermaid</code> viser et diagram. Syntaksen står i <a href="https://mermaid.js.org/" target="_blank" rel="noopener">Mermaid-dokumentationen</a>.</p>
+      <div class="snip-block"><pre class="guide-code"><code>```mermaid
+graph TD
+  Idea --&gt; Note
+  Note --&gt; Link
+```</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+      <h3 id="tables">Tabeller</h3>
+      <div class="snip-block"><pre class="guide-code"><code>| First name | Last name |
+| ---------- | --------- |
+| Max | Planck |
+| Marie | Curie |</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+      <p>Kolon i skillerækken styrer justeringen (<code>:--</code>, <code>:--:</code>, <code>--:</code>). I en tabel skal et lodret streg escapes med en omvendt skråstreg, for eksempel <code>[[Note\|alias]]</code>. Til større tabeller kan du bruge <a href="/da/blog/markdown-table-maker/">Markdown-tabelgeneratoren</a>.</p>
+      <h3 id="callouts">Callout-bokse</h3>
+      <div class="snip-block"><pre class="guide-code"><code>&gt; [!info] Title
+&gt; Callout text.</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+      <p>Et citat, hvis første linje er <code>[!type]</code> bliver til en callout. Alle typer, foldning og indlejring står i <a href="/da/blog/obsidian-callout-generator/">callout-generatoren</a>.</p>
+
+      <h2 id="tags-properties">6. Tags og egenskaber</h2>
+      <div class="snip-block"><pre class="guide-code"><code>#inbox
+#inbox/to-read</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+      <p>Ifølge Obsidian Help kan et tag indeholde bogstaver, tal, understregninger, bindestreger og skråstreger, og det skal have mindst ét tegn, der ikke er et tal, så <code>#1984</code> er ugyldigt og <code>#y1984</code> er gyldigt. Tags skelner ikke mellem store og små bogstaver. En skråstreg opbygger et hierarki, og en søgning på et overordnet tag finder også dets underordnede.</p>
+      <p>Egenskaber er en YAML-blok helt øverst i en note. Tags står i <code>tags</code> egenskaben som en liste:</p>
+      <div class="snip-block"><pre class="guide-code"><code>---
+tags:
+  - inbox
+aliases:
+  - Doggo
+---</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div>
+      <p>Disse trin gennemgås i <a href="/da/blog/obsidian-properties-generator/">egenskabsgeneratoren</a> bygger og tjekker denne blok. Se <a href="/da/blog/obsidian-dataview-query-builder/">Dataview-forespørgselsbyggeren</a>, hvis du vil liste noter efter tag eller egenskab, og <a href="/da/blog/obsidian-templater/">Templater-guiden</a>.</p>
+
+      <h2 id="full-table">7. Den fulde referencetabel</h2>
+      <p>Disse trin gennemgås i <strong>Type</strong> kolonnen viser, hvor syntaksen virker. “Obsidian-only” betyder, at den ikke er en del af CommonMark eller GFM, og andre Markdown-apps viser den muligvis som ren tekst (ifølge <a href="https://obsidian.md/help/obsidian-flavored-markdown" target="_blank" rel="noopener">siden om Obsidian Flavored Markdown</a>). “Standard Markdown” findes i <a href="https://spec.commonmark.org/" target="_blank" rel="noopener">CommonMark-specifikationen</a>; “GFM” findes i <a href="https://github.github.com/gfm/" target="_blank" rel="noopener">GFM-specifikationen</a>. “Extension”-syntaks er udbredt, men ikke en del af CommonMark. På en smal skærm kan du rulle tabellen sidelæns.</p>
+      <div class="docs-table-wrap"><table class="docs-table snip-table">
+<thead><tr><th>Formateringselement</th><th>Syntaks (kopiér)</th><th>Type</th><th>Vises som</th></tr></thead><tbody>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Grundlæggende formatering</th></tr>
+<tr><td>Overskrift</td><td><div class="snip"><code class="snip-code">## Heading 2</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Standard-Markdown</td><td>En overskrift på niveau 2. Ét til seks #-tegn bestemmer niveauet.</td></tr>
+<tr><td>Fed</td><td><div class="snip"><code class="snip-code">**Bold text**</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Standard-Markdown</td><td>Fed tekst</td></tr>
+<tr><td>Kursiv</td><td><div class="snip"><code class="snip-code">*Italic text*</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Standard-Markdown</td><td>Kursiv tekst</td></tr>
+<tr><td>Fed og kursiv</td><td><div class="snip"><code class="snip-code">***Bold and italic text***</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Standard-Markdown</td><td>Fed og kursiv tekst</td></tr>
+<tr><td>Gennemstreget</td><td><div class="snip"><code class="snip-code">~~Striked out text~~</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>GFM-udvidelse</td><td>Tekst med en streg igennem</td></tr>
+<tr><td>Fremhævning</td><td><div class="snip"><code class="snip-code">==Highlighted text==</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>Fremhævet tekst. Andre apps viser lighedstegnene.</td></tr>
+<tr><td>Inline-kode</td><td><div class="snip"><code class="snip-code">`code`</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Standard-Markdown</td><td>Tekst med fast bredde</td></tr>
+<tr><td>Kodeblok</td><td><div class="snip"><code class="snip-code">```js
+function fancyAlert(arg) { ... }
+```</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Standard-Markdown</td><td>En kodeblok, farvelagt efter sproget efter den indledende afgrænsning.</td></tr>
+<tr><td>Blokcitat</td><td><div class="snip"><code class="snip-code">&gt; A quote</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Standard-Markdown</td><td>Et indrykket citat</td></tr>
+<tr><td>Vandret streg</td><td><div class="snip"><code class="snip-code">---</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Standard-Markdown</td><td>En vandret linje</td></tr>
+<tr><td>Linjeskift</td><td><div class="snip"><code class="snip-code">line one&lt;br&gt;line two</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Standard-Markdown</td><td>To linjer i ét afsnit. To mellemrum til sidst virker også.</td></tr>
+<tr><td>Escape et tegn</td><td><div class="snip"><code class="snip-code">\*Not italic\*</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Standard-Markdown</td><td>*Ikke kursiv* med synlige stjerner</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Lister og opgaver</th></tr>
+<tr><td>Punktliste</td><td><div class="snip"><code class="snip-code">- First item
+- Second item</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Standard-Markdown</td><td>En punktliste</td></tr>
+<tr><td>Nummereret liste</td><td><div class="snip"><code class="snip-code">1. First item
+2. Second item</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Standard-Markdown</td><td>En nummereret liste</td></tr>
+<tr><td>Indlejret liste</td><td><div class="snip"><code class="snip-code">- Parent
+  - Child</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Standard-Markdown</td><td>En liste med et indrykket underpunkt</td></tr>
+<tr><td>Opgaveliste</td><td><div class="snip"><code class="snip-code">- [ ] To do
+- [x] Done</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>GFM-udvidelse</td><td>Afkrydsningsfelter: ét tomt, ét afkrydset</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Links og blok-id&#x27;er</th></tr>
+<tr><td>Link til en note</td><td><div class="snip"><code class="snip-code">[[Three laws of motion]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>Et link til noten med det navn</td></tr>
+<tr><td>Link med egen tekst</td><td><div class="snip"><code class="snip-code">[[Artificial Intelligence|AI]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>Et link, der viser “AI”</td></tr>
+<tr><td>Link til en overskrift</td><td><div class="snip"><code class="snip-code">[[About Obsidian#Links are first-class citizens]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>Et link til den overskrift i noten</td></tr>
+<tr><td>Link til en overskrift i denne note</td><td><div class="snip"><code class="snip-code">[[#Preview a linked file]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>Et link til en overskrift i den samme note</td></tr>
+<tr><td>Link til en blok</td><td><div class="snip"><code class="snip-code">[[2023-01-01#^37066d]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>Et link til blokken med det ID</td></tr>
+<tr><td>Blok-ID</td><td><div class="snip"><code class="snip-code">The quick purple gem dashes through the paragraph. ^37066d</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>Afsnittet. ID’et er ikke synligt i læsevisning.</td></tr>
+<tr><td>Markdown-link til nettet</td><td><div class="snip"><code class="snip-code">[Obsidian Help](https://help.obsidian.md)</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Standard-Markdown</td><td>Et link, der viser “Obsidian Help”</td></tr>
+<tr><td>Markdown-link til en note</td><td><div class="snip"><code class="snip-code">[Three laws of motion](Three%20laws%20of%20motion.md)</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Standard-Markdown</td><td>Et link til en note med mellemrum i navnet</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Indlejringer</th></tr>
+<tr><td>Indlejr en note</td><td><div class="snip"><code class="snip-code">![[Internal links]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>Hele noten, vist på stedet</td></tr>
+<tr><td>Indlejr en overskrift</td><td><div class="snip"><code class="snip-code">![[Internal links#Heading]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>Kun indholdet under den overskrift</td></tr>
+<tr><td>Indlejr en blok</td><td><div class="snip"><code class="snip-code">![[Internal links#^blockid]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>Kun den blok</td></tr>
+<tr><td>Indlejr et billede</td><td><div class="snip"><code class="snip-code">![[image.jpg]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>Billedet</td></tr>
+<tr><td>Indlejr et billede, angiv bredde</td><td><div class="snip"><code class="snip-code">![[image.jpg|300]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>Billedet, 300 bredt, med de oprindelige proportioner bevaret</td></tr>
+<tr><td>Indlejr et billede, bredde og højde</td><td><div class="snip"><code class="snip-code">![[image.jpg|640x480]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>Billedet i 640 gange 480</td></tr>
+<tr><td>Indlejr et webbillede, angiv bredde</td><td><div class="snip"><code class="snip-code">![Alt text|100](https://example.com/photo.jpg)</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>Et webbillede, 100 bredt</td></tr>
+<tr><td>Indlejr en PDF-side</td><td><div class="snip"><code class="snip-code">![[Document.pdf#page=3]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>PDF-filen, åbnet på side 3</td></tr>
+<tr><td>Indlejr en PDF-side og højde</td><td><div class="snip"><code class="snip-code">![[Document.pdf#page=3&amp;height=400]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>PDF-filen på side 3, fremviser 400 høj</td></tr>
+<tr><td>Indlejr lyd</td><td><div class="snip"><code class="snip-code">![[file.ogg]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>En lydafspiller</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Fodnoter, kommentarer, matematik, diagrammer, tabeller, callouts</th></tr>
+<tr><td>Fodnote</td><td><div class="snip"><code class="snip-code">A claim[^1].
+
+[^1]: The source.</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Udvidelse, ikke i CommonMark</td><td>En nummereret markør og en fodnote nederst</td></tr>
+<tr><td>Inline-fodnote</td><td><div class="snip"><code class="snip-code">A claim.^[The source.]</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Udvidelse, ikke i CommonMark</td><td>En fodnote. Virker kun i læsevisning.</td></tr>
+<tr><td>Inline-kommentar</td><td><div class="snip"><code class="snip-code">This is an %%inline%% comment.</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>Teksten uden kommentaren i læsevisning</td></tr>
+<tr><td>Blokkommentar</td><td><div class="snip"><code class="snip-code">%%
+This is a block comment.
+It can span lines.
+%%</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>Intet i læsevisning</td></tr>
+<tr><td>Skjult kommentar til andre apps</td><td><div class="snip"><code class="snip-code">&lt;!-- hidden text --&gt;</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Standard-Markdown</td><td>Intet, i Obsidian og i apps, der understøtter HTML-kommentarer</td></tr>
+<tr><td>Inline-matematik</td><td><div class="snip"><code class="snip-code">$e^{2i\pi} = 1$</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Udvidelse, ikke i CommonMark</td><td>En formel inde i linjen</td></tr>
+<tr><td>Blokmatematik</td><td><div class="snip"><code class="snip-code">$$
+\begin{vmatrix}a &amp; b\\ c &amp; d \end{vmatrix}=ad-bc
+$$</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Udvidelse, ikke i CommonMark</td><td>En formel for sig selv</td></tr>
+<tr><td>Mermaid-diagram</td><td><div class="snip"><code class="snip-code">```mermaid
+graph TD
+  Idea --&gt; Note
+  Note --&gt; Link
+```</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Udvidelse, ikke i CommonMark</td><td>Et rutediagram</td></tr>
+<tr><td>Tabel</td><td><div class="snip"><code class="snip-code">| First name | Last name |
+| ---------- | --------- |
+| Max | Planck |
+| Marie | Curie |</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>GFM-udvidelse</td><td>En tabel med en overskriftsrække</td></tr>
+<tr><td>Justering af tabelkolonner</td><td><div class="snip"><code class="snip-code">Left | Center | Right
+:-- | :--: | --:
+A | B | C</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>GFM-udvidelse</td><td>En tabel med justerede kolonner</td></tr>
+<tr><td>Lodret streg i en tabelcelle</td><td><div class="snip"><code class="snip-code">| Link | Image |
+| -- | -- |
+| [[Note\|alias]] | ![[image.jpg\|200]] |</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>En tabel, hvis celler indeholder et link med alias og et billede med angivet størrelse</td></tr>
+<tr><td>Callout-boks</td><td><div class="snip"><code class="snip-code">&gt; [!info] Title
+&gt; Callout text.</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>En formateret boks med en titel</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Tags og egenskaber</th></tr>
+<tr><td>Tag</td><td><div class="snip"><code class="snip-code">#inbox</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>Et tag, der kan klikkes på</td></tr>
+<tr><td>Indlejret tag</td><td><div class="snip"><code class="snip-code">#inbox/to-read</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Kun Obsidian</td><td>Et tag i et hierarki</td></tr>
+<tr><td>Egenskaber</td><td><div class="snip"><code class="snip-code">---
+tags:
+  - inbox
+aliases:
+  - Doggo
+---</code> <button type="button" class="btn-secondary snip-copy" hidden>Kopiér</button></div></td><td>Udvidelse, ikke i CommonMark</td><td>Et egenskabspanel øverst i noten</td></tr>
+</tbody></table></div>
+
+      <h2 id="not-rendering">8. Hvorfor vises min syntaks ikke korrekt?</h2>
+      <ul>
+        <li><strong>En liste eller tabel vises som ren tekst.</strong> Lad der være en tom linje før den. CommonMark siger, at en nummereret liste kun kan afbryde et afsnit, hvis den starter ved 1, og GFM-specifikationen siger, at en tabel slutter ved den første tomme linje eller starten på en anden blok, så en tom linje før er en sikker vane. Et blok-ID på en liste, et citat, en callout eller en tabel kræver også tomme linjer omkring sig.</li>
+        <li><strong>En tabelcelle brydes ved en lodret streg.</strong> Escape den som <code>\|</code>, som i <code>[[Note\|alias]]</code> eller <code>![[image.jpg\|200]]</code>.</li>
+        <li><strong>Fremhævninger, wikilinks eller kommentarer ser forkerte ud andre steder.</strong> De er specifikke for Obsidian. Andre apps viser måske <code>==text==</code>, <code>[[Note]]</code> og <code>%%comment%%</code> som ren tekst. Brug <code>&lt;!-- --&gt;</code> for at skjule tekst overalt.</li>
+        <li><strong>Et overskriftslink fører ingen steder hen.</strong> Skriv linket som <code>[[Note#</code> og vælg overskriften fra forslagene, eller søg med <code>[[## header]]</code>, så teksten matcher overskriften. Ret linket, hvis du omdøber overskriften.</li>
+        <li><strong>Det vises i den ene visning, men ikke i den anden.</strong> Inline-fodnoter virker kun i læsevisning. Kommentarer er kun synlige i redigeringsvisning, og en uafsluttet <code>%%</code> blokkommentar skjuler resten af noten i læsevisning. Obsidian Help siger også, at kildetilstand og Live Preview kan vise kodefremhævning forskelligt.</li>
+        <li><strong>Markdown i HTML forbliver almindelig tekst.</strong> Obsidian viser ikke Markdown inde i <code>&lt;div&gt;</code>, <code>&lt;span&gt;</code>, <code>&lt;table&gt;</code> eller andre HTML-tags.</li>
+        <li><strong>Linjerne løber sammen.</strong> Læsevisning slår enkelte linjeskift sammen, medmindre du tilføjer to mellemrum til sidst, <code>&lt;br&gt;</code> eller slår Strict line breaks fra.</li>
+        <li><strong>“1.” bliver til en liste.</strong> Escape punktummet: <code>1\. text</code>.</li>
+        <li><strong>Et tag afvises.</strong> Et tag, der kun består af cifre, er ugyldigt; tilføj et bogstav.</li>
+      </ul>
+
+      <h2 id="capture">9. Optag til disse formater fra iPhone eller Mac</h2>
+      <p>Vox.md gemmer tekst og transskriptioner af tale på enheden som almindelige Markdown-noter i den vault-mappe, du vælger, så alt på denne side gælder for dem. Denne side hævder ikke, at Vox.md tilføjer nogen af disse formateringer for dig: tilføj syntaks i Obsidian bagefter, eller indsæt den herfra. Se opsætningen i <a href="/da/blog/voice-notes-to-obsidian-iphone/">gem iPhone-talenoter i Obsidian</a> og <a href="/da/blog/obsidian-quick-capture-iphone/">metoder til at optage med iPhone til Obsidian</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Optag direkte til Markdown med Vox.md</h2>
+        <p>Vox.md transskriberer på din enhed og gemmer Markdown i din Obsidian-vault. Optagelse, transskription og Capture kræver Vox.md Unlimited: et ugentligt eller årligt abonnement med 7 dages gratis prøveperiode for kvalificerede konti eller et engangskøb på livstid. App Store viser din lokale pris.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_10b597d829ae">Download Vox.md gratis</a></p>
+        <p>Snydearket ovenfor virker fuldt ud uden appen.</p>
+      </section>
+
+      <h2 id="faq">10. Spørgsmål</h2>
+      <h3>Bruger Obsidian standard Markdown?</h3>
+      <p>Ja. Obsidian Help siger, at det understøtter CommonMark, GitHub Flavored Markdown og LaTeX, og tilføjer sin egen syntaks såsom interne links, kommentarer og fremhævninger.</p>
+      <h3>Hvordan fremhæver jeg tekst?</h3>
+      <p>Sæt dobbelte lighedstegn omkring den: <code>==Highlighted text==</code>. Det er specifikt for Obsidian, så andre apps viser muligvis lighedstegnene.</p>
+      <h3>Hvordan tilføjer jeg en kommentar, der ikke vises?</h3>
+      <p>Brug <code>%%comment%%</code> inline, eller sæt <code>%%</code> på en linje før og efter en blok. Den er kun synlig i redigeringsvisning. Brug <code>&lt;!-- --&gt;</code> for også at skjule tekst i andre apps.</p>
+      <h3>Hvordan linker jeg til en overskrift?</h3>
+      <p>Skriv <code>[[Note name#Heading text]]</code>. Brug <code>[[#Heading text]]</code> til en overskrift i den samme note, og <code>[[Note#^block-id]]</code> til en blok.</p>
+      <h3>Understøtter Obsidian LaTeX?</h3>
+      <p>Ja, via MathJax: <code>$...$</code> inline og <code>$$...$$</code> til en blok.</p>
+      <h3>Hvad er genvejene til fed og kursiv?</h3>
+      <p>Siden om redigeringsgenveje i Obsidian Help angiver <code>Cmd+B</code> til fed og <code>Cmd+I</code> til kursiv på macOS. Den angiver ikke tilsvarende genveje til Windows eller Linux; tjek listen over genvejstaster i Indstillinger der.</p>
+
+      <nav class="toc" aria-label="Relaterede guider" id="related"><div class="toc-title">Fortsæt</div><ul>
+        <li><a href="/da/blog/obsidian-callout-generator/">Obsidian callout-generatoren</a></li>
+        <li><a href="/da/blog/markdown-table-maker/">Markdown-tabelgeneratoren</a></li>
+        <li><a href="/da/blog/markdown-checklist-maker/">Markdown-tjeklistegeneratoren</a></li>
+        <li><a href="/da/blog/obsidian-properties-generator/">generatoren til Obsidian-egenskaber</a></li>
+        <li><a href="/da/blog/obsidian-dataview-query-builder/">Dataview-forespørgselsbyggeren</a></li>
+        <li><a href="/da/blog/obsidian-tasks-query-builder/">Tasks-forespørgselsbygger</a></li>
+        <li><a href="/da/blog/obsidian-templater/">Templater-skabeloner</a></li>
+        <li><a href="/da/blog/obsidian-uri-builder/">Obsidian URI-bygger</a></li>
+        <li><a href="/da/blog/obsidian-quick-capture-iphone/">metoder til at optage med iPhone til Obsidian</a></li>
+      </ul></nav>
+<style>
+.snip { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0; }
+.snip-code { display: block; flex: 1 1 auto; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.snip-table .snip-code { min-width: 14rem; }
+.snip-block { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; }
+.snip-block .guide-code { flex: 1 1 auto; min-width: 0; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.snip-copy { font: inherit; font-size: 14px; min-height: 44px; min-width: 44px; padding: 0 12px; cursor: pointer; }
+.snip-copy[hidden] { display: none; }
+.snip-table { min-width: 44rem; }
+.snip-table .snip-group th { text-align: start; background: var(--card); }
+.snip-table td, .snip-table th { vertical-align: top; }
+.snip-status { position: fixed; inset-inline-start: 12px; bottom: 12px; padding: 8px 14px; background: var(--ink); color: var(--paper); border-radius: 10px; z-index: 20; }
+.snip-status[hidden] { display: none; }
+</style>
+<p class="snip-status" id="snip-status" role="status" hidden></p>
+<div hidden id="snip-messages">
+  <span data-message="copied">Kopieret til udklipsholderen.</span>
+  <span data-message="copy-failed">Kopieringen mislykkedes. Markér teksten, og kopiér den selv.</span>
+</div>
+<script>
+/* Copy buttons for every snippet. Runs locally: no network requests. */
+(function () {
+  var status = document.getElementById('snip-status');
+  var timer = null;
+  function message(name) {
+    var el = document.querySelector('#snip-messages [data-message="' + name + '"]');
+    return el ? el.textContent : '';
+  }
+  function say(text) {
+    status.hidden = false;
+    status.textContent = '';
+    window.setTimeout(function () { status.textContent = text; }, 30);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(function () { status.hidden = true; }, 2500);
+  }
+  function fallback(code) {
+    var range = document.createRange();
+    range.selectNodeContents(code);
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    say(message(ok ? 'copied' : 'copy-failed'));
+  }
+  function copy(button) {
+    var holder = button.parentNode;
+    var code = holder.querySelector('code');
+    if (!code) return;
+    var text = code.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, function () { fallback(code); });
+    } else {
+      fallback(code);
+    }
+  }
+  var buttons = document.querySelectorAll('.snip-copy');
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].hidden = false;
+    buttons[i].addEventListener('click', function (event) { copy(event.currentTarget); });
+  }
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/da/">Forside</a></li>
+        <li><a href="/da/docs/">Dokumentation</a></li>
+        <li><a href="/da/blog/">Guider</a></li>
+        <li><a href="/da/compare/">Sammenlign</a></li>
+        <li><a href="/da/privacy">Privatliv</a></li>
+        <li><a href="/da/terms">Vilkår</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_10b597d829ae">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Hurtig optagelse til lokale noter · Ingen upload af indhold.</div>
+    </div>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/obsidian-markdown-cheat-sheet/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-markdown-cheat-sheet/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-markdown-cheat-sheet/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-markdown-cheat-sheet/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/obsidian-markdown-cheat-sheet/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-markdown-cheat-sheet/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-markdown-cheat-sheet/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/obsidian-markdown-cheat-sheet/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-markdown-cheat-sheet/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-markdown-cheat-sheet/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-markdown-cheat-sheet/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-markdown-cheat-sheet/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-markdown-cheat-sheet/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-markdown-cheat-sheet/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-markdown-cheat-sheet/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-markdown-cheat-sheet/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-markdown-cheat-sheet/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-markdown-cheat-sheet/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-markdown-cheat-sheet/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-markdown-cheat-sheet/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-markdown-cheat-sheet/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-markdown-cheat-sheet/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-markdown-cheat-sheet/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-markdown-cheat-sheet/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
