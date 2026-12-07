@@ -536,6 +536,7 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
     private var timeObserver: Any?
     private var endObserver: NSObjectProtocol?
     private var isScrubbing = false
+    private var fileName = ""
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -557,7 +558,8 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
     func configure(target: String, url: URL?) {
         let name = (target as NSString).lastPathComponent
         title.text = url == nil ? String(localized: "\(name) not found") : name
-        button.accessibilityLabel = String(localized: "Play \(name)")
+        fileName = name
+        updateButton()
         button.isEnabled = url != nil
         slider.isEnabled = url != nil
         guard url != self.url else { return }
@@ -604,6 +606,11 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
     private func updateButton() {
         let name = isPlaying ? "pause.circle.fill" : "play.circle.fill"
         button.setImage(UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 34)), for: .normal)
+        // The label follows the state, so VoiceOver (and tests) can tell
+        // whether the recording is playing.
+        button.accessibilityLabel = isPlaying
+            ? String(localized: "Pause \(fileName)")
+            : String(localized: "Play \(fileName)")
     }
 
     @objc private func toggle() {

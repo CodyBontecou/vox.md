@@ -16,12 +16,10 @@
 #   (`xcrun simctl privacy <udid> grant microphone bontecou.Voxboard`).
 #   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault, appends
 #   its "Project sync" entry to today's Meetings note and selects Meeting
-#   Notes, so that note is open. Thumb layout is the default; the rail is
-#   pinned right. The seed does not close a note an earlier run left open:
-#   start from a fresh install or a note without a recording (Play), or the
-#   guard before the New note tap fails.
-# Side effects: one more "Project sync" entry in today's Meetings note per
-#   run; the run ends on a blank note on Meeting Notes. Uninstall the app to
+#   Notes. `-VoxDebugSeedNoteRecording` closes any note an earlier run left
+#   open and opens "Voice memo.md", so every run starts from the same note.
+#   Thumb layout is the default; the rail is pinned right.
+# Side effects: rewrites "Voice memo.md" (and its .wav) in the demo vault; the run ends on a blank note on Meeting Notes. Uninstall the app to
 #   reset.
 # Selectors: the runner's directive tree carries none of the capture controls
 #   (as in ios-thumb-layout.yaml), so checks are raw `tool: await-ui-element`
@@ -43,6 +41,7 @@ steps:
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedNoteRecording
           - -capture.routes.sideRail.v1
           - right
           - -AppleLanguages
@@ -89,11 +88,10 @@ steps:
   - await: { idle: true }
   - echo: Tap Aa in the rail. Expect raw Markdown, then tap again for formatted
   # Aa (capture_markdown_mode), first rail button: frame
-  # (0.88,0.209,0.105,0.048) on iPhone 18 Pro Max (re-measured for #403: the
-  # rail keeps its captions and rests just above Speak).
+  # (0.868,0.134,0.114,0.053) on the job's iPhone simulator.
   - tap:
-      x: 0.932
-      y: 0.233
+      x: 0.925
+      y: 0.16
   - tool: await-ui-element
     args:
       condition: text
@@ -101,10 +99,10 @@ steps:
         identifier: capture_markdown_mode
       expectedText: Show formatted Markdown
       timeoutMs: 3000
-  # Aa (capture_markdown_mode): same frame as above.
+  # Aa again: same frame.
   - tap:
-      x: 0.932
-      y: 0.233
+      x: 0.925
+      y: 0.16
   - tool: await-ui-element
     args:
       condition: text
@@ -120,10 +118,10 @@ steps:
       selector:
         identifier: capture_new_note
       timeoutMs: 5000
-  # New note (capture_new_note): frame (0.868,0.522,0.114,0.053) on iPhone 17.
+  # New note (capture_new_note): frame (0.868,0.544,0.114,0.053), same simulator.
   - tap:
-      x: 0.932
-      y: 0.607
+      x: 0.925
+      y: 0.57
   - tool: await-ui-element
     args:
       condition: hidden

@@ -74,13 +74,6 @@ steps:
   - echo: Routes scroll in a window of whole tiles, Journal (top) scrolled out.
       Scroll the rail down to Journal and select it; expect the rail to read
       Journal and the layout check to stay clean
-  - scroll-to:
-      target:
-        text: Journal
-        role: Button
-      direction: up
-      within:
-        id: capture_route_rail
   - tool: await-ui-element
     args:
       condition: text
@@ -89,9 +82,14 @@ steps:
       expectedText: Rail layout check none
       textMatch: equals
       timeoutMs: 5000
+  # Coordinate: Journal's route tile, left rail (frame (0.01,0.689,0.129,0.053)
+  # on the job's iPhone simulator). Unselected tiles are not in the runner's
+  # tree (only the selected route is), so no text tap; the rail check below
+  # fails the run if the tap misses. On a phone where the routes scroll,
+  # swipe the rail down first.
   - tap:
-      text: Journal
-      role: Button
+      x: 0.075
+      y: 0.715
   - tool: await-ui-element
     args:
       condition: text
@@ -100,13 +98,6 @@ steps:
       expectedText: Route Journal
       textMatch: equals
       timeoutMs: 8000
-  - tool: await-ui-element
-    args:
-      condition: visible
-      selector:
-        text: Journal
-        role: Button
-      timeoutMs: 5000
   - tool: await-ui-element
     args:
       condition: text

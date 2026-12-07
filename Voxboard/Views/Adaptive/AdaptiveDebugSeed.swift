@@ -89,6 +89,10 @@ enum AdaptiveDebugSeed {
             await seedNoteWithRecording(viewModel: viewModel)
             return
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteAssets") {
+            await seedNoteWithAssets(viewModel: viewModel)
+            return
+        }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteDeleted") {
             await seedNoteWithDeletedFile(viewModel: viewModel)
             return
@@ -328,6 +332,80 @@ enum AdaptiveDebugSeed {
             ))
         } catch {
             print("[AdaptiveDebugSeed] note recording: \(error)")
+        }
+    }
+
+    /// DEBUG only. `-VoxDebugSeedNoteAssets`: writes "Site visit.md" to the
+    /// demo vault with one of each inline asset (a frontmatter place, a map
+    /// link line, a PDF and an image embed, the last two generated into the
+    /// vault's attachments folder) and opens it as the live note. Used by the
+    /// note inline assets e2e test.
+    static func seedNoteWithAssets(viewModel: QuickCaptureViewModel) async {
+        guard let destination = viewModel.selectedDestination else { return }
+        if viewModel.liveNote != nil {
+            await viewModel.startNewNote()
+            viewModel.lastClosedNote = nil
+        }
+        do {
+            let documents = try FileManager.default.url(
+                for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+            )
+            let folder = documents.appendingPathComponent("Vox Notes", isDirectory: true)
+            let attachments = folder.appendingPathComponent("attachments", isDirectory: true)
+            try FileManager.default.createDirectory(at: attachments, withIntermediateDirectories: true)
+
+            let pdfBounds = CGRect(x: 0, y: 0, width: 612, height: 792)
+            let pdf = UIGraphicsPDFRenderer(bounds: pdfBounds).pdfData { context in
+                context.beginPage()
+                ("Agenda (e2e)" as NSString).draw(
+                    at: CGPoint(x: 72, y: 72),
+                    withAttributes: [.font: UIFont.systemFont(ofSize: 36), .foregroundColor: UIColor.black]
+                )
+            }
+            try pdf.write(to: attachments.appendingPathComponent("e2e-agenda.pdf"))
+
+            let size = CGSize(width: 1200, height: 900)
+            let image = UIGraphicsImageRenderer(size: size).image { context in
+                UIColor(red: 0.45, green: 0.72, blue: 0.95, alpha: 1).setFill()
+                context.fill(CGRect(origin: .zero, size: size))
+                UIColor(red: 0.98, green: 0.80, blue: 0.2, alpha: 1).setFill()
+                context.cgContext.fillEllipse(in: CGRect(x: 760, y: 120, width: 220, height: 220))
+                UIColor(red: 0.3, green: 0.65, blue: 0.35, alpha: 1).setFill()
+                context.cgContext.fillEllipse(in: CGRect(x: -200, y: 560, width: 1600, height: 700))
+            }
+            if let jpeg = image.jpegData(compressionQuality: 0.85) {
+                try jpeg.write(to: attachments.appendingPathComponent("e2e-sunflower.jpg"))
+            }
+
+            let note = """
+            ---
+            title: Site visit
+            locations:
+              - id: "e2e00000-0000-4000-8000-000000000001"
+                place: Civic Center
+                coordinates: "37.779300, -122.419200"
+            ---
+            # Site visit
+
+            Walked over after the meeting:
+
+            [Ferry Building](https://www.google.com/maps?q=37.795500,-122.393700)
+
+            ![[e2e-agenda.pdf]]
+
+            ![[e2e-sunflower.jpg]]
+
+            """
+            try note.write(to: folder.appendingPathComponent("Site visit.md"), atomically: true, encoding: .utf8)
+            await viewModel.openLiveNote(binding: LiveNoteBinding(
+                destinationID: destination.id,
+                relativePath: "Site visit.md",
+                savedVersion: VaultNoteVersion(sha256: ""),
+                entryRequestID: nil,
+                presetID: viewModel.draft.voxID
+            ))
+        } catch {
+            print("[AdaptiveDebugSeed] note assets: \(error)")
         }
     }
 
