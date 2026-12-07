@@ -177,4 +177,20 @@ steps:
     args:
       key: backspace
       repeat: 5
-  - wait: 2000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: "n0001 n0002"
+      textMatch: contains
+      timeoutMs: 3000
+  - echo: The typed " edit" is gone. Its landing spot depends on the tap, so
+      this checks that no " edit" sits after the edited word's pair either
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: " edit"
+        role: StaticText
+      timeoutMs: 3000
