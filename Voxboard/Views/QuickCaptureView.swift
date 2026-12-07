@@ -2771,19 +2771,22 @@ struct QuickCaptureView: View {
     /// DEBUG e2e probe (#347): "<word>|on|ok" for the highlighted word, whether
     /// its pill is on screen (on/off) and whether the lit text is exactly one
     /// seeded word `nNNNN` (ok/bad). Invisible; read by the e2e tests.
-    private var spokenWordProbe: some View {
+    private var spokenWordProbe: CaptureViewSection {
         let text = viewModel.draft.text as NSString
         var word = ""
         if let range = noteRecordingPlayer.spokenWordRange, NSMaxRange(range) <= text.length {
             word = text.substring(with: range)
         }
         let isWholeWord = word.range(of: #"^n\d{4}$"#, options: .regularExpression) != nil
-        return Text(verbatim: "\(word)|\(spokenWordOnScreen ? "on" : "off")|\(isWholeWord ? "ok" : "bad")")
-            .font(.system(size: 1))
-            .opacity(0.02)
-            .frame(width: 20, height: 4)
-            .allowsHitTesting(false)
-            .accessibilityIdentifier("capture_spoken_word")
+        let label = "\(word)|\(spokenWordOnScreen ? "on" : "off")|\(isWholeWord ? "ok" : "bad")"
+        return CaptureViewSection {
+            Text(verbatim: label)
+                .font(.system(size: 1))
+                .opacity(0.02)
+                .frame(width: 20, height: 4)
+                .allowsHitTesting(false)
+                .accessibilityIdentifier("capture_spoken_word")
+        }
     }
     #else
     private var spokenWordVisibilityProbe: ((Bool) -> Void)? { nil }
