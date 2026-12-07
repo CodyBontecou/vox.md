@@ -7,60 +7,45 @@
 # stays `{timestamp}.md`; only the alias changes.
 #
 # Contract:
-#  - Blank Inbox note -> Add media -> All photos -> Albums -> VoxLabelQA -> the sunflower photo is
-#    staged as the only content of the draft (nothing typed).
+#  - Setup (debug-only link, see below): starter Inbox route active with Image Alt Text off, a
+#    notes folder inside the app's own container, and a draft holding only the sunflower photo.
 #  - New writes it as a new Inbox note and closes it; the confirmation toast offers Reopen (it
 #    dismisses itself after 6 s, so Reopen follows immediately).
 #  - Reopened, the note's Markdown contains ML Kit's "Image may contain: ..." alias, not the
-#    filename. Inbox writes a new note per capture, so the check only sees this run's note.
+#    filename. The notes folder is emptied by setup, so the check only sees this run's note.
 #  - New closes it again and returns to a blank Inbox note.
 #
-# Prerequisites: debug md.vox.android with onboarding finished (any folder) and the starter Inbox
-#   route selected, unchanged (Inbox/{timestamp}.md, Process on with Clean, "Generate image alt
-#   text" OFF); the composer on a blank note; English UI. The fixture alone in its own album:
-#     adb shell mkdir -p /sdcard/Pictures/VoxLabelQA
-#     adb push .argent/e2e/fixtures/vox-label-sunflower.jpg /sdcard/Pictures/VoxLabelQA/
-#     adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
-#       -d file:///sdcard/Pictures/VoxLabelQA/vox-label-sunflower.jpg
-#   (vox-label-sunflower.jpg is sunflower.jpg from googlesamples/mlkit, Apache-2.0.) No model
-#   download: the labeler ships in the APK, so an emulator works.
-# Side effects: writes a new Inbox/<timestamp>.md note holding only the photo embed and copies the
-#   photo into the chosen folder's Attachments/ (which then also shows up as a picker album).
-# Selectors: picker taps use stable text/resource ids (album positions shift once the vault's
-#   Attachments folder appears as an album). No coordinate taps.
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI. Nothing to
+#   finish by hand: no onboarding, no folder picker, no photo in the gallery. No model download:
+#   the labeler ships in the APK, so an emulator works.
+#   `launch:` cannot pass Android intent extras, so setup uses the debug-only link
+#   md.vox.android://debug-e2e-seed?scenario=image-only-capture
+#   (app/src/debug/AndroidManifest.xml, DebugE2ESeedActivity). It marks onboarding finished,
+#   points the notes folder at a directory inside the app's container (served by the debug
+#   TestDocumentsProvider, emptied on every run), installs and selects the starter Inbox route
+#   (Inbox/{timestamp}.md, Process on with Clean, alt text OFF) and stages the bundled sunflower
+#   photo (sunflower.jpg from googlesamples/mlkit, Apache-2.0; also in fixtures/) as the draft's
+#   only content. It is setup, not navigation; New, Reopen and the check go through the UI.
+# Side effects: the app's own debug container gets sample notes and attachments; the draft is
+#   replaced by the photo; the last step leaves a blank Inbox note.
+# Selectors: ids or fixed text. No coordinate taps.
 version: 2
 requires:
   platform: android
 steps:
-  - echo: Restart Vox.md; expect the capture composer on a blank Inbox note
+  - echo: Restart Vox.md; a fresh install shows first-run onboarding, which the seed link replaces
   - launch: md.vox.android
-  - await: { visible: { id: capture-editor }, timeout: 15000 }
+  - echo: "Setup, not navigation: the debug-only seed link readies Inbox, the notes folder and the
+      photo-only draft (Android launch: cannot pass intent extras). Expect the composer on Inbox
+      with the sunflower staged"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=image-only-capture
+  - await: { visible: { id: capture-editor }, timeout: 30000 }
   - await: { idle: true }
   - await: { text: { in: { id: capture-preset-selector }, contains: Inbox } }
   - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" } }
-  - echo: Blank Inbox note; tap Add media; expect the Add to note sheet
-  - tap: { id: capture-add-media }
-  - await: { visible: { text: All photos }, timeout: 8000 }
-  - await: { idle: true }
-  - echo: Add to note sheet open; tap All photos; expect the system photo picker
-  - tap: { text: All photos }
-  - await: { visible: { id: "com.google.android.providers.media.module:id/picker_tab_recyclerview" }, timeout: 10000 }
-  - await: { idle: true }
-  - echo: Photo picker open; switch to Albums; expect the VoxLabelQA album
-  - tap: { text: Albums }
-  - await: { visible: { text: VoxLabelQA }, timeout: 8000 }
-  - await: { idle: true }
-  - echo: Albums open; open VoxLabelQA; expect its single sunflower photo
-  - tap: { text: VoxLabelQA }
-  - await: { visible: { text: Navigate up }, timeout: 8000 }
-  - await: { idle: true }
-  - echo: In VoxLabelQA; select the sunflower photo and tap Add; expect it staged as the only
-      content of the draft
-  - tap: { id: "com.google.android.providers.media.module:id/icon_thumbnail" }
-  - await: { visible: { id: "com.google.android.providers.media.module:id/button_add" }, timeout: 5000 }
-  - tap: { id: "com.google.android.providers.media.module:id/button_add" }
-  - await: { visible: { text: Remove }, timeout: 8000 }
-  - await: { idle: true }
+  - await: { visible: { text: Remove }, timeout: 15000 }
   - echo: Photo-only draft on Inbox (Clean processing on, Image Alt Text off); tap New to write
       it; expect the release toast with Reopen
   - tap: { id: live-note-new }
