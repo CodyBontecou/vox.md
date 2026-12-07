@@ -117,6 +117,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
     /// €9.99 individual lifetime unlock still saw the paywall after Restore.
     func testRestoreRecoversIndividualLifetimeIntoFreshLocalState() async throws {
         let session = try await makeSession()
+        defer { withExtendedLifetime(session) {} }
         try await session.buyProduct(identifier: VoxboardPurchaseProduct.individual.rawValue)
         let tracker = makeTracker()
         XCTAssertFalse(tracker.hasUnlocked)
@@ -135,6 +136,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
     /// Boolean, so 3.x starts with legacy classification pending.
     func testUpgradeFrom2xKeepsIndividualLifetimeAndRestoreSucceeds() async throws {
         let session = try await makeSession()
+        defer { withExtendedLifetime(session) {} }
         try await session.buyProduct(identifier: VoxboardPurchaseProduct.individual.rawValue)
         let suite = "HardPaywallStoreKitTests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
