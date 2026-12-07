@@ -2,6 +2,7 @@ package md.vox.android
 
 import android.Manifest
 import md.vox.android.capturedomain.CaptureWebLink
+import md.vox.android.capturedomain.LiveNoteTextReplacement
 import android.app.Activity
 import android.content.ClipboardManager
 import android.content.Context
@@ -878,12 +879,19 @@ internal fun CaptureScreen(
     // so the header's Activity and Settings stay visible (Signal Capture board).
     var initialEditorFocusDone by rememberSaveable { mutableStateOf(false) }
     var wasRecording by remember { mutableStateOf(recordingStatus.isActive) }
-    LaunchedEffect(requestEditorFocus, recordingStatus.isActive) {
+    // The launch What's New sheet holds the initial focus until it is dismissed (iOS parity).
+    val defersFocusForReleaseNotes = LocalDefersCaptureFocusForReleaseNotes.current
+    LaunchedEffect(requestEditorFocus, recordingStatus.isActive, defersFocusForReleaseNotes) {
         val recordingJustEnded = wasRecording && !recordingStatus.isActive
         wasRecording = recordingStatus.isActive
         if (recordingStatus.isActive) {
             focusManager.clearFocus()
             keyboardController?.hide()
+        } else if (defersFocusForReleaseNotes) {
+            // Hold the focus while the sheet is up and hand it back once it is dismissed.
+            focusManager.clearFocus()
+            keyboardController?.hide()
+            initialEditorFocusDone = false
         } else if (requestEditorFocus && (!initialEditorFocusDone || recordingJustEnded)) {
             initialEditorFocusDone = true
             delay(180)
@@ -905,8 +913,17 @@ internal fun CaptureScreen(
         if (update.revision == appliedEditorRevision) return@LaunchedEffect
         appliedEditorRevision = update.revision
         val range = update.entryRange
-        val cursor = range?.end ?: update.caret ?: editorValue.selection.end.coerceAtMost(update.text.length)
-        editorValue = TextFieldValue(update.text, TextRange(cursor.coerceIn(0, update.text.length)))
+        val reloadedFrom = update.reloadedFrom
+        editorValue = if (range == null && update.caret == null && reloadedFrom != null && reloadedFrom == editorValue.text) {
+            // Reloaded from disk: keep the selection beside the same words.
+            val (start, end) = LiveNoteTextReplacement.mapSelection(
+                reloadedFrom, update.text, editorValue.selection.min, editorValue.selection.max,
+            )
+            TextFieldValue(update.text, TextRange(start.coerceIn(0, update.text.length), end.coerceIn(0, update.text.length)))
+        } else {
+            val cursor = range?.end ?: update.caret ?: editorValue.selection.end.coerceAtMost(update.text.length)
+            TextFieldValue(update.text, TextRange(cursor.coerceIn(0, update.text.length)))
+        }
         liveHighlight = range.takeIf { state.liveNote.binding?.isAppendTarget == true }
         // Undo must never step back across a whole-file replacement (it would write the old text over the file).
         undoStack.clear()

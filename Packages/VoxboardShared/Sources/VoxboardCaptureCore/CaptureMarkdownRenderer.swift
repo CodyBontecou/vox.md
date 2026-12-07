@@ -202,26 +202,15 @@ public struct CaptureMarkdownRenderer: Sendable {
     }
 
     private func imageEmbed(path: String, altText: String?, origin: CaptureAltTextOrigin?) -> String {
-        guard origin == .generated, let text = CaptureImageDescription.validated(altText) else {
-            return obsidianEmbed(path: path, alias: nonEmpty(altText))
+        guard origin == .generated,
+              let embed = CaptureImageDescription.markdownEmbed(path: path, description: altText) else {
+            return CaptureImageDescription.obsidianEmbed(path: path, alias: altText)
         }
-        let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~/")
-        let encodedPath = path.addingPercentEncoding(withAllowedCharacters: allowed) ?? path
-        // Alt text is literal prose, including any Markdown punctuation or entity names.
-        let label = text.reduce(into: "") { result, character in
-            if character == "&" { result.append("&amp;"); return }
-            if "\\`*_[]<>!".contains(character) { result.append("\\") }
-            result.append(character)
-        }
-        return "![\(label)](\(encodedPath))"
+        return embed
     }
 
-    private func obsidianEmbed(path: String, alias: String? = nil) -> String {
-        let path = path.replacingOccurrences(of: "]", with: "\\]")
-        if let alias {
-            return "![[\(path)|\(escapeObsidianAlias(alias))]]"
-        }
-        return "![[\(path)]]"
+    private func obsidianEmbed(path: String) -> String {
+        CaptureImageDescription.obsidianEmbed(path: path)
     }
 
     private func obsidianLink(path: String, alias: String) -> String {

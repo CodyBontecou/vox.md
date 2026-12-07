@@ -64,12 +64,9 @@ enum ExternalModelBookmarkStore {
             return nil
         }
 
-        if resolution.isStale {
-            refreshBookmarkIfPossible(
-                for: resolution.url,
-                modelID: modelID,
-                defaults: defaults
-            )
+        // The resolver renews a stale bookmark that still grants access.
+        if let refreshed = resolution.refreshedBookmark {
+            save(bookmarkData: refreshed, for: modelID, defaults: defaults)
         }
         return resolution.url.standardizedFileURL
     }
@@ -80,25 +77,6 @@ enum ExternalModelBookmarkStore {
 
     private static func bookmarkKey(for modelID: String) -> String {
         "\(AppConstants.externalModelBookmarkKeyPrefix).\(modelID)"
-    }
-
-    private static func refreshBookmarkIfPossible(
-        for url: URL,
-        modelID: String,
-        defaults: UserDefaults?
-    ) {
-        let didAccess = url.startAccessingSecurityScopedResource()
-        defer {
-            if didAccess { url.stopAccessingSecurityScopedResource() }
-        }
-        guard let refreshed = try? url.bookmarkData(
-            options: [.withSecurityScope],
-            includingResourceValuesForKeys: nil,
-            relativeTo: nil
-        ) else {
-            return
-        }
-        save(bookmarkData: refreshed, for: modelID, defaults: defaults)
     }
 }
 #endif

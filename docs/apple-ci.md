@@ -1,9 +1,57 @@
 # Apple CI simulator policy
 
+## Where the macOS jobs run (#309)
+
+`ios-tests`, `macos-build` and `watch-build` run on the owner's Mac mini when its
+self-hosted runner (labels `self-hosted`, `macOS`, `ARM64`, `vox-mini`) is
+online, and on GitHub's hosted `xcode-27` image otherwise. The mini has one
+runner, so these jobs run there one after another (about 25 minutes in all). The `pick-runner`
+job decides, using the `VOX_CI_RUNNER_TOKEN` secret (a fine-grained token for
+this repository with Administration: read) to ask GitHub whether the runner is
+online. Runs from forks and Dependabot don't receive that secret, and
+`pick-runner` also checks the PR's head repository and the actor, so this
+workflow sends them to hosted machines. `swift-package-tests` and
+`storekit-tests` always run hosted on `xcode-27`. On the mini, `watch-build`
+needs the watchOS simulator runtime matching Xcode's watchOS SDK and an Apple
+Watch simulator for it in the `ci-runner` account; it reserves a slot through
+the device gate like `ios-tests`, and both Mac builds reuse DerivedData under
+`~/ci-derived/`. `swift-package-tests` stays hosted because its bookmark tests need
+a logged-in (Aqua) session for security-scoped bookmarks, and the mini's runner
+is a background LaunchDaemon with no login session.
+
+### Fork pull requests and the mini
+
+vox.md is a public repository, and a `pull_request` run from a fork uses the
+fork's own copy of `apple-ci.yml`. A fork can therefore set
+`runs-on: [self-hosted, vox-mini]` and skip `pick-runner` entirely, so the
+checks above do not keep outside code off the mini. What does:
+
+- The repository setting **Require approval for all outside collaborators**
+  (Settings → Actions → General → Fork pull request workflows). With it, no
+  fork workflow runs until a maintainer has read the change and approved the
+  run. Check it is set before the mini's runner goes online, and read a fork
+  PR's workflow changes before approving it.
+- Not attaching the runner to this repository at all, if that approval step
+  is not wanted.
+
+The separate `ci-runner` macOS user, with deny rules that keep it out of the
+owners' home folders, is the second line of defence if a run gets through.
+
+All Apple jobs use Xcode 27.2 (`scripts/ci/select-xcode.sh` sets
+`DEVELOPER_DIR`, so no `sudo` is needed on the mini). On the mini, `ios-tests`
+first asks the mini's device gate for a simulator slot
+(`scripts/ci/device-slot.sh`, which queues through `devicepool` in the owner's
+account), erases its simulator so it starts as clean as a hosted one, reuses
+one DerivedData folder (`~/ci-derived/vox-ios-tests`), and shuts the simulator
+down and removes `build/` when it finishes.
+
+## Simulator selection
+
 The iOS app-hosted suite runs on an available iPhone whose runtime matches the
 selected Xcode's iOS Simulator SDK **exact version** (with equivalent spellings
-such as 26.5 and 26.5.0). With the pinned Xcode 26.6 this means iOS 26.5, which
-includes the Swift runtime correction shipped in iOS 26.4. Runtime/device
+such as 26.5 and 26.5.0). With the pinned Xcode 27.2 this means iOS 27.2, which
+includes the Swift runtime correction shipped in iOS 26.4 (before #309 the pin
+was Xcode 26.6 with iOS 26.5). Runtime/device
 availability is read from `simctl` JSON rather than from the first phone in its
 human-readable listing. The shared selector from PR #36 records the SDK, runtime
 version and device UDID, and fails rather than silently falling back to an older

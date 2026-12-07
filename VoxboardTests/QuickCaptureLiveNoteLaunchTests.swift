@@ -91,6 +91,30 @@ struct QuickCaptureLiveNoteLaunchTests {
         #expect(fixture.model.lastClosedNote?.binding.relativePath == first, "Reopen still offers the closed note")
     }
 
+    /// #311: the open note can't be saved, so it stays open; Quick Capture
+    /// says so instead of putting the capture into that note.
+    @Test func quickCaptureWhileTheOpenNoteCantSaveDoesNotLandInIt() async throws {
+        let fixture = try await makeFixture(noteTarget: .newNote(pathTemplate: "Inbox/{title}.md"))
+        defer { fixture.tearDown() }
+        let model = fixture.model
+        try await openEarlierNote(fixture)
+        await model.liveNote?.flush()
+        let inbox = fixture.vault.appendingPathComponent("Inbox").path
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: inbox)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: inbox) }
+        model.draft.text += "Radiator Tuesday\n"
+        model.liveNoteTextDidChange()
+        let draftID = model.draft.id
+
+        await model.handleDeepLink(.openComposer(CaptureDeepLinkDraft(source: .widget)))
+
+        #expect(model.liveNote?.binding.relativePath == "Inbox/Earlier.md", "the note stays open")
+        #expect(model.draft.id == draftID, "the open note's draft is kept")
+        #expect(model.draft.text.contains("Radiator Tuesday"))
+        #expect(model.draft.captureSource != .widget, "the capture did not open in that note")
+        #expect(model.errorMessage == QuickCaptureViewModelError.openNoteNotSaved.localizedDescription)
+    }
+
     @Test func rollingPresetAppendsEveryQuickCaptureToOneNote() async throws {
         let fixture = try await makeFixture(
             noteTarget: .rollingNote(pathTemplate: "Inbox/Rolling {date}.md", period: .daily)

@@ -67,6 +67,10 @@ def fetch_once(url, accept='text/html'):
             raise ValueError('Unexpected HTTP status: ' + url)
         if urlsplit(response.geturl()).netloc != urlsplit(url).netloc:
             raise ValueError('Unexpected cross-origin redirect: ' + url)
+        # urlopen follows redirects silently. Sitemap URLs and assets must answer
+        # 200 themselves: Search Console rejects "Page with redirect" URLs.
+        if response.geturl() != url:
+            raise ValueError(f'Unexpected redirect: {url} -> {response.geturl()}')
         return response.headers, response.read()
 
 

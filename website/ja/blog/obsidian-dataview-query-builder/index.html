@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-search-section="セクション" data-search-guide="ガイド記事" data-search-empty="「{query}」に一致する結果はありません">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian Dataview クエリビルダー: TABLE、LIST、TASK、CALENDAR | Vox.md</title>
+  <meta name="description" content="ブラウザで使える無料の Obsidian 向け Dataview クエリビルダー。クエリタイプ、FROM のソース、WHERE、SORT、GROUP BY、FLATTEN、LIMIT の各行を選び、順序を確認して dataview ブロックをコピーできます。コピーして使える例が10個あります。何もアップロードされません。">
+  <link rel="canonical" href="https://vox.isolated.tech/ja/blog/obsidian-dataview-query-builder/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="言語モデル向けの Vox.md ドキュメント">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian Dataview クエリビルダー: TABLE、LIST、TASK、CALENDAR">
+  <meta property="og:description" content="ブラウザで使える無料の Obsidian 向け Dataview クエリビルダー。クエリタイプ、FROM のソース、WHERE、SORT、GROUP BY、FLATTEN、LIMIT の各行を選び、順序を確認して dataview ブロックをコピーできます。コピーして使える例が10個あります。何もアップロードされません。">
+  <meta property="og:url" content="https://vox.isolated.tech/ja/blog/obsidian-dataview-query-builder/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-12-01">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian Dataview クエリビルダー: TABLE、LIST、TASK、CALENDAR">
+  <meta name="twitter:description" content="ブラウザで使える無料の Obsidian 向け Dataview クエリビルダー。クエリタイプ、FROM のソース、WHERE、SORT、GROUP BY、FLATTEN、LIMIT の各行を選び、順序を確認して dataview ブロックをコピーできます。コピーして使える例が10個あります。何もアップロードされません。">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidian Dataview クエリビルダー: TABLE、LIST、TASK、CALENDAR",
+  "description": "ブラウザで使える無料の Obsidian 向け Dataview クエリビルダー。クエリタイプ、FROM のソース、WHERE、SORT、GROUP BY、FLATTEN、LIMIT の各行を選び、順序を確認して dataview ブロックをコピーできます。コピーして使える例が10個あります。何もアップロードされません。",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-12-01",
+  "dateModified": "2026-12-01",
+  "mainEntityOfPage": "https://vox.isolated.tech/ja/blog/obsidian-dataview-query-builder/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "ja",
+  "name": "Obsidian Dataview クエリビルダー: TABLE、LIST、TASK、CALENDAR | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/ja/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "ガイド",
+      "item": "https://vox.isolated.tech/ja/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian Dataview クエリビルダー: TABLE、LIST、TASK、CALENDAR",
+      "item": "https://vox.isolated.tech/ja/blog/obsidian-dataview-query-builder/"
+    }
+  ],
+  "inLanguage": "ja",
+  "name": "Obsidian Dataview クエリビルダー: TABLE、LIST、TASK、CALENDAR | Vox.md",
+  "description": "ブラウザで使える無料の Obsidian 向け Dataview クエリビルダー。クエリタイプ、FROM のソース、WHERE、SORT、GROUP BY、FLATTEN、LIMIT の各行を選び、順序を確認して dataview ブロックをコピーできます。コピーして使える例が10個あります。何もアップロードされません。"
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-dataview-query-builder/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-dataview-query-builder/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">ガイド本文へ</a>
+<nav aria-label="メインナビゲーション">
+  <div class="nav-inner">
+    <a href="/ja/" class="logo" aria-label="Vox.md ホーム">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/ja/#how">動作の仕組み</a></li>
+      <li><a href="/ja/docs/">ドキュメント</a></li>
+      <li><a href="/ja/blog/">ガイド</a></li>
+      <li><a href="/ja/compare/">比較する</a></li>
+      <li><a href="/ja/privacy">プライバシー</a></li>
+      <li><a href="/ja/terms">利用規約</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_ja_f41122987e99">Vox.md をダウンロード</a>
+  <details class="language-switcher"><summary>言語</summary><ul><li><a href="/blog/obsidian-dataview-query-builder/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-dataview-query-builder/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-dataview-query-builder/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-dataview-query-builder/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-dataview-query-builder/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-dataview-query-builder/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-dataview-query-builder/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/obsidian-dataview-query-builder/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-dataview-query-builder/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-dataview-query-builder/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-dataview-query-builder/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-dataview-query-builder/" lang="ja" hreflang="ja" aria-current="page">日本語</a></li><li><a href="/ko/blog/obsidian-dataview-query-builder/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-dataview-query-builder/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-dataview-query-builder/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-dataview-query-builder/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-dataview-query-builder/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-dataview-query-builder/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-dataview-query-builder/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-dataview-query-builder/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-dataview-query-builder/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-dataview-query-builder/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-dataview-query-builder/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-dataview-query-builder/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-dataview-query-builder/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">無料ツール</div>
+        <h1 class="hero-title">Obsidian Dataview クエリビルダー: TABLE、LIST、TASK、CALENDAR</h1>
+        <p class="hero-subtitle">フォームから動作する dataview コードブロックを作成し、コマンドの順序が有効か確認でき、各行の説明と Dataview 公式ドキュメントへのリンクも表示されます。</p>
+      </div>
+      <aside class="meta-card" aria-label="このガイドについて">
+        <dl>
+          <div><dt>作成者</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>更新日</dt><dd><time datetime="2026-12-01">2026年12月1日</time></dd></div>
+          <div><dt>必要条件</dt><dd>最新のブラウザならどれでも使えます。iPhone の Safari も含みます。クエリを実行するには、Dataview コミュニティプラグインを入れた Obsidian が必要です。任意: iPhone、iPad、Mac、Apple Watch の Vox.md でノートとタスクを取り込めます。</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian Dataview クエリビルダー: TABLE、LIST、TASK、CALENDAR">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">短く答えると</div>
+        <p>Dataview は Obsidian のコミュニティプラグインなので、先にインストールして有効にしてください。クエリは次のような <code>dataview</code> コードブロック: クエリタイプ1つ (<code>TABLE</code>, <code>LIST</code>, <code>TASK</code> または <code>CALENDAR</code>)、続けて任意の <code>FROM</code> ソース。その後にフィルター、並べ替え、グループ化、制限の行を続けます。 <a href="#builder">ビルダー</a> 以下のものがブロックを書き出し、順序を確認します。これは Inbox フォルダ内のノートを、新しい順の表で一覧表示します:</p>
+      </div>
+      <pre class="guide-code" id="default-query"><code>```dataview
+TABLE file.ctime AS "Captured"
+FROM "Inbox"
+SORT file.ctime DESC
+```</code></pre>
+      <p>ビルダーはこのページ内だけで動作します。入力した内容はアップロードされず、ページはネットワークリクエストを行いません。構文は次を基に確認しました: <a href="https://blacksmithgu.github.io/obsidian-dataview/" target="_blank" rel="noopener">Dataviewドキュメント</a> (2026年12月1日)。このビルダーが書き出すのは Dataview Query Language (DQL) のみです。</p>
+      <nav class="toc" aria-label="このガイドの内容"><div class="toc-title">このガイドの内容</div><ol>
+        <li><a href="#builder">クエリを作成</a></li>
+        <li><a href="#syntax">クエリ構造の4つのルール</a></li>
+        <li><a href="#examples">コピーして使える10個のクエリ</a></li>
+        <li><a href="#implicit-fields">主なファイルフィールド</a></li>
+        <li><a href="#mistakes">よくある間違い</a></li>
+        <li><a href="#dataview-vs-bases">Dataview と Bases のどちらを使う?</a></li>
+        <li><a href="#capture">Dataview で検索できるノートを取り込む</a></li>
+        <li><a href="#faq">よくある質問</a></li>
+      </ol></nav>
+
+      <h2 id="builder">1. クエリを作成</h2>
+      <p class="mt-nojs" id="dq-nojs">ビルダーには JavaScript が必要です。JavaScript がなくても、構造のルールと下のコピー用クエリは使えます。</p>
+      <form class="dq-tool" id="dq-tool" aria-label="Obsidian Dataview クエリビルダー" hidden>
+        <fieldset class="mt-group dq-wide">
+          <legend>例</legend>
+          <div class="mt-actions" id="dq-presets"></div>
+          <p class="mt-hint">例がフォームに入力されます。その後は自由に編集できます。</p>
+        </fieldset>
+        <fieldset class="mt-group dq-wide">
+          <legend>クエリタイプ</legend>
+          <label class="mt-field" for="dq-type">結果の表示形式: <select id="dq-type" data-k="type"></select></label>
+          <label class="mt-option" id="dq-noid-wrap"><input type="checkbox" data-k="withoutId"> <span><code>WITHOUT ID</code>: ファイルリンクの列を省略します</span></label>
+          <div id="dq-table-box">
+            <div id="dq-col-rows"></div>
+            <div class="mt-actions"><button type="button" class="btn-secondary" id="dq-add-col">列を追加</button></div>
+          </div>
+          <label class="mt-field" for="dq-list-expr" id="dq-list-box">各ファイルの後ろの追加情報 (任意) <input type="text" id="dq-list-expr" data-k="listExpr" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+          <label class="mt-field" for="dq-cal-field" id="dq-cal-box">日付フィールド (必須) <input type="text" id="dq-cal-field" data-k="calField" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+          <p class="mt-hint"><a href="https://blacksmithgu.github.io/obsidian-dataview/queries/query-types/" target="_blank" rel="noopener">クエリタイプ</a>: TABLE、LIST、TASK、CALENDAR。</p>
+        </fieldset>
+        <fieldset class="mt-group dq-wide">
+          <legend>FROM: ノートの取得元</legend>
+          <div id="dq-from-rows"></div>
+          <div class="mt-actions"><button type="button" class="btn-secondary" id="dq-add-from">ソースを追加</button></div>
+          <p class="mt-hint">ソースは左から右へ組み合わされます。参照: <a href="https://blacksmithgu.github.io/obsidian-dataview/reference/sources/" target="_blank" rel="noopener">ソース</a>。ソースがない場合、クエリはすべてのノートを読み取ります。</p>
+        </fieldset>
+        <fieldset class="mt-group dq-wide">
+          <legend>コマンド(実行順)</legend>
+          <div id="dq-cmd-rows"></div>
+          <div class="mt-actions" id="dq-add-cmds"></div>
+          <datalist id="dq-fields"></datalist>
+          <p class="mt-hint">コマンドは書いた順に実行されるので、上へ・下へボタンで並べ替えてください。SORT 行が2つ連続している場合は、1つの SORT として書き出されます。参照: <a href="https://blacksmithgu.github.io/obsidian-dataview/queries/data-commands/" target="_blank" rel="noopener">Data commands ページ</a>.</p>
+        </fieldset>
+      </form>
+      <div class="mt-output-head" id="dq-output-head" hidden>
+        <h3 id="dq-output-title">作成したクエリ</h3>
+        <div class="mt-actions"><button type="button" class="btn-primary" id="dq-copy">コピー</button></div>
+      </div>
+      <p class="mt-status" id="dq-status-msg" role="status"></p>
+      <pre class="guide-code dq-output" id="dq-output" aria-labelledby="dq-output-title" tabindex="0" hidden><code id="dq-output-code"></code></pre>
+      <div id="dq-issues-wrap" hidden>
+        <h3 id="dq-issues-title">チェック</h3>
+        <ul id="dq-issues" aria-labelledby="dq-issues-title"></ul>
+      </div>
+      <div id="dq-explain-wrap" hidden>
+        <h3 id="dq-explain-title">各行の働き</h3>
+        <ul id="dq-explain" aria-labelledby="dq-explain-title"></ul>
+      </div>
+      <div class="dq-check" id="dq-check-box" hidden>
+        <h3 id="dq-paste-title">すでにあるクエリを確認する</h3>
+        <label class="mt-field" for="dq-paste">dataview クエリを貼り付けてください。ここで確認され、アップロードはされません。 <textarea id="dq-paste" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></label>
+        <ul id="dq-paste-issues" aria-live="polite"></ul>
+      </div>
+      <div hidden id="dq-docs-base" data-href="https://blacksmithgu.github.io/obsidian-dataview/"></div>
+      <div hidden id="dq-messages">
+        <span data-message="copied">クリップボードにコピーしました。</span>
+        <span data-message="copy-failed">コピーに失敗しました。テキストを選択して手動でコピーしてください。</span>
+        <span data-message="preset-loaded">例を読み込みました: {name}。</span>
+        <span data-message="remove">削除</span>
+        <span data-message="up">上へ</span>
+        <span data-message="down">下へ</span>
+        <span data-message="neg">否定 (!)</span>
+        <span data-message="add-raw">独自の行を追加</span>
+        <span data-message="add-cmd">{cmd} を追加</span>
+        <span data-message="c-raw">独自の行</span>
+        <span data-message="l-expr">列の式</span>
+        <span data-message="l-as">列の見出し (任意)</span>
+        <span data-message="l-join">組み合わせ:</span>
+        <span data-message="l-neg">このソースを除外</span>
+        <span data-message="l-kind">ソースタイプ</span>
+        <span data-message="l-source">タグ、フォルダ、ファイル、またはノート名</span>
+        <span data-message="k-tag">タグ</span>
+        <span data-message="k-folder">フォルダ</span>
+        <span data-message="k-file">単一ファイル</span>
+        <span data-message="k-incoming">ノートへのリンク</span>
+        <span data-message="k-outgoing">ノートからのリンク</span>
+        <span data-message="k-current">現在のノートへのリンク</span>
+        <span data-message="l-field">フィールド</span>
+        <span data-message="l-op">演算子</span>
+        <span data-message="l-vkind">値のタイプ</span>
+        <span data-message="l-value">値</span>
+        <span data-message="l-offset">加算する日数 (引き算は負の数)</span>
+        <span data-message="l-dir">方向</span>
+        <span data-message="l-as-name">各項目の名前 (任意)</span>
+        <span data-message="l-limit">結果の件数</span>
+        <span data-message="l-raw">独自のクエリ行</span>
+        <span data-message="op-true">が true</span>
+        <span data-message="op-false">が false</span>
+        <span data-message="v-text">テキスト</span>
+        <span data-message="v-number">数値</span>
+        <span data-message="v-boolean">ブール値</span>
+        <span data-message="v-date">日付</span>
+        <span data-message="v-relative">相対日付</span>
+        <span data-message="r-today">今日</span>
+        <span data-message="r-now">現在</span>
+        <span data-message="r-tomorrow">明日</span>
+        <span data-message="r-yesterday">昨日</span>
+        <span data-message="r-sow">今週の初め</span>
+        <span data-message="r-eow">今週末</span>
+        <span data-message="r-som">今月の初め</span>
+        <span data-message="r-eom">今月の終わり</span>
+        <span data-message="r-soy">今年の初め</span>
+        <span data-message="r-eoy">今年の終わり</span>
+        <span data-message="lv-error">エラー:</span>
+        <span data-message="lv-warn">警告:</span>
+        <span data-message="lv-info">注:</span>
+        <span data-message="docs">ドキュメント一覧</span>
+        <span data-message="docs-dates">日付 (Dates)</span>
+        <span data-message="docs-contains">contains() 関数</span>
+        <span data-message="x-table">ファイルリンクと指定した列を含む表を表示します。</span>
+        <span data-message="x-table-noid">ファイルリンク列を付けず、指定した列だけの表を表示します。</span>
+        <span data-message="x-list">ファイルリンクの箇条書きリストを表示します。追加情報を指定した場合はそれも表示します。</span>
+        <span data-message="x-list-noid">ファイルリンクを付けず、あなたの式だけでリストを表示します。</span>
+        <span data-message="x-task">ノートではなくタスクを一覧表示します。結果でタスクのチェックを付けると、ノートが変更されます。</span>
+        <span data-message="x-calendar">指定したフィールドの日付ごとにドットを付けた月間カレンダーを表示します。</span>
+        <span data-message="x-from">対象のノートをこれらのソースに絞り込みます。FROM は1つだけ使え、クエリタイプの直後に置きます。</span>
+        <span data-message="x-where">この条件が true の結果だけを残します。</span>
+        <span data-message="x-sort">結果をこのフィールドで並べ替えます。</span>
+        <span data-message="x-sort-multi">結果を最初のフィールドで並べ替えます。後ろのフィールドは同順位の並び替えにのみ使われます。</span>
+        <span data-message="x-group">{field} の値ごとに1行を作成します。各行には該当する結果が rows に入るので、他のフィールドは rows.field として、グループの値は key として読み取ります。</span>
+        <span data-message="x-flatten">リストフィールド {field} の項目ごとに1行を作成します。</span>
+        <span data-message="x-limit">最初の {n} 件の結果だけを残します。LIMIT は書かれた位置で実行されるので、SORT の後に置いてください。</span>
+        <span data-message="x-raw">入力したとおりに書き出される独自の行。</span>
+        <span data-message="w-empty-value">値のない行があったため、除外されました。</span>
+        <span data-message="w-tag-space">タグにスペースは使えません: {value}。このソースは除外されました。</span>
+        <span data-message="w-name-space">{field} にスペースが含まれています。このビルダーはスペースを含むフィールド名を書き出せません。スペースのない名前を使ってください。この行は除外されました。</span>
+        <span data-message="w-quote">テキスト {value} に引用符が含まれているため、この行は除外されました。引用符を使わない表現に変更してください。</span>
+        <span data-message="w-number-bad">{value} は数値ではないため、この行は除外されました。</span>
+        <span data-message="w-date-bad">{value} は YYYY-MM-DD 形式の日付ではないため、この行は除外されました。</span>
+        <span data-message="w-limit">件数の上限は 0 より大きい整数にする必要があるため、除外しました。</span>
+        <span data-message="i-tag-hash">タグの値は # で始まるため、# を追加しました: {tag}。</span>
+        <span data-message="i-rows">GROUP BY の後、各結果はグループになります。その他のフィールドは rows.file.link のように rows.field として読み取り、グループの値は key として読み取ります。</span>
+        <span data-message="i-calendar-date">CALENDAR のフィールドは日付または空である必要があります。他の値が含まれる場合、Dataview は typeof(field) = &quot;date&quot; でのフィルタリングを勧めています。</span>
+        <span data-message="i-task-field">completed と fullyCompleted はタスクのフィールドです。TASK クエリを使うか、file.tasks 経由でタスクにアクセスしてください。</span>
+        <span data-message="i-ok">問題は見つかりませんでした。</span>
+        <span data-message="e-no-type">クエリにクエリタイプがありません。TABLE、LIST、TASK、CALENDAR のいずれかで始めてください。</span>
+        <span data-message="e-type-first">{type} はクエリの先頭に置く必要があります。他のすべてのコマンドより上に移動してください。</span>
+        <span data-message="e-two-types">クエリのクエリタイプは1つだけです。余分な TABLE、LIST、TASK、CALENDAR を削除してください。</span>
+        <span data-message="e-two-from">クエリで使える FROM は多くても1つです。複数のソースは、1つの FROM の中で and または or でつなぎます。</span>
+        <span data-message="e-from-late">FROM は {type} の直後に置く必要があります。{kw} の行より上に移動してください。</span>
+        <span data-message="e-from-empty">FROM にソースがありません。タグ、フォルダ、リンクを追加するか、この行を削除してください。</span>
+        <span data-message="e-empty-cmd">{kw} の後ろに何もありません。値を追加するか、この行を削除してください。</span>
+        <span data-message="e-calendar-field">CALENDAR には CALENDAR file.day のように日付フィールドが必要です。</span>
+        <span data-message="w-limit-num">LIMIT には整数が必要ですが、ここには {text} が入っています。</span>
+        <span data-message="w-calendar-nosort">CALENDAR クエリでは SORT と GROUP BY は効果がありません。</span>
+        <span data-message="w-noid-empty">{type} WITHOUT ID の後に何もないと、有用な結果は表示されません。列または式を追加してください。</span>
+        <span data-message="w-from-unquoted">この FROM には、タグ、リンク、引用符付きフォルダのいずれでもないテキストがあります: {text}。フォルダ名とファイル名は FROM &quot;Daily/Notes&quot; のように引用符で囲んでください。</span>
+        <span data-message="w-date-string">日付が引用符付きのテキストと比較されています。日付は date(2026-12-01) や date(today) のように date() で書いてください。</span>
+        <span data-message="w-rows">GROUP BY は各結果をグループに変えるため、最初の行のファイルフィールドは以前のようには読み取れません。ファイルには rows.file.link を、グループの値には key を使ってください。</span>
+        <span data-message="w-tasks-syntax">Tasks プラグインの構文のような行があります (not done や due today など)。dataview ブロックでは WHERE !completed のように WHERE を使います。</span>
+        <span data-message="w-tasks-fence">コードフェンスが tasks になっています。Dataview が読み取るのは、バッククォート3つと dataview という語で始まるブロックです。</span>
+        <span data-message="w-unbalanced">引用符または括弧が対応していません。開いたものすべてに閉じるものがあるか確認してください。</span>
+      </div>
+
+      <h2 id="syntax">2. クエリ構造の4つのルール</h2>
+      <p>これらのルールの出典: <a href="https://blacksmithgu.github.io/obsidian-dataview/queries/structure/" target="_blank" rel="noopener">クエリの構造</a> ページ。上のチェッカーはこれらだけを検査し、それ以外は検査しません。</p>
+      <ol>
+        <li><strong>クエリタイプは1つだけで、最初に置きます。</strong> すべてのクエリは、次のうちちょうど1つで始まります: <a href="https://blacksmithgu.github.io/obsidian-dataview/queries/query-types/#table" target="_blank" rel="noopener">TABLE タイプ</a>, <a href="https://blacksmithgu.github.io/obsidian-dataview/queries/query-types/#list" target="_blank" rel="noopener">LIST タイプ</a>, <a href="https://blacksmithgu.github.io/obsidian-dataview/queries/query-types/#task" target="_blank" rel="noopener">TASK タイプ</a> または <a href="https://blacksmithgu.github.io/obsidian-dataview/queries/query-types/#calendar" target="_blank" rel="noopener">CALENDAR タイプ</a>。出力形式を指定します。 <code>TABLE</code> と <code>LIST</code> も使えます: <code>WITHOUT ID</code>、および <code>CALENDAR</code> の後には日付フィールドが必要です。</li>
+        <li><strong>FROM は多くても1つで、クエリタイプの直後に置きます。</strong> <a href="https://blacksmithgu.github.io/obsidian-dataview/queries/data-commands/#from" target="_blank" rel="noopener">FROM コマンド</a> タグから開始ノートを選びます (<code>#tag</code>)、フォルダ (<code>"Folder"</code>)、ファイル、リンク (<code>[[Note]]</code> (そのノートへのリンク元)、 <code>outgoing([[Note]])</code> (そこからのリンク用)。ソースは次で組み合わせます: <code>and</code> と <code>or</code>、否定するには次を使います: <code>!</code>。グループ化には角括弧を使います。参照: <a href="https://blacksmithgu.github.io/obsidian-dataview/reference/sources/" target="_blank" rel="noopener">ソース</a>.</li>
+        <li><strong>その他のコマンドは、何度でも任意の順序で繰り返せます。</strong> <a href="https://blacksmithgu.github.io/obsidian-dataview/queries/data-commands/#where" target="_blank" rel="noopener">WHERE コマンド</a>, <a href="https://blacksmithgu.github.io/obsidian-dataview/queries/data-commands/#sort" target="_blank" rel="noopener">SORT コマンド</a>, <a href="https://blacksmithgu.github.io/obsidian-dataview/queries/data-commands/#group-by" target="_blank" rel="noopener">GROUP BY コマンド</a>, <a href="https://blacksmithgu.github.io/obsidian-dataview/queries/data-commands/#flatten" target="_blank" rel="noopener">FLATTEN コマンド</a> と <a href="https://blacksmithgu.github.io/obsidian-dataview/queries/data-commands/#limit" target="_blank" rel="noopener">LIMIT コマンド</a> は、それぞれ複数回使えます。</li>
+        <li><strong>コマンドは書いた順に実行されます。</strong> Data commands のページには次の記載があります: <code>LIMIT</code> 次の前に置いた: <code>SORT</code> は制限された結果だけを並べ替えます。次を置いてください: <code>LIMIT</code> 最後に。</li>
+      </ol>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>フォーム</th><th>ドキュメント</th></tr></thead>
+          <tbody>
+            <tr><td><code>TABLE file.ctime AS "Captured", status</code></td><td><a href="https://blacksmithgu.github.io/obsidian-dataview/queries/query-types/#table" target="_blank" rel="noopener">TABLE タイプ</a></td></tr>
+            <tr><td><code>LIST</code>, <code>LIST file.mtime</code>, <code>LIST WITHOUT ID file.name</code></td><td><a href="https://blacksmithgu.github.io/obsidian-dataview/queries/query-types/#list" target="_blank" rel="noopener">LIST タイプ</a></td></tr>
+            <tr><td><code>TASK WHERE !completed</code></td><td><a href="https://blacksmithgu.github.io/obsidian-dataview/queries/query-types/#task" target="_blank" rel="noopener">TASK タイプ</a></td></tr>
+            <tr><td><code>CALENDAR file.day</code></td><td><a href="https://blacksmithgu.github.io/obsidian-dataview/queries/query-types/#calendar" target="_blank" rel="noopener">CALENDAR タイプ</a></td></tr>
+            <tr><td><code>FROM #tag</code>, <code>FROM "Folder/Sub"</code>, <code>FROM [[Note]]</code>, <code>FROM outgoing([[Note]])</code>, <code>FROM #food and !#fastfood</code></td><td><a href="https://blacksmithgu.github.io/obsidian-dataview/reference/sources/" target="_blank" rel="noopener">ソース</a></td></tr>
+            <tr><td><code>WHERE file.mtime &gt;= date(today) - dur(7 days)</code></td><td><a href="https://blacksmithgu.github.io/obsidian-dataview/queries/data-commands/#where" target="_blank" rel="noopener">WHERE コマンド</a></td></tr>
+            <tr><td><code>SORT file.ctime DESC</code>, <code>SORT status ASC, file.name ASC</code></td><td><a href="https://blacksmithgu.github.io/obsidian-dataview/queries/data-commands/#sort" target="_blank" rel="noopener">SORT コマンド</a></td></tr>
+            <tr><td><code>GROUP BY status</code></td><td><a href="https://blacksmithgu.github.io/obsidian-dataview/queries/data-commands/#group-by" target="_blank" rel="noopener">GROUP BY コマンド</a></td></tr>
+            <tr><td><code>FLATTEN authors</code>, <code>FLATTEN (file.tags) AS tag</code></td><td><a href="https://blacksmithgu.github.io/obsidian-dataview/queries/data-commands/#flatten" target="_blank" rel="noopener">FLATTEN コマンド</a></td></tr>
+            <tr><td><code>LIMIT 10</code></td><td><a href="https://blacksmithgu.github.io/obsidian-dataview/queries/data-commands/#limit" target="_blank" rel="noopener">LIMIT コマンド</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="examples">3. コピーして使える10個のクエリ</h2>
+      <p>これらはビルダーの例をそのままのコードにしたもので、JavaScript なしで使えます。フォルダ名、タグ名、プロパティ名はご自身のものに置き換えてください。次のようにプロパティを読み取るクエリは、 <code>status</code>ノートにそれがなければ何も見つかりません。各例に必要なものを記載しています。</p>
+      <h3>1. 今週の会議を表で表示</h3>
+      <p>次のタグが付いたノート: <code>#meeting</code> その <code>date</code> が今週に当たるものを、出席者とともに表示します。 <strong>プロパティが必要:</strong> 各ノートに必要なのは <code>date</code> と <code>attendees</code> プロパティ。 <code>sow</code> と <code>eow</code> キーワードは次に掲載されています: <a href="https://blacksmithgu.github.io/obsidian-dataview/reference/literals/#dates" target="_blank" rel="noopener">リテラルのページ</a>.</p>
+      <pre class="guide-code" id="example-meeting"><code>```dataview
+TABLE date, attendees
+FROM #meeting
+WHERE date &gt;= date(sow)
+WHERE date &lt;= date(eow)
+SORT date ASC
+```</code></pre>
+      <h3>2. デイリーノートフォルダの未完了タスクをファイルごとにグループ化</h3>
+      <p>チェックされていないタスクを、次のノートから取得します: <code>Daily</code> フォルダ。ノートごとに1グループ。TASK クエリを次でグループ化すると: <code>file.link</code> は、次が使う <a href="https://blacksmithgu.github.io/obsidian-dataview/queries/query-types/#task" target="_blank" rel="noopener">TASK のドキュメント</a> を説明します。プロパティは不要です。次を変更してください: <code>Daily</code> を自分のフォルダパスに変更してください。</p>
+      <pre class="guide-code" id="example-tasks"><code>```dataview
+TASK
+FROM "Daily"
+WHERE !completed
+GROUP BY file.link
+```</code></pre>
+      <h3>3. 過去7日間に完了したタスク</h3>
+      <p>完了日が過去7日以内のチェック済みタスク。 <strong>各タスクに完了日が必要:</strong> Dataview が読み取るのは <code>✅YYYY-MM-DD</code> または <code>[completion:: YYYY-MM-DD]</code> フィールドについては次を参照: <a href="https://blacksmithgu.github.io/obsidian-dataview/annotation/metadata-tasks/" target="_blank" rel="noopener">タスクとリストのメタデータ</a>。Vox.md はどちらも書き出しません。</p>
+      <pre class="guide-code" id="example-done"><code>```dataview
+TASK
+WHERE completed
+WHERE completion &gt;= date(today) - dur(7 days)
+```</code></pre>
+      <h3>4. 音声ノートの受信ボックス (新しい順)</h3>
+      <p>次の中のノート: <code>Inbox</code> フォルダ内のノートを、ファイルの作成日時順に並べます。プロパティは不要です。</p>
+      <pre class="guide-code" id="example-inbox"><code>```dataview
+TABLE file.ctime AS "Captured"
+FROM "Inbox"
+SORT file.ctime DESC
+```</code></pre>
+      <h3>5. 現在のノートにリンクしているノート</h3>
+      <p>ノートに貼り付けると、そのノートにリンクしているノートが一覧表示されます。 <code>[[]]</code> は次の中で現在のファイルを指します: <a href="https://blacksmithgu.github.io/obsidian-dataview/reference/sources/#links" target="_blank" rel="noopener">リンクソース</a>。プロパティは不要です。</p>
+      <pre class="guide-code" id="example-backlinks"><code>```dataview
+LIST
+FROM [[]]
+```</code></pre>
+      <h3>6. ステータスプロパティによる読書リスト</h3>
+      <p>次のタグが付いたノート: <code>#book</code> を、著者とステータスの表にして、ステータス順に並べます。 <strong>プロパティが必要:</strong> <code>author</code> と <code>status</code>.</p>
+      <pre class="guide-code" id="example-reading"><code>```dataview
+TABLE author, status
+FROM #book
+SORT status ASC
+```</code></pre>
+      <h3>7. ジャーナルエントリのカレンダー</h3>
+      <p>月間カレンダーで、次の中にノートがある日にドットを表示します: <code>Journal</code> フォルダ。 <code>file.day</code> はファイル名から、または <code>Date</code> フィールド。そのため、ノートの名前が次のようになっている場合にのみ機能します: <code>2026-12-01</code>。参照先： <a href="https://blacksmithgu.github.io/obsidian-dataview/queries/query-types/#calendar" target="_blank" rel="noopener">CALENDAR タイプ</a>.</p>
+      <pre class="guide-code" id="example-calendar"><code>```dataview
+CALENDAR file.day
+FROM "Journal"
+```</code></pre>
+      <h3>8. タグごとのノート数</h3>
+      <p>タグごとに1行で、そのタグを使っているノートの数を表示します。 <code>FLATTEN</code> はタグごとに1行を作成し、 <code>GROUP BY</code> は行を集め、 <code>length(rows)</code> はタグを数えます。プロパティは不要ですが、ノートにタグが付いている必要があります。</p>
+      <pre class="guide-code" id="example-count"><code>```dataview
+TABLE WITHOUT ID key AS "Tag", length(rows) AS "Notes"
+FROM "Notes"
+FLATTEN (file.tags) AS tag
+GROUP BY tag
+```</code></pre>
+      <h3>9. ファイルリンクなしのリスト</h3>
+      <p>この <code>#meeting</code> ノートをリンクではなく単なるファイル名として表示します。使うのは: <code>LIST WITHOUT ID</code>。プロパティは不要です。</p>
+      <pre class="guide-code" id="example-nolink"><code>```dataview
+LIST WITHOUT ID file.name
+FROM #meeting
+SORT file.name ASC
+```</code></pre>
+      <h3>10. FLATTEN でタグごとに1ノート</h3>
+      <p>次の中のすべてのノート: <code>Notes</code> フォルダ内のノートをタグごとに1回ずつ、タグ順に並べて表示します。プロパティは不要です。タグのないノートは表示されません。</p>
+      <pre class="guide-code" id="example-flatten"><code>```dataview
+TABLE tag AS "Tag"
+FROM "Notes"
+FLATTEN (file.tags) AS tag
+SORT tag ASC
+```</code></pre>
+
+      <section class="cta" aria-labelledby="examples-cta">
+        <h2 id="examples-cta">クエリが読み取るノートを取り込む</h2>
+        <p>iPhone、iPad、Mac、Apple Watch から、音声またはテキストでノートとタスクを、Dataview クエリが読み取るフォルダに取り込めます。録音、文字起こし、Capture には Vox.md Unlimited が必要です。対象のアカウントでは 7 日間の無料トライアルが利用できます。</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ja_f41122987e99">Vox.md でノートとタスクを取り込む</a></p>
+        <p>上のビルダーは、アプリがなくても問題なく使えます。</p>
+      </section>
+
+      <h2 id="implicit-fields">4. 主なファイルフィールド</h2>
+      <p>すべてのノートには、次の下に暗黙のフィールドがあります: <code>file</code> 列で使えるもの、 <code>WHERE</code>, <code>SORT</code> と <code>GROUP BY</code> プロパティを追加しなくても使えます。出典: <a href="https://blacksmithgu.github.io/obsidian-dataview/annotation/metadata-pages/" target="_blank" rel="noopener">ページのメタデータ</a> ページ。次のようなタスクフィールド: <code>completed</code> と <code>text</code> は次にあります: <a href="https://blacksmithgu.github.io/obsidian-dataview/annotation/metadata-tasks/" target="_blank" rel="noopener">タスクとリストのメタデータ</a>.</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>フィールド</th><th>内容</th></tr></thead>
+          <tbody>
+            <tr><td><code>file.name</code></td><td>サイドバーに表示されるファイル名。</td></tr>
+            <tr><td><code>file.folder</code></td><td>ファイルがあるフォルダのパス。</td></tr>
+            <tr><td><code>file.path</code></td><td>ファイル名を含むフルパス。</td></tr>
+            <tr><td><code>file.link</code></td><td>ファイルへのリンク。</td></tr>
+            <tr><td><code>file.ctime</code>, <code>file.cday</code></td><td>ファイルの作成日時。日時または日付で表示します。</td></tr>
+            <tr><td><code>file.mtime</code>, <code>file.mday</code></td><td>ファイルの最終更新日時。日時または日付で表示します。</td></tr>
+            <tr><td><code>file.day</code></td><td>ファイル名から取得した日付、または <code>Date</code> フィールド (ある場合)。</td></tr>
+            <tr><td><code>file.tags</code>, <code>file.etags</code></td><td>ノートのタグ。 <code>file.tags</code> はサブタグを各階層に分割します。 <code>file.etags</code> はそれらをそのまま保持します。</td></tr>
+            <tr><td><code>file.inlinks</code>, <code>file.outlinks</code></td><td>このノートへのリンク元と、このノートに含まれるリンク。</td></tr>
+            <tr><td><code>file.tasks</code></td><td>ファイル内のすべてのタスク。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="mistakes">5. よくある間違い</h2>
+      <ul>
+        <li><strong>FROM が誤った位置にあります。</strong> <code>TABLE file.mtime WHERE … FROM #meeting</code> は無効です。FROM はクエリタイプの直後に置く必要があります。上に移動し、1つだけにしてください。チェッカーがこれを検出し、 <a href="#builder">ビルダー</a> は常にその場で書き込みます。</li>
+        <li><strong>引用符のないフォルダ名。</strong> フォルダは引用符で囲み、ボールトのルートからのフルパスで、末尾のスラッシュなしで書きます: <code>FROM "Projects/Client A"</code>。引用符がないと、Dataview はフォルダとして読み取りません。参照: <a href="https://blacksmithgu.github.io/obsidian-dataview/reference/sources/#folders" target="_blank" rel="noopener">ソース: フォルダ</a>.</li>
+        <li><strong>日付をテキストとして比較している。</strong> <code>WHERE file.ctime &gt; "2026-12-01"</code> 日付を文字列と比較しています。次のように書いてください: <code>WHERE file.ctime &gt; date(2026-12-01)</code>、または <code>date(today) - dur(7 days)</code> (移動する期間用)。参照: <a href="https://blacksmithgu.github.io/obsidian-dataview/reference/literals/#dates" target="_blank" rel="noopener">日付 (Dates)</a> と <a href="https://blacksmithgu.github.io/obsidian-dataview/reference/functions/#dateany" target="_blank" rel="noopener">date() 関数</a>.</li>
+        <li><strong>忘れること: <code>rows.</code> (GROUP BY の後)。</strong> 後: <code>GROUP BY</code>、各結果はグループになります。その他のフィールドは次にあります: <code>rows</code>なので、次を使ってください: <code>rows.file.link</code> でファイルを一覧表示し、 <code>key</code> (グループの値用)。参照: <a href="https://blacksmithgu.github.io/obsidian-dataview/queries/data-commands/#group-by" target="_blank" rel="noopener">GROUP BY コマンド</a>.</li>
+        <li><strong>dataview ブロック内の Tasks プラグイン構文。</strong> 次のような行: <code>not done</code>, <code>due today</code> または <code>path includes Inbox</code> は次の中に置きます: <code>tasks</code> もう一方のプラグイン用のブロック。Dataview では次のように書きます: <code>TASK WHERE !completed</code>。この <a href="/ja/blog/obsidian-tasks-query-builder/">Obsidian Tasks クエリビルダー</a> は別の構文を書き出します。</li>
+        <li><strong>存在しないプロパティ。</strong> <code>WHERE status = "reading"</code> がないノートには何も一致しません: <code>status</code>。プロパティを追加するには次を使います: <a href="/ja/blog/obsidian-properties-generator/">プロパティジェネレーター</a> またはテンプレート。</li>
+      </ul>
+
+      <h2 id="dataview-vs-bases">6. Dataview と Bases のどちらを使う?</h2>
+      <p>Obsidian には Bases というコア機能が追加されました。参照: <a href="https://obsidian.md/help/bases" target="_blank" rel="noopener">Obsidian ヘルプの Bases</a>。Obsidian ヘルプでは、ノートのデータベースのようなビューで、テーブル、リスト、カードのレイアウトがあり、プロパティでフィルター、並べ替え、グループ化でき、数式も追加できると説明されています。Obsidian の一部なので、インストールは不要です。</p>
+      <ul>
+        <li><strong>Bases で十分な場合も</strong> プロパティで絞り込み、並べ替えたノートの表またはカードビューが欲しく、Obsidian 自身のインターフェースで設定したい場合に向いています。次で作成できます: <a href="/ja/blog/obsidian-bases-generator/">Obsidian Bases ジェネレーター</a>.</li>
+        <li><strong>Dataview を使う</strong> クエリをテキストで書くのが好きな場合に向いています。コミュニティプラグインで、そのドキュメントには次の一覧があります: <code>TASK</code> と <code>CALENDAR</code> クエリタイプ、 <code>FLATTEN</code>、そして <a href="https://blacksmithgu.github.io/obsidian-dataview/reference/functions/" target="_blank" rel="noopener">関数リファレンス</a>。すでに Dataview クエリがある場合や、これらのクエリタイプが必要な場合に使ってください。</li>
+      </ul>
+      <p>この2つは別物で、両方使うこともできます。このページはどちらかがもう一方の代わりになると主張するものではありません。Obsidian ヘルプと次を確認してください: <a href="https://blacksmithgu.github.io/obsidian-dataview/" target="_blank" rel="noopener">Dataviewドキュメント</a> (最新の機能一覧)。</p>
+
+      <h2 id="capture">7. Dataview で検索できるノートを取り込む</h2>
+      <p>Dataview はボールト内の Markdown ノートを読み取るため、表示できる内容はノートの中身によって決まります。Vox.md が書き出すのは Markdown ノートと <code>- [ ]</code> の、選択したフォルダまたはノートへのタスクを、iPhone、iPad、Mac、Apple Watch の音声またはテキストから取り込みます。ルートでは、各ノートに静的メタデータをノートのフロントマターまたはインラインフィールドとして設定でき、位置情報フィールドをオプトインで追加することもできます。参照: <a href="/ja/docs/#presets">ルートとメタデータ</a>。これで Dataview はそれらのノートを検索できます。たとえば上の Inbox の例が使えます。</p>
+      <ol>
+        <li>Vox.md で、次のようなフォルダに書き込むルートを作成します: <code>Inbox</code>。この <a href="/ja/blog/brain-dump-app-iphone/">ブレインダンプガイド</a> と <a href="/ja/blog/obsidian-daily-note-template/">デイリーノートテンプレートジェネレーター</a> は一般的な設定を網羅しています。</li>
+        <li>すべてのノートにプロパティを付けたい場合は、ルートに静的メタデータを追加します。例: <code>tags: [meeting]</code>。プロパティは次で作成します: <a href="/ja/blog/obsidian-properties-generator/">Obsidian プロパティジェネレーター</a>、そして次も参照してください: <a href="/ja/blog/obsidian-meeting-notes-template/">会議メモテンプレートジェネレーター</a> (出席者と日付のプロパティ用)。</li>
+        <li>Obsidian で、Dataview プラグインを有効にした状態で、このページのクエリをノートに貼り付けます。</li>
+      </ol>
+      <p>Vox.md は Dataview のクエリやプラグインを実行、作成、インストールしません。書き出すのはノートで、検索は Dataview が行います。そのタスクは次を使います: <code>- [ ]</code> フォーム。そのため、期限日や完了日のクエリでは、日付をご自身で追加する必要があります。 <a href="/ja/blog/markdown-checklist-maker/">Markdown チェックリストメーカー</a> はリストに日付を追加できます。</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">クエリが読み取るフォルダへ音声で取り込む</h2>
+        <p>iPhone、iPad、Mac、Apple Watch から、音声またはテキストでノートとタスクを、Dataview クエリが読み取るフォルダに取り込めます。対象のアカウントでは 7 日間の無料トライアルが利用できます。</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ja_f41122987e99">App Store で Vox.md を入手</a></p>
+      </section>
+
+      <h2 id="faq">8. よくある質問</h2>
+      <h3>Dataview は Obsidian の公式プラグインですか?</h3>
+      <p>いいえ。独自の開発者によるコミュニティプラグインで、先に Obsidian でインストールして有効にします。次を参照してください: <a href="https://blacksmithgu.github.io/obsidian-dataview/" target="_blank" rel="noopener">ドキュメント本文</a> と <a href="https://github.com/blacksmithgu/obsidian-dataview" target="_blank" rel="noopener">リポジトリ</a>.</p>
+      <h3>Dataview は iPhone で動作しますか?</h3>
+      <p>確認した Dataview のドキュメントとリポジトリのページには、対応デバイスが明記されていません。お使いのデバイスの Obsidian 内でプラグインの掲載内容を確認してください。このページのビルダーはテキストを書き出すだけなので、いずれにしても iPhone の Safari で動作します。</p>
+      <h3>DQL と DataviewJS の違いは何ですか?</h3>
+      <p>DQL (Dataview Query Language) は、次で使われる SQL 風の言語です: <code>dataview</code> コードブロック。このページが作成するのはこちらです。DataviewJS は、独自のコードブロックで使う別の JavaScript インターフェースです。参照: <a href="https://blacksmithgu.github.io/obsidian-dataview/queries/dql-js-inline/" target="_blank" rel="noopener">DQL、JS、インライン</a> ページと <a href="https://blacksmithgu.github.io/obsidian-dataview/api/intro/" target="_blank" rel="noopener">API</a> のドキュメント。このビルダーが書き出すのは DQL のみです。</p>
+      <h3>ビルダーは作成したクエリをアップロードしますか?</h3>
+      <p>いいえ。このページのスクリプトがお使いのデバイス上でクエリを作成して確認し、ページはネットワークリクエストを行いません。</p>
+      <h3>すでに書いたクエリをビルダーで確認できますか?</h3>
+      <p>はい。次に貼り付けてください: <em>すでにあるクエリを確認する</em> ビルダーの下に表示されます。クエリタイプの欠落や位置の誤り、2つ目または位置の誤った FROM、空のコマンド、日付フィールドのない CALENDAR を報告します。</p>
+      <h3>Vox.md は Dataview クエリを実行しますか?</h3>
+      <p>いいえ。Vox.md が書き出すのは、ボールトへの Markdown ノートとタスクです。クエリは Obsidian 内で Dataview が実行します。</p>
+
+      <nav class="toc" aria-label="関連ガイド" id="related"><div class="toc-title">設定を続ける</div><ul>
+        <li><a href="/ja/blog/obsidian-tasks-query-builder/">Obsidian Tasks クエリビルダー</a></li>
+        <li><a href="/ja/blog/obsidian-bases-generator/">Obsidian Bases ジェネレーター</a></li>
+        <li><a href="/ja/blog/obsidian-properties-generator/">Obsidian プロパティジェネレーター</a></li>
+        <li><a href="/ja/blog/markdown-checklist-maker/">Markdown チェックリストメーカー</a></li>
+        <li><a href="/ja/blog/obsidian-daily-note-template/">Obsidian デイリーノートテンプレートジェネレーター</a></li>
+        <li><a href="/ja/blog/obsidian-meeting-notes-template/">Obsidian 議事録テンプレートジェネレーター</a></li>
+        <li><a href="/ja/blog/brain-dump-app-iphone/">iPhone 向けブレインダンプアプリ</a></li>
+        <li><a href="/ja/docs/#presets">ルートとメタデータ</a></li>
+      </ul></nav>
+<style>
+.dq-tool:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.dq-tool [hidden], #dq-issues-wrap[hidden], #dq-explain-wrap[hidden], .dq-check[hidden] { display: none; }
+.dq-wide { grid-column: 1 / -1; min-width: 0; }
+.mt-output-head[hidden], .dq-output[hidden] { display: none; }
+.dq-tool fieldset { min-width: 0; }
+.dq-tool input[type="text"], .dq-tool input[type="date"], .dq-tool textarea, .dq-tool select, .dq-check textarea { font: inherit; font-family: var(--font-mono); font-size: 16px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; width: 100%; box-sizing: border-box; min-height: 44px; }
+.dq-tool textarea, .dq-check textarea { resize: vertical; min-height: 90px; }
+.dq-tool input:focus-visible, .dq-tool textarea:focus-visible, .dq-tool select:focus-visible, .dq-check textarea:focus-visible, .dq-output:focus-visible, .dq-tool button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.dq-tool .mt-option { min-height: 44px; }
+.dq-tool .mt-option input { width: 22px; height: 22px; }
+.dq-tool button, .mt-actions button { font: inherit; font-size: 15px; min-height: 44px; padding: 0 18px; cursor: pointer; }
+.dq-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 8px 0; align-items: end; }
+.dq-row > * { min-width: 0; }
+.dq-cmd { align-self: center; }
+.dq-output { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 32rem; overflow: auto; }
+.dq-issue-error, .dq-issue-warn { font-weight: 700; }
+#dq-explain li, #dq-issues li, #dq-paste-issues li { overflow-wrap: anywhere; }
+</style>
+<script>
+/* Obsidian Dataview query builder. Runs locally: no network requests. */
+(function () {
+  var TYPES = ['TABLE', 'LIST', 'TASK', 'CALENDAR'];
+  var KINDS = ['tag', 'folder', 'file', 'incoming', 'outgoing', 'current'];
+  var CMDS = ['WHERE', 'SORT', 'GROUP BY', 'FLATTEN', 'LIMIT', 'RAW'];
+  var OPS = ['=', '!=', '<', '<=', '>', '>=', 'contains', 'icontains', '!contains', 'true', 'false'];
+  var VKINDS = ['text', 'number', 'boolean', 'date', 'relative'];
+  var RELATIVE = ['today', 'now', 'tomorrow', 'yesterday', 'sow', 'eow', 'som', 'eom', 'soy', 'eoy'];
+  var FIELDS = ['file.name', 'file.folder', 'file.path', 'file.link', 'file.ctime', 'file.cday', 'file.mtime', 'file.mday', 'file.day', 'file.tags', 'file.etags', 'file.size', 'file.ext', 'file.aliases', 'file.inlinks', 'file.outlinks', 'completed', 'fullyCompleted', 'checked', 'text', 'status', 'due', 'completion', 'created', 'start', 'scheduled', 'section'];
+  var DATE_FIELDS = ['file.ctime', 'file.cday', 'file.mtime', 'file.mday', 'file.day', 'due', 'completion', 'created', 'start', 'scheduled'];
+  var DOCS = {
+    TABLE: 'queries/query-types/#table', 'TABLE WITHOUT ID': 'queries/query-types/#table-without-id',
+    LIST: 'queries/query-types/#list', 'LIST WITHOUT ID': 'queries/query-types/#list-without-id',
+    TASK: 'queries/query-types/#task', CALENDAR: 'queries/query-types/#calendar',
+    FROM: 'queries/data-commands/#from', WHERE: 'queries/data-commands/#where', SORT: 'queries/data-commands/#sort',
+    'GROUP BY': 'queries/data-commands/#group-by', FLATTEN: 'queries/data-commands/#flatten', LIMIT: 'queries/data-commands/#limit',
+    RAW: 'queries/structure/'
+  };
+
+  function bare(s) { return String(s == null ? '' : s).replace(/[\r\n]+/g, ' ').trim(); }
+  function isDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return false;
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
+  }
+
+  /* Split a query into commands. Strings, [[links]] and anything inside brackets are skipped. */
+  function segments(src) {
+    var segs = [], stray = '', cur = null, depth = 0, i = 0, n = src.length;
+    var KW = /^(TABLE|LIST|TASK|CALENDAR|FROM|WHERE|SORT|GROUP\s+BY|FLATTEN|LIMIT)(?![\w.\-])/i;
+    function add(t) { if (cur) cur.body += t; else stray += t; }
+    function lineStart(p) { return src.slice(src.lastIndexOf('\n', p - 1) + 1, p).trim() === ''; }
+    while (i < n) {
+      var c = src.charAt(i), j;
+      if (c === '"') {
+        j = i + 1;
+        while (j < n && src.charAt(j) !== '"') { if (src.charAt(j) === '\\') j++; j++; }
+        add(src.slice(i, j + 1)); i = j + 1; continue;
+      }
+      if (src.substr(i, 2) === '[[') {
+        j = src.indexOf(']]', i);
+        j = j === -1 ? n : j + 2;
+        add(src.slice(i, j)); i = j; continue;
+      }
+      if (c === '(') depth++;
+      if (c === ')') depth = Math.max(0, depth - 1);
+      if (depth === 0 && (i === 0 || /\s/.test(src.charAt(i - 1)))) {
+        var m = KW.exec(src.slice(i));
+        if (m && (m[1] === m[1].toUpperCase() || lineStart(i))) {
+          cur = { kw: m[1].toUpperCase().replace(/\s+/, ' '), body: '' };
+          segs.push(cur); i += m[0].length; continue;
+        }
+      }
+      add(c); i++;
+    }
+    return { segs: segs, stray: stray.trim() };
+  }
+
+  /* Check a whole query. Returns a list of {level, code, fill}. */
+  function check(text) {
+    var issues = [];
+    function add(level, code, fill) { issues.push({ level: level, code: code, fill: fill || {} }); }
+    var src = String(text || '').replace(/\r\n?/g, '\n');
+    var fence = /^\s*```[ \t]*([\w-]*)[^\n]*\n?/.exec(src);
+    if (fence) {
+      if (fence[1].toLowerCase() === 'tasks') add('warn', 'w-tasks-fence');
+      src = src.slice(fence[0].length).replace(/\n?[ \t]*```\s*$/, '');
+    }
+    var parsed = segments(src), segs = parsed.segs;
+    var types = segs.filter(function (s) { return TYPES.indexOf(s.kw) !== -1; });
+    if (!types.length) {
+      add('error', 'e-no-type');
+    } else {
+      if (segs[0].kw !== types[0].kw || segs[0] !== types[0] || parsed.stray) add('error', 'e-type-first', { type: types[0].kw });
+      if (types.length > 1) add('error', 'e-two-types');
+    }
+    var typeSeg = types[0];
+    var typeIdx = typeSeg ? segs.indexOf(typeSeg) : -1;
+    var froms = segs.filter(function (s) { return s.kw === 'FROM'; });
+    if (froms.length > 1) add('error', 'e-two-from');
+    if (typeSeg && froms.length) {
+      var fi = segs.indexOf(froms[0]);
+      if (fi !== typeIdx + 1 && fi > typeIdx) add('error', 'e-from-late', { type: typeSeg.kw, kw: segs[fi - 1].kw });
+    }
+    segs.forEach(function (s) {
+      var body = s.body.trim();
+      if (s.kw === 'FROM') {
+        if (!body) add('error', 'e-from-empty');
+        else {
+          var rest = body.replace(/"(?:[^"\\]|\\.)*"/g, ' ').replace(/\[\[[^\]]*\]\]/g, ' ').replace(/#[^\s()]+/g, ' ').replace(/\boutgoing\b/gi, ' ').replace(/\b(and|or)\b/gi, ' ').replace(/[()!\s]/g, '');
+          if (rest) add('warn', 'w-from-unquoted', { text: body });
+        }
+      } else if (['WHERE', 'SORT', 'GROUP BY', 'FLATTEN', 'LIMIT'].indexOf(s.kw) !== -1) {
+        if (!body) add('error', 'e-empty-cmd', { kw: s.kw });
+        else if (s.kw === 'LIMIT' && !/^\d+$/.test(body)) add('warn', 'w-limit-num', { text: body });
+      }
+      if (s.kw === 'WHERE' && /(?:^|[^\w.])(?:file\.(?:ctime|cday|mtime|mday|day)|due|completion|created|start|scheduled)\s*(?:=|!=|<=|>=|<|>)\s*"\d{4}-\d{2}-\d{2}/.test(body)) add('warn', 'w-date-string', { text: body });
+    });
+    if (typeSeg) {
+      var tb = typeSeg.body.trim();
+      var noid = /^WITHOUT\s+ID\b/i.test(tb);
+      var cols = tb.replace(/^WITHOUT\s+ID\b/i, '').trim();
+      if (typeSeg.kw === 'CALENDAR' && !cols) add('error', 'e-calendar-field');
+      if (typeSeg.kw === 'CALENDAR' && segs.some(function (s) { return s.kw === 'SORT' || s.kw === 'GROUP BY'; })) add('warn', 'w-calendar-nosort');
+      if (noid && !cols && (typeSeg.kw === 'TABLE' || typeSeg.kw === 'LIST')) add('warn', 'w-noid-empty', { type: typeSeg.kw });
+      if (segs.some(function (s) { return s.kw === 'GROUP BY'; }) && (typeSeg.kw === 'TABLE' || typeSeg.kw === 'LIST') && /(?:^|[^\w.])file\./.test(cols.replace(/"(?:[^"\\]|\\.)*"/g, ''))) add('warn', 'w-rows');
+      if (typeSeg.kw !== 'TASK' && /(?:^|[^\w.])(?:completed|fullyCompleted)\b/.test(src.replace(/"(?:[^"\\]|\\.)*"/g, ''))) add('info', 'i-task-field');
+    }
+    var strip = src.replace(/"(?:[^"\\]|\\.)*"/g, '""');
+    if ((strip.split('"').length - 1) % 2 || strip.split('(').length !== strip.split(')').length) add('warn', 'w-unbalanced');
+    var tasksLike = /^\s*(not done|done\b|due\b|scheduled\b|starts\b|happens\b|path (includes|does not include)|folder (includes|does not include)|filename includes|heading includes|tags (include|do not include)|description includes|sort by\b|show tree|short mode|hide (edit button|backlink)|limit to\b|explain\b|ignore global query|priority is)/i;
+    if (src.split('\n').some(function (l) { return tasksLike.test(l); })) add('warn', 'w-tasks-syntax');
+    return issues;
+  }
+
+  function quote(s) { return '"' + s + '"'; }
+
+  /* state -> { lines, output, issues, explain } */
+  function build(state) {
+    state = state || {};
+    var issues = [], explain = [], lines = [];
+    function warn(code, fill) { issues.push({ level: 'warn', code: code, fill: fill || {} }); }
+    var type = TYPES.indexOf(state.type) !== -1 ? state.type : 'TABLE';
+    var wid = !!state.withoutId && (type === 'TABLE' || type === 'LIST');
+    var head = type + (wid ? ' WITHOUT ID' : '');
+    var headDoc = wid ? type + ' WITHOUT ID' : type;
+    var detail = '';
+    if (type === 'TABLE') {
+      var cols = [];
+      (state.columns || []).forEach(function (c) {
+        var e = bare(c.expr), a = bare(c.as).replace(/"/g, '');
+        if (!e) { warn('w-empty-value'); return; }
+        cols.push(a ? e + ' AS ' + quote(a) : e);
+      });
+      if (cols.length) head += ' ' + cols.join(', ');
+      detail = String(cols.length);
+    } else if (type === 'LIST') {
+      var le = bare(state.listExpr);
+      if (le) head += ' ' + le;
+    } else if (type === 'CALENDAR') {
+      var cf = bare(state.calField);
+      if (cf) { head += ' ' + cf; issues.push({ level: 'info', code: 'i-calendar-date', fill: {} }); }
+    }
+    lines.push(head);
+    explain.push({ line: head, code: 'x-' + type.toLowerCase() + (wid ? '-noid' : ''), doc: DOCS[headDoc], fill: { n: detail } });
+
+    var parts = [], joinKinds = {};
+    (state.from || []).forEach(function (r, idx) {
+      var kind = KINDS.indexOf(r.kind) !== -1 ? r.kind : 'tag';
+      var v = bare(r.value).replace(/"/g, '');
+      var src;
+      if (kind === 'current') src = '[[]]';
+      else {
+        if (!v) { warn('w-empty-value'); return; }
+        if (kind === 'tag') {
+          v = v.replace(/^#/, '');
+          if (/\s/.test(v)) { warn('w-tag-space', { value: v }); return; }
+          src = '#' + v;
+        } else if (kind === 'folder' || kind === 'file') {
+          v = v.replace(/\/+$/, '');
+          src = quote(v);
+        } else {
+          v = v.replace(/^\[\[|\]\]$/g, '');
+          src = kind === 'outgoing' ? 'outgoing([[' + v + ']])' : '[[' + v + ']]';
+        }
+      }
+      if (r.neg) src = '!' + src;
+      parts.push({ src: src, join: r.join === 'or' ? 'or' : 'and', idx: idx });
+    });
+    if (parts.length) {
+      var expr = parts[0].src, lastJoin = '';
+      for (var p = 1; p < parts.length; p++) {
+        var jn = parts[p].join;
+        if (lastJoin && lastJoin !== jn) expr = '(' + expr + ')';
+        expr += ' ' + jn + ' ' + parts[p].src;
+        lastJoin = jn;
+      }
+      lines.push('FROM ' + expr);
+      explain.push({ line: 'FROM ' + expr, code: 'x-from', doc: DOCS.FROM, fill: {} });
+    }
+
+    var cmds = state.cmds || [], k, rowsNote = false;
+    for (k = 0; k < cmds.length; k++) {
+      var c = cmds[k], kind2 = CMDS.indexOf(c.cmd) !== -1 ? c.cmd : 'WHERE';
+      var field = bare(c.field), line;
+      if (kind2 === 'RAW') {
+        String(c.text || '').split(/\r?\n/).map(bare).filter(Boolean).forEach(function (l) {
+          lines.push(l); explain.push({ line: l, code: 'x-raw', doc: DOCS.RAW, fill: {} });
+        });
+        continue;
+      }
+      if (kind2 === 'LIMIT') {
+        var ln = bare(c.n);
+        if (/^\d+$/.test(ln) && parseInt(ln, 10) > 0) {
+          line = 'LIMIT ' + parseInt(ln, 10);
+          lines.push(line); explain.push({ line: line, code: 'x-limit', doc: DOCS.LIMIT, fill: { n: parseInt(ln, 10) } });
+        } else warn(ln ? 'w-limit' : 'w-empty-value');
+        continue;
+      }
+      if (!field) { warn('w-empty-value'); continue; }
+      if (/\s/.test(field) && !/[()]/.test(field)) { warn('w-name-space', { field: field }); continue; }
+      if (kind2 === 'SORT') {
+        var items = [field + ' ' + (c.dir === 'DESC' ? 'DESC' : 'ASC')];
+        while (k + 1 < cmds.length && cmds[k + 1].cmd === 'SORT' && bare(cmds[k + 1].field) && !/\s/.test(bare(cmds[k + 1].field))) {
+          k++; items.push(bare(cmds[k].field) + ' ' + (cmds[k].dir === 'DESC' ? 'DESC' : 'ASC'));
+        }
+        line = 'SORT ' + items.join(', ');
+        lines.push(line); explain.push({ line: line, code: items.length > 1 ? 'x-sort-multi' : 'x-sort', doc: DOCS.SORT, fill: {} });
+      } else if (kind2 === 'GROUP BY') {
+        line = 'GROUP BY ' + field;
+        lines.push(line); explain.push({ line: line, code: 'x-group', doc: DOCS['GROUP BY'], fill: { field: field } });
+        rowsNote = true;
+      } else if (kind2 === 'FLATTEN') {
+        var as = bare(c.as);
+        if (as && !/^[A-Za-z_][\w-]*$/.test(as)) { warn('w-name-space', { field: as }); as = ''; }
+        line = as ? 'FLATTEN (' + field + ') AS ' + as : 'FLATTEN ' + field;
+        lines.push(line); explain.push({ line: line, code: 'x-flatten', doc: DOCS.FLATTEN, fill: { field: field } });
+      } else {
+        var op = OPS.indexOf(c.op) !== -1 ? c.op : '=';
+        var vk = VKINDS.indexOf(c.vkind) !== -1 ? c.vkind : 'text';
+        var cond;
+        if (op === 'true') cond = field;
+        else if (op === 'false') cond = '!' + field;
+        else {
+          var raw = bare(c.value), val;
+          if (vk === 'text') {
+            if (!raw) { warn('w-empty-value'); continue; }
+            if (raw.indexOf('"') !== -1) { warn('w-quote', { value: raw }); continue; }
+            if (/^file\.(tags|etags)$/.test(field) && raw.charAt(0) !== '#' && (op === 'contains' || op === 'icontains' || op === '!contains')) {
+              raw = '#' + raw; issues.push({ level: 'info', code: 'i-tag-hash', fill: { tag: raw } });
+            }
+            val = quote(raw);
+            if (DATE_FIELDS.indexOf(field) !== -1) warn('w-date-string', { text: field });
+          } else if (vk === 'number') {
+            if (!/^-?\d+(\.\d+)?$/.test(raw)) { warn(raw ? 'w-number-bad' : 'w-empty-value', { value: raw }); continue; }
+            val = raw;
+          } else if (vk === 'boolean') {
+            val = raw === 'false' ? 'false' : 'true';
+          } else if (vk === 'date') {
+            if (!isDate(raw)) { warn(raw ? 'w-date-bad' : 'w-empty-value', { value: raw }); continue; }
+            val = 'date(' + raw + ')';
+          } else {
+            var kw = RELATIVE.indexOf(raw) !== -1 ? raw : 'today';
+            val = 'date(' + kw + ')';
+            var off = bare(c.offset);
+            if (off) {
+              if (!/^[+-]?\d+$/.test(off)) { warn('w-number-bad', { value: off }); continue; }
+              var days = parseInt(off, 10);
+              if (days) val += (days < 0 ? ' - ' : ' + ') + 'dur(' + Math.abs(days) + ' ' + (Math.abs(days) === 1 ? 'day' : 'days') + ')';
+            }
+          }
+          if (op === 'contains' || op === 'icontains') cond = op + '(' + field + ', ' + val + ')';
+          else if (op === '!contains') cond = '!contains(' + field + ', ' + val + ')';
+          else cond = field + ' ' + op + ' ' + val;
+        }
+        line = 'WHERE ' + cond;
+        lines.push(line); explain.push({ line: line, code: 'x-where', doc: DOCS.WHERE, fill: {}, more: /date\(|dur\(/.test(cond) ? 'literals' : (/contains\(/.test(cond) ? 'contains' : '') });
+      }
+    }
+    if (rowsNote) issues.push({ level: 'info', code: 'i-rows', fill: {} });
+
+    var output = ['```dataview'].concat(lines, ['```']).join('\n');
+    var seen = {};
+    issues = issues.concat(check(output)).filter(function (i) {
+      var key = i.code + JSON.stringify(i.fill);
+      if (seen[key]) return false;
+      seen[key] = 1; return true;
+    });
+    return { lines: lines, output: output, issues: issues, explain: explain };
+  }
+
+  function blank() {
+    return { type: 'TABLE', withoutId: false, columns: [], listExpr: '', calField: '', from: [], cmds: [] };
+  }
+  function make(o) { var s = blank(); Object.keys(o).forEach(function (k) { s[k] = o[k]; }); return s; }
+  function F(kind, value, extra) { var r = { kind: kind, value: value || '', neg: false, join: 'and' }; Object.keys(extra || {}).forEach(function (k) { r[k] = extra[k]; }); return r; }
+  function W(field, op, vkind, value, offset) { return { cmd: 'WHERE', field: field, op: op, vkind: vkind || 'text', value: value || '', offset: offset || '' }; }
+  function S(field, dir) { return { cmd: 'SORT', field: field, dir: dir || 'ASC' }; }
+  function G(field) { return { cmd: 'GROUP BY', field: field }; }
+  function FL(field, as) { return { cmd: 'FLATTEN', field: field, as: as || '' }; }
+  function C(expr, as) { return { expr: expr, as: as || '' }; }
+
+  var EXAMPLES = {
+    inbox: { id: 'example-inbox', name: 'Voice-note inbox', state: make({ columns: [C('file.ctime', 'Captured')], from: [F('folder', 'Inbox')], cmds: [S('file.ctime', 'DESC')] }) },
+    meeting: { id: 'example-meeting', name: 'Meetings this week', state: make({ columns: [C('date'), C('attendees')], from: [F('tag', 'meeting')], cmds: [W('date', '>=', 'relative', 'sow'), W('date', '<=', 'relative', 'eow'), S('date')] }) },
+    tasks: { id: 'example-tasks', name: 'Open daily tasks', state: make({ type: 'TASK', from: [F('folder', 'Daily')], cmds: [W('completed', 'false'), G('file.link')] }) },
+    done: { id: 'example-done', name: 'Done in 7 days', state: make({ type: 'TASK', cmds: [W('completed', 'true'), W('completion', '>=', 'relative', 'today', '-7')] }) },
+    backlinks: { id: 'example-backlinks', name: 'Links to this note', state: make({ type: 'LIST', from: [F('current')] }) },
+    reading: { id: 'example-reading', name: 'Reading list', state: make({ columns: [C('author'), C('status')], from: [F('tag', 'book')], cmds: [S('status')] }) },
+    calendar: { id: 'example-calendar', name: 'Journal calendar', state: make({ type: 'CALENDAR', calField: 'file.day', from: [F('folder', 'Journal')] }) },
+    count: { id: 'example-count', name: 'Notes per tag', state: make({ withoutId: true, columns: [C('key', 'Tag'), C('length(rows)', 'Notes')], from: [F('folder', 'Notes')], cmds: [FL('file.tags', 'tag'), G('tag')] }) },
+    nolink: { id: 'example-nolink', name: 'List without links', state: make({ type: 'LIST', withoutId: true, listExpr: 'file.name', from: [F('tag', 'meeting')], cmds: [S('file.name')] }) },
+    flatten: { id: 'example-flatten', name: 'One row per tag', state: make({ columns: [C('tag', 'Tag')], from: [F('folder', 'Notes')], cmds: [FL('file.tags', 'tag'), S('tag')] }) }
+  };
+  var SHORTEST = EXAMPLES.inbox.state;
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  if (typeof window !== 'undefined') {
+    window.voxDataview = { build: build, check: check, examples: EXAMPLES, shortest: SHORTEST, blank: blank };
+  }
+
+  var form = document.getElementById('dq-tool');
+  if (!form) return;
+  var state = clone(EXAMPLES.meeting.state);
+  var statusEl = document.getElementById('dq-status-msg');
+  var docBase = document.getElementById('dq-docs-base').getAttribute('data-href');
+
+  function message(name, fill) {
+    var node = document.querySelector('#dq-messages [data-message="' + name + '"]');
+    var text = node ? node.textContent : name;
+    if (fill) Object.keys(fill).forEach(function (key) { text = text.split('{' + key + '}').join(fill[key]); });
+    return text;
+  }
+  function say(text) {
+    statusEl.textContent = '';
+    window.setTimeout(function () { statusEl.textContent = text; }, 30);
+  }
+  function el(tag, attrs, children) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (key) {
+      if (key === 'text') e.textContent = attrs[key]; else e.setAttribute(key, attrs[key]);
+    });
+    (children || []).forEach(function (child) { e.appendChild(child); });
+    return e;
+  }
+  function options(select, values, labels) {
+    select.textContent = '';
+    values.forEach(function (v, i) { select.appendChild(el('option', { value: v, text: labels ? labels[i] : v })); });
+  }
+  function sel(obj, prop, label, values, labels, redraw) {
+    var s = el('select', { 'aria-label': label });
+    options(s, values, labels);
+    s.value = obj[prop];
+    s.addEventListener('change', function () { obj[prop] = s.value; if (redraw) rebuild(); else render(); });
+    return s;
+  }
+  function txt(obj, prop, label, extra) {
+    var i = el('input', Object.assign({ type: 'text', 'aria-label': label, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off' }, extra || {}));
+    i.value = obj[prop] || '';
+    i.addEventListener('input', function () { obj[prop] = i.value; render(); });
+    return i;
+  }
+  function btn(text, onClick) {
+    var b = el('button', { type: 'button', class: 'btn-secondary', text: text });
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  function moveButtons(list, i) {
+    var out = [];
+    if (i > 0) out.push(btn(message('up'), function () { var t = list[i - 1]; list[i - 1] = list[i]; list[i] = t; rebuild(); }));
+    if (i < list.length - 1) out.push(btn(message('down'), function () { var t = list[i + 1]; list[i + 1] = list[i]; list[i] = t; rebuild(); }));
+    return out;
+  }
+  function removeBtn(list, i) { return btn(message('remove'), function () { list.splice(i, 1); rebuild(); }); }
+  function fill(id, list, makeRow) {
+    var box = document.getElementById(id);
+    box.textContent = '';
+    list.forEach(function (_, i) { box.appendChild(makeRow(list, i)); });
+  }
+
+  function rebuild() {
+    var tp = document.getElementById('dq-type');
+    options(tp, TYPES, ['TABLE', 'LIST', 'TASK', 'CALENDAR']);
+    tp.value = state.type;
+    document.getElementById('dq-noid-wrap').hidden = !(state.type === 'TABLE' || state.type === 'LIST');
+    document.getElementById('dq-table-box').hidden = state.type !== 'TABLE';
+    document.getElementById('dq-list-box').hidden = state.type !== 'LIST';
+    document.getElementById('dq-cal-box').hidden = state.type !== 'CALENDAR';
+    var dl = document.getElementById('dq-fields');
+    if (!dl.firstChild) FIELDS.forEach(function (f) { dl.appendChild(el('option', { value: f })); });
+    fill('dq-col-rows', state.columns, function (list, i) {
+      var r = list[i];
+      return el('div', { class: 'dq-row' }, [txt(r, 'expr', message('l-expr'), { list: 'dq-fields' }), txt(r, 'as', message('l-as')), removeBtn(list, i)].concat(moveButtons(list, i)));
+    });
+    fill('dq-from-rows', state.from, function (list, i) {
+      var r = list[i];
+      var kids = [];
+      if (i > 0) kids.push(sel(r, 'join', message('l-join'), ['and', 'or'], ['and', 'or']));
+      var neg = el('input', { type: 'checkbox', 'aria-label': message('l-neg') });
+      neg.checked = !!r.neg;
+      neg.addEventListener('change', function () { r.neg = neg.checked; render(); });
+      kids.push(el('label', { class: 'mt-option' }, [neg, el('span', { text: message('neg') })]));
+      kids.push(sel(r, 'kind', message('l-kind'), KINDS, KINDS.map(function (x) { return message('k-' + x); }), true));
+      if (r.kind !== 'current') kids.push(txt(r, 'value', message('l-source')));
+      kids.push(removeBtn(list, i));
+      return el('div', { class: 'dq-row' }, kids);
+    });
+    fill('dq-cmd-rows', state.cmds, function (list, i) {
+      var r = list[i];
+      var kids = [el('strong', { class: 'dq-cmd', text: r.cmd === 'RAW' ? message('c-raw') : r.cmd })];
+      if (r.cmd === 'WHERE') {
+        kids.push(txt(r, 'field', message('l-field'), { list: 'dq-fields' }));
+        kids.push(sel(r, 'op', message('l-op'), OPS, OPS.map(function (o) { return o === 'true' ? message('op-true') : o === 'false' ? message('op-false') : o === 'contains' || o === 'icontains' || o === '!contains' ? o + '()' : o; }), true));
+        if (r.op !== 'true' && r.op !== 'false') {
+          kids.push(sel(r, 'vkind', message('l-vkind'), VKINDS, VKINDS.map(function (x) { return message('v-' + x); }), true));
+          if (r.vkind === 'date') {
+            var d = el('input', { type: 'date', 'aria-label': message('l-value') });
+            d.value = r.value || '';
+            d.addEventListener('input', function () { r.value = d.value; render(); });
+            kids.push(d);
+          } else if (r.vkind === 'boolean') {
+            if (r.value !== 'false') r.value = 'true';
+            kids.push(sel(r, 'value', message('l-value'), ['true', 'false']));
+          } else if (r.vkind === 'relative') {
+            if (RELATIVE.indexOf(r.value) === -1) r.value = 'today';
+            kids.push(sel(r, 'value', message('l-value'), RELATIVE, RELATIVE.map(function (x) { return message('r-' + x); })));
+            kids.push(txt(r, 'offset', message('l-offset'), { inputmode: 'numeric', placeholder: '-7' }));
+          } else kids.push(txt(r, 'value', message('l-value')));
+        }
+      } else if (r.cmd === 'SORT') {
+        kids.push(txt(r, 'field', message('l-field'), { list: 'dq-fields' }));
+        kids.push(sel(r, 'dir', message('l-dir'), ['ASC', 'DESC']));
+      } else if (r.cmd === 'GROUP BY') {
+        kids.push(txt(r, 'field', message('l-field'), { list: 'dq-fields' }));
+      } else if (r.cmd === 'FLATTEN') {
+        kids.push(txt(r, 'field', message('l-field'), { list: 'dq-fields' }));
+        kids.push(txt(r, 'as', message('l-as-name')));
+      } else if (r.cmd === 'LIMIT') {
+        kids.push(txt(r, 'n', message('l-limit'), { inputmode: 'numeric', placeholder: '10' }));
+      } else {
+        var ta = el('textarea', { rows: '2', 'aria-label': message('l-raw'), spellcheck: 'false', autocapitalize: 'off' });
+        ta.value = r.text || '';
+        ta.addEventListener('input', function () { r.text = ta.value; render(); });
+        kids.push(ta);
+      }
+      kids.push(removeBtn(list, i));
+      return el('div', { class: 'dq-row' }, kids.concat(moveButtons(list, i)));
+    });
+    Array.prototype.forEach.call(form.querySelectorAll('[data-k]'), function (c) {
+      var key = c.getAttribute('data-k');
+      if (c.type === 'checkbox') c.checked = !!state[key]; else if (c.tagName !== 'SELECT') c.value = state[key] || '';
+    });
+    render();
+  }
+
+  var code = document.getElementById('dq-output-code');
+  function issueList(list, items) {
+    list.textContent = '';
+    var seen = {};
+    (items.length ? items : [{ level: 'info', code: 'i-ok', fill: {} }]).forEach(function (it) {
+      var text = message(it.code, it.fill);
+      if (seen[text]) return;
+      seen[text] = true;
+      list.appendChild(el('li', { class: 'dq-issue-' + it.level, text: message('lv-' + it.level) + ' ' + text }));
+    });
+  }
+  function render() {
+    var r = build(state);
+    code.textContent = r.output;
+    document.getElementById('dq-output').hidden = false;
+    document.getElementById('dq-output-head').hidden = false;
+    issueList(document.getElementById('dq-issues'), r.issues);
+    document.getElementById('dq-issues-wrap').hidden = false;
+    var ex = document.getElementById('dq-explain');
+    ex.textContent = '';
+    r.explain.forEach(function (it) {
+      var li = el('li', {}, [el('code', { text: it.line }), el('span', { text: ' ' + message(it.code, it.fill) + ' ' })]);
+      li.appendChild(el('a', { href: docBase + it.doc, target: '_blank', rel: 'noopener', text: message('docs') }));
+      if (it.more === 'literals') { li.appendChild(document.createTextNode(' · ')); li.appendChild(el('a', { href: docBase + 'reference/literals/#dates', target: '_blank', rel: 'noopener', text: message('docs-dates') })); }
+      if (it.more === 'contains') { li.appendChild(document.createTextNode(' · ')); li.appendChild(el('a', { href: docBase + 'reference/functions/#containsobjectliststring-value', target: '_blank', rel: 'noopener', text: message('docs-contains') })); }
+      ex.appendChild(li);
+    });
+    document.getElementById('dq-explain-wrap').hidden = !r.explain.length;
+    return r;
+  }
+
+  Array.prototype.forEach.call(form.querySelectorAll('[data-k]'), function (c) {
+    var key = c.getAttribute('data-k');
+    var handler = function () { state[key] = c.type === 'checkbox' ? c.checked : c.value; if (key === 'type') rebuild(); else render(); };
+    c.addEventListener(c.tagName === 'SELECT' || c.type === 'checkbox' ? 'change' : 'input', handler);
+  });
+  var presetBox = document.getElementById('dq-presets');
+  Object.keys(EXAMPLES).forEach(function (key) {
+    presetBox.appendChild(btn(EXAMPLES[key].name, function () {
+      state = clone(EXAMPLES[key].state);
+      rebuild();
+      say(message('preset-loaded', { name: EXAMPLES[key].name }));
+    }));
+  });
+  var addBox = document.getElementById('dq-add-cmds');
+  CMDS.forEach(function (c) {
+    addBox.appendChild(btn(c === 'RAW' ? message('add-raw') : message('add-cmd', { cmd: c }), function () {
+      var row = { cmd: c, field: '', op: '=', vkind: 'text', value: '', offset: '', dir: 'ASC', as: '', n: '', text: '' };
+      state.cmds.push(row);
+      rebuild();
+    }));
+  });
+  document.getElementById('dq-add-col').addEventListener('click', function () { state.columns.push({ expr: '', as: '' }); rebuild(); });
+  document.getElementById('dq-add-from').addEventListener('click', function () { state.from.push(F('tag', '')); rebuild(); });
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+
+  document.getElementById('dq-copy').addEventListener('click', function () {
+    var text = code.textContent;
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      say(message(ok ? 'copied' : 'copy-failed'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  var paste = document.getElementById('dq-paste');
+  paste.addEventListener('input', function () {
+    if (!paste.value.trim()) { document.getElementById('dq-paste-issues').textContent = ''; return; }
+    issueList(document.getElementById('dq-paste-issues'), check(paste.value));
+  });
+
+  document.getElementById('dq-nojs').hidden = true;
+  form.hidden = false;
+  document.getElementById('dq-check-box').hidden = false;
+  rebuild();
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ja/">ホーム</a></li>
+        <li><a href="/ja/docs/">ドキュメント</a></li>
+        <li><a href="/ja/blog/">ガイド</a></li>
+        <li><a href="/ja/compare/">比較する</a></li>
+        <li><a href="/ja/privacy">プライバシー</a></li>
+        <li><a href="/ja/terms">利用規約</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">サポート</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ja_f41122987e99">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · ローカルノートにクイックキャプチャ · コンテンツのアップロードなし。</div>
+    </div>
+  <details class="language-switcher"><summary>言語</summary><ul><li><a href="/blog/obsidian-dataview-query-builder/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-dataview-query-builder/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-dataview-query-builder/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-dataview-query-builder/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-dataview-query-builder/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-dataview-query-builder/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-dataview-query-builder/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/obsidian-dataview-query-builder/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-dataview-query-builder/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-dataview-query-builder/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-dataview-query-builder/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-dataview-query-builder/" lang="ja" hreflang="ja" aria-current="page">日本語</a></li><li><a href="/ko/blog/obsidian-dataview-query-builder/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-dataview-query-builder/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-dataview-query-builder/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-dataview-query-builder/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-dataview-query-builder/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-dataview-query-builder/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-dataview-query-builder/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-dataview-query-builder/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-dataview-query-builder/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-dataview-query-builder/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-dataview-query-builder/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-dataview-query-builder/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-dataview-query-builder/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

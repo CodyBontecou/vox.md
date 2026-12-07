@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fi" dir="ltr" data-search-section="Osio" data-search-guide="Opas" data-search-empty="Ei osumia haulle ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Litteroi Macin palaverit paikallisesti Obsidianiin | Vox.md</title>
+  <meta name="description" content="Tallenna yhden sovelluksen ääni ja mikrofonisi erillisinä raitoina Vox.md for Macilla, litteroi molemmat laitteella ja tallenna puhujamerkitty Markdown-muistiinpano Obsidianiin. Ei palaveribottia eikä tiliä.">
+  <link rel="canonical" href="https://vox.isolated.tech/fi/blog/transcribe-meetings-mac-obsidian/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentaatio kielimalleille">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Litteroi Macin palaverit paikallisesti Obsidianiin">
+  <meta property="og:description" content="Tallenna yhden sovelluksen ääni ja mikrofonisi erillisinä raitoina Vox.md for Macilla, litteroi molemmat laitteella ja tallenna puhujamerkitty Markdown-muistiinpano Obsidianiin. Ei palaveribottia eikä tiliä.">
+  <meta property="og:url" content="https://vox.isolated.tech/fi/blog/transcribe-meetings-mac-obsidian/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-11-18">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Litteroi Macin palaverit paikallisesti Obsidianiin">
+  <meta name="twitter:description" content="Tallenna yhden sovelluksen ääni ja mikrofonisi erillisinä raitoina Vox.md for Macilla, litteroi molemmat laitteella ja tallenna puhujamerkitty Markdown-muistiinpano Obsidianiin. Ei palaveribottia eikä tiliä.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Litteroi Macin palaverit paikallisesti Obsidianiin",
+  "description": "Tallenna yhden sovelluksen ääni ja mikrofonisi erillisinä raitoina Vox.md for Macilla, litteroi molemmat laitteella ja tallenna puhujamerkitty Markdown-muistiinpano Obsidianiin. Ei palaveribottia eikä tiliä.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-11-18",
+  "dateModified": "2026-11-18",
+  "mainEntityOfPage": "https://vox.isolated.tech/fi/blog/transcribe-meetings-mac-obsidian/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "fi",
+  "name": "Litteroi Macin palaverit paikallisesti Obsidianiin | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/fi/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Oppaat",
+      "item": "https://vox.isolated.tech/fi/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Litteroi Macin palaverit paikallisesti Obsidianiin",
+      "item": "https://vox.isolated.tech/fi/blog/transcribe-meetings-mac-obsidian/"
+    }
+  ],
+  "inLanguage": "fi",
+  "name": "Litteroi Macin palaverit paikallisesti Obsidianiin | Vox.md",
+  "description": "Tallenna yhden sovelluksen ääni ja mikrofonisi erillisinä raitoina Vox.md for Macilla, litteroi molemmat laitteella ja tallenna puhujamerkitty Markdown-muistiinpano Obsidianiin. Ei palaveribottia eikä tiliä."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/transcribe-meetings-mac-obsidian/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/transcribe-meetings-mac-obsidian/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Siirry oppaaseen</a>
+<nav aria-label="Ensisijainen navigaatio">
+  <div class="nav-inner">
+    <a href="/fi/" class="logo" aria-label="Vox.md-etusivu">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/fi/#how">Näin se toimii</a></li>
+      <li><a href="/fi/docs/">Dokumentaatio</a></li>
+      <li><a href="/fi/blog/">Oppaat</a></li>
+      <li><a href="/fi/compare/">Vertaa</a></li>
+      <li><a href="/fi/privacy">Yksityisyys</a></li>
+      <li><a href="/fi/terms">Ehdot</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_fi_f0ba2ed6ae97">Lataa Vox.md</a>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/transcribe-meetings-mac-obsidian/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/transcribe-meetings-mac-obsidian/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/transcribe-meetings-mac-obsidian/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/transcribe-meetings-mac-obsidian/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/transcribe-meetings-mac-obsidian/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/transcribe-meetings-mac-obsidian/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/transcribe-meetings-mac-obsidian/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/transcribe-meetings-mac-obsidian/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/transcribe-meetings-mac-obsidian/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/transcribe-meetings-mac-obsidian/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/transcribe-meetings-mac-obsidian/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/transcribe-meetings-mac-obsidian/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/transcribe-meetings-mac-obsidian/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/transcribe-meetings-mac-obsidian/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/transcribe-meetings-mac-obsidian/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/transcribe-meetings-mac-obsidian/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/transcribe-meetings-mac-obsidian/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/transcribe-meetings-mac-obsidian/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/transcribe-meetings-mac-obsidian/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/transcribe-meetings-mac-obsidian/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/transcribe-meetings-mac-obsidian/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/transcribe-meetings-mac-obsidian/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/transcribe-meetings-mac-obsidian/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/transcribe-meetings-mac-obsidian/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/transcribe-meetings-mac-obsidian/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Mac · Palaverit · Markdown</div>
+        <h1 class="hero-title">Litteroi Macin palaverit paikallisesti Obsidianiin</h1>
+        <p class="hero-subtitle">Valitse puhelusovellus, tallenna, pysäytä ja saat Markdown-muistiinpanon vaultiisi. Tiedä, mikä pysyy Macillasi ja mikä ei.</p>
+      </div>
+      <aside class="meta-card" aria-label="Tietoa tästä oppaasta">
+        <dl>
+          <div><dt>Tekijä</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Päivitetty</dt><dd><time datetime="2026-11-18">18. marraskuuta 2026</time></dd></div>
+          <div><dt>Vaatii</dt><dd>macOS 14+ · ladattu puhemalli · kirjoitettava vault-kansio</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Litteroi Macin palaverit paikallisesti Obsidianiin">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Lyhyt vastaus</div>
+        <p>Vox.md for Mac voi tallentaa yhden sovelluksen äänen ja mikrofonisi erillisinä raitoina, litteroida molemmat Macillasi ja tallentaa puhujamerkityn Markdown-muistiinpanon Obsidian-vaultiin tai mihin tahansa kansioon. Ei palaveribottia eikä tiliä. Tuletko Otterista? Katso <a href="/fi/compare/otter-ai-alternative/">Otter.ai-vaihtoehto</a> vertailu tai <a href="/fi/compare/granola-alternative/">Granola-vaihtoehto</a> vertailu.</p>
+      </div>
+      <p>Tämä opas käy läpi yhden toimivan asetuksen, Routesta, joka kirjoittaa <code>Meetings/</code> vaultissasi valmiiksi muistiinpanoksi. Vaiheet seuraavat <a href="/fi/docs/#mac-meeting">Macin palaverin tallennuksen dokumentaatio</a> ja sovelluksen toimitettu toiminta. Alla näytetty Markdown on havainnollistava esimerkki, ei oikean puhelun tallenne.</p>
+      <nav class="toc" aria-label="Tässä oppaassa"><div class="toc-title">Tässä oppaassa</div><ol>
+        <li><a href="#requirements">Mitä tarvitset</a></li>
+        <li><a href="#prepare-route">Valmistele palaverin Route</a></li>
+        <li><a href="#record">Tallenna puhelu</a></li>
+        <li><a href="#stop-transcribe">Pysäytä, litteroi ja toimita</a></li>
+        <li><a href="#recovery">Jos tallennus keskeytyy</a></li>
+        <li><a href="#consent">Kerro ihmisille, että tallennat</a></li>
+        <li><a href="#compare">Vertaa palaverimuistiinpanojen lähestymistapoja</a></li>
+        <li><a href="#limitations">Rajat, jotka kannattaa tietää ennen pitkää puhelua</a></li>
+      </ol></nav>
+
+      <h2 id="requirements">1. Mitä tarvitset</h2>
+      <ul>
+        <li><strong>Mac, jossa on macOS 14 tai uudempi</strong> Vox.md Mac -sovelluksella, joka asennetaan samasta App Store -listauksesta kuin iPhone-sovellus.</li>
+        <li><strong>Mikrofonin käyttöoikeus</strong> Vox.md:lle, jotta oma äänesi tallentuu.</li>
+        <li><strong>Näytön- ja järjestelmän äänen tallennuksen käyttöoikeus.</strong> Palaveritallennus käyttää Applen <a href="https://developer.apple.com/documentation/screencapturekit" target="_blank" rel="noopener">ScreenCaptureKit-kehys</a> tallentaaksesi valitsemasi sovelluksen äänen. Jos macOS kysyy, salli se. Voit tarkistaa molemmat käyttöoikeudet kohdassa Järjestelmäasetukset → Tietosuoja ja turvallisuus; Apple selittää asetuksen kohdassa <a href="https://support.apple.com/guide/mac-help/control-access-screen-system-audio-recording-mchld6aa7d23/mac" target="_blank" rel="noopener">Hallitse näytön ja järjestelmän äänen tallennuksen käyttöä Macilla</a>.</li>
+        <li><strong>Ladattu Whisper- tai Parakeet-malli.</strong> Avaa Macin Mallit-näyttö, lataa malli ja aseta litterointikieli. <a href="/fi/docs/#models">mallien viite</a> listaa koot ja kielet, ja <a href="/fi/compare/whisper-vs-parakeet/">Whisper vai Parakeet</a> auttaa valitsemaan. Whisper toimii <a href="https://github.com/ggml-org/whisper.cpp" target="_blank" rel="noopener">whisper.cpp</a> ja Parakeet käyttäen <a href="https://github.com/FluidInference/FluidAudio" target="_blank" rel="noopener">FluidAudio</a>.</li>
+        <li><strong>Kirjoitettava kansio</strong>, kuten Obsidian-vaultisi tai <code>Meetings</code> kansio sen sisällä.</li>
+        <li>Tarvitsetko vain tavallisen tallenteen? Katso <a href="/fi/blog/record-audio-on-mac/">miten ääntä tallennetaan Macilla</a>.</li>
+      </ul>
+      <p>Valinnainen Apple Intelligence -käsittely, jota Palaverimuistiinpanot-tila käyttää litteraatin jäsentämiseen, vaatii yhteensopivan Macin, jossa on macOS 26. Ilman sitä Vox.md käyttää determinististä muotoilijaa, joten Route toimii silti.</p>
+
+      <h2 id="prepare-route">2. Valmistele palaverin Route</h2>
+      <p>Route päättää, miten tallennus käsitellään ja minne sen Markdown kirjoitetaan. Jotkin Mac-versiot nimeävät Routet Tallennuksen esiasetuksiksi Asetuksissa.</p>
+      <ol>
+        <li>Avaa Mac-sovelluksen Asetukset ja luo uusi Route nimeltä esimerkiksi <em>Palaverit</em>.</li>
+        <li>Valitse sen kohteessa vaultisi kansioksi. Muistiinpanon kohteeksi valitse <strong>Uusi muistiinpano</strong> jotta jokainen palaveri saa oman tiedostonsa.</li>
+        <li>Syötä polkumalli, kuten <code>Meetings/{date}-{hour}{minute}.md</code>. Kellonajan sisällyttäminen pitää kaksi samana päivänä pidettyä palaveria erillisissä muistiinpanoissa. Katso <a href="/fi/blog/obsidian-capture-templates/">Obsidianin tallennusmallipohjat</a> lisää polku- ja tunnistereseptejä varten.</li>
+        <li>Valitse käsittely <strong>Tila</strong>. <strong>Säilytä alkuperäinen</strong> toimittaa merkityn litteraatin tunnistettuna. <strong>Palaverimuistiinpanot</strong> tuottaa <code>## Notes</code> osio ja, kun teksti sisältää toimenpidekohteita, <code>## Action Items</code> tehtävälista. Haluatko otsikot myös esityslistalle ja päätöksille? <a href="/fi/blog/obsidian-meeting-notes-template/">Luo palaverimuistiinpanojen mallipohja</a>.</li>
+        <li>Valinnainen: ota käyttöön <strong>Identify Speakers</strong> jos useat etäihmiset puhuvat. Puhujamalli ladataan, kun tämä Route käyttää sitä ensimmäisen kerran.</li>
+        <li>Valinnainen: aseta <strong>Tallenna ääni</strong> säilyttääksesi äänityksen muistiinpanon rinnalla tai liitekansiossa. Jätä pois, jos haluat vain tekstin.</li>
+      </ol>
+
+      <h2 id="record">3. Tallenna puhelu</h2>
+      <ol>
+        <li>Liity puheluun sen omassa sovelluksessa: Zoom, Microsoft Teams, FaceTime tai Google Meetiä ajava selain.</li>
+        <li>Valitse Vox.md-tallennusikkunassa <em>Palaverit</em> Route.</li>
+        <li>Vaihda äänilähteeksi <strong>Palaveri</strong>; oletus on <strong>Mikrofoni</strong>. Sovellusversiostasi riippuen kyseinen hallinta on Tallennus-ikkunassa tai valikkorivillä kohdassa Tallennus → Äänilähde.</li>
+        <li>Aloita tallennus. macOS näyttää sisältövalitsimensa; valitse täsmälleen yksi sovellus. Vox.md ei koskaan tallenna omaa ääntään. Selaimessa olevaa puhelua varten valitse selain. Sen ääni tallennetaan kokonaisuudessaan, joten mykistä muut välilehdet, jotka toistavat ääntä.</li>
+        <li>Tallennuksen aikana tilarivi näyttää live-järjestelmän ja mikrofonin tasomittarit, kunkin lähteen tilan ja mahdolliset tallennusvaroitukset. Tarkista, että molemmat mittarit liikkuvat, kun ihmiset puhuvat.</li>
+      </ol>
+      <p>Palaveritallennusta ei voi keskeyttää. Mikrofonitallenteissa on Keskeytä ja Jatka, mutta palaveri kulkee alusta loppuun. Et myöskään voi vaihtaa toiseen sovellukseen kesken kaiken; pysäytä ja aloita uusi tallennus.</p>
+      <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_f0ba2ed6ae97">Lataa Vox.md ilmaiseksi</a></p>
+      <p>Äänitys, litterointi ja tallennus vaativat Vox.md Unlimitedin: viikko- tai vuositilauksen, johon kuuluu 7 päivän ilmainen kokeilu kelpaaville tileille, tai kertaluonteisen elinikäisen oston. App Store näyttää paikallisen hintasi.</p>
+
+      <h2 id="stop-transcribe">4. Pysäytä, litteroi ja toimita</h2>
+      <p>Paina Lopeta, kun puhelu päättyy. Vox.md litteroi kaksi raitaa erikseen Macillasi valitsemallasi mallilla ja lomittaa ne sitten jaetulle aikajanalle. Mikrofoniraitasi on merkitty <code>You</code>, ja sovelluksen raita merkitään etäpuhujaksi, kuten <code>Speaker 2</code>. Säilytä alkuperäinen -tilassa lyhyt palaveri voisi tuottaa tämän havainnollistavan esimerkin kaltaisen muistiinpanon rungon:</p>
+      <pre class="guide-code"><code>You:
+Thanks for joining. Can we start with the launch checklist?
+
+Speaker 2:
+Sure. The release notes are ready, but we still need screenshots.
+
+You:
+I’ll take the screenshots by Friday.</code></pre>
+      <p>Kun Identify Speakers on päällä, Vox.md yrittää jakaa etäraidan useampiin merkintöihin, kuten <code>Speaker 2</code> ja <code>Speaker 3</code>. Nämä merkinnät ovat nimettömiä ja parhaan arvauksen mukaisia. Jos tunnistusta ei voi ajaa, säilytät tavallisen litteraatin ja sovellus näyttää syyn.</p>
+      <p>Erilliset raidat ovat syy siihen, että <code>You</code> -merkintä toimii. Äänesi tulee mikrofoniraidalta ja muut osallistujat sovelluksen raidalta, joten Vox.md:n ei tarvitse arvata yhdestä sekoitetusta tallenteesta, kumpi puolisko puhelusta sanoi mitäkin. Merkinnät voivat silti olla väärin. Esimerkiksi mikrofoni voi poimia ääntä kaiuttimistasi, jos et käytä kuulokkeita.</p>
+      <p>Mitä seuraavaksi tapahtuu, riippuu tallennusvaihtoehdosta, jonka valitsit ennen aloittamista:</p>
+      <ul>
+        <li><strong>Lisää luonnokseen</strong> laittaa litteraatin Tallennuksen kirjoitusikkunaan. Tarkista ja muokkaa sitä ja lähetä se sitten Routen kautta painamalla Command-Return.</li>
+        <li><strong>Lähetä heti</strong> toimittaa muistiinpanon Routen kautta heti, kun litterointi valmistuu.</li>
+      </ul>
+      <p>Litteraatti noudattaa myös leikepöytäasetuksiasi, kuten mikä tahansa muu tallenne. Molempien raitojen toistomiksaus säilytetään tallenteen äänenä, ja se tallennetaan muistiinpanon mukana vain, jos Routen Tallenna ääni -asetus säilyttää äänen. Avaa muistiinpano kerran Obsidianissa varmistaaksesi, että polku ja nimet näyttävät odottamiltasi.</p>
+
+      <h2 id="recovery">5. Jos tallenne keskeytyy</h2>
+      <p>Molemmat raidat kirjoitetaan levylle kestävinä paloina palautusmanifestin kanssa. Jos virta pysähtyy, mikrofoni irrotetaan tai Vox.md pakotetaan lopetettavaksi, tähän mennessä tallennetut palat voidaan silti viimeistellä ja litteroida. Palautus ajetaan, kun tallennusjono jatkuu, esimerkiksi seuraavan kerran, kun avaat Vox.md:n.</p>
+      <p>Epätäydellisestä tallennuksesta syntyvä muistiinpano alkaa varoitusrivillä, joka kertoo, mikä osa puuttui, joten tiedät, että litteraatissa voi olla aukkoja.</p>
+
+      <h2 id="consent">6. Kerro ihmisille, että tallennat</h2>
+      <p>Tallennuslait ja työpaikan käytännöt vaihtelevat paikan ja organisaation mukaan. Jotkut vaativat kaikkien suostumuksen. Kerro muille osallistujille, että tallennat ja litteroit, ja hanki heidän suostumuksensa ennen aloittamista. Tämä ei ole oikeudellista neuvontaa; tarkista sinuun sovellettavat säännöt.</p>
+
+      <h2 id="compare">7. Vertaa palaverimuistiinpanojen lähestymistapoja</h2>
+      <p>Palaverimuistiinpanotyökalut jakautuvat karkeasti kolmeen ryhmään. Tuotteet eroavat toisistaan ja muuttuvat, joten tämä taulukko kuvaa lähestymistapoja, ei yksittäisiä tuotteita. Jos vertailet sovelluksia kuten Granola, Otter tai Fireflies, tarkista kunkin toimittajan omasta dokumentaatiosta, missä ääni käsitellään ja missä muistiinpanot säilytetään. Granolan osalta teimme sen <a href="/fi/compare/granola-alternative/">Granola-vaihtoehto, joka litteroi Macillasi</a>.</p>
+      <p class="guide-table-hint">Pienellä näytöllä pyyhkäise taulukkoa sivuttain vertaillaksesi lähestymistapoja.</p>
+      <div class="guide-comparison" role="region" aria-label="Palaverimuistiinpanojen lähestymistapojen vertailu; vieritä vaakasuunnassa pienillä näytöillä" tabindex="0">
+        <table class="comparison">
+          <caption>Yleiset lähestymistavat, tarkistettu 18. marraskuuta 2026</caption>
+          <thead><tr><th scope="col">Kysymys</th><th scope="col">Botti-muistiinpanija</th><th scope="col">Pilvipohjainen botiton sovellus</th><th scope="col">Vox.md:n paikallinen tallennus</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Miten se liittyy</th><td>Botti liittyy puheluun osallistujana</td><td>Tietokoneesi sovellus tallentaa puhelun</td><td>Mac-sovellus tallentaa yhden sovelluksen äänen ja mikrofonisi</td></tr>
+            <tr><th scope="row">Missä ääni käsitellään</td><td>Yleensä toimittajan palvelimilla</td><td>Yleensä toimittajan palvelimilla</td><td>Macillasi</td></tr>
+            <tr><th scope="row">Missä muistiinpanot sijaitsevat</td><td>Yleensä toimittajan työtilassa</td><td>Yleensä toimittajan työtilassa</td><td>Markdown-tiedostot valitsemassasi kansiossa</td></tr>
+            <tr><th scope="row">Tili</th><td>Yleensä pakollinen</td><td>Yleensä pakollinen</td><td>Ei vaadita</td></tr>
+            <tr><th scope="row">Hintamalli</td><td>Tarkista toimittajan hinnoittelusivu</td><td>Tarkista toimittajan hinnoittelusivu</td><td>Viikko- tai vuositilaus 7 päivän ilmaisella kokeilulla tai kertaluonteinen elinikäinen osto</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Pilvityökalut voivat tarjota ominaisuuksia, joita paikallinen sovellus ei tarjoa, kuten jaetut työtilat tai yhteenvedot monista palavereista. Valitse sen perusteella, missä haluat äänen käsiteltävän ja minne haluat muistiinpanojen päätyvän.</p>
+
+      <h2 id="limitations">8. Rajat, jotka kannattaa tietää ennen pitkää puhelua</h2>
+      <ul>
+        <li><strong>Yksi sovellus per tallenne.</strong> Palaveritallennus tallentaa yhden sovelluksen sekä mikrofonisi.</li>
+        <li><strong>Merkinnät ovat parhaan arvauksen mukaisia.</strong> Puhujamerkinnät riippuvat puhtaasta, erillisestä äänestä, ja puhujantunnistus voi yhdistää tai jakaa ääniä.</li>
+        <li><strong>Laatu riippuu mallista ja kielestä.</strong> Suuremmat mallit käyttävät enemmän tallennustilaa ja aikaa. Tarkista tärkeä sanamuoto ääntä vasten, ennen kuin luotat siihen.</li>
+        <li><strong>Tallennus vaatii Vox.md Unlimitedin.</strong> Kelpaavat tilit saavat 7 päivän ilmaisen kokeilun; katso <a href="/fi/docs/#pricing-limits">tilaukset ja hinnoittelu</a>.</li>
+        <li><strong>Jotkin asiat poistuvat Macistasi.</strong> Tallennus ja litterointi pysyvät laitteella, eikä ääntä lähetetä litteroitavaksi. Whisper- tai Parakeet-mallin lataus ottaa yhteyden Hugging Faceen, kuten kuvataan kohdassa <a href="/fi/privacy#third-party-services">tietosuojakäytäntö</a>, ja puhujamalli on myös kertaluonteinen lataus. Jos vaulttisi synkronoidaan iCloud Driven tai Obsidian Syncin kautta, valmis muistiinpano synkronoidaan kyseisen palvelun ehdoilla. Vox.md kirjoittaa tiedostoja; synkronointi on sinun valintasi.</li>
+      </ul>
+      <p>Etsitkö nopeaa tapaa kirjoittaa äänellä? Macin <strong>Litteroi leikepöydälle</strong> -pikanäppäin kopioi paikallisen litteraatin, jotta voit liittää sen mihin tahansa sovellukseen luomatta muistiinpanoa; katso <a href="/fi/blog/dictation-on-mac/">sanelu Macilla</a> ja <a href="/fi/docs/#mac-keybinds">yleiset pikanäppäimet</a>.</p>
+      <p>Onko sinulla jo tallenne? <a href="/fi/blog/transcribe-audio-file-mac/">Litteroi äänitiedosto Macilla.</a> Onko sinulla jo Zoomin tai Teamsin litteraatti .srt- tai .vtt-tiedostona? <a href="/fi/blog/srt-vtt-to-text-markdown/">SRT- ja VTT-muunnin Markdowniksi</a> muuttaa sen muistiinpanoksi selaimessasi.</p>
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Palaverisi,<br>omistamissasi tiedostoissa.</h2>
+        <p>Kokeile lyhyttä testipuhelua kollegan kanssa, joka on suostunut siihen, ja tarkista sitten Markdown-muistiinpano vaultissasi.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_f0ba2ed6ae97">Lataa Vox.md ilmaiseksi</a></p>
+        <p>7 päivän ilmainen kokeilu · tiliä ei tarvita</p>
+      </section>
+      <nav class="toc" aria-label="Aiheeseen liittyvät oppaat" id="related"><div class="toc-title">Jatka asennustasi</div><ul>
+        <li><a href="/fi/blog/transcribe-interview/">Tallennatko kahdenkeskistä haastattelua? Menetelmä, suostumus ja tarkistus</a></li>
+        <li><a href="/fi/docs/#mac-meeting">Macin palaveritallennuksen viite</a></li>
+        <li><a href="/fi/docs/#models">Puhemallit ja kielet</a></li>
+        <li><a href="/fi/blog/obsidian-capture-templates/">Polku- ja mallipohjareseptit</a></li>
+        <li><a href="/fi/blog/voice-notes-to-obsidian-iphone/">Tallenna iPhonen äänimuistiinpanot Obsidianiin</a></li>
+        <li><a href="/fi/blog/offline-transcription-iphone-markdown/">Valmistele paikallinen litterointi ja Markdown-kohde</a></li>
+        <li><a href="/fi/compare/vox-md-vs-obsidian-quick-capture/">Vertaa Vox.md:tä Obsidianin Quick Captureen</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/fi/">Etusivu</a></li>
+        <li><a href="/fi/docs/">Dokumentaatio</a></li>
+        <li><a href="/fi/blog/">Oppaat</a></li>
+        <li><a href="/fi/compare/">Vertaa</a></li>
+        <li><a href="/fi/privacy">Yksityisyys</a></li>
+        <li><a href="/fi/terms">Ehdot</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Tuki</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_f0ba2ed6ae97">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Pikatallennus paikallisille muistiinpanoille · Ei sisällön lähetyksiä.</div>
+    </div>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/transcribe-meetings-mac-obsidian/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/transcribe-meetings-mac-obsidian/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/transcribe-meetings-mac-obsidian/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/transcribe-meetings-mac-obsidian/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/transcribe-meetings-mac-obsidian/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/transcribe-meetings-mac-obsidian/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/transcribe-meetings-mac-obsidian/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/transcribe-meetings-mac-obsidian/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/transcribe-meetings-mac-obsidian/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/transcribe-meetings-mac-obsidian/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/transcribe-meetings-mac-obsidian/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/transcribe-meetings-mac-obsidian/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/transcribe-meetings-mac-obsidian/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/transcribe-meetings-mac-obsidian/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/transcribe-meetings-mac-obsidian/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/transcribe-meetings-mac-obsidian/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/transcribe-meetings-mac-obsidian/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/transcribe-meetings-mac-obsidian/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/transcribe-meetings-mac-obsidian/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/transcribe-meetings-mac-obsidian/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/transcribe-meetings-mac-obsidian/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/transcribe-meetings-mac-obsidian/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/transcribe-meetings-mac-obsidian/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/transcribe-meetings-mac-obsidian/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/transcribe-meetings-mac-obsidian/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

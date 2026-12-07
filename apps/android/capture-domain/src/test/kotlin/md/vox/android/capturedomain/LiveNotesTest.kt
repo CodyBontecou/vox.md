@@ -239,4 +239,30 @@ class LiveNotesTest {
             return requireNotNull(outcome) { "suspended unexpectedly" }.getOrThrow()
         }
     }
+
+    @Test
+    fun reloadMappingKeepsTextBeforeAndShiftsTextAfterTheChange() {
+        fun map(old: String, new: String, at: Int, end: Int = at) = LiveNoteTextReplacement.mapSelection(old, new, at, end)
+        assertEquals(2 to 2, map("aaa XXX bbb", "aaa YYYYY bbb", 2))
+        // Inside the changed span: the end of the new span.
+        assertEquals(9 to 9, map("aaa XXX bbb", "aaa YYYYY bbb", 5))
+        // After it: shifted by +2.
+        assertEquals(12 to 12, map("aaa XXX bbb", "aaa YYYYY bbb", 10))
+        assertEquals(10 to 13, map("aaa XXX bbb", "aaa YYYYY bbb", 8, 11))
+        // Appended elsewhere at the end: a caret before it doesn't move.
+        assertEquals(4 to 4, map("note", "note\nmore", 4))
+        // Emoji are two UTF-16 units; the mapping never splits one.
+        assertEquals(4 to 4, map("x\uD83D\uDE00y", "x\uD83D\uDE03y", 4))
+        assertEquals(3 to 3, map("x\uD83D\uDE00y", "x\uD83D\uDE03y", 2))
+    }
+
+    /** Discord report (2026-12-01): another device added a line above the writer's words. */
+    @Test
+    fun reloadFromAnotherDeviceKeepsTheCaretAfterTheSameWords() {
+        val old = "---\ndate: 2026-12-01\n---\n\n## Notes\n\nZqmine\n"
+        val new = "---\ndate: 2026-12-01\n---\nAdded on another device (e2e)\n\n\n## Notes\n\nZqmine\n"
+        val caret = old.indexOf("Zqmine") + "Zqmine".length
+        val mapped = LiveNoteTextReplacement.mapSelection(old, new, caret, caret)
+        assertEquals(new.indexOf("Zqmine") + "Zqmine".length, mapped.first)
+    }
 }

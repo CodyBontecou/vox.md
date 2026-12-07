@@ -2,9 +2,15 @@ import SwiftUI
 import VoxboardShared
 
 /// Phone thumb layout: one column on the Route Rail edge, read from the
-/// bottom corner up. Routes sit nearest the corner (first route lowest), then
+/// bottom corner up. While typing, Hide keyboard sits lowest (#303); routes
+/// come next, nearest the corner (first route lowest), then
 /// the coordinator's actions (New note or Send, Attach, and at rest Files,
 /// Activity and Settings). Speak is the corner itself, in the bottom row.
+///
+/// The column is one strip of orbs that runs the screen's full height with
+/// no backdrop, like the bottom bar (#403): it rests just above Speak and,
+/// when it holds more than fits (many routes), scrolls up under the header
+/// and down under Speak and past it.
 ///
 /// Presentation only: the coordinator passes values, actions and a concrete
 /// section, so the rail cannot widen `QuickCaptureView`'s metadata.
@@ -22,34 +28,61 @@ struct CaptureThumbRail: View {
     /// The coordinator's actions, with or without their captions.
     let actions: (_ captioned: Bool) -> CaptureViewSection
     let select: (String) -> Void
+    /// Drawn under the routes, nearest Speak's corner: Hide keyboard while
+    /// typing (#303), so it sits right above Speak instead of in the strip.
+    var cornerControl: CaptureViewSection? = nil
+    /// Where the column rests: clear of the header above and of the bottom
+    /// bar (Speak) below. Scrolled, the orbs pass into both.
+    var topInset: CGFloat = 0
+    var bottomInset: CGFloat = 0
+
+    @State private var viewportHeight: CGFloat = 0
 
     #if DEBUG
     @State private var layoutProblems: [String]?
     #endif
 
     var body: some View {
-        // Read from the bottom corner up, the rail keeps every tile whole
-        // (#239). In order, the first that fits: every control captioned;
-        // the same without captions (they cost a line per control, so the
-        // Watch retry card or a long route list can push the column past the
-        // room); then the routes scroll in a window of whole tiles, as many
-        // as fit, snapping tile by tile. Letting the routes shrink to any
-        // height cut a tile in half under the divider and the controls above
-        // it, which read as the rail's controls overlapping.
-        ViewThatFits(in: .vertical) {
-            column(captioned: showsRouteName, routes: .all)
-            if showsRouteName {
-                column(captioned: false, routes: .all)
+        ScrollViewReader { scroller in
+            ScrollView(.vertical) {
+                VStack(spacing: Geist.Spacing.two) {
+                    Spacer(minLength: 0)
+                    actions(showsRouteName)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if profiles.count > 1 {
+                        Rectangle()
+                            .fill(Geist.border)
+                            .frame(width: 28, height: 1)
+                            .accessibilityHidden(true)
+                            .captureThumbRailFrame(.divider, "divider")
+                        routeStack(showsName: showsRouteName)
+                            .routeRailAccessibility(name: selectedName, enabled: routesEnabled)
+                    }
+                    if let cornerControl {
+                        cornerControl
+                            .fixedSize(horizontal: false, vertical: true)
+                            .captureThumbRailFrame(.control, "corner control")
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                // A short column rests at the bottom, just above Speak.
+                .frame(minHeight: max(0, viewportHeight - topInset - bottomInset), alignment: .bottom)
             }
-            ForEach(Self.routeWindowSizes(routeCount: profiles.count), id: \.self) { tiles in
-                column(captioned: false, routes: .window(tiles))
+            .contentMargins(.top, topInset, for: .scrollContent)
+            .contentMargins(.bottom, bottomInset, for: .scrollContent)
+            .defaultScrollAnchor(.bottom)
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.never)
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollClipDisabled()
+            .captureThumbRailFrame(.routesViewport, "routes")
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
+            .onAppear { scroller.scrollTo(selectedID) }
+            .onChange(of: selectedID) { _, id in
+                withAnimation(.snappy) { scroller.scrollTo(id) }
             }
-            // Not even one route tile fits beside the actions (keyboard up
-            // on a small phone): the routes take what is left.
-            column(captioned: false, routes: .remaining)
         }
         .frame(width: Self.width)
-        .frame(maxHeight: .infinity, alignment: .bottom)
         .modifier(layoutProbe)
     }
 
@@ -61,61 +94,6 @@ struct CaptureThumbRail: View {
     private var layoutProbe: EmptyModifier { EmptyModifier() }
     #endif
 
-    /// The tallest the routes get: every tile, plus the selected route's name.
-    static func routesContentHeight(routeCount: Int, showsRouteName: Bool) -> CGFloat {
-        CGFloat(routeCount) * tileHitHeight + (showsRouteName ? selectedNameHeight : 0)
-    }
-
-    /// Scrolling windows to try when not every route fits, largest first:
-    /// one tile fewer than all of them, down to a single tile.
-    static func routeWindowSizes(routeCount: Int) -> [Int] {
-        guard routeCount > 1 else { return [] }
-        return Array((1..<routeCount).reversed())
-    }
-
-    /// How much of the route list a rail layout shows.
-    private enum RouteLayout {
-        /// Every tile, no scrolling.
-        case all
-        /// A scrolling window exactly this many whole tiles tall.
-        case window(Int)
-        /// A scrolling list as tall as the room left over.
-        case remaining
-    }
-
-    private func column(captioned: Bool, routes layout: RouteLayout) -> some View {
-        VStack(spacing: Geist.Spacing.two) {
-            Spacer(minLength: 0)
-            actions(captioned)
-                .fixedSize(horizontal: false, vertical: true)
-            if profiles.count > 1 {
-                Rectangle()
-                    .fill(Geist.border)
-                    .frame(width: 28, height: 1)
-                    .accessibilityHidden(true)
-                    .captureThumbRailFrame(.divider, "divider")
-                switch layout {
-                case .all:
-                    routeStack(showsName: captioned)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .captureThumbRailFrame(.routesViewport, "routes")
-                        .routeRailAccessibility(name: selectedName, enabled: routesEnabled)
-                case .window(let tiles):
-                    routes(showsName: false)
-                        .frame(height: CGFloat(tiles) * Self.tileHitHeight)
-                case .remaining:
-                    routes(showsName: false)
-                        .frame(maxHeight: routesContentHeight(showsName: false))
-                        .layoutPriority(1)
-                }
-            }
-        }
-    }
-
-    private func routesContentHeight(showsName: Bool) -> CGFloat {
-        Self.routesContentHeight(routeCount: profiles.count, showsRouteName: showsName)
-    }
-
     private func routeStack(showsName: Bool) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(profiles.enumerated()).reversed(), id: \.element.id) { index, profile in
@@ -124,28 +102,6 @@ struct CaptureThumbRail: View {
                     .accessibilitySortPriority(Double(profiles.count - index))
             }
         }
-    }
-
-    private func routes(showsName: Bool) -> some View {
-        ScrollViewReader { scroller in
-            ScrollView(.vertical) {
-                routeStack(showsName: showsName)
-                    .scrollTargetLayout()
-            }
-            .captureThumbRailFrame(.routesViewport, "routes")
-            .defaultScrollAnchor(.bottom)
-            // Snaps to whole tiles, so a window never rests on half a tile.
-            .scrollTargetBehavior(.viewAligned)
-            // The window hides routes; the indicator shows there are more.
-            .scrollIndicators(.automatic)
-            .scrollIndicatorsFlash(onAppear: true)
-            .scrollDismissesKeyboard(.never)
-            .scrollBounceBehavior(.basedOnSize)
-            .onChange(of: selectedID) { _, id in
-                withAnimation(.snappy) { scroller.scrollTo(id) }
-            }
-        }
-        .routeRailAccessibility(name: selectedName, enabled: routesEnabled)
     }
 
     private var selectedName: String {
@@ -213,6 +169,7 @@ struct CaptureThumbRailItem: View {
         VStack(spacing: 2) {
             control
                 .captureThumbRailFrame(.control, caption ?? "control")
+                .alignmentGuide(.captureOrbCenter) { $0[VerticalAlignment.center] }
             if let caption {
                 CaptureBarCaptionText(title: caption)
                     .frame(width: CaptureThumbRail.width + 12)

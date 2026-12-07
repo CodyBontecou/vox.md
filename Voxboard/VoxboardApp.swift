@@ -29,6 +29,9 @@ struct VoxboardApp: App {
     /// Set to true when the app is opened via the lock screen widget.
     /// Capture's inline recording controls consume this one-shot request.
     @State private var pendingWidgetRecord = false
+    /// A shared Route link waiting for confirmation (#300).
+    @State private var routeImport: RouteImportRequest?
+    @State private var routeImportError: String?
 
     init() {
         RetiredAnalyticsCleanup.run()
@@ -37,6 +40,11 @@ struct VoxboardApp: App {
         DebugSelfie.install()
         // Store screenshots: start every launch from a clean, unseeded state.
         ScreenshotReset.applyIfRequested()
+        // QA: `--changelog-last-seen <version>` simulates an update for What's New.
+        VoxboardReleaseNotes.applyDebugLaunchOverrides()
+        _defersCaptureInputFocusForReleaseNotes = State(
+            initialValue: VoxboardReleaseNotes.shouldPresentCurrentVersion
+        )
         #endif
 
         // Reconcile AppleLanguages with any stored in-app language override
@@ -86,7 +94,12 @@ struct VoxboardApp: App {
         )
         let captureViewModel = QuickCaptureViewModel(requestProcessor: captureRequestProcessor)
         // Live Notes: the iOS composer saves into the preset's file and keeps editing it.
-        captureViewModel.liveNotesEnabled = true
+        // Starts in the mode the Autosave setting asks for, before any capture input
+        // (Watch recordings, parked transcripts) can arrive. With Autosave off, load
+        // closes a note still bound from an earlier run instead of restoring it.
+        captureViewModel.liveNotesSupported = true
+        captureViewModel.liveNotesEnabled =
+            UserDefaults.standard.object(forKey: CapturePreferenceKeys.autosave) as? Bool ?? true
         _quickCaptureViewModel = State(initialValue: captureViewModel)
 
         #if DEBUG
@@ -207,6 +220,20 @@ struct VoxboardApp: App {
         .voxboardReleaseNotesSheet {
             defersCaptureInputFocusForReleaseNotes = false
         }
+        .sheet(item: $routeImport) { request in
+            RouteImportSheet(request: request) { presetID in
+                await quickCaptureViewModel.refreshLibrary()
+                quickCaptureViewModel.selectVox(presetID)
+            }
+        }
+        .alert("Route Link Can't Be Opened", isPresented: Binding(
+            get: { routeImportError != nil },
+            set: { if !$0 { routeImportError = nil } }
+        )) {
+            Button("OK", role: .cancel) { routeImportError = nil }
+        } message: {
+            Text(routeImportError ?? "")
+        }
     }
 
     var body: some Scene {
@@ -240,6 +267,7 @@ struct VoxboardApp: App {
 
                 consumePendingWidgetRecordIfNeeded()
                 consumePendingQuickCaptureOpenIfNeeded()
+                consumePendingRouteImportIfNeeded()
                 Task {
                     await storeManager.syncCurrentEntitlements()
                     usageTracker.reload()
@@ -268,7 +296,13 @@ struct VoxboardApp: App {
 
     private var applicationContent: some View {
         rootContent
+        .earlySupporterUnlockBanner(isPresented: Bindable(storeManager).showsEarlySupporterUnlock)
         .tint(Geist.tint)
+        .toggleStyle(GeistSwitchToggleStyle())
+        #if DEBUG
+        // QA: `--force-appearance dark|light` pins the color scheme (e2e light/dark runs).
+        .preferredColorScheme(VoxboardReleaseNotes.debugForcedColorScheme)
+        #endif
         .environment(modelManager)
         .environment(transcriptStore)
         .environment(usageTracker)
@@ -293,6 +327,7 @@ struct VoxboardApp: App {
             persistentRecorder.resumeRecordingQueue()
             consumePendingWidgetRecordIfNeeded()
             consumePendingQuickCaptureOpenIfNeeded()
+            consumePendingRouteImportIfNeeded()
 
             transcriptionServer.start()
             storeManager.start()
@@ -320,6 +355,11 @@ struct VoxboardApp: App {
         .onOpenURL { url in
             handleURL(url)
         }
+        .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+            // Universal link: https://vox.isolated.tech/r#<payload> (#300).
+            guard let url = activity.webpageURL else { return }
+            handleURL(url)
+        }
         .onContinueUserActivity(WatchSetupHandoffRouter.activityType) { _ in
             // Watch "Open on iPhone": land on Settings › Apple Watch.
             KeyboardDebugLog.shared.log("[App] Watch setup Handoff — opening Watch settings")
@@ -328,6 +368,9 @@ struct VoxboardApp: App {
         }
         .onChange(of: usageTracker.hasUnlocked) { _, hasUnlocked in
             guard hasUnlocked else { return }
+            // A Route link opened during the first-run paywall is imported
+            // right after a purchase or redeemed code grants access (#300).
+            consumePendingRouteImportIfNeeded()
             watchRecordingPipeline.resume()
             persistentRecorder.resumeRecordingQueue()
             Task { await quickCaptureViewModel.processPendingInbox() }
@@ -406,6 +449,52 @@ struct VoxboardApp: App {
         Task { await quickCaptureViewModel.handleDeepLink(.openComposer(incoming)) }
     }
 
+    // MARK: - Route Links (#300)
+
+    /// Imports a shared Route link, or keeps it in the App Group until the
+    /// first-run paywall is passed. Only the host is logged: the payload holds
+    /// the sender's route settings.
+    private func handleRouteLink(_ url: URL) {
+        let log = KeyboardDebugLog.shared
+        guard let payload = PortableRouteLink.payload(from: url) else {
+            log.log("[App] ❌ Route link without a route")
+            routeImportError = PortableRouteError.malformed.localizedDescription
+            return
+        }
+        let route: PortableRoute
+        do {
+            route = try PortableRouteCodec.decode(payload)
+        } catch {
+            log.log("[App] ❌ Invalid route link")
+            routeImportError = error.localizedDescription
+            return
+        }
+        if showsPurchaseGate {
+            log.log("[App] Route link during access gate — importing after unlock")
+            PortableRouteImportStore.setPendingPayload(payload)
+            return
+        }
+        // A universal link can arrive through both the URL and the user
+        // activity handler; one confirmation is enough.
+        if let current = routeImport, current.route == route { return }
+        log.log("[App] Route link — asking to import")
+        presentRouteImport(route)
+    }
+
+    private func consumePendingRouteImportIfNeeded() {
+        guard !showsPurchaseGate, let payload = PortableRouteImportStore.pendingPayload() else { return }
+        PortableRouteImportStore.setPendingPayload(nil)
+        guard let route = try? PortableRouteCodec.decode(payload) else { return }
+        presentRouteImport(route)
+    }
+
+    /// The composer's keyboard would otherwise stay up over the sheet and
+    /// cover Add Route.
+    private func presentRouteImport(_ route: PortableRoute) {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        routeImport = RouteImportRequest(route: route)
+    }
+
     // MARK: - Capture Navigation
 
     private func openCaptureComposer() {
@@ -429,6 +518,11 @@ struct VoxboardApp: App {
         // Never persist query values: capture deep links may contain private
         // note text or URLs. Host-level diagnostics are sufficient.
         log.log("[App] onOpenURL host=\(url.host ?? "nil")")
+
+        if PortableRouteLink.isRouteLink(url) {
+            handleRouteLink(url)
+            return
+        }
 
         // Schemes and hosts are case-insensitive (RFC 3986), and CaptureDeepLinkParser
         // already lowercases them; match the same way so VOXBOARD://Capture works.

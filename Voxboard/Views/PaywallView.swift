@@ -21,6 +21,9 @@ struct PaywallView: View {
     /// Apple's in-app subscription management sheet. Unlike the web link, it shows the
     /// App Store Connect retention messages and retention offers when someone cancels.
     @State private var showsManageSubscriptions = false
+    /// Apple's offer code sheet: a complimentary access code from a shared
+    /// Route link (#300) unlocks through the same entitlement sync.
+    @State private var showsOfferCodeRedemption = false
     private let historyViewModel: QuickCaptureViewModel?
     private let includesOnboarding: Bool
 
@@ -63,6 +66,9 @@ struct PaywallView: View {
             }
         }
         .manageSubscriptionsSheet(isPresented: $showsManageSubscriptions)
+        .offerCodeRedemption(isPresented: $showsOfferCodeRedemption) { _ in
+            Task { await storeManager.syncCurrentEntitlements() }
+        }
         .onChange(of: showsManageSubscriptions) { _, isPresented in
             if !isPresented { Task { await storeManager.syncCurrentEntitlements() } }
         }
@@ -72,11 +78,30 @@ struct PaywallView: View {
             }
         }
         .task { await storeManager.prepareForPurchases() }
+        // Restore always reports what it found (#307), on whichever page the
+        // person is, even when access doesn't change.
+        .alert(
+            storeManager.restoreOutcome?.title ?? "",
+            isPresented: Binding(
+                get: { storeManager.restoreOutcome != nil },
+                set: { if !$0 { storeManager.restoreOutcome = nil } }
+            ),
+            presenting: storeManager.restoreOutcome
+        ) { _ in
+            Button("OK", role: .cancel) {}
+        } message: { outcome in
+            Text(outcome.message)
+        }
         .onChange(of: usageTracker.hasUnlocked) { _, unlocked in
             if unlocked {
                 introductionCompleted = true
                 if !isAccessGate { dismiss() }
             }
+        }
+        // In a beta build `hasUnlocked` is already true, so a sandbox purchase
+        // (e.g. by App Review) only shows up as a new real entitlement (#307).
+        .onChange(of: usageTracker.hasEntitledUnlimitedAccess) { _, entitled in
+            if entitled && !isAccessGate { dismiss() }
         }
     }
 
@@ -401,7 +426,8 @@ struct PaywallView: View {
                 }
             }
 
-            if let error = storeManager.errorMessage {
+            // While the restore alert is up it already says what went wrong.
+            if let error = storeManager.errorMessage, storeManager.restoreOutcome == nil {
                 VStack(alignment: .leading, spacing: 12) {
                     Label(error, systemImage: "exclamationmark.triangle")
                         .font(Geist.caption())
@@ -604,6 +630,18 @@ struct PaywallView: View {
             }
             .font(Geist.caption(.caption))
             .foregroundStyle(Geist.muted)
+            Button {
+                showsOfferCodeRedemption = true
+            } label: {
+                Text("Redeem code")
+                    .font(Geist.label(.caption))
+                    .foregroundStyle(Geist.accentText)
+                    .frame(minWidth: 44, minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .disabled(storeManager.isPurchasing || storeManager.isRestoring)
+            .accessibilityLabel(Text("Redeem Offer Code"))
+            .accessibilityIdentifier("paywall.redeemCode")
             if historyViewModel != nil && isAccessGate && dynamicTypeSize.isAccessibilitySize {
                 // The pinned footer leaves history to the toolbar's Library
                 // button; in the scrolling checkout there is room for it.

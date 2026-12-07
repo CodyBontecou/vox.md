@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -181,6 +182,27 @@ class WearRecorderUiInstrumentationTest {
         compose.runOnIdle {
             assertEquals(1, retries)
             assertEquals(1, discards)
+        }
+    }
+
+    @Test
+    fun everyScrollableWatchScreenShowsAScrollIndicator() {
+        // Wear App Quality: scrollable watch screens must show a scrollbar (Play rejection 2026-11-30).
+        val screen = mutableStateOf("home")
+        compose.setContent {
+            WearVoxTheme {
+                when (screen.value) {
+                    "home" -> recorder(model())
+                    "recording" -> recorder(model(status = status(RecordingPhase.RECORDING)))
+                    "result" -> recorder(model(), result = WearRecordingResult("11111111-1111-4111-8111-111111111111", "Daily", 42_000, sentToPhone = true))
+                    else -> WearQueueScreen(queue = listOf(queue(WearQueuePhase.TRANSPORT_FAILED)), retry = {}, discard = {}, close = {})
+                }
+            }
+        }
+        listOf("home", "recording", "result", "queue").forEach { name ->
+            compose.runOnIdle { screen.value = name }
+            compose.waitForIdle()
+            compose.onNodeWithTag(WEAR_SCROLL_INDICATOR_TAG).assertExists("$name screen has no scroll indicator")
         }
     }
 

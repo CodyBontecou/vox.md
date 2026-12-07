@@ -53,6 +53,7 @@ struct RootView: View {
     @Binding var pendingWidgetRecord: Bool
 
     @State private var captureToolbarPreferences = CaptureToolbarPreferences.shared
+    @AppStorage(CapturePreferenceKeys.autosave) private var autosaveEnabled = true
     private let freshCaptureLaunches = FreshCaptureLaunchRouter.shared
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -96,8 +97,12 @@ struct RootView: View {
         .onChange(of: freshCaptureLaunches.generation) { _, _ in
             showFreshCapture()
         }
+        .task(id: autosaveEnabled) { await applyAutosaveSetting(autosaveEnabled) }
         #if DEBUG
-        .task { await AdaptiveDebugSeed.applyIfRequested(to: quickCaptureViewModel) }
+        .task {
+            await AdaptiveDebugSeed.applyIfRequested(to: quickCaptureViewModel)
+            await DebugStagePhoto.applyIfRequested(to: quickCaptureViewModel)
+        }
         .transformEnvironment(\.defersCaptureInputFocusForReleaseNotes) { defers in
             // `-VoxAdaptiveNoAutofocus`: keep the keyboard down for screenshots.
             if AdaptiveDebugSeed.suppressesAutofocus { defers = true }
@@ -109,6 +114,16 @@ struct RootView: View {
     /// snapshot tests) stands in for it.
     private var effectiveHingeState: AdaptiveHingeState {
         AdaptiveLayout.debugHingeOverride ?? hingeState
+    }
+
+    /// Applies the Autosave setting, waiting out any recording or save still
+    /// on the way (woken by the state that blocks the switch, not a timer).
+    /// A newer setting cancels this task and starts its own.
+    private func applyAutosaveSetting(_ enabled: Bool) async {
+        while !Task.isCancelled {
+            if await quickCaptureViewModel.setLiveNotesEnabled(enabled) { return }
+            await quickCaptureViewModel.waitUntilLiveNotesModeCanSwitch()
+        }
     }
 
     private func showCapture() {

@@ -1,5 +1,7 @@
 import AVFoundation
 import Foundation
+import UIKit
+import UniformTypeIdentifiers
 import VoxboardShared
 
 #if DEBUG
@@ -19,8 +21,14 @@ enum AdaptiveDebugSeed {
     }
 
     static func applyIfRequested(to viewModel: QuickCaptureViewModel) async {
-        guard isRequested else { return }
-        await apply(to: viewModel)
+        if isRequested {
+            await apply(to: viewModel)
+        } else if ProcessInfo.processInfo.arguments.contains("-VoxDebugStagePhoto") {
+            // Without the demo seed: stage the photo on the app's own routes
+            // and vault (device QA where the routes must not be repointed).
+            try? await Task.sleep(for: .seconds(2))
+            await stagePhotoOnly(viewModel: viewModel)
+        }
     }
 
     /// The seed itself, also used directly by hosted snapshot tests.
@@ -63,6 +71,9 @@ enum AdaptiveDebugSeed {
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedEndpointOnlyRoute") {
             seedEndpointOnlyRoute(viewModel: viewModel)
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedUnconfiguredRoute") {
+            seedUnconfiguredRoute(viewModel: viewModel)
+        }
         if ProcessInfo.processInfo.arguments.contains("-VoxAdaptiveSeedLibrary") {
             await seedLibrary(viewModel: viewModel)
         }
@@ -78,9 +89,68 @@ enum AdaptiveDebugSeed {
             await seedNoteWithRecording(viewModel: viewModel)
             return
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteDeleted") {
+            await seedNoteWithDeletedFile(viewModel: viewModel)
+            return
+        }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugStagePhoto") {
+            await stagePhotoOnly(viewModel: viewModel)
+            seedLongDraftIfRequested(viewModel: viewModel)
+            return
+        }
         if viewModel.draft.text.isEmpty {
             viewModel.draft.text = SeedSamples.current.draft
         }
+        seedLongDraftIfRequested(viewModel: viewModel)
+    }
+
+    /// DEBUG only. `-VoxDebugLongDraft`: replaces the draft with sixty numbered
+    /// lines, the last reading "END OF LONG NOTE", so the note scrolls under
+    /// the capture controls and its end can be checked above them. With
+    /// `-VoxDebugLongDraftProperties` the note opens with a YAML frontmatter
+    /// block (the Properties card), far from the end of the note (#403).
+    private static func seedLongDraftIfRequested(viewModel: QuickCaptureViewModel) {
+        guard ProcessInfo.processInfo.arguments.contains("-VoxDebugLongDraft") else { return }
+        let lines = (1...59).map { "Sample line \($0) of the long note" }
+        // Drop attachments an earlier run left in the restored draft.
+        if !ProcessInfo.processInfo.arguments.contains("-VoxDebugStagePhoto") {
+            viewModel.draft.additionalPayloads = []
+        }
+        let body = (lines + ["END OF LONG NOTE"]).joined(separator: "\n\n")
+        let frontmatter = ProcessInfo.processInfo.arguments.contains("-VoxDebugLongDraftProperties")
+            ? "---\ntitle: Long note\ntags: [sample, long]\n---\n\n"
+            : ""
+        viewModel.draft.text = frontmatter + body
+    }
+
+    /// DEBUG only. `-VoxDebugStagePhoto`: closes any open note and leaves a
+    /// blank composer holding only a synthetic photo (a sun over a hill),
+    /// staged as the Attach sheet stages a picked photo (slim simulators have
+    /// no Photos library to pick from). Used by the image-only capture e2e
+    /// test: the next save writes a note from the photo alone.
+    private static var didStagePhoto = false
+
+    private static func stagePhotoOnly(viewModel: QuickCaptureViewModel) async {
+        // Once per launch: the root view's task can run the seed again, and a
+        // second photo would join the draft while it is being saved.
+        guard !didStagePhoto else { return }
+        didStagePhoto = true
+        let size = CGSize(width: 1200, height: 900)
+        let image = UIGraphicsImageRenderer(size: size).image { context in
+            UIColor(red: 0.45, green: 0.72, blue: 0.95, alpha: 1).setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            UIColor(red: 1, green: 0.82, blue: 0.2, alpha: 1).setFill()
+            context.cgContext.fillEllipse(in: CGRect(x: 780, y: 120, width: 240, height: 240))
+            UIColor(red: 0.25, green: 0.6, blue: 0.3, alpha: 1).setFill()
+            context.cgContext.fillEllipse(in: CGRect(x: -300, y: 560, width: 1800, height: 900))
+        }
+        guard let data = image.jpegData(compressionQuality: 0.85) else { return }
+        await viewModel.startNewNote()
+        await viewModel.stageImage(
+            data: data,
+            filename: "photo-\(UUID().uuidString.lowercased()).jpg",
+            contentTypeIdentifier: UTType.jpeg.identifier
+        )
     }
 
     /// On a phone that already had a vault, the starter routes keep writing
@@ -205,6 +275,26 @@ enum AdaptiveDebugSeed {
         }
     }
 
+    /// DEBUG only. `-VoxDebugSeedUnconfiguredRoute`: adds (once) a Route
+    /// with no destination folder and no endpoint, and selects it, so the
+    /// capture screen keeps its "Destination Not Configured" banner. Used by
+    /// the #256 e2e test (the thumb rail beside the banner).
+    private static func seedUnconfiguredRoute(viewModel: QuickCaptureViewModel) {
+        let name = "Unconfigured"
+        var flows = CapturePresetStore.loadFlows()
+        if !flows.contains(where: { $0.name == name }) {
+            var route = CapturePresetStore.makeCustomFlow()
+            route.name = name
+            route.captureDestinationID = nil
+            flows.append(route)
+            CapturePresetStore.saveFlows(flows)
+            viewModel.refreshVoxProfiles()
+        }
+        if let route = viewModel.voxProfiles.first(where: { $0.name == name }) {
+            _ = viewModel.selectVox(route.id)
+        }
+    }
+
     /// DEBUG only. `-VoxDebugSeedNoteRecording`: writes "Voice memo.md" to
     /// the demo vault with a 60-second tone recording embedded at its
     /// bottom (`![[Voice memo.wav]]`), as a Route's recording would, and
@@ -238,6 +328,38 @@ enum AdaptiveDebugSeed {
             ))
         } catch {
             print("[AdaptiveDebugSeed] note recording: \(error)")
+        }
+    }
+
+    /// DEBUG only. `-VoxDebugSeedNoteDeleted`: writes "Release plan.md" to the
+    /// demo vault, opens it as the live note, then deletes the file and checks
+    /// the disk so the "This file was moved or deleted" banner is showing.
+    static func seedNoteWithDeletedFile(viewModel: QuickCaptureViewModel) async {
+        guard let destination = viewModel.selectedDestination else { return }
+        if viewModel.liveNote != nil {
+            await viewModel.startNewNote()
+            viewModel.lastClosedNote = nil
+        }
+        do {
+            let documents = try FileManager.default.url(
+                for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+            )
+            let folder = documents.appendingPathComponent("Vox Notes", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let file = folder.appendingPathComponent("Release plan.md")
+            try "# Release plan\n\nPack the sample notes and send Sam the checklist.\n"
+                .write(to: file, atomically: true, encoding: .utf8)
+            await viewModel.openLiveNote(binding: LiveNoteBinding(
+                destinationID: destination.id,
+                relativePath: "Release plan.md",
+                savedVersion: VaultNoteVersion(sha256: ""),
+                entryRequestID: nil,
+                presetID: viewModel.draft.voxID
+            ))
+            try FileManager.default.removeItem(at: file)
+            await viewModel.liveNote?.checkDisk()
+        } catch {
+            print("[AdaptiveDebugSeed] deleted note: \(error)")
         }
     }
 

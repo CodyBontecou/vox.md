@@ -38,6 +38,7 @@ import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.IntentSenderRequest
@@ -150,9 +151,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -293,9 +296,26 @@ private const val EXTERNAL_REQUEST_HANDLED_KEY = "md.vox.android.externalRequest
 
 class MainActivity : AppCompatActivity() {
     private var externalCaptureRequest by mutableStateOf<ExternalCaptureRequest?>(null)
+    /** Debug builds: `force-appearance` pins light or dark (changelog QA, mirrors iOS). */
+    private var forcedAppearance by mutableStateOf<String?>(null)
+    /** Bumped when debug changelog overrides arrive, so the What's New check runs again. */
+    private var changelogRefreshToken by mutableIntStateOf(0)
+
+    private fun applyChangelogDebugOverrides(intent: Intent?) {
+        val overrides = VoxReleaseNotes.debugOverrides(this, intent) ?: return
+        VoxReleaseNotes.applyDebugOverrides(this, overrides)
+        overrides.appearance?.let { forcedAppearance = it.takeIf { value -> value == "light" || value == "dark" } }
+        changelogRefreshToken++
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) {
+            applyChangelogDebugOverrides(intent)
+            // Captures a process death interrupted resume on this launch, not after the
+            // regular drain's retry backoff.
+            CaptureDrainWorker.scheduleOnLaunch(this)
+        }
         val restoredRequestHandled = savedInstanceState?.getBoolean(EXTERNAL_REQUEST_HANDLED_KEY, true)
         if (ExternalCaptureRequestParser.shouldParseOnCreate(intent?.flags, restoredRequestHandled)) {
             externalCaptureRequest = ExternalCaptureRequestParser.parse(intent)
@@ -303,7 +323,24 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         val root = (application as VoxApplication).compositionRoot
         setContent {
-            VoxTheme {
+            val darkTheme = when (forcedAppearance) {
+                "dark" -> true
+                "light" -> false
+                else -> androidx.compose.foundation.isSystemInDarkTheme()
+            }
+            // A forced appearance (debug QA) must also flip the system bar icons; `system`
+            // goes back to the default edge-to-edge style that follows the system theme.
+            val forced = forcedAppearance
+            LaunchedEffect(forced) {
+                when (forced) {
+                    "dark", "light" -> enableEdgeToEdge(
+                        statusBarStyle = systemBarStyle(dark = forced == "dark"),
+                        navigationBarStyle = systemBarStyle(dark = forced == "dark"),
+                    )
+                    else -> enableEdgeToEdge()
+                }
+            }
+            VoxTheme(darkTheme = darkTheme) {
                 Box(Modifier.semantics { testTagsAsResourceId = true }) {
                     val model: CaptureViewModel = viewModel(factory = CaptureViewModel.factory(root.captureRepository, root.liveNoteStore, root.liveNoteStore, root.liveNoteStore))
                     VoxApp(
@@ -313,6 +350,7 @@ class MainActivity : AppCompatActivity() {
                         consumeExternalCaptureRequest = { correlationID ->
                             if (externalCaptureRequest?.correlationID == correlationID) externalCaptureRequest = null
                         },
+                        changelogRefreshToken = changelogRefreshToken,
                     )
                 }
             }
@@ -325,9 +363,14 @@ class MainActivity : AppCompatActivity() {
         outState.putBoolean(EXTERNAL_REQUEST_HANDLED_KEY, externalCaptureRequest == null)
     }
 
+    private fun systemBarStyle(dark: Boolean): SystemBarStyle =
+        if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        applyChangelogDebugOverrides(intent)
         ExternalCaptureRequestParser.parse(intent)?.let { externalCaptureRequest = it }
     }
 
@@ -365,6 +408,7 @@ internal fun VoxApp(
     billingManager: PlayBillingManager,
     externalCaptureRequest: ExternalCaptureRequest?,
     consumeExternalCaptureRequest: (String) -> Unit,
+    changelogRefreshToken: Int = 0,
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -617,6 +661,8 @@ internal fun VoxApp(
         }
     }
     val finishOnboarding = {
+        // A new install starts with nothing to catch up on: no What's New after setup.
+        VoxReleaseNotes.markSeen(context, VoxReleaseNotes.currentVersion(context))
         OnboardingPreferences.markCompleted(context)
         onboardingCompleted = true
         onboardingActive = false
@@ -626,6 +672,10 @@ internal fun VoxApp(
     val showFirstRun = !onboardingCompleted && (onboardingActive || (!state.isLoading && state.destination == null))
     if (showFirstRun && !onboardingActive) SideEffect { onboardingActive = true }
 
+    // What's New: once after an update, over the app (never over first-run setup).
+    val canShowChangelog = !showFirstRun && !state.isLoading && state.destination != null
+    val changelogLaunch = if (canShowChangelog) rememberChangelogLaunchState(changelogRefreshToken) else null
+    CompositionLocalProvider(LocalDefersCaptureFocusForReleaseNotes provides (changelogLaunch?.isShowing == true)) {
     when {
         showFirstRun -> FirstRunFlow(
             destination = state.destination,
@@ -659,6 +709,8 @@ internal fun VoxApp(
             transcriptionUsage,
         )
     }
+    }
+    changelogLaunch?.let { ChangelogLaunchSheet(it, changelogRefreshToken) }
 }
 
 @Composable

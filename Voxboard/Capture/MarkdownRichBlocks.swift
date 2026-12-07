@@ -317,11 +317,15 @@ final class MarkdownPropertiesView: MarkdownRichCardView {
     static let headerHeight: CGFloat = 34
     static let rowHeight: CGFloat = 30
     var onTap: (() -> Void)?
+    var onToggle: (() -> Void)?
+    private(set) var isExpanded = false
     private var rows: [UIView] = []
+    private let chevron = UIImageView(image: UIImage(systemName: "chevron.right"))
     private let header = MarkdownRichCardView.label(10.5, weight: .semibold, color: Geist.muted)
 
-    static func height(for properties: [MarkdownRichBlocks.Property]) -> CGFloat {
-        headerHeight + CGFloat(max(properties.count, 1)) * rowHeight + 8
+    static func height(for properties: [MarkdownRichBlocks.Property], expanded: Bool = false) -> CGFloat {
+        guard expanded else { return headerHeight }
+        return headerHeight + CGFloat(max(properties.count, 1)) * rowHeight + 8
     }
 
     override init(frame: CGRect) {
@@ -332,16 +336,40 @@ final class MarkdownPropertiesView: MarkdownRichCardView {
             attributes: [.kern: 0.8, .font: header.font!, .foregroundColor: UIColor(Geist.muted)]
         )
         addSubview(header)
-        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped)))
+        chevron.tintColor = UIColor(Geist.muted)
+        chevron.contentMode = .center
+        chevron.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold)
+        addSubview(chevron)
+        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped(_:))))
         isAccessibilityElement = true
         accessibilityTraits = .button
-        accessibilityHint = String(localized: "Shows the YAML to edit it")
+        accessibilityHint = String(localized: "Expands or collapses the properties")
+        accessibilityCustomActions = [
+            UIAccessibilityCustomAction(name: String(localized: "Show YAML")) { [weak self] _ in
+                self?.onTap?()
+                return true
+            }
+        ]
         accessibilityIdentifier = "markdown_properties"
     }
 
-    @objc private func tapped() { onTap?() }
+    /// Taps on the header row toggle the card; taps on the rows show the YAML.
+    @objc private func tapped(_ gesture: UITapGestureRecognizer) {
+        if gesture.location(in: self).y <= Self.headerHeight {
+            onToggle?()
+        } else {
+            onTap?()
+        }
+    }
 
-    func configure(_ properties: [MarkdownRichBlocks.Property]) {
+    func configure(_ properties: [MarkdownRichBlocks.Property], expanded: Bool) {
+        isExpanded = expanded
+        accessibilityValue = expanded ? String(localized: "Expanded") : String(localized: "Collapsed")
+        chevron.transform = expanded ? CGAffineTransform(rotationAngle: .pi / 2) : .identity
+        // Collapsed, the header reads as a quiet label over the text, not a
+        // bubble; the card's chrome comes back when it opens (#403).
+        backgroundColor = expanded ? UIColor(Geist.Palette.gray100) : .clear
+        layer.borderWidth = expanded ? 1 : 0
         rows.forEach { $0.removeFromSuperview() }
         rows = properties.map(Self.row(for:))
         rows.forEach(addSubview)
@@ -353,8 +381,19 @@ final class MarkdownPropertiesView: MarkdownRichCardView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        header.frame = CGRect(x: 14, y: 10, width: bounds.width - 28, height: 16)
+        chevron.bounds = CGRect(x: 0, y: 0, width: 24, height: 24)
+        if isExpanded {
+            header.frame = CGRect(x: 14, y: 10, width: bounds.width - 28 - 24, height: 16)
+            chevron.center = CGPoint(x: bounds.width - 14 - 12, y: 18)
+        } else {
+            // No card: line up with the text (the text container's 5pt
+            // line fragment padding) and keep the chevron by the label.
+            let width = min(header.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: 16)).width, bounds.width - 5 - 24)
+            header.frame = CGRect(x: 5, y: 10, width: width, height: 16)
+            chevron.center = CGPoint(x: header.frame.maxX + 12, y: 18)
+        }
         for (index, row) in rows.enumerated() {
+            row.isHidden = !isExpanded
             row.frame = CGRect(
                 x: 14, y: Self.headerHeight + CGFloat(index) * Self.rowHeight,
                 width: bounds.width - 28, height: Self.rowHeight

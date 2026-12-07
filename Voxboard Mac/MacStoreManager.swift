@@ -21,6 +21,9 @@ final class MacStoreManager {
     var isRestoring = false
     var errorMessage: String?
     private(set) var lastRestoreDiagnostics: PurchaseRestoreDiagnostics?
+    /// The result of the last Restore Purchases, shown until dismissed.
+    /// Restore never ends without one (#307).
+    var restoreOutcome: PurchaseRestoreOutcome?
 
     var isPurchasing: Bool { purchasingProductID != nil }
     var product: Product? { product(for: .individual) }
@@ -59,6 +62,7 @@ final class MacStoreManager {
     }
 
     func prepareForPurchases() async {
+        await refreshBetaBuildAccess()
         await syncCurrentEntitlements()
         await loadProducts()
     }
@@ -115,6 +119,8 @@ final class MacStoreManager {
         guard !isPurchasing, !isRestoring else { return }
         purchasingProductID = purchaseProduct.rawValue
         defer { purchasingProductID = nil }
+        // A new purchase replaces the last restore result, so its own errors show.
+        restoreOutcome = nil
         // Resolve reinstall, refund, and Family Sharing changes before applying
         // the discounted-upgrade eligibility rule.
         await syncCurrentEntitlements()
@@ -173,23 +179,48 @@ final class MacStoreManager {
         guard !isRestoring, !isPurchasing else { return }
         isRestoring = true
         errorMessage = nil
+        restoreOutcome = nil
         defer { isRestoring = false }
 
         do {
             try await AppStore.sync()
+            await refreshBetaBuildAccess()
             let restoredProducts = await syncCurrentEntitlements()
-            let restored = !restoredProducts.isEmpty || usageTracker.hasUnlocked
-
-            if !restored {
+            let outcome = PurchaseRestoreOutcome.resolve(
+                foundEntitlements: !restoredProducts.isEmpty,
+                hasEntitledAccess: usageTracker.hasEntitledUnlimitedAccess,
+                isLegacyAccessClassificationPending: false,
+                hasBetaBuildAccess: usageTracker.hasBetaBuildAccess
+            )
+            if outcome == .nothingFound {
                 errorMessage = String(localized: "No Vox.md Unlimited purchase was found.")
             }
+            restoreOutcome = outcome
             await recordRestoreDiagnostics(syncSucceeded: true, syncError: nil)
         } catch {
             errorMessage = String(localized: "Restore failed: \(error.localizedDescription)")
+            restoreOutcome = .failed(error.localizedDescription)
             await recordRestoreDiagnostics(
                 syncSucceeded: false,
                 syncError: String(describing: type(of: error))
             )
+        }
+    }
+
+    /// TestFlight (sandbox) installs can't see App Store purchases, so they
+    /// unlock Unlimited for the launch (#307). Production and local StoreKit
+    /// (`.xcode`) installs keep the paywall. When the AppTransaction can't be
+    /// read, the current value stands (locked unless a check already passed).
+    private func refreshBetaBuildAccess() async {
+        do {
+            let verification = try await AppTransaction.shared
+            guard case .verified(let appTransaction) = verification,
+                  appTransaction.bundleID == Bundle.main.bundleIdentifier else { return }
+            usageTracker.setBetaBuildAccess(
+                UsageTracker.isBetaBuild(environment: appTransaction.environment)
+            )
+        } catch {
+            print("[MacStoreManager] App transaction unavailable: \(error)")
         }
     }
 

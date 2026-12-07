@@ -261,7 +261,12 @@ public enum MeetingTranscriptAssembler {
                     displayLabel: role == .local ? "You" : nil
                 )
             }
+            .mergingAdjacentSpeakerTurns()
     }
+
+    /// Longest silence inside one speaker turn. Transcription backends can
+    /// return word-level segments; without merging, every word became a turn.
+    public static let maximumTurnGap: TimeInterval = 1.5
 
     public static func renderedText(from turns: [TranscriptSpeakerTurn]) -> String {
         turns.map { "\($0.speakerLabel):\n\($0.text)" }.joined(separator: "\n\n")
@@ -388,5 +393,34 @@ public struct MeetingChunkWriterLifecycle: Equatable, Sendable {
 
     public mutating func didFinishStop() {
         state = .stopped
+    }
+}
+
+extension Array where Element == TranscriptSpeakerTurn {
+    /// Joins consecutive turns from the same speaker (same speaker, role and
+    /// label) separated by at most `MeetingTranscriptAssembler.maximumTurnGap`.
+    /// Expects turns sorted by start time.
+    public func mergingAdjacentSpeakerTurns(
+        maximumGap: TimeInterval = MeetingTranscriptAssembler.maximumTurnGap
+    ) -> [TranscriptSpeakerTurn] {
+        var merged: [TranscriptSpeakerTurn] = []
+        for turn in self {
+            if let last = merged.last,
+               last.speaker == turn.speaker, last.role == turn.role, last.displayLabel == turn.displayLabel,
+               turn.startTime - last.endTime <= maximumGap {
+                merged[merged.count - 1] = TranscriptSpeakerTurn(
+                    id: last.id,
+                    speaker: last.speaker,
+                    text: last.text + " " + turn.text,
+                    startTime: last.startTime,
+                    endTime: Swift.max(last.endTime, turn.endTime),
+                    role: last.role,
+                    displayLabel: last.displayLabel
+                )
+            } else {
+                merged.append(turn)
+            }
+        }
+        return merged
     }
 }

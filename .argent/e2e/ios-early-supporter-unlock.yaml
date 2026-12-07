@@ -1,0 +1,88 @@
+# Early-supporter unlock (#283): people who bought Vox.md while it was a paid download
+# (original build <= 4) get Vox.md Unlimited without a purchase; later downloads keep the paywall.
+#
+# Contract:
+#  - Original build 5 (first freemium build): the first-run access gate shows (onboarding).
+#  - Relaunch with original build 4 (last paid build): the gate is gone, the unlocked app opens
+#    (What's New first), and the "Thanks for being an early supporter" banner shows over it.
+#  - Dismissing the banner removes it and leaves the capture screen.
+#
+# The original build comes from the DEBUG-only `-VoxDebugOriginalAppVersion` launch argument,
+# which replaces AppTransaction (simulators have no App Store account; sandbox reports "1.0").
+#
+# Prerequisites: a fresh install of the Debug build (no earlier Vox.md data: the classification and
+#   the grandfathered access persist), with notifications and microphone already answered so no
+#   system prompt covers the app, e.g.:
+#     xcrun simctl uninstall <udid> bontecou.Voxboard && xcrun simctl install <udid> Voxboard.app
+#     argent settings-permissions: grant notifications and microphone for bontecou.Voxboard
+# Side effects: grants permanent Individual access in this install (persisted in the App Group /
+#   standard defaults). Reinstall before running again.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch as a user whose original download is freemium build 5; expect the
+      first-run access gate
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxDebugOriginalAppVersion
+          - "5"
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: onboarding.continue
+      timeoutMs: 15000
+  - await: { idle: true }
+  - echo: Relaunch as a user whose original download is paid build 4; expect premium
+      unlocked (gate gone, What's New), then the early-supporter banner
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxDebugOriginalAppVersion
+          - "4"
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: changelog.continue
+      timeoutMs: 15000
+  - await: { idle: true }
+  # Coordinate exception: the runner's native hierarchy does not include the What's New sheet,
+  # so `tap: { id: changelog.continue }` finds nothing (verified on replay), while the
+  # accessibility-tree wait above does see it. (0.5, 0.866) is the centre of that button's
+  # frame from `describe` on iPhone 17; the banner wait below proves the sheet closed.
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.866
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Thanks for being an early supporter
+      timeoutMs: 10000
+  - echo: Banner shown; dismiss it; expect it gone and the capture screen
+  # Coordinate exception: the runner's native hierarchy does not expose the SwiftUI overlay's
+  # `earlySupporter.dismiss` id (verified on replay). (0.901, 0.1125) is the centre of its
+  # frame from `describe` on iPhone 17; the hidden wait below proves the banner went away.
+  - tap:
+      x: 0.901
+      y: 0.1125
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: Thanks for being an early supporter
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 5000

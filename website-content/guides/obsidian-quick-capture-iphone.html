@@ -39,13 +39,13 @@
 
       <h2 id="native">Start with built-in Obsidian capture</h2>
       <p>Obsidian’s <a href="https://obsidian.md/help/ios">iOS guide</a> covers Quick Capture, widgets and sharing. Quick Capture requires Obsidian 1.14+ and iOS 26+. Configure a capture location and try a short note before setting up additional tools.</p>
-      <p>Native voice capture is announced in <a href="https://obsidian.md/changelog/2026-10-22-mobile-v1.15.0/">Obsidian 1.15 mobile early access</a>, including live transcription on iOS 26. Check the installed version and release channel; the presence of a tutorial about voice does not mean the feature is available in every stable build.</p>
+      <p>Obsidian Mobile 1.15 made native voice capture public on <a href="https://obsidian.md/changelog/2026-11-02-mobile-v1.15.0/">November 2, 2026</a>: Quick Capture records voice notes and transcribes them as you speak, including from the Lock Screen, and requires iOS 26. For every voice option side by side, see <a href="../../compare/obsidian-voice-notes-apps/">voice notes apps and plugins for Obsidian compared</a>.</p>
       <p>If you are saving a page or link from another app, also check Obsidian’s native sharing controls. Your goal may be a saved URL or extracted page content. Those are different outputs; a capture app accepting a link does not necessarily save the full article.</p>
 
       <h2 id="shortcuts">Use Shortcuts for a repeated workflow</h2>
       <p>Apple’s <a href="https://support.apple.com/guide/shortcuts/welcome/ios">Shortcuts guide</a> explains how actions connect into a workflow. A Shortcut can be useful when you want the same input prompt, formatting step, and app action each time. What it can do depends on the actions exposed by the installed apps and the permissions you grant.</p>
       <p>Look for the destination app’s current actions in Shortcuts. Keep the first version short: obtain text, send it to the chosen note, and check the file. Add another trigger only after the basic workflow works.</p>
-      <p>For custom integrations, Obsidian also documents an <a href="https://obsidian.md/help/uri">URI scheme</a> for opening, creating and appending to notes. URL parameters must be correctly encoded. A custom URI is an automation option, not a guarantee that the app will stay closed or that an unavailable vault can be written.</p>
+      <p>For custom integrations, Obsidian also documents an <a href="https://obsidian.md/help/uri">URI scheme</a> for opening, creating and appending to notes. URL parameters must be correctly encoded; the free <a href="../obsidian-uri-builder/">Obsidian URI builder and checker</a> encodes them and flags common mistakes. A custom URI is an automation option, not a guarantee that the app will stay closed or that an unavailable vault can be written.</p>
       <p>Lock Screen, Action Button and unattended recording behavior depend on the installed action, permissions and OS. Test the exact trigger you intend to use. Do not treat a listed action as proof that background recording works on every device.</p>
 
       <h2 id="vox">Use Vox.md for preset-based capture</h2>
@@ -55,7 +55,7 @@
         <img src="../../screenshots/optimized/00-capture-light-640.webp" alt="Vox.md Quick Capture composer with Markdown and media controls" width="1206" height="2622" loading="lazy" decoding="async">
         <figcaption>Vox.md’s composer keeps capture and the selected destination together. Choose a preset before sending.</figcaption>
       </figure>
-      <p>You need a folder exposed through Files and permission to write there. Vox.md does not connect directly to the Obsidian Sync service. A vault that only the Obsidian app can access may be better served by a native action.</p>
+      <p>You need a folder exposed through Files and permission to write there. Vox.md does not connect directly to the Obsidian Sync service. A vault that only the Obsidian app can access may be better served by a native action. Not sure which sync method keeps your vault in a folder the picker can see? See <a href="../obsidian-sync-iphone/">how to sync Obsidian on iPhone</a>.</p>
       <p>Recording, transcription and Capture need Vox.md Unlimited: a weekly or yearly subscription with a 7-day free trial for eligible accounts, or a one-time lifetime purchase. The App Store shows your local price. Start with the free trial and confirm the route rather than configuring several untested presets.</p>
       <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener">Download Vox.md free</a></p>
 
@@ -83,6 +83,7 @@
       <p>For Vox.md, prepare the speech backend first and ensure the folder is locally writable. A provider may need connectivity for access or later sync. Evaluate offline behavior with your actual folder and selected model rather than assuming every capture method behaves the same way.</p>
       <h3>Can I use more than one method?</h3>
       <p>Yes. You might use a native widget for short typed entries and a Vox.md preset for a different route. Check that both methods target the intended file and use compatible date and formatting conventions.</p>
+      <p>For audio you recorded in Obsidian itself, see <a href="../obsidian-transcribe-audio/">how to transcribe it privately</a>.</p>
       <section class="cta" aria-labelledby="guide-cta">
         <h2 id="guide-cta">Choose one route.<br>Make the next capture easy.</h2>
         <p>Start with the smallest workflow that produces the note you want, then add voice, media, or another entry point when you need it.</p>
