@@ -58,7 +58,7 @@ steps:
     args:
       condition: visible
       selector:
-        identifier: settings_routes
+        identifier: settings_capture_bar
       timeoutMs: 10000
   - tool: await-ui-element
     args:
@@ -70,7 +70,7 @@ steps:
       idle: true
   - tap:
       x: 0.5
-      y: 0.5
+      y: 0.516
   - tool: await-ui-element
     args:
       condition: visible
