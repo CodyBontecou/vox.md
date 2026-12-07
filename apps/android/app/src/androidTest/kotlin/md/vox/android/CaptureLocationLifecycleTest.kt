@@ -24,6 +24,13 @@ class CaptureLocationLifecycleTest {
             instrumentation.uiAutomation.grantRuntimePermission(instrumentation.targetContext.packageName, permission)
         }
     }
+    // These checks read the classic header's route pills and path line.
+    @Before fun classicLayout() {
+        compose.runOnUiThread { CaptureThumbLayout.set(InstrumentationRegistry.getInstrumentation().targetContext, false) }
+    }
+    @org.junit.After fun restoreLayout() {
+        compose.runOnUiThread { CaptureThumbLayout.set(InstrumentationRegistry.getInstrumentation().targetContext, CaptureThumbLayout.DEFAULT_VALUE) }
+    }
     private val route = CapturePresetEditorDraft.from(null).copy(name = "QA location").toPreset(1, emptyList()).copy(locationPolicy = CapturePresetLocationPolicy(isEnabled = true))
 
     @Test fun interruptedLocationLookupDoesNotLeaveTheRestoredComposerBusy() {

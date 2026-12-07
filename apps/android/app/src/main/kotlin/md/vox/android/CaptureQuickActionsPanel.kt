@@ -153,10 +153,29 @@ internal fun CaptureBarTile(
 
 /** The "•••" toggle at the trailing end of the quick-actions row. */
 @Composable
-internal fun CaptureAllQuickActionsButton(expanded: Boolean, onClick: () -> Unit, enabled: Boolean = true) {
+internal fun CaptureAllQuickActionsButton(
+    expanded: Boolean,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    /** Thumb strip: a ringed disc like the rail's, dark while open (iOS `MoreButtonStyle`). */
+    ringed: Boolean = false,
+) {
     val c = Signal.colors
     val label = voxString("All quick actions")
     val state = voxString(if (expanded) "Expanded" else "Collapsed")
+    if (ringed) {
+        ThumbRingedControl(
+            onClick = onClick,
+            enabled = enabled,
+            description = label,
+            state = state,
+            open = expanded,
+            modifier = Modifier.testTag("capture-quick-actions-more"),
+        ) {
+            Icon(Icons.Outlined.MoreHoriz, contentDescription = null, tint = if (expanded) c.bg else c.text, modifier = Modifier.size(20.dp))
+        }
+        return
+    }
     val shape = RoundedCornerShape(10.dp)
     Box(
         modifier = Modifier
