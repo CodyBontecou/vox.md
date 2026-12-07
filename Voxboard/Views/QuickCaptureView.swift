@@ -103,6 +103,9 @@ struct QuickCaptureView: View {
     @Environment(\.adaptiveHingeState) private var hingeState
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Kept for the spoken-word highlight (#347); the inline audio card (#394)
+    /// replaced the bar's Play button, so nothing starts it from here yet.
+    @State private var noteRecordingPlayer = NoteRecordingPlayer()
     @State private var workspaceWidth: CGFloat = 0
     @State private var previewIsEnabled = false
 
@@ -2727,6 +2730,35 @@ struct QuickCaptureView: View {
         }
     }
 
+    #if DEBUG
+    @State private var spokenWordOnScreen = false
+    private var spokenWordVisibilityProbe: ((Bool) -> Void)? {
+        { visible in DispatchQueue.main.async { spokenWordOnScreen = visible } }
+    }
+    /// DEBUG e2e probe (#347): "<word>|on|ok" for the highlighted word, whether
+    /// its pill is on screen (on/off) and whether the lit text is exactly one
+    /// seeded word `nNNNN` (ok/bad). Invisible; read by the e2e tests.
+    private var spokenWordProbe: CaptureViewSection {
+        let text = viewModel.draft.text as NSString
+        var word = ""
+        if let range = noteRecordingPlayer.spokenWordRange, NSMaxRange(range) <= text.length {
+            word = text.substring(with: range)
+        }
+        let isWholeWord = word.range(of: #"^n\d{4}$"#, options: .regularExpression) != nil
+        let label = "\(word)|\(spokenWordOnScreen ? "on" : "off")|\(isWholeWord ? "ok" : "bad")"
+        return CaptureViewSection {
+            Text(verbatim: label)
+                .font(.system(size: 1))
+                .opacity(0.02)
+                .frame(width: 20, height: 4)
+                .allowsHitTesting(false)
+                .accessibilityIdentifier("capture_spoken_word")
+        }
+    }
+    #else
+    private var spokenWordVisibilityProbe: ((Bool) -> Void)? { nil }
+    #endif
+
     private var composer: CaptureViewSection {
         CaptureViewSection {
             MarkdownComposerTextView(
@@ -2742,6 +2774,8 @@ struct QuickCaptureView: View {
                 },
                 highlightedEntry: viewModel.liveNoteHighlightedEntry,
                 showsRawMarkdown: showsRawMarkdown,
+                spokenWordRange: noteRecordingPlayer.spokenWordRange,
+                spokenWordVisibilityDidChange: spokenWordVisibilityProbe,
                 resolveEmbedURL: { [viewModel] target in viewModel.liveNoteEmbedURL(target) },
                 topContentInset: composerTopInset,
                 bottomContentInset: composerBottomInset,
@@ -2755,6 +2789,9 @@ struct QuickCaptureView: View {
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Geist.bg)
+            #if DEBUG
+            .overlay(alignment: .bottomTrailing) { spokenWordProbe }
+            #endif
             .overlay(alignment: .topLeading) {
                 // An explicit leading ZStack: the overlay's implicit stack
                 // centers its children, which drew the idle caret in the
@@ -3820,6 +3857,7 @@ struct QuickCaptureView: View {
             reloadFlows()
             // Returning from Settings may have changed folder access.
             refreshVaultReachability()
+            Task { await viewModel.renewStaleFolderAccess() }
             Task { await refreshPendingCaptureCount() }
             Task { await viewModel.liveNoteSceneDidBecomeActive() }
         }

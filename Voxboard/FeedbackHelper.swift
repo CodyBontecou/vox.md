@@ -19,6 +19,8 @@ struct FeedbackEmailPayload {
 
 enum FeedbackHelper {
     static let supportEmail = "cody@isolated.tech"
+    /// Written by StoreManager after each Restore Purchases attempt.
+    static let lastRestoreSummaryKey = "lastRestoreDiagnosticsSummaryV1"
 
     @MainActor
     static func copySupportEmailAddress() {
@@ -55,13 +57,17 @@ enum FeedbackHelper {
         let device = "Unknown"
 #endif
 
-        return """
-        ---
-        App: \(appName) \(appVersion) (\(buildNumber))
-        Platform: \(platform) \(osVersion)
-        Device: \(device)
-        ---
-        """
+        var lines = [
+            "---",
+            "App: \(appName) \(appVersion) (\(buildNumber))",
+            "Platform: \(platform) \(osVersion)",
+            "Device: \(device)",
+        ]
+        if let restore = UserDefaults.standard.string(forKey: lastRestoreSummaryKey), !restore.isEmpty {
+            lines.append("Last restore: \(restore)")
+        }
+        lines.append("---")
+        return lines.joined(separator: "\n")
     }
 
     static func mailtoURL(payload: FeedbackEmailPayload = makePayload()) -> URL? {
