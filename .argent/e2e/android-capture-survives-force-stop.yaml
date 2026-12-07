@@ -14,14 +14,15 @@
 #
 # Prerequisites: debug md.vox.android (run-as reads its queue) with onboarding finished on
 #   the "Vox QA" folder (/sdcard/Vox QA, granted through SAF); Inbox is the selected route
-#   and the composer is on a blank Inbox note; English UI; a free capture left (the free
+#   and the composer opens on an Inbox note; English UI; a free capture left (the free
 #   allowance is 10 per install) or unlimited access. Name the emulator for the scripts in
 #   .argent/e2e/.vox-e2e-android-device (see scripts/vox-android.mjs).
 # Side effects: adds 3000 empty filler-*.txt files to /sdcard/Vox QA/Inbox once (a large
 #   folder makes delivery take ~1 s, so the kill reliably lands mid-delivery), writes one
 #   Inbox/<timestamp>.md note, force-stops the app.
 # Coordinate exception: type-close-and-kill types, taps New and kills in one on-device
-#   shell, tapping New at its layout position; see the script's header for why.
+#   shell, tapping New at the centre of its bounds from a uiautomator dump; see the
+#   script's header for why.
 version: 2
 requires:
   platform: android
@@ -37,11 +38,21 @@ steps:
       path: scripts/android-capture-process-death.mjs
       env:
         STEP: mark
-  - echo: Restart Vox.md; expect the capture composer on a blank Inbox note
+  - echo: Restart Vox.md; expect the capture composer on an Inbox note
   - launch: md.vox.android
   - await: { visible: { id: capture-editor }, timeout: 20000 }
   - await: { idle: true }
-  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" } }
+  # The route, not a file-name template: QA devices name Inbox notes differently.
+  - await: { text: { in: { id: live-note-path }, contains: "/ Inbox /" } }
+  - echo: Start a blank note with New (the composer reopens the last one), then wait
+      until no capture is queued, so the check after the kill sees only this run's
+  - tap: { id: live-note-new }
+  - await: { idle: true }
+  - script:
+      path: scripts/android-capture-process-death.mjs
+      timeout: 70000
+      env:
+        STEP: queue-idle
   - echo: Blank Inbox note; focus the editor, then type the note, tap New and
       force-stop 0.5 s later; expect the capture still in the app's queue
   - tap: { text: Capture Text }
