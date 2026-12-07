@@ -8,6 +8,8 @@
 #   defaults (fresh install). The seeded demo vault is sample data only.
 #   The first launch may show the microphone alert; the test then grants the
 #   microphone and relaunches, so nothing is done by hand.
+# Debug launch argument `-VoxScrollSettingsToCaptureBar` centres the Capture Bar
+#   row in Settings, so no swipe is needed to reach it.
 # Side effects: Recognize Text is turned off and back on. Uninstall to reset.
 # Selectors: ids `capture_scan_page_size`, `capture_scan_jpeg_quality`,
 #   `capture_scan_recognize_text`. Taps are documented coordinates, each
@@ -36,6 +38,7 @@ steps:
       ios:
         app: bontecou.Voxboard
         args:
+          - -VoxScrollSettingsToCaptureBar
           - -capture.layout.thumbRail.v1
           - "NO"
           - --disable-release-notes
@@ -57,49 +60,17 @@ steps:
       selector:
         identifier: settings_routes
       timeoutMs: 10000
-  - tool: run-sequence
+  - tool: await-ui-element
     args:
-      steps:
-        - tool: gesture-swipe
-          args:
-            fromX: 0.5
-            fromY: 0.85
-            toX: 0.5
-            toY: 0.15
-            durationMs: 120
-        - tool: gesture-swipe
-          args:
-            fromX: 0.5
-            fromY: 0.85
-            toX: 0.5
-            toY: 0.15
-            durationMs: 120
-        - tool: gesture-swipe
-          args:
-            fromX: 0.5
-            fromY: 0.85
-            toX: 0.5
-            toY: 0.15
-            durationMs: 120
-          delayMs: 1500
-        - tool: gesture-swipe
-          args:
-            fromX: 0.5
-            fromY: 0.3
-            toX: 0.5
-            toY: 0.6
-            momentum: false
-          delayMs: 2000
-        - tool: await-ui-element
-          args:
-            condition: visible
-            selector:
-              identifier: settings_capture_bar
+      condition: visible
+      selector:
+        identifier: settings_capture_bar
+      timeoutMs: 10000
   - await:
       idle: true
   - tap:
       x: 0.5
-      y: 0.279
+      y: 0.5
   - tool: await-ui-element
     args:
       condition: visible
