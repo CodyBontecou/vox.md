@@ -180,6 +180,23 @@ jobs:
         with:
           toolchain: 1.97.1
 
+      # Fetch Swift packages and run their manifests before CodeQL starts
+      # tracing: under the tracer SwiftPM's sandboxed manifest loader fails
+      # with "Bad CPU type in executable" (run 47875419443). The builds below
+      # then reuse these checkouts and do not resolve again.
+      - name: Resolve Swift packages
+        if: ${{ matrix.language == 'swift' }}
+        run: |
+          set -o pipefail
+          for scheme in Voxboard 'Voxboard Mac' 'Voxboard Watch'; do
+            xcodebuild -resolvePackageDependencies \
+              -project Voxboard.xcodeproj \
+              -scheme "$scheme" \
+              -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
+              -onlyUsePackageVersionsFromResolvedFile \
+              -IDEPackageSupportDisableManifestSandbox=YES
+          done
+
       - name: Initialize CodeQL
         uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
@@ -198,8 +215,12 @@ jobs:
             -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/Voxboard-iOS" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
             -disableAutomaticPackageResolution \
             -onlyUsePackageVersionsFromResolvedFile \
+            -IDEPackageSupportDisableManifestSandbox=YES \
+            -IDEPackageSupportDisablePluginExecutionSandbox=YES \
+            -skipPackagePluginValidation -skipMacroValidation \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY='' \
@@ -214,8 +235,12 @@ jobs:
             -configuration Debug \
             -destination 'platform=macOS' \
             -derivedDataPath "$RUNNER_TEMP/Voxboard-macOS" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
             -disableAutomaticPackageResolution \
             -onlyUsePackageVersionsFromResolvedFile \
+            -IDEPackageSupportDisableManifestSandbox=YES \
+            -IDEPackageSupportDisablePluginExecutionSandbox=YES \
+            -skipPackagePluginValidation -skipMacroValidation \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY='' \
@@ -230,8 +255,12 @@ jobs:
             -configuration Debug \
             -destination 'generic/platform=watchOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/Voxboard-Watch" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
             -disableAutomaticPackageResolution \
             -onlyUsePackageVersionsFromResolvedFile \
+            -IDEPackageSupportDisableManifestSandbox=YES \
+            -IDEPackageSupportDisablePluginExecutionSandbox=YES \
+            -skipPackagePluginValidation -skipMacroValidation \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY='' \

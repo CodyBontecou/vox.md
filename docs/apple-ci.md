@@ -2,26 +2,44 @@
 
 ## Where the macOS jobs run (#309)
 
-`ios-tests`, `macos-build` and `watch-build` run on the owner's Mac mini when its
-self-hosted runner (labels `self-hosted`, `macOS`, `ARM64`, `vox-mini`) is
-online, and on GitHub's hosted `xcode-27` image otherwise. Pull requests always
-run hosted: these three are required checks, and a job sent to a runner that
-goes offline (or is busy) queues for up to 24 hours and blocks the merge. The
-mini only takes pushes to main and manual runs, so no pull request code runs
-on it. The mini has one
-runner, so these jobs run there one after another (about 25 minutes in all). The `pick-runner`
-job decides, using the `VOX_CI_RUNNER_TOKEN` secret (a fine-grained token for
-this repository with Administration: read) to ask GitHub whether the runner is
-online. Runs from forks and Dependabot don't receive that secret, and
-`pick-runner` also checks the PR's head repository and the actor, so this
-workflow sends them to hosted machines. `swift-package-tests` and
-`storekit-tests` always run hosted on `xcode-27`. On the mini, `watch-build`
-needs the watchOS simulator runtime matching Xcode's watchOS SDK and an Apple
-Watch simulator for it in the `ci-runner` account; it reserves a slot through
-the device gate like `ios-tests`, and both Mac builds reuse DerivedData under
-`~/ci-derived/`. `swift-package-tests` stays hosted because its bookmark tests need
-a logged-in (Aqua) session for security-scoped bookmarks, and the mini's runner
-is a background LaunchDaemon with no login session.
+`ios-tests`, `macos-build`, `watch-build` and `storekit-tests` run on the
+owner's Mac mini when its self-hosted runner (labels `self-hosted`, `macOS`,
+`ARM64`, `vox-mini`) is
+online, and on GitHub's hosted `xcode-27` image otherwise. Hosted macOS jobs
+queue for an hour or more, so same-repository pushes and pull requests use the
+mini. The mini has one runner for this repository, so these jobs run there one
+after another. The `pick-runner` job decides, using the `VOX_CI_RUNNER_TOKEN`
+secret (a fine-grained token for this repository with Administration: read) to
+ask GitHub whether the runner is online. Runs from forks and Dependabot don't
+receive that secret, and `pick-runner` also checks the PR's head repository and
+the actor, so this workflow sends them to hosted machines.
+
+On the mini:
+
+- `ios-tests`, `watch-build` and `storekit-tests` ask the mini's device gate for
+  a simulator slot first (`scripts/ci/device-slot.sh`, which queues through
+  `devicepool` in the owner's account). `ios-tests` and `storekit-tests` erase
+  their simulator so it starts as clean as a hosted one. Each job shuts its
+  simulator down and removes `build/` when it finishes.
+- Each job reuses one DerivedData folder under `~/ci-derived/` (`vox-ios-tests`,
+  `vox-macos-build`, `vox-watch-tests`, `vox-watch-build`, `vox-storekit-tests`).
+  Hosted runs build in `$RUNNER_TEMP` and start clean.
+- `watch-build` needs the watchOS simulator runtime matching Xcode's watchOS SDK
+  and an Apple Watch simulator for it in the `ci-runner` account.
+- Large artifact uploads (the iOS result bundle, StoreKit diagnostics) may stall
+  on the home uplink (#310). A stalled upload there is a warning, not a failure.
+
+`swift-package-tests` always runs hosted on `xcode-27`.
+`WhisperModelInfoTests.test_useExistingModelPersistsSelectionAcrossManagers`
+creates a security-scoped bookmark, which needs a logged-in (Aqua) session, and
+the mini's runner is a background LaunchDaemon with no login session. Tried on
+the mini again in #425: that test failed there and every other package test
+passed.
+
+Release, App Store, Play and website workflows stay on hosted runners. So does
+`m2-evidence` in `core-rust-ci.yml`: its provenance check requires a
+GitHub-hosted runner (`runner_environment: github-hosted` in the OIDC claims) and
+the governed toolchain manifest pins Xcode 26.6 for the XCFramework build.
 
 ### Fork pull requests and the mini
 
@@ -41,13 +59,10 @@ checks above do not keep outside code off the mini. What does:
 The separate `ci-runner` macOS user, with deny rules that keep it out of the
 owners' home folders, is the second line of defence if a run gets through.
 
-All Apple jobs use Xcode 27.2 (`scripts/ci/select-xcode.sh` sets
-`DEVELOPER_DIR`, so no `sudo` is needed on the mini). On the mini, `ios-tests`
-first asks the mini's device gate for a simulator slot
-(`scripts/ci/device-slot.sh`, which queues through `devicepool` in the owner's
-account), erases its simulator so it starts as clean as a hosted one, reuses
-one DerivedData folder (`~/ci-derived/vox-ios-tests`), and shuts the simulator
-down and removes `build/` when it finishes.
+All Apple CI jobs use Xcode 27.2, on the mini and on the hosted `xcode-27`
+image (`scripts/ci/select-xcode.sh` sets `DEVELOPER_DIR`, so no `sudo` is needed
+on the mini). `storekit-tests` moved from Xcode 27.1 to 27.2 with this, since the
+mini has only 27.2.
 
 ## Simulator selection
 
