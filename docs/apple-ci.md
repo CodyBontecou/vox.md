@@ -3,8 +3,8 @@
 ## Where the macOS jobs run (#309)
 
 `ios-tests`, `macos-build`, `watch-build` and `storekit-tests` run on the
-owner's Mac mini when its
-self-hosted runner (labels `self-hosted`, `macOS`, `ARM64`, `vox-mini`) is
+owner's Mac mini when its self-hosted runner (labels `self-hosted`, `macOS`,
+`ARM64`, `vox-mini`) is
 online, and on GitHub's hosted `xcode-27` image otherwise. Hosted macOS jobs
 queue for an hour or more, so same-repository pushes and pull requests use the
 mini. The mini has one runner for this repository, so these jobs run there one
