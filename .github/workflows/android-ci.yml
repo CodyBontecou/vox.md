@@ -88,7 +88,7 @@ jobs:
             apps/android/gradle/libs.versions.toml
             apps/android/gradle/verification-metadata.xml
       - name: Install exact governed Rust and Android targets
-        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master 2026-08-05 (no version tags)
         with:
           toolchain: 1.97.1
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android

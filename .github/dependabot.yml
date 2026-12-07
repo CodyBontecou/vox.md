@@ -23,8 +23,10 @@ updates:
       github-actions:
         update-types: [minor, patch]
     ignore:
-      # Pinned to exact SHAs that validate_toolchain.py checks for in the
-      # Android and contracts workflows; bump them together with the validator.
+      # Every action is pinned to a commit SHA (`@<sha> # vX.Y.Z`), which
+      # validate_toolchain.py enforces for all workflows; Dependabot bumps the
+      # SHA and the comment together. These three are pinned to exact SHAs the
+      # validator names in android-ci.yml; bump them together with it.
       - dependency-name: actions/checkout
       - dependency-name: actions/setup-java
       - dependency-name: dtolnay/rust-toolchain

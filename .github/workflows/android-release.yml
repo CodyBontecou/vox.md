@@ -31,7 +31,7 @@ jobs:
       version_code: ${{ steps.identity.outputs.version_code }}
     steps:
       - name: Check out source for identity resolution
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -87,7 +87,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Check out the exact qualified source
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.resolve.outputs.release_sha }}
           fetch-depth: 0
@@ -140,7 +140,7 @@ jobs:
       wear_aab_sha256: ${{ steps.signed.outputs.wear_aab_sha256 }}
     steps:
       - name: Check out the exact qualified source
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.resolve.outputs.release_sha }}
           fetch-depth: 0
@@ -217,7 +217,7 @@ jobs:
     environment: google-play
     steps:
       - name: Check out release tooling
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.resolve.outputs.release_sha }}
           fetch-depth: 0
@@ -298,7 +298,7 @@ jobs:
     environment: google-play
     steps:
       - name: Check out release tooling
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.resolve.outputs.release_sha }}
           fetch-depth: 0
@@ -387,7 +387,7 @@ jobs:
     environment: google-play
     steps:
       - name: Check out the release's listing graphics
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.resolve.outputs.release_sha }}
           persist-credentials: false
