@@ -1320,6 +1320,11 @@ struct QuickCaptureView: View {
                 // Typing, scrolling or switching views never stops it: you
                 // can listen while fixing the transcript.
                 .onChange(of: viewModel.liveNoteRelativePath) { _, _ in noteRecordingPlayer.stop() }
+                // Edits move the words; the highlight follows them (#347).
+                .onChange(of: viewModel.draft.text) { _, text in
+                    guard noteRecordingPlayer.hasSession else { return }
+                    updateNoteSpokenWords(in: text)
+                }
                 .onChange(of: persistentRecorder.isSegmentActive) { _, isActive in
                     if isActive { noteRecordingPlayer.stop() }
                 }
@@ -2758,6 +2763,35 @@ struct QuickCaptureView: View {
         }
     }
 
+    #if DEBUG
+    @State private var spokenWordOnScreen = false
+    private var spokenWordVisibilityProbe: ((Bool) -> Void)? {
+        { visible in DispatchQueue.main.async { spokenWordOnScreen = visible } }
+    }
+    /// DEBUG e2e probe (#347): "<word>|on|ok" for the highlighted word, whether
+    /// its pill is on screen (on/off) and whether the lit text is exactly one
+    /// seeded word `nNNNN` (ok/bad). Invisible; read by the e2e tests.
+    private var spokenWordProbe: CaptureViewSection {
+        let text = viewModel.draft.text as NSString
+        var word = ""
+        if let range = noteRecordingPlayer.spokenWordRange, NSMaxRange(range) <= text.length {
+            word = text.substring(with: range)
+        }
+        let isWholeWord = word.range(of: #"^n\d{4}$"#, options: .regularExpression) != nil
+        let label = "\(word)|\(spokenWordOnScreen ? "on" : "off")|\(isWholeWord ? "ok" : "bad")"
+        return CaptureViewSection {
+            Text(verbatim: label)
+                .font(.system(size: 1))
+                .opacity(0.02)
+                .frame(width: 20, height: 4)
+                .allowsHitTesting(false)
+                .accessibilityIdentifier("capture_spoken_word")
+        }
+    }
+    #else
+    private var spokenWordVisibilityProbe: ((Bool) -> Void)? { nil }
+    #endif
+
     private var composer: CaptureViewSection {
         CaptureViewSection {
             MarkdownComposerTextView(
@@ -2773,6 +2807,8 @@ struct QuickCaptureView: View {
                 },
                 highlightedEntry: viewModel.liveNoteHighlightedEntry,
                 showsRawMarkdown: showsRawMarkdown,
+                spokenWordRange: noteRecordingPlayer.spokenWordRange,
+                spokenWordVisibilityDidChange: spokenWordVisibilityProbe,
                 resolveEmbedURL: { [viewModel] target in viewModel.liveNoteEmbedURL(target) },
                 topContentInset: composerTopInset,
                 bottomContentInset: composerBottomInset,
@@ -2786,6 +2822,9 @@ struct QuickCaptureView: View {
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Geist.bg)
+            #if DEBUG
+            .overlay(alignment: .bottomTrailing) { spokenWordProbe }
+            #endif
             .overlay(alignment: .topLeading) {
                 // An explicit leading ZStack: the overlay's implicit stack
                 // centers its children, which drew the idle caret in the
@@ -3575,6 +3614,22 @@ struct QuickCaptureView: View {
         if !started {
             viewModel.errorMessage = String(localized: "Vox.md can’t find this note’s recording in the vault.")
         }
+        if player.hasSession { updateNoteSpokenWords(in: text) }
+    }
+
+    /// The transcript words of each recording being played, so the word
+    /// being said is highlighted in the note (#347).
+    private func updateNoteSpokenWords(in text: String) {
+        let player = noteRecordingPlayer
+        player.spokenWords = NoteSpokenWordTimeline.words(
+            in: text,
+            recordings: NoteRecordingPlayer.recordings(
+                in: text,
+                resolve: { viewModel.liveNoteEmbedURL($0) },
+                isAudioOnly: { player.isAudioOnly($0) == true }
+            ),
+            queued: player.queuedURLs
+        )
     }
 
     private var attachControl: CaptureViewSection {
