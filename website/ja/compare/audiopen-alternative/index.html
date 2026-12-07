@@ -155,7 +155,7 @@
   <article aria-label="音声メモをデバイス上で整える AudioPen の代替: Vox.md との比較">
     <div class="article-container article-body">
 <div class="answer-box" id="quick-answer-box"><div class="label">短く答えると</div>
-        <p>Vox.md は、iPhone、iPad、Apple Watch、Mac 向けの AudioPen の代替です。デバイス上で文字起こしし、対応する iOS と macOS 26 のデバイスでは、デバイス上の Apple Intelligence でテキストを整えられます。各 Capture は、選んだフォルダまたは Obsidian の Vault に Markdown ファイルとして保存されます。Android、Windows、ブラウザが必要なら、AudioPen を使い続けてください。</p>
+        <p>Vox.md は、iPhone、iPad、Apple Watch、Mac、Android(Google Play)向けの AudioPen 代替アプリです。デバイス上で文字起こしを行い、対応する iOS および macOS 26 のデバイスでは、オンデバイスの Apple Intelligence でテキストを整えることもできます。各キャプチャは、選んだフォルダまたは Obsidian vault に Markdown ファイルとして保存されます。Windows やブラウザが必要な場合は、AudioPen を使い続けてください。</p>
       </div>
       <p>このページは Vox.md が公開しているため、比較の片側の意見として読んでください。以下の AudioPen に関する記述はすべて、 <a href="https://audiopen.ai/">AudioPen のサイト</a> または、その <a href="https://audiopen.ai/obsidian">Obsidian ページ</a> から得ており、2026-12-03 に確認しました。これらのページに記載がない点については、このページでは推測しません。どちらのアプリがテキストをどれだけうまく整えるかのテストは行っていません。AudioPen の価格は変わるため、ここには載せていません。次をご覧ください: <a href="https://audiopen.ai/">公式サイト</a>。Vox.md についての記述は、次に基づいています： <a href="/ja/docs/">ドキュメント本文</a>.</p>
       <nav class="toc" aria-label="この比較の内容"><div class="toc-title">この比較の内容</div><ol>
@@ -196,7 +196,7 @@
         <li><strong>Apple Watch。</strong> ウォッチで録音できます。次を参照: <a href="/ja/docs/#apple-watch">Apple Watch</a> と <a href="/ja/blog/apple-watch-obsidian-voice-notes/">Apple Watch の音声メモを Obsidian に送る</a>.</li>
         <li><strong>キーボード。</strong> Vox.md キーボードは任意のテキストフィールドに音声入力でき、Allow Full Access が必要です。次を参照: <a href="/ja/docs/#keyboard">キーボード</a>.</li>
       </ul>
-      <p>注意すべき違い: Vox.md にはあらかじめ用意されたスタイルライブラリがないため、書き換えのトーンは自分で書く Custom Instruction で決まります。また Vox.md には、Web アプリも、Zapier や Webhook による同期も、ここで扱う Android 版や Windows 版もありません。</p>
+      <p>覚えておきたい違い:Vox.md にはプリセットのスタイルライブラリがないため、書き換えのトーンは自分で書く Custom Instruction で決まります。また Vox.md には Web アプリも、Zapier や webhook による同期も、Windows 版もありません。Android 版は Google Play にあります。</p>
 
       <h2 id="comparison-table">比較表</h2>
       <p>AudioPen の列は、AudioPen のページに書かれていることだけを載せています。Vox.md の列は、そのドキュメントに従っています。</p>
@@ -206,7 +206,7 @@
           <caption>AudioPen と Vox.md(2026-12-03 時点で確認)</caption>
           <thead><tr><th scope="col">&nbsp;</th><th scope="col">AudioPen(audiopen.ai による)</th><th scope="col">Vox.md</th></tr></thead>
           <tbody>
-            <tr><th scope="row">対応プラットフォーム</th><td>Web、Mac、iPhone、iPad、Android、Apple Watch、Windows、Chrome 拡張機能</td><td>iPhone、iPad、Apple Watch、Mac</td></tr>
+            <tr><th scope="row">対応プラットフォーム</th><td>Web、Mac、iPhone、iPad、Android、Apple Watch、Windows、Chrome 拡張機能</td><td>iPhone、iPad、Apple Watch、Mac、Android(Google Play)。Windows は非対応</td></tr>
             <tr><th scope="row">文字起こしが実行される場所</th><td>既定ではクラウド。iPhone、Android、Mac、Windows アプリではデバイス上の文字起こしを任意で利用可能。Web アプリと Chrome 拡張機能は常にクラウド</td><td>デバイス上: Apple Speech、Whisper、Parakeet</td></tr>
             <tr><th scope="row">書き換えが実行される場所</th><td>クラウド上。接続が必要</td><td>対応する iOS または macOS 26 のデバイス上で、Apple Intelligence(Clean Prose、Custom Instruction)を使ってデバイス上で処理。実行できない場合は元のテキストを保持</td></tr>
             <tr><th scope="row">録音時間の上限</th><td>無料: 最大3分。Prime: 最大15分</td><td>ここでは比較していません。App Store の掲載情報をご確認ください</td></tr>
@@ -220,12 +220,12 @@
 
       <h2 id="who-should-stay">AudioPen を使い続けるべき人</h2>
       <ul>
-        <li><strong>Android または Windows を使っている場合。</strong> AudioPen には両方が記載されています。Vox.md は Apple のデバイス向けです。</li>
+        <li><strong>Windows を使っている。</strong> AudioPen は掲載しています。Vox.md には Windows アプリはなく、Apple デバイスと Android で動作します。</li>
         <li><strong>Web アプリまたは Chrome 拡張機能が必要な場合。</strong> Vox.md にはどちらもありません。</li>
         <li><strong>デバイスをまたいで使える書き換えスタイルが欲しい場合。</strong> AudioPen にはスタイルライブラリとカスタムスタイルがあります。Vox.md で同等のものは各 Route の Custom Instruction で、Apple Intelligence 対応のハードウェアが必要です。</li>
         <li><strong>チームがノートを他のツールに送る場合。</strong> AudioPen には Webhook と Zapier が記載されています。Vox.md で文書化されている連携は ショートカット とディープリンクで、Webhook や Zapier ではありません。</li>
       </ul>
-      <p>他の比較については、次をご覧ください: <a href="/ja/compare/superwhisper-alternative/">Superwhisper の代替</a>、 <a href="/ja/compare/wispr-flow-alternative/">Wispr Flow の代替</a> および <a href="/ja/compare/otter-ai-alternative/">Otter.ai の代替</a>.</p>
+      <p>他の比較については、次をご覧ください: <a href="/ja/compare/superwhisper-alternative/">Superwhisper の代替アプリを比較</a>、 <a href="/ja/compare/wispr-flow-alternative/">Wispr Flow の代替</a> および <a href="/ja/compare/otter-ai-alternative/">Otter.ai の代替</a>.</p>
 
       <h2 id="switch">乗り換え方</h2>
       <ol>
@@ -252,7 +252,7 @@
         <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ja_976e04b2678b">Vox.md を7日間無料で試す</a></p>
       </section>
       <nav class="toc" aria-label="関連ガイド"><div class="toc-title">続ける</div><ul>
-        <li><a href="/ja/compare/superwhisper-alternative/">Markdown と Obsidian に保存できる Superwhisper の代替</a></li>
+        <li><a href="/ja/compare/superwhisper-alternative/">Superwhisper の代替アプリを比較</a></li>
         <li><a href="/ja/compare/wispr-flow-alternative/">Wispr Flow の代替アプリを比較</a></li>
         <li><a href="/ja/compare/otter-ai-alternative/">デバイス上で文字起こしする Otter.ai の代替アプリ</a></li>
         <li><a href="/ja/blog/brain-dump-app-iphone/">iPhone 向けブレインダンプアプリ</a></li>
