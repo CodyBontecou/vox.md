@@ -50,12 +50,14 @@ A changed source can require translation review even if adjacent string IDs do
 not change. Inline text segments should be reviewed in page context.
 
 URLs use lowercase BCP-47 prefixes (`/pt-br/blog/<slug>/`, `/zh-hant/docs/`),
-while English retains its existing paths and legal `.html` canonicals. The
+while English keeps its existing paths. Page URLs never end in `.html`
+(`/privacy`, `/ja/terms`): Cloudflare Pages answers `/page.html` with a 308 to
+`/page`, and Search Console drops sitemap URLs that redirect. The
 former hand-maintained `/zh-hans/` home uses the same generator. Assets and
 sample code stay shared. Plain-link nav/footer switchers target the equivalent
 page; canonical, reciprocal hreflang, social metadata, JSON-LD language, sitemap
 alternates, and the deployment builder's Markdown/documents routes agree.
-Arabic and Urdu are RTL; code and literal file examples remain LTR.
+Arabic, Hebrew and Urdu are RTL; code and literal file examples remain LTR.
 
 New pages need an English campaign mapping in `website-content/downloads.json`.
 Then explicitly add deterministic per-locale campaign names (not Apple provider
@@ -65,7 +67,7 @@ tokens) before rebuilding:
 python3 scripts/website/build_locales.py --sync-campaigns
 ```
 
-Normal production builds require all 23 catalogs; missing translations never
+Normal production builds require all 25 catalogs; missing translations never
 fall back to English. During initial development only,
 `VOX_WEBSITE_PILOT=ja npm run website:build` and the same environment on checks
 render an isolated English/Japanese pilot. Do not deploy pilot output. A full
@@ -97,6 +99,11 @@ article schema and breadcrumbs. The download-link pass also updates App Store an
 The check command runs the renderer and download-link tests, rejects stale
 generated guides and checks all deployed HTML
 for metadata, local links and assets, anchor targets and sitemap coverage.
+It also requires every sitemap URL to be a page's self-referencing canonical,
+and every internal page link to name a canonical URL (no `.html`, no
+`index.html`, directories with a trailing slash), so no link or sitemap entry
+goes through a redirect. After publishing, `.github/scripts/check-pages-release.py`
+fails if any live sitemap URL redirects instead of answering 200.
 
 When adding a guide, also add contextual links to the blog index and relevant
 product/docs sections, add its entry to the blog's JSON-LD and the sitemap,
@@ -145,7 +152,7 @@ layout were checked; the QR disclosure is hidden on phones.
 The deployment script also runs `scripts/build-website.py`, preserving the inline
 CSS, Markdown negotiation and read-only discovery API introduced on main. The
 site check covers extensionless public pages and excludes the noindex 404 page
-from sitemap requirements. Full localization covers 621 HTML pages (27 per language) and 598 sitemap
+from sitemap requirements. Full localization covers 675 HTML pages (27 per language) and 650 sitemap
 URLs (26 indexable pages per language). The noindex 404 pages are excluded.
 
 

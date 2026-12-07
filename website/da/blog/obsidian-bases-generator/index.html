@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="da" dir="ltr" data-search-section="Sektion" data-search-guide="Vejledning" data-search-empty="Ingen resultater for “{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian Bases-generator: filtre, visninger og formler | Vox.md</title>
+  <meta name="description" content="Gratis værktøj i browseren, der bygger gyldig Obsidian Bases YAML: tilføj filtre, formler, tabel-, kort- eller listevisninger og opsummeringer, og kopiér derefter en .base-fil eller en base-kodeblok. Indeholder kopiklare eksempler. Intet uploades.">
+  <link rel="canonical" href="https://vox.isolated.tech/da/blog/obsidian-bases-generator/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation til sprogmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian Bases-generator: filtre, visninger og formler">
+  <meta property="og:description" content="Gratis værktøj i browseren, der bygger gyldig Obsidian Bases YAML: tilføj filtre, formler, tabel-, kort- eller listevisninger og opsummeringer, og kopiér derefter en .base-fil eller en base-kodeblok. Indeholder kopiklare eksempler. Intet uploades.">
+  <meta property="og:url" content="https://vox.isolated.tech/da/blog/obsidian-bases-generator/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-11-28">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian Bases-generator: filtre, visninger og formler">
+  <meta name="twitter:description" content="Gratis værktøj i browseren, der bygger gyldig Obsidian Bases YAML: tilføj filtre, formler, tabel-, kort- eller listevisninger og opsummeringer, og kopiér derefter en .base-fil eller en base-kodeblok. Indeholder kopiklare eksempler. Intet uploades.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidian Bases-generator: filtre, visninger og formler",
+  "description": "Gratis værktøj i browseren, der bygger gyldig Obsidian Bases YAML: tilføj filtre, formler, tabel-, kort- eller listevisninger og opsummeringer, og kopiér derefter en .base-fil eller en base-kodeblok. Indeholder kopiklare eksempler. Intet uploades.",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-11-28",
+  "dateModified": "2026-11-28",
+  "mainEntityOfPage": "https://vox.isolated.tech/da/blog/obsidian-bases-generator/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "da",
+  "name": "Obsidian Bases-generator: filtre, visninger og formler | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/da/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/da/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian Bases-generator: filtre, visninger og formler",
+      "item": "https://vox.isolated.tech/da/blog/obsidian-bases-generator/"
+    }
+  ],
+  "inLanguage": "da",
+  "name": "Obsidian Bases-generator: filtre, visninger og formler | Vox.md",
+  "description": "Gratis værktøj i browseren, der bygger gyldig Obsidian Bases YAML: tilføj filtre, formler, tabel-, kort- eller listevisninger og opsummeringer, og kopiér derefter en .base-fil eller en base-kodeblok. Indeholder kopiklare eksempler. Intet uploades."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-bases-generator/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-bases-generator/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Gå til guiden</a>
+<nav aria-label="Primær navigation">
+  <div class="nav-inner">
+    <a href="/da/" class="logo" aria-label="Vox.md forside">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/da/#how">Sådan virker det</a></li>
+      <li><a href="/da/docs/">Dokumentation</a></li>
+      <li><a href="/da/blog/">Guider</a></li>
+      <li><a href="/da/compare/">Sammenlign</a></li>
+      <li><a href="/da/privacy">Privatliv</a></li>
+      <li><a href="/da/terms">Vilkår</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_da_a4dab2e250af">Hent Vox.md</a>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/obsidian-bases-generator/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-bases-generator/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-bases-generator/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-bases-generator/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/obsidian-bases-generator/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-bases-generator/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-bases-generator/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/obsidian-bases-generator/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-bases-generator/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-bases-generator/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-bases-generator/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-bases-generator/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-bases-generator/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-bases-generator/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-bases-generator/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-bases-generator/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-bases-generator/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-bases-generator/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-bases-generator/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-bases-generator/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-bases-generator/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-bases-generator/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-bases-generator/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-bases-generator/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-bases-generator/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Gratis værktøj</div>
+        <h1 class="hero-title">Obsidian Bases-generator: filtre, visninger og formler</h1>
+        <p class="hero-subtitle">Byg YAML til en Obsidian-base uden først at lære skemaet: vælg filtre, tilføj visninger, kopiér en .base-fil eller en kodeblok, og se, hvad hver nøgle gør, med links til Obsidians egen dokumentation.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om denne guide">
+        <dl>
+          <div><dt>Af</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Opdateret</dt><dd><time datetime="2026-11-28">28. november 2026</time></dd></div>
+          <div><dt>Kræver</dt><dd>Enhver moderne browser, også Safari på iPhone. Valgfrit: Obsidian med kerneplugin&#x27;et Bases og Vox.md til iPhone eller Mac for at optage noter med stemme eller tekst.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian Bases-generator: filtre, visninger og formler">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Det korte svar</div>
+        <p>En base er en databaselignende visning over dine noter, skrevet som YAML med op til fem nøgler på øverste niveau: <code>filters</code>, <code>formulas</code>, <code>properties</code>, <code>summaries</code> og <code>views</code>. Gem YAML som en <code>.base</code> -fil, eller indsæt den i en note i en <code>base</code> -kodeblok. <a href="#tool">Generatoren</a> nedenfor skriver den for dig. Hvilken Obsidian-version du skal bruge, afhænger af visningstypen: <a href="https://obsidian.md/help/bases/views" target="_blank" rel="noopener">visningssiden</a> angiver Tabel og Kort fra 1.9, Liste og Landkort fra 1.10 og Kanban fra 1.14.</p>
+      </div>
+      <pre class="guide-code" id="default-base"><code>filters:
+  and:
+    - file.hasTag("project")
+properties:
+  status:
+    displayName: "Status"
+views:
+  - type: table
+    name: "Projects by status"
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - file.name
+      - status
+      - file.mtime
+</code></pre>
+      <p>Generatoren kører helt på denne side. Intet, du skriver, uploades, og siden laver ingen netværksanmodninger.</p>
+      <nav class="toc" aria-label="I denne guide"><div class="toc-title">I denne guide</div><ol>
+        <li><a href="#tool">Byg din base</a></li>
+        <li><a href="#syntax">Bases-syntaks i et overblik</a></li>
+        <li><a href="#filters">Filtre: and, or, not</a></li>
+        <li><a href="#formulas">Formler og opsummeringer</a></li>
+        <li><a href="#this">Hvad det betyder</a></li>
+        <li><a href="#examples">Eksempler, du kan kopiere</a></li>
+        <li><a href="#capture">Få dine optagelser til at vise sig i en base</a></li>
+        <li><a href="#troubleshooting">Fejlfinding</a></li>
+        <li><a href="#faq">Spørgsmål</a></li>
+      </ol></nav>
+
+      <h2 id="tool">1. Byg din base</h2>
+      <p class="mt-nojs" id="bg-nojs">Generatoren kræver JavaScript. Uden det fungerer syntakstabellen og de kopiklare eksempler nedenfor stadig.</p>
+      <form class="bg-tool" id="bg-tool" aria-label="Obsidian Bases-generator" hidden>
+        <fieldset class="mt-group bg-wide">
+          <legend>Forudindstillinger</legend>
+          <div class="mt-actions" id="bg-presets"></div>
+          <p class="mt-hint">En forudindstilling udfylder formularen. Rediger bagefter, hvad du vil.</p>
+        </fieldset>
+        <fieldset class="mt-group bg-wide">
+          <legend>Kildefiltre (gælder for alle visninger)</legend>
+          <label class="mt-field" for="bg-mode">Matcher <select id="bg-mode" name="mode">
+            <option value="and" selected>and: alle rækker skal være sande</option>
+            <option value="or">or: en vilkårlig række kan være sand</option>
+            <option value="not">not: ingen af rækkerne må være sande</option>
+          </select></label>
+          <div id="bg-filter-rows"></div>
+          <div class="mt-actions"><button type="button" class="btn-secondary" id="bg-add-filter">Tilføj filterrække</button></div>
+        </fieldset>
+        <fieldset class="mt-group bg-wide">
+          <legend>Formler (valgfrit)</legend>
+          <div id="bg-formula-rows"></div>
+          <div class="mt-actions"><button type="button" class="btn-secondary" id="bg-add-formula">Tilføj formel</button></div>
+          <p class="mt-hint">Henvis til en formel som <code>formula.name</code> i order, groupBy og opsummeringer.</p>
+        </fieldset>
+        <fieldset class="mt-group bg-wide">
+          <legend>Visningsnavne (valgfrit)</legend>
+          <div id="bg-prop-rows"></div>
+          <div class="mt-actions"><button type="button" class="btn-secondary" id="bg-add-prop">Tilføj visningsnavn</button></div>
+        </fieldset>
+        <div class="bg-wide" id="bg-views"></div>
+        <div class="mt-actions bg-wide"><button type="button" class="btn-secondary" id="bg-add-view">Tilføj visning</button></div>
+        <fieldset class="mt-group bg-wide">
+          <legend>Uddata</legend>
+          <label class="mt-option"><input type="radio" name="output" value="base" checked> <span>.base-fil</span></label>
+          <label class="mt-option"><input type="radio" name="output" value="block"> <span>base-kodeblok til en note</span></label>
+          <label class="mt-field" for="bg-name">Basenavn <input type="text" id="bg-name" name="basename" value="My base" autocomplete="off" spellcheck="false"></label>
+        </fieldset>
+      </form>
+      <div class="mt-output-head" id="bg-output-head" hidden>
+        <h3 id="bg-output-title">Din base</h3>
+        <div class="mt-actions">
+          <button type="button" class="btn-primary" id="bg-copy">Kopiér</button>
+          <button type="button" class="btn-secondary" id="bg-download">Hent .base</button>
+        </div>
+      </div>
+      <p class="mt-status" id="bg-status" role="status"></p>
+      <pre class="guide-code bg-output" id="bg-output" aria-labelledby="bg-output-title" tabindex="0" hidden><code id="bg-output-code"></code></pre>
+      <div id="bg-embed" hidden>
+        <h3 id="bg-embed-title">Indlejr den i en note</h3>
+        <pre class="guide-code" aria-labelledby="bg-embed-title" tabindex="0"><code id="bg-embed-code"></code></pre>
+      </div>
+      <div id="bg-issues-wrap" hidden>
+        <h3 id="bg-issues-title">Kontroller</h3>
+        <ul id="bg-issues" aria-labelledby="bg-issues-title"></ul>
+      </div>
+      <div hidden id="bg-messages">
+        <span data-message="copied">Kopieret til udklipsholderen.</span>
+        <span data-message="copy-failed">Kopieringen mislykkedes. Markér teksten, og kopiér den selv.</span>
+        <span data-message="downloaded">{file} downloadet.</span>
+        <span data-message="preset-loaded">Forudindstilling indlæst: {name}.</span>
+        <span data-message="remove">Fjern</span>
+        <span data-message="remove-view">Fjern visning</span>
+        <span data-message="view-title">Visning {n}</span>
+        <span data-message="l-kind">Filtertype</span>
+        <span data-message="k-prop">Sammenligning af egenskab</span>
+        <span data-message="l-prop">Egenskab</span>
+        <span data-message="l-op">Operator</span>
+        <span data-message="l-value">Værdi</span>
+        <span data-message="l-arg">Argument</span>
+        <span data-message="l-fname">Formelnavn</span>
+        <span data-message="l-fexpr">Udtryk</span>
+        <span data-message="l-pname">Egenskab</span>
+        <span data-message="l-pdisplay">Visningsnavn</span>
+        <span data-message="l-vtype">Type</span>
+        <span data-message="l-vname">Navn</span>
+        <span data-message="l-vorder">Egenskaber, der skal vises (rækkefølge), én pr. linje</span>
+        <span data-message="l-vlimit">Grænse (valgfrit)</span>
+        <span data-message="l-vgroup">Gruppér efter egenskab (valgfrit)</span>
+        <span data-message="l-vdir">Retning</span>
+        <span data-message="l-vfilters">Visningsfiltre, ét udtryk pr. linje (alle skal være sande)</span>
+        <span data-message="l-vsum">Opsummeringer</span>
+        <span data-message="l-sprop">Opsummeringsegenskab</span>
+        <span data-message="l-sfn">Opsummering</span>
+        <span data-message="add-summary">Tilføj opsummering</span>
+        <span data-message="i-view-name">Visning {n} har intet navn. Giv hver visning et navn.</span>
+        <span data-message="i-no-views">Tilføj mindst én visning, ellers viser basen ingenting.</span>
+        <span data-message="i-formula-self">Formlen {name} henviser til sig selv. Obsidian tillader ikke cirkulære referencer.</span>
+        <span data-message="i-formula-name">Formelnavnet {name} bør starte med et bogstav eller en understreg og kun bruge bogstaver, cifre og understreger.</span>
+        <span data-message="i-formula-empty">Formlen {name} har intet udtryk, så den blev udeladt.</span>
+        <span data-message="i-formula-dup">To formler hedder {name}.</span>
+        <span data-message="i-space">Teksten {value} har mellemrum, så den blev skrevet som en streng i anførselstegn. Tekstværdier skal have anførselstegn.</span>
+        <span data-message="i-empty-value">En filterrække har en tom værdi, så den blev udeladt.</span>
+        <span data-message="i-group-order">Egenskaben {name} i groupBy er ikke i rækkefølgelisten for visning {n}. Basen virker stadig, men kolonnen vises ikke.</span>
+        <span data-message="i-summary-bad">{name} er ikke en dokumenteret opsummering. Vælg en fra listen.</span>
+        <span data-message="i-no-filter">Der er ikke angivet noget kildefilter, så denne base inkluderer alle noter i vaulten. Tilføj et mappe- eller tagfilter for at indsnævre den.</span>
+        <span data-message="i-map">Visningstypen Landkort kræver pluginet Maps.</span>
+        <span data-message="i-kanban">Visningstypen Kanban er på visningssiden angivet som tilgængelig fra Obsidian 1.14.</span>
+        <span data-message="i-order-space">Egenskabsnavnet {name} indeholder mellemrum. Tjek, hvordan Obsidian navngiver den egenskab, før du stoler på det.</span>
+        <span data-message="i-ok">Ingen problemer fundet.</span>
+      </div>
+
+      <h2 id="syntax">2. Bases-syntaks i et overblik</h2>
+      <p>Det er de nøgler, <a href="https://obsidian.md/help/bases/syntax" target="_blank" rel="noopener">Obsidians syntakside</a> dokumenterer. Der er intet andet skema at lære.</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>Nøgle</th><th>Hvad den gør</th><th>Eksempel</th></tr></thead>
+          <tbody>
+            <tr><td><code>filters</code></td><td>Indsnævrer noterne for alle visninger.</td><td><code>file.hasTag("project")</code></td></tr>
+            <tr><td><code>formulas</code></td><td>Definerer beregnede egenskaber, brugt som <code>formula.name</code>.</td><td><code>total: 'price * qty'</code></td></tr>
+            <tr><td><code>properties</code></td><td>Indstillinger pr. egenskab. <code>displayName</code> angiver kolonneoverskriften.</td><td><code>displayName: "Status"</code></td></tr>
+            <tr><td><code>summaries</code></td><td>Definerer dine egne opsummeringsformler ved hjælp af <code>values</code>.</td><td>Brugerdefineret, valgfrit</td></tr>
+            <tr><td><code>views</code></td><td>En liste af visninger over de samme noter.</td><td><code>- type: table</code></td></tr>
+            <tr><td><code>type</code> (visning)</td><td>Visningens layout.</td><td><code>table</code>, <code>cards</code>, <code>list</code></td></tr>
+            <tr><td><code>name</code> (visning)</td><td>Visningens navn.</td><td><code>name: "Projects"</code></td></tr>
+            <tr><td><code>filters</code> (visning)</td><td>Filtre kun for denne visning.</td><td><code>file.inFolder("Work")</code></td></tr>
+            <tr><td><code>groupBy</code> (visning)</td><td>Grupperer rækker efter en <code>property</code> i en <code>direction</code>.</td><td><code>direction: DESC</code></td></tr>
+            <tr><td><code>order</code> (visning)</td><td>De viste egenskaber, i rækkefølge.</td><td><code>- file.name</code></td></tr>
+            <tr><td><code>limit</code> (visning)</td><td>Begrænser antallet af rækker.</td><td><code>limit: 10</code></td></tr>
+            <tr><td><code>summaries</code> (visning)</td><td>Knytter en egenskab til en opsummering.</td><td><code>price: Sum</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Generatoren skriver ikke alle dokumenterede nøgler. Syntakssiden beskriver også <code>groupOrder</code>, og visninger kan rumme ekstra tilstand som sorteringskolonnen, som Obsidian selv styrer. Tilføj dem i hånden, hvis du har brug for dem: YAML er din at redigere.</p>
+
+      <h2 id="filters">3. Filtre: and, or, not</h2>
+      <p>Et filter er en tekstudsagn, der er sand eller falsk for hver note, eller et objekt med <code>and</code>, <code>or</code> eller <code>not</code> der rummer en liste af flere filtre. Globale <code>filters</code> gælder for alle visninger. En visnings egne <code>filters</code> gælder kun for den visning, og de to kombineres med AND.</p>
+      <pre class="guide-code"><code>filters:
+  or:
+    - file.hasTag("meeting")
+    - file.inFolder("Meetings")</code></pre>
+      <p>Der er ingen <code>from</code> eller <code>source</code> -nøgle som i SQL eller Dataview. Uden filter inkluderer en base alle filer i vaulten, så angiv altid et, medmindre du vil have det.</p>
+      <p>Tekstværdier skal have anførselstegn i udsagnet, så YAML skal have indlejrede anførselstegn: <code>'status == "done"'</code>. Generatoren gør det for dig. Funktionsfiltre som <code>file.hasTag()</code>, <code>file.inFolder()</code> og <code>file.hasLink()</code> findes på <a href="https://obsidian.md/help/bases/functions" target="_blank" rel="noopener">funktionssiden</a>.</p>
+
+      <h2 id="formulas">4. Formler og opsummeringer</h2>
+      <p>Hver post under <code>formulas</code> bliver til en egenskab, du kan bruge i alle visninger som <code>formula.name</code>. En formel kan bruge en anden formel, men cirkulære referencer er ikke tilladt, så en formel kan ikke henvise til sig selv. Resultatet gemmes som en YAML-streng, hvorfor udtrykket står i anførselstegn.</p>
+      <pre class="guide-code"><code>formulas:
+  formatted_price: 'if(price, price.toFixed(2) + " dollars")'</code></pre>
+      <p>En visnings <code>summaries</code> knytter en egenskab til en opsummering. Syntakssiden angiver disse standarder:</p>
+      <ul>
+        <li><strong>Tal:</strong> <code>Average</code>, <code>Min</code>, <code>Max</code>, <code>Sum</code>, <code>Range</code>, <code>Median</code>, <code>Stddev</code></li>
+        <li><strong>Dato:</strong> <code>Earliest</code>, <code>Latest</code>, <code>Range</code></li>
+        <li><strong>Boolesk:</strong> <code>Checked</code>, <code>Unchecked</code></li>
+        <li><strong>Vilkårlig:</strong> <code>Empty</code>, <code>Filled</code>, <code>Unique</code></li>
+      </ul>
+      <p>Til datoregning siger syntakssiden, at <code>file.mtime &gt; now() - "1 week"</code> er sand for en fil, der er ændret i den seneste uge.</p>
+
+      <h2 id="this">5. Hvad det betyder</h2>
+      <p>I et filter eller en formel er <code>this</code> den fil, basen vises i. Syntakssiden siger, at det er selve basefilen, når basen åbnes i hovedindholdsområdet, den indlejrende fil, når basen er indlejret i en note eller et Canvas, og den aktive fil i hovedindholdsområdet, når basen er i sidepanelet. Siden angiver <code>file.hasLink(this.file)</code> som en måde at gengive panelet med tilbagelinks på.</p>
+
+      <h2 id="examples">6. Eksempler, du kan kopiere</h2>
+      <p>Det er generatorens forudindstillinger som almindelig kode, så de virker uden JavaScript. Erstat mappe-, tag- og egenskabsnavne med dine egne. Gem teksten som en <code>.base</code> -fil, eller pak den ind i en <code>base</code> -kodeblok. Se <a href="https://obsidian.md/help/bases/create-base" target="_blank" rel="noopener">Opret en base</a> for kommandoerne, og indlejr en gemt fil med <code>![[Name.base]]</code> eller <code>![[Name.base#View]]</code> for at vælge standardvisningen.</p>
+      <h3>Læseliste</h3>
+      <pre class="guide-code" id="example-reading"><code>filters:
+  and:
+    - file.inFolder("Reading")
+    - 'status == "to read"'
+properties:
+  status:
+    displayName: "Status"
+views:
+  - type: cards
+    name: "Reading list"
+    order:
+      - file.name
+      - status
+</code></pre>
+      <h3>Projekter efter status</h3>
+      <pre class="guide-code" id="example-projects"><code>filters:
+  and:
+    - file.hasTag("project")
+properties:
+  status:
+    displayName: "Status"
+views:
+  - type: table
+    name: "Projects by status"
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - file.name
+      - status
+      - file.mtime
+</code></pre>
+      <h3>Noter med et tag, ændret i denne uge</h3>
+      <pre class="guide-code" id="example-week"><code>filters:
+  and:
+    - file.hasTag("project")
+    - 'file.mtime &gt; now() - "1 week"'
+views:
+  - type: table
+    name: "Modified this week"
+    order:
+      - file.name
+      - file.mtime
+</code></pre>
+      <h3>Tilbagelinks til denne note</h3>
+      <pre class="guide-code" id="example-backlinks"><code>filters:
+  and:
+    - file.hasLink(this.file)
+views:
+  - type: table
+    name: "Backlinks"
+    order:
+      - file.name
+      - file.folder
+</code></pre>
+      <h3>Stemmenoter optaget med Vox.md</h3>
+      <pre class="guide-code" id="example-voice"><code>filters:
+  and:
+    - file.inFolder("Vox")
+    - file.hasTag("voice")
+views:
+  - type: table
+    name: "Voice notes"
+    order:
+      - file.ctime
+      - file.name
+      - file.tags
+</code></pre>
+      <p>Disse trin gennemgås i <code>order</code> -listen vælger kolonnerne. Sorteringsrækkefølge er en visningsindstilling, du ændrer i Obsidians visningsværktøjslinje, så eksemplerne skriver ingen.</p>
+
+      <h2 id="capture">7. Få dine optagelser til at vise sig i en base</h2>
+      <p>Vox.md gemmer det, du optager, som Markdown-noter i en mappe i dit vault. Dens <a href="/da/docs/#preset-metadata">dokumentation om metadata</a> siger, at en rute kan tilføje statiske metadata som <code>key: value</code> -linjer, for eksempel <code>tags: [journal, idea]</code>, og at <strong>Notens frontmatter</strong> skriver dem på dokumentniveau. Den beskriver også valgfri placeringsmetadata. En base, der er filtreret på den mappe eller det tag, som i det sidste eksempel ovenfor, viser så dine optagelser i én tabel. Byg metadata med <a href="/da/blog/obsidian-properties-generator/">egenskabsgeneratoren</a>, og se <a href="/da/blog/voice-notes-to-obsidian-iphone/">stemmenoter til Obsidian på iPhone</a> for opsætningen.</p>
+      <p>Til opgavelister kan du bruge en Tasks-forespørgsel: den <a href="/da/blog/obsidian-tasks-query-builder/">Obsidian Tasks-forespørgselsbyggeren</a> bygger kodeblokken. Relaterede værktøjer: den <a href="/da/blog/obsidian-daily-note-template/">generatoren til skabelon for dagnoter</a> til at oprette daterede noter, <a href="/da/blog/obsidian-callout-generator/">callout-generatoren</a> og <a href="/da/blog/markdown-table-maker/">Markdown-tabelgeneratoren</a> til noteindhold.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Vil du have noter, der er værd at forespørge på?</h2>
+        <p>Vox.md optager stemme og tekst på iPhone og Mac direkte i dit vault som Markdown, med de egenskaber, du vælger. Optagelse, transskribering og Capture kræver Vox.md Unlimited; berettigede konti får 7 dages gratis prøveperiode.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_a4dab2e250af">Optag noter med stemmen</a></p>
+        <p>Generatoren ovenfor virker fuldt ud uden appen.</p>
+      </section>
+
+      <h2 id="troubleshooting">8. Fejlfinding</h2>
+      <ul>
+        <li><strong>Basen viser alle noter.</strong> Der er ikke angivet noget kildefilter. En base inkluderer som standard hele vaulten, så tilføj et <code>file.inFolder()</code> eller <code>file.hasTag()</code> -filter.</li>
+        <li><strong>En egenskabskolonne er tom.</strong> Navnet matcher ikke, heller ikke med hensyn til store og små bogstaver, eller noten har ikke den egenskab i sin frontmatter. Tjek notens Egenskaber og kolonnenavnet.</li>
+        <li><strong>YAML-fejl.</strong> Tjek indrykning, som bruger mellemrum, og anførselstegn. Et filter, der indeholder tekst, kræver indlejrede anførselstegn: <code>'status == "done"'</code>.</li>
+        <li><strong>En landkortvisning er tom.</strong> Landkortlayoutet kræver pluginet Maps ifølge visningssiden.</li>
+      </ul>
+
+      <h2 id="faq">9. Spørgsmål</h2>
+      <h3>Er Bases et kerneplugin?</h3>
+      <p>Ja. <a href="https://obsidian.md/help/bases" target="_blank" rel="noopener">Obsidian Help</a> siger: “Bases er et kerneplugin, der lader dig oprette databaselignende visninger af dine noter.”</p>
+      <h3>Bases eller Dataview?</h3>
+      <p>De er adskilte. Dataview er et community-plugin med sit eget forespørgselssprog; <a href="/da/blog/obsidian-dataview-query-builder/">Obsidian Dataview-forespørgselsbyggeren</a> bygger de forespørgsler og sammenligner de to. En base er YAML, som Obsidian selv læser, uden <code>from</code> -nøgle: du indsnævrer noter med filtre. Denne side sammenligner ikke deres funktioner nærmere.</p>
+      <h3>Kan jeg redigere YAML i hånden?</h3>
+      <p>Ja. En <code>.base</code> -fil er YAML-tekst, og syntakssiden dokumenterer nøglerne. Åbn den genererede fil i en vilkårlig editor, eller indsæt kodeblokken i en note, og rediger den dér.</p>
+      <h3>Uploader generatoren mine data?</h3>
+      <p>Nej. Et script på denne side bygger YAML på din enhed, og siden laver ingen netværksanmodninger. Genindlæsning rydder alt.</p>
+
+      <nav class="toc" aria-label="Relaterede guider" id="related"><div class="toc-title">Fortsæt din opsætning</div><ul>
+        <li><a href="/da/blog/obsidian-properties-generator/">Obsidian-egenskabsgenerator og -tjekker</a></li>
+        <li><a href="/da/blog/obsidian-daily-note-template/">generatoren til skabeloner til daglige Obsidian-noter</a></li>
+        <li><a href="/da/blog/obsidian-callout-generator/">Obsidian callout-generatoren</a></li>
+        <li><a href="/da/blog/markdown-table-maker/">Markdown-tabelgeneratoren</a></li>
+        <li><a href="/da/blog/voice-notes-to-obsidian-iphone/">Stemmenoter til Obsidian på iPhone</a></li>
+      </ul></nav>
+<style>
+.bg-tool:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.bg-tool [hidden], #bg-embed[hidden], #bg-issues-wrap[hidden] { display: none; }
+.bg-wide { grid-column: 1 / -1; min-width: 0; }
+.mt-output-head[hidden], .bg-output[hidden] { display: none; }
+.bg-tool input[type="text"], .bg-tool textarea, .bg-tool select { font: inherit; font-family: var(--font-mono); font-size: 16px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; width: 100%; box-sizing: border-box; min-height: 44px; }
+.bg-tool textarea { resize: vertical; min-height: 90px; }
+.bg-tool input:focus-visible, .bg-tool textarea:focus-visible, .bg-tool select:focus-visible, .bg-output:focus-visible, .bg-tool button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.bg-tool .mt-option { min-height: 44px; }
+.bg-tool .mt-option input { width: 22px; height: 22px; }
+.bg-tool button, .mt-actions button { font: inherit; font-size: 15px; min-height: 44px; padding: 0 18px; cursor: pointer; }
+.bg-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 8px 0; align-items: end; }
+.bg-row > * { min-width: 0; }
+.bg-view { border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; margin: 0 0 12px; background: var(--card); }
+.bg-view-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.bg-output { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 32rem; overflow: auto; }
+.bg-issues-error { font-weight: 700; }
+</style>
+<script>
+/* Obsidian Bases generator. Runs locally: no network requests. */
+(function () {
+  var VIEW_TYPES = ['table', 'cards', 'list', 'map', 'kanban'];
+  var SUMMARIES = ['Average', 'Min', 'Max', 'Sum', 'Range', 'Median', 'Stddev', 'Earliest', 'Latest', 'Checked', 'Unchecked', 'Empty', 'Filled', 'Unique'];
+  var OPS = ['==', '!=', '>', '<', '>=', '<='];
+  var KINDS = ['hasTag', 'inFolder', 'hasLink', 'ext', 'prop'];
+
+  function q1(s) { return "'" + String(s).replace(/'/g, "''") + "'"; }
+  function q2(s) { return '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'; }
+  function needsQuote(s) { return /^[\s\-?:,\[\]{}#&*!|>'"%@`]/.test(s) || /: | #|:$|\s$/.test(s) || s === ''; }
+  function plain(s) { return needsQuote(s) ? q1(s) : s; }
+  function key(s) { return /^[A-Za-z_][\w.\-]*$/.test(s) ? s : q1(s); }
+  function bare(s) { return String(s || '').trim(); }
+  function unwrap(s) {
+    s = bare(s);
+    var m = /^(["'])(.*)\1$/.exec(s);
+    return m ? m[2] : s;
+  }
+  function lines(text) { return String(text || '').split(/\r?\n|,/).map(bare).filter(Boolean); }
+
+  /* Turn a typed value into an expression operand. */
+  function operand(value, issues) {
+    var v = bare(value);
+    if (/^-?\d+(\.\d+)?$/.test(v) || /^(true|false|null)$/.test(v)) return v;
+    if (/^(["']).*\1$/.test(v) && v.length > 1) return q2(v.slice(1, -1));
+    if (/^[A-Za-z_]\w*\(/.test(v) || /^(this|formula|note|file)\./.test(v)) return v;
+    if (/\s/.test(v)) issues.push({ level: 'info', code: 'i-space', fill: { value: v } });
+    return q2(v);
+  }
+
+  function filterStatement(row, issues) {
+    var a = bare(row.a);
+    if (row.kind === 'raw') return a ? (/"/.test(a) && !/^[\w.]+\(.*\)$/.test(a) ? q1(a) : plain(a)) : null;
+    if (row.kind === 'prop') {
+      var v = bare(row.b);
+      if (!a || !v) { issues.push({ level: 'warn', code: 'i-empty-value' }); return null; }
+      var op = OPS.indexOf(row.op) !== -1 ? row.op : '==';
+      return q1(a + ' ' + op + ' ' + operand(v, issues));
+    }
+    if (!a) { issues.push({ level: 'warn', code: 'i-empty-value' }); return null; }
+    if (row.kind === 'ext') return q1('file.ext == ' + q2(unwrap(a).replace(/^\./, '')));
+    if (row.kind === 'hasLink' && /^this\./.test(a)) return 'file.hasLink(' + a + ')';
+    if (row.kind === 'hasTag') a = unwrap(a).replace(/^#/, '');
+    else a = unwrap(a);
+    var out = 'file.' + row.kind + '(' + q2(a) + ')';
+    return plain(out);
+  }
+
+  function filterBlock(mode, rows, indent, issues) {
+    var items = [];
+    (rows || []).forEach(function (r) { var s = filterStatement(r, issues); if (s) items.push(s); });
+    if (!items.length) return null;
+    var m = mode === 'or' || mode === 'not' ? mode : 'and';
+    var pad = new Array(indent + 1).join(' ');
+    var out = [pad + m + ':'];
+    items.forEach(function (s) { out.push(pad + '  - ' + s); });
+    return out;
+  }
+
+  function viewFilterRows(text) {
+    return String(text || '').split(/\r?\n/).map(bare).filter(Boolean);
+  }
+
+  /* state -> { yaml, output, issues, filename, embed, embedView } */
+  function build(state) {
+    state = state || {};
+    var issues = [];
+    var out = [];
+    var gl = filterBlock(state.mode, state.filters, 2, issues);
+    if (gl) { out.push('filters:'); out = out.concat(gl); }
+    else issues.push({ level: 'info', code: 'i-no-filter' });
+
+    var formulas = (state.formulas || []).filter(function (f) { return bare(f.name) || bare(f.expr); });
+    var seen = {};
+    var fl = [];
+    formulas.forEach(function (f) {
+      var name = bare(f.name), expr = bare(f.expr);
+      if (!/^[A-Za-z_]\w*$/.test(name)) { issues.push({ level: 'error', code: 'i-formula-name', fill: { name: name || '(empty)' } }); return; }
+      if (seen[name]) issues.push({ level: 'error', code: 'i-formula-dup', fill: { name: name } });
+      seen[name] = true;
+      if (!expr) { issues.push({ level: 'warn', code: 'i-formula-empty', fill: { name: name } }); return; }
+      if (new RegExp('formula\\.' + name + '(?![\\w])').test(expr)) issues.push({ level: 'error', code: 'i-formula-self', fill: { name: name } });
+      fl.push('  ' + key(name) + ': ' + q1(expr));
+    });
+    if (fl.length) { out.push('formulas:'); out = out.concat(fl); }
+
+    var pl = [];
+    (state.props || []).forEach(function (p) {
+      if (!bare(p.name) || !bare(p.display)) return;
+      pl.push('  ' + key(bare(p.name)) + ':');
+      pl.push('    displayName: ' + q2(bare(p.display)));
+    });
+    if (pl.length) { out.push('properties:'); out = out.concat(pl); }
+
+    var views = state.views || [];
+    if (!views.length) issues.push({ level: 'error', code: 'i-no-views' });
+    else out.push('views:');
+    views.forEach(function (v, i) {
+      var n = i + 1;
+      var type = VIEW_TYPES.indexOf(v.type) !== -1 ? v.type : 'table';
+      var name = bare(v.name);
+      if (!name) issues.push({ level: 'error', code: 'i-view-name', fill: { n: n } });
+      if (type === 'map') issues.push({ level: 'info', code: 'i-map' });
+      if (type === 'kanban') issues.push({ level: 'info', code: 'i-kanban' });
+      out.push('  - type: ' + type);
+      out.push('    name: ' + q2(name));
+      var limit = parseInt(v.limit, 10);
+      if (limit > 0) out.push('    limit: ' + limit);
+      var order = lines(v.order);
+      var group = bare(v.group);
+      if (group) {
+        out.push('    groupBy:');
+        out.push('      property: ' + plain(group));
+        out.push('      direction: ' + (v.dir === 'DESC' ? 'DESC' : 'ASC'));
+        if (order.length && order.indexOf(group) === -1) issues.push({ level: 'warn', code: 'i-group-order', fill: { name: group, n: n } });
+      }
+      var vf = filterBlock('and', viewFilterRows(v.filters).map(function (s) { return { kind: 'raw', a: s }; }), 6, []);
+      if (vf) { out.push('    filters:'); out = out.concat(vf); }
+      if (order.length) {
+        out.push('    order:');
+        order.forEach(function (o) {
+          if (/\s/.test(o) && !/^(["']).*\1$/.test(o)) issues.push({ level: 'warn', code: 'i-order-space', fill: { name: o } });
+          out.push('      - ' + plain(o));
+        });
+      }
+      var sl = [];
+      (v.summaries || []).forEach(function (s) {
+        var p = bare(s.prop), fn = bare(s.fn);
+        if (!p || !fn) return;
+        if (SUMMARIES.indexOf(fn) === -1) { issues.push({ level: 'error', code: 'i-summary-bad', fill: { name: fn } }); return; }
+        sl.push('      ' + key(p) + ': ' + fn);
+      });
+      if (sl.length) { out.push('    summaries:'); out = out.concat(sl); }
+    });
+
+    var yaml = out.join('\n');
+    var file = bare(state.basename).replace(/[\\\/:*?"<>|#^\[\]]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Base';
+    var first = views.length ? bare(views[0].name) : '';
+    return {
+      yaml: yaml,
+      output: state.output === 'block' ? '```base\n' + yaml + '\n```' : yaml,
+      issues: issues,
+      file: file,
+      filename: file + '.base',
+      embed: '![[' + file + '.base]]',
+      embedView: first ? '![[' + file + '.base#' + first.replace(/[#^\[\]|]/g, ' ').replace(/\s+/g, ' ').trim() + ']]' : ''
+    };
+  }
+
+  function F(kind, a, op, b) { return { kind: kind, a: a || '', op: op || '==', b: b || '' }; }
+  function V(type, name, order, extra) {
+    var v = { type: type, name: name, order: order.join('\n'), limit: '', group: '', dir: 'ASC', filters: '', summaries: [] };
+    Object.keys(extra || {}).forEach(function (k) { v[k] = extra[k]; });
+    return v;
+  }
+  var PRESETS = {
+    reading: { name: 'Reading list', state: { mode: 'and', basename: 'Reading list', output: 'base', formulas: [],
+      filters: [F('inFolder', 'Reading'), F('prop', 'status', '==', 'to read')],
+      props: [{ name: 'status', display: 'Status' }],
+      views: [V('cards', 'Reading list', ['file.name', 'status'])] } },
+    projects: { name: 'Projects by status', state: { mode: 'and', basename: 'Projects', output: 'base', formulas: [],
+      filters: [F('hasTag', 'project')],
+      props: [{ name: 'status', display: 'Status' }],
+      views: [V('table', 'Projects by status', ['file.name', 'status', 'file.mtime'], { group: 'status' })] } },
+    week: { name: 'Tag, modified this week', state: { mode: 'and', basename: 'This week', output: 'base', formulas: [], props: [],
+      filters: [F('hasTag', 'project'), F('prop', 'file.mtime', '>', 'now() - "1 week"')],
+      views: [V('table', 'Modified this week', ['file.name', 'file.mtime'])] } },
+    backlinks: { name: 'Backlinks of this note', state: { mode: 'and', basename: 'Backlinks', output: 'base', formulas: [], props: [],
+      filters: [F('hasLink', 'this.file')],
+      views: [V('table', 'Backlinks', ['file.name', 'file.folder'])] } },
+    voice: { name: 'Voice notes (Vox.md)', state: { mode: 'and', basename: 'Voice notes', output: 'base', formulas: [], props: [],
+      filters: [F('inFolder', 'Vox'), F('hasTag', 'voice')],
+      views: [V('table', 'Voice notes', ['file.ctime', 'file.name', 'file.tags'])] } }
+  };
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  if (typeof window !== 'undefined') {
+    window.voxBases = { build: build, presets: PRESETS, summaries: SUMMARIES, viewTypes: VIEW_TYPES };
+  }
+
+  var form = document.getElementById('bg-tool');
+  if (!form) return;
+  var state = clone(PRESETS.projects.state);
+  var statusEl = document.getElementById('bg-status');
+
+  function message(name, fill) {
+    var el = document.querySelector('#bg-messages [data-message="' + name + '"]');
+    var text = el ? el.textContent : name;
+    if (fill) Object.keys(fill).forEach(function (k) { text = text.split('{' + k + '}').join(fill[k]); });
+    return text;
+  }
+  function say(text) {
+    statusEl.textContent = '';
+    window.setTimeout(function () { statusEl.textContent = text; }, 30);
+  }
+
+  function el(tag, attrs, children) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { e.appendChild(c); });
+    return e;
+  }
+  function input(obj, prop, label, extra) {
+    var i = el('input', Object.assign({ type: 'text', 'aria-label': label, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off' }, extra || {}));
+    i.value = obj[prop] || '';
+    i.addEventListener('input', function () { obj[prop] = i.value; render(); });
+    return i;
+  }
+  function select(obj, prop, label, values, labels) {
+    var s = el('select', { 'aria-label': label });
+    values.forEach(function (v, i) { s.appendChild(el('option', { value: v, text: labels ? labels[i] : v })); });
+    s.value = obj[prop];
+    s.addEventListener('change', function () { obj[prop] = s.value; render(); });
+    return s;
+  }
+  function removeBtn(list, i, label) {
+    var b = el('button', { type: 'button', class: 'btn-secondary', text: label || message('remove') });
+    b.addEventListener('click', function () { list.splice(i, 1); rebuild(); });
+    return b;
+  }
+
+  var KIND_LABELS = ['file.hasTag("…")', 'file.inFolder("…")', 'file.hasLink("…")', 'file.ext == "…"'];
+
+  function filterRow(list, i) {
+    var r = list[i];
+    var kinds = el('select', { 'aria-label': message('l-kind') });
+    KINDS.forEach(function (k, n) { kinds.appendChild(el('option', { value: k, text: n < 4 ? KIND_LABELS[n] : message('k-prop') })); });
+    kinds.value = r.kind;
+    kinds.addEventListener('change', function () { r.kind = kinds.value; rebuild(); });
+    var row = el('div', { class: 'bg-row' }, [kinds]);
+    row.appendChild(input(r, 'a', message(r.kind === 'prop' ? 'l-prop' : 'l-arg')));
+    if (r.kind === 'prop') {
+      row.appendChild(select(r, 'op', message('l-op'), OPS));
+      row.appendChild(input(r, 'b', message('l-value')));
+    }
+    row.appendChild(removeBtn(list, i));
+    return row;
+  }
+
+  function fillRows(container, list, make) {
+    container.textContent = '';
+    list.forEach(function (_, i) { container.appendChild(make(list, i)); });
+  }
+
+  function viewBlock(i) {
+    var v = state.views[i];
+    var box = el('fieldset', { class: 'bg-view' }, [el('legend', { text: message('view-title', { n: i + 1 }) })]);
+    var grid = el('div', { class: 'bg-view-grid' });
+    function field(label, control) {
+      var l = el('label', { class: 'mt-field', text: label + ' ' });
+      l.appendChild(control);
+      grid.appendChild(l);
+    }
+    field(message('l-vtype'), select(v, 'type', message('l-vtype'), VIEW_TYPES));
+    field(message('l-vname'), input(v, 'name', message('l-vname')));
+    var order = el('textarea', { 'aria-label': message('l-vorder'), rows: '4', spellcheck: 'false', autocapitalize: 'off' });
+    order.value = v.order;
+    order.addEventListener('input', function () { v.order = order.value; render(); });
+    field(message('l-vorder'), order);
+    field(message('l-vlimit'), input(v, 'limit', message('l-vlimit'), { inputmode: 'numeric' }));
+    field(message('l-vgroup'), input(v, 'group', message('l-vgroup')));
+    field(message('l-vdir'), select(v, 'dir', message('l-vdir'), ['ASC', 'DESC']));
+    var vf = el('textarea', { 'aria-label': message('l-vfilters'), rows: '3', spellcheck: 'false', autocapitalize: 'off' });
+    vf.value = v.filters;
+    vf.addEventListener('input', function () { v.filters = vf.value; render(); });
+    field(message('l-vfilters'), vf);
+    box.appendChild(grid);
+    box.appendChild(el('p', { class: 'mt-hint', text: message('l-vsum') }));
+    var sums = el('div');
+    fillRows(sums, v.summaries, function (list, n) {
+      var s = list[n];
+      var row = el('div', { class: 'bg-row' }, [input(s, 'prop', message('l-sprop')), select(s, 'fn', message('l-sfn'), SUMMARIES), removeBtn(list, n)]);
+      return row;
+    });
+    box.appendChild(sums);
+    var add = el('button', { type: 'button', class: 'btn-secondary', text: message('add-summary') });
+    add.addEventListener('click', function () { v.summaries.push({ prop: '', fn: 'Sum' }); rebuild(); });
+    box.appendChild(el('div', { class: 'mt-actions' }, [add]));
+    var rm = removeBtn(state.views, i, message('remove-view'));
+    box.appendChild(el('div', { class: 'mt-actions' }, [rm]));
+    return box;
+  }
+
+  function rebuild() {
+    document.getElementById('bg-mode').value = state.mode;
+    form.elements.basename.value = state.basename;
+    form.elements.output.value = state.output;
+    fillRows(document.getElementById('bg-filter-rows'), state.filters, filterRow);
+    fillRows(document.getElementById('bg-formula-rows'), state.formulas, function (list, i) {
+      return el('div', { class: 'bg-row' }, [input(list[i], 'name', message('l-fname')), input(list[i], 'expr', message('l-fexpr')), removeBtn(list, i)]);
+    });
+    fillRows(document.getElementById('bg-prop-rows'), state.props, function (list, i) {
+      return el('div', { class: 'bg-row' }, [input(list[i], 'name', message('l-pname')), input(list[i], 'display', message('l-pdisplay')), removeBtn(list, i)]);
+    });
+    var views = document.getElementById('bg-views');
+    views.textContent = '';
+    state.views.forEach(function (_, i) { views.appendChild(viewBlock(i)); });
+    render();
+  }
+
+  var code = document.getElementById('bg-output-code');
+  function render() {
+    var r = build(state);
+    code.textContent = r.output;
+    document.getElementById('bg-output').hidden = false;
+    document.getElementById('bg-output-head').hidden = false;
+    document.getElementById('bg-download').hidden = state.output === 'block';
+    var embed = document.getElementById('bg-embed');
+    embed.hidden = false;
+    document.getElementById('bg-embed-code').textContent = r.embed + (r.embedView ? '\n' + r.embedView : '');
+    var list = document.getElementById('bg-issues');
+    list.textContent = '';
+    var seen = {};
+    var items = r.issues.length ? r.issues : [{ level: 'info', code: 'i-ok' }];
+    items.forEach(function (it) {
+      var text = message(it.code, it.fill);
+      if (seen[text]) return;
+      seen[text] = true;
+      list.appendChild(el('li', { class: 'bg-issues-' + it.level, text: text }));
+    });
+    document.getElementById('bg-issues-wrap').hidden = false;
+    return r;
+  }
+
+  var presetBox = document.getElementById('bg-presets');
+  Object.keys(PRESETS).forEach(function (k) {
+    var b = el('button', { type: 'button', class: 'btn-secondary', text: PRESETS[k].name });
+    b.addEventListener('click', function () {
+      state = clone(PRESETS[k].state);
+      rebuild();
+      say(message('preset-loaded', { name: PRESETS[k].name }));
+    });
+    presetBox.appendChild(b);
+  });
+  document.getElementById('bg-add-filter').addEventListener('click', function () { state.filters.push(F('hasTag', '')); rebuild(); });
+  document.getElementById('bg-add-formula').addEventListener('click', function () { state.formulas.push({ name: '', expr: '' }); rebuild(); });
+  document.getElementById('bg-add-prop').addEventListener('click', function () { state.props.push({ name: '', display: '' }); rebuild(); });
+  document.getElementById('bg-add-view').addEventListener('click', function () { state.views.push(V('table', '', ['file.name'])); rebuild(); });
+  document.getElementById('bg-mode').addEventListener('change', function (e) { state.mode = e.target.value; render(); });
+  form.elements.basename.addEventListener('input', function (e) { state.basename = e.target.value; render(); });
+  Array.prototype.forEach.call(form.elements.output, function (r) {
+    r.addEventListener('change', function () { state.output = form.elements.output.value; render(); });
+  });
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+
+  document.getElementById('bg-copy').addEventListener('click', function () {
+    var text = code.textContent;
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      say(message(ok ? 'copied' : 'copy-failed'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+  document.getElementById('bg-download').addEventListener('click', function () {
+    var r = build(state);
+    var blob = new Blob([r.yaml + '\n'], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = r.filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say(message('downloaded', { file: r.filename }));
+  });
+
+  document.getElementById('bg-nojs').hidden = true;
+  form.hidden = false;
+  rebuild();
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/da/">Forside</a></li>
+        <li><a href="/da/docs/">Dokumentation</a></li>
+        <li><a href="/da/blog/">Guider</a></li>
+        <li><a href="/da/compare/">Sammenlign</a></li>
+        <li><a href="/da/privacy">Privatliv</a></li>
+        <li><a href="/da/terms">Vilkår</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_a4dab2e250af">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Hurtig optagelse til lokale noter · Ingen upload af indhold.</div>
+    </div>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/obsidian-bases-generator/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-bases-generator/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-bases-generator/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-bases-generator/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/obsidian-bases-generator/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-bases-generator/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-bases-generator/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/obsidian-bases-generator/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-bases-generator/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-bases-generator/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-bases-generator/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-bases-generator/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-bases-generator/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-bases-generator/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-bases-generator/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-bases-generator/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-bases-generator/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-bases-generator/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-bases-generator/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-bases-generator/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-bases-generator/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-bases-generator/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-bases-generator/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-bases-generator/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-bases-generator/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

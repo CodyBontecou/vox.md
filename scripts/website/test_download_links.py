@@ -7,6 +7,7 @@ from download_links import decorate_html, destination, load_config
 
 
 APP_URL = "https://apps.apple.com/us/app/voxboard/id6758967337"
+PLAY_URL = "https://play.google.com/store/apps/details?id=md.vox.android"
 
 
 class DownloadLinkTests(unittest.TestCase):
@@ -53,6 +54,22 @@ class DownloadLinkTests(unittest.TestCase):
                     APP_URL.replace("apps.apple.com", "example.com")):
             html = f'<a href="{url}">Link</a>'
             self.assertEqual(decorate_html(html, "/", self.config), html)
+
+    def test_google_play_links_use_the_configured_url_without_a_campaign(self):
+        self.config["google_play_url"] = PLAY_URL
+        self.validate(self.config)
+        html = f'<a href="{PLAY_URL}&amp;hl=en_US">Google Play</a>'
+        output = decorate_html(html, "/", self.config)
+        self.assertEqual(output, f'<a href="{PLAY_URL.replace("&", "&amp;")}">Google Play</a>')
+        self.assertEqual(decorate_html(output, "/", self.config), output)
+        other = f'<a href="{PLAY_URL.replace("md.vox.android", "com.example")}">Other</a>'
+        self.assertEqual(decorate_html(other, "/", self.config), other)
+
+    def test_wrong_google_play_url_is_rejected(self):
+        for url in (PLAY_URL.replace("md.vox.android", "com.example"), PLAY_URL + "&hl=en",
+                    PLAY_URL.replace("https:", "http:")):
+            with self.assertRaisesRegex(ValueError, "google_play_url"):
+                self.validate(dict(self.config, google_play_url=url))
 
     def test_missing_page_campaign_is_an_error(self):
         with self.assertRaisesRegex(ValueError, "campaign mapping"):

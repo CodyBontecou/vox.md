@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="fi" dir="ltr" data-search-section="Osio" data-search-guide="Opas" data-search-empty="Ei osumia haulle ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SRT- ja VTT-muunnin tekstiksi tai Markdowniksi | Vox.md</title>
+  <meta name="description" content="Ilmainen selaimessa toimiva .srt- ja .vtt-tekstitystiedostojen muunnin. Saat pelkän tekstin ilman aikakoodeja, Markdownin lihavoiduilla puhujavuoroilla Obsidianille tai muunnat SRT:n VTT:ksi ja VTT:n SRT:ksi. Mitään ei lähetetä.">
+  <link rel="canonical" href="https://vox.isolated.tech/fi/blog/srt-vtt-to-text-markdown/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentaatio kielimalleille">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="SRT- ja VTT-muunnin tekstiksi tai Markdowniksi">
+  <meta property="og:description" content="Ilmainen selaimessa toimiva .srt- ja .vtt-tekstitystiedostojen muunnin. Saat pelkän tekstin ilman aikakoodeja, Markdownin lihavoiduilla puhujavuoroilla Obsidianille tai muunnat SRT:n VTT:ksi ja VTT:n SRT:ksi. Mitään ei lähetetä.">
+  <meta property="og:url" content="https://vox.isolated.tech/fi/blog/srt-vtt-to-text-markdown/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-11-23">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SRT- ja VTT-muunnin tekstiksi tai Markdowniksi">
+  <meta name="twitter:description" content="Ilmainen selaimessa toimiva .srt- ja .vtt-tekstitystiedostojen muunnin. Saat pelkän tekstin ilman aikakoodeja, Markdownin lihavoiduilla puhujavuoroilla Obsidianille tai muunnat SRT:n VTT:ksi ja VTT:n SRT:ksi. Mitään ei lähetetä.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "SRT- ja VTT-muunnin tekstiksi tai Markdowniksi",
+  "description": "Ilmainen selaimessa toimiva .srt- ja .vtt-tekstitystiedostojen muunnin. Saat pelkän tekstin ilman aikakoodeja, Markdownin lihavoiduilla puhujavuoroilla Obsidianille tai muunnat SRT:n VTT:ksi ja VTT:n SRT:ksi. Mitään ei lähetetä.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-11-23",
+  "dateModified": "2026-11-23",
+  "mainEntityOfPage": "https://vox.isolated.tech/fi/blog/srt-vtt-to-text-markdown/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "fi",
+  "name": "SRT- ja VTT-muunnin tekstiksi tai Markdowniksi | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/fi/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Oppaat",
+      "item": "https://vox.isolated.tech/fi/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "SRT- ja VTT-muunnin tekstiksi tai Markdowniksi",
+      "item": "https://vox.isolated.tech/fi/blog/srt-vtt-to-text-markdown/"
+    }
+  ],
+  "inLanguage": "fi",
+  "name": "SRT- ja VTT-muunnin tekstiksi tai Markdowniksi | Vox.md",
+  "description": "Ilmainen selaimessa toimiva .srt- ja .vtt-tekstitystiedostojen muunnin. Saat pelkän tekstin ilman aikakoodeja, Markdownin lihavoiduilla puhujavuoroilla Obsidianille tai muunnat SRT:n VTT:ksi ja VTT:n SRT:ksi. Mitään ei lähetetä."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/srt-vtt-to-text-markdown/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/srt-vtt-to-text-markdown/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Siirry oppaaseen</a>
+<nav aria-label="Ensisijainen navigaatio">
+  <div class="nav-inner">
+    <a href="/fi/" class="logo" aria-label="Vox.md-etusivu">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/fi/#how">Näin se toimii</a></li>
+      <li><a href="/fi/docs/">Dokumentaatio</a></li>
+      <li><a href="/fi/blog/">Oppaat</a></li>
+      <li><a href="/fi/compare/">Vertaa</a></li>
+      <li><a href="/fi/privacy">Yksityisyys</a></li>
+      <li><a href="/fi/terms">Ehdot</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_fi_4a73ac82f5c3">Lataa Vox.md</a>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/srt-vtt-to-text-markdown/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/srt-vtt-to-text-markdown/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/srt-vtt-to-text-markdown/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/srt-vtt-to-text-markdown/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/srt-vtt-to-text-markdown/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/srt-vtt-to-text-markdown/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/srt-vtt-to-text-markdown/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/srt-vtt-to-text-markdown/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/srt-vtt-to-text-markdown/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/srt-vtt-to-text-markdown/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/srt-vtt-to-text-markdown/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/srt-vtt-to-text-markdown/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/srt-vtt-to-text-markdown/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/srt-vtt-to-text-markdown/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/srt-vtt-to-text-markdown/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/srt-vtt-to-text-markdown/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/srt-vtt-to-text-markdown/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/srt-vtt-to-text-markdown/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/srt-vtt-to-text-markdown/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/srt-vtt-to-text-markdown/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/srt-vtt-to-text-markdown/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/srt-vtt-to-text-markdown/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/srt-vtt-to-text-markdown/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/srt-vtt-to-text-markdown/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/srt-vtt-to-text-markdown/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Ilmainen työkalu</div>
+        <h1 class="hero-title">SRT- ja VTT-muunnin tekstiksi tai Markdowniksi</h1>
+        <p class="hero-subtitle">Liitä tai avaa tekstitystiedosto Zoomista, Microsoft Teamsista, YouTubesta tai litterointipalvelusta ja saat luettavaa tekstiä, Markdown-litteraatin tai toisen tekstitysmuodon. Tiedosto luetaan laitteellasi eikä sitä koskaan lähetetä.</p>
+      </div>
+      <aside class="meta-card" aria-label="Tietoa tästä oppaasta">
+        <dl>
+          <div><dt>Tekijä</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Päivitetty</dt><dd><time datetime="2026-11-23">23. marraskuuta 2026</time></dd></div>
+          <div><dt>Vaatii</dt><dd>Mikä tahansa moderni selain, mukaan lukien Safari iPhonella. Valinnainen: Obsidian Markdown-tulostetta varten ja Vox.md iPhonelle tai Macille, jos aloitat äänestä.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="SRT- ja VTT-muunnin tekstiksi tai Markdowniksi">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Lyhyt vastaus</div>
+        <p>Liitä tai avaa .srt- tai .vtt-tiedosto, valitse Pelkkä teksti tai Markdown ja kopioi tai lataa. Tiedosto pysyy laitteellasi.</p>
+      </div>
+      <p>Muunnin poistaa ilmaisunumerot ja aikakoodit, yhdistää rivit kappaleiksi ja muuttaa puhujien nimet lihavoiduiksi puhujavuoroiksi muistiinpanoa varten. Se muuntaa myös SRT:n VTT:ksi ja VTT:n SRT:ksi. Se lukee tiedoston selaimen FileReader-rajapinnalla, eikä tämä sivu tee verkkopyyntöjä, joten mitään liittämääsi tai avaamaasi ei lähetetä minnekään.</p>
+      <nav class="toc" aria-label="Tässä oppaassa"><div class="toc-title">Tässä oppaassa</div><ol>
+        <li><a href="#how-to-use">Käytä muunninta</a></li>
+        <li><a href="#srt-vs-vtt">SRT vs VTT: mitä ne ovat ja miten ne eroavat</a></li>
+        <li><a href="#zoom-teams-youtube">Mistä tiedoston saa: Zoom, Teams ja YouTube</a></li>
+        <li><a href="#markdown-obsidian">Laita litteraatti Obsidian-muistiinpanoon</a></li>
+        <li><a href="#skip-subtitles">Aloitus äänestä tekstitystiedoston sijaan</a></li>
+        <li><a href="#faq">Kysymykset</a></li>
+      </ol></nav>
+
+      <h2 id="how-to-use">1. Käytä muunninta</h2>
+      <ol>
+        <li><strong>Lisää tiedosto.</strong> Liitä sisältö ruutuun tai valitse <code>.srt</code>, <code>.vtt</code> tai <code>.txt</code> tiedosto. Työkalu tunnistaa muodon ja näyttää ilmaisujen määrän.</li>
+        <li><strong>Valitse tuloste.</strong> Pelkkä teksti, Markdown, SRT tai VTT.</li>
+        <li><strong>Säädä siivousasetuksia.</strong> Yhdistä rivit kappaleiksi, aloita uusi kappale tauon jälkeen, poista toistuvat rolling-rivit, poista tunnisteet ja säilytä tai pudota äänimerkinnät, kuten <code>[Music]</code>.</li>
+        <li><strong>Kopioi tai lataa.</strong> Lataus käyttää oikeaa päätettä: <code>.txt</code>, <code>.md</code>, <code>.srt</code> tai <code>.vtt</code>.</li>
+      </ol>
+      <p class="mt-nojs" id="sv-nojs">Muunnin tarvitsee JavaScriptin. Ilman sitä alla olevat selitykset toimivat silti viitteenä.</p>
+      <form class="sv-tool" id="sv-tool" aria-label="Tekstityksen muunnin" hidden>
+        <fieldset class="mt-group">
+          <legend>Syöte</legend>
+          <label class="mt-field" for="sv-file">Avaa tiedosto (.srt, .vtt tai .txt) <input type="file" id="sv-file" accept=".srt,.vtt,.txt,text/vtt,text/plain"></label>
+          <label class="mt-field" for="sv-input">Tai liitä tekstitysteksti <textarea id="sv-input" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="WEBVTT
+
+00:00:01.000 --&gt; 00:00:03.000
+Hello."></textarea></label>
+          <div class="mt-actions">
+            <button type="button" class="btn-secondary" id="sv-example">Lataa esimerkki</button>
+            <button type="button" class="btn-secondary" id="sv-clear">Tyhjennä</button>
+          </div>
+          <p class="mt-status sv-detected" id="sv-detected" role="status"></p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Tuloste</legend>
+          <label class="mt-option"><input type="radio" name="output" value="text" checked> <span>Pelkkä teksti</span></label>
+          <label class="mt-option"><input type="radio" name="output" value="md"> <span>Markdown</span></label>
+          <label class="mt-option"><input type="radio" name="output" value="srt"> <span>SRT-tiedosto</span></label>
+          <label class="mt-option"><input type="radio" name="output" value="vtt"> <span>VTT-tiedosto</span></label>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Siivoa</legend>
+          <label class="mt-option" data-show="text md"><input type="checkbox" name="merge" checked> <span>Yhdistä rivit kappaleiksi</span></label>
+          <label class="mt-field" data-show="text md" for="sv-gap">Uusi kappale tauon jälkeen (sekuntia, 0 = ei koskaan) <input type="number" id="sv-gap" name="gap" value="2" min="0" step="0.5" inputmode="decimal"></label>
+          <label class="mt-option"><input type="checkbox" name="strip" checked> <span>Poista tunnisteet, kuten &lt;i&gt;, &lt;b&gt;, &lt;c&gt; ja &lt;v&gt;</span></label>
+          <label class="mt-option"><input type="checkbox" name="dedupe"> <span>Poista toistuvat rolling-rivit</span></label>
+          <label class="mt-option"><input type="checkbox" name="dropsound"> <span>Pudota äänimerkit, kuten [Music]</span></label>
+        </fieldset>
+        <fieldset class="mt-group" data-show="text md">
+          <legend>Puhujat ja aikaleimat</legend>
+          <label class="mt-option"><input type="checkbox" name="names" checked> <span>Näytä puhujien nimet</span></label>
+          <label class="mt-option"><input type="checkbox" name="prefix" checked> <span>Lue rivin alussa oleva ”Nimi:” puhujana</span></label>
+          <label class="mt-option"><input type="checkbox" name="timestamps"> <span>Lisää [mm:ss]-aikaleima jokaiseen kappaleeseen</span></label>
+        </fieldset>
+        <fieldset class="mt-group" data-show="md">
+          <legend>Markdown-muistiinpano</legend>
+          <label class="mt-option"><input type="checkbox" name="heading" checked> <span>Lisää otsikko</span></label>
+          <label class="mt-option"><input type="checkbox" name="properties"> <span>Lisää Obsidian-ominaisuuksia</span></label>
+          <label class="mt-field" for="sv-title">Otsikko <input type="text" id="sv-title" name="title" placeholder="Litteraatti" autocomplete="off"></label>
+          <label class="mt-field" for="sv-date">Päivämäärä <input type="date" id="sv-date" name="date"></label>
+          <label class="mt-field" for="sv-source">Lähde <input type="text" id="sv-source" name="source" placeholder="Mistä tiedosto tuli" autocomplete="off"></label>
+          <label class="mt-field" for="sv-tags">Tunnisteet (pilkuilla erotettu) <input type="text" id="sv-tags" name="tags" value="transcript" autocomplete="off" autocapitalize="off"></label>
+        </fieldset>
+      </form>
+      <div class="mt-output-head" id="sv-output-head" hidden>
+        <h3 id="sv-output-title">Tulos</h3>
+        <div class="mt-actions">
+          <button type="button" class="btn-primary" id="sv-copy">Kopioi</button>
+          <button type="button" class="btn-secondary" id="sv-download">Lataa</button>
+        </div>
+      </div>
+      <p class="mt-status" id="sv-status" role="status"></p>
+      <p class="sv-error" id="sv-error" role="alert" hidden></p>
+      <pre class="guide-code sv-output" id="sv-output" aria-labelledby="sv-output-title" aria-live="polite" tabindex="0" hidden><code id="sv-output-code"></code></pre>
+      <div hidden id="sv-messages">
+        <span data-message="format-srt">SRT-tiedosto</span>
+        <span data-message="format-vtt">WebVTT-tiedosto</span>
+        <span data-message="detected">Tunnistettu {format}, {count} ilmaisua.</span>
+        <span data-message="detected-one">Tunnistettu {format}, 1 ilmaisu.</span>
+        <span data-message="waiting">Liitä tekstitystiedosto tai avaa sellainen nähdäksesi tuloksen.</span>
+        <span data-message="err-no-cues">Ilmaisuja ei löytynyt. Ilmaisussa on ajoitusrivi, kuten 00:00:01,000 --&gt; 00:00:04,000 (SRT) tai 00:00:01.000 --&gt; 00:00:04.000 (VTT). Tämä ei näytä SRT- tai VTT-tiedostolta.</span>
+        <span data-message="err-read">Tiedostoa ei voitu lukea. Yritä liittää sen teksti sen sijaan.</span>
+        <span data-message="err-empty-output">Siivousasetukset poistivat jokaisen ilmaisun. Poista yksi käytöstä nähdäksesi tekstiä.</span>
+        <span data-message="copied">Kopioitu leikepöydälle.</span>
+        <span data-message="copy-failed">Kopiointi epäonnistui. Valitse teksti ja kopioi se itse.</span>
+        <span data-message="downloaded">Ladattu {name}.</span>
+        <span data-message="loaded">Esimerkki ladattu.</span>
+        <span data-message="cleared">Tyhjennetty.</span>
+        <span data-message="title-text">Pelkkä teksti</span>
+        <span data-message="title-md">Markdown</span>
+        <span data-message="title-srt">SRT-tekstitykset</span>
+        <span data-message="title-vtt">VTT-tekstitykset</span>
+      </div>
+
+      <section class="cta" aria-labelledby="guide-cta-tool">
+        <h2 id="guide-cta-tool">Aloitatko sen sijaan tallenteesta?</h2>
+        <p>Vox.md litteroi iPhonellasi tai Macillasi ja tallentaa Markdownin Obsidianiin. Ei latausta, ei tekstitystiedostoa.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_4a73ac82f5c3">Lataa Vox.md ilmaiseksi</a></p>
+        <p>Yllä oleva muunnin toimii täysin ilman sovellusta.</p>
+      </section>
+
+      <h2 id="srt-vs-vtt">2. SRT vs VTT: mitä ne ovat ja miten ne eroavat</h2>
+      <p>Molemmat ovat pelkkää tekstiä sisältäviä tekstitysmuotoja: luettelo ilmaisuista, joilla kullakin on alkuaika, loppuaika ja jokin teksti. Kongressin kirjasto kuvaa <a href="https://www.loc.gov/preservation/digital/formats/fdd/fdd000569.shtml" target="_blank" rel="noopener">SubRip (SRT) -muoto</a> yksinkertaisena tekstimuotona, jossa jokaisella tekstityksellä on järjestysnumero, alku- ja loppuajat erotettuna <code>--&gt;</code>, yksi tai useampi tekstirivi ja tyhjä rivi. Sen aikakoodi on <code>hours:minutes:seconds,milliseconds</code>. W3C:n <a href="https://www.w3.org/TR/webvtt1/" target="_blank" rel="noopener">WebVTT-määrittely</a> määrittelee uudemman muodon, jota selaimet käyttävät tekstityksiin.</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th></th><th><code>.srt</code></th><th><code>.vtt</code></th></tr></thead>
+          <tbody>
+            <tr><td>Ensimmäinen rivi</td><td>Ensimmäisen ilmaisun numero</td><td><code>WEBVTT</code></td></tr>
+            <tr><td>Millisekuntierotin</td><td>Pilkku: <code>00:00:01,000</code></td><td>Jakso: <code>00:00:01.000</code></td></tr>
+            <tr><td>Tunnit</td><td>Kirjoitetaan aina</td><td>Valinnainen: <code>00:01.000</code> on sallittu</td></tr>
+            <tr><td>Ilmaisunumerot</td><td>Järjestysnumero jokaiselle ilmaisulle</td><td>Valinnainen tunniste</td></tr>
+            <tr><td>Ilmaisuasetukset</td><td>Ei mitään</td><td>Sijainti ja tasaus voivat seurata aikaleimaa, kuten <code>align:start</code></td></tr>
+            <tr><td>Puhuja</td><td>Ei vakiomerkintää; ihmiset kirjoittavat <code>Name:</code></td><td>Puheen kesto: <code>&lt;v Name&gt;text&lt;/v&gt;</code></td></tr>
+            <tr><td>Kommentit</td><td>Ei mitään</td><td><code>NOTE</code>, <code>STYLE</code> ja <code>REGION</code> lohkot</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Mitä muunnin tekee muotoa vaihtaessaan:</p>
+      <ul>
+        <li><strong>SRT:stä VTT:ksi:</strong> lisää <code>WEBVTT</code> otsikon ja muuttaa aikaleiman jokaisen pilkun pisteeksi.</li>
+        <li><strong>VTT:stä SRT:ksi:</strong> pudottaa otsikon, <code>NOTE</code>, <code>STYLE</code> ja <code>REGION</code> -lohkot ja ilmaisuasetukset, vaihtaa pisteet pilkuiksi ja numeroi ilmaisut uudelleen 1:stä alkaen. SRT:ssä ei ole puheen kestoa, joten <code>&lt;v Name&gt;text&lt;/v&gt;</code> muuttuu muotoon <code>Name: text</code>.</li>
+        <li><strong>Tekstikoodaus:</strong> Kongressin kirjasto toteaa, että SRT:llä ei ole merkistökoodausstandardia ja jäsentimien on tunnistettava se. Muunnin lukee tiedostot UTF-8-muodossa. Jos aksenttikirjaimet näyttävät väärin, avaa tiedosto tekstieditorissa ja tallenna se ensin UTF-8-muodossa.</li>
+      </ul>
+
+      <h2 id="zoom-teams-youtube">3. Mistä tiedoston saa: Zoom, Teams ja YouTube</h2>
+      <p>Tarkista kunkin toimittajan sivu tilauksesi ja asetuksesi osalta, koska ylläpitäjät ja tilityypit muuttavat sitä, mitä voit ladata.</p>
+      <h3>Zoomin pilvitallenteet</h3>
+      <p>Zoomin tukiartikkeli <a href="https://support.zoom.com/hc/en/article?id=zm_kb&amp;sysparm_article=KB0064927" target="_blank" rel="noopener">äänen litteroinnista pilvitallenteille</a> sanoo, että kun litteraatti on käsitelty, se ilmestyy erillisenä VTT-tiedostona tallenteen kanssa. Se koskee pilvitallenteita, ja äänen litteroinnin on oltava niille käytössä. Tallenteen tuottamat tiedostomuodot on listattu kohdassa <a href="https://support.zoom.com/hc/en/article?id=zm_kb&amp;sysparm_article=KB0064394" target="_blank" rel="noopener">Zoomin opas tallennustiedostomuotoihin</a>.</p>
+      <h3>Microsoft Teamsin litteraatit</h3>
+      <p><a href="https://support.microsoft.com/en-us/teams/meetings/start-stop-and-download-live-transcripts-in-microsoft-teams-meetings" target="_blank" rel="noopener">Microsoftin tukiartikkeli Teams-litteraattien lataamisesta</a> sanoo, että oletuksena järjestäjät ja apujärjestäjät voivat ladata litteraatin muodossa <code>.docx</code> tai <code>.vtt</code> tiedosto, ja että IT-ylläpitäjäsi käytännöt voivat muuttaa sitä, kuka sen saa ladata. Valitse <code>.vtt</code> ja avaa se täällä. Korjataksesi virheet ennen muuntamista katso <a href="https://support.microsoft.com/en-us/office/edit-or-delete-a-meeting-transcript-in-microsoft-teams-2f461386-e39a-4444-b9e2-5787da1da11b" target="_blank" rel="noopener">Microsoftin opas Teams-litteraatin muokkaamiseen</a>.</p>
+      <h3>YouTube-tekstitykset</h3>
+      <p>YouTuben ohjesivu <a href="https://support.google.com/youtube/answer/2734705" target="_blank" rel="noopener">tekstitysten muokkaamisesta ja poistamisesta</a> kuvaa tekstityskappaleen lataamista YouTube Studiosta omalla kanavallasi olevalle videolle. Se ei nimeä lataamisen tuottamaa tiedostomuotoa, joten liitä tai avaa tiedosto ja anna muuntimen tunnistaa se. YouTuben <a href="https://support.google.com/youtube/answer/2734698" target="_blank" rel="noopener">tuettujen tekstitystiedostotyyppien luettelo</a> sisältää SubRipin (.srt) ja WebVTT:n (.vtt).</p>
+      <p>Lataa vain tekstityksiä, joiden käyttöön sinulla on oikeus. Tämä sivu ei käsittele muiden ihmisten videoita.</p>
+
+      <h2 id="markdown-obsidian">4. Laita litteraatti Obsidian-muistiinpanoon</h2>
+      <ol>
+        <li><strong>Valitse Markdown.</strong> Puhujien nimistä tulee <code>**Name:**</code>, ja saman puhujan peräkkäiset ilmaisut yhdistyvät yhdeksi vuoroksi. Ota käyttöön <strong>Lisää [mm:ss]-aikaleima</strong> jos haluat myöhemmin löytää paikkasi tallenteesta.</li>
+        <li><strong>Ota Obsidian-ominaisuudet käyttöön</strong> lisätäksesi lohkon alkuun komennolla <code>title</code>, <code>date</code>, <code>source</code> ja <code>tags</code>. Se on kelvollista YAMLia, kirjoitettuna siten kuin <a href="/fi/blog/obsidian-properties-generator/">ominaisuuksien generaattori</a> kirjoittaa sen. Obsidian lukee kahden välissä olevat rivit <code>---</code> merkit muistiinpanon aivan alussa ominaisuuksina; katso <a href="https://obsidian.md/help/properties" target="_blank" rel="noopener">Obsidianin ohjesivu ominaisuuksista</a>.</li>
+        <li><strong>Liitä uuteen muistiinpanoon</strong> vaultissasi, esimerkiksi <code>Meetings</code> kansio. Jos lataat <code>.md</code> tiedosto, siirrä se vault-kansioon.</li>
+        <li><strong>Linkitä se palaverimuistiinpanoon.</strong> Rakenna muistiinpano työkalulla <a href="/fi/blog/obsidian-meeting-notes-template/">palaverimuistiinpanojen mallipohjan generaattori</a>, lisää sitten rivi, kuten <code>Transcript: [[Team sync transcript]]</code> siihen. Jos linkität ominaisuudesta, linkin on oltava lainausmerkeissä: <code>transcript: "[[Team sync transcript]]"</code>.</li>
+      </ol>
+      <p>Teksti suojataan niin, että merkit kuten <code>*</code>, <code>$</code> ja alussa oleva <code>#</code> eivät muutu muotoiluksi, matematiikaksi tai tunnisteiksi Obsidianissa. Puhujien nimet tulevat tiedostosta, joten tarkista ne ennen muistiinpanon jakamista.</p>
+      <p>Jos pidät muistiinpanossa myös taulukkoa, kuten puhujien tai päätösten luetteloa, <a href="/fi/blog/markdown-table-maker/">Markdown-taulukon luontityökalu</a> rakentaa sellaisen liitetyistä taulukkolaskennan soluista ja suojaa pystyviivat Obsidiania varten.</p>
+
+      <h2 id="skip-subtitles">5. Aloitus äänestä tekstitystiedoston sijaan</h2>
+      <p>Jos SRT tuli MacWhisperistä, katso miten se vertautuu kohdassa <a href="/fi/compare/macwhisper-alternative/">MacWhisper-vaihtoehto</a> opas. Jos sinulla on vain tallenne, et tarvitse tekstitystiedostoa lainkaan. Vox.md litteroi laitteella ja kirjoittaa Markdownin suoraan vaultiisi. Mukaan <a href="/fi/docs/#models">mallien dokumentaatio</a>, litterointi tapahtuu Apple-laitteella Apple Speechillä tuetulla iOS 26 -laitteella ja kielellä tai valinnaisella lataamallasi Whisper- tai Parakeet-mallilla; katso <a href="/fi/compare/whisper-vs-parakeet/">Whisper vai Parakeet</a> erosta. Puhujamerkinnät ovat valinnainen Route-vaihe nimeltä <strong>Identify Speakers</strong>, ja ne ovat nimettömiä ja parhaan arvauksen mukaisia.</p>
+      <ul>
+        <li><a href="/fi/blog/transcribe-audio-file-mac/">Litteroi äänitiedosto Macilla paikallisesti Markdowniksi</a></li>
+        <li><a href="/fi/blog/transcribe-meetings-mac-obsidian/">Litteroi Macin palaverit paikallisesti Obsidianiin</a></li>
+      </ul>
+      <p>Vox.md-dokumentaatio ei kuvaa SRT- tai VTT-tiedostojen tuontia tai vientiä, joten tämä muunnin on erillinen työkalu ja toimii ilman sovellusta. Ei tekstitystiedostoa? Voit <a href="/fi/blog/transcribe-video-to-text/">litteroi itse video</a> laitteellasi.</p>
+      <p>Tarkistaaksesi, kuinka nopeasti puhujat puhuivat, muunna tekstitykset pelkäksi tekstiksi täällä ja liitä sitten teksti ja videon pituus <a href="/fi/blog/speech-time-calculator/">puheajan laskuri</a>, joka jakaa sanat minuuteilla ja antaa sanat minuutissa.</p>
+
+      <h2 id="faq">6. Kysymykset</h2>
+      <h3>Lähettääkö tämä tiedostoni?</h3>
+      <p>Ei. Avaamasi tiedosto luetaan selaimessasi FileReader-rajapinnalla, ja liittämäsi tiedosto pysyy tekstikentässä. Muunnos on tämän sivun skripti, eikä sivu tee verkkopyyntöjä käytön aikana. Kun suljet tai lataat sivun uudelleen, teksti katoaa.</p>
+      <h3>Miksi rivit toistuvat?</h3>
+      <p>Automaattiset tekstitykset vierivät usein: jokainen uusi ilmaisu toistaa edellisen rivin ja lisää uuden, joten samat sanat näkyvät kahdesti tai kolmesti. Ota käyttöön <strong>Poista toistuvat rolling-rivit</strong>. Se poistaa rivin, joka on identtinen edellisen ilmaisun rivin kanssa. Jos puhuja todella sanoo saman rivin kahdesti peräkkäin, myös tämä toisto poistetaan, joten jätä valinta pois puhtaiden ihmisen tekemien tekstitysten kohdalla.</p>
+      <h3>Voinko säilyttää aikaleimat?</h3>
+      <p>Kyllä. Pelkällä tekstillä tai Markdownilla ota aikaleimavaihtoehto käyttöön, ja jokainen kappale alkaa ensimmäisen ilmaisunsa ajalla muodossa <code>[mm:ss]</code>, tai <code>[h:mm:ss]</code> yhden tunnin jälkeen. Jokaisen ilmaisun ajan osalta muunna sen sijaan SRT:ksi tai VTT:ksi.</p>
+      <h3>Miten muutan tekstin takaisin SRT:ksi?</h3>
+      <p>Tämä työkalu ei tee sitä. Pelkällä tekstillä ei ole ajoituksia, joten SRT tarvitsee työkalun, joka kohdistaa tekstin ääneen. SRT:n ja VTT:n välinen muunnos säilyttää ajoitukset, koska molemmat muodot sisältävät ne.</p>
+      <h3>Toimiiko se iPhonella?</h3>
+      <p>Kyllä. Se käyttää tavallisia lomakeohjaimia ja selaimen tiedostovalitsinta, ja se on kirjoitettu toimimaan Safarissa iPhonella. Kopiointi käyttää leikepöytää, kun Safari sallii sen, ja pyytää muuten valitsemaan tekstin.</p>
+
+      <nav class="toc" aria-label="Aiheeseen liittyvät oppaat" id="related"><div class="toc-title">Jatka</div><ul>
+        <li><a href="/fi/compare/macwhisper-alternative/">MacWhisper-vaihtoehto iPhonelle ja Obsidianille</a></li>
+        <li><a href="/fi/blog/obsidian-meeting-notes-template/">Obsidianin palaverimuistiinpanojen mallipohjan luontityökalu</a></li>
+        <li><a href="/fi/blog/obsidian-properties-generator/">Obsidianin ominaisuuksien generaattori ja tarkistin</a></li>
+        <li><a href="/fi/blog/transcribe-meetings-mac-obsidian/">Litteroi Macin palaverit paikallisesti Obsidianiin</a></li>
+        <li><a href="/fi/blog/transcribe-audio-file-mac/">Litteroi äänitiedosto Macilla</a></li>
+        <li><a href="/fi/compare/whisper-vs-parakeet/">Whisper vai Parakeet</a></li>
+        <li><a href="/fi/docs/#models">Puhemallit ja kielet</a></li>
+      </ul></nav>
+<style>
+.sv-tool:not([hidden]) { display: flex; flex-direction: column; gap: 16px; }
+.sv-tool [hidden] { display: none; }
+.sv-tool .mt-field input, .sv-tool .mt-field textarea { font: inherit; font-family: var(--font-mono); font-size: 16px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; width: 100%; box-sizing: border-box; min-height: 44px; }
+.sv-tool .mt-field textarea { resize: vertical; min-height: 160px; }
+.sv-tool .mt-field input[type="number"] { max-width: 8em; }
+.sv-tool input:focus-visible, .sv-tool textarea:focus-visible, .sv-output:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sv-tool .mt-option { min-height: 44px; }
+.sv-tool .mt-option input { width: 22px; height: 22px; }
+.sv-tool .mt-actions button, .sv-tool + .mt-output-head button, .mt-output-head .mt-actions button { font: inherit; font-size: 15px; min-height: 44px; padding: 0 18px; cursor: pointer; }
+.sv-detected { margin: 0; min-height: 1.5em; }
+.sv-error { margin: 0; padding: 12px 14px; background: var(--card); border: 1.5px solid var(--ink); border-radius: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.sv-error[hidden] { display: none; }
+.sv-output { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 28rem; overflow: auto; }
+.sv-tool input[type="file"] { font-size: 16px; padding: 8px 0; border: 0; min-height: 44px; }
+</style>
+<script>
+/* SRT and VTT converter. Runs locally: no network requests. */
+(function () {
+  var TIMING = /^\s*((?:\d+:)?\d{1,2}:\d{2}[.,]\d{1,3})\s*-->\s*((?:\d+:)?\d{1,2}:\d{2}[.,]\d{1,3})(?:\s+(.*))?\s*$/;
+  var TAGS = /<\/?[a-zA-Z][^>]*>|<\d{1,2}:\d{2}[:.\d]*>/g;
+  var VOICE = /<v(?:\.[^\s>]*)*(?:[ \t]+([^>]*))?>|<\/v>/g;
+  var PREFIX = /^(\p{Lu}[\p{L}\p{N}'’\-]*(?: [\p{L}\p{N}'’\-]+){0,3}):\s+(\S[\s\S]*)$/u;
+  var NUMERIC = /^[-+]?(\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?$/;
+  var TAG_BAD = /[^\p{L}\p{N}_\/-]/gu;
+
+  function pad(n, w) { var s = String(n); while (s.length < (w || 2)) s = '0' + s; return s; }
+  function parseTime(s) {
+    var m = /^(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})$/.exec(s);
+    var frac = (m[4] + '00').slice(0, 3);
+    return ((Number(m[1] || 0) * 60 + Number(m[2])) * 60 + Number(m[3])) * 1000 + Number(frac);
+  }
+  function stamp(ms, sep) {
+    var t = Math.max(0, Math.round(ms));
+    var h = Math.floor(t / 3600000), m = Math.floor(t / 60000) % 60, s = Math.floor(t / 1000) % 60;
+    return pad(h) + ':' + pad(m) + ':' + pad(s) + sep + pad(t % 1000, 3);
+  }
+  function clock(ms) {
+    var total = Math.floor(ms / 1000), h = Math.floor(total / 3600), m = Math.floor(total / 60) % 60, s = total % 60;
+    return h > 0 ? h + ':' + pad(m) + ':' + pad(s) : pad(m) + ':' + pad(s);
+  }
+
+  /* Parse SRT or WebVTT. Returns {ok, format, cues} or {ok: false, error}. */
+  function parse(input) {
+    var text = String(input || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    if (!text.trim()) return { ok: false, error: 'empty' };
+    var lines = text.split('\n');
+    var header = /^\s*WEBVTT(?:[ \t\n]|$)/.test(text);
+    var cues = [], cur = null, comma = false;
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      var m = TIMING.exec(line);
+      if (m) {
+        var id = '';
+        if (cur) {
+          var last = cur.lines[cur.lines.length - 1];
+          if (cur.lines.length > 1 && /^\s*\d+\s*$/.test(last)) { id = last.trim(); cur.lines.pop(); }
+        } else if (i > 0 && lines[i - 1].trim() !== '') {
+          id = lines[i - 1].trim();
+        }
+        if (/,/.test(m[1] + m[2])) comma = true;
+        cur = { start: parseTime(m[1]), end: parseTime(m[2]), settings: (m[3] || '').trim(), id: id, lines: [] };
+        cues.push(cur);
+      } else if (cur) {
+        if (line.trim() === '') cur = null; else cur.lines.push(line.trim());
+      }
+    }
+    if (!cues.length) return { ok: false, error: 'no-cues' };
+    var format = header ? 'vtt' : (comma ? 'srt' : 'vtt');
+    if (format === 'srt') cues.forEach(function (c) { c.id = ''; c.settings = ''; });
+    return { ok: true, format: format, cues: cues };
+  }
+
+  function plain(t) { return t.replace(TAGS, ''); }
+  function decode(s) {
+    return s.replace(/&nbsp;/g, ' ').replace(/&lrm;|&rlm;/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, '&');
+  }
+
+  /* One entry per line segment: {speaker, text}. A <v Name> span can run across lines. */
+  function entriesOf(lines) {
+    var out = [], speaker = null;
+    lines.forEach(function (line) {
+      var last = 0, m;
+      VOICE.lastIndex = 0;
+      function push(t) { t = t.trim(); if (t) out.push({ speaker: speaker, text: t }); }
+      while ((m = VOICE.exec(line))) {
+        push(line.slice(last, m.index));
+        speaker = m[0] === '</v>' ? null : ((m[1] || '').trim() || null);
+        last = VOICE.lastIndex;
+      }
+      push(line.slice(last));
+    });
+    return out;
+  }
+
+  function dropSound(t) {
+    var u = t.replace(/\[[^\]]*\]/g, '');
+    var p = plain(u).trim();
+    return /^\(.*\)$/.test(p) || /[♪♫]/.test(p) ? '' : u;
+  }
+
+  /* Apply clean-up (sound cues, rolling duplicates) and return cues with entries. */
+  function prepare(cues, o) {
+    var out = [], prev = {};
+    cues.forEach(function (c) {
+      var entries = entriesOf(c.lines);
+      if (o.dropSound) entries.forEach(function (e) { e.text = dropSound(e.text); });
+      entries = entries.filter(function (e) { return plain(e.text).trim() !== ''; });
+      var keys = {};
+      entries.forEach(function (e) { keys[(e.speaker || '') + '|' + plain(e.text).replace(/\s+/g, ' ').trim()] = true; });
+      var kept = o.dedupe ? entries.filter(function (e) { return !prev[(e.speaker || '') + '|' + plain(e.text).replace(/\s+/g, ' ').trim()]; }) : entries;
+      if (o.dedupe && entries.length) prev = keys;
+      if (!kept.length) {
+        if (entries.length && out.length) out[out.length - 1].end = Math.max(out[out.length - 1].end, c.end);
+        return;
+      }
+      out.push({ start: c.start, end: c.end, id: c.id, settings: c.settings, entries: kept });
+    });
+    return out;
+  }
+
+  function cueBody(cue, vtt, strip) {
+    var groups = [];
+    cue.entries.forEach(function (e) {
+      var g = groups[groups.length - 1];
+      if (g && g.speaker === e.speaker) g.lines.push(e.text); else groups.push({ speaker: e.speaker, lines: [e.text] });
+    });
+    return groups.map(function (g) {
+      var ls = g.lines.map(function (l) { return strip ? plain(l).trim() : l; });
+      if (!g.speaker) return ls.join('\n');
+      if (vtt && !strip) return '<v ' + g.speaker + '>' + ls.join('\n') + '</v>';
+      return g.speaker + ': ' + ls.join('\n');
+    }).join('\n').replace(/-->/g, '--&gt;');
+  }
+  function toSrt(cues, strip) {
+    return cues.map(function (c, i) {
+      return (i + 1) + '\n' + stamp(c.start, ',') + ' --> ' + stamp(c.end, ',') + '\n' + cueBody(c, false, strip);
+    }).join('\n\n') + '\n';
+  }
+  function toVtt(cues, strip) {
+    return 'WEBVTT\n\n' + cues.map(function (c) {
+      return (c.id ? c.id.replace(/-->/g, '--&gt;') + '\n' : '') + stamp(c.start, '.') + ' --> ' + stamp(c.end, '.') + (c.settings ? ' ' + c.settings : '') + '\n' + cueBody(c, true, strip);
+    }).join('\n\n') + '\n';
+  }
+
+  /* Text and Markdown. */
+  function turnsOf(cues, o) {
+    var items = [];
+    cues.forEach(function (c) {
+      c.entries.forEach(function (e) {
+        var t = decode(plain(e.text)).replace(/\s+/g, ' ').trim();
+        if (t) items.push({ speaker: e.speaker ? decode(plain(e.speaker)).trim() : null, text: t, start: c.start, end: c.end });
+      });
+    });
+    if (o.prefix) {
+      var found = items.filter(function (it) { return !it.speaker && PREFIX.test(it.text); });
+      if (found.length >= 2) found.forEach(function (it) { var m = PREFIX.exec(it.text); it.speaker = m[1]; it.text = m[2]; });
+    }
+    var turns = [], t = null, gap = (o.gap || 0) * 1000;
+    items.forEach(function (it) {
+      var sp = it.speaker || (t ? t.speaker : null);
+      if (!t || sp !== t.speaker) { t = { speaker: sp, paras: [] }; turns.push(t); }
+      var p = t.paras[t.paras.length - 1];
+      if (!p || !o.merge || (gap > 0 && it.start - p.end >= gap)) {
+        t.paras.push({ start: it.start, end: it.end, text: it.text });
+      } else {
+        p.text += ' ' + it.text;
+        p.end = Math.max(p.end, it.end);
+      }
+    });
+    return turns;
+  }
+  function escMd(s) {
+    return s.replace(/[\\*`<$]/g, '\\$&')
+      .replace(/(^|[^\p{L}\p{N}])_/gu, '$1\\_').replace(/_([^\p{L}\p{N}]|$)/gu, '\\_$1')
+      .replace(/(^|\s)#(?=\S)/g, '$1\\#');
+  }
+  function escLead(s) {
+    return s.replace(/^(\d+)([.)])/, '$1\\$2').replace(/^([#>+\-])/, '\\$1');
+  }
+  function renderTurns(turns, o, md) {
+    return turns.map(function (t) {
+      return t.paras.map(function (p, i) {
+        var pre = '';
+        if (o.timestamps) pre += '[' + clock(p.start) + '] ';
+        if (i === 0 && t.speaker && o.names) pre += md ? '**' + escMd(t.speaker) + ':** ' : t.speaker + ': ';
+        var body = md ? escMd(p.text) : p.text;
+        if (md && !pre) body = escLead(body);
+        return pre + body;
+      }).join(o.merge ? '\n\n' : '\n');
+    }).join('\n\n');
+  }
+
+  function needsQuote(s) {
+    if (s === '') return false;
+    if (/^\[\[/.test(s)) return true;
+    if (/^[#\[\]{}*&!%@`'"|>?,]/.test(s)) return true;
+    if (/^[-:]( |$)/.test(s)) return true;
+    if (/:(\s|$)/.test(s) || /\s#/.test(s)) return true;
+    if (/^\s|\s$/.test(s)) return true;
+    if (/^(yes|no|true|false|null|on|off|y|n|~)$/i.test(s)) return true;
+    if (NUMERIC.test(s) || /^0x[0-9a-f]+$/i.test(s)) return true;
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return true;
+    return false;
+  }
+  function scalar(v) {
+    var s = String(v).replace(/[\r\n]+/g, ' ').trim();
+    return needsQuote(s) ? '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"' : s;
+  }
+  function cleanTag(value) {
+    var t = String(value).trim().replace(/^#+/, '').replace(/\s+/g, '-').replace(TAG_BAD, '').replace(/^\/+|\/+$/g, '');
+    return /[^\d\/_-]/.test(t) || /\p{L}/u.test(t) ? t : '';
+  }
+  function properties(o) {
+    var lines = ['---', 'title: ' + scalar(o.title)];
+    if (/^\d{4}-\d{2}-\d{2}$/.test(o.date || '')) lines.push('date: ' + o.date);
+    if (String(o.source || '').trim()) lines.push('source: ' + scalar(o.source));
+    var tags = String(o.tags || '').split(/[\r\n,]+/).map(cleanTag).filter(Boolean);
+    if (tags.length) { lines.push('tags:'); tags.forEach(function (t) { lines.push('  - ' + t); }); }
+    lines.push('---');
+    return lines.join('\n');
+  }
+
+  var EXT = { text: 'txt', md: 'md', srt: 'srt', vtt: 'vtt' };
+  var DEFAULTS = { output: 'text', merge: true, gap: 2, strip: true, dedupe: false, dropSound: false, names: true, prefix: true,
+    timestamps: false, heading: true, properties: false, title: '', date: '', source: '', tags: 'transcript' };
+
+  /* Convert input text. Returns {ok, format, count, output, ext} or {ok: false, error}. */
+  function convert(input, options) {
+    var o = {};
+    Object.keys(DEFAULTS).forEach(function (k) { o[k] = options && options[k] !== undefined ? options[k] : DEFAULTS[k]; });
+    var parsed = parse(input);
+    if (!parsed.ok) return parsed;
+    var cues = prepare(parsed.cues, o);
+    var result = { ok: true, format: parsed.format, count: parsed.cues.length, ext: EXT[o.output] || 'txt' };
+    if (!cues.length) { result.ok = false; result.error = 'empty-output'; return result; }
+    if (o.output === 'srt') result.output = toSrt(cues, o.strip);
+    else if (o.output === 'vtt') result.output = toVtt(cues, o.strip);
+    else {
+      var body = renderTurns(turnsOf(cues, o), o, o.output === 'md');
+      if (o.output === 'md') {
+        var title = String(o.title || '').trim() || 'Transcript';
+        var head = [];
+        if (o.properties) head.push(properties({ title: title, date: o.date, source: o.source, tags: o.tags }));
+        if (o.heading) head.push('# ' + title.replace(/^#+\s*/, ''));
+        head.push(body);
+        body = head.join('\n\n');
+      }
+      result.output = body + '\n';
+    }
+    return result;
+  }
+
+  var SAMPLE = [
+    'WEBVTT', '',
+    'NOTE Invented example for the converter. Not a real meeting.', '',
+    '1', '00:00:01.000 --> 00:00:04.200 align:start position:10%',
+    '<v Host>Welcome, everyone. Today we are planning</v>', '',
+    '2', '00:00:04.200 --> 00:00:06.500',
+    '<v Host>the spring newsletter.</v>', '',
+    '3', '00:00:07.000 --> 00:00:10.000',
+    '<v Guest>I can draft the <i>intro</i> by Friday.</v>', '',
+    '4', '00:00:10.000 --> 00:00:12.000',
+    '[Music]', '',
+    '5', '00:00:15.500 --> 00:00:19.000',
+    '<v Host>Great. Please share it in the team notes.</v>', '',
+    '6', '00:00:19.500 --> 00:00:21.000',
+    '<v Guest>Will do.</v>', ''
+  ].join('\n');
+
+  if (typeof window !== 'undefined') window.voxSubtitles = { parse: parse, convert: convert, sample: SAMPLE, cleanTag: cleanTag };
+
+  var form = document.getElementById('sv-tool');
+  if (!form) return;
+  var input = document.getElementById('sv-input');
+  var fileInput = document.getElementById('sv-file');
+  var detected = document.getElementById('sv-detected');
+  var status = document.getElementById('sv-status');
+  var errorEl = document.getElementById('sv-error');
+  var head = document.getElementById('sv-output-head');
+  var pre = document.getElementById('sv-output');
+  var code = document.getElementById('sv-output-code');
+  var title = document.getElementById('sv-output-title');
+  var baseName = 'transcript';
+  var last = null;
+
+  function message(name, params) {
+    var el = document.querySelector('#sv-messages [data-message="' + name + '"]');
+    var text = el ? el.textContent : '';
+    Object.keys(params || {}).forEach(function (k) { text = text.split('{' + k + '}').join(params[k]); });
+    return text;
+  }
+  function say(text) { status.textContent = text; }
+  function checked(name) { return form.elements[name].checked; }
+  function read() {
+    var output = 'text';
+    Array.prototype.forEach.call(form.elements.output, function (r) { if (r.checked) output = r.value; });
+    return { output: output, merge: checked('merge'), gap: Math.max(0, parseFloat(form.elements.gap.value) || 0), strip: checked('strip'),
+      dedupe: checked('dedupe'), dropSound: checked('dropsound'), names: checked('names'), prefix: checked('prefix'),
+      timestamps: checked('timestamps'), heading: checked('heading'), properties: checked('properties'),
+      title: form.elements.title.value, date: form.elements.date.value, source: form.elements.source.value, tags: form.elements.tags.value };
+  }
+  function toggle(o) {
+    Array.prototype.forEach.call(form.querySelectorAll('[data-show]'), function (el) {
+      el.hidden = el.getAttribute('data-show').split(' ').indexOf(o.output) === -1;
+    });
+    form.elements.gap.disabled = !o.merge;
+  }
+  function show(el, on) { el.hidden = !on; }
+
+  function update() {
+    var o = read();
+    toggle(o);
+    last = null;
+    say('');
+    show(errorEl, false); show(pre, false); show(head, false);
+    if (!input.value.trim()) { detected.textContent = message('waiting'); return; }
+    var r = convert(input.value, o);
+    if (r.format) {
+      detected.textContent = r.count === 1 ? message('detected-one', { format: message('format-' + r.format) })
+        : message('detected', { format: message('format-' + r.format), count: r.count });
+    } else detected.textContent = '';
+    if (!r.ok) {
+      errorEl.textContent = message('err-' + r.error);
+      show(errorEl, true);
+      return;
+    }
+    last = r;
+    code.textContent = r.output;
+    title.textContent = message('title-' + o.output);
+    show(pre, true); show(head, true);
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+
+  fileInput.addEventListener('change', function () {
+    var file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      baseName = file.name.replace(/\.[^.]*$/, '') || 'transcript';
+      if (!form.elements.title.value) form.elements.title.value = baseName;
+      input.value = String(reader.result || '');
+      update();
+    };
+    reader.onerror = function () {
+      show(errorEl, true); show(pre, false); show(head, false);
+      errorEl.textContent = message('err-read');
+    };
+    reader.readAsText(file);
+  });
+  document.getElementById('sv-example').addEventListener('click', function () {
+    input.value = SAMPLE; baseName = 'example'; fileInput.value = '';
+    update(); say(message('loaded'));
+  });
+  document.getElementById('sv-clear').addEventListener('click', function () {
+    input.value = ''; baseName = 'transcript'; fileInput.value = '';
+    update(); say(message('cleared'));
+  });
+
+  document.getElementById('sv-copy').addEventListener('click', function () {
+    if (!last) return;
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      say(message(ok ? 'copied' : 'copy-failed'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(last.output).then(function () { say(message('copied')); }, fallback);
+    } else fallback();
+  });
+  document.getElementById('sv-download').addEventListener('click', function () {
+    if (!last) return;
+    var name = baseName + '.' + last.ext;
+    var blob = new Blob([last.output], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say(message('downloaded', { name: name }));
+  });
+
+  var today = new Date();
+  form.elements.date.value = today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate());
+  document.getElementById('sv-nojs').hidden = true;
+  form.hidden = false;
+  update();
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/fi/">Etusivu</a></li>
+        <li><a href="/fi/docs/">Dokumentaatio</a></li>
+        <li><a href="/fi/blog/">Oppaat</a></li>
+        <li><a href="/fi/compare/">Vertaa</a></li>
+        <li><a href="/fi/privacy">Yksityisyys</a></li>
+        <li><a href="/fi/terms">Ehdot</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Tuki</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_4a73ac82f5c3">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Pikatallennus paikallisille muistiinpanoille · Ei sisällön lähetyksiä.</div>
+    </div>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/srt-vtt-to-text-markdown/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/srt-vtt-to-text-markdown/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/srt-vtt-to-text-markdown/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/srt-vtt-to-text-markdown/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/srt-vtt-to-text-markdown/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/srt-vtt-to-text-markdown/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/srt-vtt-to-text-markdown/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/srt-vtt-to-text-markdown/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/srt-vtt-to-text-markdown/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/srt-vtt-to-text-markdown/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/srt-vtt-to-text-markdown/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/srt-vtt-to-text-markdown/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/srt-vtt-to-text-markdown/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/srt-vtt-to-text-markdown/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/srt-vtt-to-text-markdown/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/srt-vtt-to-text-markdown/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/srt-vtt-to-text-markdown/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/srt-vtt-to-text-markdown/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/srt-vtt-to-text-markdown/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/srt-vtt-to-text-markdown/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/srt-vtt-to-text-markdown/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/srt-vtt-to-text-markdown/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/srt-vtt-to-text-markdown/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/srt-vtt-to-text-markdown/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/srt-vtt-to-text-markdown/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

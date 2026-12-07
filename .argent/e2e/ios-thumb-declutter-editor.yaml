@@ -1,13 +1,17 @@
 # Issue #254: the thumb layout's editor gets the whole screen. No header above
 # the note: "New note" / "Editing <note>" and the idle "Saves as you go" pill
-# are gone, the raw/formatted toggle (Aa) is the first rail button, and the
-# file name sits just above the bottom row with the save state beside it
-# while it is saving or saved.
-# Covers: an open note at rest (no mode line, path line + Saved, Aa in the
-# rail), toggling Aa to raw and back, and New note (blank: no idle pill; the
-# Meeting Notes route appends, so "Appending to" stays).
+# are gone, and the raw/formatted toggle (Aa) is the first rail button.
+# #403: the file name and "Saved" go too; the path line comes back only when
+# it says something the screen doesn't, such as "Appending to <note>".
+# Covers: an open note at rest (no mode line, no path line, no Saved, Aa in
+# the rail), toggling Aa to raw and back, and New note (blank: no idle pill;
+# the Meeting Notes route appends, so "Appending to" and the path line show).
+# The rest-state `hidden` checks on capture_route_path / live_note_status have
+# no `visible` check before them in this test: both ids are shown later in the
+# run (capture_route_path) or in the classic layout (ios-route-side-rail), so
+# the selectors are known to resolve.
 #
-# Prerequisites: iOS simulator (iPhone 17 layout) with a DEBUG build of Vox.md
+# Prerequisites: iOS simulator (iPhone 18 Pro Max layout) with a DEBUG build of Vox.md
 #   (bontecou.Voxboard) installed and microphone permission granted
 #   (`xcrun simctl privacy <udid> grant microphone bontecou.Voxboard`).
 #   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault, appends
@@ -29,7 +33,7 @@ requires:
 steps:
   - echo: Launch Vox.md (DEBUG) with the demo vault, thumb layout, rail on the
       right. Expect the open note with no mode line, Aa first in the rail and
-      the path line with Saved at the bottom
+      no path line or Saved status (#403)
   - launch:
       native: bontecou.Voxboard
       ios:
@@ -53,14 +57,19 @@ steps:
       timeoutMs: 20000
   - tool: await-ui-element
     args:
-      condition: text
+      condition: visible
       selector:
-        identifier: live_note_status
-      expectedText: Saved
+        identifier: capture_markdown_mode
       timeoutMs: 20000
   - tool: await-ui-element
     args:
-      condition: visible
+      condition: hidden
+      selector:
+        identifier: live_note_status
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
       selector:
         identifier: capture_route_path
       timeoutMs: 5000
@@ -80,10 +89,11 @@ steps:
   - await: { idle: true }
   - echo: Tap Aa in the rail. Expect raw Markdown, then tap again for formatted
   # Aa (capture_markdown_mode), first rail button: frame
-  # (0.868,0.112,0.114,0.053) on iPhone 17.
+  # (0.88,0.209,0.105,0.048) on iPhone 18 Pro Max (re-measured for #403: the
+  # rail keeps its captions and rests just above Speak).
   - tap:
-      x: 0.925
-      y: 0.138
+      x: 0.932
+      y: 0.233
   - tool: await-ui-element
     args:
       condition: text
@@ -93,8 +103,8 @@ steps:
       timeoutMs: 3000
   # Aa (capture_markdown_mode): same frame as above.
   - tap:
-      x: 0.925
-      y: 0.138
+      x: 0.932
+      y: 0.233
   - tool: await-ui-element
     args:
       condition: text
@@ -118,10 +128,11 @@ steps:
       selector:
         identifier: capture_play_note_recording
       timeoutMs: 3000
-  # New note (capture_new_note): frame (0.868,0.522,0.114,0.053) on iPhone 17.
+  # New note (capture_new_note): frame (0.88,0.583,0.105,0.048) on iPhone 18
+  # Pro Max.
   - tap:
-      x: 0.925
-      y: 0.548
+      x: 0.932
+      y: 0.607
   - tool: await-ui-element
     args:
       condition: hidden

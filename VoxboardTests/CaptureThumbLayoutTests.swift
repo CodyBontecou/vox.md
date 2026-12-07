@@ -105,21 +105,17 @@ final class CaptureThumbLayoutTests: XCTestCase {
         XCTAssertTrue(QuickCaptureView.pathLineShowsLiveNoteStatus(.idle, usesThumbLayout: false))
     }
 
-    /// The rail measures the routes whole before it lets them scroll (#239).
-    func testRoutesContentHeightCountsEveryTileAndTheName() {
-        let tile = CaptureThumbRail.tileHitHeight
-        let name = CaptureThumbRail.selectedNameHeight
-        XCTAssertEqual(CaptureThumbRail.routesContentHeight(routeCount: 4, showsRouteName: true), 4 * tile + name)
-        XCTAssertEqual(CaptureThumbRail.routesContentHeight(routeCount: 4, showsRouteName: false), 4 * tile)
-    }
-
-    /// Short of room, the routes scroll in a window of whole tiles, largest
-    /// first (#239).
-    func testRouteWindowsAreWholeTilesLargestFirst() {
-        XCTAssertEqual(CaptureThumbRail.routeWindowSizes(routeCount: 4), [3, 2, 1])
-        XCTAssertEqual(CaptureThumbRail.routeWindowSizes(routeCount: 2), [1])
-        XCTAssertEqual(CaptureThumbRail.routeWindowSizes(routeCount: 1), [])
-        XCTAssertEqual(CaptureThumbRail.routeWindowSizes(routeCount: 0), [])
+    /// The thumb layout drops the file name and "Saved" (#403); the line
+    /// returns for a new note's Save button (#303) or a stuck save.
+    func testThumbPathLineShowsOnlyWhenItNeedsAction() {
+        XCTAssertFalse(QuickCaptureView.thumbShowsPathLine(status: .idle, needsSaveNow: false))
+        XCTAssertFalse(QuickCaptureView.thumbShowsPathLine(status: .saving, needsSaveNow: false))
+        XCTAssertFalse(QuickCaptureView.thumbShowsPathLine(status: .saved, needsSaveNow: false))
+        XCTAssertTrue(QuickCaptureView.thumbShowsPathLine(status: .idle, needsSaveNow: true))
+        XCTAssertTrue(QuickCaptureView.thumbShowsPathLine(status: .unreachable, needsSaveNow: false))
+        XCTAssertTrue(QuickCaptureView.thumbShowsPathLine(status: .missing, needsSaveNow: false))
+        XCTAssertTrue(QuickCaptureView.thumbShowsPathLine(status: .failed("disk full"), needsSaveNow: false))
+        XCTAssertTrue(QuickCaptureView.thumbShowsPathLine(status: .idle, needsSaveNow: false, isAppending: true))
     }
 
     /// #239: a route tile cut by the scroll window, or a tile drawn over the
@@ -162,24 +158,94 @@ final class CaptureThumbLayoutTests: XCTestCase {
         )
     }
 
-    /// #236 on #252: the whole bottom bar scrolls as one strip. Speak keeps
-    /// the outer corner under the rail, and the rest mirrors with the rail.
+    /// #280 on #236: Speak and Record new stay pinned in the thumb's corner
+    /// (#312) while the pins scroll, and "•••" holds the far end, away from
+    /// the thumb, with no divider (#403). The order mirrors with the rail.
     func testBottomBarStripOrderFollowsTheRail() {
         XCTAssertEqual(
             QuickCaptureView.thumbStripOrder(railIsTrailing: false),
-            [.speak, .recordNew, .hideKeyboard, .more, .divider, .pins]
+            [.speak, .recordNew, .pins, .more]
         )
         XCTAssertEqual(
             QuickCaptureView.thumbStripOrder(railIsTrailing: true),
-            [.pins, .divider, .more, .hideKeyboard, .recordNew, .speak]
+            [.more, .pins, .recordNew, .speak]
         )
         XCTAssertEqual(
             CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: true),
-            [.corner, .hideKeyboard, .more, .divider, .pins]
+            [.corner, .companion, .pins, .more]
         )
         XCTAssertEqual(
             CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: false),
-            [.pins, .divider, .more, .hideKeyboard, .corner]
+            [.more, .pins, .companion, .corner]
         )
+    }
+
+    /// #280, #312: only the pins scroll. Speak, Record new and "•••" stay
+    /// pinned at the ends, always on screen.
+    func testOnlyThePinsOfTheBottomBarScroll() {
+        let all: [CaptureEditorToolbar.WholeRowSlot] = [.corner, .companion, .pins, .more]
+        XCTAssertEqual(all.filter(CaptureEditorToolbar.wholeRowSlotScrolls), [.pins])
+    }
+
+    /// #312: every slot but the pins is fixed, one by one.
+    func testWholeRowSlotScrollsIsFalseExceptForPins() {
+        XCTAssertFalse(CaptureEditorToolbar.wholeRowSlotScrolls(.corner))
+        XCTAssertFalse(CaptureEditorToolbar.wholeRowSlotScrolls(.companion))
+        XCTAssertFalse(CaptureEditorToolbar.wholeRowSlotScrolls(.more))
+        XCTAssertTrue(CaptureEditorToolbar.wholeRowSlotScrolls(.pins))
+    }
+
+    /// #312: Speak and Record new live in the fixed corner, so nothing shows
+    /// up twice and they never ride in the scrolling slots.
+    func testPinnedCornerControlsNeverAppearInScrollingSlots() {
+        for railIsTrailing in [false, true] {
+            let order = QuickCaptureView.thumbStripOrder(railIsTrailing: railIsTrailing)
+            XCTAssertEqual(order.filter { $0 == .speak }.count, 1)
+            XCTAssertEqual(order.filter { $0 == .recordNew }.count, 1)
+            XCTAssertEqual(order.count, Set(order).count, "an item shows twice")
+
+            let placesLeading = QuickCaptureView.quickActionsPlaceControlsLeading(
+                usesThumbLayout: true, railIsTrailing: railIsTrailing
+            )
+            let slots = CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: placesLeading)
+            XCTAssertEqual(slots.count, Set(slots).count)
+            let scrolling = slots.filter(CaptureEditorToolbar.wholeRowSlotScrolls)
+            XCTAssertEqual(scrolling, [.pins])
+            XCTAssertFalse(scrolling.contains(.corner))
+            XCTAssertFalse(scrolling.contains(.companion))
+        }
+    }
+
+    /// "•••" holds the end away from the thumb, the corner the thumb's end,
+    /// for both rail sides, with the pins between them.
+    func testMorePlacementHoldsForBothRailSides() {
+        for placesLeading in [true, false] {
+            let slots = CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: placesLeading)
+            XCTAssertEqual(slots.count, 4)
+            XCTAssertEqual(slots.first, placesLeading ? .corner : .more)
+            XCTAssertEqual(slots.last, placesLeading ? .more : .corner)
+            let corner = slots.firstIndex(of: .corner)!
+            let companion = slots.firstIndex(of: .companion)!
+            let pins = slots.firstIndex(of: .pins)!
+            let more = slots.firstIndex(of: .more)!
+            // Pins sit between the pinned corner and "•••".
+            XCTAssertTrue(min(corner, more) < pins && pins < max(corner, more))
+            // Record new sits right beside Speak.
+            XCTAssertEqual(abs(corner - companion), 1)
+        }
+        XCTAssertEqual(QuickCaptureView.thumbStripOrder(railIsTrailing: false).last, .more)
+        XCTAssertEqual(QuickCaptureView.thumbStripOrder(railIsTrailing: true).first, .more)
+    }
+
+    /// #303: the rail comes down to the bottom bar, past the attachments and
+    /// path line, instead of stopping above them.
+    func testRailComesDownToTheBottomBar() {
+        // Bar starts 90pt above the canvas bottom: the rail stops 4pt above it.
+        XCTAssertEqual(QuickCaptureView.thumbRailBottomInset(canvasHeight: 500, floorY: 410), 94)
+        // Not measured yet: the rail keeps its old small inset.
+        XCTAssertEqual(QuickCaptureView.thumbRailBottomInset(canvasHeight: 500, floorY: nil), Geist.Spacing.one)
+        XCTAssertEqual(QuickCaptureView.thumbRailBottomInset(canvasHeight: 0, floorY: 410), Geist.Spacing.one)
+        // A floor below the canvas never pushes the rail past its bottom.
+        XCTAssertEqual(QuickCaptureView.thumbRailBottomInset(canvasHeight: 500, floorY: 520), Geist.Spacing.one)
     }
 }

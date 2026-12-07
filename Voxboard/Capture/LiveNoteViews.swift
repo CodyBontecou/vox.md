@@ -56,6 +56,36 @@ struct LiveNoteStatusPill: View {
     }
 }
 
+/// A new note that holds something but is not in the vault yet: writes it
+/// now (#303). Shown where the save pill goes; once written, the pill shows
+/// "Saving…" then "Saved" and edits autosave as usual.
+struct LiveNoteSaveNowButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: "square.and.arrow.down")
+                    .font(.system(size: 11, weight: .semibold))
+                Text("Save")
+                    .font(Geist.label(.caption).weight(.semibold))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(Geist.bg)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Geist.text, in: Capsule())
+            .fixedSize()
+            .frame(minHeight: 28)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Save note"))
+        .accessibilityHint(Text("Writes this note to its file now"))
+        .accessibilityIdentifier("live_note_save_now")
+    }
+}
+
 /// Problems with the open file, shown as a card under the path. Never a
 /// modal: dictation and typing keep working in every state.
 struct LiveNoteBanner: View {
@@ -65,8 +95,10 @@ struct LiveNoteBanner: View {
     var reconnect: () -> Void
     var recreate: () -> Void
 
+    @State private var dismissedStatus: LiveNoteStatus?
+
     var body: some View {
-        if let content {
+        if let content, dismissedStatus != status {
             VStack(alignment: .leading, spacing: Geist.Spacing.three) {
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: content.icon)
@@ -83,6 +115,19 @@ struct LiveNoteBanner: View {
                             .foregroundStyle(Geist.muted)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    Spacer(minLength: 0)
+                    Button {
+                        dismissedStatus = status
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(Geist.muted)
+                            .frame(width: 28, height: 28)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Dismiss")
+                    .accessibilityIdentifier("live_note_banner_dismiss")
                 }
                 actions
             }
@@ -91,7 +136,7 @@ struct LiveNoteBanner: View {
             .background(Geist.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .stroke(Geist.Palette.amber400, lineWidth: 1)
+                    .stroke(Geist.border, lineWidth: 1)
             )
             .accessibilityElement(children: .contain)
         }
@@ -208,7 +253,7 @@ struct LiveNoteClosedToast: View {
             Spacer(minLength: 4)
             Button("Reopen", action: reopen)
                 .font(Geist.label(.footnote))
-                .foregroundStyle(Color.white)
+                .foregroundStyle(Geist.bg)
                 .padding(.horizontal, 14)
                 .frame(height: 36)
                 .background(Geist.text, in: Capsule())

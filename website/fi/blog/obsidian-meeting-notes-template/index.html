@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="fi" dir="ltr" data-search-section="Osio" data-search-guide="Opas" data-search-empty="Ei osumia haulle ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidianin palaverimuistiinpanojen mallipohjan luontityökalu | Vox.md</title>
+  <meta name="description" content="Rakenna Obsidianin palaverimuistiinpanojen mallipohja selaimessasi. Valitse ominaisuudet ja osiot, mukaan lukien toimenpidekohteet tehtävinä, ja kopioi se Core Templatesille, Templaterille tai tavalliselle Markdownille.">
+  <link rel="canonical" href="https://vox.isolated.tech/fi/blog/obsidian-meeting-notes-template/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentaatio kielimalleille">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidianin palaverimuistiinpanojen mallipohjan luontityökalu">
+  <meta property="og:description" content="Rakenna Obsidianin palaverimuistiinpanojen mallipohja selaimessasi. Valitse ominaisuudet ja osiot, mukaan lukien toimenpidekohteet tehtävinä, ja kopioi se Core Templatesille, Templaterille tai tavalliselle Markdownille.">
+  <meta property="og:url" content="https://vox.isolated.tech/fi/blog/obsidian-meeting-notes-template/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-11-19">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidianin palaverimuistiinpanojen mallipohjan luontityökalu">
+  <meta name="twitter:description" content="Rakenna Obsidianin palaverimuistiinpanojen mallipohja selaimessasi. Valitse ominaisuudet ja osiot, mukaan lukien toimenpidekohteet tehtävinä, ja kopioi se Core Templatesille, Templaterille tai tavalliselle Markdownille.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidianin palaverimuistiinpanojen mallipohjan luontityökalu",
+  "description": "Rakenna Obsidianin palaverimuistiinpanojen mallipohja selaimessasi. Valitse ominaisuudet ja osiot, mukaan lukien toimenpidekohteet tehtävinä, ja kopioi se Core Templatesille, Templaterille tai tavalliselle Markdownille.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-11-19",
+  "dateModified": "2026-11-19",
+  "mainEntityOfPage": "https://vox.isolated.tech/fi/blog/obsidian-meeting-notes-template/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "fi",
+  "name": "Obsidianin palaverimuistiinpanojen mallipohjan luontityökalu | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/fi/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Oppaat",
+      "item": "https://vox.isolated.tech/fi/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidianin palaverimuistiinpanojen mallipohjan luontityökalu",
+      "item": "https://vox.isolated.tech/fi/blog/obsidian-meeting-notes-template/"
+    }
+  ],
+  "inLanguage": "fi",
+  "name": "Obsidianin palaverimuistiinpanojen mallipohjan luontityökalu | Vox.md",
+  "description": "Rakenna Obsidianin palaverimuistiinpanojen mallipohja selaimessasi. Valitse ominaisuudet ja osiot, mukaan lukien toimenpidekohteet tehtävinä, ja kopioi se Core Templatesille, Templaterille tai tavalliselle Markdownille."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-meeting-notes-template/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-meeting-notes-template/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Siirry oppaaseen</a>
+<nav aria-label="Ensisijainen navigaatio">
+  <div class="nav-inner">
+    <a href="/fi/" class="logo" aria-label="Vox.md-etusivu">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/fi/#how">Näin se toimii</a></li>
+      <li><a href="/fi/docs/">Dokumentaatio</a></li>
+      <li><a href="/fi/blog/">Oppaat</a></li>
+      <li><a href="/fi/compare/">Vertaa</a></li>
+      <li><a href="/fi/privacy">Yksityisyys</a></li>
+      <li><a href="/fi/terms">Ehdot</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_fi_f599543e8b13">Lataa Vox.md</a>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/obsidian-meeting-notes-template/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-meeting-notes-template/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-meeting-notes-template/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-meeting-notes-template/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-meeting-notes-template/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-meeting-notes-template/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-meeting-notes-template/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/obsidian-meeting-notes-template/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-meeting-notes-template/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-meeting-notes-template/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-meeting-notes-template/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-meeting-notes-template/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-meeting-notes-template/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-meeting-notes-template/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-meeting-notes-template/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-meeting-notes-template/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-meeting-notes-template/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-meeting-notes-template/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-meeting-notes-template/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-meeting-notes-template/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-meeting-notes-template/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-meeting-notes-template/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-meeting-notes-template/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-meeting-notes-template/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-meeting-notes-template/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Ilmainen työkalu</div>
+        <h1 class="hero-title">Obsidianin palaverimuistiinpanojen mallipohjan luontityökalu</h1>
+        <p class="hero-subtitle">Valitse haluamasi ominaisuudet ja osiot ja kopioi tai lataa käyttämäsi mallipohjajärjestelmän syntaksilla kirjoitettu mallipohja.</p>
+      </div>
+      <aside class="meta-card" aria-label="Tietoa tästä oppaasta">
+        <dl>
+          <div><dt>Tekijä</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Päivitetty</dt><dd><time datetime="2026-11-19">19. marraskuuta 2026</time></dd></div>
+          <div><dt>Vaatii</dt><dd>Obsidian (mikä tahansa alusta). Valinnainen: Vox.md iPhonelle, iPadille tai Macille muistiinpanojen täyttämiseen tallenteesta.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidianin palaverimuistiinpanojen mallipohjan luontityökalu">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Lyhyt vastaus</div>
+        <p>Tallenna tämä nimellä <code>Meeting.md</code> mallipohjakansioosi ja lisää se sitten uuteen muistiinpanoon Templates-laajennuksella. Se käyttää Core Templates -syntaksia, joten päivämäärä ja otsikko täyttyvät, kun lisäät sen.</p>
+      </div>
+      <pre class="guide-code" id="default-template"><code>---
+date: {{date:YYYY-MM-DD}}
+type: meeting
+attendees: []
+tags:
+  - meeting
+---
+# {{title}}
+
+## Agenda
+-&#32;
+
+## Notes
+
+
+## Decisions
+-&#32;
+
+## Action Items
+- [ ]&#32;
+</code></pre>
+      <p>Käytätkö Templateria tai haluatko eri osiot? Alla oleva generaattori kirjoittaa saman rakenteen ydinlaajennus Templatesille, Templaterille tai tavallisena Markdownina Vox.md:lle. Se toimii kokonaan tällä sivulla: mitään valitsemaasi ei lähetetä minnekään.</p>
+      <nav class="toc" aria-label="Tässä oppaassa"><div class="toc-title">Tässä oppaassa</div><ol>
+        <li><a href="#generator">Luo mallipohjasi</a></li>
+        <li><a href="#install">Lisää mallipohja Obsidianiin</a></li>
+        <li><a href="#one-note-per-meeting">Yksi muistiinpano per palaveri</a></li>
+        <li><a href="#action-items">Toimenpidekohteet ja seuranta</a></li>
+        <li><a href="#fill-automatically">Täytä muistiinpano tallenteesta</a></li>
+        <li><a href="#faq">Kysymykset</a></li>
+      </ol></nav>
+
+      <h2 id="generator">1. Luo mallipohjasi</h2>
+      <p class="mt-nojs" id="mt-nojs">Luontityökalu tarvitsee JavaScriptin. Ilman sitä yllä ja alla oleva oletusmallipohja toimii sellaisenaan.</p>
+      <form class="mt-tool" id="mt-tool" aria-label="Palaverimuistiinpanojen mallipohjan generaattori">
+        <fieldset class="mt-group">
+          <legend>Mallipohjajärjestelmä</legend>
+          <label class="mt-option"><input type="radio" name="system" value="core" checked> <span>Obsidianin ydinlaajennus Templates</span></label>
+          <label class="mt-option"><input type="radio" name="system" value="templater"> <span>Templater-yhteisölaajennus</span></label>
+          <label class="mt-option"><input type="radio" name="system" value="plain"> <span>Tavallinen Markdown Vox.md:lle tai mille tahansa sovellukselle</span></label>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Ominaisuudet (YAML-frontmatter)</legend>
+          <label class="mt-option"><input type="checkbox" name="prop" value="date" checked> <span>Päivämäärä</span></label>
+          <label class="mt-option"><input type="checkbox" name="prop" value="time"> <span>Aika</span></label>
+          <label class="mt-option"><input type="checkbox" name="prop" value="type" checked> <span><code>type: meeting</code></span></label>
+          <label class="mt-option"><input type="checkbox" name="prop" value="attendees" checked> <span>Osallistujat (luettelo)</span></label>
+          <label class="mt-option"><input type="checkbox" name="prop" value="project"> <span>Projekti (linkki muistiinpanoon)</span></label>
+          <label class="mt-option"><input type="checkbox" name="prop" value="tags" checked> <span>Tunnisteet</span></label>
+          <label class="mt-option"><input type="checkbox" name="prop" value="status"> <span>Status</span></label>
+          <label class="mt-field" for="mt-tag">Tunnisteen nimi <input type="text" id="mt-tag" name="tag" value="meeting" autocomplete="off" spellcheck="false"></label>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Osiot</legend>
+          <p class="mt-hint" id="mt-order-hint">Käytä Ylös- ja Alas-painikkeita järjestyksen muuttamiseen.</p>
+          <ol class="mt-sections" id="mt-sections" aria-describedby="mt-order-hint">
+            <li data-section="agenda"><label class="mt-option"><input type="checkbox" name="section" value="agenda" checked> <span>Esityslista</span></label></li>
+            <li data-section="attendees"><label class="mt-option"><input type="checkbox" name="section" value="attendees"> <span>Osallistujat</span></label></li>
+            <li data-section="notes"><label class="mt-option"><input type="checkbox" name="section" value="notes" checked> <span>Muistiinpanot</span></label></li>
+            <li data-section="decisions"><label class="mt-option"><input type="checkbox" name="section" value="decisions" checked> <span>Päätökset</span></label></li>
+            <li data-section="actions"><label class="mt-option"><input type="checkbox" name="section" value="actions" checked> <span>Toimenpidekohteet tehtävinä</span></label></li>
+            <li data-section="questions"><label class="mt-option"><input type="checkbox" name="section" value="questions"> <span>Kysymykset ja jatkokysymykset</span></label></li>
+            <li data-section="daily"><label class="mt-option"><input type="checkbox" name="section" value="daily"> <span>Linkki päivittäiseen muistiinpanoon</span></label></li>
+            <li data-section="transcript"><label class="mt-option"><input type="checkbox" name="section" value="transcript"> <span>Litteraatti (tyhjä otsikko tallenteelle)</span></label></li>
+          </ol>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Toimenpidekohteen tyyli</legend>
+          <label class="mt-option"><input type="radio" name="actions" value="plain" checked> <span>Tavallinen tehtävä</span></label>
+          <label class="mt-option"><input type="radio" name="actions" value="owner"> <span>Omistaja, tehtävä ja Tasks-laajennuksen eräpäivä (valinnainen)</span></label>
+        </fieldset>
+      </form>
+      <div class="mt-output-head">
+        <h3 id="mt-output-title">Mallipohjasi</h3>
+        <div class="mt-actions" id="mt-actions" hidden>
+          <button type="button" class="btn-primary" id="mt-copy">Kopioi</button>
+          <button type="button" class="btn-secondary" id="mt-download">Lataa .md</button>
+          <button type="button" class="btn-secondary" id="mt-reset">Nollaa</button>
+        </div>
+      </div>
+      <p class="mt-status" id="mt-status" role="status"></p>
+      <pre class="guide-code" id="mt-output" aria-labelledby="mt-output-title" aria-live="polite" tabindex="0"><code id="mt-output-code">---
+date: {{date:YYYY-MM-DD}}
+type: meeting
+attendees: []
+tags:
+  - meeting
+---
+# {{title}}
+
+## Agenda
+-&#32;
+
+## Notes
+
+
+## Decisions
+-&#32;
+
+## Action Items
+- [ ]&#32;
+</code></pre>
+      <div class="mt-notes">
+        <p data-system-note="core"><strong>Core Templates -laajennus:</strong> tallenna tiedosto mallipohjakansioosi ja lisää se komennolla <code>Templates: Insert template</code>. <code>{{title}}</code> muuttuu muistiinpanon nimeksi, ja päivämäärät käyttävät aaltosulkeissa olevia Moment.js-muotoja.</p>
+        <p data-system-note="templater" hidden><strong>Templater-laajennus:</strong> tallenna tiedosto Templaterin mallipohjakansioon ja lisää se komennolla <code>Templater: Open insert template modal</code>, tai käytä sitä kansiomallipohjana. Ydinlaajennus Templates ei suorita <code>&lt;% %&gt;</code> komennot.</p>
+        <p data-system-note="plain" hidden><strong>Tavallinen Markdown:</strong> otsikot ja kentät Vox.md-tunnisteilla yksittäisissä aaltosulkeissa. Obsidian jättää nämä tunnisteet sellaisenaan. Vox.md täyttää ne, kun Route käyttää tätä tiedostoa vaultin mallipohjanaan; katso <a href="#fill-automatically">täytä muistiinpano tallenteesta</a>.</p>
+        <p>Otsikot ja ominaisuuksien nimet pysyvät englanniksi, jotta ne vastaavat tämän sivun esimerkkejä. Nimeä ne uudelleen liittämisen jälkeen.</p>
+      </div>
+      <dl class="mt-filenames">
+        <div><dt>Ehdotettu tiedostonimi Obsidianissa</dt><dd><code>Meetings/YYYY-MM-DD HHmm Title.md</code></dd></div>
+        <div><dt>Vox.md:n Uuden muistiinpanon polku</dt><dd><code>Meetings/{date}-{hour}{minute}.md</code></dd></div>
+      </dl>
+      <div hidden id="mt-messages">
+        <span data-message="copied">Mallipohja kopioitu leikepöydälle.</span>
+        <span data-message="copy-failed">Kopiointi epäonnistui. Valitse mallipohja ja kopioi se itse.</span>
+        <span data-message="downloaded">Ladattu meeting-template.md.</span>
+        <span data-message="reset">Valinnat palautuvat oletusmallipohjaan.</span>
+        <span data-message="moved-up">Siirrettiin {section} ylös.</span>
+        <span data-message="moved-down">Siirrettiin {section} alas.</span>
+        <span data-message="up">Siirrä {section} ylös</span>
+        <span data-message="down">Siirrä {section} alas</span>
+        <span data-message="up-text">Ylös</span>
+        <span data-message="down-text">Alas</span>
+      </div>
+
+      <h2 id="install">2. Lisää mallipohja Obsidianiin</h2>
+      <p><strong>Core Templates -laajennus.</strong> Ota Templates käyttöön kohdassa Asetukset → Core plugins ja aseta sitten <code>Template folder location</code>, esimerkiksi <code>Templates</code>. Tallenna mallipohja sinne nimellä <code>.md</code> tiedosto. Suorita uudessa muistiinpanossa <code>Templates: Insert template</code> komentopaletista ja valitse se. Obsidian korvaa <code>{{title}}</code>, <code>{{date}}</code> ja <code>{{time}}</code> kun lisäät mallipohjan. Kaksoispisteen jälkeinen muoto, kuten <code>{{date:YYYY-MM-DD}}</code>, käyttää Moment.js-tunnisteita. Katso <a href="https://obsidian.md/help/plugins/templates" target="_blank" rel="noopener">Templates-laajennuksen ohjesivu</a> ja <a href="https://momentjs.com/docs/#/displaying/format/" target="_blank" rel="noopener">Moment.js-muototunnisteet</a>.</p>
+      <p><strong>Templater-laajennus.</strong> Asenna Templater Yhteisölaajennuksista ja aseta sen <code>Template folder location</code>. Lisää mallipohja komennolla <code>Templater: Open insert template modal</code>. Antaaksesi jokaiselle uudelle muistiinpanolle kohteessa <code>Meetings/</code> tämä mallipohja, ota käyttöön <code>Trigger Templater on new file creation</code>, aseta <code>Template matching mode</code> kansiomallipohjiin ja yhdistä <code>Meetings</code> kansiosta tiedostoon. Kohta <a href="https://silentvoid13.github.io/Templater/settings.html" target="_blank" rel="noopener">Templaterin asetusdokumentaatio</a> selittää kansiomallipohjat, ja <a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">päivämäärämoduuli</a> dokumentoi <code>tp.date.now</code>. Syntaksia ja lisää esimerkkejä varten katso <a href="/fi/blog/obsidian-templater/">Obsidianin Templater-huijauslehti</a>.</p>
+      <p><strong>Ominaisuudet.</strong> Frontmatter kohtien välissä <code>---</code> rivit tulevat muistiinpanon ominaisuuksiksi. Ominaisuuden linkin on oltava lainausmerkeissä, minkä vuoksi projektikenttä kirjoitetaan <code>"[[Project name]]"</code>. Katso <a href="https://obsidian.md/help/properties" target="_blank" rel="noopener">Ominaisuudet</a> Obsidianin ohjeessa. Tarkistaaksesi jo olemassa olevan frontmatterin käytä <a href="/fi/blog/obsidian-properties-generator/">ominaisuuksien generaattori ja tarkistin</a>. Kun muistiinpanoilla on ominaisuuksia, voit tehdä niistä kyselyjä basella: <a href="/fi/blog/obsidian-bases-generator/">Obsidian Bases -generaattori</a> rakentaa suodattimet ja näkymät.</p>
+
+      <h2 id="one-note-per-meeting">3. Yksi muistiinpano per palaveri</h2>
+      <p>Pidä palaverit yhdessä kansiossa, kuten <code>Meetings/</code>, ja laita päivämäärä ja aloitusaika tiedostonimeen: <code>Meetings/2026-11-19 1430 Design review.md</code>. Tässä järjestyksessä olevat nimet lajittuvat päivämäärän mukaan, eikä kaksi samana päivänä pidettyä palaveria koskaan jaa tiedostoa.</p>
+      <p>Ota käyttöön <strong>Linkki päivittäiseen muistiinpanoon</strong> generaattorissa lisätäksesi <code>Daily note:</code> rivi, joka linkittää kyseisen päivän muistiinpanoon. Linkki käyttää <code>YYYY-MM-DD</code>; jos päivittäiset muistiinpanosi käyttävät eri päivämäärämuotoa, muuta se vastaamaan; <a href="/fi/blog/obsidian-daily-note-template/">päivittäisen muistiinpanon mallipohjan generaattori</a> esikatselee muodon tuottaman tiedostonimen. Jos haluat listata päivän palaverit myös päivittäiseen muistiinpanoon, linkitä ne sieltä; <a href="/fi/blog/append-to-obsidian-daily-note-iphone/">lisää Obsidianin päivittäiseen muistiinpanoon</a> näyttää, miten Vox.md voi lisätä siihen merkintöjä.</p>
+
+      <h2 id="action-items">4. Toimenpidekohteet ja seuranta</h2>
+      <p>Kirjoita jokainen toimenpidekohde Obsidian-tehtävänä, <code>- [ ] Send the release notes</code>, ja merkitse se tehdyksi muodossa <code>- [x]</code> kun se on valmis; katso <a href="https://obsidian.md/help/syntax" target="_blank" rel="noopener">Perusmuotoilusyntaksi</a>. Laita omistaja ensin, jotta jokainen rivi lukee kuka tekee mitäkin.</p>
+      <p>Kerätäksesi avoimet toimenpidekohteet jokaisesta palaverimuistiinpanosta yhteen luetteloon rakenna kysely työkalulla <a href="/fi/blog/obsidian-tasks-query-builder/">Obsidianin Tasks-kyselyn luontityökalu</a>.</p>
+      <p>Jos toimenpidekohteesi ovat jo tavallinen luettelo, <a href="/fi/blog/markdown-checklist-maker/">Markdown-tehtävälistan luontityökalu</a> muuttaa ne tehtäviksi ja lisää eräpäivän Tasks-, Dataview- tai Reminder-muodossa.</p>
+      <p>Päätösten ja vastuuhenkilöiden taulukkoa varten tehtävälistan sijaan liitä rivit taulukkolaskennasta <a href="/fi/blog/markdown-table-maker/">Markdown-taulukon luontityökalu</a> ja kopioi tulos muistiinpanoon.</p>
+      <p>Korosta yhteenveto tai varoitus muistiinpanossa calloutilla: <a href="/fi/blog/obsidian-callout-generator/">Obsidianin callout-generaattori</a> kirjoittaa <code>&gt; [!type]</code> syntaksi, valinnaisella taitolla.</p>
+      <p>Valinnainen tyyli lisää eräpäivän yhteisön muodossa <a href="https://publish.obsidian.md/tasks/Getting+Started/Dates" target="_blank" rel="noopener">Tasks-laajennus</a>: <code>📅</code> jonka perässä on <code>YYYY-MM-DD</code>. Generaattori täyttää palaverin päivämäärän; muuta se todelliseksi eräpäiväksi. Ilman Tasks-laajennusta emoji ja päivämäärä ovat pelkkää tekstiä ja tehtävä toimii silti.</p>
+      <p>Voit koota kaikkien palaverien avoimet kohdat yhteen paikkaan lisäämällä muistiinpanoon Tasks-kyselyn:</p>
+      <pre class="guide-code"><code>```tasks
+not done
+path includes Meetings
+```</code></pre>
+      <p>Kysely listaa keskeneräiset tehtävät muistiinpanoista, joiden polku sisältää <code>Meetings</code>. Dataview voi rakentaa vastaavia luetteloita, jos käytät sitä jo: katso <a href="/fi/blog/obsidian-dataview-query-builder/">Obsidianin Dataview-kyselyn luontityökalu</a>.</p>
+
+      <h2 id="fill-automatically">5. Täytä muistiinpano tallenteesta</h2>
+      <p>Mallipohja antaa otsikot. Vox.md voi kirjoittaa itse muistiinpanon: se tallentaa palaverin, litteroi sen laitteellasi ja tallentaa Markdown-tiedoston vaulttiisi Routen kautta.</p>
+      <ol>
+        <li><strong>Tallenna.</strong> Macilla Vox.md voi tallentaa yhden puhelusovelluksen ja mikrofonisi erillisinä raitoina; seuraa <a href="/fi/blog/transcribe-meetings-mac-obsidian/">litteroi Macin palaverit paikallisesti Obsidianiin</a>; jos tulet Granolasta, katso <a href="/fi/compare/granola-alternative/">Granola-vaihtoehto</a> vertailu. Huoneessa pidettävää palaveria varten tallenna mikrofonilla iPhonella tai iPadilla; katso <a href="/fi/blog/voice-notes-to-obsidian-iphone/">tallenna iPhonen äänimuistiinpanot Obsidianiin</a>.</li>
+        <li><strong>Valitse kohde.</strong> Valitse Routessa vaultisi, <strong>Uusi muistiinpano</strong>, ja syötä polku, kuten <code>Meetings/{date}-{hour}{minute}.md</code>. <code>{date}</code> kirjoitetaan muodossa <code>2026-11-19</code> ja <code>{hour}{minute}</code> muodossa <code>1430</code>. Nämä ovat Vox.md-tunnisteita, eivät Moment.js-muotoja. Katso <a href="/fi/blog/obsidian-capture-templates/">Obsidianin tallennusmallipohjat</a> lisää polkuohjeita varten.</li>
+        <li><strong>Valitse tila.</strong> Aseta Routen käsittelytilaksi <strong>Palaverimuistiinpanot</strong>. Se tuottaa <code>## Notes</code> osio ja, kun litteraatti sisältää toimenpidekohteita, <code>## Action Items</code> tehtävälista. Se käyttää Apple Intelligencea yhteensopivalla laitteistolla, jossa on macOS 26 tai iOS 26; muussa tapauksessa deterministinen muotoilija rakentaa rakenteen.</li>
+      </ol>
+      <p>Palaverimuistiinpanot ei täytä esityslistaa, osallistujia tai päätöksiä puolestasi. Jos haluat nämä otsikot muistiinpanojen yläpuolelle, valitse <strong>Tavallinen Markdown</strong> generaattorissa, poista Muistiinpanot ja Toimenpidekohteet -valinnat ja tallenna tulos vaultiisi. Valitse sitten kyseinen tiedosto Routen vault-mallipohjaksi. Vox.md täyttää mallipohjan yksittäisillä aaltosulkeilla merkityt tunnisteet ja kirjoittaa käsitellyn litteraatin sen alle. Tarkista ensimmäinen muistiinpano, ennen kuin luotat asetteluun; <a href="/fi/docs/#presets">Reittien dokumentaatio</a> kattaa kohteet ja mallipohjat.</p>
+      <p>Jos palaveri oli Zoomissa tai Teamsissa ja latasit sen litteraatin .srt- tai .vtt-tiedostona, muunna se Markdowniksi puhujavuoroineen käyttäen <a href="/fi/blog/srt-vtt-to-text-markdown/">SRT- ja VTT-muunnin</a>, liitä se sitten kohdan alle <code>## Transcript</code> tämän mallipohjan otsikko.</p>
+      <p>Kerro kaikille palaverin osallistujille, että tallennat ja litteroit, ja hanki heidän suostumuksensa ensin. Säännöt vaihtelevat paikan ja työpaikan mukaan; katso <a href="/fi/blog/transcribe-meetings-mac-obsidian/#consent">kerro ihmisille, että tallennat</a>.</p>
+
+      <h2 id="faq">6. Kysymykset</h2>
+      <h3>Pitäisikö käyttää Core Templatesia vai Templateria?</h3>
+      <p>Core Templates toimitetaan Obsidianin mukana ja kattaa otsikon, päivämäärän ja ajan. Templater on yhteisölaajennus, joka lisää skriptauksen, päivämäärien siirtymät ja kansiomallipohjat, joten uusi muistiinpano kansiossa <code>Meetings/</code> voi saada mallipohjan automaattisesti. Jos tarvitset vain tämän sivun kentät, Core Templates riittää.</p>
+      <h3>Miksi ei <code>{{date}}</code> muuttuu myöhemmin?</h3>
+      <p>Obsidian korvaa mallipohjamuuttujat kerran, kun lisäät mallipohjan. Muistiinpano sisältää sen jälkeen pelkkää tekstiä, kuten <code>2026-11-19</code>, ja säilyttää sen. Sitä haluat palaverin tallenteelta.</p>
+      <h3>Voiko Vox.md käyttää Obsidian-mallipohjaani?</h3>
+      <p>Osittain. Route voi käyttää vaultisi Markdown-tiedostoa mallipohjanaan. Vox.md täyttää omat yksittäisillä aaltosulkeilla merkityt tunnisteensa, kuten <code>{date}</code>, ja Templaterin päivämääräkomennot <code>tp.date.now</code> ja <code>tp.file.creation_date</code>. Se ei suorita muita Templater-komentoja, kuten <code>tp.file.title</code>, eikä se laajenna Core Templates -muuttujia, kuten <code>{{title}}</code>, joten pidä ne poissa Routen mallipohjasta. Käytä Vox.md-Routelle Plain Markdown -tulostetta.</p>
+      <h3>Lähettääkö generaattori valintojani minnekään?</h3>
+      <p>Ei. Mallipohja rakennetaan tämän sivun skriptillä. Se tallentaa viimeisimmät valintasi selaimesi paikalliseen tallennustilaan, joten ne ovat siellä seuraavallakin kerralla, ja Nollaa tyhjentää ne.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Ohita kirjoittaminen.</h2>
+        <p>Tallenna palaveri ja anna Vox.md:n kirjoittaa muistiinpano vaultiisi.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_f599543e8b13">Lataa Vox.md ilmaiseksi</a></p>
+        <p>7 päivän ilmainen kokeilu · tiliä ei tarvita. Määrität puhelua Macilla? Seuraa <a href="/fi/blog/transcribe-meetings-mac-obsidian/">Macin palaveriopas</a>.</p>
+      </section>
+      <nav class="toc" aria-label="Aiheeseen liittyvät oppaat" id="related"><div class="toc-title">Jatka asennustasi</div><ul>
+        <li><a href="/fi/blog/transcribe-meetings-mac-obsidian/">Litteroi Macin palaverit paikallisesti Obsidianiin</a></li>
+        <li><a href="/fi/blog/obsidian-capture-templates/">Polku- ja mallipohjareseptit</a></li>
+        <li><a href="/fi/blog/voice-notes-to-obsidian-iphone/">Tallenna iPhonen äänimuistiinpanot Obsidianiin</a></li>
+        <li><a href="/fi/blog/append-to-obsidian-daily-note-iphone/">Lisää Obsidianin päivittäiseen muistiinpanoon</a></li>
+        <li><a href="/fi/docs/#presets">Reittien viite</a></li>
+        <li><a href="/fi/docs/#mac">Mac-sovelluksen viite</a></li>
+      </ul></nav>
+<script>
+/* Meeting notes template generator. Runs locally: no network requests. */
+(function () {
+  var form = document.getElementById('mt-tool');
+  if (!form) return;
+  var STORAGE_KEY = 'vox-meeting-template-v1';
+  var list = document.getElementById('mt-sections');
+  var code = document.getElementById('mt-output-code');
+  var status = document.getElementById('mt-status');
+  var tagInput = document.getElementById('mt-tag');
+  var defaultOrder = Array.prototype.map.call(list.children, function (li) { return li.getAttribute('data-section'); });
+  var defaults = snapshot();
+
+  var SYNTAX = {
+    core: { date: '{{date:YYYY-MM-DD}}', time: '{{time:HH:mm}}', title: '# {{title}}' },
+    templater: { date: '<% tp.date.now("YYYY-MM-DD") %>', time: "<% tp.date.now('HH:mm') %>", title: '# <% tp.file.title %>' },
+    plain: { date: '{date}', time: '{hour}:{minute}', title: '# Meeting {date}' }
+  };
+  var HEADINGS = {
+    agenda: ['## Agenda', '- '],
+    attendees: ['## Attendees', '- '],
+    notes: ['## Notes', ''],
+    decisions: ['## Decisions', '- '],
+    questions: ['## Questions and Follow-ups', '- '],
+    transcript: ['## Transcript', '']
+  };
+
+  function message(name, section) {
+    var el = document.querySelector('#mt-messages [data-message="' + name + '"]');
+    var text = el ? el.textContent : '';
+    return section === undefined ? text : text.split('{section}').join(section);
+  }
+  function sectionName(li) { return li.querySelector('label span').textContent; }
+  function checked(name) {
+    return Array.prototype.filter.call(form.elements[name], function (i) { return i.checked; }).map(function (i) { return i.value; });
+  }
+  function radio(name) { return checked(name)[0]; }
+  function cleanTag(value) {
+    var tag = value.trim().replace(/^#+/, '').replace(/\s+/g, '-').replace(/[^\w\/-]/g, '');
+    return tag || 'meeting';
+  }
+
+  function build(state) {
+    var s = SYNTAX[state.system];
+    var lines = [];
+    var props = state.props;
+    if (props.length) {
+      lines.push('---');
+      props.forEach(function (p) {
+        if (p === 'date') lines.push('date: ' + s.date);
+        if (p === 'time') lines.push('time: "' + s.time + '"');
+        if (p === 'type') lines.push('type: meeting');
+        if (p === 'attendees') lines.push('attendees: []');
+        if (p === 'project') lines.push('project: "[[Project name]]"');
+        if (p === 'tags') { lines.push('tags:'); lines.push('  - ' + cleanTag(state.tag)); }
+        if (p === 'status') lines.push('status: open');
+      });
+      lines.push('---');
+    }
+    lines.push(s.title);
+    state.order.forEach(function (id) {
+      if (state.sections.indexOf(id) === -1) return;
+      lines.push('');
+      if (id === 'daily') { lines.push('Daily note: [[' + s.date + ']]'); return; }
+      if (id === 'actions') {
+        lines.push('## Action Items');
+        lines.push(state.actions === 'owner' ? '- [ ] Owner — task 📅 ' + s.date : '- [ ] ');
+        return;
+      }
+      lines.push(HEADINGS[id][0]);
+      lines.push(HEADINGS[id][1]);
+    });
+    while (lines.length && lines[lines.length - 1] === '') lines.pop();
+    return lines.join('\n') + '\n';
+  }
+
+  function snapshot() {
+    return {
+      system: radio('system'), props: checked('prop'), tag: tagInput.value,
+      sections: checked('section'), actions: radio('actions'),
+      order: Array.prototype.map.call(list.children, function (li) { return li.getAttribute('data-section'); })
+    };
+  }
+  function apply(state) {
+    Array.prototype.forEach.call(form.elements.system, function (i) { i.checked = i.value === state.system; });
+    Array.prototype.forEach.call(form.elements.actions, function (i) { i.checked = i.value === state.actions; });
+    Array.prototype.forEach.call(form.elements.prop, function (i) { i.checked = state.props.indexOf(i.value) !== -1; });
+    Array.prototype.forEach.call(form.elements.section, function (i) { i.checked = state.sections.indexOf(i.value) !== -1; });
+    tagInput.value = state.tag;
+    state.order.forEach(function (id) {
+      var li = list.querySelector('[data-section="' + id + '"]');
+      if (li) list.appendChild(li);
+    });
+  }
+  function valid(state) {
+    return state && SYNTAX[state.system] && (state.actions === 'plain' || state.actions === 'owner') &&
+      Array.isArray(state.props) && Array.isArray(state.sections) && typeof state.tag === 'string' &&
+      Array.isArray(state.order) && state.order.length === defaultOrder.length &&
+      defaultOrder.every(function (id) { return state.order.indexOf(id) !== -1; });
+  }
+  function save(state) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+  }
+
+  function update(store) {
+    var state = snapshot();
+    code.textContent = build(state);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-system-note]'), function (p) {
+      p.hidden = p.getAttribute('data-system-note') !== state.system;
+    });
+    Array.prototype.forEach.call(list.children, function (li, index) {
+      var name = sectionName(li);
+      var up = li.querySelector('.mt-up');
+      var down = li.querySelector('.mt-down');
+      up.setAttribute('aria-label', message('up', name));
+      down.setAttribute('aria-label', message('down', name));
+      up.disabled = index === 0;
+      down.disabled = index === list.children.length - 1;
+    });
+    if (store) save(state);
+  }
+  function say(text) {
+    status.textContent = '';
+    window.setTimeout(function () { status.textContent = text; }, 30);
+  }
+
+  Array.prototype.forEach.call(list.children, function (li) {
+    var controls = document.createElement('span');
+    controls.className = 'mt-move';
+    [['mt-up', 'up-text', -1], ['mt-down', 'down-text', 1]].forEach(function (spec) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'mt-move-button ' + spec[0];
+      button.textContent = message(spec[1]);
+      button.addEventListener('click', function () {
+        var sibling = spec[2] < 0 ? li.previousElementSibling : li.nextElementSibling;
+        if (!sibling) return;
+        list.insertBefore(li, spec[2] < 0 ? sibling : sibling.nextElementSibling);
+        update(true);
+        var target = button.disabled ? li.querySelector(spec[2] < 0 ? '.mt-down' : '.mt-up') : button;
+        target.focus();
+        say(message(spec[2] < 0 ? 'moved-up' : 'moved-down', sectionName(li)));
+      });
+      controls.appendChild(button);
+    });
+    li.appendChild(controls);
+  });
+
+  try {
+    var stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (valid(stored)) apply(stored);
+  } catch (e) { /* ignore unreadable saved choices */ }
+
+  form.addEventListener('change', function () { update(true); });
+  form.addEventListener('input', function () { update(true); });
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+
+  document.getElementById('mt-copy').addEventListener('click', function () {
+    var text = code.textContent;
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      say(message(ok ? 'copied' : 'copy-failed'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+  document.getElementById('mt-download').addEventListener('click', function () {
+    var blob = new Blob([code.textContent], { type: 'text/markdown;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'meeting-template.md';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say(message('downloaded'));
+  });
+  document.getElementById('mt-reset').addEventListener('click', function () {
+    apply(defaults);
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* storage unavailable */ }
+    update(false);
+    say(message('reset'));
+  });
+
+  document.getElementById('mt-nojs').hidden = true;
+  document.getElementById('mt-actions').hidden = false;
+  form.classList.add('is-ready');
+  update(false);
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/fi/">Etusivu</a></li>
+        <li><a href="/fi/docs/">Dokumentaatio</a></li>
+        <li><a href="/fi/blog/">Oppaat</a></li>
+        <li><a href="/fi/compare/">Vertaa</a></li>
+        <li><a href="/fi/privacy">Yksityisyys</a></li>
+        <li><a href="/fi/terms">Ehdot</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Tuki</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_f599543e8b13">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Pikatallennus paikallisille muistiinpanoille · Ei sisällön lähetyksiä.</div>
+    </div>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/obsidian-meeting-notes-template/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-meeting-notes-template/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-meeting-notes-template/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-meeting-notes-template/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-meeting-notes-template/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-meeting-notes-template/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-meeting-notes-template/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/obsidian-meeting-notes-template/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-meeting-notes-template/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-meeting-notes-template/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-meeting-notes-template/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-meeting-notes-template/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-meeting-notes-template/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-meeting-notes-template/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-meeting-notes-template/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-meeting-notes-template/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-meeting-notes-template/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-meeting-notes-template/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-meeting-notes-template/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-meeting-notes-template/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-meeting-notes-template/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-meeting-notes-template/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-meeting-notes-template/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-meeting-notes-template/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-meeting-notes-template/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!--{
+  "slug": "audiopen-alternative",
+  "title": "AudioPen alternative that cleans up voice notes on your device: Vox.md compared",
+  "description": "AudioPen turns a messy spoken thought into clean text with a cloud rewrite. Vox.md does the cleanup on your iPhone, iPad or Mac with Apple Intelligence and saves a Markdown file straight into your Obsidian vault. AudioPen’s own pages cited, a comparison table, and who should stay.",
+  "subtitle": "What AudioPen’s own pages say about limits, cloud rewriting and Obsidian sync, a comparison table, and setup steps for on-device cleanup into Markdown.",
+  "eyebrow": "Compare",
+  "requirements": "Vox.md: iOS/iPadOS 17.6 or later, macOS 14 or later, watchOS 10 or later. Apple Intelligence cleanup needs a compatible iOS or macOS 26 device. Apple Speech needs a supported iOS 26 device. The keyboard needs Allow Full Access.",
+  "published": "2026-12-03",
+  "modified": "2026-12-03",
+  "image": "/screenshots/00-capture-light.png",
+  "section": "compare",
+  "fact_label": "Scope"
+}-->
+<div class="answer-box" id="quick-answer-box"><div class="label">The short answer</div>
+        <p>Vox.md is an AudioPen alternative for iPhone, iPad, Apple Watch and Mac. It transcribes on the device and can clean up the text with on-device Apple Intelligence on compatible iOS and macOS 26 devices. It saves each capture as a Markdown file in a folder or Obsidian vault you choose. If you need Android, Windows or a browser, stay on AudioPen.</p>
+      </div>
+      <p>This page is published by Vox.md, so read it as one side of the comparison. Every statement about AudioPen below comes from <a href="https://audiopen.ai/">AudioPen’s site</a> or its <a href="https://audiopen.ai/obsidian">Obsidian page</a> and was checked on 2026-12-03. Where those pages do not say something, this page does not guess. We ran no tests of how well either app cleans up text. We do not repeat AudioPen’s prices, which change: see its <a href="https://audiopen.ai/">own site</a>. Statements about Vox.md follow the <a href="../../docs/">documentation</a>.</p>
+      <nav class="toc" aria-label="In this comparison"><div class="toc-title">In this comparison</div><ol>
+        <li><a href="#what-audiopen-does-well">What AudioPen does well</a></li>
+        <li><a href="#limits">Where people hit limits</a></li>
+        <li><a href="#how-vox-md-works">How Vox.md handles the same job</a></li>
+        <li><a href="#comparison-table">Comparison table</a></li>
+        <li><a href="#who-should-stay">Who should stay on AudioPen</a></li>
+        <li><a href="#switch">How to switch</a></li>
+        <li><a href="#faq">Questions</a></li>
+      </ol></nav>
+
+      <h2 id="what-audiopen-does-well">What AudioPen does well</h2>
+      <p>AudioPen turns a rambling recording into clean written text. Checked on 2026-12-03 against <a href="https://audiopen.ai/">AudioPen’s site</a>:</p>
+      <ul>
+        <li><strong>Rewrite styles, including your own.</strong> The home page describes a style library for everyday writing, and says you can make your own styles on the free plan too, by describing the style in a sentence or pasting a sample of your writing.</li>
+        <li><strong>Many platforms.</strong> Its FAQ says AudioPen works on the web, the Mac app, iPhone, iPad and Android apps, Apple Watch, Windows, and as a Chrome extension.</li>
+        <li><strong>An Obsidian plugin.</strong> It is <a href="https://audiopen.ai/obsidian">free to install</a> and works on Mac, Windows, Linux, iPhone, iPad and Android, per its page.</li>
+        <li><strong>Stated privacy terms.</strong> The home page says audio from voice notes is deleted from AudioPen’s servers within 48 hours, voice typing audio is never saved, and your data is not used to train any AI models.</li>
+        <li><strong>Sending notes on.</strong> The home page lists webhooks on the free plan and Zapier on Prime.</li>
+      </ul>
+
+      <h2 id="limits">Where people hit limits</h2>
+      <p>These are facts from AudioPen’s own pages, stated without comment:</p>
+      <ul>
+        <li><strong>Recording length.</strong> The free plan lists recordings up to 3 minutes. Prime lists recordings up to 15 minutes. See <a href="https://audiopen.ai/">AudioPen’s site</a> for the current plans and prices.</li>
+        <li><strong>The rewrite runs in the cloud.</strong> The home page says “The AI rewrite step does need a connection, because it runs in the cloud.”</li>
+        <li><strong>Transcription.</strong> The web app and the Chrome extension always transcribe in the cloud. On the iPhone, Android, Mac and Windows apps, offline transcription is optional: turn it on and transcription runs on your device.</li>
+        <li><strong>Obsidian sync needs Prime.</strong> The <a href="https://audiopen.ai/obsidian">Obsidian page</a> says the plugin is free to install but “Syncing needs AudioPen Prime.” Sync goes one way, from AudioPen to your vault, and checks run when Obsidian starts, every 5 minutes, and when you switch back to Obsidian.</li>
+      </ul>
+
+      <h2 id="how-vox-md-works">How Vox.md handles the same job</h2>
+      <p>Vox.md is a local-first capture app. It is not a web app or a cross-platform service. What the <a href="../../docs/">documentation</a> says:</p>
+      <ul>
+        <li><strong>Transcription on the device.</strong> Apple Speech, Whisper or Parakeet run on your device; see <a href="../../docs/#models">models</a> and <a href="../whisper-vs-parakeet/">Whisper vs Parakeet</a>. Whisper and Parakeet models are downloaded once.</li>
+        <li><strong>Cleanup through a Route.</strong> A Route’s <a href="../../docs/#processing-modes">processing mode</a> can be Clean Prose, which cleans casing and punctuation while preserving meaning and Markdown, or Custom Instruction, which follows your instruction with on-device Apple Intelligence. Turn on <strong>Use Apple Intelligence</strong> on the Route; it is off by default. When on-device cleanup is unavailable for Clean Prose, or an instruction cannot run locally, the original text is kept. Apple Intelligence needs a compatible iOS or macOS 26 device; check <a href="https://support.apple.com/en-us/121115">Apple’s availability page</a>.</li>
+        <li><strong>Markdown straight into your folder.</strong> Each capture becomes a Markdown file with frontmatter, written into the folder or vault you select. No Vox.md account or plugin is required. See <a href="../../docs/#destinations">destinations</a>.</li>
+        <li><strong>Apple Watch.</strong> Record on the watch; see <a href="../../docs/#apple-watch">Apple Watch</a> and <a href="../../blog/apple-watch-obsidian-voice-notes/">Apple Watch voice notes to Obsidian</a>.</li>
+        <li><strong>The keyboard.</strong> The Vox.md keyboard dictates into any text field and needs Allow Full Access; see <a href="../../docs/#keyboard">keyboard</a>.</li>
+      </ul>
+      <p>The differences to keep in mind: Vox.md has no preset style library, so the tone of a rewrite comes from the Custom Instruction you write. Vox.md also has no web app, no Zapier or webhook sync, and no Android or Windows version covered here.</p>
+
+      <h2 id="comparison-table">Comparison table</h2>
+      <p>The AudioPen column repeats only what AudioPen’s pages state. The Vox.md column follows its documentation.</p>
+      <p class="guide-table-hint">On a small screen, swipe the table sideways.</p>
+      <div class="guide-comparison" role="region" aria-label="AudioPen and Vox.md comparison; scroll horizontally on small screens" tabindex="0">
+        <table class="comparison">
+          <caption>AudioPen and Vox.md, checked 2026-12-03</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">AudioPen (per audiopen.ai)</th><th scope="col">Vox.md</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Platforms</th><td>Web, Mac, iPhone, iPad, Android, Apple Watch, Windows, Chrome extension</td><td>iPhone, iPad, Apple Watch and Mac</td></tr>
+            <tr><th scope="row">Where transcription runs</th><td>Cloud by default. Optional on-device transcription in the iPhone, Android, Mac and Windows apps. Web app and Chrome extension always in the cloud</td><td>On your device: Apple Speech, Whisper or Parakeet</td></tr>
+            <tr><th scope="row">Where the rewrite runs</th><td>In the cloud; needs a connection</td><td>On your device with Apple Intelligence (Clean Prose, Custom Instruction) on compatible iOS or macOS 26 devices. The original text is kept if it cannot run</td></tr>
+            <tr><th scope="row">Recording length limit</th><td>Free: up to 3 minutes. Prime: up to 15 minutes</td><td>Not compared here; check the App Store listing</td></tr>
+            <tr><th scope="row">How notes reach Obsidian</th><td>Free plugin; syncing needs Prime. One-way, checked every 5 minutes while Obsidian is open, and on start and switching back</td><td>Written directly into the vault folder you choose. No plugin or account</td></tr>
+            <tr><th scope="row">Output format</th><td>Not compared here; see audiopen.ai</td><td>A Markdown file with frontmatter per capture, plus attachments</td></tr>
+            <tr><th scope="row">Price</th><td>See <a href="https://audiopen.ai/">AudioPen’s site</a></td><td>See the App Store listing</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>This compares where the work happens and how notes arrive, not which cleanup reads better.</p>
+
+      <h2 id="who-should-stay">Who should stay on AudioPen</h2>
+      <ul>
+        <li><strong>You use Android or Windows.</strong> AudioPen lists both. Vox.md is for Apple devices.</li>
+        <li><strong>You need the web app or the Chrome extension.</strong> Vox.md has neither.</li>
+        <li><strong>You want rewrite styles that follow you across devices.</strong> AudioPen has a style library and custom styles. Vox.md’s equivalent is a Custom Instruction on each Route, and it needs Apple Intelligence hardware.</li>
+        <li><strong>Your team sends notes to other tools.</strong> AudioPen lists webhooks and Zapier. Vox.md’s documented hand-offs are Shortcuts and deep links, not webhooks or Zapier.</li>
+      </ul>
+      <p>For other comparisons, see the <a href="../superwhisper-alternative/">Superwhisper alternative</a>, the <a href="../wispr-flow-alternative/">Wispr Flow alternative</a> and the <a href="../otter-ai-alternative/">Otter.ai alternative</a>.</p>
+
+      <h2 id="switch">How to switch</h2>
+      <ol>
+        <li><strong>Install Vox.md</strong> and open it. See <a href="../../docs/#getting-started">getting started</a>.</li>
+        <li><strong>Choose your vault folder</strong> as a Route destination. <a href="../../blog/voice-notes-to-obsidian-iphone/">Voice notes to Obsidian on iPhone</a> walks through it, and <a href="../../blog/obsidian-transcribe-audio/">transcribing audio in Obsidian</a> compares the options.</li>
+        <li><strong>Set up a Route with Clean Prose or a Custom Instruction</strong> and turn on <strong>Use Apple Intelligence</strong>. See <a href="../../docs/#processing-modes">processing modes</a>. For messy thoughts, <a href="../../blog/brain-dump-app-iphone/">a brain dump Route</a> is a good start.</li>
+        <li><strong>Record a test note</strong>, then open the new <code>.md</code> file in your vault and check the text and frontmatter.</li>
+      </ol>
+
+      <h2 id="faq">Questions</h2>
+      <h3>Is there a free AudioPen alternative?</h3>
+      <p>Apple Dictation is built into iPhone, iPad and Mac at no extra cost; see Apple’s pages for <a href="https://support.apple.com/guide/iphone/dictate-text-iph2c0651d2/ios">iPhone</a> and <a href="https://support.apple.com/guide/mac-help/use-dictation-mh40584/mac">Mac</a>. It does not rewrite or clean up what you say. Vox.md is paid after a 7-day free trial for eligible accounts. AudioPen also lists a free plan; see <a href="https://audiopen.ai/">its site</a>.</p>
+      <h3>Does Vox.md work offline?</h3>
+      <p>Transcription and Apple Intelligence cleanup run on the device. Whisper and Parakeet models need a connection once to download; see <a href="../../blog/offline-transcription-iphone-markdown/">offline transcription to Markdown on iPhone</a>. Files you save to iCloud Drive or another sync provider sync under that provider’s terms.</p>
+      <h3>Can I keep the raw transcript?</h3>
+      <p>Yes. Choose Keep Original as the Route’s processing mode, or leave <strong>Use Apple Intelligence</strong> off, and the captured text is delivered unchanged. Vox.md can also keep the audio file alongside the note; see <a href="../../docs/#audio-export">audio retention</a>.</p>
+      <h3>Can I import my old AudioPen notes?</h3>
+      <p>If you synced with the AudioPen plugin, those notes are already files in your vault. Vox.md makes no import claim for AudioPen notes, and it writes into the same folder if you point a Route at it.</p>
+
+      <p>Comparing more than one tool? See <a href="../obsidian-voice-notes-apps/">all the ways to get voice notes into Obsidian</a>, sorted by where your audio goes.</p>
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Clean up voice notes on your device.</h2>
+        <p>The 7-day free trial for eligible accounts is enough to record a note and open the Markdown file. Or read the <a href="../../docs/#processing-modes">processing modes</a> first.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener">Try Vox.md free for 7 days</a></p>
+      </section>
+      <nav class="toc" aria-label="Related guides"><div class="toc-title">Continue</div><ul>
+        <li><a href="../superwhisper-alternative/">Superwhisper alternative that saves to Markdown and Obsidian</a></li>
+        <li><a href="../wispr-flow-alternative/">Wispr Flow alternative that transcribes on your device</a></li>
+        <li><a href="../otter-ai-alternative/">Otter.ai alternative that transcribes on your device</a></li>
+        <li><a href="../../blog/brain-dump-app-iphone/">Brain dump app for iPhone</a></li>
+        <li><a href="../../blog/voice-notes-to-obsidian-iphone/">Voice notes to Obsidian on iPhone</a></li>
+        <li><a href="../../blog/obsidian-transcribe-audio/">Transcribe audio in Obsidian</a></li>
+        <li><a href="../../blog/apple-watch-obsidian-voice-notes/">Apple Watch voice notes to Obsidian</a></li>
+        <li><a href="../whisper-vs-parakeet/">Whisper vs Parakeet</a></li>
+      </ul></nav>
