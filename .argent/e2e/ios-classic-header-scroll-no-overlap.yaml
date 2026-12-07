@@ -43,8 +43,6 @@ steps:
           - -capture.layout.thumbRail.v1
           - "NO"
           - --disable-release-notes
-          - --localization-screenshot
-          - 01-quick-capture
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
@@ -56,7 +54,7 @@ steps:
     args:
       condition: visible
       selector:
-        identifier: capture_new_note
+        identifier: capture_settings
       timeoutMs: 30000
   - tool: await-ui-element
     args:
@@ -146,8 +144,6 @@ steps:
           - -capture.layout.thumbRail.v1
           - "NO"
           - --disable-release-notes
-          - --localization-screenshot
-          - 01-quick-capture
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
@@ -159,7 +155,7 @@ steps:
     args:
       condition: visible
       selector:
-        identifier: capture_new_note
+        identifier: capture_settings
       timeoutMs: 30000
   - tool: await-ui-element
     args:

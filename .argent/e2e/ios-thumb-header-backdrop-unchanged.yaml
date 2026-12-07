@@ -41,6 +41,8 @@ steps:
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - right
           - -VoxSeedSamples
           - '{"draft":"# Alpha heading\nbody line one for alpha\nbody line\nbody line\nbody line\nbody line\n\n## Beta heading\nbody line one for beta\nbody line\nbody line\nbody line\nbody line\n\n## Gamma heading\nbody line one for gamma\nbody line\nbody line\nbody line\nbody line\n\n## Delta heading\nbody line one for delta\nbody line\nbody line\nbody line\nbody line\n\n## Epsilon heading\nbody line one for epsilon\nbody line\nbody line\nbody line\nbody line\n\n## Zeta heading\nbody line one for zeta\nbody line\nbody line\nbody line\nbody line\n\n## Eta heading\nbody line one for eta\nbody line\nbody line\nbody line\nbody line\n\n## Theta heading\nbody line one for theta\nbody line\nbody line\nbody line\nbody line\n\nend of note"}'
           - -AppleInterfaceStyle
@@ -49,8 +51,8 @@ steps:
     args:
       condition: visible
       selector:
-        identifier: capture_route_rail
-      timeoutMs: 20000
+        identifier: capture_settings
+      timeoutMs: 30000
   - tool: await-ui-element
     args:
       condition: visible
@@ -74,8 +76,8 @@ steps:
     args:
       condition: visible
       selector:
-        identifier: capture_route_rail
-      timeoutMs: 20000
+        identifier: capture_settings
+      timeoutMs: 30000
   - tool: gesture-swipe
     args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.8, durationMs: 200 }
   - tool: gesture-swipe
@@ -108,6 +110,8 @@ steps:
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - right
           - -VoxSeedSamples
           - '{"draft":"# Alpha heading\nbody line one for alpha\nbody line\nbody line\nbody line\nbody line\n\n## Beta heading\nbody line one for beta\nbody line\nbody line\nbody line\nbody line\n\n## Gamma heading\nbody line one for gamma\nbody line\nbody line\nbody line\nbody line\n\n## Delta heading\nbody line one for delta\nbody line\nbody line\nbody line\nbody line\n\n## Epsilon heading\nbody line one for epsilon\nbody line\nbody line\nbody line\nbody line\n\n## Zeta heading\nbody line one for zeta\nbody line\nbody line\nbody line\nbody line\n\n## Eta heading\nbody line one for eta\nbody line\nbody line\nbody line\nbody line\n\n## Theta heading\nbody line one for theta\nbody line\nbody line\nbody line\nbody line\n\nend of note"}'
           - -AppleInterfaceStyle
