@@ -158,9 +158,9 @@ final class CaptureThumbLayoutTests: XCTestCase {
         )
     }
 
-    /// #403 on #280: Speak stays pinned in the thumb's corner; Record new,
-    /// the pins and "•••" are one row of orbs, "•••" at the far end, with no
-    /// divider. The order mirrors with the rail.
+    /// #280 on #236: Speak and Record new stay pinned in the thumb's corner
+    /// (#312) while the pins scroll, and "•••" holds the far end, away from
+    /// the thumb, with no divider (#403). The order mirrors with the rail.
     func testBottomBarStripOrderFollowsTheRail() {
         XCTAssertEqual(
             QuickCaptureView.thumbStripOrder(railIsTrailing: false),
@@ -180,13 +180,61 @@ final class CaptureThumbLayoutTests: XCTestCase {
         )
     }
 
-    /// #403: everything but Speak scrolls, "•••" included, passing under Speak.
-    func testEverythingButSpeakScrolls() {
+    /// #280, #312: only the pins scroll. Speak, Record new and "•••" stay
+    /// pinned at the ends, always on screen.
+    func testOnlyThePinsOfTheBottomBarScroll() {
         let all: [CaptureEditorToolbar.WholeRowSlot] = [.corner, .companion, .pins, .more]
-        XCTAssertEqual(
-            all.filter(CaptureEditorToolbar.wholeRowSlotScrolls),
-            [.companion, .pins, .more]
-        )
+        XCTAssertEqual(all.filter(CaptureEditorToolbar.wholeRowSlotScrolls), [.pins])
+    }
+
+    /// #312: every slot but the pins is fixed, one by one.
+    func testWholeRowSlotScrollsIsFalseExceptForPins() {
+        XCTAssertFalse(CaptureEditorToolbar.wholeRowSlotScrolls(.corner))
+        XCTAssertFalse(CaptureEditorToolbar.wholeRowSlotScrolls(.companion))
+        XCTAssertFalse(CaptureEditorToolbar.wholeRowSlotScrolls(.more))
+        XCTAssertTrue(CaptureEditorToolbar.wholeRowSlotScrolls(.pins))
+    }
+
+    /// #312: Speak and Record new live in the fixed corner, so nothing shows
+    /// up twice and they never ride in the scrolling slots.
+    func testPinnedCornerControlsNeverAppearInScrollingSlots() {
+        for railIsTrailing in [false, true] {
+            let order = QuickCaptureView.thumbStripOrder(railIsTrailing: railIsTrailing)
+            XCTAssertEqual(order.filter { $0 == .speak }.count, 1)
+            XCTAssertEqual(order.filter { $0 == .recordNew }.count, 1)
+            XCTAssertEqual(order.count, Set(order).count, "an item shows twice")
+
+            let placesLeading = QuickCaptureView.quickActionsPlaceControlsLeading(
+                usesThumbLayout: true, railIsTrailing: railIsTrailing
+            )
+            let slots = CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: placesLeading)
+            XCTAssertEqual(slots.count, Set(slots).count)
+            let scrolling = slots.filter(CaptureEditorToolbar.wholeRowSlotScrolls)
+            XCTAssertEqual(scrolling, [.pins])
+            XCTAssertFalse(scrolling.contains(.corner))
+            XCTAssertFalse(scrolling.contains(.companion))
+        }
+    }
+
+    /// "•••" holds the end away from the thumb, the corner the thumb's end,
+    /// for both rail sides, with the pins between them.
+    func testMorePlacementHoldsForBothRailSides() {
+        for placesLeading in [true, false] {
+            let slots = CaptureEditorToolbar.wholeRowSlots(placesControlsLeading: placesLeading)
+            XCTAssertEqual(slots.count, 4)
+            XCTAssertEqual(slots.first, placesLeading ? .corner : .more)
+            XCTAssertEqual(slots.last, placesLeading ? .more : .corner)
+            let corner = slots.firstIndex(of: .corner)!
+            let companion = slots.firstIndex(of: .companion)!
+            let pins = slots.firstIndex(of: .pins)!
+            let more = slots.firstIndex(of: .more)!
+            // Pins sit between the pinned corner and "•••".
+            XCTAssertTrue(min(corner, more) < pins && pins < max(corner, more))
+            // Record new sits right beside Speak.
+            XCTAssertEqual(abs(corner - companion), 1)
+        }
+        XCTAssertEqual(QuickCaptureView.thumbStripOrder(railIsTrailing: false).last, .more)
+        XCTAssertEqual(QuickCaptureView.thumbStripOrder(railIsTrailing: true).first, .more)
     }
 
     /// #303: the rail comes down to the bottom bar, past the attachments and
