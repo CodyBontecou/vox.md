@@ -2,8 +2,8 @@
 
 ## Where the macOS jobs run (#309)
 
-All five macOS jobs (`swift-package-tests`, `ios-tests`, `macos-build`,
-`watch-build` and `storekit-tests`) run on the owner's Mac mini when its
+`ios-tests`, `macos-build`, `watch-build` and `storekit-tests` run on the
+owner's Mac mini when its
 self-hosted runner (labels `self-hosted`, `macOS`, `ARM64`, `vox-mini`) is
 online, and on GitHub's hosted `xcode-27` image otherwise. Hosted macOS jobs
 queue for an hour or more, so same-repository pushes and pull requests use the
@@ -21,19 +21,20 @@ On the mini:
   `devicepool` in the owner's account). `ios-tests` and `storekit-tests` erase
   their simulator so it starts as clean as a hosted one. Each job shuts its
   simulator down and removes `build/` when it finishes.
-- Each job reuses one build folder under `~/ci-derived/` (`vox-ios-tests`,
-  `vox-macos-build`, `vox-watch-tests`, `vox-watch-build`, `vox-storekit-tests`,
-  and the SwiftPM scratch folder `vox-swift-package-tests`). Hosted runs build in
-  `$RUNNER_TEMP` and start clean.
+- Each job reuses one DerivedData folder under `~/ci-derived/` (`vox-ios-tests`,
+  `vox-macos-build`, `vox-watch-tests`, `vox-watch-build`, `vox-storekit-tests`).
+  Hosted runs build in `$RUNNER_TEMP` and start clean.
 - `watch-build` needs the watchOS simulator runtime matching Xcode's watchOS SDK
   and an Apple Watch simulator for it in the `ci-runner` account.
 - Large artifact uploads (the iOS result bundle, StoreKit diagnostics) may stall
   on the home uplink (#310). A stalled upload there is a warning, not a failure.
 
-`swift-package-tests` was kept hosted before because its bookmark tests use
-security-scoped bookmarks, which can need a logged-in (Aqua) session that the
-mini's background LaunchDaemon runner lacks. If those tests fail on the mini for
-that reason, move only that job back to hosted; don't skip the tests.
+`swift-package-tests` always runs hosted on `xcode-27`.
+`WhisperModelInfoTests.test_useExistingModelPersistsSelectionAcrossManagers`
+creates a security-scoped bookmark, which needs a logged-in (Aqua) session, and
+the mini's runner is a background LaunchDaemon with no login session. Tried on
+the mini again in #425: that test failed there and every other package test
+passed.
 
 Release, App Store, Play and website workflows stay on hosted runners. So does
 `m2-evidence` in `core-rust-ci.yml`: its provenance check requires a

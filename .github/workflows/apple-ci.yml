@@ -14,11 +14,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Run every macOS job (`swift-package-tests`, `ios-tests`, `macos-build`,
-  # `watch-build`, `storekit-tests`) on the owner's Mac mini when its runner is
-  # online, and on GitHub's hosted `xcode-27` image otherwise (#309). Hosted
-  # macOS jobs queue for an hour or more for lack of capacity. The mini has one
-  # runner, so its jobs run one after another. As written, this workflow sends fork
+  # Run `ios-tests`, `macos-build`, `watch-build` and `storekit-tests` on the
+  # owner's Mac mini when its runner is online, and on GitHub's hosted
+  # `xcode-27` image otherwise (#309). Hosted macOS jobs queue for an hour or
+  # more for lack of capacity. The mini has one runner, so its jobs run one
+  # after another. As written, this workflow sends fork
   # and Dependabot runs to hosted machines. That is not a security boundary:
   # a fork's pull_request run uses the fork's copy of this file, which can name
   # the mini's labels directly. What keeps fork code off the mini is the
@@ -72,34 +72,29 @@ jobs:
         run: ./scripts/test-project-contracts.sh
 
   swift-package-tests:
-    needs: pick-runner
-    runs-on: ${{ fromJSON(needs.pick-runner.outputs.macos) }}
+    # Hosted only: WhisperModelInfoTests.test_useExistingModelPersistsSelectionAcrossManagers
+    # creates a security-scoped bookmark, which needs a logged-in (Aqua)
+    # session; the mini's background runner lacks one and that test fails
+    # there (tried again in #425).
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Select Xcode 27.2
         run: ./scripts/ci/select-xcode.sh 27.2
-      - name: Choose the build folder
-        run: |
-          # The mini reuses one SwiftPM scratch folder for this job; hosted runs start clean.
-          if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
-            echo "VOX_SCRATCH=$HOME/ci-derived/vox-swift-package-tests" >> "$GITHUB_ENV"
-          else
-            echo "VOX_SCRATCH=$RUNNER_TEMP/VoxboardShared-build" >> "$GITHUB_ENV"
-          fi
       - name: Attest toolchain
         run: |
           xcodebuild -version
           swift --version
       - name: Resolve locked package dependencies
         run: |
-          swift package --package-path Packages/VoxboardShared --scratch-path "$VOX_SCRATCH" resolve
+          swift package --package-path Packages/VoxboardShared resolve
           git diff --exit-code -- Packages/VoxboardShared/Package.resolved
       - name: Validate synthetic persistence fixtures
-        run: swift run --package-path Packages/VoxboardShared --scratch-path "$VOX_SCRATCH" VoxboardPersistenceFixtures --validate
+        run: swift run --package-path Packages/VoxboardShared VoxboardPersistenceFixtures --validate
       - name: Run shared package tests
-        run: swift test --package-path Packages/VoxboardShared --scratch-path "$VOX_SCRATCH"
+        run: swift test --package-path Packages/VoxboardShared
 
   ios-tests:
     needs: pick-runner
