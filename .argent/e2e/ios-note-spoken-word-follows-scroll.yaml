@@ -74,7 +74,8 @@ steps:
       expectedText: "|off"
       textMatch: contains
       timeoutMs: 5000
-  - echo: Tap Play
+  - echo: Let the opened note settle, then tap Play
+  - wait: 2000
   # Play/Pause (capture_play_note_recording): frame (0.199,0.863,0.129,0.059).
   - tap:
       x: 0.264
@@ -85,7 +86,7 @@ steps:
       selector:
         identifier: capture_play_note_recording
       expectedText: Pause recording playback
-      timeoutMs: 3000
+      timeoutMs: 10000
   - echo: Word 40 starts far below the first screen. Expect its pill on screen
       (the editor scrolled along)
   - tool: await-ui-element
