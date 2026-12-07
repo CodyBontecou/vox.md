@@ -939,6 +939,10 @@ final class MarkdownPropertiesView: MarkdownRichCardView {
         isExpanded = expanded
         accessibilityValue = expanded ? String(localized: "Expanded") : String(localized: "Collapsed")
         chevron.transform = expanded ? CGAffineTransform(rotationAngle: .pi / 2) : .identity
+        // Collapsed, the header reads as a quiet label over the text, not a
+        // bubble; the card's chrome comes back when it opens (#403).
+        backgroundColor = expanded ? UIColor(Geist.Palette.gray100) : .clear
+        layer.borderWidth = expanded ? 1 : 0
         rows.forEach { $0.removeFromSuperview() }
         rows = properties.map(Self.row(for:))
         rows.forEach(addSubview)
@@ -950,9 +954,17 @@ final class MarkdownPropertiesView: MarkdownRichCardView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        header.frame = CGRect(x: 14, y: 10, width: bounds.width - 28 - 24, height: 16)
         chevron.bounds = CGRect(x: 0, y: 0, width: 24, height: 24)
-        chevron.center = CGPoint(x: bounds.width - 14 - 12, y: 18)
+        if isExpanded {
+            header.frame = CGRect(x: 14, y: 10, width: bounds.width - 28 - 24, height: 16)
+            chevron.center = CGPoint(x: bounds.width - 14 - 12, y: 18)
+        } else {
+            // No card: line up with the text (the text container's 5pt
+            // line fragment padding) and keep the chevron by the label.
+            let width = min(header.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: 16)).width, bounds.width - 5 - 24)
+            header.frame = CGRect(x: 5, y: 10, width: width, height: 16)
+            chevron.center = CGPoint(x: header.frame.maxX + 12, y: 18)
+        }
         for (index, row) in rows.enumerated() {
             row.isHidden = !isExpanded
             row.frame = CGRect(

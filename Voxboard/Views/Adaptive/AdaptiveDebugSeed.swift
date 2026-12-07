@@ -89,6 +89,10 @@ enum AdaptiveDebugSeed {
             await seedNoteWithRecording(viewModel: viewModel)
             return
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteDeleted") {
+            await seedNoteWithDeletedFile(viewModel: viewModel)
+            return
+        }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugStagePhoto") {
             await stagePhotoOnly(viewModel: viewModel)
             seedLongDraftIfRequested(viewModel: viewModel)
@@ -102,7 +106,9 @@ enum AdaptiveDebugSeed {
 
     /// DEBUG only. `-VoxDebugLongDraft`: replaces the draft with sixty numbered
     /// lines, the last reading "END OF LONG NOTE", so the note scrolls under
-    /// the capture controls and its end can be checked above them.
+    /// the capture controls and its end can be checked above them. With
+    /// `-VoxDebugLongDraftProperties` the note opens with a YAML frontmatter
+    /// block (the Properties card), far from the end of the note (#403).
     private static func seedLongDraftIfRequested(viewModel: QuickCaptureViewModel) {
         guard ProcessInfo.processInfo.arguments.contains("-VoxDebugLongDraft") else { return }
         let lines = (1...59).map { "Sample line \($0) of the long note" }
@@ -110,7 +116,11 @@ enum AdaptiveDebugSeed {
         if !ProcessInfo.processInfo.arguments.contains("-VoxDebugStagePhoto") {
             viewModel.draft.additionalPayloads = []
         }
-        viewModel.draft.text = (lines + ["END OF LONG NOTE"]).joined(separator: "\n\n")
+        let body = (lines + ["END OF LONG NOTE"]).joined(separator: "\n\n")
+        let frontmatter = ProcessInfo.processInfo.arguments.contains("-VoxDebugLongDraftProperties")
+            ? "---\ntitle: Long note\ntags: [sample, long]\n---\n\n"
+            : ""
+        viewModel.draft.text = frontmatter + body
     }
 
     /// DEBUG only. `-VoxDebugStagePhoto`: closes any open note and leaves a
@@ -318,6 +328,38 @@ enum AdaptiveDebugSeed {
             ))
         } catch {
             print("[AdaptiveDebugSeed] note recording: \(error)")
+        }
+    }
+
+    /// DEBUG only. `-VoxDebugSeedNoteDeleted`: writes "Release plan.md" to the
+    /// demo vault, opens it as the live note, then deletes the file and checks
+    /// the disk so the "This file was moved or deleted" banner is showing.
+    static func seedNoteWithDeletedFile(viewModel: QuickCaptureViewModel) async {
+        guard let destination = viewModel.selectedDestination else { return }
+        if viewModel.liveNote != nil {
+            await viewModel.startNewNote()
+            viewModel.lastClosedNote = nil
+        }
+        do {
+            let documents = try FileManager.default.url(
+                for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+            )
+            let folder = documents.appendingPathComponent("Vox Notes", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let file = folder.appendingPathComponent("Release plan.md")
+            try "# Release plan\n\nPack the sample notes and send Sam the checklist.\n"
+                .write(to: file, atomically: true, encoding: .utf8)
+            await viewModel.openLiveNote(binding: LiveNoteBinding(
+                destinationID: destination.id,
+                relativePath: "Release plan.md",
+                savedVersion: VaultNoteVersion(sha256: ""),
+                entryRequestID: nil,
+                presetID: viewModel.draft.voxID
+            ))
+            try FileManager.default.removeItem(at: file)
+            await viewModel.liveNote?.checkDisk()
+        } catch {
+            print("[AdaptiveDebugSeed] deleted note: \(error)")
         }
     }
 
