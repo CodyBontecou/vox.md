@@ -108,4 +108,52 @@ class CaptureRecoveryRepositoryInstrumentationTest {
         assertEquals(1, summary.retryable)
         assertFalse(File(context.noBackupFilesDir, "vox-captures/$replacementID").exists())
     }
+
+    private fun fixtureBytes(): ByteArray = InstrumentationRegistry.getInstrumentation().context.assets
+        .open("capture-preparation-input/valid-android-m3-text-link.json").use { it.readBytes() }
+
+    @Test fun acquireTakesOverLeaseLeftByADeadProcessButNotLiveOnes() = runBlocking {
+        val context = context()
+        val database = CaptureDatabase.create(context)
+        val store = DurableCapturePackageStore(context.noBackupFilesDir, RoomCaptureIndex(database))
+        val coordinator = CaptureDurabilityCoordinator(store, RoomCaptureCoordination(database))
+        val bytes = fixtureBytes()
+        assertTrue(store.enqueue(bytes, 10) is EnqueueResult.SavedLocally)
+        val second = recoveryRequest(bytes, replacementID, vaultID, CapturePreset(vaultID, "Second", "description",
+            revision = 1, logicalFolder = "Inbox", noteNameTemplate = "capture-{id}.md", metadataFields = emptyList()))
+        assertTrue(store.enqueue(second, 20) is EnqueueResult.SavedLocally)
+        // A worker in a process that was force-stopped mid-drive: its lease row outlives it
+        // and nothing in this process will ever release it.
+        val deadToken = "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
+        database.captureCoordinationDao().putLease(CaptureLeaseEntity(sourceID, deadToken, 50 + 600_000))
+        // A worker alive in this process holds the other capture.
+        val liveToken = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee"
+        assertTrue(coordinator.acquire(replacementID, liveToken, 50, 600_000) is LeasePlan.Grant)
+
+        // Before: the orphaned lease read as busy until it expired ten minutes later.
+        val nextToken = "ffffffff-ffff-4fff-8fff-ffffffffffff"
+        assertTrue(coordinator.acquire(sourceID, nextToken, 100, 600_000) is LeasePlan.Grant)
+        assertEquals(nextToken, database.captureCoordinationDao().readLease(sourceID)?.token)
+        assertTrue(coordinator.acquire(replacementID, nextToken, 100, 600_000) is LeasePlan.Busy)
+        assertEquals(liveToken, database.captureCoordinationDao().readLease(replacementID)?.token)
+        assertTrue(RoomCaptureCoordination(database).release(sourceID, nextToken))
+        assertTrue(RoomCaptureCoordination(database).release(replacementID, liveToken))
+        database.close()
+    }
+
+    @Test fun backgroundDrainResumesRecoveryInterruptedByProcessDeath() = runBlocking {
+        val context = context()
+        val database = CaptureDatabase.create(context)
+        retireSource(context, database)
+        // The replacement worker died holding the source lease (not claimed in this process).
+        database.captureCoordinationDao().putLease(CaptureLeaseEntity(sourceID, "dddddddd-dddd-4ddd-8ddd-dddddddddddd", 50 + 600_000))
+        database.close()
+        val repository = AndroidCaptureRepository(context, unwiredCoreBridge(), clock = { 100 })
+        val summary = repository.drainPending(16)
+        // Before: the drain saw the source as busy for ten minutes and never replayed it.
+        assertEquals(0, summary.retryable)
+        assertEquals(1, summary.inspected)
+        assertEquals(1, summary.needsPermission)
+        assertTrue(File(context.noBackupFilesDir, "vox-captures/$replacementID/request.json").isFile)
+    }
 }

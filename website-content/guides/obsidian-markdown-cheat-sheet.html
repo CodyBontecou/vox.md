@@ -1,0 +1,364 @@
+<!--{
+  "slug": "obsidian-markdown-cheat-sheet",
+  "title": "Obsidian Markdown cheat sheet: every syntax with copy buttons",
+  "description": "Obsidian formatting and syntax in one table with copy buttons: bold, highlight, wikilinks, heading and block links, embeds, footnotes, comments, math, Mermaid, tags. Marks what is Obsidian-only.",
+  "subtitle": "One copyable table for every Obsidian formatting element, labelled Obsidian-only or standard Markdown, plus fixes for syntax that does not render.",
+  "eyebrow": "Obsidian · Markdown · Guide",
+  "requirements": "Obsidian on desktop or mobile. Optional: Vox.md for iPhone or Mac to capture notes by voice or text.",
+  "published": "2026-12-04",
+  "modified": "2026-12-04",
+  "image": "/screenshots/00-capture-light.png"
+}-->
+      <div class="answer-box" id="short-answer">
+        <div class="label">The short answer</div>
+        <p>Obsidian uses standard Markdown (CommonMark and GitHub Flavored Markdown, plus LaTeX for math) and adds its own syntax on top: <code>[[wikilinks]]</code>, <code>![[embeds]]</code>, <code>==highlights==</code>, <code>%%comments%%</code>, block IDs and callouts. The five snippets people look up most are below. Every snippet on this page has a copy button, and the <a href="#full-table">full table</a> marks which syntax only Obsidian understands.</p>
+        <div class="snip-block"><pre class="guide-code"><code>**bold** and *italic* and ==highlight==</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>[[Note name#Heading]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>![[image.png|300]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>This is an %%inline%% comment.</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+        <div class="snip-block"><pre class="guide-code"><code>$e^{2i\pi} = 1$</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+      </div>
+      <p>Syntax on this page comes from <a href="https://obsidian.md/help/syntax" target="_blank" rel="noopener">Basic formatting syntax</a>, <a href="https://obsidian.md/help/advanced-syntax" target="_blank" rel="noopener">Advanced formatting syntax</a>, <a href="https://obsidian.md/help/links" target="_blank" rel="noopener">Internal links</a>, <a href="https://obsidian.md/help/embeds" target="_blank" rel="noopener">Embed files page</a> and <a href="https://obsidian.md/help/tags" target="_blank" rel="noopener">Tags</a> in Obsidian Help, checked on 2026-12-04. Those pages change, so check them for anything new. The copy buttons need JavaScript and make no network requests; without it you can still select the code.</p>
+      <nav class="toc" id="toc" aria-label="In this guide"><div class="toc-title">In this guide</div><ol>
+        <li><a href="#basic">Basic formatting</a></li>
+        <li><a href="#lists">Lists and tasks</a></li>
+        <li><a href="#links">Links and block IDs</a></li>
+        <li><a href="#embeds">Embeds</a></li>
+        <li><a href="#advanced">Footnotes, comments, math, Mermaid, tables and callouts</a></li>
+        <li><a href="#tags-properties">Tags and properties</a></li>
+        <li><a href="#full-table">The full reference table</a></li>
+        <li><a href="#not-rendering">Why isn’t my syntax rendering?</a></li>
+        <li><a href="#capture">Capture into these formats from iPhone or Mac</a></li>
+        <li><a href="#faq">Questions</a></li>
+      </ol></nav>
+
+      <h2 id="basic">1. Basic formatting</h2>
+      <p>Everything here is standard Markdown except highlight. Obsidian Help lists the bold, italic and highlight forms together:</p>
+      <div class="snip-block"><pre class="guide-code"><code>**Bold text**
+*Italic text*
+***Bold and italic text***
+~~Striked out text~~
+==Highlighted text==</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+      <p><code>__Bold text__</code> and <code>_Italic text_</code> also work. To show the characters instead of formatting, escape them with a backslash, for example <code>\*not italic\*</code>.</p>
+      <p>Headings use one to six <code>#</code> characters. Inline code uses backticks. A code block uses three backticks or three tildes, and a language name after the opening fence turns on syntax highlighting:</p>
+      <div class="snip-block"><pre class="guide-code"><code>```js
+function fancyAlert(arg) { ... }
+```</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+      <p>A blockquote starts each line with <code>&gt; </code>, and a horizontal rule is <code>---</code>.</p>
+      <h3 id="line-breaks">Line breaks</h3>
+      <p>A blank line separates paragraphs. Per Obsidian Help, two trailing spaces or <code>Shift+Enter</code> add a line break inside a paragraph, and <code>&lt;br&gt;</code> also works. With Strict line breaks turned on (Settings → Editor), a single return joins the lines, two trailing spaces add a break, and a double return starts a new paragraph.</p>
+
+      <h2 id="lists">2. Lists and tasks</h2>
+      <div class="snip-block"><pre class="guide-code"><code>- Bullet
+  - Nested bullet
+
+1. First
+2. Second
+
+- [ ] To do
+- [x] Done</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+      <p>Press <code>Tab</code> or <code>Shift+Tab</code> to indent or unindent a list item. Task lists are GitHub Flavored Markdown. Build a longer list with the <a href="../markdown-checklist-maker/">Markdown checklist maker</a>, and find tasks across your vault with the <a href="../obsidian-tasks-query-builder/">Tasks query builder</a>.</p>
+
+      <h2 id="links">3. Links and block IDs</h2>
+      <p>Internal links use double square brackets. Obsidian Help shows these forms:</p>
+      <div class="snip-block"><pre class="guide-code"><code>[[Three laws of motion]]
+[[Artificial Intelligence|AI]]
+[[About Obsidian#Links are first-class citizens]]
+[[#Preview a linked file]]
+[[Help and support#Questions and advice#Report bugs and request features]]
+[[2023-01-01#^37066d]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+      <ul>
+        <li><code>|</code> sets the text the link shows.</li>
+        <li><code>#</code> links to a heading. Repeat <code>#</code> to follow nested headings. Start with <code>#</code> alone to link to a heading in the same note.</li>
+        <li><code>#^</code> links to a block by its ID.</li>
+        <li>While typing, <code>[[## header]]</code> searches headings and <code>[[^^block]]</code> searches blocks across the vault.</li>
+      </ul>
+      <h3 id="block-ids">Block IDs</h3>
+      <p>To link to a block, give it an ID. For a paragraph, add a space and <code>^id</code> at the end of the line. For a list, quote, callout or table, put the <code>^id</code> on its own line with a blank line before and after. IDs can use Latin letters, numbers and dashes.</p>
+      <div class="snip-block"><pre class="guide-code"><code>The quick purple gem dashes through the paragraph. ^37066d
+
+&gt; A block quote.
+
+^quote-of-the-day</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+      <h3 id="markdown-links">Markdown links and spaces</h3>
+      <p>The standard form also works. A space in the address must be written as <code>%20</code>:</p>
+      <div class="snip-block"><pre class="guide-code"><code>[Obsidian Help](https://help.obsidian.md)
+[Three laws of motion](Three%20laws%20of%20motion.md)</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+      <p>Obsidian Help also says you can wrap a URL in angle brackets instead of encoding it, and its example is an <code>obsidian://</code> address: <code>[My Note](&lt;obsidian://open?vault=MainVault&amp;file=My Note.md&gt;)</code>. To build those addresses, use the <a href="../obsidian-uri-builder/">Obsidian URI builder</a>; it also covers links from outside Obsidian.</p>
+
+      <h2 id="embeds">4. Embeds</h2>
+      <p>Put <code>!</code> in front of an internal link to show its content in place. The embed stays current when the source changes.</p>
+      <div class="snip-block"><pre class="guide-code"><code>![[Internal links]]
+![[Internal links#Heading]]
+![[Internal links#^blockid]]
+![[image.jpg]]
+![[image.jpg|300]]
+![[image.jpg|640x480]]
+![[Document.pdf#page=3]]
+![[Document.pdf#page=3&amp;height=400]]
+![[file.ogg]]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+      <ul>
+        <li>An image width of <code>|100</code> keeps the proportions; <code>|640x480</code> sets width and height.</li>
+        <li>For a PDF, <code>#page=3</code> opens page 3 and <code>#height=400</code> sets the viewer height. Join them with <code>&amp;</code>.</li>
+        <li>For a list, add a block ID to it and embed that block.</li>
+        <li>A web image uses Markdown syntax: <code>![Alt text|100](https://example.com/photo.jpg)</code>.</li>
+      </ul>
+      <p>Audio embeds are a natural fit for voice notes. Obsidian Help’s example is <code>![[file.ogg]]</code>. Vox.md can keep the source audio as an attachment next to a transcript (see <a href="../voice-notes-to-obsidian-iphone/">voice notes to Obsidian on iPhone</a>); check the Embed files page for the audio formats Obsidian plays.</p>
+
+      <h2 id="advanced">5. Footnotes, comments, math, Mermaid, tables and callouts</h2>
+      <h3 id="footnotes">Footnotes</h3>
+      <div class="snip-block"><pre class="guide-code"><code>This is a simple footnote[^1].
+
+[^1]: This is the referenced text.
+
+This one is inline.^[This is an inline footnote.]</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+      <p>Obsidian Help says named footnotes such as <code>[^note]</code> still appear as numbers, and that inline footnotes only work in Reading view.</p>
+      <h3 id="comments">Comments</h3>
+      <div class="snip-block"><pre class="guide-code"><code>This is an %%inline%% comment.
+
+%%
+This is a block comment.
+Block comments can span multiple lines.
+%%</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+      <p>Comments are visible only in editing view. To hide text in other apps too, use <code>&lt;!-- --&gt;</code>.</p>
+      <h3 id="math">Math (LaTeX)</h3>
+      <p>Obsidian renders math with MathJax and LaTeX notation. Wrap an expression in single dollar signs to put it inline, or in double dollar signs for a block.</p>
+      <div class="snip-block"><pre class="guide-code"><code>This is an inline math expression $e^{2i\pi} = 1$.
+
+$$
+\begin{vmatrix}a &amp; b\\ c &amp; d \end{vmatrix}=ad-bc
+$$</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+      <p>See the <a href="https://www.mathjax.org/" target="_blank" rel="noopener">MathJax documentation</a> for the notation.</p>
+      <h3 id="mermaid">Mermaid diagrams</h3>
+      <p>A code block with the language <code>mermaid</code> renders a diagram. Syntax is in the <a href="https://mermaid.js.org/" target="_blank" rel="noopener">Mermaid docs</a>.</p>
+      <div class="snip-block"><pre class="guide-code"><code>```mermaid
+graph TD
+  Idea --&gt; Note
+  Note --&gt; Link
+```</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+      <h3 id="tables">Tables</h3>
+      <div class="snip-block"><pre class="guide-code"><code>| First name | Last name |
+| ---------- | --------- |
+| Max | Planck |
+| Marie | Curie |</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+      <p>Colons in the divider row set alignment (<code>:--</code>, <code>:--:</code>, <code>--:</code>). Inside a table, escape a pipe with a backslash, for example <code>[[Note\|alias]]</code>. For bigger tables, use the <a href="../markdown-table-maker/">Markdown table maker</a>.</p>
+      <h3 id="callouts">Callout boxes</h3>
+      <div class="snip-block"><pre class="guide-code"><code>&gt; [!info] Title
+&gt; Callout text.</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+      <p>A quote whose first line is <code>[!type]</code> becomes a callout. All types, folding and nesting are in the <a href="../obsidian-callout-generator/">callout generator</a>.</p>
+
+      <h2 id="tags-properties">6. Tags and properties</h2>
+      <div class="snip-block"><pre class="guide-code"><code>#inbox
+#inbox/to-read</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+      <p>Per Obsidian Help, a tag can contain letters, numbers, underscores, hyphens and forward slashes, and needs at least one non-numeric character, so <code>#1984</code> is invalid and <code>#y1984</code> is valid. Tags are case-insensitive. A slash builds a hierarchy, and searching a parent tag also matches its children.</p>
+      <p>Properties are a YAML block at the very top of a note. Tags go in the <code>tags</code> property as a list:</p>
+      <div class="snip-block"><pre class="guide-code"><code>---
+tags:
+  - inbox
+aliases:
+  - Doggo
+---</code></pre><button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div>
+      <p>The <a href="../obsidian-properties-generator/">properties generator</a> builds and checks this block. To list notes by tag or property, see the <a href="../obsidian-dataview-query-builder/">Dataview query builder</a>, and to fill these blocks automatically, the <a href="../obsidian-templater/">Templater guide</a>.</p>
+
+      <h2 id="full-table">7. The full reference table</h2>
+      <p>The <strong>Type</strong> column says where the syntax works. “Obsidian-only” means it is not part of CommonMark or GFM, and other Markdown apps may show it as plain text (per <a href="https://obsidian.md/help/obsidian-flavored-markdown" target="_blank" rel="noopener">Obsidian Flavored Markdown page</a>). “Standard Markdown” is <a href="https://spec.commonmark.org/" target="_blank" rel="noopener">CommonMark spec</a>; “GFM” is in the <a href="https://github.github.com/gfm/" target="_blank" rel="noopener">GFM spec</a>. “Extension” syntax is common but not in CommonMark. On a narrow screen, scroll the table sideways.</p>
+      <div class="docs-table-wrap"><table class="docs-table snip-table">
+<thead><tr><th>Formatting element</th><th>Syntax (copy)</th><th>Type</th><th>Renders as</th></tr></thead><tbody>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Basic formatting</th></tr>
+<tr><td>Heading</td><td><div class="snip"><code class="snip-code">## Heading 2</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Standard Markdown</td><td>A level 2 heading. One to six # characters set the level.</td></tr>
+<tr><td>Bold</td><td><div class="snip"><code class="snip-code">**Bold text**</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Standard Markdown</td><td>Bold text</td></tr>
+<tr><td>Italic</td><td><div class="snip"><code class="snip-code">*Italic text*</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Standard Markdown</td><td>Italic text</td></tr>
+<tr><td>Bold and italic</td><td><div class="snip"><code class="snip-code">***Bold and italic text***</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Standard Markdown</td><td>Bold and italic text</td></tr>
+<tr><td>Strikethrough</td><td><div class="snip"><code class="snip-code">~~Striked out text~~</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>GFM extension</td><td>Text with a line through it</td></tr>
+<tr><td>Highlight</td><td><div class="snip"><code class="snip-code">==Highlighted text==</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>Highlighted text. Other apps show the equals signs.</td></tr>
+<tr><td>Inline code</td><td><div class="snip"><code class="snip-code">`code`</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Standard Markdown</td><td>Monospace text</td></tr>
+<tr><td>Code block</td><td><div class="snip"><code class="snip-code">```js
+function fancyAlert(arg) { ... }
+```</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Standard Markdown</td><td>A code block, highlighted for the language after the opening fence.</td></tr>
+<tr><td>Blockquote</td><td><div class="snip"><code class="snip-code">&gt; A quote</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Standard Markdown</td><td>An indented quote</td></tr>
+<tr><td>Horizontal rule</td><td><div class="snip"><code class="snip-code">---</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Standard Markdown</td><td>A horizontal line</td></tr>
+<tr><td>Line break</td><td><div class="snip"><code class="snip-code">line one&lt;br&gt;line two</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Standard Markdown</td><td>Two lines in one paragraph. Two trailing spaces also work.</td></tr>
+<tr><td>Escape a character</td><td><div class="snip"><code class="snip-code">\*Not italic\*</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Standard Markdown</td><td>*Not italic* with the asterisks visible</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Lists and tasks</th></tr>
+<tr><td>Bulleted list</td><td><div class="snip"><code class="snip-code">- First item
+- Second item</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Standard Markdown</td><td>A bulleted list</td></tr>
+<tr><td>Numbered list</td><td><div class="snip"><code class="snip-code">1. First item
+2. Second item</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Standard Markdown</td><td>A numbered list</td></tr>
+<tr><td>Nested list</td><td><div class="snip"><code class="snip-code">- Parent
+  - Child</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Standard Markdown</td><td>A list with an indented child item</td></tr>
+<tr><td>Task list</td><td><div class="snip"><code class="snip-code">- [ ] To do
+- [x] Done</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>GFM extension</td><td>Checkboxes: one empty, one checked</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Links and block IDs</th></tr>
+<tr><td>Link to a note</td><td><div class="snip"><code class="snip-code">[[Three laws of motion]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>A link to the note with that name</td></tr>
+<tr><td>Link with custom text</td><td><div class="snip"><code class="snip-code">[[Artificial Intelligence|AI]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>A link that shows “AI”</td></tr>
+<tr><td>Link to a heading</td><td><div class="snip"><code class="snip-code">[[About Obsidian#Links are first-class citizens]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>A link to that heading in the note</td></tr>
+<tr><td>Link to a heading in this note</td><td><div class="snip"><code class="snip-code">[[#Preview a linked file]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>A link to a heading in the same note</td></tr>
+<tr><td>Link to a block</td><td><div class="snip"><code class="snip-code">[[2023-01-01#^37066d]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>A link to the block with that ID</td></tr>
+<tr><td>Block ID</td><td><div class="snip"><code class="snip-code">The quick purple gem dashes through the paragraph. ^37066d</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>The paragraph. The ID is not visible in Reading view.</td></tr>
+<tr><td>Markdown link to the web</td><td><div class="snip"><code class="snip-code">[Obsidian Help](https://help.obsidian.md)</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Standard Markdown</td><td>A link that shows “Obsidian Help”</td></tr>
+<tr><td>Markdown link to a note</td><td><div class="snip"><code class="snip-code">[Three laws of motion](Three%20laws%20of%20motion.md)</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Standard Markdown</td><td>A link to a note whose name has spaces</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Embeds</th></tr>
+<tr><td>Embed a note</td><td><div class="snip"><code class="snip-code">![[Internal links]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>The whole note, shown in place</td></tr>
+<tr><td>Embed a heading</td><td><div class="snip"><code class="snip-code">![[Internal links#Heading]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>Only the content under that heading</td></tr>
+<tr><td>Embed a block</td><td><div class="snip"><code class="snip-code">![[Internal links#^blockid]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>Only that block</td></tr>
+<tr><td>Embed an image</td><td><div class="snip"><code class="snip-code">![[image.jpg]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>The image</td></tr>
+<tr><td>Embed an image, set width</td><td><div class="snip"><code class="snip-code">![[image.jpg|300]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>The image, 300 wide, original proportions kept</td></tr>
+<tr><td>Embed an image, width and height</td><td><div class="snip"><code class="snip-code">![[image.jpg|640x480]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>The image at 640 by 480</td></tr>
+<tr><td>Embed a web image, set width</td><td><div class="snip"><code class="snip-code">![Alt text|100](https://example.com/photo.jpg)</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>A web image 100 wide</td></tr>
+<tr><td>Embed a PDF page</td><td><div class="snip"><code class="snip-code">![[Document.pdf#page=3]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>The PDF, opened on page 3</td></tr>
+<tr><td>Embed a PDF page and height</td><td><div class="snip"><code class="snip-code">![[Document.pdf#page=3&amp;height=400]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>The PDF on page 3, viewer 400 tall</td></tr>
+<tr><td>Embed audio</td><td><div class="snip"><code class="snip-code">![[file.ogg]]</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>An audio player</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Footnotes, comments, math, diagrams, tables, callouts</th></tr>
+<tr><td>Footnote</td><td><div class="snip"><code class="snip-code">A claim[^1].
+
+[^1]: The source.</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Extension, not in CommonMark</td><td>A numbered marker and a footnote at the bottom</td></tr>
+<tr><td>Inline footnote</td><td><div class="snip"><code class="snip-code">A claim.^[The source.]</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Extension, not in CommonMark</td><td>A footnote. Works in Reading view only.</td></tr>
+<tr><td>Inline comment</td><td><div class="snip"><code class="snip-code">This is an %%inline%% comment.</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>The text without the comment in Reading view</td></tr>
+<tr><td>Block comment</td><td><div class="snip"><code class="snip-code">%%
+This is a block comment.
+It can span lines.
+%%</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>Nothing in Reading view</td></tr>
+<tr><td>Hidden comment for other apps</td><td><div class="snip"><code class="snip-code">&lt;!-- hidden text --&gt;</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Standard Markdown</td><td>Nothing, in Obsidian and in apps that support HTML comments</td></tr>
+<tr><td>Inline math</td><td><div class="snip"><code class="snip-code">$e^{2i\pi} = 1$</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Extension, not in CommonMark</td><td>A formula inside the line</td></tr>
+<tr><td>Block math</td><td><div class="snip"><code class="snip-code">$$
+\begin{vmatrix}a &amp; b\\ c &amp; d \end{vmatrix}=ad-bc
+$$</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Extension, not in CommonMark</td><td>A formula on its own</td></tr>
+<tr><td>Mermaid diagram</td><td><div class="snip"><code class="snip-code">```mermaid
+graph TD
+  Idea --&gt; Note
+  Note --&gt; Link
+```</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Extension, not in CommonMark</td><td>A flowchart</td></tr>
+<tr><td>Table</td><td><div class="snip"><code class="snip-code">| First name | Last name |
+| ---------- | --------- |
+| Max | Planck |
+| Marie | Curie |</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>GFM extension</td><td>A table with a header row</td></tr>
+<tr><td>Table column alignment</td><td><div class="snip"><code class="snip-code">Left | Center | Right
+:-- | :--: | --:
+A | B | C</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>GFM extension</td><td>A table with aligned columns</td></tr>
+<tr><td>Pipe inside a table cell</td><td><div class="snip"><code class="snip-code">| Link | Image |
+| -- | -- |
+| [[Note\|alias]] | ![[image.jpg\|200]] |</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>A table whose cells hold an aliased link and a sized image</td></tr>
+<tr><td>Callout box</td><td><div class="snip"><code class="snip-code">&gt; [!info] Title
+&gt; Callout text.</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>A styled box with a title</td></tr>
+<tr class="snip-group"><th colspan="4" scope="colgroup">Tags and properties</th></tr>
+<tr><td>Tag</td><td><div class="snip"><code class="snip-code">#inbox</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>A clickable tag</td></tr>
+<tr><td>Nested tag</td><td><div class="snip"><code class="snip-code">#inbox/to-read</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Obsidian-only</td><td>A tag inside a hierarchy</td></tr>
+<tr><td>Properties</td><td><div class="snip"><code class="snip-code">---
+tags:
+  - inbox
+aliases:
+  - Doggo
+---</code> <button type="button" class="btn-secondary snip-copy" hidden>Copy</button></div></td><td>Extension, not in CommonMark</td><td>A properties panel at the top of the note</td></tr>
+</tbody></table></div>
+
+      <h2 id="not-rendering">8. Why isn’t my syntax rendering?</h2>
+      <ul>
+        <li><strong>A list or table shows as plain text.</strong> Leave a blank line before it. CommonMark says an ordered list can interrupt a paragraph only if it starts at 1, and the GFM spec says a table ends at the first empty line or the start of another block, so a blank line before is the safe habit. A block ID on a list, quote, callout or table also needs blank lines around it.</li>
+        <li><strong>A table cell breaks at a pipe.</strong> Escape it as <code>\|</code>, as in <code>[[Note\|alias]]</code> or <code>![[image.jpg\|200]]</code>.</li>
+        <li><strong>Highlights, wikilinks or comments look wrong elsewhere.</strong> They are Obsidian-specific. Other apps may show <code>==text==</code>, <code>[[Note]]</code> and <code>%%comment%%</code> as plain text. Use <code>&lt;!-- --&gt;</code> to hide text everywhere.</li>
+        <li><strong>A heading link goes nowhere.</strong> Type the link as <code>[[Note#</code> and pick the heading from the suggestions, or search with <code>[[## header]]</code>, so the text matches the heading. Edit the link if you rename the heading.</li>
+        <li><strong>It renders in one view but not the other.</strong> Inline footnotes work only in Reading view. Comments are visible only in editing view, and an unclosed <code>%%</code> block comment hides the rest of the note in Reading view. Obsidian Help also says Source mode and Live Preview can render code highlighting differently.</li>
+        <li><strong>Markdown inside HTML stays plain.</strong> Obsidian does not render Markdown inside <code>&lt;div&gt;</code>, <code>&lt;span&gt;</code>, <code>&lt;table&gt;</code> or other HTML tags.</li>
+        <li><strong>Lines run together.</strong> Reading view collapses single newlines unless you add two trailing spaces, <code>&lt;br&gt;</code> or turn off Strict line breaks.</li>
+        <li><strong>“1.” turns into a list.</strong> Escape the period: <code>1\. text</code>.</li>
+        <li><strong>A tag is rejected.</strong> A tag made only of digits is invalid; add a letter.</li>
+      </ul>
+
+      <h2 id="capture">9. Capture into these formats from iPhone or Mac</h2>
+      <p>Vox.md saves text and on-device voice transcriptions as plain Markdown notes in the vault folder you pick, so everything on this page applies to them. This page does not claim Vox.md adds any of this formatting for you: add syntax in Obsidian afterwards, or paste it from here. For setup, see <a href="../voice-notes-to-obsidian-iphone/">save iPhone voice notes to Obsidian</a> and <a href="../obsidian-quick-capture-iphone/">iPhone capture methods for Obsidian</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Capture straight into Markdown with Vox.md</h2>
+        <p>Vox.md transcribes on your device and saves Markdown into your Obsidian vault. Recording, transcription and Capture need Vox.md Unlimited: a weekly or yearly subscription with a 7-day free trial for eligible accounts, or a one-time lifetime purchase. The App Store shows your local price.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener">Download Vox.md free</a></p>
+        <p>The cheat sheet above works fully without the app.</p>
+      </section>
+
+      <h2 id="faq">10. Questions</h2>
+      <h3>Does Obsidian use standard Markdown?</h3>
+      <p>Yes. Obsidian Help says it supports CommonMark, GitHub Flavored Markdown and LaTeX, and adds its own syntax such as internal links, comments and highlights.</p>
+      <h3>How do I highlight text?</h3>
+      <p>Wrap it in double equals signs: <code>==Highlighted text==</code>. It is Obsidian-specific, so other apps may show the equals signs.</p>
+      <h3>How do I add a comment that doesn’t show?</h3>
+      <p>Use <code>%%comment%%</code> inline, or put <code>%%</code> on a line before and after a block. It is visible only in editing view. Use <code>&lt;!-- --&gt;</code> to hide text in other apps too.</p>
+      <h3>How do I link to a heading?</h3>
+      <p>Write <code>[[Note name#Heading text]]</code>. Use <code>[[#Heading text]]</code> for a heading in the same note, and <code>[[Note#^block-id]]</code> for a block.</p>
+      <h3>Does Obsidian support LaTeX?</h3>
+      <p>Yes, through MathJax: <code>$...$</code> inline and <code>$$...$$</code> for a block.</p>
+      <h3>What are the shortcuts for bold and italic?</h3>
+      <p>Obsidian Help’s Editing shortcuts page lists <code>Cmd+B</code> for bold and <code>Cmd+I</code> for italic on macOS. It does not list Windows or Linux equivalents; check the hotkeys list in Settings there.</p>
+
+      <nav class="toc" aria-label="Related guides" id="related"><div class="toc-title">Continue</div><ul>
+        <li><a href="../obsidian-callout-generator/">Obsidian callout generator</a></li>
+        <li><a href="../markdown-table-maker/">Markdown table maker</a></li>
+        <li><a href="../markdown-checklist-maker/">Markdown checklist maker</a></li>
+        <li><a href="../obsidian-properties-generator/">Obsidian properties generator</a></li>
+        <li><a href="../obsidian-dataview-query-builder/">Dataview query builder</a></li>
+        <li><a href="../obsidian-tasks-query-builder/">Tasks query builder</a></li>
+        <li><a href="../obsidian-templater/">Templater templates</a></li>
+        <li><a href="../obsidian-uri-builder/">Obsidian URI builder</a></li>
+        <li><a href="../obsidian-quick-capture-iphone/">iPhone capture methods for Obsidian</a></li>
+      </ul></nav>
+<style>
+.snip { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0; }
+.snip-code { display: block; flex: 1 1 auto; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.snip-table .snip-code { min-width: 14rem; }
+.snip-block { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; }
+.snip-block .guide-code { flex: 1 1 auto; min-width: 0; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.snip-copy { font: inherit; font-size: 14px; min-height: 44px; min-width: 44px; padding: 0 12px; cursor: pointer; }
+.snip-copy[hidden] { display: none; }
+.snip-table { min-width: 44rem; }
+.snip-table .snip-group th { text-align: start; background: var(--card); }
+.snip-table td, .snip-table th { vertical-align: top; }
+.snip-status { position: fixed; inset-inline-start: 12px; bottom: 12px; padding: 8px 14px; background: var(--ink); color: var(--paper); border-radius: 10px; z-index: 20; }
+.snip-status[hidden] { display: none; }
+</style>
+<p class="snip-status" id="snip-status" role="status" hidden></p>
+<div hidden id="snip-messages">
+  <span data-message="copied">Copied to the clipboard.</span>
+  <span data-message="copy-failed">Copying failed. Select the text and copy it yourself.</span>
+</div>
+<script>
+/* Copy buttons for every snippet. Runs locally: no network requests. */
+(function () {
+  var status = document.getElementById('snip-status');
+  var timer = null;
+  function message(name) {
+    var el = document.querySelector('#snip-messages [data-message="' + name + '"]');
+    return el ? el.textContent : '';
+  }
+  function say(text) {
+    status.hidden = false;
+    status.textContent = '';
+    window.setTimeout(function () { status.textContent = text; }, 30);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(function () { status.hidden = true; }, 2500);
+  }
+  function fallback(code) {
+    var range = document.createRange();
+    range.selectNodeContents(code);
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    say(message(ok ? 'copied' : 'copy-failed'));
+  }
+  function copy(button) {
+    var holder = button.parentNode;
+    var code = holder.querySelector('code');
+    if (!code) return;
+    var text = code.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, function () { fallback(code); });
+    } else {
+      fallback(code);
+    }
+  }
+  var buttons = document.querySelectorAll('.snip-copy');
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].hidden = false;
+    buttons[i].addEventListener('click', function (event) { copy(event.currentTarget); });
+  }
+})();
+</script>

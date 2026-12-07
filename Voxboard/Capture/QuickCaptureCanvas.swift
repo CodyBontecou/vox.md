@@ -62,6 +62,49 @@ struct FirstNoteDocumentPreview: UIViewControllerRepresentable {
     }
 }
 
+private struct CaptureControlsAreGlassKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// True when the bottom controls are a glass layer over the note.
+    var captureControlsAreGlass: Bool {
+        get { self[CaptureControlsAreGlassKey.self] }
+        set { self[CaptureControlsAreGlassKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// Liquid glass backdrop for the capture controls (iOS 26), so the note
+    /// scrolls visibly beneath the bar.
+    @ViewBuilder func captureControlsGlass() -> some View {
+        if #available(iOS 26.0, *) {
+            environment(\.captureControlsAreGlass, true)
+                .glassEffect(.regular, in: .rect)
+        } else {
+            background(.regularMaterial)
+                .environment(\.captureControlsAreGlass, true)
+        }
+    }
+}
+
+struct CaptureControlsGlassModifier: ViewModifier {
+    let isOn: Bool
+    /// Thumb layout (#403): no panel at all. The round controls float on
+    /// their own and the note reads through the gaps as it scrolls beneath.
+    var isClear = false
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if isOn, isClear {
+            content.environment(\.captureControlsAreGlass, true)
+        } else if isOn {
+            content.captureControlsGlass()
+        } else {
+            content
+        }
+    }
+}
+
 /// Layout only. Slots are deliberately concrete, not `Content: View` generics:
 /// a new feature inside a slot cannot enlarge the canvas's metadata type.
 struct QuickCaptureCanvas: View {
@@ -85,6 +128,20 @@ struct QuickCaptureCanvas: View {
     /// scrolls beneath it (`QuickCaptureFloatingChrome`).
     var floatingChrome: QuickCaptureFloatingChrome.State? = nil
     var floatingChromeHeightChanged: (CGFloat) -> Void = { _ in }
+    /// Classic layout: solid page-colour scroll edge. The thumb layout keeps
+    /// its translucent one (#306).
+    var floatingChromeSolidEdge = true
+    /// Phone: the controls are glass and the note runs beneath them; this
+    /// reports their height so the note can leave room at its end.
+    var controlsOverlapNote = false
+    var controlsHeightChanged: (CGFloat) -> Void = { _ in }
+    /// Phone thumb layout: the Route Rail, over the note but under the
+    /// header and the bottom controls, running down past them so its orbs
+    /// scroll beneath both (#403).
+    var rail: CaptureViewSection? = nil
+    var railAlignment: Alignment = .trailing
+    @State private var controlsHeight: CGFloat = 0
+    private var overlap: CGFloat { controlsOverlapNote ? controlsHeight : 0 }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -100,11 +157,19 @@ struct QuickCaptureCanvas: View {
                 )
                 if showsAttachments {
                     attachments
+                        .padding(.bottom, overlap)
                 }
+            }
+            .padding(.bottom, -overlap)
+            if let rail {
+                rail
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: railAlignment)
+                    .ignoresSafeArea(.container, edges: .bottom)
             }
             if let floatingChrome {
                 QuickCaptureFloatingChrome(
                     state: floatingChrome,
+                    solidEdge: floatingChromeSolidEdge,
                     content: CaptureViewSection { topStack },
                     heightChanged: floatingChromeHeightChanged
                 )
@@ -116,7 +181,13 @@ struct QuickCaptureCanvas: View {
         }
         // Keep the controls in the keyboard-aware safe area; a retained first
         // responder can cover controls placed inside the flexible editor stack.
-        .safeAreaInset(edge: .bottom, spacing: 0) { controls }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            controls
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                    controlsHeight = $0
+                    controlsHeightChanged($0)
+                }
+        }
     }
 
     private var topStack: some View {
@@ -143,9 +214,9 @@ struct QuickCaptureCanvas: View {
 
 /// The iPhone capture header floating over the note. Text scrolls up beneath
 /// it; while the writer drags or flings, the header gets out of the way, and
-/// once the note comes to rest it returns over a blurred scroll edge so the
-/// text under it stays legible (the iOS 26 scroll-edge pattern, drawn here so
-/// it also runs on iOS 17.6).
+/// once the note comes to rest it returns over a solid scroll edge that fades
+/// into the note below it, so no text shows through the header's own lines
+/// (the iOS 26 scroll-edge pattern, drawn here so it also runs on iOS 17.6).
 struct QuickCaptureFloatingChrome: View {
     struct State: Equatable {
         /// The writer is dragging or flinging the note.
@@ -157,6 +228,7 @@ struct QuickCaptureFloatingChrome: View {
     }
 
     let state: State
+    var solidEdge = true
     let content: CaptureViewSection
     let heightChanged: (CGFloat) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -164,7 +236,7 @@ struct QuickCaptureFloatingChrome: View {
     var body: some View {
         content
             .background(alignment: .top) {
-                QuickCaptureScrollEdgeBackdrop()
+                QuickCaptureScrollEdgeBackdrop(solid: solidEdge)
                     .opacity(state.hasContentBeneath ? 1 : 0)
                     .ignoresSafeArea(edges: .top)
                     .allowsHitTesting(false)
@@ -185,10 +257,19 @@ struct QuickCaptureFloatingChrome: View {
     }
 }
 
-/// A material that holds firm behind the header and dissolves into the note
-/// at its lower edge, like a soft scroll edge effect.
+/// The page colour, solid behind the header (and the status bar above it) and
+/// fading into the note just below its lower edge. A translucent material let
+/// scrolled headings show through and collide with the path row (#306).
 struct QuickCaptureScrollEdgeBackdrop: View {
+    static let fadeHeight: CGFloat = 16
+    var solid = true
+
     var body: some View {
+        if solid { solidEdge } else { materialEdge }
+    }
+
+    /// The thumb layout's original backdrop, unchanged.
+    private var materialEdge: some View {
         Rectangle()
             .fill(.regularMaterial)
             .overlay(Geist.bg.opacity(0.55))
@@ -204,6 +285,19 @@ struct QuickCaptureScrollEdgeBackdrop: View {
                 )
             }
             .padding(.bottom, -14)
+    }
+
+    private var solidEdge: some View {
+        VStack(spacing: 0) {
+            Geist.bg
+            LinearGradient(
+                colors: [Geist.bg, Geist.bg.opacity(0)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: Self.fadeHeight)
+        }
+        .padding(.bottom, -Self.fadeHeight)
     }
 }
 

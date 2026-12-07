@@ -70,9 +70,11 @@ class WebsiteMarkdownTests(unittest.TestCase):
             self.assertEqual(len(public['documents']),len(list(output.rglob('*.html'))) - len(list(output.rglob('404.html'))))
             documents = {item['url']:item for item in public['documents']}
             self.assertEqual(documents['https://vox.isolated.tech/ja/docs/']['inLanguage'],'ja')
-            self.assertEqual(documents['https://vox.isolated.tech/ja/privacy.html']['markdownUrl'],'https://vox.isolated.tech/ja/privacy.html')
+            self.assertEqual(documents['https://vox.isolated.tech/ja/privacy']['markdownUrl'],'https://vox.isolated.tech/ja/privacy')
+            self.assertNotIn('https://vox.isolated.tech/ja/privacy.html',documents)
             self.assertNotIn('https://vox.isolated.tech/ja/404',documents)
             self.assertIn('"/ja/privacy.html": "/ja/privacy.md"',worker)
+            self.assertIn('"/ja/privacy": "/ja/privacy.md"',worker)
 
 
 if __name__ == '__main__':

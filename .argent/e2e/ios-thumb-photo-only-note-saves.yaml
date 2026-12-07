@@ -1,0 +1,68 @@
+# #303: a new note whose only content is an attached photo is written to the
+# vault shortly after the photo is added, without typing (the note is now a
+# file on the phone). Since #403 the thumb layout hides "Saved", so the check is
+# the written Markdown embedding the saved photo, with Save and the path line gone.
+# Covers: the first-save timer scheduled by an attachment on an unsaved new
+# note, and the note saving with no typing.
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed and microphone access already granted (a fresh install asks on
+#   launch and the system alert hides the app's tree; answer it once).
+#   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault and starter
+#   routes; `-VoxAdaptiveSeedInbox` selects Inbox; `-VoxScreenshotUnlocked`
+#   lifts the capture paywall. `-VoxDebugStagePhoto` (DEBUG) stages one
+#   synthetic photo as the only content of a blank draft.
+# Starts clean: `-VoxScreenshotReset` wipes the app's data (drafts, library,
+#   routes) before the seed, so an earlier run's notes or staged photos never
+#   change the layout or block the save.
+# Side effects: writes one note plus its photo to the demo vault ("Vox Notes"
+#   in the app's Documents). Nothing outside the app. Uninstall to reset.
+# Layout: the default thumb layout (rail), keyboard not focused.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with a photo-only blank draft on Inbox. Expect
+      the photo staged and no typing needed
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveSeedInbox
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugStagePhoto
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Capture attachments
+      timeoutMs: 20000
+  - echo: Without typing or tapping, expect the note to be written (its Markdown
+      embeds the saved photo) and no Save button or path line left
+  # The thumb layout no longer shows "Saved" (#403). The written note's text
+  # embeds the photo from the vault's attachments folder, which the staged
+  # draft does not.
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: "](attachments/photo-"
+      timeoutMs: 30000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: live_note_save_now
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: live_note_status
+      timeoutMs: 5000

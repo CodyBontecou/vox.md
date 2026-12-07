@@ -1,0 +1,84 @@
+# #404: the deleted-file banner's title and message wrap cleanly beside the X
+# at the largest accessibility text size (AX5, UICTContentSizeCategoryAccessibilityXXXL),
+# where the narrowest column is left for the text. Checks: the title, the full
+# message (not truncated), the X and "Recreate file" are all on screen; the X is
+# still tappable beside the wrapped text and hides the banner. The screenshot is
+# human evidence of the wrapping and the gray border.
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed. `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault;
+#   `-VoxDebugSeedNoteDeleted` opens the sample "Release plan.md" as the live note
+#   and deletes the file so the banner appears. `-VoxScreenshotReset` wipes
+#   earlier app data first. `-UIPreferredContentSizeCategoryName` sets the text
+#   size for that launch only. Runs on whichever simulator the job has (an
+#   iPhone 17 here); at AX5 its column is as tight as a small iPhone's default.
+# Side effects: rewrites Release plan.md in the demo vault (then deletes it).
+#   Uninstall the app to reset.
+# Selectors: raw `tool: await-ui-element` on ids and texts; the X tap is a
+#   coordinate from `describe` at AX5 (frame 0.842,0.350,0.070,0.032), followed
+#   by a hidden check.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Grant the microphone first (a fresh install would cover the screen with its prompt), then launch at AX5
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedNoteDeleted
+          - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - -UIPreferredContentSizeCategoryName
+          - UICTContentSizeCategoryAccessibilityXXXL
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: This file was moved or deleted
+      timeoutMs: 30000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        text: Your text is still here. Recreate the file, or start a new note.
+      expectedText: Your text is still here. Recreate the file, or start a new note.
+      textMatch: equals
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: live_note_banner_dismiss
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Recreate file
+        role: Button
+      timeoutMs: 5000
+  - echo: Evidence - wrapped title and message beside the X at AX5
+  - tool: screenshot
+    args: {}
+  - echo: The X is still tappable beside the wrapped text
+  - tap:
+      x: 0.877
+      y: 0.366
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: This file was moved or deleted
+      timeoutMs: 5000

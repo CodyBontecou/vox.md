@@ -34,6 +34,20 @@ public enum CaptureImageDescription {
         }
         return "![\(label)](\(encodedPath))"
     }
+
+    /// `![[path]]`, or `![[path|alias]]` with the alias escaped: the embed
+    /// written for an image whose text was not generated.
+    public static func obsidianEmbed(path: String, alias: String? = nil) -> String {
+        let path = path.replacingOccurrences(of: "]", with: "\\]")
+        guard let alias = alias?.trimmingCharacters(in: .whitespacesAndNewlines), !alias.isEmpty else {
+            return "![[\(path)]]"
+        }
+        let escaped = alias
+            .replacingOccurrences(of: "|", with: "\\|")
+            .replacingOccurrences(of: "]", with: "\\]")
+            .replacingOccurrences(of: "\n", with: " ")
+        return "![[\(path)|\(escaped)]]"
+    }
 }
 
 /// A capture with images and no words: a photo, sketch or scan with no typed

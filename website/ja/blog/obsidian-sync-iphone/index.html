@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-search-section="セクション" data-search-guide="ガイド記事" data-search-empty="「{query}」に一致する結果はありません">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iPhone で Obsidian を同期する: iCloud、Obsidian Sync、Git(と Vault の保存場所)| Vox.md</title>
+  <meta name="description" content="iPhone で Obsidian Sync、iCloud Drive、Working Copy を使った Git のどれにするかを選び、ファイル App で Vault を見つけ、表示されない Vault を直し、他の App からノートを追加します。">
+  <link rel="canonical" href="https://vox.isolated.tech/ja/blog/obsidian-sync-iphone/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="言語モデル向けの Vox.md ドキュメント">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="iPhone で Obsidian を同期する: iCloud、Obsidian Sync、Git(と Vault の保存場所)">
+  <meta property="og:description" content="iPhone で Obsidian Sync、iCloud Drive、Working Copy を使った Git のどれにするかを選び、ファイル App で Vault を見つけ、表示されない Vault を直し、他の App からノートを追加します。">
+  <meta property="og:url" content="https://vox.isolated.tech/ja/blog/obsidian-sync-iphone/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-04">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="iPhone で Obsidian を同期する: iCloud、Obsidian Sync、Git(と Vault の保存場所)">
+  <meta name="twitter:description" content="iPhone で Obsidian Sync、iCloud Drive、Working Copy を使った Git のどれにするかを選び、ファイル App で Vault を見つけ、表示されない Vault を直し、他の App からノートを追加します。">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "iPhone で Obsidian を同期する: iCloud、Obsidian Sync、Git(と Vault の保存場所)",
+  "description": "iPhone で Obsidian Sync、iCloud Drive、Working Copy を使った Git のどれにするかを選び、ファイル App で Vault を見つけ、表示されない Vault を直し、他の App からノートを追加します。",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-04",
+  "dateModified": "2026-12-04",
+  "mainEntityOfPage": "https://vox.isolated.tech/ja/blog/obsidian-sync-iphone/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "ja",
+  "name": "iPhone で Obsidian を同期する: iCloud、Obsidian Sync、Git(と Vault の保存場所)| Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/ja/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "ガイド",
+      "item": "https://vox.isolated.tech/ja/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "iPhone で Obsidian を同期する: iCloud、Obsidian Sync、Git(と Vault の保存場所)",
+      "item": "https://vox.isolated.tech/ja/blog/obsidian-sync-iphone/"
+    }
+  ],
+  "inLanguage": "ja",
+  "name": "iPhone で Obsidian を同期する: iCloud、Obsidian Sync、Git(と Vault の保存場所)| Vox.md",
+  "description": "iPhone で Obsidian Sync、iCloud Drive、Working Copy を使った Git のどれにするかを選び、ファイル App で Vault を見つけ、表示されない Vault を直し、他の App からノートを追加します。"
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-sync-iphone/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-sync-iphone/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">ガイド本文へ</a>
+<nav aria-label="メインナビゲーション">
+  <div class="nav-inner">
+    <a href="/ja/" class="logo" aria-label="Vox.md ホーム">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/ja/#how">動作の仕組み</a></li>
+      <li><a href="/ja/docs/">ドキュメント</a></li>
+      <li><a href="/ja/blog/">ガイド</a></li>
+      <li><a href="/ja/compare/">比較する</a></li>
+      <li><a href="/ja/privacy">プライバシー</a></li>
+      <li><a href="/ja/terms">利用規約</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_ja_7e498a0bbbcd">Vox.md をダウンロード</a>
+  <details class="language-switcher"><summary>言語</summary><ul><li><a href="/blog/obsidian-sync-iphone/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-sync-iphone/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-sync-iphone/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-sync-iphone/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-sync-iphone/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-sync-iphone/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-sync-iphone/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/obsidian-sync-iphone/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-sync-iphone/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-sync-iphone/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-sync-iphone/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-sync-iphone/" lang="ja" hreflang="ja" aria-current="page">日本語</a></li><li><a href="/ko/blog/obsidian-sync-iphone/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-sync-iphone/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-sync-iphone/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-sync-iphone/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-sync-iphone/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-sync-iphone/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-sync-iphone/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-sync-iphone/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-sync-iphone/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-sync-iphone/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-sync-iphone/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-sync-iphone/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-sync-iphone/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · iPhone の同期 · ファイル App</div>
+        <h1 class="hero-title">iPhone で Obsidian を同期する: iCloud、Obsidian Sync、Git(と Vault の保存場所)</h1>
+        <p class="hero-subtitle">Obsidian ヘルプに基づく比較表、方法ごとの iPhone 上の Vault フォルダの場所、見つからなくなったときの確認事項。</p>
+      </div>
+      <aside class="meta-card" aria-label="このガイドについて">
+        <dl>
+          <div><dt>作成者</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>更新日</dt><dd><time datetime="2026-12-04">2026年12月4日</time></dd></div>
+          <div><dt>必要条件</dt><dd>iPhone 版 Obsidian。Vox.md: iPhone · iOS 17.6 以降</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="iPhone で Obsidian を同期する: iCloud、Obsidian Sync、Git(と Vault の保存場所)">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer">
+        <div class="label">短く答えると</div>
+        <p>Obsidian Sync と iCloud Drive は、Obsidian が iPhone 向けに最初に挙げている 2 つの選択肢です。Working Copy 経由の Git は無料ですが手動で、コミットとプッシュを自分で行います。Vault ごとに <strong>1</strong> つの同期方法だけを使ってください。iCloud の Vault は次の場所にあります: <code>iCloud Drive/Obsidian/[Your Vault Name]</code>。Obsidian Sync で同期するローカル Vault は次の場所にあります: <code>On My iPhone → Obsidian</code>.</p>
+      </div>
+      <p>以下の同期方法に関する情報は、すべて Obsidian ヘルプまたは Apple サポートにリンクしており、2026-12-04 に確認したものです。これらのページは変更されるため、詳細に頼る前に確認してください。</p>
+      <nav class="toc" aria-label="このガイドの内容">
+        <div class="toc-title">このガイドの内容</div>
+        <ol>
+          <li><a href="#options">iPhone で Obsidian を同期する 4 つの方法</a></li>
+          <li><a href="#compare">判断表</a></li>
+          <li><a href="#icloud">iCloud Vault を設定する</a></li>
+          <li><a href="#obsidian-sync">Obsidian Sync を設定する</a></li>
+          <li><a href="#git">Working Copy を使った Git</a></li>
+          <li><a href="#one-method">同期サービスを混在させない</a></li>
+          <li><a href="#find-vault">ファイル App で Vault を見つける</a></li>
+          <li><a href="#troubleshooting">Vault が表示されない、またはファイルが見つからない</a></li>
+          <li><a href="#other-apps">他の App から同期済みの Vault にノートを追加する</a></li>
+          <li><a href="#faq">よくある質問</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="options">iPhone で Obsidian を同期する 4 つの方法</h2>
+      <p>Obsidian のヘルプページ <a href="https://obsidian.md/help/sync-notes">デバイス間でノートを同期する</a> では、選択肢を次のように分類しています。</p>
+      <ul>
+        <li><strong>Obsidian Sync。</strong> Obsidian 自身のサービスです。ページでは Windows、macOS、Linux、iOS、Android 向けと記載されており、iPhone と iPad の同期では最初に挙げられている選択肢です。</li>
+        <li><strong>iCloud Drive。</strong> このページによると、iCloud は iOS と macOS の間で Vault を同期できます。一方、Windows 上の iCloud Drive ではファイルの重複や破損が起きる可能性があると警告しています。</li>
+        <li><strong>Working Copy を使った Git。</strong> Working Copy は、クローン、コミット、プッシュができる iOS 向けの Git クライアントです。ページでは、Git 経由で Vault を同期するのに適していると述べていますが、一部の機能は有料の App 内課金が必要で、公式サポートではないとしています。</li>
+        <li><strong>その他のサービス。</strong> このページによると、Dropbox、Google Drive、OneDrive、Syncthing は iOS では公式サポート対象外です。Remotely Save や LiveSync などのプラグインを使うユーザーもいますが、Obsidian では結果は異なる場合があるとしています。</li>
+      </ul>
+
+      <h2 id="compare">判断表</h2>
+      <p>Obsidian Sync の料金については、次をご覧ください: <a href="https://obsidian.md/pricing">Obsidian の料金ページ</a>。このガイドでは料金を記載していません。この表では、信頼性や速度については何も主張していません。</p>
+      <p class="guide-table-hint">小さな画面では、表を横にスワイプしてください。</p>
+      <div class="guide-comparison" role="region" aria-label="iPhone で Obsidian を同期する方法。小さい画面では横にスクロールしてください" tabindex="0">
+        <table class="comparison">
+          <caption>iPhone で Obsidian の Vault を同期する方法(2026-12-04 確認)</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Obsidian Sync サービス</th><th scope="col">iCloud Drive</th><th scope="col">Working Copy を使った Git</th><th scope="col">Dropbox、Google Drive、OneDrive、Syncthing</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">費用モデル</th><td>Obsidian の有料サービス。次をご覧ください: <a href="https://obsidian.md/pricing">料金</a></td><td>Apple の iCloud の一部です。次をご覧ください: <a href="https://support.apple.com/guide/iphone/set-up-icloud-drive-iphbbcf8827d/ios">Apple サポート</a></td><td>任意の Git ホスティング。Working Copy には、一部の機能に有料の App 内課金があります</td><td>サービスによって異なります。iOS では公式サポート対象外</td></tr>
+            <tr><th scope="row">自動または手動</th><td>Obsidian の同期サービス。Obsidian で設定します</td><td>iCloud が Vault フォルダを同期します。フォルダはダウンロードしたままにしてください</td><td>手動: Working Copy でコミットとプッシュを行います</td><td>さまざまです。サードパーティのツールやプラグインに依存します</td></tr>
+            <tr><th scope="row">ヘルプページに記載されているプラットフォーム</th><td>Windows、macOS、Linux、iOS、Android</td><td>macOS、iOS、iPadOS。Windows には警告あり</td><td>iOS(Working Copy)。Git が必要</td><td>iOS では公式サポート対象外</td></tr>
+            <tr><th scope="row">バージョン履歴</th><td>この <a href="https://obsidian.md/help/sync">Sync ヘルプページ</a> では、ノートの以前のバージョンの表示や復元について説明しています</td><td>Obsidian のページには記載なし</td><td>Git のコミット履歴(Git 自体の機能)</td><td>Obsidian のページには記載なし</td></tr>
+            <tr><th scope="row">iPhone 上の Vault の保存場所</th><td>ローカル Vault: <code>On My iPhone → Obsidian</code></td><td><code>iCloud Drive/Obsidian/[Your Vault Name]</code></td><td>Obsidian の空の Vault にリンクした Working Copy のリポジトリ</td><td>設定によって異なります</td></tr>
+            <tr><th scope="row">ソース</th><td><a href="https://obsidian.md/help/sync/setup">Sync の設定</a>, <a href="https://obsidian.md/help/sync/switch">Sync への切り替え</a></td><td><a href="https://obsidian.md/help/sync-notes">ノートを同期する</a></td><td><a href="https://obsidian.md/help/sync-notes">ノートを同期する</a></td><td><a href="https://obsidian.md/help/sync-notes">ノートを同期する</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="icloud">iPhone で iCloud Vault を設定する</h2>
+      <p>出典: <a href="https://obsidian.md/help/sync-notes">Obsidian Helpページ</a>。次で iCloud Drive をオンにします: <code>Settings → [Your Name] → iCloud → iCloud Drive</code>。その後:</p>
+      <ol>
+        <li>Obsidian で Vault を作成し、名前を入力します。</li>
+        <li>次をオンにします: <strong>iCloud に保存</strong>.</li>
+        <li>タップする項目は、 <strong>作成</strong>.</li>
+      </ol>
+      <p>Obsidian では、Vault を次の場所に保存するよう案内しています: <code>iCloud Drive/Obsidian/[Your Vault Name]</code> 。アプリのアイコンが付いていない通常のフォルダは使わないでください。別の場所にある Vault では同期の問題が起きる可能性があります。Vault フォルダはダウンロードしたままにしてください。Obsidian では、これは任意ですが、読み込みを速く保つために強く推奨されると説明されています。別の macOS または iOS デバイスでは、Obsidian を開き、Vault 切り替えに進んで次を選びます: <strong>フォルダを Vault として開く</strong>。Windows もお使いの場合は、次にある Windows に関する警告をお読みください: <a href="#options">最初のセクション</a>.</p>
+
+      <h2 id="obsidian-sync">iPhone で Obsidian Sync を設定する</h2>
+      <p>Obsidian Sync はスマートフォン上のローカル Vault で動作します。新しいデバイスでは、 <a href="https://obsidian.md/help/sync/setup">Obsidian Sync を設定する</a> では、Vault 切り替えを開き、次を選びます: <strong>Obsidian Sync を設定</strong>。Obsidian アカウントでログインし、2 要素認証を使っている場合はコードを入力して、リモート Vault を選び、次をタップします: <strong>接続</strong>を選び、ローカル Vault に名前を付けて、次をタップします: <strong>作成</strong>.</p>
+      <p>現在の Vault が iCloud、OneDrive、Dropbox、その他の同期フォルダにある場合、Obsidian では先に切り替えるよう案内しています。 <a href="https://obsidian.md/help/sync/switch">Obsidian Sync への切り替え</a> ページでは、Obsidian Sync をクラウドストレージサービスと併用することは推奨しないと述べています。iCloud の Vault を移行する iOS と iPadOS の手順は次のとおりです:</p>
+      <ol>
+        <li>Vault をバックアップしてください。同期サービスはバックアップではありません。</li>
+        <li>デバイス上に新しい Vault を作成します。次の設定: <strong>iCloud Drive に保存</strong> を無効にします。</li>
+        <li>Sync を一時停止するため、すべてのデバイスで Obsidian を強制終了します。</li>
+        <li>ファイル App で、次の下にある Vault フォルダを長押しします: <code>iCloud Drive → Obsidian</code> を開き、次を選びます: <strong>移動</strong>.</li>
+        <li>移動先: <code>On My iPhone → Obsidian</code> に移動して表示されることを確認し、次をタップします: <strong>コピー</strong>.</li>
+        <li>次へ戻ります: <code>iCloud Drive → Obsidian</code> 、古い Vault フォルダを削除します。</li>
+      </ol>
+      <p>Obsidian によると、この後アプリを開き直すと、雲のアイコンではなく Vault のアイコンが表示されるはずです。</p>
+
+      <h2 id="git">Working Copy を使った Git</h2>
+      <p>Obsidian のページでは、Working Copy を iOS 向けの Git クライアントと説明しています。示されているセットアップ手順は、クローンしたリポジトリフォルダを Obsidian の空の Vault にリンクすることです。同期は自動ではなく、変更のクローン、コミット、プッシュは自分で行い、他のデバイスの変更を受け取るにはプルします。Obsidian では、公式サポートではないものの、多くのユーザーが利用してきたと述べています。次をご覧ください: <a href="https://obsidian.md/help/sync-notes">デバイス間でノートを同期する</a> をご覧ください。Obsidian 側の内容は上記で、設定については Working Copy の公式ドキュメントも参照してください。</p>
+
+      <h2 id="one-method">同期サービスを混在させない</h2>
+      <p>Obsidian のページには「Avoid mixing sync services」(同期サービスを混在させない)というセクションがあり、データの競合や破損を防ぐため、たとえば Obsidian Sync と iCloud を同時に使うなど、同じ Vault を複数のサービスで同期しないよう述べています。このガイドでは、それがどのように、またどのくらいの頻度で起きるかについて、この記述以上のことは述べていません。方法を変えたい場合は、先にバックアップを取り、次の手順に従ってください: <a href="https://obsidian.md/help/sync/switch">Obsidian Sync への切り替え</a>.</p>
+
+      <h2 id="find-vault">ファイル App で Vault を見つける</h2>
+      <ul>
+        <li><strong>iCloud の Vault:</strong> ファイル → ブラウズ → iCloud Drive → Obsidian → Vault の名前。Obsidian によると、ここが iCloud Vault の正しい場所です。</li>
+        <li><strong>ローカル Vault(例: Obsidian Sync を使う場合):</strong> ファイル → ブラウズ → このiPhone内 → Obsidian → Vault の名前。</li>
+        <li><strong>Git の Vault:</strong> Vault は Working Copy のリポジトリフォルダにリンクされています。リポジトリの保存場所は Working Copy で確認してください。</li>
+      </ul>
+      <p>Apple のガイド: <a href="https://support.apple.com/guide/iphone/set-up-icloud-drive-iphbbcf8827d/ios">iCloud Drive の設定</a> では、ファイル App の iCloud 側について説明しています。</p>
+
+      <h2 id="troubleshooting">Vault が表示されない、またはファイルが見つからない</h2>
+      <p>これらの確認事項は Obsidian ヘルプに基づいています。他の症状についてもフォーラムに報告がありますが、ユーザーからの報告として扱い、確定した原因とは見なさないでください。</p>
+      <ul>
+        <li><strong>iCloud Vault が次の場所にありません: <code>iCloud Drive/Obsidian</code>.</strong> Obsidian によると、別の場所にある Vault では同期の問題が起きる可能性があり、アプリのアイコンが付いていない通常のフォルダは使わないよう案内されています。ファイル App でパスを確認してください。</li>
+        <li><strong>ノートの読み込みが遅い、またはスマートフォン上でファイルが見つからない。</strong> Obsidian では、Vault フォルダをダウンロードしたままにしておくことを推奨しています。ファイル App で、Vault フォルダが iCloud のみにオフロードされていないか確認してください。</li>
+        <li><strong>Obsidian Sync をオンにしたとき、Vault はすでに iCloud にありました。</strong> 次の <a href="#obsidian-sync">切り替え手順</a> に従って、次の場所へ移動します: <code>On My iPhone → Obsidian</code>.</li>
+        <li><strong>Obsidian Sync が Vault の場所について警告する。</strong> Obsidian によると、移動後は警告が表示されなくなるはずです。</li>
+      </ul>
+
+      <h2 id="other-apps">他の App から同期済みの Vault にノートを追加する</h2>
+      <p>Vault に書き込めるのは Obsidian だけとは限りません。iOS のファイルピッカー経由でファイルを保存できる App なら、そのピッカーで Vault フォルダを選択でき、書き込みが許可されていれば、Markdown を追加できます。思い込まずにピッカーで確認してください。そこで Vault を選択できない場合、その保存先は準備ができていません。</p>
+      <p>Vox.md はこの方式で動作します。選んだ Vault フォルダに、プレーンな Markdown と添付ファイルを書き込みます。その後、Vault 自体の同期(iCloud、Obsidian Sync、Git)が、ノートを他のデバイスへ届けます。Vox.md は Obsidian Sync サービスには接続せず、アカウントも不要で、Obsidian のプラグインも必要ありません。</p>
+      <ol>
+        <li>Vox.md で、キャプチャプリセットを選び、次をタップします: <strong>目的地設定</strong>.</li>
+        <li>ファイルピッカーで、Vault フォルダを選びます。</li>
+        <li>次から選択: <strong>新しいノート</strong>、 <strong>ローリングノート</strong> (例: デイリーノート)、または <strong>既存のノート</strong>.</li>
+      </ol>
+      <p>手順の全体は次を参照してください <a href="/ja/blog/voice-notes-to-obsidian-iphone/">iPhone の音声メモを Obsidian に保存</a>, <a href="/ja/blog/obsidian-quick-capture-iphone/">Obsidian 向けの iPhone 録音方法</a> と <a href="/ja/blog/append-to-obsidian-daily-note-iphone/">デイリーノートに追記する</a>。設定と対処法については、次をご覧ください: <a href="/ja/docs/#getting-started">はじめに</a> と <a href="/ja/docs/#troubleshooting">トラブルシューティング</a> のドキュメントをご覧ください。録音と文字起こしはデバイス上で行われます。次をご覧ください: <a href="/ja/blog/offline-transcription-iphone-markdown/">iPhone でのオフライン文字起こし</a>.</p>
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Vox.md で iPhone から同期済みの Vault にキャプチャする</h2>
+        <p>ファイルピッカーで Vault フォルダを選び、短いテストキャプチャを送って、ノートが Obsidian に表示されることを確認してください。</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ja_7e498a0bbbcd">Vox.md を無料でダウンロード</a></p>
+        <p>対象アカウントは7日間無料トライアル · アカウント登録不要</p>
+      </section>
+
+      <h2 id="faq">よくある質問</h2>
+      <h3>iCloud の同期は無料ですか?</h3>
+      <p>Obsidian のヘルプページでは、iCloud 方式の料金には触れていません。iCloud 自体は Apple のサービスです。ご利用のプランは次で確認してください: <a href="https://support.apple.com/guide/iphone/set-up-icloud-drive-iphbbcf8827d/ios">Apple サポート</a>.</p>
+      <h3>Obsidian Sync と iCloud を併用できますか?</h3>
+      <p>いいえ。Obsidian では、Obsidian Sync と iCloud を同時に使うなど、同じ Vault を複数のサービスで同期しないよう案内されています。</p>
+      <h3>iCloud Vault が表示されないのはなぜですか?</h3>
+      <p>Obsidian ヘルプによると、次の場所にあることを確認してください: <code>iCloud Drive/Obsidian/[Your Vault Name]</code> アプリのアイコンが付いていない通常のフォルダには置かないでください。</p>
+      <h3>Vault にキャプチャするのにプラグインは必要ですか?</h3>
+      <p>いいえ。Vox.md は、ファイルで選んだフォルダに Markdown ファイルを書き込みます。</p>
+      <nav class="toc" aria-label="関連ガイド">
+        <div class="toc-title">続ける</div>
+        <ul>
+          <li><a href="/ja/blog/voice-notes-to-obsidian-iphone/">iPhone の音声メモを Obsidian に保存</a></li>
+          <li><a href="/ja/blog/obsidian-quick-capture-iphone/">Obsidian 向けの iPhone 録音方法</a></li>
+          <li><a href="/ja/blog/append-to-obsidian-daily-note-iphone/">Obsidian のデイリーノートに追記</a></li>
+          <li><a href="/ja/blog/obsidian-daily-note-template/">Obsidian のデイリーノートテンプレート</a></li>
+        </ul>
+      </nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ja/">ホーム</a></li>
+        <li><a href="/ja/docs/">ドキュメント</a></li>
+        <li><a href="/ja/blog/">ガイド</a></li>
+        <li><a href="/ja/compare/">比較する</a></li>
+        <li><a href="/ja/privacy">プライバシー</a></li>
+        <li><a href="/ja/terms">利用規約</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">サポート</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ja_7e498a0bbbcd">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · ローカルノートにクイックキャプチャ · コンテンツのアップロードなし。</div>
+    </div>
+  <details class="language-switcher"><summary>言語</summary><ul><li><a href="/blog/obsidian-sync-iphone/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-sync-iphone/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-sync-iphone/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-sync-iphone/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-sync-iphone/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-sync-iphone/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-sync-iphone/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/obsidian-sync-iphone/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-sync-iphone/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-sync-iphone/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-sync-iphone/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-sync-iphone/" lang="ja" hreflang="ja" aria-current="page">日本語</a></li><li><a href="/ko/blog/obsidian-sync-iphone/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-sync-iphone/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-sync-iphone/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-sync-iphone/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-sync-iphone/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-sync-iphone/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-sync-iphone/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-sync-iphone/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-sync-iphone/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-sync-iphone/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-sync-iphone/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-sync-iphone/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-sync-iphone/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

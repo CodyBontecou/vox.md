@@ -1,0 +1,203 @@
+# #403 (thumb layout, phone): the editing chrome stays out of the way.
+# - At rest (keyboard down) the bottom row is only Speak and Record new: no
+#   quick actions, no "•••", no file-name/"Saved" path line.
+# - Tapping into the note brings up the strip ("•••" among the orbs) and Hide
+#   keyboard in the rail; Hide keyboard takes them away again.
+# - Toggling the collapsed Properties card while the caret is far below keeps
+#   the card on screen; before #403 the text view jumped back to the caret.
+#
+# Prerequisites: iOS simulator (iPhone 18 Pro Max layout) with a DEBUG build
+#   of Vox.md (bontecou.Voxboard) installed. `-VoxAdaptiveSeedDemo` creates the
+#   local demo vault and `-VoxAdaptiveSeedInbox` picks Inbox, a route that
+#   writes a new note (Meeting Notes appends, which keeps the path line up);
+#   `-VoxDebugLongDraft -VoxDebugLongDraftProperties` puts a
+#   60-line note with a YAML frontmatter block (the Properties card) in the
+#   draft.
+# Starts clean: `-VoxScreenshotReset` wipes the app's data before the seed, so
+#   an earlier test's appending mode or routes never bring the path line back;
+#   `-capture.editor.showsRawMarkdown NO` pins the formatted editor (the reset
+#   keeps that preference, and raw mode has no Properties card).
+# Side effects: wipes the app's data, then saves the long sample note as a new
+#   Inbox note in the demo vault. No recording is made.
+# Selectors: the runner's directive tree carries none of the capture controls
+#   (as in ios-thumb-layout.yaml), so checks are raw `tool: await-ui-element`
+#   steps on stable ids. Coordinate exceptions:
+#   - the swipes scrolling the note up are raw gestures on the text view (no
+#     scroll-to target for the top of a UITextView);
+#   - Hide keyboard is tapped at its rail position on iPhone 18 Pro Max with
+#     the keyboard up (0.932, 0.542; frame 0.88,0.518 105x48 in the
+#     accessibility tree), because the runner's tree does not carry
+#     capture_hide_keyboard and the recorder resolved the point to the
+#     enclosing scroll area.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the demo vault and the long draft with
+      Properties, thumb layout, rail on the right, keyboard down. Expect Speak
+      and Record new in the corner
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveSeedInbox
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugLongDraft
+          - -VoxDebugLongDraftProperties
+          - -capture.routes.sideRail.v1
+          - right
+          - -capture.editor.showsRawMarkdown
+          - "NO"
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_speak_record_new_note
+      timeoutMs: 15000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 3000
+  # A new note shows Save in the path line until its first (automatic) save;
+  # then the line hides (#403).
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_route_path
+      timeoutMs: 30000
+  - await:
+      idle: true
+  - echo: At rest at the end of the long note. Tap into the note; expect the
+      keyboard, the bottom strip (••• among the orbs) and Hide keyboard in the
+      rail
+  - tap:
+      id: quick_capture_text
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_hide_keyboard
+      timeoutMs: 5000
+  - await:
+      idle: true
+  - echo: Caret at the end of the note. Scroll up to the Properties card, keyboard
+      still up
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args:
+            fromX: 0.4
+            fromY: 0.15
+            toX: 0.4
+            toY: 0.55
+            durationMs: 150
+        - tool: gesture-swipe
+          args:
+            fromX: 0.4
+            fromY: 0.15
+            toX: 0.4
+            toY: 0.55
+            durationMs: 150
+        - tool: gesture-swipe
+          args:
+            fromX: 0.4
+            fromY: 0.15
+            toX: 0.4
+            toY: 0.55
+            durationMs: 150
+        - tool: gesture-swipe
+          args:
+            fromX: 0.4
+            fromY: 0.15
+            toX: 0.4
+            toY: 0.55
+            durationMs: 150
+        - tool: gesture-swipe
+          args:
+            fromX: 0.4
+            fromY: 0.15
+            toX: 0.4
+            toY: 0.55
+            durationMs: 150
+        - tool: gesture-swipe
+          args:
+            fromX: 0.4
+            fromY: 0.15
+            toX: 0.4
+            toY: 0.55
+            durationMs: 150
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: markdown_properties
+      timeoutMs: 10000
+  - echo: "Properties collapsed at the top, caret far below. Tap its header; expect
+      it expanded and still on screen (before #403 the view jumped down to the
+      caret)"
+  - tap:
+      id: markdown_properties
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_properties
+      expectedText: Expanded
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: markdown_properties
+      timeoutMs: 3000
+  - echo: Properties open and on screen. Tap Hide keyboard; expect ••• and Hide
+      keyboard gone, Speak and Record new back in the corner
+  - tool: gesture-tap
+    args:
+      x: 0.932
+      y: 0.542
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_hide_keyboard
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_speak_record_new_note
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_route_path
+      timeoutMs: 3000

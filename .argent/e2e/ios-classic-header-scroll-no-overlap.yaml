@@ -1,0 +1,237 @@
+# Classic layout (iPhone): smoke test for the scrolled capture header (#306).
+# Opens a long sample note in light and dark mode, scrolls it past several
+# headings and back, and checks after each move that the header (path row,
+# Raw/Formatted toggle, Files, Activity, Settings) and the editor are still
+# on screen, so the solid scroll edge did not break the header or the scroll.
+#
+# What it does NOT prove: that no heading text overlaps the path row, or that
+# the first line sits below the header at scroll 0. Those are pixel-level and
+# the accessibility tree has no occlusion or frame assertions; check the run's
+# step screenshots (use `--output <dir>`) on a Dynamic Island and a non-notch
+# simulator. The solid edge itself is in QuickCaptureScrollEdgeBackdrop.
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed. `-VoxScreenshotReset` wipes the app's data first and
+#   `-VoxAdaptiveSeedDemo` builds the local "Vox Notes" demo vault inside the
+#   app, so a fresh install needs no onboarding or folder picker.
+#   `-VoxSeedSamples` supplies the long sample note; `-AppleInterfaceStyle`
+#   picks light or dark. The microphone is granted by the test's first step.
+# Side effects: writes one sample note to today's Meetings note in the demo
+#   vault inside the app's container. Uninstall the app to reset.
+# Selectors: stable accessibility ids from the raw tree (as in
+#   capture-route-label-suffix).
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Grant the microphone first, so a fresh install's system alert does not hide the app
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - tool: terminate-app
+    args:
+      bundleId: bontecou.Voxboard
+  - echo: Launch in light mode, classic layout, with a long seeded note. At scroll position 0 the first content row (the Properties row) sits below the path row
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxScreenshotReset
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxSeedSamples
+          - '{"draft":"# Alpha heading\nbody line one for alpha\nbody line\nbody line\nbody line\nbody line\n\n## Beta heading\nbody line one for beta\nbody line\nbody line\nbody line\nbody line\n\n## Gamma heading\nbody line one for gamma\nbody line\nbody line\nbody line\nbody line\n\n## Delta heading\nbody line one for delta\nbody line\nbody line\nbody line\nbody line\n\n## Epsilon heading\nbody line one for epsilon\nbody line\nbody line\nbody line\nbody line\n\n## Zeta heading\nbody line one for zeta\nbody line\nbody line\nbody line\nbody line\n\n## Eta heading\nbody line one for eta\nbody line\nbody line\nbody line\nbody line\n\n## Theta heading\nbody line one for theta\nbody line\nbody line\nbody line\nbody line\n\nend of note"}'
+          - -AppleInterfaceStyle
+          - Light
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 30000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_route_path
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: quick_capture_text
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Alpha heading
+      timeoutMs: 10000
+  - echo: Scroll the note well past several headings; the header returns at rest with its path row, mode toggle and controls readable
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.7, toX: 0.5, toY: 0.25, durationMs: 300 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.7, toX: 0.5, toY: 0.25, durationMs: 300 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.7, toX: 0.5, toY: 0.25, durationMs: 300 }
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_route_path
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_markdown_mode
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_files
+      timeoutMs: 20000
+  - echo: Scroll back to the top; the first row is visible again below the header
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.8, durationMs: 200 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.8, durationMs: 200 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.8, durationMs: 200 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.8, durationMs: 200 }
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: quick_capture_text
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_route_path
+      timeoutMs: 5000
+  - echo: Launch in dark mode, classic layout, with a long seeded note. At scroll position 0 the first content row (the Properties row) sits below the path row
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxScreenshotReset
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxSeedSamples
+          - '{"draft":"# Alpha heading\nbody line one for alpha\nbody line\nbody line\nbody line\nbody line\n\n## Beta heading\nbody line one for beta\nbody line\nbody line\nbody line\nbody line\n\n## Gamma heading\nbody line one for gamma\nbody line\nbody line\nbody line\nbody line\n\n## Delta heading\nbody line one for delta\nbody line\nbody line\nbody line\nbody line\n\n## Epsilon heading\nbody line one for epsilon\nbody line\nbody line\nbody line\nbody line\n\n## Zeta heading\nbody line one for zeta\nbody line\nbody line\nbody line\nbody line\n\n## Eta heading\nbody line one for eta\nbody line\nbody line\nbody line\nbody line\n\n## Theta heading\nbody line one for theta\nbody line\nbody line\nbody line\nbody line\n\nend of note"}'
+          - -AppleInterfaceStyle
+          - Dark
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 30000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_route_path
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: quick_capture_text
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Alpha heading
+      timeoutMs: 10000
+  - echo: Scroll the note well past several headings; the header returns at rest with its path row, mode toggle and controls readable
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.7, toX: 0.5, toY: 0.25, durationMs: 300 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.7, toX: 0.5, toY: 0.25, durationMs: 300 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.7, toX: 0.5, toY: 0.25, durationMs: 300 }
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_route_path
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_markdown_mode
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_files
+      timeoutMs: 20000
+  - echo: Scroll back to the top; the first row is visible again below the header
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.8, durationMs: 200 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.8, durationMs: 200 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.8, durationMs: 200 }
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.25, toX: 0.5, toY: 0.8, durationMs: 200 }
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: quick_capture_text
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_route_path
+      timeoutMs: 5000

@@ -310,7 +310,12 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) applyChangelogDebugOverrides(intent)
+        if (savedInstanceState == null) {
+            applyChangelogDebugOverrides(intent)
+            // Captures a process death interrupted resume on this launch, not after the
+            // regular drain's retry backoff.
+            CaptureDrainWorker.scheduleOnLaunch(this)
+        }
         val restoredRequestHandled = savedInstanceState?.getBoolean(EXTERNAL_REQUEST_HANDLED_KEY, true)
         if (ExternalCaptureRequestParser.shouldParseOnCreate(intent?.flags, restoredRequestHandled)) {
             externalCaptureRequest = ExternalCaptureRequestParser.parse(intent)
