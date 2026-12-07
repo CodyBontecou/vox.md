@@ -92,7 +92,7 @@ import md.vox.android.ui.SignalType
 
 // region Preferences
 
-private const val COMPOSER_PREFERENCES = "vox_capture_composer"
+internal const val COMPOSER_PREFERENCES = "vox_capture_composer"
 
 private fun composerPreferences(context: Context): SharedPreferences =
     context.getSharedPreferences(COMPOSER_PREFERENCES, Context.MODE_PRIVATE)
@@ -402,6 +402,8 @@ internal fun CaptureThumbRail(
     select: (String) -> Unit,
     modifier: Modifier = Modifier,
     cornerControl: (@Composable () -> Unit)? = null,
+    /** `capture-thumb-rail-left` on the left hand, so tests can tell the edge. */
+    testTag: String = "capture-thumb-rail",
     actions: @Composable ColumnScope.() -> Unit,
 ) {
     val c = Signal.colors
@@ -410,7 +412,7 @@ internal fun CaptureThumbRail(
         modifier
             .padding(horizontal = ThumbRailEdgePadding)
             .width(ThumbRailWidth)
-            .testTag("capture-thumb-rail"),
+            .testTag(testTag),
     ) {
         Column(
             modifier = Modifier
@@ -921,6 +923,7 @@ internal fun CaptureThumbRailContent(
     canStartNewNote: Boolean,
     hideKeyboard: () -> Unit,
     modifier: Modifier = Modifier,
+    isLeft: Boolean = false,
 ) {
     val context = LocalContext.current
     val c = Signal.colors
@@ -935,6 +938,7 @@ internal fun CaptureThumbRailContent(
         showsRouteName = labels.showsCaption(CaptureButtonLabel.ROUTE, typing),
         select = selectRoute,
         modifier = modifier,
+        testTag = if (isLeft) "capture-thumb-rail-left" else "capture-thumb-rail",
         cornerControl = if (typing) {
             {
                 ThumbOrbButton(

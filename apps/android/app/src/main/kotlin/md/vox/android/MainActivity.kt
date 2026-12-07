@@ -304,6 +304,10 @@ class MainActivity : AppCompatActivity() {
     private fun applyChangelogDebugOverrides(intent: Intent?) {
         val overrides = VoxReleaseNotes.debugOverrides(this, intent) ?: return
         VoxReleaseNotes.applyDebugOverrides(this, overrides)
+        if (overrides.seed == DebugE2eSeed.VALUE && DebugE2eSeed.apply(this, application as VoxApplication)) {
+            // Running screens hold the old state; start over on the seeded one.
+            if (window.decorView.isAttachedToWindow) recreate()
+        }
         overrides.appearance?.let { forcedAppearance = it.takeIf { value -> value == "light" || value == "dark" } }
         changelogRefreshToken++
     }

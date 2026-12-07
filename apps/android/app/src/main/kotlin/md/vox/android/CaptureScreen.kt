@@ -1641,6 +1641,7 @@ internal fun CaptureScreen(
         }
         if (thumb) {
             CaptureThumbRailContent(
+                isLeft = thumbSide.isLeft,
                 routes = railRoutes,
                 selectedID = state.presetCollection?.activePreset?.id ?: railRoutes.first().id,
                 routesEnabled = canChangeCaptureRoute && !recordingStatus.isActive && !state.isSending && !locationPreflightPending(),

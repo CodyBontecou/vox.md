@@ -1,0 +1,67 @@
+# Android thumb layout hand modes: choosing Left in Settings > Capture Bar mirrors the rail and
+# bottom bar to the left edge; setting Route Rail to Off puts them back on the right.
+#
+# Prerequisites: Android phone-size emulator (width < 600dp) with a debug build of
+#   md.vox.android installed (a fresh install is fine, with microphone permission granted),
+#   English UI. Nothing else: the test seeds itself. It opens the debug-only link
+#   md.vox.android://debug-changelog?seed=e2e (launch: cannot pass intent extras), which skips
+#   first-run setup, points the vault at the debug test-documents folder inside the app
+#   container and resets composer settings to defaults (DebugE2eSeed). Sample data only.
+# Side effects: none beyond the seeded test state (ends on Route Rail Off).
+# Coordinate exceptions: none (the rail's test tag gains a -left suffix on the left hand).
+version: 2
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: "Setup, not navigation: seed a fresh install (skip onboarding, test vault, default composer settings)"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-changelog?seed=e2e
+  - await: { visible: { id: capture-editor }, timeout: 30000 }
+  - await: { visible: { id: capture-thumb-rail } }
+  - await: { idle: true }
+  - tap: { id: capture-editor }
+  - await: { visible: { id: capture-hide-keyboard } }
+  - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings } }
+  - echo: Default hand is right; the rail is not the left-hand one
+  - assert: { hidden: { id: capture-thumb-rail-left } }
+
+  - echo: Settings > Capture Bar > Route Rail Left; expect the rail on the left half
+  - tap: { id: capture-settings }
+  - await: { visible: { id: settings-capture-bar } }
+  - await: { idle: true }
+  - tap: { id: settings-capture-bar }
+  - await: { visible: { text: Choose which actions appear below Capture } }
+  - await: { idle: true }
+  - scroll-to: { target: { id: route-rail-left } }
+  - tap: { id: route-rail-left }
+  - tap: { text: Back }
+  - await: { visible: { id: settings-capture-bar } }
+  - tap: { text: Back }
+  - await: { visible: { id: capture-thumb-rail-left } }
+  - await: { idle: true }
+  - echo: Typing mirrors the bottom bar strip too
+  - tap: { id: capture-editor }
+  - await: { visible: { id: capture-bottom-bar-strip } }
+  - await: { visible: { id: capture-hide-keyboard } }
+  - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings } }
+
+  - echo: Route Rail Off; expect the rail back on the right half
+  - tap: { id: capture-settings }
+  - await: { visible: { id: settings-capture-bar } }
+  - await: { idle: true }
+  - tap: { id: settings-capture-bar }
+  - await: { visible: { text: Choose which actions appear below Capture } }
+  - await: { idle: true }
+  - scroll-to: { target: { id: route-rail-off } }
+  - tap: { id: route-rail-off }
+  - tap: { text: Back }
+  - await: { visible: { id: settings-capture-bar } }
+  - tap: { text: Back }
+  - await: { visible: { id: capture-thumb-rail } }
+  - await: { idle: true }
+  - await: { hidden: { id: capture-thumb-rail-left } }
+  - assert: { visible: { id: capture-thumb-rail } }

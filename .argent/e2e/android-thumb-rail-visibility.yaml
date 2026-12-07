@@ -1,0 +1,56 @@
+# Android thumb rail visibility on a phone with default settings: at rest the rail shows
+# Settings, Activity and Files; while typing only Format and Attach, with Hide keyboard at its
+# foot; while recording only Attach.
+#
+# Prerequisites: Android phone-size emulator (width < 600dp) with a debug build of
+#   md.vox.android installed (a fresh install is fine, with microphone permission granted),
+#   English UI. Nothing else: the test seeds itself. It opens the debug-only link
+#   md.vox.android://debug-changelog?seed=e2e (launch: cannot pass intent extras), which skips
+#   first-run setup, points the vault at the debug test-documents folder inside the app
+#   container and resets composer settings to defaults (DebugE2eSeed). Sample data only.
+# Side effects: starts a recording and discards it; resets composer settings; no note is saved.
+# Coordinate exceptions: none.
+version: 2
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: "Setup, not navigation: seed a fresh install (skip onboarding, test vault, default composer settings)"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-changelog?seed=e2e
+  - await: { visible: { id: capture-editor }, timeout: 30000 }
+  - await: { visible: { id: capture-thumb-rail } }
+  - await: { idle: true }
+  - echo: Type into the editor; expect Format, Attach and Hide keyboard, and no rest-only buttons
+  - tap: { id: capture-editor }
+  - await: { visible: { id: capture-hide-keyboard } }
+  - await: { visible: { id: markdown-mode-toggle } }
+  - await: { visible: { id: capture-add-media } }
+  - assert: { hidden: { id: capture-settings } }
+  - assert: { hidden: { id: capture-activity } }
+  - assert: { hidden: { id: capture-files } }
+
+  - echo: Hide the keyboard; expect the resting rail with Settings, Activity and Files
+  - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings } }
+  - await: { hidden: { id: capture-hide-keyboard } }
+  - assert: { visible: { id: capture-activity } }
+  - assert: { visible: { id: capture-files } }
+
+  - echo: Start speaking; expect only Attach on the rail
+  - tap: { id: capture-speak }
+  - await: { visible: { id: capture-recording-discard }, timeout: 10000 }
+  - await: { idle: true }
+  - await: { visible: { id: capture-add-media } }
+  - assert: { hidden: { id: capture-settings } }
+  - assert: { hidden: { id: capture-activity } }
+  - assert: { hidden: { id: capture-files } }
+  - assert: { hidden: { id: markdown-mode-toggle } }
+
+  - echo: Discard the recording; expect the resting rail back
+  - tap: { id: capture-recording-discard }
+  - tap: { text: Discard Recording }
+  - await: { hidden: { id: capture-recording-discard }, timeout: 8000 }
+  - await: { visible: { id: capture-settings } }
+  - assert: { visible: { id: capture-files } }
