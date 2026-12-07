@@ -95,8 +95,10 @@ struct LiveNoteBanner: View {
     var reconnect: () -> Void
     var recreate: () -> Void
 
+    @State private var dismissedStatus: LiveNoteStatus?
+
     var body: some View {
-        if let content {
+        if let content, dismissedStatus != status {
             VStack(alignment: .leading, spacing: Geist.Spacing.three) {
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: content.icon)
@@ -113,6 +115,19 @@ struct LiveNoteBanner: View {
                             .foregroundStyle(Geist.muted)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    Spacer(minLength: 0)
+                    Button {
+                        dismissedStatus = status
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(Geist.muted)
+                            .frame(width: 28, height: 28)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Dismiss")
+                    .accessibilityIdentifier("live_note_banner_dismiss")
                 }
                 actions
             }
@@ -121,7 +136,7 @@ struct LiveNoteBanner: View {
             .background(Geist.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .stroke(Geist.Palette.amber400, lineWidth: 1)
+                    .stroke(Geist.border, lineWidth: 1)
             )
             .accessibilityElement(children: .contain)
         }

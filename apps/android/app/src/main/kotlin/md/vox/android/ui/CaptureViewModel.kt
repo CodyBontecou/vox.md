@@ -38,6 +38,7 @@ import md.vox.android.capturedomain.CaptureWebLink
 import md.vox.android.capturedomain.CaptureBarAction
 import md.vox.android.capturedomain.CaptureBarConfiguration
 import md.vox.android.capturedomain.CaptureHistoryItem
+import md.vox.android.capturedomain.CaptureState
 import md.vox.android.capturedomain.VoiceRecordingResult
 import md.vox.android.capturedomain.CaptureHistoryDetail
 import md.vox.android.capturedomain.CapturePreset
@@ -827,7 +828,16 @@ internal class CaptureViewModel private constructor(
             val pending = session.pending
             if (pending != null) {
                 val location = runCatching { repository.committedNoteLocation(pending.requestID) }.getOrNull()
-                if (location != null) bindPending(pending, location)
+                if (location != null) {
+                    bindPending(pending, location)
+                } else if (!mutableState.value.isSending) {
+                    // Not in the vault yet, e.g. the app was killed mid-write: resume it now
+                    // rather than leave the pill saving until a background drain.
+                    val result = retryInterruptedFirstWrite(pending.requestID)
+                    if (result != null && mutableState.value.liveNote.pending?.requestID == pending.requestID) {
+                        completeFirstWrite(result)
+                    }
+                }
                 return@launch
             }
             if (session.binding == null) return@launch
@@ -958,7 +968,9 @@ internal class CaptureViewModel private constructor(
     private suspend fun finishParked(item: md.vox.android.capturedomain.LiveNoteParked): Boolean {
         val (binding, text) = item.binding?.let { it to item.localText } ?: run {
             val pending = item.pending ?: return true
-            val location = repository.committedNoteLocation(pending.requestID) ?: return false
+            val location = repository.committedNoteLocation(pending.requestID)
+                ?: deliverInterruptedFirstWrite(pending.requestID)
+                ?: return false
             val file = (liveNotes.read(location) as? LiveNoteReadResult.Found)?.file ?: return false
             val bound = LiveNoteSync.bindFirstWrite(pending, file, item.localText)
             if (!bound.needsSave) return true
@@ -970,6 +982,27 @@ internal class CaptureViewModel private constructor(
             is LiveNoteSyncOutcome.Conflicted -> LiveNoteSync.saveCopy(liveNotes, binding, outcome.conflict) is LiveNoteSyncOutcome.Saved
             LiveNoteSyncOutcome.Unreachable -> false
         }
+    }
+
+    /** Drives a parked note's first write that a process death left queued; its file when delivered. */
+    private suspend fun deliverInterruptedFirstWrite(requestID: String): LiveNoteLocation? {
+        val result = retryInterruptedFirstWrite(requestID) as? CaptureSubmitResult.Delivered ?: return null
+        return result.noteLocation ?: runCatching { repository.committedNoteLocation(requestID) }.getOrNull()
+    }
+
+    /**
+     * Resumes a first write a process death left queued. At launch the background drain often
+     * holds the capture: while it is busy, wait for that delivery rather than give up until
+     * the next resume.
+     */
+    private suspend fun retryInterruptedFirstWrite(requestID: String): CaptureSubmitResult? {
+        repeat(INTERRUPTED_WRITE_BUSY_ATTEMPTS) { attempt ->
+            val result = runCatching { repository.retry(requestID) }.getOrNull() ?: return null
+            val busy = result is CaptureSubmitResult.SavedForRetry && result.reason == "captureBusy"
+            if (!busy || attempt == INTERRUPTED_WRITE_BUSY_ATTEMPTS - 1) return result
+            delay(INTERRUPTED_WRITE_BUSY_DELAY_MILLIS)
+        }
+        return null
     }
 
     fun dismissLiveNoteToast() {
@@ -1115,6 +1148,31 @@ internal class CaptureViewModel private constructor(
                     activityStats = activityStats,
                 )
             }
+            if (history.any { it.state in IN_FLIGHT_CAPTURE_STATES }) followInFlightCaptures()
+        }
+    }
+
+    private var inFlightFollowJob: Job? = null
+
+    /**
+     * Captures interrupted by process death are finished by the background drain after
+     * launch. Nothing tells the screen, so re-read history while any are still in flight;
+     * otherwise Activity keeps showing them as saving after they reached the vault.
+     */
+    private fun followInFlightCaptures() {
+        if (inFlightFollowJob?.isActive == true) return
+        inFlightFollowJob = viewModelScope.launch {
+            repeat(IN_FLIGHT_FOLLOW_ATTEMPTS) {
+                delay(IN_FLIGHT_FOLLOW_INTERVAL_MILLIS)
+                val history = runCatching { repository.history() }.getOrNull() ?: return@repeat
+                if (history == mutableState.value.history) {
+                    if (history.none { it.state in IN_FLIGHT_CAPTURE_STATES }) return@launch
+                    return@repeat
+                }
+                val stats = runCatching { repository.activityStats() }.getOrDefault(mutableState.value.activityStats)
+                mutableState.update { it.copy(history = history, activityStats = stats) }
+                if (history.none { it.state in IN_FLIGHT_CAPTURE_STATES }) return@launch
+            }
         }
     }
 
@@ -1251,6 +1309,19 @@ internal class CaptureViewModel private constructor(
 
     companion object {
         const val LIVE_SAVE_DEBOUNCE_MILLIS = 600L
+        const val IN_FLIGHT_FOLLOW_ATTEMPTS = 45
+        const val IN_FLIGHT_FOLLOW_INTERVAL_MILLIS = 2_000L
+        /** States the background drain advances on its own (no person needed). */
+        val IN_FLIGHT_CAPTURE_STATES = setOf(
+            CaptureState.QUEUED,
+            CaptureState.PREPARING,
+            CaptureState.MATERIALIZED,
+            CaptureState.COMMITTING,
+            CaptureState.UNKNOWN_OUTCOME,
+            CaptureState.RETRYABLE_FAILURE,
+        )
+        const val INTERRUPTED_WRITE_BUSY_ATTEMPTS = 20
+        const val INTERRUPTED_WRITE_BUSY_DELAY_MILLIS = 750L
         /** While dictating there may be no idle gap; write at least this often. */
         const val LIVE_SAVE_MAX_WAIT_MILLIS = 2_000L
         const val LIVE_PERSIST_DEBOUNCE_MILLIS = 250L

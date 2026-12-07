@@ -296,6 +296,7 @@ struct QuickCaptureView: View {
                 floatingChromeHeightChanged: { height in
                     if abs(floatingChromeHeight - height) > 0.5 { floatingChromeHeight = height }
                 },
+                floatingChromeSolidEdge: !usesThumbLayout,
                 controlsOverlapNote: controlsAreGlass,
                 controlsHeightChanged: { controlsHeight = $0 },
                 // Thumb layout: the rail spans the editor, the attachments and
