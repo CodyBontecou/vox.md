@@ -34,6 +34,11 @@ steps:
   - echo: Launch Vox.md (DEBUG) with the demo vault, thumb layout, rail on the
       right. Expect the open note with no mode line, Aa first in the rail and
       no path line or Saved status (#403)
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:
@@ -89,11 +94,10 @@ steps:
   - await: { idle: true }
   - echo: Tap Aa in the rail. Expect raw Markdown, then tap again for formatted
   # Aa (capture_markdown_mode), first rail button: frame
-  # (0.88,0.209,0.105,0.048) on iPhone 18 Pro Max (re-measured for #403: the
-  # rail keeps its captions and rests just above Speak).
+  # (0.868,0.134,0.114,0.053) on iPhone 18 Pro Max (re-measured for #385).
   - tap:
-      x: 0.932
-      y: 0.233
+      x: 0.925
+      y: 0.161
   - tool: await-ui-element
     args:
       condition: text
@@ -103,8 +107,8 @@ steps:
       timeoutMs: 3000
   # Aa (capture_markdown_mode): same frame as above.
   - tap:
-      x: 0.932
-      y: 0.233
+      x: 0.925
+      y: 0.161
   - tool: await-ui-element
     args:
       condition: text
@@ -120,11 +124,11 @@ steps:
       selector:
         identifier: capture_new_note
       timeoutMs: 5000
-  # New note (capture_new_note): frame (0.88,0.583,0.105,0.048) on iPhone 18
-  # Pro Max.
+  # New note (capture_new_note): frame (0.868,0.544,0.114,0.053) on iPhone 18
+  # Pro Max (re-measured for #385).
   - tap:
-      x: 0.932
-      y: 0.607
+      x: 0.925
+      y: 0.571
   - tool: await-ui-element
     args:
       condition: hidden

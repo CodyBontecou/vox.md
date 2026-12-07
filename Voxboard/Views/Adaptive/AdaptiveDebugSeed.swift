@@ -317,7 +317,11 @@ enum AdaptiveDebugSeed {
             let attachments = folder.appendingPathComponent("attachments", isDirectory: true)
             try FileManager.default.createDirectory(at: attachments, withIntermediateDirectories: true)
             try writeTone(to: attachments.appendingPathComponent("Voice memo.wav"), seconds: 60)
-            try "# Voice memo\n\nCall the venue about Friday and send Sam the deck.\n\n![[Voice memo.wav]]\n"
+            // `-VoxDebugSeedNoteMissingAudio` adds an embed whose file does not
+            // exist, for the card's "not found" state.
+            let missing = ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteMissingAudio")
+                ? "\n![[Gone memo.m4a]]\n" : ""
+            try ("# Voice memo\n\nCall the venue about Friday and send Sam the deck.\n\n![[Voice memo.wav]]\n" + missing)
                 .write(to: folder.appendingPathComponent("Voice memo.md"), atomically: true, encoding: .utf8)
             await viewModel.openLiveNote(binding: LiveNoteBinding(
                 destinationID: destination.id,

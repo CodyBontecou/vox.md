@@ -27,6 +27,11 @@ requires:
 steps:
   - echo: "Launch the demo vault with Voice memo open (Play joins the rail): six
       rail actions and four routes. Expect every route tile whole in the rail"
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:

@@ -1,0 +1,128 @@
+# Audio card playback (#385): tapping play starts the audio (the button reads
+# Pause and the time advances), tapping again pauses, and switching to raw
+# Markdown and back rebuilds the card without leaving it playing.
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
+#   The test grants the microphone itself and launches with `-VoxAdaptiveSeedDemo`
+#   (in-app "Vox Notes" demo vault) and `-VoxDebugSeedNoteRecording` (writes and
+#   opens "Voice memo.md" with a 60 s tone, Voice memo.wav, embedded).
+# Side effects: rewrites "Voice memo.md" and its .wav in the demo vault.
+# Taps are coordinates (the runner's tree does not match ids): play button
+#   frame (0.075,0.29,0.109,0.05) and Aa (0.868,0.134,0.114,0.053) on iPhone 18
+#   Pro Max with the seeded note; each tap is followed by a check.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch with the seeded recording note. Expect a card reading Play
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedNoteRecording
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Play Voice memo.wav
+      textMatch: equals
+      timeoutMs: 10000
+  - echo: Tap play. Expect Pause and a time past 0:00
+  - tap:
+      x: 0.13
+      y: 0.315
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Pause Voice memo.wav
+      textMatch: equals
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_time
+      expectedText: 0:00 /
+      textMatch: contains
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_slider
+      expectedText: 0%
+      textMatch: equals
+      timeoutMs: 1000
+  - echo: Tap again to pause. Expect Play
+  - tap:
+      x: 0.13
+      y: 0.315
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Play Voice memo.wav
+      textMatch: equals
+      timeoutMs: 8000
+  - echo: Aa to raw Markdown. Expect the card gone, then back to formatted for a fresh card
+  - tap:
+      x: 0.925
+      y: 0.161
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_markdown_mode
+      expectedText: Show formatted Markdown
+      textMatch: contains
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: markdown_audio_embed_play
+      timeoutMs: 5000
+  - tap:
+      x: 0.925
+      y: 0.161
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_markdown_mode
+      expectedText: Show raw Markdown
+      textMatch: contains
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: markdown_audio_embed_play
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Play Voice memo.wav
+      textMatch: equals
+      timeoutMs: 10000

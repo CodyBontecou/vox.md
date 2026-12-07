@@ -323,6 +323,7 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
     private var timeObserver: Any?
     private var endObserver: NSObjectProtocol?
     private var isScrubbing = false
+    private var name = ""
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -335,6 +336,7 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
         slider.addTarget(self, action: #selector(scrubChanged), for: .valueChanged)
         slider.addTarget(self, action: #selector(scrubEnded), for: [.touchUpInside, .touchUpOutside, .touchCancel])
         slider.accessibilityIdentifier = "markdown_audio_embed_slider"
+        time.accessibilityIdentifier = "markdown_audio_embed_time"
         title.lineBreakMode = .byTruncatingMiddle
         time.textAlignment = .right
         [button, title, slider, time].forEach(addSubview)
@@ -344,7 +346,8 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
     func configure(target: String, url: URL?) {
         let name = (target as NSString).lastPathComponent
         title.text = url == nil ? String(localized: "\(name) not found") : name
-        button.accessibilityLabel = String(localized: "Play \(name)")
+        self.name = name
+        updateButton()
         button.isEnabled = url != nil
         slider.isEnabled = url != nil
         guard url != self.url else { return }
@@ -391,6 +394,8 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
     private func updateButton() {
         let name = isPlaying ? "pause.circle.fill" : "play.circle.fill"
         button.setImage(UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 34)), for: .normal)
+        let file = self.name
+        button.accessibilityLabel = isPlaying ? String(localized: "Pause \(file)") : String(localized: "Play \(file)")
     }
 
     @objc private func toggle() {

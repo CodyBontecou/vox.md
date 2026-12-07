@@ -1,0 +1,69 @@
+# Audio card in the formatted note (#385): launching with the seeded recording
+# note shows the capture screen without crashing and the note's ![[Voice memo.wav]]
+# embed as a player card (play button, scrubber, time), with no Play button in
+# the capture controls.
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
+#   The test grants the microphone itself and launches with `-VoxAdaptiveSeedDemo`
+#   (in-app "Vox Notes" demo vault) and `-VoxDebugSeedNoteRecording` (writes and
+#   opens "Voice memo.md" with a 60 s tone, Voice memo.wav, embedded).
+# Side effects: rewrites "Voice memo.md" and its .wav in the demo vault.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch with the seeded recording note. Expect the capture screen and an audio card
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedNoteRecording
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: markdown_audio_embed_play
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: markdown_audio_embed_slider
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Play Voice memo.wav
+      textMatch: equals
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_time
+      expectedText: 0:00
+      textMatch: contains
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_play_note_recording
+      timeoutMs: 3000

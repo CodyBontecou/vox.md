@@ -1,0 +1,75 @@
+# Audio embed source (#385): in raw mode the note shows the plain
+# ![[Voice memo.wav]] line and no card; formatted mode shows the card again.
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
+#   The test grants the microphone itself and launches with `-VoxAdaptiveSeedDemo`
+#   (in-app "Vox Notes" demo vault) and `-VoxDebugSeedNoteRecording` (writes and
+#   opens "Voice memo.md" with a 60 s tone, Voice memo.wav, embedded).
+# Side effects: rewrites "Voice memo.md" and its .wav in the demo vault.
+# Aa (capture_markdown_mode) is tapped by coordinate (0.868,0.134,0.114,0.053 on
+#   iPhone 18 Pro Max); each tap is followed by a check.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch with the seeded recording note. Expect a card
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedNoteRecording
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: markdown_audio_embed_play
+      timeoutMs: 10000
+  - tap:
+      x: 0.925
+      y: 0.161
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_markdown_mode
+      expectedText: Show formatted Markdown
+      textMatch: contains
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: markdown_audio_embed_play
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: "![[Voice memo.wav]]"
+      textMatch: contains
+      timeoutMs: 5000
+  - tap:
+      x: 0.925
+      y: 0.161
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: markdown_audio_embed_play
+      timeoutMs: 8000

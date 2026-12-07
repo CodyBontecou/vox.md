@@ -29,6 +29,11 @@ version: 1
 requires:
   platform: ios
 steps:
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:
