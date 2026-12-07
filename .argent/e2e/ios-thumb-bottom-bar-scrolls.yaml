@@ -1,10 +1,16 @@
-# Thumb layout (phone), #280 on #236, rail on the left: Speak is pinned in
+# Thumb layout (phone), #312 on #280, #236, rail on the left: Speak is pinned in
 # the bottom-left corner and "•••" (with its divider) at the right end of the
 # bar; only the strip between them scrolls:
-# Speak | Record new, (Hide keyboard), pins | divider, "•••"
+# Speak, Record new | pins | divider, "•••"
 # The strip opens on Speak's end. Swiping it either way leaves Speak and "•••"
 # on screen and never starts a recording.
 # ios-thumb-bottom-bar-scrolls-right.yaml covers the mirrored rail.
+#
+# #312: Record new is pinned beside Speak, so it stays visible at both ends
+# of the strip, not only once the strip is scrolled home.
+#
+# The microphone is granted by the first steps, so no system prompt hides the
+# app's tree (a recording is never started: Speak keeps its idle label).
 #
 # Prerequisites: iOS simulator (iPhone-size, the strip must be wider than the
 #   room between Speak and "•••": Record new + the demo route's 6 pins) with
@@ -15,7 +21,7 @@
 #   its "Project sync" note, so Record new shows beside Speak.
 # Side effects: one more "Project sync" entry in today's Meetings note per run
 #   (demo seed). No recording is made.
-# Selectors: the swipes are raw coordinates along the strip (y 0.905, the
+# Selectors: the swipes are raw coordinates along the strip (y 0.583, the
 #   chips' row, clear of Speak and "•••") because the strip is a scroll area
 #   with no tappable target of its own. Each swipe is followed by visibility
 #   checks on stable ids: Speak (capture_voice_recording) and "•••"
@@ -31,6 +37,11 @@ steps:
   - echo: Launch Vox.md (DEBUG) with the demo vault, thumb layout, rail on the
       left. Expect Speak in the bottom-left corner, "•••" at the right end
       and Record new beside Speak
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:
@@ -54,6 +65,9 @@ steps:
       selector:
         identifier: capture_speak_record_new_note
       timeoutMs: 15000
+  - echo: The strip shows while editing (#403), so tap into the note first
+  - tap:
+      id: quick_capture_text
   - tool: await-ui-element
     args:
       condition: visible
@@ -67,9 +81,9 @@ steps:
     args:
       steps:
         - tool: gesture-swipe
-          args: { fromX: 0.75, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
+          args: { fromX: 0.75, fromY: 0.583, toX: 0.3, toY: 0.583, durationMs: 300 }
         - tool: gesture-swipe
-          args: { fromX: 0.75, fromY: 0.905, toX: 0.3, toY: 0.905, durationMs: 300 }
+          args: { fromX: 0.75, fromY: 0.583, toX: 0.3, toY: 0.583, durationMs: 300 }
   - await: { idle: true }
   - tool: await-ui-element
     args:
@@ -85,19 +99,27 @@ steps:
       timeoutMs: 3000
   - tool: await-ui-element
     args:
-      condition: hidden
+      condition: visible
       selector:
-        identifier: capture_recording_stop_send
+        identifier: capture_voice_recording
+        text: Start voice capture and add transcript to Capture
+        role: Button
       timeoutMs: 3000
-  - echo: Scroll the strip back. Expect Record new back beside Speak, "•••"
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_speak_record_new_note
+      timeoutMs: 3000
+  - echo: Scroll the strip back. Expect Record new still beside Speak, "•••"
       still in place
   - tool: run-sequence
     args:
       steps:
         - tool: gesture-swipe
-          args: { fromX: 0.3, fromY: 0.905, toX: 0.8, toY: 0.905, durationMs: 300 }
+          args: { fromX: 0.3, fromY: 0.583, toX: 0.8, toY: 0.583, durationMs: 300 }
         - tool: gesture-swipe
-          args: { fromX: 0.3, fromY: 0.905, toX: 0.8, toY: 0.905, durationMs: 300 }
+          args: { fromX: 0.3, fromY: 0.583, toX: 0.8, toY: 0.583, durationMs: 300 }
   - await: { idle: true }
   - tool: await-ui-element
     args:
@@ -119,7 +141,9 @@ steps:
       timeoutMs: 3000
   - tool: await-ui-element
     args:
-      condition: hidden
+      condition: visible
       selector:
-        identifier: capture_recording_stop_send
+        identifier: capture_voice_recording
+        text: Start voice capture and add transcript to Capture
+        role: Button
       timeoutMs: 3000

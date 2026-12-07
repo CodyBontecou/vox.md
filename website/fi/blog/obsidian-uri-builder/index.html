@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="fi" dir="ltr" data-search-section="Osio" data-search-guide="Opas" data-search-empty="Ei osumia haulle ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidianin URI-luontityökalu ja tarkistin: open-, new-, append- ja daily-linkit | Vox.md</title>
+  <meta name="description" content="Ilmainen selaimessa toimiva luontityökalu obsidian://-linkeille: open, new, lisää muistiinpanoon tai päivittäiseen muistiinpanoon, unique, search. Koodaa jokaisen arvon ja tarkistaa liitetyt linkit virheiden varalta. Mitään ei lähetetä.">
+  <link rel="canonical" href="https://vox.isolated.tech/fi/blog/obsidian-uri-builder/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentaatio kielimalleille">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidianin URI-luontityökalu ja tarkistin: open-, new-, append- ja daily-linkit">
+  <meta property="og:description" content="Ilmainen selaimessa toimiva luontityökalu obsidian://-linkeille: open, new, lisää muistiinpanoon tai päivittäiseen muistiinpanoon, unique, search. Koodaa jokaisen arvon ja tarkistaa liitetyt linkit virheiden varalta. Mitään ei lähetetä.">
+  <meta property="og:url" content="https://vox.isolated.tech/fi/blog/obsidian-uri-builder/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-12-03">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidianin URI-luontityökalu ja tarkistin: open-, new-, append- ja daily-linkit">
+  <meta name="twitter:description" content="Ilmainen selaimessa toimiva luontityökalu obsidian://-linkeille: open, new, lisää muistiinpanoon tai päivittäiseen muistiinpanoon, unique, search. Koodaa jokaisen arvon ja tarkistaa liitetyt linkit virheiden varalta. Mitään ei lähetetä.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidianin URI-luontityökalu ja tarkistin: open-, new-, append- ja daily-linkit",
+  "description": "Ilmainen selaimessa toimiva luontityökalu obsidian://-linkeille: open, new, lisää muistiinpanoon tai päivittäiseen muistiinpanoon, unique, search. Koodaa jokaisen arvon ja tarkistaa liitetyt linkit virheiden varalta. Mitään ei lähetetä.",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-12-03",
+  "dateModified": "2026-12-03",
+  "mainEntityOfPage": "https://vox.isolated.tech/fi/blog/obsidian-uri-builder/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "fi",
+  "name": "Obsidianin URI-luontityökalu ja tarkistin: open-, new-, append- ja daily-linkit | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/fi/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Oppaat",
+      "item": "https://vox.isolated.tech/fi/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidianin URI-luontityökalu ja tarkistin: open-, new-, append- ja daily-linkit",
+      "item": "https://vox.isolated.tech/fi/blog/obsidian-uri-builder/"
+    }
+  ],
+  "inLanguage": "fi",
+  "name": "Obsidianin URI-luontityökalu ja tarkistin: open-, new-, append- ja daily-linkit | Vox.md",
+  "description": "Ilmainen selaimessa toimiva luontityökalu obsidian://-linkeille: open, new, lisää muistiinpanoon tai päivittäiseen muistiinpanoon, unique, search. Koodaa jokaisen arvon ja tarkistaa liitetyt linkit virheiden varalta. Mitään ei lähetetä."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-uri-builder/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-uri-builder/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Siirry oppaaseen</a>
+<nav aria-label="Ensisijainen navigaatio">
+  <div class="nav-inner">
+    <a href="/fi/" class="logo" aria-label="Vox.md-etusivu">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/fi/#how">Näin se toimii</a></li>
+      <li><a href="/fi/docs/">Dokumentaatio</a></li>
+      <li><a href="/fi/blog/">Oppaat</a></li>
+      <li><a href="/fi/compare/">Vertaa</a></li>
+      <li><a href="/fi/privacy">Yksityisyys</a></li>
+      <li><a href="/fi/terms">Ehdot</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_fi_c78a05b463c6">Lataa Vox.md</a>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/obsidian-uri-builder/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-uri-builder/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-uri-builder/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-uri-builder/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-uri-builder/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-uri-builder/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-uri-builder/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/obsidian-uri-builder/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-uri-builder/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-uri-builder/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-uri-builder/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-uri-builder/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-uri-builder/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-uri-builder/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-uri-builder/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-uri-builder/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-uri-builder/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-uri-builder/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-uri-builder/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-uri-builder/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-uri-builder/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-uri-builder/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-uri-builder/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-uri-builder/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-uri-builder/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Ilmainen työkalu</div>
+        <h1 class="hero-title">Obsidianin URI-luontityökalu ja tarkistin: open-, new-, append- ja daily-linkit</h1>
+        <p class="hero-subtitle">Rakenna kelvollinen obsidian://-linkki toiminnoille open, new, daily, unique tai search, kaikki arvot prosenttikoodattuina, ja liitä sitten mikä tahansa linkki nähdäksesi, mitä kukin osa tekee ja mikä siinä on vialla.</p>
+      </div>
+      <aside class="meta-card" aria-label="Tietoa tästä oppaasta">
+        <dl>
+          <div><dt>Tekijä</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Päivitetty</dt><dd><time datetime="2026-12-03">3. joulukuuta 2026</time></dd></div>
+          <div><dt>Vaatii</dt><dd>Mikä tahansa moderni selain, mukaan lukien Safari iPhonella. Obsidian linkkien avaamiseen. Valinnainen: Vox.md iPhonelle, iPadille tai Macille tekstin tai äänen lisäämiseen muistiinpanoon ilman linkkejä.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidianin URI-luontityökalu ja tarkistin: open-, new-, append- ja daily-linkit">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Lyhyt vastaus</div>
+        <p>Obsidian URI on linkki, joka alkaa merkkijonolla <code>obsidian://</code>, sitten toiminto ja parametrit: <code>obsidian://action?param=value&amp;param2=value2</code>. Jokainen arvo on koodattava prosenttikoodauksella: <code>/</code> muuttuu muotoon <code>%2F</code> ja välilyönnistä tulee <code>%20</code>. Lisätäksesi rivin tämän päivän päivittäiseen muistiinpanoon käytä <a href="#tool">luontityökalu</a> alla tai ruudussa olevaan linkkiin.</p>
+      </div>
+      <pre class="guide-code" id="default-uri"><code>obsidian://daily?vault=My%20Vault&amp;append&amp;heading=Log&amp;content=-%2014%3A30%20Called%20the%20dentist&amp;silent</code></pre>
+      <p>Luontityökalu ja tarkistin toimivat kokonaan tällä sivulla: mitään kirjoittamaasi ei lähetetä, eikä sivu tee verkkopyyntöjä. Jokainen toiminto ja parametri tulee lähteestä <a href="https://obsidian.md/help/uri" target="_blank" rel="noopener">Obsidianin ohjesivu Obsidian URI:sta</a>, viimeksi tarkistettu 3. joulukuuta 2026.</p>
+      <nav class="toc" aria-label="Tässä oppaassa"><div class="toc-title">Tässä oppaassa</div><ol>
+        <li><a href="#tool">Rakenna linkki</a></li>
+        <li><a href="#checker">Tarkista linkki</a></li>
+        <li><a href="#presets">Kymmenen kopiointivalmista linkkiä</a></li>
+        <li><a href="#actions">Jokainen toiminto ja parametri</a></li>
+        <li><a href="#encoding">Koodaussäännöt</a></li>
+        <li><a href="#append-daily">Lisää päivittäiseen muistiinpanoon</a></li>
+        <li><a href="#x-callback">x-success ja mitä palaa takaisin</a></li>
+        <li><a href="#shortcuts">Käytä linkkiä Oikoteistä tai käynnistimestä</a></li>
+        <li><a href="#advanced-uri">Core URI- tai Advanced URI -laajennus</a></li>
+        <li><a href="#vox-md">Lisää tämän päivän muistiinpanoon ilman linkkien rakentamista</a></li>
+        <li><a href="#faq">Kysymykset</a></li>
+      </ol></nav>
+
+      <h2 id="tool">1. Rakenna linkki</h2>
+      <p class="mt-nojs" id="ou-nojs">Luontityökalu tarvitsee JavaScriptin. Ilman sitä taulukot ja alla olevat valmiit linkit toimivat silti viitteenä.</p>
+      <form class="ou-tool" id="ou-tool" aria-label="Obsidianin URI-luontityökalu" hidden>
+        <fieldset class="mt-group">
+          <legend>Toiminto</legend>
+          <label class="mt-field" for="ou-action">Mitä linkin pitäisi tehdä? <select id="ou-action" name="action"></select></label>
+          <p class="mt-hint" data-actions="daily">Daily-toiminto vaatii Daily notes -ydinlaajennuksen käyttöön ja ottaa samat parametrit kuin new.</p>
+          <p class="mt-hint" data-actions="unique">Unique-toiminto vaatii, että Unique note creator -ydinlaajennus on käytössä.</p>
+          <p class="mt-hint" data-actions="short-vault">Lyhenne avaamiselle vaultilla ja tiedostolla. Muistiinpanon polun kansiot säilytetään vinoviivoina.</p>
+          <p class="mt-hint" data-actions="short-path">Lyhenne avaamiselle absoluuttisella polulla tietokoneella, jolla Obsidian toimii.</p>
+          <p class="mt-hint" data-actions="choose-vault">Tässä linkissä ei ole parametreja. Se avaa vaultien hallinnan.</p>
+        </fieldset>
+        <fieldset class="mt-group" id="ou-target-group">
+          <legend>Missä</legend>
+          <label class="mt-field" data-actions="open new daily unique search short-vault" for="ou-vault">Vaultin nimi tai vaultin tunnus <input type="text" id="ou-vault" name="vault" autocomplete="off" spellcheck="false"></label>
+          <label class="mt-field" data-actions="open short-vault" for="ou-file-open">Note: tiedostonimi tai polku vaultin juuresta (.md on valinnainen) <input type="text" id="ou-file-open" name="file-open" autocomplete="off" spellcheck="false"></label>
+          <label class="mt-field" data-actions="new daily" for="ou-name">Name: uuden muistiinpanon tiedostonimi <input type="text" id="ou-name" name="name" autocomplete="off" spellcheck="false"></label>
+          <label class="mt-field" data-actions="new daily" for="ou-file-new">File: vaultin polku nimi mukaan lukien (ohittaa nimen) <input type="text" id="ou-file-new" name="file-new" autocomplete="off" spellcheck="false"></label>
+          <label class="mt-field" data-actions="open new daily short-path" for="ou-path">Polku: absoluuttinen polku tietokoneella (ohittaa vaultin ja tiedoston) <input type="text" id="ou-path" name="path" autocomplete="off" spellcheck="false"></label>
+          <label class="mt-field" data-actions="open new daily unique" for="ou-pane">Miten se avataan <select id="ou-pane" name="paneType">
+            <option value="">Oletus (korvaa viimeksi aktiivisen välilehden)</option>
+            <option value="tab">tab: uusi välilehti</option>
+            <option value="split">split: uusi välilehtiryhmä</option>
+            <option value="window">window: irrotettu ikkuna (vain työpöytä)</option>
+          </select></label>
+          <label class="mt-field" data-actions="search" for="ou-query">Hakukysely (valinnainen) <input type="text" id="ou-query" name="query" autocomplete="off" spellcheck="false"></label>
+        </fieldset>
+        <fieldset class="mt-group" data-actions="open short-vault">
+          <legend>Otsikko- tai lohkolinkki muistiinpanon sisällä</legend>
+          <label class="mt-field" for="ou-link-kind">Linkki kohteeseen <select id="ou-link-kind" name="linkKind">
+            <option value="">Koko muistiinpano</option>
+            <option value="heading">Otsikko (Note#Heading)</option>
+            <option value="block">Lohko (Note#^block)</option>
+          </select></label>
+          <label class="mt-field" for="ou-link-target">Otsikon teksti tai lohkotunnus <input type="text" id="ou-link-target" name="linkTarget" autocomplete="off" spellcheck="false"></label>
+          <p class="mt-hint">Merkit # ja ^ lisätään puolestasi ja koodataan muodossa %23 ja %5E.</p>
+        </fieldset>
+        <fieldset class="mt-group" data-actions="new daily unique">
+          <legend>Sisältö</legend>
+          <label class="mt-field" for="ou-content">Sisältö <textarea id="ou-content" name="content" rows="4" spellcheck="false" autocomplete="off"></textarea></label>
+          <label class="mt-option"><input type="checkbox" name="clipboard"> <span>Käytä leikepöytää sisällön sijaan</span></label>
+          <label class="mt-option" data-actions="new daily"><input type="checkbox" name="silent"> <span>Hiljainen: älä avaa muistiinpanoa</span></label>
+        </fieldset>
+        <fieldset class="mt-group" data-actions="new daily">
+          <legend>Lisää olemassa olevaan muistiinpanoon</legend>
+          <label class="mt-option"><input type="radio" name="mode" value="" checked> <span>Luo muistiinpano (ei lisäystä loppuun tai alkuun)</span></label>
+          <label class="mt-option"><input type="radio" name="mode" value="append"> <span>Lisää loppuun</span></label>
+          <label class="mt-option"><input type="radio" name="mode" value="prepend"> <span>Lisää alkuun</span></label>
+          <label class="mt-field" for="ou-heading">Otsikko (vain append tai prepend) <input type="text" id="ou-heading" name="heading" autocomplete="off" spellcheck="false"></label>
+          <label class="mt-field" for="ou-spacing">Välistys (vain append tai prepend) <select id="ou-spacing" name="spacing">
+            <option value="">Oletus (auto)</option>
+            <option value="auto">auto: jätä tyhjä rivi</option>
+            <option value="newline">newline: aloita uudelta riviltä</option>
+            <option value="inline">rivinsisäinen: ei rivinvaihtoa</option>
+          </select></label>
+          <label class="mt-option"><input type="checkbox" name="overwrite"> <span>Korvaa olemassa oleva tiedosto (ei lisäyksellä loppuun tai alkuun)</span></label>
+        </fieldset>
+        <fieldset class="mt-group" data-actions="new daily unique">
+          <legend>Callback</legend>
+          <label class="mt-field" for="ou-xsuccess">x-success: avattava URL jälkikäteen <input type="text" id="ou-xsuccess" name="x-success" autocomplete="off" spellcheck="false"></label>
+        </fieldset>
+      </form>
+      <div class="mt-output-head" id="ou-output-head" hidden>
+        <h3 id="ou-output-title">Linkkisi</h3>
+        <div class="mt-actions">
+          <button type="button" class="btn-primary" id="ou-copy">Kopioi linkki</button>
+          <button type="button" class="btn-secondary" id="ou-reset">Nollaa</button>
+        </div>
+      </div>
+      <p class="mt-status" id="ou-status" role="status"></p>
+      <pre class="guide-code ou-output" id="ou-output" aria-labelledby="ou-output-title" tabindex="0" hidden><code id="ou-output-code"></code></pre>
+      <div id="ou-extra" hidden>
+        <p><a class="btn-secondary" id="ou-open-link" href="obsidian://choose-vault">Avaa Obsidianissa</a> <span class="mt-hint">Avaa linkin Obsidian-sovelluksessa tällä laitteella, jos Obsidian on asennettu.</span></p>
+        <label class="mt-field ou-label" for="ou-md-label">Markdown-linkin teksti <input type="text" id="ou-md-label" autocomplete="off" value="Open in Obsidian"></label>
+        <pre class="guide-code ou-output" id="ou-md" tabindex="0" aria-label="Markdown-linkki"><code id="ou-md-code"></code></pre>
+        <div class="mt-actions"><button type="button" class="btn-secondary" id="ou-copy-md">Kopioi Markdown-linkki</button></div>
+        <h3 id="ou-build-check-title">Mitä tarkistaja kertoo tästä linkistä</h3>
+        <ul class="ou-issues" id="ou-build-issues" aria-labelledby="ou-build-check-title"></ul>
+      </div>
+
+      <h2 id="checker">2. Tarkista linkki</h2>
+      <p>Liitä mikä tahansa <code>obsidian://</code> linkki. Tarkistin listaa jokaisen osan selkokielellä ja merkitsee virheet, jotka Obsidianin ohje dokumentoi. Se myös purkaa linkit, jotka joku muu on rakentanut.</p>
+      <p class="mt-nojs" id="ou-check-nojs">Tarkistin tarvitsee JavaScriptin.</p>
+      <div class="ou-check" id="ou-check" hidden>
+        <label class="mt-field" for="ou-paste">Liitä obsidian://-linkki <textarea id="ou-paste" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></label>
+        <div class="mt-actions">
+          <button type="button" class="btn-secondary" id="ou-check-example">Lataa rikkinäinen esimerkki</button>
+          <button type="button" class="btn-secondary" id="ou-check-clear">Tyhjennä</button>
+        </div>
+        <p class="mt-hint" id="ou-check-summary" role="status"></p>
+        <div class="docs-table-wrap" id="ou-parts-wrap" hidden>
+          <table class="docs-table">
+            <thead><tr><th>Osa</th><th>Arvo</th><th>Mitä se tekee</th></tr></thead>
+            <tbody id="ou-parts"></tbody>
+          </table>
+        </div>
+        <ul class="ou-issues" id="ou-issues"></ul>
+      </div>
+
+      <h2 id="presets">3. Kymmenen kopiointivalmista linkkiä</h2>
+      <p>Nämä käyttävät vaulttia nimeltä ”My Vault”. Korvaa vaultin nimi ja muistiinpanojen nimet omillasi tai lataa yksi luontityökaluun muokattavaksi.</p>
+      <ol class="ou-presets" id="ou-presets">
+        <li data-preset="open-tab"><strong>Avaa muistiinpano uudella välilehdellä</strong><code>obsidian://open?vault=My%20Vault&amp;file=Projects%2FRoadmap&amp;paneType=tab</code></li>
+        <li data-preset="open-heading"><strong>Avaa otsikko</strong><code>obsidian://open?vault=My%20Vault&amp;file=Projects%2FRoadmap%23Q1%20goals</code></li>
+        <li data-preset="new-folder"><strong>Luo muistiinpano kansioon</strong><code>obsidian://new?vault=My%20Vault&amp;file=Inbox%2FIdeas%2FNew%20idea&amp;content=Written%20from%20a%20link</code></li>
+        <li data-preset="append-inbox"><strong>Lisää rivi tiedostoon Inbox.md</strong><code>obsidian://new?vault=My%20Vault&amp;file=Inbox&amp;append&amp;content=-%20Call%20the%20dentist&amp;spacing=newline&amp;silent</code></li>
+        <li data-preset="append-tasks"><strong>Lisää Tasks-otsikon alle</strong><code>obsidian://new?vault=My%20Vault&amp;file=Inbox&amp;append&amp;heading=Tasks&amp;content=-%20%5B%20%5D%20Book%20the%20dentist&amp;spacing=newline&amp;silent</code></li>
+        <li data-preset="prepend"><strong>Lisää muistiinpanon alkuun</strong><code>obsidian://new?vault=My%20Vault&amp;file=Projects%2FRoadmap&amp;prepend&amp;content=Draft%3A%20update%20before%20Friday&amp;silent</code></li>
+        <li data-preset="daily-silent"><strong>Lisää tämän päivän päivittäiseen muistiinpanoon äänettömästi</strong><code>obsidian://daily?vault=My%20Vault&amp;append&amp;heading=Log&amp;content=-%2014%3A30%20Called%20the%20dentist&amp;silent</code></li>
+        <li data-preset="clipboard"><strong>Uusi muistiinpano leikepöydältä</strong><code>obsidian://new?vault=My%20Vault&amp;name=Clipboard%20note&amp;clipboard</code></li>
+        <li data-preset="search-tag"><strong>Hae tunnistetta</strong><code>obsidian://search?vault=My%20Vault&amp;query=tag%3A%23project</code></li>
+        <li data-preset="choose-vault"><strong>Vaultin vaihdin</strong><code>obsidian://choose-vault</code></li>
+      </ol>
+      <p class="mt-hint">Laita otsikon teksti kohtaan <code>heading</code>. Kokeile ensin lisäystä harjoitusmuistiinpanoon varmistaaksesi, että se päätyy odottamaasi paikkaan.</p>
+
+      <div hidden id="ou-messages">
+        <span data-message="copied">Kopioitu leikepöydälle.</span>
+        <span data-message="copy-failed">Kopiointi epäonnistui. Valitse teksti ja kopioi se itse.</span>
+        <span data-message="loaded">Ladattu luontityökaluun.</span>
+        <span data-message="reset">Nollaa.</span>
+        <span data-message="btn-copy">Kopioi</span>
+        <span data-message="btn-load">Lataa luontityökaluun</span>
+        <span data-message="action-open">open · avaa vault tai muistiinpano</span>
+        <span data-message="action-new">new · luo muistiinpano tai lisää olemassa olevan loppuun tai alkuun</span>
+        <span data-message="action-daily">daily · luo tai avaa päivittäinen muistiinpano tai lisää siihen</span>
+        <span data-message="action-unique">unique · luo yksilöllinen muistiinpano</span>
+        <span data-message="action-search">search · avaa haku</span>
+        <span data-message="action-choose-vault">choose-vault · avaa vaultien hallinta</span>
+        <span data-message="action-short-vault">Lyhenne · obsidian://vault/vaultin nimi/muistiinpano</span>
+        <span data-message="action-short-path">Lyhenne · obsidian:///absoluuttinen/polku</span>
+        <span data-message="explain-open">Avaa vaultin tai sen sisällä olevan tiedoston.</span>
+        <span data-message="explain-new">Luo muistiinpanon tai lisää olemassa olevaan.</span>
+        <span data-message="explain-daily">Luo tai avaa päivittäisen muistiinpanon. Tarvitsee Daily notes -laajennuksen. Ottaa samat parametrit kuin new.</span>
+        <span data-message="explain-unique">Luo yksilöllisen muistiinpanon. Tarvitsee Unique note creator -laajennuksen.</span>
+        <span data-message="explain-search">Avaa haun vaultissa.</span>
+        <span data-message="explain-choose-vault">Avaa vaultien hallinnan.</span>
+        <span data-message="explain-hook-get-address">Käytetään Hook-sovelluksen kanssa. Luontityökalu ei kata sitä.</span>
+        <span data-message="explain-short-vault">Lyhenne avaamiselle vaultilla ja tiedostolla.</span>
+        <span data-message="explain-short-path">Lyhenne avaamiselle absoluuttisella polulla.</span>
+        <span data-message="explain-adv-uri">Advanced URI -linkki. Se on yhteisölaajennus, ei Obsidianin ydintä.</span>
+        <span data-message="part-action">Toiminto</span>
+        <span data-message="part-vault">Vault</span>
+        <span data-message="part-note">Muistiinpano</span>
+        <span data-message="part-path">Absoluuttinen polku</span>
+        <span data-message="param-vault">Vault nimellä tai vaultin tunnuksella.</span>
+        <span data-message="param-file">Muistiinpano: nimi tai polku vaultin juuresta. Päätteen .md voi jättää pois.</span>
+        <span data-message="param-path">Absoluuttinen polku. Se ohittaa vaultin ja tiedoston.</span>
+        <span data-message="param-paneType">Mihin muistiinpano avataan: välilehti, jaettu näkymä tai ikkuna.</span>
+        <span data-message="param-name">Uuden muistiinpanon tiedostonimi. Sijainti seuraa asetusta ”Uusien muistiinpanojen oletussijainti”.</span>
+        <span data-message="param-content">Kirjoitettava teksti.</span>
+        <span data-message="param-clipboard">Käytä leikepöydän sisältöä sisällön sijaan.</span>
+        <span data-message="param-silent">Älä avaa muistiinpanoa.</span>
+        <span data-message="param-append">Lisää olemassa olevaan tiedostoon loppuun ja yhdistä sen ominaisuudet.</span>
+        <span data-message="param-prepend">Lisää alkuun olemassa olevaan tiedostoon ja yhdistä sen ominaisuudet.</span>
+        <span data-message="param-heading">Osio, johon lisätään. Toimii vain append- tai prepend-asetuksen kanssa.</span>
+        <span data-message="param-spacing">Miten uusi teksti erotetaan: auto, newline tai inline. Toimii vain append- tai prepend-asetuksen kanssa.</span>
+        <span data-message="param-overwrite">Korvaa olemassa oleva tiedosto. Koskee vain ilman lisäystä loppuun tai alkuun.</span>
+        <span data-message="param-x-success">Avattava URL, kun toiminto onnistuu. Obsidian lisää siihen name, url ja file.</span>
+        <span data-message="param-x-error">Avattava URL, kun toiminto epäonnistuu.</span>
+        <span data-message="param-query">Hakuteksti.</span>
+        <span data-message="param-unknown">Ei parametri, jonka Obsidianin ohje dokumentoi tälle toiminnolle.</span>
+        <span data-message="flag-set">(asetettu)</span>
+        <span data-message="fix-label">Korjaus:</span>
+        <span data-message="summary-ok">Ongelmia ei löytynyt.</span>
+        <span data-message="summary-problems">Löytyi {count} tarkistettavaa.</span>
+        <span data-message="issue-no-scheme">Linkki ei ala merkkijonolla obsidian://.</span>
+        <span data-message="fix-no-scheme">Aloita se merkkijonolla obsidian:// ja sen jälkeen toiminto, esimerkiksi obsidian://open?vault=My%20Vault.</span>
+        <span data-message="issue-unknown-action">”{action}” ei ole toiminto, jonka Obsidianin ohje dokumentoi.</span>
+        <span data-message="fix-unknown-action">Käytä open, new, daily, unique, search tai choose-vault tai jompaakumpaa kahdesta lyhennemuodosta.</span>
+        <span data-message="issue-adv-uri">Tämä on Advanced URI -linkki. Se kuuluu Advanced URI -yhteisölaajennukselle, jota Obsidianin ydin ei sisällä.</span>
+        <span data-message="fix-adv-uri">Asenna ja ota laajennus käyttöön tai vaihda ydintoimintoon. Sen parametreja ei tarkisteta täällä.</span>
+        <span data-message="issue-unknown-param">”{param}” ei ole parametri, jonka Obsidianin ohje dokumentoi tälle toiminnolle.</span>
+        <span data-message="fix-unknown-param">Poista se tai tarkista kirjoitusasu alla olevasta toimintotaulukosta.</span>
+        <span data-message="issue-heading-needs-append">otsikko asetetaan ilman lisäystä loppuun tai alkuun.</span>
+        <span data-message="fix-heading-needs-append">Lisää append tai prepend, tai poista heading.</span>
+        <span data-message="issue-spacing-needs-append">välistys on asetettu ilman lisäystä loppuun tai alkuun.</span>
+        <span data-message="fix-spacing-needs-append">Lisää append tai prepend tai poista välistys.</span>
+        <span data-message="issue-overwrite-with-append">overwrite yhdistetään append- tai prepend-asetukseen. Obsidianin ohjeen mukaan overwrite pätee vain, kun kumpaakaan ei ole asetettu.</span>
+        <span data-message="fix-overwrite-with-append">Poista overwrite tai poista append ja prepend.</span>
+        <span data-message="issue-path-overrides">polku ohittaa vaultin ja tiedoston, joten niillä ei ole tässä vaikutusta.</span>
+        <span data-message="fix-path-overrides">Pidä jompikumpi polku tai vault ja file.</span>
+        <span data-message="issue-pane-window">paneType=window avaa irrotetun ikkunan, jonka Obsidianin ohje listaa vain työpöydälle.</span>
+        <span data-message="fix-pane-window">iPhonella tai iPadilla käytettävälle linkille käytä tab- tai split-arvoa tai jätä paneType pois.</span>
+        <span data-message="issue-pane-unknown">paneType ”{value}” ei ole tab, split tai window.</span>
+        <span data-message="fix-pane-unknown">Käytä tab, split tai window tai poista se.</span>
+        <span data-message="issue-unencoded-slash">Parametrin {param} arvo sisältää merkin /, jota ei ole koodattu.</span>
+        <span data-message="fix-unencoded-slash">Kirjoita / muodossa %2F arvojen sisällä.</span>
+        <span data-message="issue-unencoded-hash">Parametrin {param} arvo sisältää merkin #, jota ei ole koodattu. Pelkkä # aloittaa URL-osoitteen fragmentin.</span>
+        <span data-message="fix-unencoded-hash">Kirjoita # muodossa %23 ja ^ muodossa %5E.</span>
+        <span data-message="issue-unencoded-space">Parametrin {param} arvo sisältää välilyönnin, jota ei ole koodattu.</span>
+        <span data-message="fix-unencoded-space">Kirjoita jokainen välilyönti muodossa %20.</span>
+        <span data-message="issue-bad-encoding">Parametrissa {param} on %, jota ei seuraa kaksi heksadesimaalinumeroa.</span>
+        <span data-message="fix-bad-encoding">Koodaa kirjaimellinen % muodossa %25.</span>
+        <span data-message="issue-content-and-clipboard">sisältö ja leikepöytä on asetettu molemmat. Obsidianin ohjeen mukaan leikepöytää käytetään sisällön sijaan.</span>
+        <span data-message="fix-content-and-clipboard">Pidä vain yksi niistä.</span>
+        <span data-message="issue-file-overrides-name">file ohittaa name-arvon, joten name ei vaikuta.</span>
+        <span data-message="fix-file-overrides-name">Pidä file tai poista se ja käytä name.</span>
+      </div>
+
+      <h2 id="actions">4. Kaikki toiminnot ja parametrit</h2>
+      <p>Tämä taulukko seuraa <a href="https://obsidian.md/help/uri" target="_blank" rel="noopener">Obsidianin ohje: Obsidian URI</a> (tarkistettu 3. joulukuuta 2026). Luontityökalu näyttää vain nämä parametrit.</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>Toiminto</th><th>Parametrit</th><th>Muistiinpanot</th></tr></thead>
+          <tbody>
+            <tr><td><code>open</code></td><td><code>vault</code>, <code>file</code>, <code>path</code>, <code>paneType</code></td><td><code>file</code> on nimi tai polku vaultin juuresta, ja <code>.md</code> on valinnainen. <code>path</code> on absoluuttinen ja ohittaa <code>vault</code> ja <code>file</code>. <code>paneType</code> on <code>tab</code> (uusi välilehti), <code>split</code> (uusi välilehtiryhmä) tai <code>window</code> (irrotettu ikkuna, vain työpöytä). Ilman sitä viimeksi aktiivinen välilehti korvataan.</td></tr>
+            <tr><td><code>new</code></td><td><code>vault</code>, <code>name</code>, <code>file</code>, <code>path</code>, <code>paneType</code>, <code>content</code>, <code>clipboard</code>, <code>silent</code>, <code>append</code>, <code>prepend</code>, <code>heading</code>, <code>spacing</code>, <code>overwrite</code>, <code>x-success</code></td><td><code>name</code> noudattaa asetusta ”Uusien muistiinpanojen oletussijainti”. <code>file</code> on vaultin polku nimi mukaan lukien ja ohittaa <code>name</code>. <code>clipboard</code> käytetään sen sijaan <code>content</code>. <code>silent</code> välttää muistiinpanon avaamisen. <code>append</code> ja <code>prepend</code> lisää olemassa olevaan tiedostoon ja yhdistä ominaisuudet. <code>heading</code> ja <code>spacing</code> tarvitsevat <code>append</code> tai <code>prepend</code>. <code>spacing</code> on <code>auto</code> (oletus, tyhjä rivi), <code>newline</code> tai <code>inline</code>. <code>overwrite</code> pätee vain, kun kumpaakaan ei ole asetettu.</td></tr>
+            <tr><td><code>daily</code></td><td>Sama kuin <code>new</code></td><td>Luo tai avaa päivittäisen muistiinpanon. Daily notes -laajennuksen on oltava käytössä (<a href="https://obsidian.md/help/plugins/daily-notes" target="_blank" rel="noopener">Obsidianin ohje: Daily notes</a>).</td></tr>
+            <tr><td><code>unique</code></td><td><code>vault</code>, <code>paneType</code>, <code>content</code>, <code>clipboard</code>, <code>x-success</code></td><td>Luo yksilöllisen muistiinpanon. Unique note creator -laajennuksen on oltava käytössä (<a href="https://obsidian.md/help/plugins/unique-note" target="_blank" rel="noopener">Obsidianin ohje: Unique note creator</a>).</td></tr>
+            <tr><td><code>search</code></td><td><code>vault</code>, <code>query</code></td><td>Avaa haun vaultissa. <code>query</code> on valinnainen.</td></tr>
+            <tr><td><code>choose-vault</code></td><td>ei mitään</td><td>Avaa vaultien hallinnan.</td></tr>
+            <tr><td>Lyhenne</td><td><code>obsidian://vault/my vault/my note</code><br><code>obsidian:///absolute/path/to/my note</code></td><td>Ensimmäinen yhtäläisyysmerkki <code>open</code> kanssa <code>vault</code> ja <code>file</code>. Toinen yhtäläisyysmerkki <code>open</code> kanssa <code>path</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Obsidianin ohje dokumentoi myös <code>hook-get-address</code> Hook-sovelluksen käyttöön. Luontityökalu jättää sen pois, mutta tarkistin tunnistaa sen. Obsidian voi myös kirjoittaa <code>open</code> linkin puolestasi: suorita komentopaletista ”Copy Obsidian URL for current file”.</p>
+
+      <h2 id="encoding">5. Koodaussäännöt</h2>
+      <p>Obsidianin ohjeen mukaan arvojen on oltava URI-koodattuja, <code>/</code> muodossa <code>%2F</code> ja välilyönti muodossa <code>%20</code>, ja varoittaa, että väärin koodattu varattu merkki voi rikkoa linkin. Luontityökalu ajaa <code>encodeURIComponent</code> jokaiselle arvolle, koodaa sitten myös <code>! ' ( ) *</code> joten linkki on turvallinen Markdown-linkin sisällä.</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>Tarkoitat</th><th>Kirjoita</th></tr></thead>
+          <tbody>
+            <tr><td><code>Folder/My Note#Heading</code></td><td><code>Folder%2FMy%20Note%23Heading</code></td></tr>
+            <tr><td><code>Note#^block-id</code></td><td><code>Note%23%5Eblock-id</code></td></tr>
+            <tr><td><code>Q&amp;A: 50%</code></td><td><code>Q%26A%3A%2050%25</code></td></tr>
+            <tr><td><code>Café ☕</code></td><td><code>Caf%C3%A9%20%E2%98%95</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Miksi linkki, jossa on pelkkä <code>/</code> tai <code>#</code> arvossa epäonnistuu ilman virhettä: linkki näyttää yhä hyvältä, mutta <code>#</code> aloittaa URL:n fragmentin, joten kaikki sen jälkeinen ei kuulu parametriin, ja <code>/</code> tai <code>&amp;</code> voi muuttaa, mihin arvo päättyy. Obsidian avaa sitten väärän muistiinpanon tai luo muistiinpanon lyhennetyllä nimellä. Tarkistin merkitsee nämä. Otsikko- ja lohkolinkit käyttävät <code>Note%23Heading</code> ja <code>Note%23%5EBlock</code>, kuten Obsidianin ohje näyttää.</p>
+
+      <h2 id="append-daily">6. Lisää päivittäiseen muistiinpanoon</h2>
+      <p>Käytä <code>daily</code> kanssa <code>append</code>. Lisää <code>heading</code> asettaaksesi tekstin osion alle ja <code>silent</code> pysyäksesi paikallasi:</p>
+      <pre class="guide-code"><code>obsidian://daily?vault=My%20Vault&amp;append&amp;heading=Log&amp;content=-%2014%3A30%20Called%20the%20dentist&amp;silent</code></pre>
+      <p>Dokumentoitu vaatimus on, että Daily notes -ydinlaajennus on käytössä. <code>daily</code> ottaa samat parametrit kuin <code>new</code>, joten <code>spacing=newline</code> aloittaa tekstin uudelta riviltä ja <code>prepend</code> lisää alkuun. Jätä <code>overwrite</code> pois: Obsidianin ohjeen mukaan se pätee vain, kun append eikä prepend ole asetettu. Päivittäisen muistiinpanon asetteluja varten katso <a href="/fi/blog/obsidian-daily-note-template/">päivittäisen muistiinpanon mallipohjan generaattori</a>.</p>
+
+      <h2 id="x-callback">7. x-success ja mitä palaa takaisin</h2>
+      <p>Obsidianin ohje sanoo <code>x-success</code> ja <code>x-error</code> hyväksytään joissakin päätepisteissä. Luontityökalussa <code>x-success</code> tarjotaan kohteelle <code>new</code>, <code>daily</code> ja <code>unique</code>. Kun annat sellaisen, Obsidian lisää nämä arvot callback-URL-osoitteeseesi:</p>
+      <ul>
+        <li><code>name</code>: tiedostonimi ilman päätettä.</li>
+        <li><code>url</code>: kohta <code>obsidian://</code> linkki tiedostoon.</li>
+        <li><code>file</code>: kohta <code>file://</code> tiedoston URL-osoite. Vain työpöydällä.</li>
+      </ul>
+      <p>Callback-URL on itsekin arvo, joten se on koodattava myös: <code>x-success=shortcuts%3A%2F%2F</code>. Obsidianin ohje kuvaa <code>x-error</code> vain kohteelle <code>hook-get-address</code>.</p>
+
+      <h2 id="shortcuts">8. Käytä linkkiä Oikoteistä tai käynnistimestä</h2>
+      <p>Mikä tahansa sovellus, joka voi avata URL-osoitteen, voi avata Obsidian-linkin. Applen <a href="https://support.apple.com/guide/shortcuts/welcome/ios" target="_blank" rel="noopener">Oikotiet-käyttöopas</a> sisältää ”Use URL schemes” -osion. Oikotiessä laita linkki toimintoon, joka avaa URL-osoitteen (Avaa URL -toiminto), ja suorita se. Macilla kirjanmerkki, käynnistimen merkintä tai Terminal-komento, joka avaa URL-osoitteen, voi tehdä saman; testaa käynnistimesi kerran, koska tämä sivu ei käsittele kutakin.</p>
+      <p>Teksti, joka muuttuu ajon aikana, kuten kirjoitettu muistiinpano tai leikepöytä, on koodattava prosenttikoodauksella ennen linkkiin laittamista. Luontityökalu koodaa vain sen, minkä kirjoitat tähän. Leikepöydän sisällölle <code>clipboard</code> -parametri saa Obsidianin lukemaan sen itse. Jos Oikotien linkki avaa väärän vaultin tai muistiinpanon, liitä se <a href="#checker">tarkistin</a> ensin. Tallennusvaihtoehtojen vertailuun iPhonella katso <a href="/fi/blog/obsidian-quick-capture-iphone/">Obsidianin pikatallennus iPhonella</a>.</p>
+
+      <h2 id="advanced-uri">9. Core URI- tai Advanced URI -laajennus</h2>
+      <p>Tämän sivun linkit ovat Obsidianin ydintä: laajennusta ei tarvita, paitsi Daily notes- ja Unique note creator -laajennukset näihin kahteen toimintoon. Yhteisö <a href="https://community.obsidian.md/plugins/obsidian-advanced-uri" target="_blank" rel="noopener">Advanced URI -laajennus</a> on erillinen. Sen <a href="https://vinzent03.github.io/obsidian-advanced-uri/" target="_blank" rel="noopener">dokumentaatio</a> sanoo, että sen avulla voi ohjata monia Obsidianin ominaisuuksia avaamalla URI-osoitteita, ja listaa tiedostojen avaamisen, tiedostojen muokkaamisen ja luomisen, työtilojen avaamisen, siirtymisen otsikoihin tai lohkoihin sekä haun ja korvaamisen tiedostossa. Sen linkit käyttävät toimintoa <code>adv-uri</code>, ja sen parametrit on määritelty sen omassa dokumentaatiossa, joten tarkistin kertoo vain, että linkki kuuluu sille. Kokeile ensin ydinlinkkejä; käytä laajennusta, jos tarvitset jotain, mitä ne eivät dokumentoi.</p>
+
+      <h2 id="vox-md">10. Lisää tämän päivän muistiinpanoon ilman linkkien rakentamista</h2>
+      <p>Vox.md tekee saman ”lisää tämän päivän muistiinpanoon” -työn ilman linkkejä. Tallennuksen esiasetus voi kohdistua päivittäiseen rolling-muistiinpanoon, muistiinpanoon, jonka tiedostonimi seuraa päivämäärää, ja sijoittaa kirjoitetun tekstin tai äänilitteraatin valitsemasi otsikon alle. Litterointi tapahtuu laitteellasi, eikä Obsidian-laajennusta tarvita. Asetukset ovat kohdassa <a href="/fi/blog/append-to-obsidian-daily-note-iphone/">päivittäiseen muistiinpanoon lisäämisen opas</a> ja <a href="/fi/docs/#presets">dokumentaation Esiasetukset-osio</a>.</p>
+      <p>Selvyyden vuoksi, miten se toimii: Vox.md kirjoittaa vaultisi tiedostoihin eikä kutsu <code>obsidian://</code> linkkejä. Sillä on oma skeemansa, <code>voxboard://</code>, dokumentoitu kohdassa <a href="/fi/docs/#system-integrations">Järjestelmäintegraatiot</a>. Esimerkiksi <code>voxboard://capture?route=…</code> avaa tallennuksen suoraan Routeen. Mallipohjista ja sijoittelusta katso <a href="/fi/blog/obsidian-capture-templates/">polku- ja mallipohjareseptit</a>, ja Templater-käyttäjille <a href="/fi/blog/obsidian-templater/">Obsidian Templater ja Vox.md</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Haluatko lisätä tekstiä tai ääntä tämän päivän Obsidian-muistiinpanoon rakentamatta linkkejä?</h2>
+        <p>Vox.md kirjoittaa vaultiisi iPhonelta, iPadilta, Macilta ja Apple Watchilta, litterointi laitteella. Äänitys, litterointi ja tallennus vaativat Vox.md Unlimitedin: viikko- tai vuositilauksen, johon kuuluu 7 päivän ilmainen kokeilu kelpaaville tileille, tai kertaluonteisen elinikäisen oston. App Store näyttää paikallisen hintasi.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_c78a05b463c6">Lisää tämän päivän muistiinpanoon äänellä</a></p>
+        <p>Yllä oleva luontityökalu ja tarkistin toimivat täysin ilman sovellusta.</p>
+      </section>
+
+      <h2 id="faq">11. Kysymykset</h2>
+      <h3>Miksi linkkini avaa väärän vaultin?</h3>
+      <p><code>vault</code> hyväksyy vaultin nimen tai vaultin tunnuksen. Obsidianin ohje kuvaa tunnuksen satunnaiseksi 16-merkkiseksi koodiksi, joka on yksilöllinen jokaiselle tietokoneesi kansiolle; löytääksesi sen avaa vaultin vaihdin ja valitse vaultin kontekstivalikosta ”Copy vault ID”. Kaksi samankaltaisesti nimettyä vaulttia tai nimi, jossa on koodaamaton merkki, ovat tavallinen syy. Liitä linkki tarkistimeen.</p>
+      <h3>Toimiiko se iPhonella?</h3>
+      <p>Obsidianin ohjesivulla ei ole erillistä mobiiliosiota. Ainoat sen listaamat alustarajoitukset ovat vain työpöydälle: <code>paneType=window</code> ja <code>file</code> arvo palautettu kohteeseen <code>x-success</code>. Muita dokumentoituja toimintoja ei ole merkitty vain työpöydälle.</p>
+      <h3>Voiko se lisätä avaamatta Obsidiania?</h3>
+      <p>Lisää <code>silent</code>. Obsidianin ohjeen mukaan se välttää uuden muistiinpanon avaamista. Linkin käsittelee silti Obsidian-sovellus, joten sovelluksen on oltava asennettuna.</p>
+      <h3>Toimiiko se iCloud-vaultien kanssa?</h3>
+      <p>Linkki nimeää vaultin, jonka Obsidian jo tuntee, nimellä tai tunnuksella. Obsidianin ohje ei kuvaa, missä vault on tallennettu, joten tämä sivu ei väitä iCloudista muuta.</p>
+      <h3>Lähetetäänkö mitään?</h3>
+      <p>Ei. Tämän sivun skripti rakentaa ja tarkistaa linkit laitteellasi, eikä sivu tee verkkopyyntöjä. Se ei tallenna mitään: uudelleenlataus tyhjentää sen.</p>
+
+      <nav class="toc" aria-label="Aiheeseen liittyvät oppaat" id="related"><div class="toc-title">Jatka asennustasi</div><ul>
+        <li><a href="/fi/blog/append-to-obsidian-daily-note-iphone/">Lisää teksti ja ääni Obsidianin päivittäiseen muistiinpanoon</a></li>
+        <li><a href="/fi/blog/obsidian-daily-note-template/">Obsidianin päivittäisen muistiinpanon mallipohjan generaattori</a></li>
+        <li><a href="/fi/blog/obsidian-quick-capture-iphone/">Obsidianin pikatallennus iPhonella</a></li>
+        <li><a href="/fi/blog/obsidian-capture-templates/">Polku- ja mallipohjareseptit</a></li>
+        <li><a href="/fi/blog/obsidian-templater/">Obsidian Templater ja Vox.md</a></li>
+        <li><a href="/fi/docs/#system-integrations">Vox.md-dokumentaatio: järjestelmäintegraatiot</a></li>
+      </ul></nav>
+<style>
+.ou-tool:not([hidden]) { align-items: start; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.ou-tool [hidden], .ou-check [hidden] { display: none; }
+.mt-output-head[hidden], .ou-output[hidden] { display: none; }
+.ou-tool .mt-field input[type="text"], .ou-tool .mt-field textarea, .ou-tool .mt-field select, .ou-check textarea, .ou-label input { font: inherit; font-family: var(--font-mono); font-size: 16px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; width: 100%; box-sizing: border-box; min-height: 44px; }
+.ou-tool textarea, .ou-check textarea { resize: vertical; }
+.ou-tool input:focus-visible, .ou-tool textarea:focus-visible, .ou-tool select:focus-visible, .ou-check textarea:focus-visible, .ou-label input:focus-visible, .ou-output:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ou-tool .mt-option { min-height: 44px; }
+.ou-tool .mt-option input { width: 22px; height: 22px; }
+.ou-tool input:disabled, .ou-tool select:disabled { opacity: 0.5; }
+.mt-actions button, .ou-presets button, #ou-open-link { font: inherit; font-size: 15px; min-height: 44px; padding: 0 18px; cursor: pointer; display: inline-flex; align-items: center; }
+.ou-output { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 20rem; overflow: auto; }
+.ou-issues { padding-inline-start: 1.2em; }
+.ou-issues li { margin: 8px 0; overflow-wrap: anywhere; }
+.ou-issues li.is-error { border-inline-start: 4px solid #e93147; padding-inline-start: 10px; }
+.ou-issues li.is-warn { border-inline-start: 4px solid #ec7500; padding-inline-start: 10px; }
+.ou-issues li.is-info { border-inline-start: 4px solid #086ddd; padding-inline-start: 10px; }
+.ou-presets { padding-inline-start: 1.4em; }
+.ou-presets li { margin: 14px 0; }
+.ou-presets code { display: block; overflow-wrap: anywhere; margin: 4px 0 8px; }
+.ou-presets .mt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ou-check td, .ou-check th { overflow-wrap: anywhere; }
+</style>
+<script>
+/* Obsidian URI builder and checker. Runs locally: no network requests. */
+(function () {
+  var ACTIONS = {
+    'open': ['vault', 'file', 'path', 'paneType'],
+    'new': ['vault', 'name', 'file', 'path', 'paneType', 'content', 'clipboard', 'silent', 'append', 'prepend', 'heading', 'spacing', 'overwrite', 'x-success'],
+    'daily': ['vault', 'name', 'file', 'path', 'paneType', 'content', 'clipboard', 'silent', 'append', 'prepend', 'heading', 'spacing', 'overwrite', 'x-success'],
+    'unique': ['vault', 'paneType', 'content', 'clipboard', 'x-success'],
+    'search': ['vault', 'query'],
+    'choose-vault': [],
+    'hook-get-address': ['vault', 'x-success', 'x-error']
+  };
+  var FLAGS = ['clipboard', 'silent', 'append', 'prepend', 'overwrite'];
+  var PANES = ['tab', 'split', 'window'];
+
+  function enc(value) {
+    return encodeURIComponent(String(value)).replace(/[!'()*]/g, function (c) {
+      return '%' + c.charCodeAt(0).toString(16).toUpperCase();
+    });
+  }
+  function has(list, item) { return list.indexOf(item) !== -1; }
+
+  /* The file value, with a heading (#) or block (#^) target when chosen. */
+  function fileValue(s, key) {
+    var file = String(s[key] || '');
+    var target = String(s.linkTarget || '');
+    if (s.linkKind && target) file += '#' + (s.linkKind === 'block' ? '^' : '') + target;
+    return file;
+  }
+
+  function build(s) {
+    var action = s.action || 'open';
+    var pairs = [];
+    function val(key, value) { if (value !== undefined && String(value) !== '') pairs.push(key + '=' + enc(value)); }
+    function flag(key, on) { if (on) pairs.push(key); }
+    function segments(text, suffix) {
+      var parts = String(text || '').split('/');
+      if (suffix) parts[parts.length - 1] += suffix;
+      return parts.map(enc).join('/');
+    }
+    function suffixOf(s2) {
+      var target = String(s2.linkTarget || '');
+      return s2.linkKind && target ? '#' + (s2.linkKind === 'block' ? '^' : '') + target : '';
+    }
+    if (action === 'short-vault') {
+      return 'obsidian://vault/' + enc(s.vault || '') + '/' + segments(s.fileOpen, suffixOf(s));
+    }
+    if (action === 'short-path') {
+      var p = String(s.path || '');
+      if (p.charAt(0) !== '/') p = '/' + p;
+      return 'obsidian://' + segments(p);
+    }
+    var allowed = ACTIONS[action] || [];
+    var append = s.mode === 'append' || s.mode === 'prepend';
+    /* path overrides vault and file, so they are left out when it is set. */
+    var byPath = has(allowed, 'path') && String(s.path || '') !== '';
+    if (has(allowed, 'vault') && !byPath) val('vault', s.vault);
+    if (action === 'open') {
+      if (!byPath) val('file', fileValue(s, 'fileOpen'));
+    } else {
+      if (has(allowed, 'name')) val('name', s.name);
+      if (has(allowed, 'file') && !byPath) val('file', s.fileNew);
+    }
+    if (has(allowed, 'path')) val('path', s.path);
+    if (has(allowed, 'paneType')) val('paneType', s.paneType);
+    if (has(allowed, 'query')) val('query', s.query);
+    if (has(allowed, 'append')) {
+      flag('append', s.mode === 'append');
+      flag('prepend', s.mode === 'prepend');
+      if (append) val('heading', s.heading);
+    }
+    if (has(allowed, 'content') && !s.clipboard) val('content', s.content);
+    if (has(allowed, 'clipboard')) flag('clipboard', s.clipboard);
+    if (has(allowed, 'append')) {
+      if (append) val('spacing', s.spacing);
+      else flag('overwrite', s.overwrite);
+    }
+    if (has(allowed, 'silent')) flag('silent', s.silent);
+    if (has(allowed, 'x-success')) val('x-success', s['x-success']);
+    return 'obsidian://' + action + (pairs.length ? '?' + pairs.join('&') : '');
+  }
+
+  function safeDecode(text, state) {
+    try { return decodeURIComponent(text); } catch (e) { state.bad = true; return text; }
+  }
+
+  /* Parse a link into {action, params[], issues[]}. Issues are {id, level, ...}. */
+  function parse(input) {
+    var raw = String(input || '').trim();
+    var res = { raw: raw, action: '', kind: 'action', params: [], issues: [], vault: '', note: '', path: '' };
+    function issue(id, level, extra) {
+      var item = { id: id, level: level };
+      if (extra) Object.keys(extra).forEach(function (k) { item[k] = extra[k]; });
+      for (var i = 0; i < res.issues.length; i++) {
+        if (res.issues[i].id === id && res.issues[i].param === item.param) return;
+      }
+      res.issues.push(item);
+    }
+    var m = /^obsidian:\/\//i.exec(raw);
+    if (!m) { issue('no-scheme', 'error'); return res; }
+    var rest = raw.slice(m[0].length);
+    var st = { bad: false };
+    if (rest.charAt(0) === '/') {
+      res.kind = 'short-path';
+      res.action = 'short-path';
+      if (rest.indexOf('#') !== -1) issue('unencoded-hash', 'error', { param: 'path' });
+      res.path = rest.split('/').map(function (x) { return safeDecode(x, st); }).join('/');
+      if (st.bad) issue('bad-encoding', 'error', { param: 'path' });
+      return res;
+    }
+    if (/^vault\//i.test(rest)) {
+      res.kind = 'short-vault';
+      res.action = 'short-vault';
+      if (rest.indexOf('#') !== -1) issue('unencoded-hash', 'error', { param: 'note' });
+      var segs = rest.slice(6).split('/').map(function (x) { return safeDecode(x, st); });
+      res.vault = segs.shift();
+      res.note = segs.join('/');
+      if (st.bad) issue('bad-encoding', 'error', { param: 'note' });
+      return res;
+    }
+    var q = rest.indexOf('?');
+    var name = (q === -1 ? rest : rest.slice(0, q)).replace(/\/+$/, '');
+    res.action = name.toLowerCase();
+    var query = q === -1 ? '' : rest.slice(q + 1);
+    query.split('&').forEach(function (part) {
+      if (!part) return;
+      var eq = part.indexOf('=');
+      var key = safeDecode(eq === -1 ? part : part.slice(0, eq), st);
+      var rawValue = eq === -1 ? '' : part.slice(eq + 1);
+      var value = safeDecode(rawValue, st);
+      res.params.push({ key: key, value: value, flag: eq === -1, raw: rawValue });
+      if (rawValue.indexOf('/') !== -1) issue('unencoded-slash', 'error', { param: key });
+      if (rawValue.indexOf('#') !== -1) issue('unencoded-hash', 'error', { param: key });
+      if (rawValue.indexOf(' ') !== -1) issue('unencoded-space', 'warn', { param: key });
+      if (/%(?![0-9a-fA-F]{2})/.test(part)) issue('bad-encoding', 'error', { param: key });
+    });
+    var known = ACTIONS[res.action];
+    if (res.action === 'adv-uri') { issue('adv-uri', 'info'); return res; }
+    if (!known) { issue('unknown-action', 'error', { action: res.action }); return res; }
+    var keys = res.params.map(function (p) { return p.key; });
+    function get(k) { for (var i = 0; i < res.params.length; i++) if (res.params[i].key === k) return res.params[i]; return null; }
+    res.params.forEach(function (p) {
+      if (!has(known, p.key)) issue('unknown-param', 'warn', { param: p.key });
+    });
+    var ap = has(keys, 'append') || has(keys, 'prepend');
+    if (has(known, 'append')) {
+      if (has(keys, 'heading') && !ap) issue('heading-needs-append', 'error');
+      if (has(keys, 'spacing') && !ap) issue('spacing-needs-append', 'error');
+      if (has(keys, 'overwrite') && ap) issue('overwrite-with-append', 'error');
+    }
+    if (has(known, 'path') && has(keys, 'path') && (has(keys, 'vault') || has(keys, 'file'))) issue('path-overrides', 'warn');
+    if (has(keys, 'paneType')) {
+      var pane = get('paneType').value;
+      if (pane === 'window') issue('pane-window', 'warn');
+      else if (!has(PANES, pane)) issue('pane-unknown', 'warn', { value: pane });
+    }
+    if (has(keys, 'content') && has(keys, 'clipboard')) issue('content-and-clipboard', 'warn');
+    if (has(keys, 'file') && has(keys, 'name') && has(known, 'name')) issue('file-overrides-name', 'info');
+    return res;
+  }
+
+  /* Rebuild the canonical link from a parsed one. */
+  function canonical(res) {
+    if (res.kind === 'short-vault') {
+      return 'obsidian://vault/' + enc(res.vault) + '/' + res.note.split('/').map(enc).join('/');
+    }
+    if (res.kind === 'short-path') return 'obsidian://' + res.path.split('/').map(enc).join('/');
+    var pairs = res.params.map(function (p) { return p.flag ? enc(p.key) : enc(p.key) + '=' + enc(p.value); });
+    return 'obsidian://' + res.action + (pairs.length ? '?' + pairs.join('&') : '');
+  }
+
+  function preset(extra) {
+    var s = { action: 'open', vault: 'My Vault', fileOpen: '', fileNew: '', name: '', path: '', paneType: '', query: '', content: '', clipboard: false, silent: false, mode: '', heading: '', spacing: '', overwrite: false, 'x-success': '', linkKind: '', linkTarget: '' };
+    Object.keys(extra).forEach(function (k) { s[k] = extra[k]; });
+    return s;
+  }
+  var PRESETS = {
+    'open-tab': preset({ action: 'open', fileOpen: 'Projects/Roadmap', paneType: 'tab' }),
+    'open-heading': preset({ action: 'open', fileOpen: 'Projects/Roadmap', linkKind: 'heading', linkTarget: 'Q1 goals' }),
+    'new-folder': preset({ action: 'new', fileNew: 'Inbox/Ideas/New idea', content: 'Written from a link' }),
+    'append-inbox': preset({ action: 'new', fileNew: 'Inbox', mode: 'append', content: '- Call the dentist', spacing: 'newline', silent: true }),
+    'append-tasks': preset({ action: 'new', fileNew: 'Inbox', mode: 'append', heading: 'Tasks', content: '- [ ] Book the dentist', spacing: 'newline', silent: true }),
+    'prepend': preset({ action: 'new', fileNew: 'Projects/Roadmap', mode: 'prepend', content: 'Draft: update before Friday', silent: true }),
+    'daily-silent': preset({ action: 'daily', mode: 'append', heading: 'Log', content: '- 14:30 Called the dentist', silent: true }),
+    'clipboard': preset({ action: 'new', name: 'Clipboard note', clipboard: true }),
+    'search-tag': preset({ action: 'search', query: 'tag:#project' }),
+    'choose-vault': preset({ action: 'choose-vault' })
+  };
+
+  if (typeof window !== 'undefined') {
+    window.voxObsidianUri = { build: build, parse: parse, canonical: canonical, enc: enc, actions: ACTIONS, presets: PRESETS, preset: preset };
+  }
+
+  var form = document.getElementById('ou-tool');
+  if (!form) return;
+  var el = function (id) { return document.getElementById(id); };
+  var status = el('ou-status');
+
+  function message(name, fill) {
+    var node = document.querySelector('#ou-messages [data-message="' + name + '"]');
+    var text = node ? node.textContent : '';
+    if (fill) Object.keys(fill).forEach(function (key) { text = text.split('{' + key + '}').join(fill[key]); });
+    return text;
+  }
+  function say(text) {
+    status.textContent = '';
+    window.setTimeout(function () { status.textContent = text; }, 30);
+  }
+  function copyText(text, source) {
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(source);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      say(message(ok ? 'copied' : 'copy-failed'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  var actionSelect = el('ou-action');
+  ['open', 'new', 'daily', 'unique', 'search', 'choose-vault', 'short-vault', 'short-path'].forEach(function (id) {
+    var o = document.createElement('option');
+    o.value = id;
+    o.textContent = message('action-' + id);
+    actionSelect.appendChild(o);
+  });
+
+  var out = el('ou-output-code');
+  var els = form.elements;
+
+  function state() {
+    var action = actionSelect.value;
+    return {
+      action: action,
+      vault: el('ou-vault').value,
+      fileOpen: el('ou-file-open').value,
+      fileNew: el('ou-file-new').value,
+      name: el('ou-name').value,
+      path: el('ou-path').value,
+      paneType: el('ou-pane').value,
+      query: el('ou-query').value,
+      content: el('ou-content').value,
+      clipboard: els.clipboard.checked,
+      silent: els.silent.checked,
+      mode: els.mode.value,
+      heading: el('ou-heading').value,
+      spacing: el('ou-spacing').value,
+      overwrite: els.overwrite.checked,
+      'x-success': el('ou-xsuccess').value,
+      linkKind: el('ou-link-kind').value,
+      linkTarget: el('ou-link-target').value
+    };
+  }
+
+  function setState(s) {
+    actionSelect.value = s.action;
+    el('ou-vault').value = s.vault;
+    el('ou-file-open').value = s.fileOpen;
+    el('ou-file-new').value = s.fileNew;
+    el('ou-name').value = s.name;
+    el('ou-path').value = s.path;
+    el('ou-pane').value = s.paneType;
+    el('ou-query').value = s.query;
+    el('ou-content').value = s.content;
+    els.clipboard.checked = s.clipboard;
+    els.silent.checked = s.silent;
+    els.mode.value = s.mode;
+    el('ou-heading').value = s.heading;
+    el('ou-spacing').value = s.spacing;
+    els.overwrite.checked = s.overwrite;
+    el('ou-xsuccess').value = s['x-success'];
+    el('ou-link-kind').value = s.linkKind;
+    el('ou-link-target').value = s.linkTarget;
+    update();
+  }
+
+  function renderIssues(list, issues) {
+    list.textContent = '';
+    issues.forEach(function (item) {
+      var li = document.createElement('li');
+      li.className = 'is-' + item.level;
+      var fill = { param: item.param || '', action: item.action || '', value: item.value || '' };
+      li.appendChild(document.createTextNode(message('issue-' + item.id, fill) + ' '));
+      var strong = document.createElement('strong');
+      strong.textContent = message('fix-label');
+      li.appendChild(strong);
+      li.appendChild(document.createTextNode(' ' + message('fix-' + item.id, fill)));
+      list.appendChild(li);
+    });
+  }
+
+  function update() {
+    var s = state();
+    var action = s.action;
+    var append = s.mode === 'append' || s.mode === 'prepend';
+    Array.prototype.forEach.call(form.querySelectorAll('[data-actions]'), function (node) {
+      node.hidden = node.getAttribute('data-actions').split(' ').indexOf(action) === -1;
+    });
+    el('ou-heading').disabled = !append;
+    el('ou-spacing').disabled = !append;
+    els.overwrite.disabled = append;
+    el('ou-content').disabled = s.clipboard;
+    el('ou-link-target').disabled = !s.linkKind;
+    var uri = build(s);
+    out.textContent = uri;
+    el('ou-output').hidden = el('ou-output-head').hidden = el('ou-extra').hidden = false;
+    el('ou-open-link').setAttribute('href', uri);
+    var label = el('ou-md-label').value.replace(/[\[\]]/g, '\\$&');
+    el('ou-md-code').textContent = '[' + label + '](' + uri + ')';
+    renderIssues(el('ou-build-issues'), parse(uri).issues);
+  }
+
+  var rows = el('ou-parts');
+  function explain(res) {
+    rows.textContent = '';
+    function row(a, b, c) {
+      var tr = document.createElement('tr');
+      [a, b, c].forEach(function (text) {
+        var td = document.createElement('td');
+        td.textContent = text;
+        tr.appendChild(td);
+      });
+      rows.appendChild(tr);
+    }
+    var lines = 0;
+    if (res.kind === 'short-vault') {
+      row(message('part-action'), res.action, message('explain-short-vault'));
+      row(message('part-vault'), res.vault, message('param-vault'));
+      row(message('part-note'), res.note, message('param-file'));
+      lines = 3;
+    } else if (res.kind === 'short-path') {
+      row(message('part-action'), res.action, message('explain-short-path'));
+      row(message('part-path'), res.path, message('param-path'));
+      lines = 2;
+    } else if (res.action) {
+      var key = ACTIONS[res.action] || res.action === 'adv-uri' ? 'explain-' + res.action : '';
+      row(message('part-action'), res.action, key ? message(key) : '');
+      lines = 1;
+      res.params.forEach(function (p) {
+        var known = ACTIONS[res.action] && has(ACTIONS[res.action], p.key);
+        var text = known ? message('param-' + p.key) : (res.action === 'adv-uri' ? '' : message('param-unknown'));
+        row(p.key, p.flag ? message('flag-set') : p.value, text);
+        lines++;
+      });
+    }
+    el('ou-parts-wrap').hidden = !lines;
+  }
+
+  function check() {
+    var text = el('ou-paste').value;
+    if (!text.trim()) {
+      el('ou-parts-wrap').hidden = true;
+      el('ou-issues').textContent = '';
+      el('ou-check-summary').textContent = '';
+      return;
+    }
+    var res = parse(text);
+    explain(res);
+    renderIssues(el('ou-issues'), res.issues);
+    el('ou-check-summary').textContent = res.issues.length ? message('summary-problems', { count: res.issues.length }) : message('summary-ok');
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+  el('ou-md-label').addEventListener('input', update);
+  el('ou-paste').addEventListener('input', check);
+  el('ou-copy').addEventListener('click', function () { copyText(out.textContent, out); });
+  el('ou-copy-md').addEventListener('click', function () { copyText(el('ou-md-code').textContent, el('ou-md-code')); });
+  el('ou-reset').addEventListener('click', function () {
+    setState(preset({ action: 'open', vault: '' }));
+    say(message('reset'));
+  });
+  el('ou-check-example').addEventListener('click', function () {
+    el('ou-paste').value = 'obsidian://new?vault=My Vault&file=Inbox/Today#Tasks&heading=Tasks&content=hi&clipboard&overwrite&append&paneType=window';
+    check();
+  });
+  el('ou-check-clear').addEventListener('click', function () {
+    el('ou-paste').value = '';
+    check();
+    el('ou-paste').focus();
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('#ou-presets [data-preset]'), function (li) {
+    var id = li.getAttribute('data-preset');
+    var wrap = document.createElement('div');
+    wrap.className = 'mt-actions';
+    var copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'btn-secondary';
+    copy.textContent = message('btn-copy');
+    var code = li.querySelector('code');
+    copy.addEventListener('click', function () { copyText(code.textContent, code); });
+    var load = document.createElement('button');
+    load.type = 'button';
+    load.className = 'btn-secondary';
+    load.textContent = message('btn-load');
+    load.addEventListener('click', function () {
+      setState(PRESETS[id]);
+      say(message('loaded'));
+      el('ou-tool').scrollIntoView();
+    });
+    wrap.appendChild(copy);
+    wrap.appendChild(load);
+    li.appendChild(wrap);
+  });
+
+  el('ou-nojs').hidden = true;
+  el('ou-check-nojs').hidden = true;
+  form.hidden = false;
+  el('ou-check').hidden = false;
+  setState(PRESETS['open-tab']);
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/fi/">Etusivu</a></li>
+        <li><a href="/fi/docs/">Dokumentaatio</a></li>
+        <li><a href="/fi/blog/">Oppaat</a></li>
+        <li><a href="/fi/compare/">Vertaa</a></li>
+        <li><a href="/fi/privacy">Yksityisyys</a></li>
+        <li><a href="/fi/terms">Ehdot</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Tuki</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_fi_c78a05b463c6">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Pikatallennus paikallisille muistiinpanoille · Ei sisällön lähetyksiä.</div>
+    </div>
+  <details class="language-switcher"><summary>Kieli</summary><ul><li><a href="/blog/obsidian-uri-builder/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-uri-builder/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-uri-builder/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-uri-builder/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-uri-builder/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-uri-builder/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-uri-builder/" lang="fi" hreflang="fi" aria-current="page">Suomi</a></li><li><a href="/fr/blog/obsidian-uri-builder/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-uri-builder/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-uri-builder/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-uri-builder/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-uri-builder/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-uri-builder/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/obsidian-uri-builder/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-uri-builder/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-uri-builder/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-uri-builder/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/obsidian-uri-builder/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-uri-builder/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-uri-builder/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-uri-builder/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-uri-builder/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-uri-builder/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-uri-builder/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-uri-builder/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

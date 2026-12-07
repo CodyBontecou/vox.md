@@ -1,14 +1,15 @@
 # Thumb layout rail when room runs short (#239): with a recording-backed note
 # open, the rail holds Settings, Activity, Files, Attach, Play and New note
 # above four routes, which is more than an iPhone 17 fits with captions.
-# The rail drops its captions (and the selected route's name) and keeps every
-# tile whole; before the fix the routes scrolled and the top tile (Tasks) was
-# clipped under the divider, overlapping New note.
+# Since #403 the rail is one full-height column that keeps its captions and,
+# when it holds more than fits, scrolls as a whole under the header and Speak
+# (before: it dropped captions, then scrolled the routes in a window, and
+# before #239 the top tile was clipped under the divider over New note).
 # Covers: Tasks, the top route tile, is on screen; the rail still reads
 #   Meeting Notes; the rail's DEBUG layout check reports no cut-off tile or
 #   overlap (see ios-thumb-rail-tight-fits-left-watch-card.yaml); Play is in it.
 #
-# Prerequisites: iOS simulator (iPhone 17 layout) with a DEBUG build of
+# Prerequisites: iOS simulator (iPhone 18 Pro Max layout) with a DEBUG build of
 #   Vox.md (bontecou.Voxboard) whose App Group works (ad-hoc signed or
 #   properly signed), so `-VoxAdaptiveSeedDemo` can create the "Vox Notes"
 #   demo vault and its four routes; `-VoxDebugSeedNoteRecording` writes and
@@ -74,9 +75,10 @@ steps:
   - echo: "Clean up: New note closes Voice memo, so the next launch does not
       restore it (its open note would change the rail under other tests'
       coordinate taps)"
-  # Coordinate: New note, right rail (iPhone 17); its frame is
-  # (0.868,0.539,0.114,0.053). The runner's tree has no capture controls, so no id tap;
-  # the hidden check below fails the run if the tap misses.
+  # Coordinate: New note, right rail (iPhone 18 Pro Max, re-measured for
+  # #403); its frame is (0.88,0.583,0.105,0.048). The runner's tree has no
+  # capture controls, so no id tap; the hidden check below fails the run if
+  # the tap misses.
   - tap:
-      x: 0.925
-      y: 0.566
+      x: 0.932
+      y: 0.607

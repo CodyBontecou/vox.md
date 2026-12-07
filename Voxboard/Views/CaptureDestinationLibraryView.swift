@@ -603,14 +603,9 @@ struct CaptureDestinationEditorView: View {
 
     private var resolvedRootURL: URL? {
         guard !rootBookmark.isEmpty else { return nil }
-        var isStale = false
-        let url = try? URL(
-            resolvingBookmarkData: rootBookmark,
-            options: [],
-            relativeTo: nil,
-            bookmarkDataIsStale: &isStale
-        )
-        return isStale ? nil : url
+        guard let resolution = try? CaptureBookmarkResolver.resolve(rootBookmark),
+              !resolution.isStale else { return nil }
+        return resolution.url
     }
 
     private var pathFieldTitle: String {
@@ -636,14 +631,9 @@ struct CaptureDestinationEditorView: View {
         let didAccess = url.startAccessingSecurityScopedResource()
         defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
         do {
-            var isStale = false
-            let rootURL = try URL(
-                resolvingBookmarkData: rootBookmark,
-                options: [],
-                relativeTo: nil,
-                bookmarkDataIsStale: &isStale
-            ).standardizedFileURL
-            guard !isStale else { throw DestinationEditorError.folderPermissionExpired }
+            let rootResolution = try CaptureBookmarkResolver.resolve(rootBookmark)
+            guard !rootResolution.isStale else { throw DestinationEditorError.folderPermissionExpired }
+            let rootURL = rootResolution.url.standardizedFileURL
             let rootAccess = rootURL.startAccessingSecurityScopedResource()
             defer { if rootAccess { rootURL.stopAccessingSecurityScopedResource() } }
             let relativePath: String
@@ -800,14 +790,9 @@ struct CaptureDestinationEditorView: View {
         for url: URL,
         outsideRootError: DestinationEditorError
     ) throws -> String {
-        var isStale = false
-        let rootURL = try URL(
-            resolvingBookmarkData: rootBookmark,
-            options: [],
-            relativeTo: nil,
-            bookmarkDataIsStale: &isStale
-        ).standardizedFileURL
-        guard !isStale else { throw DestinationEditorError.folderPermissionExpired }
+        let rootResolution = try CaptureBookmarkResolver.resolve(rootBookmark)
+        guard !rootResolution.isStale else { throw DestinationEditorError.folderPermissionExpired }
+        let rootURL = rootResolution.url.standardizedFileURL
         guard url.pathExtension.lowercased() == "md" else {
             throw DestinationEditorError.markdownTemplateRequired
         }
@@ -824,14 +809,9 @@ struct CaptureDestinationEditorView: View {
     }
 
     private func preflightMarkdownTemplate(relativePath: String) throws {
-        var isStale = false
-        let rootURL = try URL(
-            resolvingBookmarkData: rootBookmark,
-            options: [],
-            relativeTo: nil,
-            bookmarkDataIsStale: &isStale
-        )
-        guard !isStale else { throw DestinationEditorError.folderPermissionExpired }
+        let rootResolution = try CaptureBookmarkResolver.resolve(rootBookmark)
+        guard !rootResolution.isStale else { throw DestinationEditorError.folderPermissionExpired }
+        let rootURL = rootResolution.url
         let rootAccess = rootURL.startAccessingSecurityScopedResource()
         defer { if rootAccess { rootURL.stopAccessingSecurityScopedResource() } }
         let templateURL = try CapturePathValidation.containedFileURL(
@@ -854,14 +834,9 @@ struct CaptureDestinationEditorView: View {
         relativePath: String,
         placement: CapturePlacement
     ) throws {
-        var isStale = false
-        let rootURL = try URL(
-            resolvingBookmarkData: rootBookmark,
-            options: [],
-            relativeTo: nil,
-            bookmarkDataIsStale: &isStale
-        )
-        guard !isStale else { throw DestinationEditorError.folderPermissionExpired }
+        let rootResolution = try CaptureBookmarkResolver.resolve(rootBookmark)
+        guard !rootResolution.isStale else { throw DestinationEditorError.folderPermissionExpired }
+        let rootURL = rootResolution.url
         let didAccess = rootURL.startAccessingSecurityScopedResource()
         defer { if didAccess { rootURL.stopAccessingSecurityScopedResource() } }
         let noteURL = try CapturePathValidation.containedFileURL(

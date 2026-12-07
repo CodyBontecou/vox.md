@@ -2591,6 +2591,17 @@ pub fn materialize(
         } else {
             let (mut existing_frontmatter, existing_body) =
                 split_leading_frontmatter(&normalized_existing);
+            // A body that starts right under its front matter keeps that
+            // boundary tight; the core never adds a blank line the user removed.
+            let had_frontmatter = !existing_frontmatter.is_empty();
+            let tight_frontmatter_boundary = had_frontmatter
+                && !existing_body.trim().is_empty()
+                && !existing_body
+                    .split('\n')
+                    .next()
+                    .unwrap_or("")
+                    .trim_matches([' ', '\t'])
+                    .is_empty();
             merge_frontmatter(&mut existing_frontmatter, &frontmatter);
             if let Some(property) = &input.preset.metadata_policy.transcript_property {
                 replace_transcript_property(&mut existing_frontmatter, property)?;
@@ -2607,6 +2618,12 @@ pub fn materialize(
                     .unwrap_or("append"),
                 _ => return Err(CoreError::UnsupportedOperation),
             };
+            // Mirrors the Apple editor: a list item stays tight under front matter
+            // when it is prepended, starts an empty body, or the list already started there.
+            let compact_list_start = (placement == "prepend"
+                && list_item_marker(first_line(&capture_block)).is_some())
+                || existing_body.trim().is_empty()
+                || (had_frontmatter && list_item_marker(first_line(&existing_body)).is_some());
             let edited_body = match placement {
                 "append" => join_markdown_blocks(&[&existing_body, &capture_block]),
                 "prepend" => join_markdown_blocks(&[&capture_block, &existing_body]),
@@ -2639,7 +2656,12 @@ pub fn materialize(
                 )?,
                 _ => return Err(CoreError::InvalidEnum),
             };
-            assemble_markdown(&existing_frontmatter, &edited_body)
+            assemble_markdown_with_boundary(
+                &existing_frontmatter,
+                &edited_body,
+                tight_frontmatter_boundary,
+                compact_list_start,
+            )
         }
     };
     if input.preset.metadata_policy.final_newline && !document.ends_with('\n') {
@@ -2652,12 +2674,159 @@ pub fn materialize(
 }
 
 fn join_markdown_blocks(blocks: &[&str]) -> String {
-    blocks
+    let blocks = blocks
         .iter()
         .map(|block| trim_boundary_newlines(block))
         .filter(|block| !block.is_empty())
-        .collect::<Vec<_>>()
-        .join("\n\n")
+        .collect::<Vec<_>>();
+    let mut joined = String::new();
+    for (index, block) in blocks.iter().enumerate() {
+        if index > 0 {
+            joined.push_str(block_separator(&blocks[index - 1], block));
+        }
+        joined.push_str(block);
+    }
+    joined
+}
+
+/// The Apple editor's insertion seam: adjacent list items with an identical
+/// marker (indentation, bullet, checkbox presence) join with one newline, and a
+/// heading keeps a list item tight beneath it. Everything else is a paragraph.
+fn block_separator(before: &str, after: &str) -> &'static str {
+    let Some(next) = list_item_marker(first_line(after)) else {
+        return "\n\n";
+    };
+    let Some(previous) = last_markdown_line(before) else {
+        return "\n\n";
+    };
+    let indent = previous.bytes().take_while(|byte| *byte == b' ').count();
+    let is_heading = indent <= 3 && previous[indent..].starts_with('#') && is_atx_heading(previous);
+    if list_item_marker(previous) == Some(next) || is_heading {
+        "\n"
+    } else {
+        "\n\n"
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct ListItemMarker {
+    indentation: usize,
+    bullet: char,
+    /// Checked and unchecked tasks are one list; a plain bullet is another.
+    has_checkbox: bool,
+}
+
+fn list_item_marker(line: &str) -> Option<ListItemMarker> {
+    let indentation = line.bytes().take_while(|byte| *byte == b' ').count();
+    if indentation > 3 {
+        return None; // Four spaces is indented code.
+    }
+    let unindented = &line[indentation..];
+    let bullet = unindented.chars().next()?;
+    if !matches!(bullet, '-' | '*' | '+') {
+        return None;
+    }
+    let after_bullet = &unindented[1..];
+    if !after_bullet.starts_with([' ', '\t']) {
+        return None;
+    }
+    let padding = after_bullet
+        .bytes()
+        .take_while(|byte| *byte == b' ' || *byte == b'\t')
+        .collect::<Vec<_>>();
+    let mut content_column = indentation + 1;
+    for byte in &padding {
+        content_column += if *byte == b'\t' {
+            4 - content_column % 4
+        } else {
+            1
+        };
+    }
+    // Five or more columns after a bullet starts indented code, not a list item.
+    if content_column - indentation - 1 > 4 {
+        return None;
+    }
+    let content = &after_bullet[padding.len()..];
+    if content.is_empty() {
+        return None; // A bare bullet is not a text-bearing item.
+    }
+    let has_checkbox = ["[ ]", "[x]", "[X]"]
+        .iter()
+        .any(|checkbox| content.starts_with(checkbox))
+        && (content.len() == 3 || content[3..].starts_with([' ', '\t']));
+    Some(ListItemMarker {
+        indentation,
+        bullet,
+        has_checkbox,
+    })
+}
+
+fn first_line(markdown: &str) -> &str {
+    markdown.split('\n').next().unwrap_or("")
+}
+
+fn is_atx_heading(line: &str) -> bool {
+    let leading = line.trim_start_matches([' ', '\t']);
+    let level = leading.bytes().take_while(|byte| *byte == b'#').count();
+    (1..=6).contains(&level) && leading[level..].starts_with([' ', '\t'])
+}
+
+fn fence_delimiter(line: &str) -> Option<(char, usize)> {
+    let leading = line.bytes().take_while(|byte| *byte == b' ').count();
+    if leading > 3 {
+        return None;
+    }
+    let trimmed = &line[leading..];
+    let character = trimmed.chars().next().filter(|c| *c == '`' || *c == '~')?;
+    let count = trimmed.chars().take_while(|c| *c == character).count();
+    (count >= 3).then_some((character, count))
+}
+
+/// The last line outside any code fence or HTML comment. A seam next to an open
+/// fence, a comment or a raw HTML block is never compacted.
+fn last_markdown_line(markdown: &str) -> Option<&str> {
+    let mut fence: Option<(char, usize)> = None;
+    let mut in_comment = false;
+    let mut last = None;
+    for line in markdown.split('\n') {
+        if let Some((open, minimum)) = fence {
+            if let Some((character, count)) = fence_delimiter(line) {
+                let trimmed = line.trim_matches([' ', '\t']);
+                if character == open
+                    && count >= minimum
+                    && trimmed[count..].trim_matches([' ', '\t']).is_empty()
+                {
+                    fence = None;
+                }
+            }
+            last = None;
+            continue;
+        }
+        if !in_comment {
+            if let Some(delimiter) = fence_delimiter(line) {
+                fence = Some(delimiter);
+                last = None;
+                continue;
+            }
+            let trimmed = line.trim_matches([' ', '\t']);
+            if trimmed.starts_with('<') && !trimmed.starts_with("<!--") {
+                return None;
+            }
+        }
+        let mut rest = line;
+        loop {
+            let needle = if in_comment { "-->" } else { "<!--" };
+            match rest.find(needle) {
+                Some(index) => {
+                    in_comment = !in_comment;
+                    rest = &rest[index + needle.len()..];
+                }
+                None => break,
+            }
+        }
+        last = if in_comment { None } else { Some(line) };
+    }
+    last
 }
 
 fn insert_beneath_heading(
@@ -2861,6 +3030,15 @@ fn replace_transcript_property(
 }
 
 fn assemble_markdown(frontmatter: &[String], body: &str) -> String {
+    assemble_markdown_with_boundary(frontmatter, body, false, false)
+}
+
+fn assemble_markdown_with_boundary(
+    frontmatter: &[String],
+    body: &str,
+    tight: bool,
+    compact_list_start: bool,
+) -> String {
     let body = trim_boundary_newlines(body);
     if frontmatter.is_empty() {
         body
@@ -2869,7 +3047,13 @@ fn assemble_markdown(frontmatter: &[String], body: &str) -> String {
         if body.trim().is_empty() {
             block
         } else {
-            format!("{block}\n\n{body}")
+            let separator =
+                if tight || (compact_list_start && list_item_marker(first_line(&body)).is_some()) {
+                    "\n"
+                } else {
+                    "\n\n"
+                };
+            format!("{block}{separator}{body}")
         }
     }
 }
@@ -3328,6 +3512,488 @@ mod tests {
             String::from_utf8(prepended).unwrap(),
             "---\ntitle: Original\n---\n\ncaptured payload\n\nExisting body"
         );
+    }
+
+    fn placed(operation: &str, placement: &str, existing: Option<&[u8]>) -> String {
+        let mut input = mutation_input(operation);
+        input.preset.route_policy.placement = Some(placement.to_owned());
+        let (_, bytes) = materialize(&input, None, existing).unwrap();
+        String::from_utf8(bytes).unwrap()
+    }
+
+    /// Exact newline layout for append and prepend (#365), matching the Apple editor.
+    #[test]
+    fn placement_newline_layout_matches_apple_editor() {
+        let cases: [(&[u8], &str, &str); 4] = [
+            (
+                b"Older line\n",
+                "captured payload\n\nOlder line",
+                "Older line\n\ncaptured payload",
+            ),
+            (
+                b"---\ntags: journal\n---\nOlder line\n",
+                "---\ntags: journal\n---\ncaptured payload\n\nOlder line",
+                "---\ntags: journal\n---\nOlder line\n\ncaptured payload",
+            ),
+            (
+                b"---\ntags: journal\n---\n\nOlder line\n",
+                "---\ntags: journal\n---\n\ncaptured payload\n\nOlder line",
+                "---\ntags: journal\n---\n\nOlder line\n\ncaptured payload",
+            ),
+            (
+                b"---\ntags: journal\n---\n",
+                "---\ntags: journal\n---\n\ncaptured payload",
+                "---\ntags: journal\n---\n\ncaptured payload",
+            ),
+        ];
+        for (existing, prepended, appended) in cases {
+            assert_eq!(
+                placed("existingNotePrepend", "prepend", Some(existing)),
+                prepended
+            );
+            assert_eq!(
+                placed("existingNoteAppend", "append", Some(existing)),
+                appended
+            );
+        }
+        // An empty existing note gets only the entry, in both directions.
+        assert_eq!(
+            placed("existingNotePrepend", "prepend", Some(b"")),
+            "captured payload"
+        );
+        assert_eq!(
+            placed("existingNoteAppend", "append", Some(b"")),
+            "captured payload"
+        );
+    }
+
+    /// Generated from the Apple `MarkdownDocumentEditor` (#365): existing note,
+    /// entry prefix, operation, and the exact document the Apple editor writes.
+    const APPLE_EDITOR_SEAMS: [(&str, &str, &str, &str); 72] = [
+        ("", "", "existingNotePrepend", "captured payload"),
+        ("", "", "existingNoteAppend", "captured payload"),
+        ("", "- ", "existingNotePrepend", "- captured payload"),
+        ("", "- ", "existingNoteAppend", "- captured payload"),
+        (
+            "",
+            "- [ ] ",
+            "existingNotePrepend",
+            "- [ ] captured payload",
+        ),
+        ("", "- [ ] ", "existingNoteAppend", "- [ ] captured payload"),
+        (
+            "Older line\n",
+            "",
+            "existingNotePrepend",
+            "captured payload\n\nOlder line",
+        ),
+        (
+            "Older line\n",
+            "",
+            "existingNoteAppend",
+            "Older line\n\ncaptured payload",
+        ),
+        (
+            "Older line\n",
+            "- ",
+            "existingNotePrepend",
+            "- captured payload\n\nOlder line",
+        ),
+        (
+            "Older line\n",
+            "- ",
+            "existingNoteAppend",
+            "Older line\n\n- captured payload",
+        ),
+        (
+            "Older line\n",
+            "- [ ] ",
+            "existingNotePrepend",
+            "- [ ] captured payload\n\nOlder line",
+        ),
+        (
+            "Older line\n",
+            "- [ ] ",
+            "existingNoteAppend",
+            "Older line\n\n- [ ] captured payload",
+        ),
+        (
+            "- Older\n",
+            "",
+            "existingNotePrepend",
+            "captured payload\n\n- Older",
+        ),
+        (
+            "- Older\n",
+            "",
+            "existingNoteAppend",
+            "- Older\n\ncaptured payload",
+        ),
+        (
+            "- Older\n",
+            "- ",
+            "existingNotePrepend",
+            "- captured payload\n- Older",
+        ),
+        (
+            "- Older\n",
+            "- ",
+            "existingNoteAppend",
+            "- Older\n- captured payload",
+        ),
+        (
+            "- Older\n",
+            "- [ ] ",
+            "existingNotePrepend",
+            "- [ ] captured payload\n\n- Older",
+        ),
+        (
+            "- Older\n",
+            "- [ ] ",
+            "existingNoteAppend",
+            "- Older\n\n- [ ] captured payload",
+        ),
+        (
+            "- [ ] Older\n",
+            "",
+            "existingNotePrepend",
+            "captured payload\n\n- [ ] Older",
+        ),
+        (
+            "- [ ] Older\n",
+            "",
+            "existingNoteAppend",
+            "- [ ] Older\n\ncaptured payload",
+        ),
+        (
+            "- [ ] Older\n",
+            "- ",
+            "existingNotePrepend",
+            "- captured payload\n\n- [ ] Older",
+        ),
+        (
+            "- [ ] Older\n",
+            "- ",
+            "existingNoteAppend",
+            "- [ ] Older\n\n- captured payload",
+        ),
+        (
+            "- [ ] Older\n",
+            "- [ ] ",
+            "existingNotePrepend",
+            "- [ ] captured payload\n- [ ] Older",
+        ),
+        (
+            "- [ ] Older\n",
+            "- [ ] ",
+            "existingNoteAppend",
+            "- [ ] Older\n- [ ] captured payload",
+        ),
+        (
+            "# Log\n- a\n- b\n",
+            "",
+            "existingNotePrepend",
+            "captured payload\n\n# Log\n- a\n- b",
+        ),
+        (
+            "# Log\n- a\n- b\n",
+            "",
+            "existingNoteAppend",
+            "# Log\n- a\n- b\n\ncaptured payload",
+        ),
+        (
+            "# Log\n- a\n- b\n",
+            "- ",
+            "existingNotePrepend",
+            "- captured payload\n\n# Log\n- a\n- b",
+        ),
+        (
+            "# Log\n- a\n- b\n",
+            "- ",
+            "existingNoteAppend",
+            "# Log\n- a\n- b\n- captured payload",
+        ),
+        (
+            "# Log\n- a\n- b\n",
+            "- [ ] ",
+            "existingNotePrepend",
+            "- [ ] captured payload\n\n# Log\n- a\n- b",
+        ),
+        (
+            "# Log\n- a\n- b\n",
+            "- [ ] ",
+            "existingNoteAppend",
+            "# Log\n- a\n- b\n\n- [ ] captured payload",
+        ),
+        (
+            "---\ntags: x\n---\nOlder line\n",
+            "",
+            "existingNotePrepend",
+            "---\ntags: x\n---\ncaptured payload\n\nOlder line",
+        ),
+        (
+            "---\ntags: x\n---\nOlder line\n",
+            "",
+            "existingNoteAppend",
+            "---\ntags: x\n---\nOlder line\n\ncaptured payload",
+        ),
+        (
+            "---\ntags: x\n---\nOlder line\n",
+            "- ",
+            "existingNotePrepend",
+            "---\ntags: x\n---\n- captured payload\n\nOlder line",
+        ),
+        (
+            "---\ntags: x\n---\nOlder line\n",
+            "- ",
+            "existingNoteAppend",
+            "---\ntags: x\n---\nOlder line\n\n- captured payload",
+        ),
+        (
+            "---\ntags: x\n---\nOlder line\n",
+            "- [ ] ",
+            "existingNotePrepend",
+            "---\ntags: x\n---\n- [ ] captured payload\n\nOlder line",
+        ),
+        (
+            "---\ntags: x\n---\nOlder line\n",
+            "- [ ] ",
+            "existingNoteAppend",
+            "---\ntags: x\n---\nOlder line\n\n- [ ] captured payload",
+        ),
+        (
+            "---\ntags: x\n---\n- Older\n",
+            "",
+            "existingNotePrepend",
+            "---\ntags: x\n---\ncaptured payload\n\n- Older",
+        ),
+        (
+            "---\ntags: x\n---\n- Older\n",
+            "",
+            "existingNoteAppend",
+            "---\ntags: x\n---\n- Older\n\ncaptured payload",
+        ),
+        (
+            "---\ntags: x\n---\n- Older\n",
+            "- ",
+            "existingNotePrepend",
+            "---\ntags: x\n---\n- captured payload\n- Older",
+        ),
+        (
+            "---\ntags: x\n---\n- Older\n",
+            "- ",
+            "existingNoteAppend",
+            "---\ntags: x\n---\n- Older\n- captured payload",
+        ),
+        (
+            "---\ntags: x\n---\n- Older\n",
+            "- [ ] ",
+            "existingNotePrepend",
+            "---\ntags: x\n---\n- [ ] captured payload\n\n- Older",
+        ),
+        (
+            "---\ntags: x\n---\n- Older\n",
+            "- [ ] ",
+            "existingNoteAppend",
+            "---\ntags: x\n---\n- Older\n\n- [ ] captured payload",
+        ),
+        (
+            "---\ntags: x\n---\n\n- Older\n",
+            "",
+            "existingNotePrepend",
+            "---\ntags: x\n---\n\ncaptured payload\n\n- Older",
+        ),
+        (
+            "---\ntags: x\n---\n\n- Older\n",
+            "",
+            "existingNoteAppend",
+            "---\ntags: x\n---\n\n- Older\n\ncaptured payload",
+        ),
+        (
+            "---\ntags: x\n---\n\n- Older\n",
+            "- ",
+            "existingNotePrepend",
+            "---\ntags: x\n---\n- captured payload\n- Older",
+        ),
+        (
+            "---\ntags: x\n---\n\n- Older\n",
+            "- ",
+            "existingNoteAppend",
+            "---\ntags: x\n---\n\n- Older\n- captured payload",
+        ),
+        (
+            "---\ntags: x\n---\n\n- Older\n",
+            "- [ ] ",
+            "existingNotePrepend",
+            "---\ntags: x\n---\n- [ ] captured payload\n\n- Older",
+        ),
+        (
+            "---\ntags: x\n---\n\n- Older\n",
+            "- [ ] ",
+            "existingNoteAppend",
+            "---\ntags: x\n---\n\n- Older\n\n- [ ] captured payload",
+        ),
+        (
+            "---\ntags: x\n---\n\nOlder line\n",
+            "",
+            "existingNotePrepend",
+            "---\ntags: x\n---\n\ncaptured payload\n\nOlder line",
+        ),
+        (
+            "---\ntags: x\n---\n\nOlder line\n",
+            "",
+            "existingNoteAppend",
+            "---\ntags: x\n---\n\nOlder line\n\ncaptured payload",
+        ),
+        (
+            "---\ntags: x\n---\n\nOlder line\n",
+            "- ",
+            "existingNotePrepend",
+            "---\ntags: x\n---\n- captured payload\n\nOlder line",
+        ),
+        (
+            "---\ntags: x\n---\n\nOlder line\n",
+            "- ",
+            "existingNoteAppend",
+            "---\ntags: x\n---\n\nOlder line\n\n- captured payload",
+        ),
+        (
+            "---\ntags: x\n---\n\nOlder line\n",
+            "- [ ] ",
+            "existingNotePrepend",
+            "---\ntags: x\n---\n- [ ] captured payload\n\nOlder line",
+        ),
+        (
+            "---\ntags: x\n---\n\nOlder line\n",
+            "- [ ] ",
+            "existingNoteAppend",
+            "---\ntags: x\n---\n\nOlder line\n\n- [ ] captured payload",
+        ),
+        (
+            "---\ntags: x\n---\n# Log\n- Older\n",
+            "",
+            "existingNotePrepend",
+            "---\ntags: x\n---\ncaptured payload\n\n# Log\n- Older",
+        ),
+        (
+            "---\ntags: x\n---\n# Log\n- Older\n",
+            "",
+            "existingNoteAppend",
+            "---\ntags: x\n---\n# Log\n- Older\n\ncaptured payload",
+        ),
+        (
+            "---\ntags: x\n---\n# Log\n- Older\n",
+            "- ",
+            "existingNotePrepend",
+            "---\ntags: x\n---\n- captured payload\n\n# Log\n- Older",
+        ),
+        (
+            "---\ntags: x\n---\n# Log\n- Older\n",
+            "- ",
+            "existingNoteAppend",
+            "---\ntags: x\n---\n# Log\n- Older\n- captured payload",
+        ),
+        (
+            "---\ntags: x\n---\n# Log\n- Older\n",
+            "- [ ] ",
+            "existingNotePrepend",
+            "---\ntags: x\n---\n- [ ] captured payload\n\n# Log\n- Older",
+        ),
+        (
+            "---\ntags: x\n---\n# Log\n- Older\n",
+            "- [ ] ",
+            "existingNoteAppend",
+            "---\ntags: x\n---\n# Log\n- Older\n\n- [ ] captured payload",
+        ),
+        (
+            "```\n- code\n```\n",
+            "",
+            "existingNotePrepend",
+            "captured payload\n\n```\n- code\n```",
+        ),
+        (
+            "```\n- code\n```\n",
+            "",
+            "existingNoteAppend",
+            "```\n- code\n```\n\ncaptured payload",
+        ),
+        (
+            "```\n- code\n```\n",
+            "- ",
+            "existingNotePrepend",
+            "- captured payload\n\n```\n- code\n```",
+        ),
+        (
+            "```\n- code\n```\n",
+            "- ",
+            "existingNoteAppend",
+            "```\n- code\n```\n\n- captured payload",
+        ),
+        (
+            "```\n- code\n```\n",
+            "- [ ] ",
+            "existingNotePrepend",
+            "- [ ] captured payload\n\n```\n- code\n```",
+        ),
+        (
+            "```\n- code\n```\n",
+            "- [ ] ",
+            "existingNoteAppend",
+            "```\n- code\n```\n\n- [ ] captured payload",
+        ),
+        (
+            "<!--\n- hidden\n-->\n",
+            "",
+            "existingNotePrepend",
+            "captured payload\n\n<!--\n- hidden\n-->",
+        ),
+        (
+            "<!--\n- hidden\n-->\n",
+            "",
+            "existingNoteAppend",
+            "<!--\n- hidden\n-->\n\ncaptured payload",
+        ),
+        (
+            "<!--\n- hidden\n-->\n",
+            "- ",
+            "existingNotePrepend",
+            "- captured payload\n\n<!--\n- hidden\n-->",
+        ),
+        (
+            "<!--\n- hidden\n-->\n",
+            "- ",
+            "existingNoteAppend",
+            "<!--\n- hidden\n-->\n\n- captured payload",
+        ),
+        (
+            "<!--\n- hidden\n-->\n",
+            "- [ ] ",
+            "existingNotePrepend",
+            "- [ ] captured payload\n\n<!--\n- hidden\n-->",
+        ),
+        (
+            "<!--\n- hidden\n-->\n",
+            "- [ ] ",
+            "existingNoteAppend",
+            "<!--\n- hidden\n-->\n\n- [ ] captured payload",
+        ),
+    ];
+
+    /// The same note, entry prefix and placement give byte-identical output on Android.
+    #[test]
+    fn list_and_paragraph_seams_match_apple_editor() {
+        for (existing, prefix, operation, expected) in APPLE_EDITOR_SEAMS {
+            let mut input = mutation_input(operation);
+            input.preset.route_policy.placement =
+                Some(operation.trim_start_matches("existingNote").to_lowercase());
+            input.preset.route_policy.entry_prefix = Some(prefix.to_owned());
+            let (_, bytes) = materialize(&input, None, Some(existing.as_bytes())).unwrap();
+            assert_eq!(
+                String::from_utf8(bytes).unwrap(),
+                expected,
+                "{operation} {prefix:?} into {existing:?}"
+            );
+        }
     }
 
     #[test]
