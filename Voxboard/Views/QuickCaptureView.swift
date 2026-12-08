@@ -217,6 +217,11 @@ struct QuickCaptureView: View {
     @State private var hasCompletedInitialLoad = false
     @State private var initialComposerFocusIsPending = false
     @State private var composerController = MarkdownComposerController()
+    /// Play in the bar: replays the open note's recordings (#206).
+    @State private var noteRecordingPlayer = NoteRecordingPlayer()
+    /// The open note embeds a recording Play can replay (checked off the
+    /// render path: a video embed counts only when its file is audio-only).
+    @State private var noteHasRecording = false
     @State private var locationService = CaptureLocationService()
     @State private var inspirationQuote = InspirationQuote.fallback
     @State private var hasLoadedInspirationQuote = false
@@ -564,6 +569,13 @@ struct QuickCaptureView: View {
                 keyboardListeningIndicator
                 ForEach(CaptureThumbRailLayout.shown(from: thumbRailButtons)) { button in
                     thumbRailButton(button, captioned: captioned)
+                }
+                if showsNoteRecordingControl {
+                    CaptureThumbRailItem(
+                        control: noteRecordingControl,
+                        caption: noteRecordingPlayer.isPlaying ? railCaption("Pause", .play, captioned: captioned) : railCaption("Play", .play, captioned: captioned)
+                    )
+                    .transition(.opacity)
                 }
                 thumbRailPrimaryAction(captioned: captioned)
             }
@@ -1301,9 +1313,33 @@ struct QuickCaptureView: View {
         }
     }
 
-    private var draftLifecycleContent: CaptureViewSection {
+    /// Play stops when the note, its recordings or the recorder change.
+    private var noteRecordingPlaybackContent: CaptureViewSection {
         CaptureViewSection {
             caretFollowingContent
+                // Typing, scrolling or switching views never stops it: you
+                // can listen while fixing the transcript.
+                .onChange(of: viewModel.liveNoteRelativePath) { _, _ in noteRecordingPlayer.stop() }
+                // Edits move the words; the highlight follows them (#347).
+                .onChange(of: viewModel.draft.text) { _, text in
+                    guard noteRecordingPlayer.hasSession else { return }
+                    updateNoteSpokenWords(in: text)
+                }
+                .onChange(of: persistentRecorder.isSegmentActive) { _, isActive in
+                    if isActive { noteRecordingPlayer.stop() }
+                }
+                .task(id: NoteRecordingProbeID(
+                    notePath: viewModel.liveNoteRelativePath,
+                    text: viewModel.draft.text
+                )) {
+                    await refreshNoteHasRecording()
+                }
+        }
+    }
+
+    private var draftLifecycleContent: CaptureViewSection {
+        CaptureViewSection {
+            noteRecordingPlaybackContent
                 .task {
                     await loadAndPresentRequestedInput()
                     handleCaptureNeedsUnlock(viewModel.needsCaptureUnlock)
@@ -2727,6 +2763,35 @@ struct QuickCaptureView: View {
         }
     }
 
+    #if DEBUG
+    @State private var spokenWordOnScreen = false
+    private var spokenWordVisibilityProbe: ((Bool) -> Void)? {
+        { visible in DispatchQueue.main.async { spokenWordOnScreen = visible } }
+    }
+    /// DEBUG e2e probe (#347): "<word>|on|ok" for the highlighted word, whether
+    /// its pill is on screen (on/off) and whether the lit text is exactly one
+    /// seeded word `nNNNN` (ok/bad). Invisible; read by the e2e tests.
+    private var spokenWordProbe: CaptureViewSection {
+        let text = viewModel.draft.text as NSString
+        var word = ""
+        if let range = noteRecordingPlayer.spokenWordRange, NSMaxRange(range) <= text.length {
+            word = text.substring(with: range)
+        }
+        let isWholeWord = word.range(of: #"^n\d{4}$"#, options: .regularExpression) != nil
+        let label = "\(word)|\(spokenWordOnScreen ? "on" : "off")|\(isWholeWord ? "ok" : "bad")"
+        return CaptureViewSection {
+            Text(verbatim: label)
+                .font(.system(size: 1))
+                .opacity(0.02)
+                .frame(width: 20, height: 4)
+                .allowsHitTesting(false)
+                .accessibilityIdentifier("capture_spoken_word")
+        }
+    }
+    #else
+    private var spokenWordVisibilityProbe: ((Bool) -> Void)? { nil }
+    #endif
+
     private var composer: CaptureViewSection {
         CaptureViewSection {
             MarkdownComposerTextView(
@@ -2742,6 +2807,8 @@ struct QuickCaptureView: View {
                 },
                 highlightedEntry: viewModel.liveNoteHighlightedEntry,
                 showsRawMarkdown: showsRawMarkdown,
+                spokenWordRange: noteRecordingPlayer.spokenWordRange,
+                spokenWordVisibilityDidChange: spokenWordVisibilityProbe,
                 resolveEmbedURL: { [viewModel] target in viewModel.liveNoteEmbedURL(target) },
                 topContentInset: composerTopInset,
                 bottomContentInset: composerBottomInset,
@@ -2755,6 +2822,9 @@ struct QuickCaptureView: View {
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Geist.bg)
+            #if DEBUG
+            .overlay(alignment: .bottomTrailing) { spokenWordProbe }
+            #endif
             .overlay(alignment: .topLeading) {
                 // An explicit leading ZStack: the overlay's implicit stack
                 // centers its children, which drew the idle caret in the
@@ -3370,12 +3440,22 @@ struct QuickCaptureView: View {
                     captureHintRow
                 }
                 // Controls line up on their centres; captions hang below.
-                HStack(alignment: .captureBarControlCenter, spacing: Geist.Spacing.three) {
+                HStack(alignment: .captureBarControlCenter, spacing: captureBarSpacing) {
                     if !captureFooterIsVaultUnreachable {
                         CaptureBarLabeledControl(
                             control: attachControl,
                             caption: barCaption(String(localized: "Attach"), .attach)
                         )
+                    }
+
+                    if showsNoteRecordingControl {
+                        CaptureBarLabeledControl(
+                            control: noteRecordingControl,
+                            caption: barCaption(noteRecordingPlayer.isPlaying
+                                ? String(localized: "Pause")
+                                : String(localized: "Play"), .play)
+                        )
+                        .transition(.opacity)
                     }
 
                     CaptureBarLabeledControl(control: voiceCaptureButton, caption: voiceCaptureCaption)
@@ -3400,6 +3480,7 @@ struct QuickCaptureView: View {
                     }
                 }
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: showsSpeakNewNoteButton)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: showsNoteRecordingControl)
             }
             .padding(.horizontal, Geist.Spacing.four)
             .padding(.top, Geist.Spacing.three)
@@ -3441,6 +3522,114 @@ struct QuickCaptureView: View {
     /// The thumb rail's circles are the header size; the bottom bar's are larger.
     private var barControlDiameter: CGFloat {
         usesThumbLayout ? Geist.ControlHeight.medium : Geist.ControlHeight.large
+    }
+
+    /// Four controls at accessibility text sizes leave Speak's captions too
+    /// little room on a 375pt phone, so the bar closes up a little (#206).
+    private var captureBarSpacing: CGFloat {
+        showsNoteRecordingControl && dynamicTypeSize.isAccessibilitySize
+            ? Geist.Spacing.two : Geist.Spacing.three
+    }
+
+    /// Play/Pause in the bar (#206). Shown while typing too, so you can
+    /// listen while fixing the transcript; hidden only while recording or
+    /// transcribing. See `showsNoteRecordingControl(...)` below.
+    private var showsNoteRecordingControl: Bool {
+        Self.showsNoteRecordingControl(
+            liveNotesEnabled: viewModel.liveNotesEnabled,
+            hasOpenNote: viewModel.liveNote != nil,
+            noteHasRecording: noteHasRecording,
+            isPlayingOrPaused: noteRecordingPlayer.hasSession,
+            isRecording: persistentRecorder.isAppRecordingSegmentActive
+                || persistentRecorder.isAppRecordingTranscribing
+        )
+    }
+
+    /// Viewing a saved note whose recording file is there: Play replays it
+    /// from the bar (#206), also while typing. It stays while playing or
+    /// paused, so editing the embed line away never strands the audio.
+    static func showsNoteRecordingControl(
+        liveNotesEnabled: Bool,
+        hasOpenNote: Bool,
+        noteHasRecording: Bool,
+        isPlayingOrPaused: Bool,
+        isRecording: Bool
+    ) -> Bool {
+        liveNotesEnabled && hasOpenNote && !isRecording && (noteHasRecording || isPlayingOrPaused)
+    }
+
+    /// Re-checked on every edit. A recording's file is copied into the
+    /// vault after its embed line is written, so a file that can't be found
+    /// or read yet is retried (1, 2, 4, 8 s) before Play gives up on it.
+    private func refreshNoteHasRecording() async {
+        guard viewModel.liveNote != nil else {
+            noteHasRecording = false
+            return
+        }
+        let text = viewModel.draft.text
+        let player = noteRecordingPlayer
+        for delay in [1, 2, 4, 8, 0] {
+            let answer = NoteRecordingPlayer.noteHasRecording(text) { [viewModel] embed in
+                NoteRecordingPlayer.isRecording(
+                    embed,
+                    url: viewModel.liveNoteEmbedURL(embed.target),
+                    isAudioOnly: player.isAudioOnly
+                )
+            }
+            noteHasRecording = answer ?? false
+            guard answer == nil, delay > 0 else { return }
+            try? await Task.sleep(for: .seconds(delay))
+            if Task.isCancelled { return }
+        }
+    }
+
+    private var noteRecordingControl: CaptureViewSection {
+        CaptureViewSection {
+            Button(action: toggleNoteRecordingPlayback) {
+                Image(systemName: noteRecordingPlayer.isPlaying ? "pause.fill" : "play.fill")
+                    .accessibilityLabel(noteRecordingPlayer.isPlaying
+                        ? String(localized: "Pause recording playback")
+                        : String(localized: "Play this note’s recording"))
+            }
+            .buttonStyle(SignalCircleButtonStyle(diameter: barControlDiameter, ringed: usesThumbLayout))
+            .accessibilityInputLabels(noteRecordingPlayer.isPlaying
+                ? [Text("Pause"), Text("Pause recording playback")]
+                : [Text("Play"), Text("Play recording")])
+            .accessibilityIdentifier("capture_play_note_recording")
+        }
+    }
+
+    private func toggleNoteRecordingPlayback() {
+        let text = viewModel.draft.text
+        let player = noteRecordingPlayer
+        player.onFailure = { [viewModel] in
+            // A file that is corrupt, or in iCloud and not downloaded yet.
+            viewModel.errorMessage = String(localized: "Vox.md can’t play this note’s recording.")
+        }
+        let started = player.toggle(urls: NoteRecordingPlayer.recordingURLs(
+            in: text,
+            resolve: { viewModel.liveNoteEmbedURL($0) },
+            isAudioOnly: { player.isAudioOnly($0) == true }
+        ))
+        if !started {
+            viewModel.errorMessage = String(localized: "Vox.md can’t find this note’s recording in the vault.")
+        }
+        if player.hasSession { updateNoteSpokenWords(in: text) }
+    }
+
+    /// The transcript words of each recording being played, so the word
+    /// being said is highlighted in the note (#347).
+    private func updateNoteSpokenWords(in text: String) {
+        let player = noteRecordingPlayer
+        player.spokenWords = NoteSpokenWordTimeline.words(
+            in: text,
+            recordings: NoteRecordingPlayer.recordings(
+                in: text,
+                resolve: { viewModel.liveNoteEmbedURL($0) },
+                isAudioOnly: { player.isAudioOnly($0) == true }
+            ),
+            queued: player.queuedURLs
+        )
     }
 
     private var attachControl: CaptureViewSection {
@@ -5292,4 +5481,10 @@ private struct FileExportToastView: View {
         }
         .buttonStyle(.plain)
     }
+}
+
+/// Re-runs the Play availability check when the open note or its text changes.
+private struct NoteRecordingProbeID: Equatable {
+    let notePath: String?
+    let text: String
 }
