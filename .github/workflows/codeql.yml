@@ -87,11 +87,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Hosted macOS image apple-ci.yml uses for pull requests.
-          - language: swift
-            build-mode: manual
-            runner: xcode-27
-            timeout: 150
+          # Swift is off for now: vox.md builds with Xcode 27.2, and under CodeQL
+          # 2.27.6 (codeql-action v4.39.5) every Swift macro plugin fails to load
+          # ("Bad CPU type in executable", runs 47916364123 and 47951799774), in
+          # our code and in FluidAudio's @TaskLocal. The other repos build with
+          # Xcode 26.6 and pass. Re-enable when a CodeQL release supports Xcode 27
+          # by uncommenting the entry below; the Swift steps are kept.
+          # # Hosted macOS image apple-ci.yml uses for pull requests.
+          # - language: swift
+          #   build-mode: manual
+          #   runner: xcode-27
+          #   timeout: 150
+
           # Same hosted base image as android-ci.yml.
           - language: java-kotlin
             build-mode: manual
@@ -221,7 +228,6 @@ jobs:
             -IDEPackageSupportDisableManifestSandbox=YES \
             -IDEPackageSupportDisablePluginExecutionSandbox=YES \
             -skipPackagePluginValidation -skipMacroValidation \
-            OTHER_SWIFT_FLAGS='$(inherited) -D CODEQL_BUILD' \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY='' \
@@ -242,7 +248,6 @@ jobs:
             -IDEPackageSupportDisableManifestSandbox=YES \
             -IDEPackageSupportDisablePluginExecutionSandbox=YES \
             -skipPackagePluginValidation -skipMacroValidation \
-            OTHER_SWIFT_FLAGS='$(inherited) -D CODEQL_BUILD' \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY='' \
@@ -263,7 +268,6 @@ jobs:
             -IDEPackageSupportDisableManifestSandbox=YES \
             -IDEPackageSupportDisablePluginExecutionSandbox=YES \
             -skipPackagePluginValidation -skipMacroValidation \
-            OTHER_SWIFT_FLAGS='$(inherited) -D CODEQL_BUILD' \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY='' \
