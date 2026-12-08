@@ -4,10 +4,6 @@
 # the routes scroll in a window of whole tiles (Journal scrolled out) with
 # the selected Meeting Notes in view. Scrolling to Journal and selecting it
 # keeps the DEBUG rail layout check clean (no cut tile, no overlap).
-# On a tall screen (the simulator's iPhone 18 Pro Max) every tile fits, so
-# there is nothing to scroll and the test taps Journal directly; on a short
-# phone like the 13 Pro Max Journal starts scrolled out of the rail, so scroll
-# the rail up to it by hand before the tap.
 # Route tiles are matched by their fixed demo names (their ids embed
 # per-install UUIDs).
 #
@@ -26,11 +22,6 @@ steps:
   - echo: Launch with the demo vault, Voice memo open (Play joins the rail), a Watch
       recording needing attention, rail on the left. Expect every route tile
       whole and the rail layout check clean
-  - tool: settings-permissions
-    args:
-      action: grant
-      permission: microphone
-      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:
@@ -48,7 +39,7 @@ steps:
     args:
       condition: visible
       selector:
-        identifier: markdown_audio_embed_play
+        identifier: capture_play_note_recording
       timeoutMs: 20000
   - tool: await-ui-element
     args:
@@ -83,6 +74,13 @@ steps:
   - echo: Routes scroll in a window of whole tiles, Journal (top) scrolled out.
       Scroll the rail down to Journal and select it; expect the rail to read
       Journal and the layout check to stay clean
+  - scroll-to:
+      target:
+        text: Journal
+        role: Button
+      direction: up
+      within:
+        id: capture_route_rail
   - tool: await-ui-element
     args:
       condition: text
@@ -91,12 +89,9 @@ steps:
       expectedText: Rail layout check none
       textMatch: equals
       timeoutMs: 5000
-  # Journal tile frame (0.01,0.689,0.129,0.053) on iPhone 18 Pro Max; the
-  # runner's tree does not match it by text. The route check below fails the
-  # run if the tap misses.
   - tap:
-      x: 0.075
-      y: 0.715
+      text: Journal
+      role: Button
   - tool: await-ui-element
     args:
       condition: text
@@ -120,26 +115,3 @@ steps:
       expectedText: Rail layout check none
       textMatch: equals
       timeoutMs: 5000
-  - echo: "Clean up: relaunch without the Watch seed, which discards the seeded
-      failed recording so it does not linger in the app's inbox"
-  - launch:
-      native: bontecou.Voxboard
-      ios:
-        app: bontecou.Voxboard
-        args:
-          - --disable-release-notes
-          - -VoxScreenshotUnlocked
-          - -VoxAdaptiveSeedDemo
-          - -VoxAdaptiveNoAutofocus
-  - tool: await-ui-element
-    args:
-      condition: visible
-      selector:
-        identifier: capture_settings
-      timeoutMs: 20000
-  - tool: await-ui-element
-    args:
-      condition: hidden
-      selector:
-        identifier: watch_recording_status
-      timeoutMs: 10000

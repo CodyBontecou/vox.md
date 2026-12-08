@@ -14,8 +14,8 @@
 #   capture hardware) with a DEBUG build of Vox.md; Recording Quality =
 #   Lossless, layout Mono; built-in microphone, no headset; Keyboard Listening
 #   off; English UI (summary checks match English text).
-# The note must show the take as an audio card (markdown_audio_embed_play,
-#   no video box), which replays audio-only .mp4s (#385).
+# The note must show the take's embed line (no video box) and the bar's
+#   Play (capture_play_note_recording), which replays audio-only .mp4s (#206).
 #   Channel check (not readable here): the log's "[SpatialAudio] Signal check"
 #   and "Take channels" lines must say "FOA multichannel".
 # Side effects: adds a ~13 s .mp4 recording (no transcript in a quiet room) to
@@ -29,11 +29,6 @@ version: 1
 requires:
   platform: ios
 steps:
-  - tool: settings-permissions
-    args:
-      action: grant
-      permission: microphone
-      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:
@@ -108,13 +103,13 @@ steps:
       selector:
         text: .mp4
       timeoutMs: 20000
-  - echo: The spatial .mp4 has no video track, so it is a recording the note's
-      audio card plays (PR #151, #385)
+  - echo: The spatial .mp4 has no video track, so it is a recording the bar's Play
+      replays (PR #151, #206)
   - tool: await-ui-element
     args:
       condition: visible
       selector:
-        identifier: markdown_audio_embed_play
+        identifier: capture_play_note_recording
       timeoutMs: 20000
   - echo: Restore Mono (the layout this test started from)
   - tap:

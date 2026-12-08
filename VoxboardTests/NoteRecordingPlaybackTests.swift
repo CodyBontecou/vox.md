@@ -6,6 +6,7 @@ import XCTest
 /// #385: the formatted view draws a note's recording as an audio card in
 /// place of its embed line; the raw view keeps plain Markdown (#206). The
 /// capture bar's Play also replays it.
+
 @MainActor
 final class NoteRecordingPlaybackTests: XCTestCase {
     private let note = "# Voice memo\n\nCall the venue about Friday.\n\n![[Voice memo.m4a]]\n"

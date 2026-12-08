@@ -29,6 +29,8 @@ steps:
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
           - -VoxDebugSeedNoteRecording
+          - -capture.layout.thumbRail.v1
+          - "NO"
   - tool: await-ui-element
     args:
       condition: visible
@@ -46,7 +48,7 @@ steps:
   - echo: Tap play. Expect Pause and a time past 0:00
   - tap:
       x: 0.13
-      y: 0.315
+      y: 0.445
   - tool: await-ui-element
     args:
       condition: text
@@ -74,7 +76,7 @@ steps:
   - echo: Tap again to pause. Expect Play
   - tap:
       x: 0.13
-      y: 0.315
+      y: 0.445
   - tool: await-ui-element
     args:
       condition: text
@@ -85,8 +87,8 @@ steps:
       timeoutMs: 8000
   - echo: Aa to raw Markdown. Expect the card gone, then back to formatted for a fresh card
   - tap:
-      x: 0.925
-      y: 0.161
+      x: 0.719
+      y: 0.1855
   - tool: await-ui-element
     args:
       condition: text
@@ -102,8 +104,8 @@ steps:
         identifier: markdown_audio_embed_play
       timeoutMs: 5000
   - tap:
-      x: 0.925
-      y: 0.161
+      x: 0.719
+      y: 0.1855
   - tool: await-ui-element
     args:
       condition: text

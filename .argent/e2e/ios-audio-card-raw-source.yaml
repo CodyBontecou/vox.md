@@ -5,8 +5,8 @@
 #   (in-app "Vox Notes" demo vault) and `-VoxDebugSeedNoteRecording` (writes and
 #   opens "Voice memo.md" with a 60 s tone, Voice memo.wav, embedded).
 # Side effects: rewrites "Voice memo.md" and its .wav in the demo vault.
-# Aa (capture_markdown_mode) is tapped by coordinate (0.868,0.134,0.114,0.053 on
-#   iPhone 18 Pro Max); each tap is followed by a check.
+# Aa (capture_markdown_mode) is tapped by coordinate in the classic header (the
+#   launch turns the thumb layout off); each tap is followed by a check.
 version: 2
 requires:
   platform: ios
@@ -27,6 +27,8 @@ steps:
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
           - -VoxDebugSeedNoteRecording
+          - -capture.layout.thumbRail.v1
+          - "NO"
   - tool: await-ui-element
     args:
       condition: visible
@@ -40,8 +42,8 @@ steps:
         identifier: markdown_audio_embed_play
       timeoutMs: 10000
   - tap:
-      x: 0.925
-      y: 0.161
+      x: 0.719
+      y: 0.1855
   - tool: await-ui-element
     args:
       condition: text
@@ -65,8 +67,8 @@ steps:
       textMatch: contains
       timeoutMs: 5000
   - tap:
-      x: 0.925
-      y: 0.161
+      x: 0.719
+      y: 0.1855
   - tool: await-ui-element
     args:
       condition: visible

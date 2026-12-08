@@ -27,11 +27,6 @@ requires:
 steps:
   - echo: "Launch the demo vault with Voice memo open (Play joins the rail): six
       rail actions and four routes. Expect every route tile whole in the rail"
-  - tool: settings-permissions
-    args:
-      action: grant
-      permission: microphone
-      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:
@@ -75,10 +70,10 @@ steps:
     args:
       condition: visible
       selector:
-        identifier: markdown_audio_embed_play
+        identifier: capture_play_note_recording
       timeoutMs: 10000
   - echo: "Clean up: New note closes Voice memo, so the next launch does not
-      restore it (its open note would change the rail under other tests'
+      restore it (its Play button would shift the rail under other tests'
       coordinate taps)"
   # Coordinate: New note, right rail (iPhone 18 Pro Max, re-measured for
   # #403); its frame is (0.88,0.583,0.105,0.048). The runner's tree has no
@@ -91,5 +86,5 @@ steps:
     args:
       condition: hidden
       selector:
-        identifier: markdown_audio_embed_play
+        identifier: capture_play_note_recording
       timeoutMs: 10000

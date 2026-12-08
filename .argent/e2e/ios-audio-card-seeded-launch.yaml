@@ -1,7 +1,6 @@
 # Audio card in the formatted note (#385): launching with the seeded recording
 # note shows the capture screen without crashing and the note's ![[Voice memo.wav]]
-# embed as a player card (play button, scrubber, time), with no Play button in
-# the capture controls.
+# embed as a player card (play button, scrubber, time).
 # Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
 #   The test grants the microphone itself and launches with `-VoxAdaptiveSeedDemo`
 #   (in-app "Vox Notes" demo vault) and `-VoxDebugSeedNoteRecording` (writes and
@@ -61,9 +60,3 @@ steps:
       expectedText: 0:00
       textMatch: contains
       timeoutMs: 10000
-  - tool: await-ui-element
-    args:
-      condition: hidden
-      selector:
-        identifier: capture_play_note_recording
-      timeoutMs: 3000
