@@ -104,7 +104,9 @@ final class WatchCaptureExportFailureTests: XCTestCase {
             XCTAssertTrue(handedOff.isWaitingInCaptureQueue, label)
             XCTAssertEqual(handedOff.watchStatusTitle, "Watch recording queued in Capture", label)
             XCTAssertEqual(handedOff.watchStatusSubtitle, WatchCaptureExportFailure.queuedMessage, label)
-            XCTAssertFalse(pipeline.hasVisibleItems, "\(label): no Watch card while the Capture queue owns it")
+            // The shared inbox can hold other items (an earlier failed recording
+            // on the same simulator), so look at this item only.
+            XCTAssertFalse(pipeline.activeItems.contains { $0.id == item.id }, "\(label): no Watch card while the Capture queue owns it")
             XCTAssertFalse(try loggedRecordingIDs().contains(item.requestID), "\(label): queued is not completed")
 
             // The Capture queue delivers it later.
@@ -181,7 +183,7 @@ final class WatchCaptureExportFailureTests: XCTestCase {
             XCTAssertTrue(failed.watchStatusSubtitle.hasSuffix("Open Activity to fix it, then tap Retry."), label)
             XCTAssertFalse(failed.watchStatusSubtitle.contains("automatically"), label)
             XCTAssertTrue(failed.hasAudio, "\(label): the Watch audio is kept for Retry")
-            XCTAssertTrue(pipeline.hasVisibleItems, label)
+            XCTAssertTrue(pipeline.activeItems.contains { $0.id == item.id }, label)
             XCTAssertFalse(try loggedRecordingIDs().contains(item.requestID), label)
         }
     }

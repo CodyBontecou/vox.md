@@ -1,0 +1,85 @@
+# The inline audio card in note view (#394) plays and pauses the recording
+# where it sits in the note. With the seeded "Voice memo" note open, the card
+# shows "Play Voice memo.wav" (markdown_audio_embed_play) and a position
+# slider (markdown_audio_embed_slider). Tapping the play button makes it read
+# "Pause Voice memo.wav" while the slider moves on; tapping it again reads
+# "Play Voice memo.wav" once more.
+#
+# Prerequisites: a DEBUG build of Vox.md (bontecou.Voxboard) on a booted iOS
+#   simulator whose App Group works (ad-hoc signed or properly signed), so
+#   `-VoxAdaptiveSeedDemo` can create the "Vox Notes" demo vault.
+#   `-VoxDebugSeedNoteRecording` writes and opens "Voice memo.md" with a
+#   60-second tone embedded, so a fresh install needs nothing else.
+# Side effects: rewrites "Voice memo.md" (and its .wav) in the demo vault;
+#   audio plays for a few seconds. Uninstall the app to reset.
+# Selectors: the runner's directive tree carries none of the capture or card
+#   controls (as in ios-thumb-rail-tight-fits.yaml), so checks are raw
+#   `tool: await-ui-element` steps; the play taps are coordinates from
+#   `describe` (card button frame (0.075,0.29,0.109,0.05) on the job's iPhone
+#   simulator), each followed by a check on the slider.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with Voice memo open. Expect the audio card with
+      its play button and the slider at 0%
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedNoteRecording
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: markdown_audio_embed_play
+      timeoutMs: 30000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Play Voice memo.wav
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Tap Play. Expect the button to read Pause and the slider to leave 0%
+  - tap:
+      x: 0.13
+      y: 0.315
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Pause Voice memo.wav
+      textMatch: equals
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: markdown_audio_embed_slider
+        text: 0%
+      timeoutMs: 8000
+  - echo: Tap Pause. Expect the button to read Play again
+  - tap:
+      x: 0.13
+      y: 0.315
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Play Voice memo.wav
+      textMatch: equals
+      timeoutMs: 5000

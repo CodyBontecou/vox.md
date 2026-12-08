@@ -22,6 +22,11 @@ const DEVICE_FILE = join(dirname(fileURLToPath(import.meta.url)), "..", ".vox-e2
 export function namedPhone() {
   const fromEnv = process.env.VOX_E2E_DEVICE?.trim();
   if (fromEnv) return fromEnv;
+  // The runner names its device to scripts; a physical phone is only ever
+  // the one passed explicitly with --device (it is never auto-selected).
+  if (process.env.ARGENT_DEVICE_KIND === "device" && process.env.ARGENT_DEVICE_ID?.trim()) {
+    return process.env.ARGENT_DEVICE_ID.trim();
+  }
   if (existsSync(DEVICE_FILE)) return readFileSync(DEVICE_FILE, "utf8").trim() || undefined;
   return undefined;
 }
@@ -32,7 +37,11 @@ export function voxSimulator() {
     execFileSync("xcrun", ["simctl", "list", "devices", "booted", "-j"], { encoding: "utf8" }),
   );
   const found = [];
+  // The runner names the test's device to scripts (ARGENT_DEVICE_ID): with
+  // other booted simulators that also have Vox.md (e.g. isobot's), use it.
+  const named = process.env.ARGENT_DEVICE_ID?.trim();
   for (const { udid } of Object.values(booted.devices).flat()) {
+    if (named && udid !== named) continue;
     try {
       const container = execFileSync("xcrun", ["simctl", "get_app_container", udid, BUNDLE_ID, "data"], {
         encoding: "utf8",
