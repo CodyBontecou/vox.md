@@ -648,8 +648,12 @@ private func formattedDuration(_ duration: TimeInterval) -> String {
     return String(format: "%d:%02d", minutes, seconds)
 }
 
+// CodeQL's nightly scan can't load the watchOS macro plugin that expands
+// #Preview, so its build (codeql.yml) sets CODEQL_BUILD to leave previews out.
+#if !CODEQL_BUILD
 #Preview {
     WatchRecorderView()
         .environmentObject(WatchPhoneBridge.shared)
         .environmentObject(WatchLocalRecorder())
 }
+#endif

@@ -465,6 +465,9 @@ private struct RecordIntentButton<LabelView: View>: View {
     }
 }
 
+// CodeQL's nightly scan can't load the watchOS macro plugin that expands
+// #Preview, so its build (codeql.yml) sets CODEQL_BUILD to leave previews out.
+#if !CODEQL_BUILD
 #Preview("Circular", as: .accessoryCircular) {
     VoxboardWatchRecordWidget()
 } timeline: {
@@ -478,3 +481,4 @@ private struct RecordIntentButton<LabelView: View>: View {
     VoxboardWatchRecordEntry(date: .now, snapshot: WatchRecordingSnapshot(phase: .idle, isQuickRecordEnabled: true))
     VoxboardWatchRecordEntry(date: .now, snapshot: WatchRecordingSnapshot(phase: .transcribing, isQuickRecordEnabled: true))
 }
+#endif
