@@ -137,14 +137,13 @@ jobs:
             --github-output "$GITHUB_OUTPUT" \
             --metadata build/logs/ios-simulator.json
       - name: Reserve a simulator slot and reset the simulator (mini)
+        id: slot
         if: ${{ runner.environment == 'self-hosted' }}
         run: |
-          set -euo pipefail
-          udid=$(sed -nE 's/.*id=([0-9A-Fa-f-]+).*/\1/p' <<<'${{ steps.simulator.outputs.destination }}')
-          ./scripts/ci/device-slot.sh request "vox-${{ github.run_id }}-${{ github.run_attempt }}-ios-tests" "$udid" 45
-          # Hosted runs get a fresh simulator; erase the mini's CI simulator to match.
-          xcrun simctl shutdown "$udid" 2>/dev/null || true
-          xcrun simctl erase "$udid"
+          # The shared tool locks a simulator no other mini CI job is using (whereday, GitSync.md
+          # and others share ci-runner's simulators), waits for a device slot, then erases it.
+          # It overrides the selection above on the mini.
+          "$HOME/ci-hooks/sim-slot.sh" acquire "vox-${{ github.run_id }}-${{ github.run_attempt }}-ios-tests" 45
       - name: Run iOS app-hosted tests
         run: |
           set -o pipefail
@@ -156,7 +155,7 @@ jobs:
             -project Voxboard.xcodeproj \
             -scheme VoxboardTests \
             -configuration Debug \
-            -destination '${{ steps.simulator.outputs.destination }}' \
+            -destination '${{ steps.slot.outputs.destination || steps.simulator.outputs.destination }}' \
             -derivedDataPath "$VOX_DERIVED" \
             -resultBundlePath "$PWD/build/test-results/Voxboard-iOS.xcresult" \
             -skip-testing:VoxboardTests/HardPaywallStoreKitTests \
@@ -237,7 +236,7 @@ jobs:
       - name: Shut down the simulator and remove build output (mini)
         if: ${{ always() && runner.environment == 'self-hosted' }}
         run: |
-          udid=$(sed -nE 's/.*id=([0-9A-Fa-f-]+).*/\1/p' <<<'${{ steps.simulator.outputs.destination }}')
+          udid=$(sed -nE 's/.*id=([0-9A-Fa-f-]+).*/\1/p' <<<'${{ steps.slot.outputs.destination || steps.simulator.outputs.destination }}')
           if [ -n "$udid" ]; then xcrun simctl shutdown "$udid" 2>/dev/null || true; fi
           rm -rf build
 
@@ -425,14 +424,13 @@ jobs:
             --github-output "$GITHUB_OUTPUT" \
             --metadata build/logs/storekit-simulator.json
       - name: Reserve a simulator slot and reset the simulator (mini)
+        id: slot
         if: ${{ runner.environment == 'self-hosted' }}
         run: |
-          set -euo pipefail
-          udid=$(sed -nE 's/.*id=([0-9A-Fa-f-]+).*/\1/p' <<<'${{ steps.simulator.outputs.destination }}')
-          ./scripts/ci/device-slot.sh request "vox-${{ github.run_id }}-${{ github.run_attempt }}-storekit-tests" "$udid" 45
-          # Hosted runs get a fresh simulator; erase the mini's CI simulator to match.
-          xcrun simctl shutdown "$udid" 2>/dev/null || true
-          xcrun simctl erase "$udid"
+          # The shared tool locks a simulator no other mini CI job is using (whereday, GitSync.md
+          # and others share ci-runner's simulators), waits for a device slot, then erases it.
+          # It overrides the selection above on the mini.
+          "$HOME/ci-hooks/sim-slot.sh" acquire "vox-${{ github.run_id }}-${{ github.run_attempt }}-storekit-tests" 45
       - name: Activate local StoreKit fixture
         run: |
           set -euo pipefail
@@ -445,7 +443,7 @@ jobs:
             -scheme VoxboardStoreKitTests \
             -testPlan VoxboardStoreKit \
             -configuration Debug \
-            -destination '${{ steps.simulator.outputs.destination }}' \
+            -destination '${{ steps.slot.outputs.destination || steps.simulator.outputs.destination }}' \
             -derivedDataPath "$VOX_DERIVED" \
             -resultBundlePath "$PWD/build/test-results/Voxboard-StoreKit-Activation.xcresult" \
             -only-testing:VoxboardTests/HardPaywallStoreKitTests/testStoreKitFixtureActivation \
@@ -462,7 +460,7 @@ jobs:
             -scheme VoxboardStoreKitTests \
             -testPlan VoxboardStoreKit \
             -configuration Debug \
-            -destination '${{ steps.simulator.outputs.destination }}' \
+            -destination '${{ steps.slot.outputs.destination || steps.simulator.outputs.destination }}' \
             -derivedDataPath "$VOX_DERIVED" \
             -resultBundlePath "$PWD/build/test-results/Voxboard-StoreKit.xcresult" \
             -only-testing:VoxboardTests/HardPaywallStoreKitTests \
@@ -485,6 +483,6 @@ jobs:
       - name: Shut down the simulator and remove build output (mini)
         if: ${{ always() && runner.environment == 'self-hosted' }}
         run: |
-          udid=$(sed -nE 's/.*id=([0-9A-Fa-f-]+).*/\1/p' <<<'${{ steps.simulator.outputs.destination }}')
+          udid=$(sed -nE 's/.*id=([0-9A-Fa-f-]+).*/\1/p' <<<'${{ steps.slot.outputs.destination || steps.simulator.outputs.destination }}')
           if [ -n "$udid" ]; then xcrun simctl shutdown "$udid" 2>/dev/null || true; fi
           rm -rf build
