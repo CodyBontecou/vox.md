@@ -322,6 +322,7 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
     private var url: URL?
     private var timeObserver: Any?
     private var endObserver: NSObjectProtocol?
+    private var otherAudioObserver: NSObjectProtocol?
     private var isScrubbing = false
     private var name = ""
 
@@ -347,6 +348,18 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
         let name = (target as NSString).lastPathComponent
         title.text = url == nil ? String(localized: "\(name) not found") : name
         self.name = name
+        if otherAudioObserver == nil {
+            // Another card or the bar's Play started: pause this one.
+            otherAudioObserver = NotificationCenter.default.addObserver(
+                forName: .voxNoteAudioWillPlay, object: nil, queue: .main
+            ) { [weak self] note in
+                MainActor.assumeIsolated {
+                    guard let self, note.object as AnyObject? !== self, self.isPlaying else { return }
+                    self.player?.pause()
+                    self.updateButton()
+                }
+            }
+        }
         updateButton()
         button.isEnabled = url != nil
         slider.isEnabled = url != nil
@@ -403,6 +416,7 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
         if isPlaying {
             player.pause()
         } else {
+            NotificationCenter.default.post(name: .voxNoteAudioWillPlay, object: self)
             try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
             player.play()
         }
@@ -439,6 +453,8 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
     }
 
     override func removeFromSuperview() {
+        if let otherAudioObserver { NotificationCenter.default.removeObserver(otherAudioObserver) }
+        otherAudioObserver = nil
         teardownPlayer()
         url = nil
         super.removeFromSuperview()
