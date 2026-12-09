@@ -571,15 +571,27 @@ def main(argv=None):
             fail(f"Android CI drift: {needle}")
     if "ubuntu-latest" in workflow or "cmdline-tools/latest" in workflow:
         fail("Android CI contains a floating runner or command-line tools path")
-    for workflow_label, workflow_text in (
-        ("Android CI", workflow),
-        ("Contracts CI", (root / ".github/workflows/contracts-ci.yml").read_text()),
-        ("Android Release", (root / ".github/workflows/android-release.yml").read_text()),
-        ("Android Play release", (root / ".github/workflows/android-play-release.yml").read_text()),
-        ("Android release toolchain action", (root / ".github/actions/android-release-toolchain/action.yml").read_text()),
-    ):
-        actions = re.findall(r"^\s*uses:\s*[^@\s]+@([^\s#]+)", workflow_text, flags=re.MULTILINE)
-        if not actions:
+    governed_workflows = (
+        ("Android CI", ".github/workflows/android-ci.yml"),
+        ("Contracts CI", ".github/workflows/contracts-ci.yml"),
+        ("Android Release", ".github/workflows/android-release.yml"),
+        ("Android Play release", ".github/workflows/android-play-release.yml"),
+        ("Android release toolchain action", ".github/actions/android-release-toolchain/action.yml"),
+    )
+    governed_paths = {path for _, path in governed_workflows}
+    # Every other workflow and composite action must pin third-party actions by
+    # commit SHA too (`uses: owner/repo@<40-hex> # vX.Y.Z`). Local `./` actions
+    # carry no `@ref` and are not matched.
+    other_workflows = sorted(
+        path.relative_to(root).as_posix()
+        for pattern in (".github/workflows/*.yml", ".github/workflows/*.yaml", ".github/actions/*/action.yml", ".github/actions/*/action.yaml")
+        for path in root.glob(pattern)
+        if path.relative_to(root).as_posix() not in governed_paths
+    )
+    for workflow_label, workflow_path in (*governed_workflows, *((path, path) for path in other_workflows)):
+        workflow_text = (root / workflow_path).read_text()
+        actions = re.findall(r"^\s*(?:-\s+)?uses:\s*[^@\s]+@([^\s#]+)", workflow_text, flags=re.MULTILINE)
+        if not actions and workflow_path in governed_paths:
             fail(f"{workflow_label} has no action references")
         for action in actions:
             if re.fullmatch(r"[0-9a-f]{40}", action) is None:
