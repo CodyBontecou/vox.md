@@ -14,11 +14,14 @@ requires:
   platform: android
 steps:
   - launch: md.vox.android
+  - echo: Warm-up, not navigation (this test runs first, right after install, on a cold start); let the first launch settle before the seed link recreates the activity
+  - await: { idle: true }
   - echo: "Setup, not navigation: seed a fresh install (skip onboarding, test vault, default composer settings)"
   - tool: open-url
     args:
       url: md.vox.android://debug-changelog?seed=e2e
-  - await: { visible: { id: capture-editor }, timeout: 30000 }
+  - await: { idle: true }
+  - await: { visible: { id: capture-editor }, timeout: 60000 }
   - await: { visible: { id: capture-thumb-rail } }
   - await: { idle: true }
   - tap: { id: capture-editor }
