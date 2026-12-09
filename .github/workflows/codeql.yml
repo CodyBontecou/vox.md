@@ -1,0 +1,308 @@
+name: CodeQL
+
+# Advanced CodeQL setup. It replaces GitHub's CodeQL "default setup", which
+# must stay disabled: GitHub rejects SARIF uploads from this workflow while
+# default setup is on.
+#
+# Two tiers:
+# - `analyze-pr`: the languages that need no build (actions,
+#   javascript-typescript, python, c-cpp) on hosted Linux, for pull requests,
+#   pushes to main and the nightly run. A few minutes each.
+# - `analyze-nightly`: the languages that need a real build or a macOS runner
+#   (swift, java-kotlin) plus rust, nightly and by hand only, so pull requests
+#   never wait on macOS capacity. Swift builds with the same xcodebuild
+#   commands as apple-ci.yml; java-kotlin with the same JDK and Gradle setup
+#   as android-ci.yml.
+# Every job runs on GitHub-hosted runners; none uses the self-hosted
+# `vox-mini` runner. Ruby is not analyzed: the only Ruby is fastlane's
+# Fastfile (configuration, no first-party Ruby code).
+#
+# A failed scheduled run opens or comments on the `ci-nightly` issue.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    # 03:41 UTC; core-rust-ci's m2-evidence nightly runs at 07:17.
+    - cron: '41 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  # Superseded PR pushes are cancelled; main, nightly and manual runs finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze-pr:
+    name: Analyze (${{ matrix.language }})
+    if: ${{ github.event_name != 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # The build modes default setup used. C/C++ (the Android intelligence
+        # JNI source) is extracted without a build.
+        include:
+          - language: actions
+            build-mode: none
+          - language: javascript-typescript
+            build-mode: none
+          - language: python
+            build-mode: none
+          - language: c-cpp
+            build-mode: none
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:${{ matrix.language }}
+
+  analyze-nightly:
+    name: Analyze nightly (${{ matrix.language }})
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.timeout }}
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Swift is off for now: vox.md builds with Xcode 27.2, and under CodeQL
+          # 2.27.6 (codeql-action v4.39.5) every Swift macro plugin fails to load
+          # ("Bad CPU type in executable", runs 47916364123 and 47951799774), in
+          # our code and in FluidAudio's @TaskLocal. The other repos build with
+          # Xcode 26.6 and pass. Re-enable when a CodeQL release supports Xcode 27
+          # by uncommenting the entry below; the Swift steps are kept.
+          # # Hosted macOS image apple-ci.yml uses for pull requests.
+          # - language: swift
+          #   build-mode: manual
+          #   runner: xcode-27
+          #   timeout: 150
+
+          # Same hosted base image as android-ci.yml.
+          - language: java-kotlin
+            build-mode: manual
+            runner: ubuntu-24.04
+            timeout: 60
+          - language: rust
+            build-mode: none
+            runner: ubuntu-24.04
+            timeout: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      # --- swift: toolchain (same as apple-ci.yml) ---
+      - name: Select Xcode 27.2
+        if: ${{ matrix.language == 'swift' }}
+        run: ./scripts/ci/select-xcode.sh 27.2
+
+      # --- java-kotlin: toolchain (same as android-ci.yml) ---
+      - name: Configure controlled Android SDK root
+        if: ${{ matrix.language == 'java-kotlin' }}
+        run: |
+          echo "ANDROID_HOME=$RUNNER_TEMP/android-sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$RUNNER_TEMP/android-sdk" >> "$GITHUB_ENV"
+      - name: Select exact Temurin JDK
+        if: ${{ matrix.language == 'java-kotlin' }}
+        uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            apps/android/**/*.gradle*
+            apps/android/**/gradle-wrapper.properties
+            apps/android/**/gradle.lockfile
+            apps/android/settings-gradle.lockfile
+            apps/android/gradle/libs.versions.toml
+            apps/android/gradle/verification-metadata.xml
+      - name: Install exact Android command-line tools and SDK packages
+        if: ${{ matrix.language == 'java-kotlin' }}
+        run: |
+          set -euo pipefail
+          # Compiling Kotlin needs the platform and build tools only; the
+          # NDK, CMake and Rust targets are for the native libraries, which
+          # the compile tasks below do not build.
+          archive="$RUNNER_TEMP/commandlinetools-linux-15859902_latest.zip"
+          extracted="$RUNNER_TEMP/android-command-line-tools-22.0"
+          curl --fail --location --proto '=https' --tlsv1.2 \
+            --output "$archive" \
+            'https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip'
+          printf '%s  %s\n' \
+            '4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583' \
+            "$archive" | sha256sum --check --strict
+          rm -rf "$ANDROID_SDK_ROOT" "$extracted"
+          mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools/22.0" "$extracted"
+          unzip -q "$archive" -d "$extracted"
+          mv "$extracted/cmdline-tools/"* "$ANDROID_SDK_ROOT/cmdline-tools/22.0/"
+          sdkmanager="$ANDROID_SDK_ROOT/cmdline-tools/22.0/bin/sdkmanager"
+          yes | "$sdkmanager" --sdk_root="$ANDROID_SDK_ROOT" --licenses >/dev/null || true
+          "$sdkmanager" --sdk_root="$ANDROID_SDK_ROOT" \
+            'platforms;android-37.0' \
+            'build-tools;36.0.0'
+      - name: Resolve Gradle plugins (retried on transient network failures)
+        if: ${{ matrix.language == 'java-kotlin' }}
+        run: |
+          set -euo pipefail
+          # Same retry as android-ci.yml, before CodeQL starts tracing, so a
+          # flaky Gradle Plugin Portal does not fail the analysis.
+          for attempt in 1 2 3; do
+            if ./apps/android/gradlew -p apps/android help; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 20))
+              echo "::warning::Gradle plugin resolution failed (attempt $attempt of 3); retrying in ${delay}s"
+              sleep "$delay"
+            fi
+          done
+          echo "::error::Gradle plugin resolution failed after 3 attempts"
+          exit 1
+
+      # --- rust: same governed toolchain as android-ci.yml ---
+      - name: Install governed Rust
+        if: ${{ matrix.language == 'rust' }}
+        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master 2026-08-05 (no version tags)
+        with:
+          toolchain: 1.97.1
+
+      # Fetch Swift packages and run their manifests before CodeQL starts
+      # tracing: under the tracer SwiftPM's sandboxed manifest loader fails
+      # with "Bad CPU type in executable" (run 47875419443). The builds below
+      # then reuse these checkouts and do not resolve again.
+      - name: Resolve Swift packages
+        if: ${{ matrix.language == 'swift' }}
+        run: |
+          set -o pipefail
+          for scheme in Voxboard 'Voxboard Mac' 'Voxboard Watch'; do
+            xcodebuild -resolvePackageDependencies \
+              -project Voxboard.xcodeproj \
+              -scheme "$scheme" \
+              -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
+              -onlyUsePackageVersionsFromResolvedFile \
+              -IDEPackageSupportDisableManifestSandbox=YES
+          done
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+
+      # The build commands of apple-ci.yml's macos-build and watch-build
+      # jobs, and an iOS Simulator build of the app that ios-tests tests.
+      - name: Build iOS app
+        if: ${{ matrix.language == 'swift' }}
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Voxboard.xcodeproj \
+            -scheme Voxboard \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/Voxboard-iOS" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
+            -disableAutomaticPackageResolution \
+            -onlyUsePackageVersionsFromResolvedFile \
+            -IDEPackageSupportDisableManifestSandbox=YES \
+            -IDEPackageSupportDisablePluginExecutionSandbox=YES \
+            -skipPackagePluginValidation -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY='' \
+            DEVELOPMENT_TEAM=''
+      - name: Build macOS app
+        if: ${{ matrix.language == 'swift' }}
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Voxboard.xcodeproj \
+            -scheme 'Voxboard Mac' \
+            -configuration Debug \
+            -destination 'platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/Voxboard-macOS" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
+            -disableAutomaticPackageResolution \
+            -onlyUsePackageVersionsFromResolvedFile \
+            -IDEPackageSupportDisableManifestSandbox=YES \
+            -IDEPackageSupportDisablePluginExecutionSandbox=YES \
+            -skipPackagePluginValidation -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY='' \
+            DEVELOPMENT_TEAM=''
+      - name: Build Watch app and widget
+        if: ${{ matrix.language == 'swift' }}
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Voxboard.xcodeproj \
+            -scheme 'Voxboard Watch' \
+            -configuration Debug \
+            -destination 'generic/platform=watchOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/Voxboard-Watch" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
+            -disableAutomaticPackageResolution \
+            -onlyUsePackageVersionsFromResolvedFile \
+            -IDEPackageSupportDisableManifestSandbox=YES \
+            -IDEPackageSupportDisablePluginExecutionSandbox=YES \
+            -skipPackagePluginValidation -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY='' \
+            DEVELOPMENT_TEAM=''
+
+      - name: Compile debug Android sources
+        if: ${{ matrix.language == 'java-kotlin' }}
+        run: |
+          # Every Kotlin/Java compile must really run under CodeQL's tracer:
+          # no build cache (setup-java restores ~/.gradle), no daemon, and the
+          # Kotlin compiler in process. Dependency locking and verification
+          # metadata apply as in android-ci.yml.
+          ./apps/android/gradlew -p apps/android \
+            --no-daemon --no-build-cache --no-configuration-cache --rerun-tasks \
+            -Pkotlin.compiler.execution.strategy=in-process \
+            compileDebugKotlin compileDebugJavaWithJavac
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:${{ matrix.language }}
+
+  report-nightly:
+    needs: [analyze-pr, analyze-nightly]
+    if: ${{ always() && github.event_name == 'schedule' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Open or update the ci-nightly issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULTS: ${{ toJSON(needs) }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: scripts/ci/report-nightly-failure.sh "$GITHUB_WORKFLOW" "$RUN_URL" "$RESULTS"
