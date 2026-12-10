@@ -1,0 +1,89 @@
+# #459: Thumb layout, rail on the left, landscape: the bottom bar stays on
+# screen with Speak, Record new and "•••" fully visible, nothing pushed off
+# the right edge.
+#
+# Prerequisites: iOS simulator (iPhone) with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed. A fresh install's microphone prompt is
+#   answered by a coordinate tap and a relaunch. `-VoxScreenshotReset` starts
+#   from a clean state and `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault, so no
+#   onboarding, folder picker or personal data is involved.
+# Side effects: one more "Project sync" entry in the demo vault per run. No
+#   recording is started: Speak is only checked, never tapped.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch; a fresh install asks for the microphone, which the runner
+      cannot see, so tap Allow by coordinate and launch again
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - left
+  - wait: 4000
+  # System alert's Allow button; with the permission already answered this
+  # lands on the note and the relaunch below resets it.
+  - tap:
+      x: 0.684
+      y: 0.656
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - left
+  - echo: Tap into the note, then rotate to landscape
+  - tap:
+      id: quick_capture_text
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 5000
+  - tool: rotate
+    args:
+      orientation: LandscapeLeft
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_speak_record_new_note
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 5000
+  - echo: Back to portrait (restore state)
+  - tool: rotate
+    args:
+      orientation: Portrait
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 10000
