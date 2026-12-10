@@ -76,17 +76,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          # Reuse ~/.gradle between runs: cold runs hit the Gradle Plugin Portal
-          # on every build and failed when it did not answer. Dependency
-          # verification still checks every artifact read from the cache.
-          cache: gradle
-          cache-dependency-path: |
-            apps/android/**/*.gradle*
-            apps/android/**/gradle-wrapper.properties
-            apps/android/**/gradle.lockfile
-            apps/android/settings-gradle.lockfile
-            apps/android/gradle/libs.versions.toml
-            apps/android/gradle/verification-metadata.xml
+      - name: Restore the Gradle cache (closest main cache when the build files changed)
+        # setup-java's `cache: gradle` restored only an exact key, so every PR that edits a build file
+        # (Play version bumps, Dependabot) resolved plugins cold from the Gradle Plugin Portal, which
+        # intermittently fails to serve kotlin-dsl (5 of 60 android-ci runs, 2026-12-03..10). restore-keys
+        # falls back to the newest main cache; dependency verification still checks every artifact read.
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/android/**/*.gradle*', 'apps/android/**/gradle-wrapper.properties', 'apps/android/**/gradle.lockfile', 'apps/android/settings-gradle.lockfile', 'apps/android/gradle/libs.versions.toml', 'apps/android/gradle/verification-metadata.xml') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+            setup-java-${{ runner.os }}-x64-gradle-
       - name: Install exact governed Rust and Android targets
         uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master 2026-08-05 (no version tags)
         with:
@@ -127,10 +130,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # Every run resolves plugins cold from the Gradle Plugin Portal (no Gradle cache),
-          # and the portal intermittently fails to serve org.gradle.kotlin.kotlin-dsl for
-          # build-logic ("Plugin ... was not found"); a re-run always succeeded. Retry this
-          # first resolution with backoff; later Gradle steps reuse ~/.gradle from this job.
+          # With a cold cache, plugins come from the Gradle Plugin Portal, which intermittently
+          # fails to serve org.gradle.kotlin.kotlin-dsl for build-logic ("Plugin ... was not
+          # found"). The cache step above makes that rare; retry the first resolution anyway.
           for attempt in 1 2 3; do
             if ./apps/android/gradlew -p apps/android help; then
               exit 0
