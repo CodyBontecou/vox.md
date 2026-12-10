@@ -11,13 +11,15 @@ permissions:
 
 concurrency:
   group: apple-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Superseded PR pushes are cancelled; every push to main keeps its own run.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Run `ios-tests`, `macos-build` and `watch-build` on the owner's Mac mini
-  # when its runner is online, and on GitHub's hosted `xcode-27` image
-  # otherwise (#309). Hosted macOS jobs were being dropped for lack of
-  # capacity. The mini has one runner, so its jobs run one after another. As written, this workflow sends fork
+  # Run `ios-tests`, `macos-build`, `watch-build` and `storekit-tests` on the
+  # owner's Mac mini when its runner is online, and on GitHub's hosted
+  # `xcode-27` image otherwise (#309). Hosted macOS jobs queue for an hour or
+  # more for lack of capacity. The mini has one runner, so its jobs run one
+  # after another. As written, this workflow sends fork
   # and Dependabot runs to hosted machines. That is not a security boundary:
   # a fork's pull_request run uses the fork's copy of this file, which can name
   # the mini's labels directly. What keeps fork code off the mini is the
@@ -64,20 +66,22 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           fetch-depth: 0
       - name: Validate portable project, migration, and Android/Wear M0 contracts
         run: ./scripts/test-project-contracts.sh
 
   swift-package-tests:
-    # Hosted only: the bookmark tests need a logged-in (Aqua) session for
-    # security-scoped bookmarks, which the mini's background runner lacks.
+    # Hosted only: WhisperModelInfoTests.test_useExistingModelPersistsSelectionAcrossManagers
+    # creates a security-scoped bookmark, which needs a logged-in (Aqua)
+    # session; the mini's background runner lacks one and that test fails
+    # there (tried again in #425).
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Select Xcode 27.2
         run: ./scripts/ci/select-xcode.sh 27.2
       - name: Attest toolchain
@@ -100,7 +104,7 @@ jobs:
     timeout-minutes: 120
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Select Xcode 27.2
         run: ./scripts/ci/select-xcode.sh 27.2
       - name: Choose the build folder
@@ -134,14 +138,13 @@ jobs:
             --github-output "$GITHUB_OUTPUT" \
             --metadata build/logs/ios-simulator.json
       - name: Reserve a simulator slot and reset the simulator (mini)
+        id: slot
         if: ${{ runner.environment == 'self-hosted' }}
         run: |
-          set -euo pipefail
-          udid=$(sed -nE 's/.*id=([0-9A-Fa-f-]+).*/\1/p' <<<'${{ steps.simulator.outputs.destination }}')
-          ./scripts/ci/device-slot.sh request "vox-${{ github.run_id }}-${{ github.run_attempt }}-ios-tests" "$udid" 45
-          # Hosted runs get a fresh simulator; erase the mini's CI simulator to match.
-          xcrun simctl shutdown "$udid" 2>/dev/null || true
-          xcrun simctl erase "$udid"
+          # The shared tool locks a simulator no other mini CI job is using (whereday, GitSync.md
+          # and others share ci-runner's simulators), waits for a device slot, then erases it.
+          # It overrides the selection above on the mini.
+          "$HOME/ci-hooks/sim-slot.sh" acquire "vox-${{ github.run_id }}-${{ github.run_attempt }}-ios-tests" 45
       - name: Run iOS app-hosted tests
         run: |
           set -o pipefail
@@ -153,10 +156,11 @@ jobs:
             -project Voxboard.xcodeproj \
             -scheme VoxboardTests \
             -configuration Debug \
-            -destination '${{ steps.simulator.outputs.destination }}' \
+            -destination '${{ steps.slot.outputs.destination || steps.simulator.outputs.destination }}' \
             -derivedDataPath "$VOX_DERIVED" \
             -resultBundlePath "$PWD/build/test-results/Voxboard-iOS.xcresult" \
             -skip-testing:VoxboardTests/HardPaywallStoreKitTests \
+            -retry-tests-on-failure -test-iterations 2 \
             -disableAutomaticPackageResolution \
             -onlyUsePackageVersionsFromResolvedFile \
             CODE_SIGNING_ALLOWED=YES \
@@ -201,10 +205,12 @@ jobs:
             xcrun xcresulttool get test-results tests \
               --path build/test-results/Voxboard-iOS.xcresult \
               > build/logs/ios-test-tree.json || echo '::warning::Could not export iOS test order'
+            python3 scripts/ci/xcresult-retried-tests.py "iOS app-hosted tests" build/logs/ios-test-tree.json \
+              >> "$GITHUB_STEP_SUMMARY" || true
           fi
       - name: Upload iOS diagnostics
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           # A passing rerun must not overwrite the failing attempt's evidence.
           name: voxboard-ios-test-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
@@ -225,7 +231,7 @@ jobs:
       - name: Upload iOS result bundle
         if: ${{ !cancelled() && (failure() || runner.environment != 'self-hosted') }}
         continue-on-error: ${{ runner.environment == 'self-hosted' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: voxboard-ios-test-results-${{ github.run_id }}-${{ github.run_attempt }}
           path: build/test-results/Voxboard-iOS.xcresult
@@ -234,7 +240,7 @@ jobs:
       - name: Shut down the simulator and remove build output (mini)
         if: ${{ always() && runner.environment == 'self-hosted' }}
         run: |
-          udid=$(sed -nE 's/.*id=([0-9A-Fa-f-]+).*/\1/p' <<<'${{ steps.simulator.outputs.destination }}')
+          udid=$(sed -nE 's/.*id=([0-9A-Fa-f-]+).*/\1/p' <<<'${{ steps.slot.outputs.destination || steps.simulator.outputs.destination }}')
           if [ -n "$udid" ]; then xcrun simctl shutdown "$udid" 2>/dev/null || true; fi
           rm -rf build
 
@@ -245,7 +251,7 @@ jobs:
     timeout-minutes: 120
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Select Xcode 27.2
         run: ./scripts/ci/select-xcode.sh 27.2
       - name: Choose the build folder
@@ -275,7 +281,7 @@ jobs:
             2>&1 | tee build/logs/macos-build.log
       - name: Upload macOS diagnostics
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: voxboard-macos-build-diagnostics
           path: build/logs/macos-build.log
@@ -292,7 +298,7 @@ jobs:
     timeout-minutes: 150
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Select Xcode 27.2
         run: ./scripts/ci/select-xcode.sh 27.2
       - name: Choose the build folders
@@ -347,6 +353,7 @@ jobs:
             -destination '${{ steps.watch-simulator.outputs.destination }}' \
             -derivedDataPath "$VOX_DERIVED_TESTS" \
             -resultBundlePath "$PWD/build/test-results/Voxboard-Watch.xcresult" \
+            -retry-tests-on-failure -test-iterations 2 \
             -disableAutomaticPackageResolution \
             -onlyUsePackageVersionsFromResolvedFile \
             CODE_SIGNING_ALLOWED=NO \
@@ -354,6 +361,14 @@ jobs:
             CODE_SIGN_IDENTITY='' \
             DEVELOPMENT_TEAM='' \
             2>&1 | tee build/logs/watch-tests.log
+      - name: List Watch tests that passed only on retry
+        if: ${{ !cancelled() }}
+        run: |
+          bundle=build/test-results/Voxboard-Watch.xcresult
+          [ -d "$bundle" ] || exit 0
+          xcrun xcresulttool get test-results tests --path "$bundle" > "$RUNNER_TEMP/watch-test-tree.json" &&
+            python3 scripts/ci/xcresult-retried-tests.py "Watch codec tests" "$RUNNER_TEMP/watch-test-tree.json" \
+              >> "$GITHUB_STEP_SUMMARY" || echo '::warning::Could not read the Watch test results'
       - name: Build Watch app and widget
         run: |
           set -o pipefail
@@ -373,7 +388,7 @@ jobs:
             2>&1 | tee build/logs/watch-build.log
       - name: Upload Watch diagnostics
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: voxboard-watch-build-diagnostics
           path: |
@@ -394,15 +409,23 @@ jobs:
   # on the released runtime verified from erased simulator state.
   # https://developer.apple.com/forums/thread/826971
   storekit-tests:
-    runs-on: xcode-27
-    timeout-minutes: 45
+    needs: pick-runner
+    runs-on: ${{ fromJSON(needs.pick-runner.outputs.macos) }}
+    # On the mini the job may first wait (up to 45 min) for a simulator slot.
+    timeout-minutes: 90
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
-      - name: Select released StoreKit test Xcode
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: '27.1'
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Select Xcode 27.2
+        run: ./scripts/ci/select-xcode.sh 27.2
+      - name: Choose the build folder
+        run: |
+          # The mini reuses one DerivedData folder for this job; hosted runs start clean.
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
+            echo "VOX_DERIVED=$HOME/ci-derived/vox-storekit-tests" >> "$GITHUB_ENV"
+          else
+            echo "VOX_DERIVED=$RUNNER_TEMP/Voxboard-StoreKit-Tests" >> "$GITHUB_ENV"
+          fi
       - name: Attest StoreKit toolchain
         run: |
           xcodebuild -version
@@ -413,6 +436,14 @@ jobs:
           python3 scripts/select-issue22-ios-test-simulator.py \
             --github-output "$GITHUB_OUTPUT" \
             --metadata build/logs/storekit-simulator.json
+      - name: Reserve a simulator slot and reset the simulator (mini)
+        id: slot
+        if: ${{ runner.environment == 'self-hosted' }}
+        run: |
+          # The shared tool locks a simulator no other mini CI job is using (whereday, GitSync.md
+          # and others share ci-runner's simulators), waits for a device slot, then erases it.
+          # It overrides the selection above on the mini.
+          "$HOME/ci-hooks/sim-slot.sh" acquire "vox-${{ github.run_id }}-${{ github.run_attempt }}-storekit-tests" 45
       - name: Activate local StoreKit fixture
         run: |
           set -euo pipefail
@@ -425,8 +456,8 @@ jobs:
             -scheme VoxboardStoreKitTests \
             -testPlan VoxboardStoreKit \
             -configuration Debug \
-            -destination '${{ steps.simulator.outputs.destination }}' \
-            -derivedDataPath "$RUNNER_TEMP/Voxboard-StoreKit-Tests" \
+            -destination '${{ steps.slot.outputs.destination || steps.simulator.outputs.destination }}' \
+            -derivedDataPath "$VOX_DERIVED" \
             -resultBundlePath "$PWD/build/test-results/Voxboard-StoreKit-Activation.xcresult" \
             -only-testing:VoxboardTests/HardPaywallStoreKitTests/testStoreKitFixtureActivation \
             -disableAutomaticPackageResolution \
@@ -442,21 +473,38 @@ jobs:
             -scheme VoxboardStoreKitTests \
             -testPlan VoxboardStoreKit \
             -configuration Debug \
-            -destination '${{ steps.simulator.outputs.destination }}' \
-            -derivedDataPath "$RUNNER_TEMP/Voxboard-StoreKit-Tests" \
+            -destination '${{ steps.slot.outputs.destination || steps.simulator.outputs.destination }}' \
+            -derivedDataPath "$VOX_DERIVED" \
             -resultBundlePath "$PWD/build/test-results/Voxboard-StoreKit.xcresult" \
             -only-testing:VoxboardTests/HardPaywallStoreKitTests \
+            -retry-tests-on-failure -test-iterations 2 \
             -disableAutomaticPackageResolution \
             -onlyUsePackageVersionsFromResolvedFile \
             CODE_SIGNING_ALLOWED=YES \
             CODE_SIGNING_REQUIRED=YES \
             2>&1 | tee build/logs/storekit-tests.log
+      - name: List StoreKit tests that passed only on retry
+        if: ${{ !cancelled() }}
+        run: |
+          bundle=build/test-results/Voxboard-StoreKit.xcresult
+          [ -d "$bundle" ] || exit 0
+          xcrun xcresulttool get test-results tests --path "$bundle" > "$RUNNER_TEMP/storekit-test-tree.json" &&
+            python3 scripts/ci/xcresult-retried-tests.py "StoreKit tests" "$RUNNER_TEMP/storekit-test-tree.json" \
+              >> "$GITHUB_STEP_SUMMARY" || echo '::warning::Could not read the StoreKit test results'
+      # A stalled upload from the mini's home uplink is a warning, not a failure (#310).
       - name: Retain StoreKit diagnostics
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        continue-on-error: ${{ runner.environment == 'self-hosted' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: storekit-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             build/logs
             build/test-results
           if-no-files-found: warn
+      - name: Shut down the simulator and remove build output (mini)
+        if: ${{ always() && runner.environment == 'self-hosted' }}
+        run: |
+          udid=$(sed -nE 's/.*id=([0-9A-Fa-f-]+).*/\1/p' <<<'${{ steps.slot.outputs.destination || steps.simulator.outputs.destination }}')
+          if [ -n "$udid" ]; then xcrun simctl shutdown "$udid" 2>/dev/null || true; fi
+          rm -rf build

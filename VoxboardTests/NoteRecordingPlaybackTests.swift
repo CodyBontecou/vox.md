@@ -138,7 +138,9 @@ final class NoteRecordingPlaybackTests: XCTestCase {
         let url = try makeTone(seconds: 3)
         let player = NoteRecordingPlayer()
         XCTAssertTrue(player.play([url]))
-        try waitUntil { player.currentTime > 0.3 }
+        // A cold hosted CI simulator can take several seconds to start audio
+        // output (Apple CI run 47735020520 timed out at 5 s).
+        try waitUntil(timeout: 20) { player.currentTime > 0.3 }
         XCTAssertTrue(player.toggle(urls: []), "Pause")
         XCTAssertFalse(player.isPlaying)
         XCTAssertTrue(player.hasSession, "paused, not stopped")
@@ -184,10 +186,17 @@ final class NoteRecordingPlaybackTests: XCTestCase {
         return url
     }
 
+    private struct TimedOut: Error {}
+
+    /// Throws on timeout so the test stops there instead of piling up
+    /// follow-on failures that hide the real cause.
     private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) throws {
         let deadline = Date().addingTimeInterval(timeout)
         while !condition() {
-            guard Date() < deadline else { return XCTFail("timed out") }
+            guard Date() < deadline else {
+                XCTFail("timed out")
+                throw TimedOut()
+            }
             RunLoop.main.run(until: Date().addingTimeInterval(0.05))
         }
     }
