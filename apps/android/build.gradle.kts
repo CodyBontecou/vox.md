@@ -238,3 +238,5 @@ tasks.register<Exec>("physicalCaptureReadiness") {
     description = "Requires the complete Pixel/Samsung and Drive/OneDrive hardware qualification matrix."
     commandLine("python3", "scripts/validate-physical-capture.py", "--require-complete")
 }
+
+// TEMP cache-fallback probe for PR #479; reverted before merge.
