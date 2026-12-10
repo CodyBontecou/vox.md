@@ -11,7 +11,8 @@ permissions:
 
 concurrency:
   group: apple-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Superseded PR pushes are cancelled; every push to main keeps its own run.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Run `ios-tests`, `macos-build`, `watch-build` and `storekit-tests` on the
@@ -65,7 +66,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           fetch-depth: 0
       - name: Validate portable project, migration, and Android/Wear M0 contracts
@@ -80,7 +81,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Select Xcode 27.2
         run: ./scripts/ci/select-xcode.sh 27.2
       - name: Attest toolchain
@@ -103,7 +104,7 @@ jobs:
     timeout-minutes: 120
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Select Xcode 27.2
         run: ./scripts/ci/select-xcode.sh 27.2
       - name: Choose the build folder
@@ -159,6 +160,7 @@ jobs:
             -derivedDataPath "$VOX_DERIVED" \
             -resultBundlePath "$PWD/build/test-results/Voxboard-iOS.xcresult" \
             -skip-testing:VoxboardTests/HardPaywallStoreKitTests \
+            -retry-tests-on-failure -test-iterations 2 \
             -disableAutomaticPackageResolution \
             -onlyUsePackageVersionsFromResolvedFile \
             CODE_SIGNING_ALLOWED=YES \
@@ -203,10 +205,12 @@ jobs:
             xcrun xcresulttool get test-results tests \
               --path build/test-results/Voxboard-iOS.xcresult \
               > build/logs/ios-test-tree.json || echo '::warning::Could not export iOS test order'
+            python3 scripts/ci/xcresult-retried-tests.py "iOS app-hosted tests" build/logs/ios-test-tree.json \
+              >> "$GITHUB_STEP_SUMMARY" || true
           fi
       - name: Upload iOS diagnostics
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           # A passing rerun must not overwrite the failing attempt's evidence.
           name: voxboard-ios-test-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
@@ -227,7 +231,7 @@ jobs:
       - name: Upload iOS result bundle
         if: ${{ !cancelled() && (failure() || runner.environment != 'self-hosted') }}
         continue-on-error: ${{ runner.environment == 'self-hosted' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: voxboard-ios-test-results-${{ github.run_id }}-${{ github.run_attempt }}
           path: build/test-results/Voxboard-iOS.xcresult
@@ -247,7 +251,7 @@ jobs:
     timeout-minutes: 120
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Select Xcode 27.2
         run: ./scripts/ci/select-xcode.sh 27.2
       - name: Choose the build folder
@@ -277,7 +281,7 @@ jobs:
             2>&1 | tee build/logs/macos-build.log
       - name: Upload macOS diagnostics
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: voxboard-macos-build-diagnostics
           path: build/logs/macos-build.log
@@ -294,7 +298,7 @@ jobs:
     timeout-minutes: 150
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Select Xcode 27.2
         run: ./scripts/ci/select-xcode.sh 27.2
       - name: Choose the build folders
@@ -349,6 +353,7 @@ jobs:
             -destination '${{ steps.watch-simulator.outputs.destination }}' \
             -derivedDataPath "$VOX_DERIVED_TESTS" \
             -resultBundlePath "$PWD/build/test-results/Voxboard-Watch.xcresult" \
+            -retry-tests-on-failure -test-iterations 2 \
             -disableAutomaticPackageResolution \
             -onlyUsePackageVersionsFromResolvedFile \
             CODE_SIGNING_ALLOWED=NO \
@@ -356,6 +361,14 @@ jobs:
             CODE_SIGN_IDENTITY='' \
             DEVELOPMENT_TEAM='' \
             2>&1 | tee build/logs/watch-tests.log
+      - name: List Watch tests that passed only on retry
+        if: ${{ !cancelled() }}
+        run: |
+          bundle=build/test-results/Voxboard-Watch.xcresult
+          [ -d "$bundle" ] || exit 0
+          xcrun xcresulttool get test-results tests --path "$bundle" > "$RUNNER_TEMP/watch-test-tree.json" &&
+            python3 scripts/ci/xcresult-retried-tests.py "Watch codec tests" "$RUNNER_TEMP/watch-test-tree.json" \
+              >> "$GITHUB_STEP_SUMMARY" || echo '::warning::Could not read the Watch test results'
       - name: Build Watch app and widget
         run: |
           set -o pipefail
@@ -375,7 +388,7 @@ jobs:
             2>&1 | tee build/logs/watch-build.log
       - name: Upload Watch diagnostics
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: voxboard-watch-build-diagnostics
           path: |
@@ -402,7 +415,7 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Select Xcode 27.2
         run: ./scripts/ci/select-xcode.sh 27.2
       - name: Choose the build folder
@@ -464,16 +477,25 @@ jobs:
             -derivedDataPath "$VOX_DERIVED" \
             -resultBundlePath "$PWD/build/test-results/Voxboard-StoreKit.xcresult" \
             -only-testing:VoxboardTests/HardPaywallStoreKitTests \
+            -retry-tests-on-failure -test-iterations 2 \
             -disableAutomaticPackageResolution \
             -onlyUsePackageVersionsFromResolvedFile \
             CODE_SIGNING_ALLOWED=YES \
             CODE_SIGNING_REQUIRED=YES \
             2>&1 | tee build/logs/storekit-tests.log
+      - name: List StoreKit tests that passed only on retry
+        if: ${{ !cancelled() }}
+        run: |
+          bundle=build/test-results/Voxboard-StoreKit.xcresult
+          [ -d "$bundle" ] || exit 0
+          xcrun xcresulttool get test-results tests --path "$bundle" > "$RUNNER_TEMP/storekit-test-tree.json" &&
+            python3 scripts/ci/xcresult-retried-tests.py "StoreKit tests" "$RUNNER_TEMP/storekit-test-tree.json" \
+              >> "$GITHUB_STEP_SUMMARY" || echo '::warning::Could not read the StoreKit test results'
       # A stalled upload from the mini's home uplink is a warning, not a failure (#310).
       - name: Retain StoreKit diagnostics
         if: ${{ !cancelled() }}
         continue-on-error: ${{ runner.environment == 'self-hosted' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: storekit-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: |

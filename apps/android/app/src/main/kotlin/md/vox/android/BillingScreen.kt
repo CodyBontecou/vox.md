@@ -101,6 +101,7 @@ internal fun UpgradeScreen(
     var selectedName by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = plans.firstOrNull { it.plan.name == selectedName } ?: plans.firstOrNull()
     val trialPlan = plans.firstOrNull { it.plan == VoxPlan.YEARLY && it.hasFreeTrial } ?: plans.firstOrNull { it.hasFreeTrial }
+    val quickChoices = paywallQuickChoices(plans)
     Scaffold(
         containerColor = c.bg,
         topBar = { VoxTopBar(voxUiText("Vox.md Unlimited"), navigateBack) },
@@ -121,6 +122,26 @@ internal fun UpgradeScreen(
                 PaywallPageDots(current = pager.currentPage, count = pager.pageCount)
                 billingMessage(billingState)?.let { message ->
                     BillingNotice(message.localized(), billingNoticeStatus(billingState))
+                }
+                // Yearly (with its trial) and Lifetime beside the purchase button before the
+                // plans page, so Lifetime can be bought without a trial or "See all plans".
+                if (pager.currentPage != pager.pageCount - 1 && quickChoices.isNotEmpty() && !billingState.hasUnlimitedAccess) {
+                    val choiceLabel = voxString("Choose your plan")
+                    Column(
+                        Modifier.fillMaxWidth().selectableGroup().semantics { contentDescription = choiceLabel },
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        quickChoices.forEach { option ->
+                            PaywallPlanRow(
+                                option = option,
+                                selected = option == selected,
+                                savingsPercent = null,
+                                enabled = !billingState.isPurchasing,
+                                onSelect = { selectedName = option.plan.name },
+                                tagPrefix = "choice",
+                            )
+                        }
+                    }
                 }
                 if (!billingState.ownsLifetime && selected != null) {
                     Text(
@@ -222,7 +243,7 @@ internal fun UpgradeScreen(
                         )
                     }
                     1 -> {
-                        if (trialPlan != null && !billingState.hasUnlimitedAccess) {
+                        if (trialPlan != null && selected?.plan != VoxPlan.LIFETIME && !billingState.hasUnlimitedAccess) {
                             PaywallTrialTimeline(trialPlan, nowEpochMillis ?: System.currentTimeMillis())
                         }
                         if (!billingState.hasUnlimitedAccess) {
@@ -316,6 +337,16 @@ internal fun UpgradeScreen(
 @Composable
 private fun periodWord(option: VoxPlanOption): String =
     voxString(if (option.plan == VoxPlan.WEEKLY) "per week" else "per year")
+
+/**
+ * The two plans offered beside the purchase button before the plans page: Yearly, then
+ * Lifetime. Empty unless Play priced both, so the footer never offers half a choice.
+ */
+internal fun paywallQuickChoices(plans: List<VoxPlanOption>): List<VoxPlanOption> {
+    val yearly = plans.firstOrNull { it.plan == VoxPlan.YEARLY } ?: return emptyList()
+    val lifetime = plans.firstOrNull { it.plan == VoxPlan.LIFETIME } ?: return emptyList()
+    return listOf(yearly, lifetime)
+}
 
 /** Footer line under the page dots for the selected plan, priced from Play. */
 @Composable
@@ -498,6 +529,7 @@ private fun PaywallPlanRow(
     savingsPercent: Int?,
     enabled: Boolean,
     onSelect: () -> Unit,
+    tagPrefix: String = "plan",
 ) {
     val c = Signal.colors
     val shape = RoundedCornerShape(20.dp)
@@ -521,7 +553,7 @@ private fun PaywallPlanRow(
             .border(if (selected) 2.dp else 1.dp, if (selected) c.accent else c.border, shape)
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect)
             .padding(horizontal = 16.dp, vertical = 12.dp)
-            .testTag("plan-${option.plan.name.lowercase()}"),
+            .testTag("$tagPrefix-${option.plan.name.lowercase()}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {

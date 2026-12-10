@@ -12,16 +12,10 @@ on:
       - 'Packages/vox-core-rust/**'
       - 'toolchains/android-wear-shared-core*'
       - 'scripts/test-project-contracts.sh'
+  # No `paths:` on pull_request: a required check from a workflow that never
+  # starts would block the merge forever. The `changes` job filters instead,
+  # and `android-gate` always reports.
   pull_request:
-    paths:
-      - '.github/workflows/android-ci.yml'
-      - 'apps/android/**'
-      - 'evaluations/local-intelligence/**'
-      - 'artifacts/android-release/vox-android-sbom.cdx.json'
-      - 'Packages/contracts/**'
-      - 'Packages/vox-core-rust/**'
-      - 'toolchains/android-wear-shared-core*'
-      - 'scripts/test-project-contracts.sh'
   workflow_dispatch:
 
 permissions:
@@ -29,10 +23,40 @@ permissions:
 
 concurrency:
   group: android-foundation-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Superseded PR pushes are cancelled; every push to main keeps its own run.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      android: ${{ steps.filter.outputs.android }}
+    steps:
+      - name: Detect Android-relevant changes
+        id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            android:
+              - '.github/workflows/android-ci.yml'
+              - 'apps/android/**'
+              - 'evaluations/local-intelligence/**'
+              - 'artifacts/android-release/vox-android-sbom.cdx.json'
+              - 'Packages/contracts/**'
+              - 'Packages/vox-core-rust/**'
+              - 'toolchains/android-wear-shared-core*'
+              - 'scripts/test-project-contracts.sh'
+
   build:
+    needs: changes
+    # Pushes and manual runs always build; pull requests only when they touch
+    # Android inputs. A skipped build counts as passing in `android-gate`.
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.android == 'true') }}
     # ubuntu-24.04 is an observed hosted base image, not a bit-pinned toolchain or evidence claim.
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -52,8 +76,21 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Restore the Gradle cache (closest main cache when the build files changed)
+        # setup-java's `cache: gradle` restored only an exact key, so every PR that edits a build file
+        # (Play version bumps, Dependabot) resolved plugins cold from the Gradle Plugin Portal, which
+        # intermittently fails to serve kotlin-dsl (5 of 60 android-ci runs, 2026-12-03..10). restore-keys
+        # falls back to the newest main cache; dependency verification still checks every artifact read.
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/android/**/*.gradle*', 'apps/android/**/gradle-wrapper.properties', 'apps/android/**/gradle.lockfile', 'apps/android/settings-gradle.lockfile', 'apps/android/gradle/libs.versions.toml', 'apps/android/gradle/verification-metadata.xml') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
       - name: Install exact governed Rust and Android targets
-        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master 2026-08-05 (no version tags)
         with:
           toolchain: 1.97.1
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android
@@ -92,10 +129,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # Every run resolves plugins cold from the Gradle Plugin Portal (no Gradle cache),
-          # and the portal intermittently fails to serve org.gradle.kotlin.kotlin-dsl for
-          # build-logic ("Plugin ... was not found"); a re-run always succeeded. Retry this
-          # first resolution with backoff; later Gradle steps reuse ~/.gradle from this job.
+          # With a cold cache, plugins come from the Gradle Plugin Portal, which intermittently
+          # fails to serve org.gradle.kotlin.kotlin-dsl for build-logic ("Plugin ... was not
+          # found"). The cache step above makes that rare; retry the first resolution anyway.
           for attempt in 1 2 3; do
             if ./apps/android/gradlew -p apps/android help; then
               exit 0
@@ -128,3 +164,18 @@ jobs:
             :app:validateDebugArtifacts \
             :wear:validateWearDebugArtifacts \
             releaseReadiness
+
+  # The single required check for this workflow. It always reports, so
+  # branch protection can require it even when `build` is skipped.
+  android-gate:
+    needs: [changes, build]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fail if any Android job failed or was cancelled
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e 'all(.[]; .result == "success" or .result == "skipped")' > /dev/null
