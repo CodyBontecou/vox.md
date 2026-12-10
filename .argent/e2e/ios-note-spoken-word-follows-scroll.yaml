@@ -1,0 +1,130 @@
+# Issue #347: the pill follows the spoken word when it scrolls off screen, and
+# typing in the note does not fight the auto-scroll. Plays the seeded note
+# until word 40 (about 1100 pt down, off the first screen) is lit and its pill
+# is on screen, then taps into the note: with the writer editing, the pill is
+# left to move off screen while playback goes on.
+#
+# Prerequisites: iOS simulator (iPhone 17) with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed. `-VoxAdaptiveSeedDemo` creates the local
+#   "Vox Notes" demo vault; `-VoxDebugSeedSpokenNote` writes "Spoken memo.md"
+#   there: a transcript of 100 equal-length words (n0001 to n0100, two to a
+#   line) above a 60 s recording that is tone 0-8 s, silent 8-38 s and tone
+#   38-60 s, and opens it. `-VoxScreenshotUnlocked` gives access.
+# Selectors: the pill is not in the accessibility tree, so a DEBUG-only
+#   invisible probe (capture_spoken_word) reads "<word>|on/off|ok/bad": the
+#   highlighted word, whether its pill is on screen, and whether the lit text
+#   is exactly one seeded word. Play and the editor are documented coordinate
+#   taps (the runner's tree lacks SwiftUI controls, as in
+#   ios-note-recording-play.yaml); the check after each proves it landed.
+# A fresh install's microphone prompt is not in the runner's tree: the test
+#   taps its Allow button by coordinate after the first launch, then relaunches.
+# Layout: classic header and bottom bar (`-capture.layout.thumbRail.v1 NO`).
+# Side effects: rewrites Spoken memo.md and its .wav in the demo vault; plays
+#   a 60 s tone for about 50 s; leaves the editor focused with playback running.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the seeded "Spoken memo". A fresh install asks
+      for the microphone on this first launch, which the runner cannot see, so
+      tap Allow by coordinate and launch again. Expect Play in the bar
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedSpokenNote
+          - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
+  - wait: 4000
+  # The system alert's Allow button: frame (0.510,0.628,0.348,0.055). On a run
+  # with the permission already answered this lands on the note and the relaunch
+  # below resets it.
+  - tap:
+      x: 0.684
+      y: 0.656
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedSpokenNote
+          - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_play_note_recording
+      expectedText: Play this note’s recording
+      timeoutMs: 25000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_spoken_word
+      expectedText: "|off"
+      textMatch: contains
+      timeoutMs: 5000
+  - echo: Let the opened note settle, then tap Play
+  - wait: 2000
+  # Play/Pause (capture_play_note_recording): frame (0.199,0.863,0.129,0.059).
+  - tap:
+      x: 0.264
+      y: 0.893
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_play_note_recording
+      expectedText: Pause recording playback
+      timeoutMs: 10000
+  - echo: Word 40 starts far below the first screen. Expect its pill on screen
+      (the editor scrolled along)
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_spoken_word
+      expectedText: "n0040|on"
+      textMatch: contains
+      pollIntervalMs: 100
+      timeoutMs: 60000
+  - echo: Tap into the note (below the heading, above the keyboard). Expect the
+      keyboard up (Done shown) and playback still going
+  - tap:
+      x: 0.5
+      y: 0.4
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_done_typing
+      timeoutMs: 5000
+  - echo: The words keep moving down while the writer edits. Expect the pill to
+      leave the screen (no auto-scroll while editing) with Pause still shown
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_spoken_word
+      expectedText: "|off"
+      textMatch: contains
+      pollIntervalMs: 100
+      timeoutMs: 15000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_play_note_recording
+      expectedText: "Pause recording playback"
+      textMatch: equals
+      timeoutMs: 2000

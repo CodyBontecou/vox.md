@@ -18,6 +18,8 @@ jobs:
   track-review-state:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # ASC_* and INTERNAL_RELEASE_API_TOKEN live in this environment (main only).
+    environment: app-store
     env:
       ASCV_ID: ${{ github.event.client_payload.appStoreVersionId }}
       REVIEW_STATE: ${{ github.event.client_payload.state }}
