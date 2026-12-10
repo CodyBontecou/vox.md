@@ -56,6 +56,20 @@ struct PaywallView: View {
 
     private var showsCheckout: Bool { !usageTracker.hasFamilyAccess }
 
+    /// Yearly (with its free trial) and Lifetime, shown beside the purchase
+    /// button before the plans page, so Lifetime can be bought without
+    /// starting a trial or paging to "See all plans". Empty for the family
+    /// upgrade (one offer) or while prices are missing.
+    private var quickChoices: [(index: Int, product: VoxboardPurchaseProduct)] {
+        let pairs = offers.enumerated().filter { _, product in
+            product == .individualYearly || product == .familyYearly || !product.isSubscription
+        }.map { (index: $0.offset, product: $0.element) }
+        guard pairs.count == 2, storeManager.isEntitlementStateReady,
+              pairs.allSatisfy({ storeManager.displayPrice(for: $0.product) != nil })
+        else { return [] }
+        return pairs
+    }
+
     var body: some View {
         Group {
             if includesOnboarding && isAccessGate && !introductionCompleted && !usageTracker.hasUnlocked {
@@ -216,6 +230,8 @@ struct PaywallView: View {
     /// The plan the trial timeline describes: the selected plan when it has
     /// an eligible free trial, else the audience's yearly plan.
     private var trialProduct: VoxboardPurchaseProduct? {
+        // Lifetime has no trial: the page then tells what owning it means.
+        guard selectedProduct.isSubscription else { return nil }
         if storeManager.offersFreeTrial(selectedProduct) { return selectedProduct }
         let yearly: VoxboardPurchaseProduct = family ? .familyYearly : .individualYearly
         return offers.contains(yearly) && storeManager.offersFreeTrial(yearly) ? yearly : nil
@@ -490,18 +506,23 @@ struct PaywallView: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    private func planRow(_ product: VoxboardPurchaseProduct, index: Int) -> some View {
+    private func planRow(_ product: VoxboardPurchaseProduct, index: Int, identifierPrefix: String = "paywall.plan") -> some View {
         let selected = product == selectedProduct
+        // At accessibility sizes the row stacks: side by side, the title and its
+        // badge were squeezed into a column a few letters wide.
+        let stacks = dynamicTypeSize.isAccessibilitySize
+        let rowLayout = stacks ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        let titleLayout = stacks ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
         return Button {
             selectedPlanIndex = index
         } label: {
-            HStack(spacing: 12) {
+            rowLayout {
                 Circle()
                     .strokeBorder(selected ? Geist.accent : Geist.Palette.gray600, lineWidth: selected ? 6 : 1.5)
                     .frame(width: 18, height: 18)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 8) {
+                    titleLayout {
                         Text(title(for: product))
                             .font(.custom("Geist-SemiBold", size: 16, relativeTo: .body))
                             .foregroundStyle(Geist.text)
@@ -518,7 +539,7 @@ struct PaywallView: View {
                         .foregroundStyle(Geist.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: 8)
+                if !stacks { Spacer(minLength: 8) }
                 Text(storeManager.displayPrice(for: product) ?? String(localized: "Unavailable"))
                     .font(Geist.mono(size: 15, relativeTo: .body, medium: true))
                     .foregroundStyle(Geist.text)
@@ -538,7 +559,7 @@ struct PaywallView: View {
         .buttonStyle(.plain)
         .disabled(storeManager.isPurchasing || storeManager.isRestoring)
         .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityIdentifier("paywall.plan.\(product.rawValue)")
+        .accessibilityIdentifier("\(identifierPrefix).\(product.rawValue)")
     }
 
     // MARK: - Checkout footer
@@ -563,6 +584,16 @@ struct PaywallView: View {
         let trial = storeManager.offersFreeTrial(product)
         let price = storeManager.displayPrice(for: product)
         return VStack(spacing: 8) {
+            if page != Self.plansPage && !quickChoices.isEmpty {
+                VStack(spacing: 8) {
+                    ForEach(quickChoices, id: \.product.rawValue) { choice in
+                        planRow(choice.product, index: choice.index, identifierPrefix: "paywall.choice")
+                    }
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Choose a plan")
+                .accessibilityIdentifier("paywall.choice")
+            }
             if let price {
                 Text(trial ? String(localized: "7 days free, then \(price) \(product.billingLabel). Auto-renews.")
                      : product.isSubscription ? String(localized: "\(price) \(product.billingLabel). Auto-renews until canceled.")
