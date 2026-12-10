@@ -62,6 +62,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
+import androidx.compose.material.icons.automirrored.outlined.NoteAdd
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.Alarm
@@ -1279,7 +1280,37 @@ internal fun CaptureScreen(
     // Phone route rail (Settings > Capture Bar > Route Rail): tiles on one edge above Speak.
     val railPlacement = CaptureRouteRail.placement()
     val railRoutes = captureRoutePills(state.presetCollection?.activePreset, routePresets)
-    val railShown = showsRouteRail(railPlacement, isPhone = maxWidth < 600.dp && !compactHeight, routeCount = railRoutes.size)
+    val isPhoneWindow = maxWidth < 600.dp && !compactHeight
+    // Thumb layout (iOS #239…#403): routes and actions in one column on the Route Rail
+    // edge, Speak round in the bottom corner, no header. Replaces the classic route rail.
+    val thumb = usesThumbLayout(CaptureThumbLayout.enabled(), isPhone = isPhoneWindow)
+    val thumbSide = railPlacement.thumbSide
+    val buttonLabels = CaptureButtonLabels.settings()
+    val railShown = !thumb && showsRouteRail(railPlacement, isPhone = isPhoneWindow, routeCount = railRoutes.size)
+    val composerHasContent = liveNote.isStarted || editorValue.text.isNotBlank() || capturedURL != null || state.draft.attachments.isNotEmpty()
+    val hideKeyboard: () -> Unit = {
+        focusManager.clearFocus()
+        keyboardController?.hide()
+    }
+    val liveBreadcrumb = liveNoteBreadcrumb(
+        routeDestination?.displayName,
+        liveNote.relativePath ?: LiveNotePlan.plannedPath(activePreset, state.draft.routeOverride),
+        activePreset?.takeIf { !liveNote.isBound && it.placement == CapturePlacementKind.BENEATH_HEADING && it.headingTitle.isNotBlank() && state.draft.routeOverride == null }
+            ?.let { "#".repeat(it.headingLevel.coerceIn(1, 6)) + " " + it.headingTitle },
+    )
+    val liveStatus = when {
+        liveNote.isStarted -> liveNote.status
+        editorValue.text.isNotBlank() -> liveNote.copy(localText = editorValue.text).status
+        else -> LiveNoteStatus.BLANK
+    }
+    // Thumb layout: the screen is the note, so the path line only comes back when it says
+    // something the screen doesn't (iOS `thumbShowsPathLine`, #403).
+    val thumbPathLine: (@Composable () -> Unit)? = if (
+        thumb &&
+        thumbShowsPathLine(liveStatus, isAppending = liveNote.binding?.isAppendTarget == true)
+    ) {
+        { LiveNoteCrumb(breadcrumb = liveBreadcrumb, status = liveStatus, onPathClick = null) }
+    } else null
     Scaffold(
         // While the full-screen live recording covers the composer, the covered
         // composer (and its inline recording card) must not be read, announced or
@@ -1289,17 +1320,8 @@ internal fun CaptureScreen(
         topBar = {
             CaptureFloatingHeader(floatingHeader) {
             CaptureTopControls(
-                liveBreadcrumb = liveNoteBreadcrumb(
-                    routeDestination?.displayName,
-                    liveNote.relativePath ?: LiveNotePlan.plannedPath(activePreset, state.draft.routeOverride),
-                    activePreset?.takeIf { !liveNote.isBound && it.placement == CapturePlacementKind.BENEATH_HEADING && it.headingTitle.isNotBlank() && state.draft.routeOverride == null }
-                        ?.let { "#".repeat(it.headingLevel.coerceIn(1, 6)) + " " + it.headingTitle },
-                ),
-                liveStatus = when {
-                    liveNote.isStarted -> liveNote.status
-                    editorValue.text.isNotBlank() -> liveNote.copy(localText = editorValue.text).status
-                    else -> LiveNoteStatus.BLANK
-                },
+                liveBreadcrumb = liveBreadcrumb,
+                liveStatus = liveStatus,
                 liveRouteEditable = !liveNote.isStarted && !liveNote.isWriting,
                 onBack = onCloseOpenedFile,
                 compactHeight = compactHeight,
@@ -1317,10 +1339,8 @@ internal fun CaptureScreen(
                 openFiles = openFiles,
                 activityBadge = activityBadge,
                 routeRailShown = railShown,
-                hideKeyboard = {
-                    focusManager.clearFocus()
-                    keyboardController?.hide()
-                },
+                hideKeyboard = hideKeyboard,
+                thumbLayout = thumb,
             )
             }
         },
@@ -1329,7 +1349,7 @@ internal fun CaptureScreen(
                 compactHeight = compactHeight,
                 // The route being typed into shows its own quick actions when it has them.
                 captureBar = state.captureBar.forRoute(activePreset?.id),
-                hasContent = liveNote.isStarted || editorValue.text.isNotBlank() || capturedURL != null || state.draft.attachments.isNotEmpty(),
+                hasContent = composerHasContent,
                 isSending = sendingCapture && !liveNote.isStarted,
                 onSubmit = onNewNote,
                 newNoteLabel = voxString(if (liveNote.binding?.isAppendTarget == true && onCloseOpenedFile == null) "Done" else "New"),
@@ -1391,6 +1411,8 @@ internal fun CaptureScreen(
                 setRecordingResult = setVoiceRecordingResult,
                 markRecordingMoment = { insertRecordingLine("⏱ ${formatRecordingElapsed(recordingStatus.elapsedMillis)} ") },
                 addRecordingTask = { insertRecordingLine("- [ ] ") },
+                thumbPathLine = thumbPathLine,
+                thumb = if (thumb) CaptureThumbBar(railIsLeft = thumbSide.isLeft, labels = buttonLabels) else null,
             )
         },
     ) { padding ->
@@ -1419,8 +1441,16 @@ internal fun CaptureScreen(
                 .fillMaxSize()
                 // The rail's side keeps a gutter so text, banners and chips never sit under it.
                 .absolutePadding(
-                    left = if (railShown && railPlacement == CaptureRouteRailPlacement.LEFT) RouteRailGutter else SignalMetrics.PageGutter,
-                    right = if (railShown && railPlacement == CaptureRouteRailPlacement.RIGHT) RouteRailGutter else SignalMetrics.PageGutter,
+                    left = when {
+                        thumb && thumbSide.isLeft -> ThumbRailGutter
+                        railShown && railPlacement == CaptureRouteRailPlacement.LEFT -> RouteRailGutter
+                        else -> SignalMetrics.PageGutter
+                    },
+                    right = when {
+                        thumb && !thumbSide.isLeft -> ThumbRailGutter
+                        railShown && railPlacement == CaptureRouteRailPlacement.RIGHT -> RouteRailGutter
+                        else -> SignalMetrics.PageGutter
+                    },
                 )
                 .padding(top = 4.dp, bottom = 8.dp),
         ) {
@@ -1609,6 +1639,34 @@ internal fun CaptureScreen(
                 modifier = Modifier.align(railPlacement.alignment).padding(top = headerInset).padding(bottom = 4.dp),
             )
         }
+        if (thumb) {
+            CaptureThumbRailContent(
+                isLeft = thumbSide.isLeft,
+                routes = railRoutes,
+                selectedID = state.presetCollection?.activePreset?.id ?: railRoutes.first().id,
+                routesEnabled = canChangeCaptureRoute && !recordingStatus.isActive && !state.isSending && !locationPreflightPending(),
+                selectRoute = { if (!state.isSending && !locationPreflightPending()) onSelectPreset(it) },
+                labels = buttonLabels,
+                isRecording = recordingStatus.isActive,
+                openSettings = {
+                    hideKeyboard()
+                    openSettings()
+                },
+                openActivity = openActivity,
+                activityBadge = activityBadge,
+                openFiles = openFiles,
+                attach = {
+                    hideKeyboard()
+                    showsAttachSheet = true
+                },
+                attachEnabled = !sendingCapture,
+                // Live Notes is always on, so the primary action is New note (or Done).
+                newNote = onNewNote,
+                canStartNewNote = composerHasContent && !(sendingCapture && !liveNote.isStarted),
+                hideKeyboard = hideKeyboard,
+                modifier = Modifier.align(thumbSide.alignment).fillMaxHeight().padding(top = headerInset),
+            )
+        }
         }
     }
     }
@@ -1671,12 +1729,38 @@ internal fun CaptureTopControls(
     openFiles: (() -> Unit)? = null,
     /** The phone route rail is drawn beside Speak; the header then names only the selected route. */
     routeRailShown: Boolean = false,
+    /**
+     * Thumb layout: routes, Files, Activity, Settings and Aa live in the rail, so the
+     * header keeps only the status bar inset, and Back to Files for an opened file.
+     */
+    thumbLayout: Boolean = false,
 ) {
     val routeEditor = rememberCaptureRouteEditorState()
     val c = Signal.colors
     val imeVisible = androidx.compose.foundation.layout.WindowInsets.isImeVisible
     // The selected route always has a pill, even before the collection loads.
     val pills = captureRoutePills(preset, routePresets)
+    if (thumbLayout) {
+        Column(Modifier.fillMaxWidth().statusBarsPadding()) {
+            if (onBack != null) {
+                Row(
+                    modifier = Modifier
+                        .padding(start = 8.dp, top = 4.dp)
+                        .heightIn(min = 40.dp)
+                        .clip(CircleShape)
+                        .background(c.bg)
+                        .clickable(role = Role.Button, onClick = onBack)
+                        .padding(end = 12.dp)
+                        .testTag("live-note-back"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = null, tint = c.tint, modifier = Modifier.size(24.dp))
+                    Text(voxString("Files"), style = MaterialTheme.typography.labelMedium, color = c.tint)
+                }
+            }
+        }
+        return
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1980,6 +2064,10 @@ internal fun CaptureBottomControls(
     newNoteLabel: String? = null,
     /** Live Notes, from an open note (Speak's record-new-note segment): close it like New and record into a blank note. */
     recordIntoNewNote: () -> Unit = {},
+    /** Phones with the thumb layout: Speak round in the rail's corner, no bar at rest (#403). */
+    thumb: CaptureThumbBar? = null,
+    /** Thumb layout: the path line, shown above the bar only when it has news (see [thumbShowsPathLine]). */
+    thumbPathLine: (@Composable () -> Unit)? = null,
 ) {
     val c = Signal.colors
     var showsAllQuickActions by rememberSaveable { mutableStateOf(initialShowsAllQuickActions) }
@@ -2022,6 +2110,17 @@ internal fun CaptureBottomControls(
         speakEnabled = speakEnabled,
         canRecordNewNote = canRecordIntoNewNote(offersNewNote = newNoteLabel != null, hasContent = hasContent, isSending = isSending),
     )
+        val (capsuleFill, capsuleContent) = when {
+            !speakEnabled -> c.well to c.faint
+            recordingStatus.phase == RecordingPhase.RECORDING -> c.recording to c.onRecording
+            isPaused -> c.text to c.bg
+            recordingIsProcessing -> c.well to c.text
+            recordingTranscription?.phase == RecordingTranscriptionPhase.COMPLETED && !recordingTranscription.addedToDraft ->
+                c.successSoft to c.successText
+            recordingStatus.phase == RecordingPhase.COMPLETED && recordingTranscription == null -> c.accentSoft to c.accentText
+            recordingNeedsAttention -> c.errorSoft to c.errorText
+            else -> c.text to c.bg
+        }
     val actionItem: @Composable (CaptureBarAction) -> Unit = { action ->
         CaptureBarActionItem(
             action = action,
@@ -2043,7 +2142,8 @@ internal fun CaptureBottomControls(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(c.bg)
+            // Thumb layout: no panel behind the controls (#403); the note's own colour shows.
+            .then(if (thumb == null) Modifier.background(c.bg) else Modifier)
             .imePadding(),
     ) {
         if (usesInlineRecordingDock && recordingStatus.isActive) {
@@ -2060,6 +2160,9 @@ internal fun CaptureBottomControls(
                 resume = resumeRecording,
                 markMoment = markRecordingMoment,
                 addTask = addRecordingTask,
+                // Left hand: the controls flip so Stop sits in Speak's corner.
+                stopOnLeft = thumb?.railIsLeft,
+                hideKeyboard = if (imeVisible) toggleKeyboard else null,
                 modifier = Modifier.navigationBarsPadding(),
             )
             return@Column
@@ -2086,10 +2189,93 @@ internal fun CaptureBottomControls(
                 sendWithPreset = sendRecordingWithPreset,
             )
         }
+        val typing = imeVisible && !recordingStatus.isActive
+        if (thumb != null) {
+            ThumbQuickActionsKeyboardEffect(imeVisible) { showsAllQuickActions = false }
+            if (microphoneBlocked && voiceIdle && !imeVisible) {
+                CaptureMicrophoneOffCard(
+                    openSettings = openMicrophoneSettings,
+                    modifier = Modifier.padding(horizontal = SignalMetrics.PageGutter, vertical = 4.dp),
+                )
+            }
+            if (!imeVisible && !recordingStatus.isActive && waitingLine != null) {
+                Text(
+                    waitingLine,
+                    style = SignalType.caption.copy(fontSize = 13.sp),
+                    color = c.muted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = SignalMetrics.PageGutter),
+                )
+            }
+            thumbPathLine?.let { line ->
+                Box(Modifier.fillMaxWidth().padding(horizontal = SignalMetrics.PageGutter).testTag("capture-thumb-path-line")) { line() }
+            }
+            // "•••" keeps the strip up after it lowers the keyboard: its panel stands in for it.
+            val showsStrip = typing || showsAllQuickActions
+            val diameter = thumbSpeakDiameter(showsStrip)
+            val labels = thumb.labels
+            CaptureThumbBottomBar(
+                railIsLeft = thumb.railIsLeft,
+                showsStrip = showsStrip,
+                speakDiameter = diameter,
+                speak = {
+                    ThumbSpeakButton(
+                        diameter = diameter,
+                        fill = capsuleFill,
+                        content = capsuleContent,
+                        enabled = speakEnabled,
+                        showsProgress = recordingIsProcessing,
+                        description = voiceDescription,
+                        detailsLabel = voxString("Show detailed recording controls"),
+                        onClick = handleVoiceClick,
+                        onLongClick = toggleVoiceCaptureDetails,
+                        caption = if (labels.showsCaption(CaptureButtonLabel.SPEAK, showsStrip)) {
+                            voxString(if (recordingIsProcessing) "Transcribing" else "Speak")
+                        } else null,
+                    )
+                },
+                recordNew = if (showsRecordNewNote) {
+                    {
+                        ThumbOrbButton(
+                            description = voxString("Record into a new note"),
+                            testTag = "capture-speak-record-new-note",
+                            icon = Icons.AutoMirrored.Outlined.NoteAdd,
+                            onClick = recordIntoNewNote,
+                            caption = if (labels.showsCaption(CaptureButtonLabel.RECORD_NEW, showsStrip)) voxString("Record new") else null,
+                        )
+                    }
+                } else null,
+                pins = {
+                    CompositionLocalProvider(LocalCaptureBarRinged provides true) {
+                        captureBar.visibleActions.forEach { actionItem(it) }
+                    }
+                },
+                more = {
+                    CaptureAllQuickActionsButton(
+                        ringed = true,
+                        expanded = showsAllQuickActions,
+                        onClick = {
+                            if (!showsAllQuickActions) toggleKeyboard()
+                            showsAllQuickActions = !showsAllQuickActions
+                        },
+                    )
+                },
+                modifier = Modifier
+                    .then(if (showsAllQuickActions) Modifier else Modifier.navigationBarsPadding())
+                    .padding(top = 4.dp, bottom = 8.dp),
+            )
+            if (showsAllQuickActions) {
+                CaptureAllQuickActionsPanel(
+                    close = { showsAllQuickActions = false },
+                    modifier = Modifier.navigationBarsPadding(),
+                    item = actionItem,
+                )
+            }
+            return@Column
+        }
         // The route's pinned quick actions, then "•••" for every action (CaptureRestActions).
         // While typing the row becomes a grey band (CaptureKeyboard) with a keyboard-down
         // button; Attach / Speak / Send stay underneath it.
-        val typing = imeVisible && !recordingStatus.isActive
         if (typing) HorizontalDivider(thickness = 1.dp, color = c.border)
         Row(
             modifier = Modifier
@@ -2187,17 +2373,6 @@ internal fun CaptureBottomControls(
                 ) {
                     Icon(Icons.Outlined.Add, contentDescription = null, tint = c.text, modifier = Modifier.size(24.dp))
                 }
-            }
-            val (capsuleFill, capsuleContent) = when {
-                !speakEnabled -> c.well to c.faint
-                recordingStatus.phase == RecordingPhase.RECORDING -> c.recording to c.onRecording
-                isPaused -> c.text to c.bg
-                recordingIsProcessing -> c.well to c.text
-                recordingTranscription?.phase == RecordingTranscriptionPhase.COMPLETED && !recordingTranscription.addedToDraft ->
-                    c.successSoft to c.successText
-                recordingStatus.phase == RecordingPhase.COMPLETED && recordingTranscription == null -> c.accentSoft to c.accentText
-                recordingNeedsAttention -> c.errorSoft to c.errorText
-                else -> c.text to c.bg
             }
             // Speak: the 64dp ink capsule from the Signal Capture board.
             val speakShape = CircleShape
@@ -3012,6 +3187,10 @@ internal fun CaptureBarChip(
 ) {
     LocalCaptureBarTile.current?.let { tile ->
         CaptureBarTile(tile, onClick = onClick, enabled = enabled, description = description, content = content)
+        return
+    }
+    if (LocalCaptureBarRinged.current) {
+        ThumbRingedControl(onClick = onClick, enabled = enabled, description = description, content = content)
         return
     }
     val c = Signal.colors

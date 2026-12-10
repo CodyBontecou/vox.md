@@ -20,6 +20,7 @@ import androidx.activity.result.IntentSenderRequest
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.Arrangement
@@ -365,6 +366,7 @@ internal fun SettingsScreen(
                 SettingsNavigationRow(
                     title = voxUiText("Capture Bar"),
                     subtitle = voxUiText("Choose, reorder, and hide quick actions"),
+                    modifier = Modifier.testTag("settings-capture-bar"),
                     onClick = openCaptureBar,
                 )
             }
@@ -731,7 +733,7 @@ internal fun CaptureBarSettingsScreen(
                             onSelect = { setVoiceRecordingResult(VoiceRecordingResult.SEND_IMMEDIATELY) },
                         )
                     }
-                    CaptureRouteRailGroup(busy = isBusy)
+                    CaptureThumbLayoutGroups(busy = isBusy)
                     SignalButton(
                         text = voxString("Reset Capture Bar"),
                         onClick = reset,
@@ -748,11 +750,125 @@ internal fun CaptureBarSettingsScreen(
 }
 
 /**
- * Route Rail (iOS Settings > Capture Bar, #160): Off, Left or Right. A phone preference,
- * kept on this device, so it is not part of the capture bar configuration or its reset.
+ * The phone layout groups of iOS Settings > Capture Bar: Layout (Thumb Layout), Route
+ * Rail (which hand), Button Labels and Removed Rail Buttons. Phone preferences kept on
+ * this device, so they are not part of the capture bar configuration or its reset.
  */
 @Composable
-private fun CaptureRouteRailGroup(busy: Boolean) {
+private fun CaptureThumbLayoutGroups(busy: Boolean) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val c = Signal.colors
+    val thumb = CaptureThumbLayout.enabled()
+    SettingsSignalGroup(voxUiText("Layout")) {
+        CaptureLayoutSwitchRow(
+            title = voxString("Thumb Layout"),
+            checked = thumb,
+            enabled = !busy,
+            tag = "capture-thumb-layout",
+            onCheckedChange = { CaptureThumbLayout.set(context, it) },
+        )
+    }
+    Text(
+        voxString("On phones, keep routes, actions and Speak in one column on the Route Rail side, with Speak in the bottom corner under your thumb. Turn it off for the header and bottom bar."),
+        modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 2.dp),
+        style = MaterialTheme.typography.bodySmall,
+        color = c.muted,
+    )
+    CaptureRouteRailGroup(busy = busy, thumb = thumb)
+    val labels = CaptureButtonLabels.settings()
+    SettingsSignalGroup(voxUiText("Button Labels")) {
+        CaptureLayoutSwitchRow(
+            title = voxString("Show Button Labels"),
+            checked = labels.showsLabels,
+            enabled = !busy,
+            tag = "capture-show-button-labels",
+            onCheckedChange = { CaptureButtonLabels.set(context, labels.copy(showsLabels = it)) },
+        )
+        if (labels.showsLabels) {
+            CaptureButtonLabel.entries.forEach { label ->
+                SignalRowDivider()
+                CaptureLayoutSwitchRow(
+                    title = label.localizedTitle(),
+                    checked = label !in labels.hidden,
+                    enabled = !busy,
+                    tag = "capture-show-button-label-${label.persistedName}",
+                    indent = 16.dp,
+                    onCheckedChange = { shown ->
+                        CaptureButtonLabels.set(context, labels.copy(hidden = if (shown) labels.hidden - label else labels.hidden + label))
+                    },
+                )
+            }
+        }
+    }
+    Text(
+        voxString("Show a short name under the capture screen's buttons. Turn off any you don't need."),
+        modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 2.dp),
+        style = MaterialTheme.typography.bodySmall,
+        color = c.muted,
+    )
+    val railLayout = CaptureThumbRailButtons.layout()
+    if (railLayout.removed.isNotEmpty()) {
+        SettingsSignalGroup(voxUiText("Removed Rail Buttons")) {
+            railLayout.removed.forEachIndexed { index, button ->
+                if (index > 0) SignalRowDivider()
+                val title = button.label.localizedTitle()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .clickable(enabled = !busy, role = Role.Button) {
+                            CaptureThumbRailButtons.set(context, railLayout.restoring(button))
+                        }
+                        .testTag("capture-rail-button-restore-${button.persistedName}")
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(Icons.Outlined.Add, contentDescription = null, tint = c.tint, modifier = Modifier.size(20.dp))
+                    Text(title, style = SignalType.rowTitle, color = c.tint)
+                }
+            }
+        }
+        Text(
+            voxString("Hold a button on the capture rail to move or remove it. Tap one here to put it back."),
+            modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 2.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = c.muted,
+        )
+    }
+}
+
+@Composable
+private fun CaptureLayoutSwitchRow(
+    title: String,
+    checked: Boolean,
+    enabled: Boolean,
+    tag: String,
+    onCheckedChange: (Boolean) -> Unit,
+    indent: androidx.compose.ui.unit.Dp = 0.dp,
+) {
+    val c = Signal.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+            .testTag(tag)
+            .padding(start = 14.dp + indent, end = 14.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(title, style = SignalType.rowTitle, color = if (enabled) c.text else c.faint, modifier = Modifier.weight(1f))
+        SignalSwitch(checked = checked, onCheckedChange = null, enabled = enabled)
+    }
+}
+
+/**
+ * Route Rail (iOS Settings > Capture Bar, #160): Off, Left or Right. In the thumb layout
+ * it picks the hand (Off uses the right edge); otherwise it is the classic route column.
+ */
+@Composable
+private fun CaptureRouteRailGroup(busy: Boolean, thumb: Boolean) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val placement = CaptureRouteRail.placement()
     SettingsSignalGroup(voxUiText("Route Rail")) {
@@ -773,7 +889,11 @@ private fun CaptureRouteRailGroup(busy: Boolean) {
         }
     }
     Text(
-        voxString("On phones, show your routes in a column just above Speak so you can switch with one thumb. The top bar then names only the selected route."),
+        if (thumb) {
+            voxString("Which edge the thumb layout sits on. Off uses the right edge.")
+        } else {
+            voxString("On phones, show your routes in a column just above Speak so you can switch with one thumb. The top bar then names only the selected route.")
+        },
         modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 2.dp),
         style = MaterialTheme.typography.bodySmall,
         color = Signal.colors.muted,
@@ -965,10 +1085,11 @@ private fun SettingsSignalNavRow(
     iconTone: SettingsIconTone = SettingsIconTone.NEUTRAL,
     monoSubtitle: Boolean = false,
     subtitleMaxLines: Int = Int.MAX_VALUE,
+    modifier: Modifier = Modifier,
 ) {
     val c = Signal.colors
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 60.dp)
             .clickable(onClick = onClick)
@@ -1104,6 +1225,7 @@ internal fun SettingsNavigationRow(
     value: String? = null,
     icon: ImageVector? = null,
     iconTone: SettingsIconTone = SettingsIconTone.NEUTRAL,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     SettingsSignalNavRow(
@@ -1113,6 +1235,7 @@ internal fun SettingsNavigationRow(
         value = value,
         icon = icon,
         iconTone = iconTone,
+        modifier = modifier,
     )
 }
 
