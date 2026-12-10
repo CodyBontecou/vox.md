@@ -99,7 +99,8 @@ struct CaptureEditorToolbar: View {
     /// Full-screen panel's Edit mode: a tile toggles its pin instead of
     /// running.
     @State private var isEditingPins = false
-    /// Speak's width, kept clear at the strip's near end.
+    /// Room the bottom bar's scrolling strip is given; the row fills it.
+    @State private var stripViewportWidth: CGFloat = 0
 
     private var usesFullScreenPanel: Bool {
         Self.usesFullScreenPanel(
@@ -330,14 +331,23 @@ struct CaptureEditorToolbar: View {
             } else {
                 staticMoreControls
             }
-            ViewThatFits(in: .horizontal) {
+            // A plain scroll view, not ViewThatFits: inside an HStack the
+            // stack probes ViewThatFits with an unbounded width, it picks the
+            // unscrolled row, and the whole bar is laid out as wide as every
+            // pin together, pushing the screen's content off to the side.
+            // The scroll view takes only the room the pinned controls leave;
+            // the row is padded out to that width so short rows still hug the
+            // thumb's end.
+            ScrollView(.horizontal, showsIndicators: false) {
                 scrollingRow(fillsWidth: true)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    scrollingRow(fillsWidth: false)
-                }
-                .modifier(KeepsNearEndInView(anchor: placesControlsLeading ? .leading : .trailing))
-                .accessibilityIdentifier("capture_bottom_bar_strip")
+                    .frame(minWidth: stripViewportWidth, alignment: placesControlsLeading ? .leading : .trailing)
             }
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { stripViewportWidth = $0 }
+            .frame(maxWidth: .infinity)
+            .clipped()
+            .modifier(KeepsNearEndInView(anchor: placesControlsLeading ? .leading : .trailing))
+            .accessibilityIdentifier("capture_bottom_bar_strip")
             if placesControlsLeading {
                 staticMoreControls
             } else {
