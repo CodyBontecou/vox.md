@@ -1,0 +1,32 @@
+# #459: Thumb layout, rail on the left, portrait: the capture screen fits the
+# screen width (note, Speak, Record new, "•••" and the bottom bar are all
+# on screen) and the pinned controls respond to taps ("•••" opens its panel).
+#
+# Prerequisites: iOS simulator (iPhone) with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed. The microphone is granted by the first
+#   step. `-VoxScreenshotReset` starts from a clean state and
+#   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault, so no
+#   onboarding, folder picker or personal data is involved.
+# Side effects: one more "Project sync" entry in the demo vault per run. No
+#   recording is started: Speak is only checked, never tapped.
+version: 2
+requires:
+  platform: ios
+steps:
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - left
