@@ -347,6 +347,9 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
     func configure(target: String, url: URL?) {
         let name = (target as NSString).lastPathComponent
         title.text = url == nil ? String(localized: "\(name) not found") : name
+        title.isAccessibilityElement = true
+        title.accessibilityLabel = title.text
+        title.accessibilityIdentifier = url == nil ? "markdown_audio_embed_title_missing" : "markdown_audio_embed_title"
         self.name = name
         if otherAudioObserver == nil {
             // Another card or the bar's Play started: pause this one.

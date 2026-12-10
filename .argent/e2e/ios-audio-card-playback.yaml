@@ -46,9 +46,7 @@ steps:
       textMatch: equals
       timeoutMs: 10000
   - echo: Tap play. Expect Pause and a time past 0:00
-  - tap:
-      x: 0.13
-      y: 0.445
+  - tap: { id: markdown_audio_embed_play }
   - tool: await-ui-element
     args:
       condition: text
@@ -74,9 +72,7 @@ steps:
       textMatch: equals
       timeoutMs: 1000
   - echo: Tap again to pause. Expect Play
-  - tap:
-      x: 0.13
-      y: 0.445
+  - tap: { id: markdown_audio_embed_play }
   - tool: await-ui-element
     args:
       condition: text

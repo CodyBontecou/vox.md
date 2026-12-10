@@ -36,9 +36,7 @@ steps:
       expectedText: Play Voice memo.wav
       textMatch: equals
       timeoutMs: 20000
-  - tap:
-      x: 0.13
-      y: 0.315
+  - tap: { id: markdown_audio_embed_play }
   - tool: await-ui-element
     args:
       condition: text
