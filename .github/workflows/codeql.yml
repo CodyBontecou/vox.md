@@ -143,7 +143,6 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('apps/android/**/*.gradle*', 'apps/android/**/gradle-wrapper.properties', 'apps/android/**/gradle.lockfile', 'apps/android/settings-gradle.lockfile', 'apps/android/gradle/libs.versions.toml', 'apps/android/gradle/verification-metadata.xml') }}
           restore-keys: |
             gradle-${{ runner.os }}-
-            setup-java-${{ runner.os }}-x64-gradle-
       - name: Install exact Android command-line tools and SDK packages
         if: ${{ matrix.language == 'java-kotlin' }}
         run: |
