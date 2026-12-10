@@ -6,8 +6,7 @@
 # Prerequisites: iOS simulator (iPhone 17 layout) with a DEBUG build of
 #   Vox.md (bontecou.Voxboard) installed and the scan settings at their
 #   defaults (fresh install). The seeded demo vault is sample data only.
-#   The first launch may show the microphone alert; the test then grants the
-#   microphone and relaunches, so nothing is done by hand.
+#   The test grants the microphone before launching, so no alert shows.
 # Debug launch argument `-VoxScrollSettingsToCaptureBar` centres the Capture Bar
 #   row in Settings, so no swipe is needed to reach it.
 # Side effects: Recognize Text is turned off and back on. Uninstall to reset.
@@ -18,16 +17,7 @@ version: 2
 requires:
   platform: ios
 steps:
-  - echo: Launch once, grant the microphone, relaunch to Settings > Capture Bar
-  - launch:
-      native: bontecou.Voxboard
-      ios:
-        app: bontecou.Voxboard
-        args:
-          - --disable-release-notes
-          - -VoxScreenshotUnlocked
-          - -VoxAdaptiveSeedDemo
-          - -VoxAdaptiveNoAutofocus
+  - echo: Grant the microphone first so no system alert covers the app, then launch to Settings > Capture Bar
   - tool: settings-permissions
     args:
       action: grant
@@ -47,9 +37,11 @@ steps:
           - -VoxAdaptiveNoAutofocus
   - tool: await-ui-element
     args:
-      condition: visible
+      condition: text
       selector:
-        identifier: capture_settings
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
       timeoutMs: 30000
   - tap:
       x: 0.895

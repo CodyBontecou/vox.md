@@ -16,16 +16,7 @@ version: 2
 requires:
   platform: ios
 steps:
-  - echo: Launch once, grant the microphone, relaunch to Settings > Capture Bar
-  - launch:
-      native: bontecou.Voxboard
-      ios:
-        app: bontecou.Voxboard
-        args:
-          - --disable-release-notes
-          - -VoxScreenshotUnlocked
-          - -VoxAdaptiveSeedDemo
-          - -VoxAdaptiveNoAutofocus
+  - echo: Grant the microphone first so no system alert covers the app, then launch to Settings > Capture Bar
   - tool: settings-permissions
     args:
       action: grant
@@ -45,9 +36,11 @@ steps:
           - -VoxAdaptiveNoAutofocus
   - tool: await-ui-element
     args:
-      condition: visible
+      condition: text
       selector:
-        identifier: capture_settings
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
       timeoutMs: 30000
   - tap:
       x: 0.895
@@ -203,9 +196,11 @@ steps:
           - -VoxAdaptiveNoAutofocus
   - tool: await-ui-element
     args:
-      condition: visible
+      condition: text
       selector:
-        identifier: capture_settings
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
       timeoutMs: 30000
   - tap:
       x: 0.895
