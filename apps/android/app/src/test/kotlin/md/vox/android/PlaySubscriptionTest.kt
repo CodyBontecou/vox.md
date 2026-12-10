@@ -118,7 +118,7 @@ class PlaySubscriptionTest {
             VoxPurchaseRequest.Blocked("alreadySubscribed"),
             voxPurchaseRequest(weekly, false, "weekly-token", false, activeSubscriptionProductID = weeklyProduct),
         )
-        val lifetime = VoxPlanOption(VoxPlan.LIFETIME, "$79.99", 79_990_000L, "USD", null, null, "lifetime")
+        val lifetime = VoxPlanOption(VoxPlan.LIFETIME, "$49.99", 49_990_000L, "USD", null, null, "lifetime")
         assertEquals(VoxPurchaseRequest.NewSubscription("weekly-base"), voxPurchaseRequest(weekly, false, null, false))
         assertEquals(
             VoxPurchaseRequest.ReplaceSubscription("weekly-base", "old-token"),

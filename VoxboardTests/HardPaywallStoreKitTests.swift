@@ -63,8 +63,8 @@ final class HardPaywallStoreKitTests: XCTestCase {
         await store.loadProducts()
         // Parse exact decimal prices rather than round-tripping binary floats.
         let prices: [VoxboardPurchaseProduct: String] = [
-            .individualWeekly: "2.99", .individualYearly: "29.99", .individual: "79.99",
-            .familyWeekly: "4.99", .familyYearly: "49.99", .family: "129.99",
+            .individualWeekly: "2.99", .individualYearly: "29.99", .individual: "49.99",
+            .familyWeekly: "4.99", .familyYearly: "49.99", .family: "99.99",
             .familyUpgrade: "49.99",
         ]
         for (id, price) in prices {
