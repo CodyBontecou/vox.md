@@ -86,10 +86,8 @@ steps:
         identifier: capture_quick_actions_more
       timeoutMs: 5000
   - echo: Tap the dots. Expect the panel to open, so taps reach the bar
-  - tool: gesture-tap
-    args:
-      x: 0.932
-      y: 0.583
+  - tap:
+      id: capture_quick_actions_more
   - tool: await-ui-element
     args:
       condition: visible

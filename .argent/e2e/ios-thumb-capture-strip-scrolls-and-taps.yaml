@@ -52,6 +52,13 @@ steps:
       selector:
         identifier: capture_quick_actions_more
       timeoutMs: 5000
+  - echo: The last pin starts past the strip's far edge. Expect it hidden
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_quick_action_textCase
+      timeoutMs: 5000
   - echo: Scroll the strip both ways. Expect the pinned controls not to move
   - tool: run-sequence
     args:
@@ -61,6 +68,13 @@ steps:
         - tool: gesture-swipe
           args: { fromX: 0.9, fromY: 0.583, toX: 0.3, toY: 0.583, durationMs: 300 }
   - await: { idle: true }
+  - echo: Expect the strip moved: the last pin is now on screen
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_action_textCase
+      timeoutMs: 5000
   - tool: await-ui-element
     args:
       condition: visible
@@ -87,6 +101,13 @@ steps:
         - tool: gesture-swipe
           args: { fromX: 0.3, fromY: 0.583, toX: 0.9, toY: 0.583, durationMs: 300 }
   - await: { idle: true }
+  - echo: Expect the strip back at its start: the last pin is off screen again
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_quick_action_textCase
+      timeoutMs: 5000
   - tool: await-ui-element
     args:
       condition: visible
@@ -106,10 +127,8 @@ steps:
         identifier: capture_quick_actions_more
       timeoutMs: 5000
   - echo: Tap the dots after scrolling. Expect the panel
-  - tool: gesture-tap
-    args:
-      x: 0.932
-      y: 0.583
+  - tap:
+      id: capture_quick_actions_more
   - tool: await-ui-element
     args:
       condition: visible
