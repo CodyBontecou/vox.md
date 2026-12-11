@@ -600,3 +600,23 @@ private final class StringOnlyFakeBackend: LLMBackend, @unchecked Sendable {
 private enum FakeLLMError: Error {
     case boom
 }
+
+final class EnrichmentPromptLeakageTests: XCTestCase {
+    private let forbidden = ["app-dev", "meeting-notes", "personal-journal"]
+
+    func testGuideTextContainsNoExampleTags() {
+        for text in [EnrichmentGuideText.tags, EnrichmentGuideText.folderName] {
+            for word in forbidden {
+                XCTAssertFalse(text.contains(word), "guide leaks example '\(word)'")
+            }
+            XCTAssertFalse(text.localizedCaseInsensitiveContains("example"))
+        }
+    }
+
+    func testFallbackPromptContainsNoExampleTags() {
+        let prompt = TranscriptEnricher.buildPrompt(rawText: "hello world")
+        for word in forbidden {
+            XCTAssertFalse(prompt.contains(word), "prompt leaks example '\(word)'")
+        }
+    }
+}
