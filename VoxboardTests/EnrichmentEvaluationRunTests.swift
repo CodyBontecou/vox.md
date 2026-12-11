@@ -48,6 +48,7 @@ final class EnrichmentEvaluationRunTests: XCTestCase {
         var scores: [EnrichmentCaseScore] = []
         for test in corpus.cases {
             let started = Date()
+            recorder.reset()
             do {
                 let result = try await enricher.enrich(rawText: test.source)
                 // A native-mode row is only valid when the guided path produced it.
@@ -56,7 +57,8 @@ final class EnrichmentEvaluationRunTests: XCTestCase {
                     test, mode: mode, promptExamples: corpus.promptExamples, title: result.title, tags: result.tags,
                     category: result.category, cleanedText: result.cleanedText,
                     elapsedSeconds: Date().timeIntervalSince(started),
-                    error: fellBack ? "native path did not produce the result (fell back to prompt)" : nil))
+                    error: fellBack ? "native path did not produce the result (fell back to prompt)" : nil,
+                    modelCleanedText: recorder.modelCleanedText))
             } catch {
                 scores.append(EnrichmentEvaluation.score(
                     test, mode: mode, promptExamples: corpus.promptExamples, title: "", tags: [], category: "",
@@ -99,12 +101,29 @@ private final class RecordingBackend: LLMBackend, @unchecked Sendable {
         self.nativeEnabled = nativeEnabled
     }
 
+    /// The model's own cleaned text for the current case, before source-structure guarding.
+    private(set) var modelCleanedText: String?
+
+    func reset() {
+        lock.lock(); modelCleanedText = nil; lock.unlock()
+    }
+
     func nativeSucceeded(for source: String) -> Bool {
         lock.lock(); defer { lock.unlock() }
         return nativeSucceededSources.contains(source.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
-    func complete(prompt: String) async throws -> String { try await base.complete(prompt: prompt) }
+    func complete(prompt: String) async throws -> String {
+        let response = try await base.complete(prompt: prompt)
+        if let open = response.firstIndex(of: "{"), let close = response.lastIndex(of: "}"), open < close,
+           let data = String(response[open...close]).data(using: .utf8),
+           let decoded = try? JSONDecoder().decode(CleanedOnly.self, from: data) {
+            lock.lock(); modelCleanedText = decoded.cleanedText; lock.unlock()
+        }
+        return response
+    }
+
+    private struct CleanedOnly: Decodable { let cleanedText: String }
 
     func enrichNative(rawText: String) async throws -> TranscriptEnrichment? {
         try await enrichNative(rawText: rawText, profile: nil)
@@ -114,7 +133,7 @@ private final class RecordingBackend: LLMBackend, @unchecked Sendable {
         guard nativeEnabled else { return nil }
         let result = try await base.enrichNative(rawText: rawText, profile: profile)
         if result != nil {
-            lock.lock(); nativeSucceededSources.insert(rawText); lock.unlock()
+            lock.lock(); nativeSucceededSources.insert(rawText); modelCleanedText = result?.cleanedText; lock.unlock()
         }
         return result
     }

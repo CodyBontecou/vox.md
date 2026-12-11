@@ -5,6 +5,7 @@ final class EnrichmentEvaluationTests: XCTestCase {
     func test_leakageFlagsCopiedExamplesOnlyWhenSourceLacksThem() {
         XCTAssertEqual(EnrichmentEvaluation.leakedExamples(source: "Buy milk.", title: "Milk", tags: ["app-dev", "shopping"], examples: ["app-dev", "ideas"]), ["app-dev"])
         XCTAssertEqual(EnrichmentEvaluation.leakedExamples(source: "Buy milk.", title: "Meeting Notes", tags: [], examples: ["meeting-notes"]), ["meeting-notes"])
+        XCTAssertEqual(EnrichmentEvaluation.leakedExamples(source: "Buy milk.", title: "Budget Meeting Notes", tags: ["budget"], examples: ["meeting-notes", "ideas"]), [])
         XCTAssertEqual(EnrichmentEvaluation.leakedExamples(source: "App dev standup", title: "x", tags: ["app-dev"], examples: ["app-dev"]), [])
     }
 
@@ -25,6 +26,13 @@ final class EnrichmentEvaluationTests: XCTestCase {
         XCTAssertEqual(total.failures, 1)
         XCTAssertEqual(total.medianLatencySeconds, 1)
         XCTAssertEqual(total.p95LatencySeconds, 3)
+    }
+
+    func test_fidelityScoresTheModelTextNotTheRestoredSource() {
+        let t = EnrichmentEvaluationCase(id: "f", source: "see [[A]]", groups: ["fidelity"], expectedCategory: nil, mustPreserve: ["[[A]]"])
+        let s = EnrichmentEvaluation.score(t, mode: "native", promptExamples: [], title: "t", tags: [], category: "note",
+                                           cleanedText: "see [[A]]", elapsedSeconds: 0, modelCleanedText: "see A")
+        XCTAssertEqual(s.missingLiterals, ["[[A]]"])
     }
 
     func test_fidelityReportsMissingLiterals() {

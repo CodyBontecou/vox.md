@@ -34,7 +34,8 @@ public struct EnrichmentCaseScore: Codable, Sendable, Equatable {
     public let inventedTitleWords: [String]?
     /// Nil when the case has no expected category.
     public let categoryCorrect: Bool?
-    /// Missing protected literals. Nil when the case is not a fidelity case.
+    /// Protected literals missing from the model's own cleaned text, before
+    /// `TranscriptEnricher.preservingSourceStructure` can restore the source. Nil when the case is not a fidelity case.
     public let missingLiterals: [String]?
 }
 
@@ -54,7 +55,7 @@ public enum EnrichmentEvaluation {
     public static func score(
         _ test: EnrichmentEvaluationCase, mode: String, promptExamples: [String],
         title: String, tags: [String], category: String, cleanedText: String,
-        elapsedSeconds: Double, error: String? = nil
+        elapsedSeconds: Double, error: String? = nil, modelCleanedText: String? = nil
     ) -> EnrichmentCaseScore {
         let failed = error != nil
         let leaked: [String]? = test.groups.contains("leakage") && !failed
@@ -63,22 +64,24 @@ public enum EnrichmentEvaluation {
             ? inventedWords(title: title, source: test.source) : nil
         let correct: Bool? = failed ? nil : test.expectedCategory.map { $0 == category }
         let missing: [String]? = test.groups.contains("fidelity") && !failed
-            ? (test.mustPreserve ?? []).filter { !cleanedText.contains($0) } : nil
+            ? (test.mustPreserve ?? []).filter { !(modelCleanedText ?? cleanedText).contains($0) } : nil
         return EnrichmentCaseScore(id: test.id, mode: mode, title: title, tags: tags, category: category,
                                    cleanedText: cleanedText, elapsedSeconds: elapsedSeconds, error: error,
                                    leakedExamples: leaked, inventedTitleWords: invented,
                                    categoryCorrect: correct, missingLiterals: missing)
     }
 
-    /// Examples copied into the title or tags, unless the source itself uses that example.
+    /// Examples copied verbatim as a tag, or as the whole title (hyphens read as spaces),
+    /// unless the source itself uses that example. Partial matches inside a longer title
+    /// ("Budget Meeting Notes") are legitimate and are not counted.
     public static func leakedExamples(source: String, title: String, tags: [String], examples: [String]) -> [String] {
         let src = source.lowercased()
-        let titleText = title.lowercased()
+        let titleText = title.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
         let tagSet = Set(tags.map { $0.lowercased() })
         return examples.filter { example in
             let e = example.lowercased()
             guard !src.contains(e), !src.contains(e.replacingOccurrences(of: "-", with: " ")) else { return false }
-            return tagSet.contains(e) || titleText.contains(e) || titleText.contains(e.replacingOccurrences(of: "-", with: " "))
+            return tagSet.contains(e) || titleText == e || titleText == e.replacingOccurrences(of: "-", with: " ")
         }
     }
 
