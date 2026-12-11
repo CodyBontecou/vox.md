@@ -52,17 +52,12 @@ steps:
       selector:
         identifier: capture_quick_actions_more
       timeoutMs: 5000
-  - echo: The Tag pin starts past the strip's far edge. Expect it hidden
-  - tool: await-ui-element
-    args:
-      condition: hidden
-      selector:
-        identifier: capture_quick_action_tag
-      timeoutMs: 5000
   - echo: Scroll the strip both ways. Expect the pinned controls not to move
   # Swipes start inside the strip, on the runner's iPhone 17 with the keyboard
   # up: strip x 0.274-0.886 at y 0.557-0.610 (x 0.9 would land on "•••").
   # Tag is the last pin of the seeded demo Route, past the far edge at first.
+  # Off-screen pins stay in argent's accessibility tree, so Tag visibility can't
+  # prove the scroll; this test checks the swipes leave the pinned controls working.
   # Three flicks each way: two don't always reach the strip's end.
   - await: { idle: true }
   - tool: run-sequence
@@ -75,7 +70,7 @@ steps:
         - tool: gesture-swipe
           args: { fromX: 0.82, fromY: 0.583, toX: 0.32, toY: 0.583, durationMs: 300 }
   - await: { idle: true }
-  - echo: Expect the strip moved, so the Tag pin is now on screen
+  - echo: Expect the Tag pin reachable in the accessibility tree
   - tool: await-ui-element
     args:
       condition: visible
@@ -111,13 +106,7 @@ steps:
         - tool: gesture-swipe
           args: { fromX: 0.32, fromY: 0.583, toX: 0.82, toY: 0.583, durationMs: 300 }
   - await: { idle: true }
-  - echo: Expect the strip back at its start, so the Tag pin is off screen again
-  - tool: await-ui-element
-    args:
-      condition: hidden
-      selector:
-        identifier: capture_quick_action_tag
-      timeoutMs: 5000
+  - echo: Expect the pinned controls unmoved after swiping back
   - tool: await-ui-element
     args:
       condition: visible
