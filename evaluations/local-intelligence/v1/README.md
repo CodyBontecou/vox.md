@@ -21,3 +21,9 @@ are penalized. This is not an overlap/VAD/boundary diarization-error-rate benchm
 Results must identify runtime/model/source revision and separate real-model runs
 from scorer/unit tests. Physical-device, noisy/conversational and overlap benchmarks
 remain additional qualification.
+
+`short-captures.json` holds 24 captures of 1–8 words for the short-capture title/tag
+gate (#472). It is Apple-only and not part of the shared scoring contract. The Apple
+runner (`scripts/run-foundation-model-evaluations.py`) prints per-word-count invented-title
+rates (raw model vs. through `TranscriptEnricher`) and median model latency. Use those
+numbers to set `TranscriptEnricher.shortCaptureWordThreshold`; no results are recorded yet.

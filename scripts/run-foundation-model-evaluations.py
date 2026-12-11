@@ -37,5 +37,6 @@ with tempfile.TemporaryDirectory(prefix="vox-model-eval-") as directory:
     subprocess.run(command, check=True)
     env = dict(os.environ)
     env["DYLD_FRAMEWORK_PATH"] = str(products)
+    env["VOX_EVAL_ROOT"] = str(root)
     completed = subprocess.run([str(executable)], env=env)
     sys.exit(completed.returncode)

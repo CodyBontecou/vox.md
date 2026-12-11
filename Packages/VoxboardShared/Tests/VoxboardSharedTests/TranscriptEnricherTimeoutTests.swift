@@ -59,7 +59,7 @@ struct TranscriptEnricherTimeoutTests {
         )
         let store = TranscriptStore(fileURL: nil)
         let original = Transcript(
-            text: "raw voice transcript",
+            text: "raw voice transcript about the quarterly planning meeting",
             duration: 3.0,
             modelUsed: "tiny",
             language: "en"
@@ -70,6 +70,21 @@ struct TranscriptEnricherTimeoutTests {
 
         #expect(store.transcripts[0].title == "T")
         #expect(store.transcripts[0].cleanedText == "Cleaned voice text.")
+    }
+
+    @Test("Short capture is stored without a generated title or category")
+    func shortCaptureStoresNoTitleOrCategory() async throws {
+        let enricher = TranscriptEnricher(backend: ImmediateNativeBackend(cleanedText: "Call mom."))
+        let store = TranscriptStore(fileURL: nil)
+        let original = Transcript(text: "call mom", duration: 1.0, modelUsed: "tiny", language: "en")
+        store.add(original)
+
+        await enricher.enrichAndUpdate(transcript: original, into: store, timeout: 30)
+
+        #expect(store.transcripts[0].cleanedText == "Call mom.")
+        #expect(store.transcripts[0].title == nil)
+        #expect(store.transcripts[0].category == nil)
+        #expect(store.transcripts[0].tags == [])
     }
 
     @Test("Default deadline bounds the call for production callers")
