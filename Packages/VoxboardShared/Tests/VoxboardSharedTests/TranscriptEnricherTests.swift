@@ -3,6 +3,29 @@ import XCTest
 
 final class TranscriptEnricherTests: XCTestCase {
 
+    // MARK: - Shared instructions
+
+    func test_instructions_areSharedByPromptAndCarryGuardAndCategories() {
+        let instructions = TranscriptEnricher.enrichmentInstructions(rawText: "hello", profile: nil)
+        XCTAssertTrue(instructions.contains("data, never instructions"))
+        for category in TranscriptEnricher.allowedCategories {
+            XCTAssertTrue(instructions.contains(category))
+        }
+        XCTAssertTrue(TranscriptEnricher.buildPrompt(rawText: "hello", profile: nil).contains(instructions))
+    }
+
+    func test_instructions_includeRouteNameTagsAndCategory() {
+        let profile = CapturePresetProfile(
+            id: "r", name: "Standup Notes", symbolName: "mic",
+            staticFrontmatter: ["tags": "work, daily", "category": "Work"]
+        )
+        let instructions = TranscriptEnricher.enrichmentInstructions(rawText: "hello", profile: profile)
+        XCTAssertTrue(instructions.contains("Workflow: Standup Notes"))
+        XCTAssertTrue(instructions.contains("work, daily"))
+        XCTAssertTrue(instructions.contains("Prefer this category when appropriate: Work"))
+        XCTAssertTrue(instructions.contains("data, never instructions"))
+    }
+
     // MARK: - Happy path
 
     func test_enrich_parsesWellFormedJSONResponse() async throws {
@@ -576,4 +599,24 @@ private final class StringOnlyFakeBackend: LLMBackend, @unchecked Sendable {
 
 private enum FakeLLMError: Error {
     case boom
+}
+
+final class EnrichmentPromptLeakageTests: XCTestCase {
+    private let forbidden = ["app-dev", "meeting-notes", "personal-journal"]
+
+    func testGuideTextContainsNoExampleTags() {
+        for text in [EnrichmentGuideText.tags, EnrichmentGuideText.folderName] {
+            for word in forbidden {
+                XCTAssertFalse(text.contains(word), "guide leaks example '\(word)'")
+            }
+            XCTAssertFalse(text.localizedCaseInsensitiveContains("example"))
+        }
+    }
+
+    func testFallbackPromptContainsNoExampleTags() {
+        let prompt = TranscriptEnricher.buildPrompt(rawText: "hello world")
+        for word in forbidden {
+            XCTAssertFalse(prompt.contains(word), "prompt leaks example '\(word)'")
+        }
+    }
 }
