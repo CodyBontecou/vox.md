@@ -76,6 +76,31 @@ struct EnrichedCapturePresetTextProcessorTimeoutTests {
         #expect(result.title == "T")
     }
 
+    @Test("Short capture gets no generated title or category")
+    func shortCaptureHasNoTitleOrCategory() async throws {
+        let processor = EnrichedCapturePresetTextProcessor(
+            enricher: TranscriptEnricher(backend: ImmediateLLMBackend()), timeout: 5)
+        let profile = CapturePresetProfile(id: "t", name: "T", symbolName: "note.text",
+                                           postProcessingMode: .clean, captureProcessingEnabled: true)
+        let result = try await processor.process(text: "call mom", profile: profile)
+        #expect(result.text == "Cleaned: call mom")
+        #expect(result.title == nil)
+        #expect(result.category == nil)
+        #expect(result.tags.isEmpty)
+    }
+
+    @Test("Short capture keeps a static route category")
+    func shortCaptureKeepsStaticCategory() async throws {
+        let processor = EnrichedCapturePresetTextProcessor(
+            enricher: TranscriptEnricher(backend: ImmediateLLMBackend()), timeout: 5)
+        let profile = CapturePresetProfile(id: "t", name: "T", symbolName: "note.text",
+                                           staticFrontmatter: ["category": "reminder"],
+                                           postProcessingMode: .clean, captureProcessingEnabled: true)
+        let result = try await processor.process(text: "call mom", profile: profile)
+        #expect(result.title == nil)
+        #expect(result.category == "reminder")
+    }
+
     @Test("Backend errors still propagate (timeout must not mask failures)")
     func backendErrorsPropagate() async throws {
         struct ExplodingBackend: LLMBackend {
