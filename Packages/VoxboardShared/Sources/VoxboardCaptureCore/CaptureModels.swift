@@ -691,6 +691,15 @@ public struct CaptureDestination: Identifiable, Codable, Equatable, Sendable {
     /// user-authored Markdown free of Vox.md metadata.
     public var retryProtectionEnabled: Bool
 
+    /// True when captures are appended or prepended to a note that already
+    /// exists (a rolling or fixed note) instead of each creating a new note.
+    public var modifiesExistingNote: Bool {
+        switch noteTarget {
+        case .newNote: return false
+        case .rollingNote, .existingNote: return true
+        }
+    }
+
     public init(
         id: UUID = UUID(),
         name: String,
