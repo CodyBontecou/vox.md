@@ -4,22 +4,22 @@
   <meta charset="UTF-8">
   <meta name="is-agentic-site-type" content="business">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>วิธีป้อนข้อความด้วยเสียงบน Mac และตัวเลือกในเครื่องที่เป็นส่วนตัว | Vox.md</title>
-  <meta name="description" content="เปิดการป้อนด้วยเสียงของ Apple ใน System Settings เรียนรู้ตัวเลือกปุ่มลัด ภาษา และไมโครโฟน แล้วเปรียบเทียบกับปุ่มลัดส่วนกลางของ Vox.md ที่ถอดเสียงบน Mac ของคุณด้วย Whisper หรือ Parakeet และคัดลอกข้อความ">
+  <title>เปลี่ยนเสียงพูดเป็นข้อความบน Mac: เปิด Dictation หรือเลือกแอปส่วนตัว | Vox.md</title>
+  <meta name="description" content="เปิด Apple Dictation ใน System Settings แล้วเปรียบเทียบแอปเปลี่ยนเสียงพูดเป็นข้อความในเครื่องแบบส่วนตัวสำหรับ Mac (MacWhisper, Superwhisper, VoiceInk, Vox.md และอื่น ๆ) ตามที่ที่ประมวลผลเสียงของคุณ มีแหล่งข้อมูลจากผู้ให้บริการและวันที่ตรวจสอบ เผยแพร่โดย Vox.md">
   <link rel="canonical" href="https://vox.isolated.tech/th/blog/dictation-on-mac/">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="เอกสาร Vox.md สำหรับโมเดลภาษา">
 
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Vox.md">
-  <meta property="og:title" content="วิธีป้อนข้อความด้วยเสียงบน Mac และตัวเลือกในเครื่องที่เป็นส่วนตัว">
-  <meta property="og:description" content="เปิดการป้อนด้วยเสียงของ Apple ใน System Settings เรียนรู้ตัวเลือกปุ่มลัด ภาษา และไมโครโฟน แล้วเปรียบเทียบกับปุ่มลัดส่วนกลางของ Vox.md ที่ถอดเสียงบน Mac ของคุณด้วย Whisper หรือ Parakeet และคัดลอกข้อความ">
+  <meta property="og:title" content="เปลี่ยนเสียงพูดเป็นข้อความบน Mac: เปิด Dictation หรือเลือกแอปส่วนตัว">
+  <meta property="og:description" content="เปิด Apple Dictation ใน System Settings แล้วเปรียบเทียบแอปเปลี่ยนเสียงพูดเป็นข้อความในเครื่องแบบส่วนตัวสำหรับ Mac (MacWhisper, Superwhisper, VoiceInk, Vox.md และอื่น ๆ) ตามที่ที่ประมวลผลเสียงของคุณ มีแหล่งข้อมูลจากผู้ให้บริการและวันที่ตรวจสอบ เผยแพร่โดย Vox.md">
   <meta property="og:url" content="https://vox.isolated.tech/th/blog/dictation-on-mac/">
   <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
   <meta property="article:published_time" content="2026-11-22">
   <meta property="article:author" content="Cody Bontecou">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="วิธีป้อนข้อความด้วยเสียงบน Mac และตัวเลือกในเครื่องที่เป็นส่วนตัว">
-  <meta name="twitter:description" content="เปิดการป้อนด้วยเสียงของ Apple ใน System Settings เรียนรู้ตัวเลือกปุ่มลัด ภาษา และไมโครโฟน แล้วเปรียบเทียบกับปุ่มลัดส่วนกลางของ Vox.md ที่ถอดเสียงบน Mac ของคุณด้วย Whisper หรือ Parakeet และคัดลอกข้อความ">
+  <meta name="twitter:title" content="เปลี่ยนเสียงพูดเป็นข้อความบน Mac: เปิด Dictation หรือเลือกแอปส่วนตัว">
+  <meta name="twitter:description" content="เปิด Apple Dictation ใน System Settings แล้วเปรียบเทียบแอปเปลี่ยนเสียงพูดเป็นข้อความในเครื่องแบบส่วนตัวสำหรับ Mac (MacWhisper, Superwhisper, VoiceInk, Vox.md และอื่น ๆ) ตามที่ที่ประมวลผลเสียงของคุณ มีแหล่งข้อมูลจากผู้ให้บริการและวันที่ตรวจสอบ เผยแพร่โดย Vox.md">
   <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
 
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -36,11 +36,11 @@
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "วิธีป้อนข้อความด้วยเสียงบน Mac และตัวเลือกในเครื่องที่เป็นส่วนตัว",
-  "description": "เปิดการป้อนด้วยเสียงของ Apple ใน System Settings เรียนรู้ตัวเลือกปุ่มลัด ภาษา และไมโครโฟน แล้วเปรียบเทียบกับปุ่มลัดส่วนกลางของ Vox.md ที่ถอดเสียงบน Mac ของคุณด้วย Whisper หรือ Parakeet และคัดลอกข้อความ",
+  "headline": "เปลี่ยนเสียงพูดเป็นข้อความบน Mac: เปิด Dictation หรือเลือกแอปส่วนตัว",
+  "description": "เปิด Apple Dictation ใน System Settings แล้วเปรียบเทียบแอปเปลี่ยนเสียงพูดเป็นข้อความในเครื่องแบบส่วนตัวสำหรับ Mac (MacWhisper, Superwhisper, VoiceInk, Vox.md และอื่น ๆ) ตามที่ที่ประมวลผลเสียงของคุณ มีแหล่งข้อมูลจากผู้ให้บริการและวันที่ตรวจสอบ เผยแพร่โดย Vox.md",
   "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
   "datePublished": "2026-11-22",
-  "dateModified": "2026-11-22",
+  "dateModified": "2026-12-10",
   "mainEntityOfPage": "https://vox.isolated.tech/th/blog/dictation-on-mac/",
   "author": {
     "@type": "Person",
@@ -53,7 +53,7 @@
     "url": "https://isolated.tech/"
   },
   "inLanguage": "th",
-  "name": "วิธีป้อนข้อความด้วยเสียงบน Mac และตัวเลือกในเครื่องที่เป็นส่วนตัว | Vox.md"
+  "name": "เปลี่ยนเสียงพูดเป็นข้อความบน Mac: เปิด Dictation หรือเลือกแอปส่วนตัว | Vox.md"
 }
 </script>
 <script type="application/ld+json">
@@ -76,13 +76,13 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "วิธีป้อนข้อความด้วยเสียงบน Mac และตัวเลือกในเครื่องที่เป็นส่วนตัว",
+      "name": "เปลี่ยนเสียงพูดเป็นข้อความบน Mac: เปิด Dictation หรือเลือกแอปส่วนตัว",
       "item": "https://vox.isolated.tech/th/blog/dictation-on-mac/"
     }
   ],
   "inLanguage": "th",
-  "name": "วิธีป้อนข้อความด้วยเสียงบน Mac และตัวเลือกในเครื่องที่เป็นส่วนตัว | Vox.md",
-  "description": "เปิดการป้อนด้วยเสียงของ Apple ใน System Settings เรียนรู้ตัวเลือกปุ่มลัด ภาษา และไมโครโฟน แล้วเปรียบเทียบกับปุ่มลัดส่วนกลางของ Vox.md ที่ถอดเสียงบน Mac ของคุณด้วย Whisper หรือ Parakeet และคัดลอกข้อความ"
+  "name": "เปลี่ยนเสียงพูดเป็นข้อความบน Mac: เปิด Dictation หรือเลือกแอปส่วนตัว | Vox.md",
+  "description": "เปิด Apple Dictation ใน System Settings แล้วเปรียบเทียบแอปเปลี่ยนเสียงพูดเป็นข้อความในเครื่องแบบส่วนตัวสำหรับ Mac (MacWhisper, Superwhisper, VoiceInk, Vox.md และอื่น ๆ) ตามที่ที่ประมวลผลเสียงของคุณ มีแหล่งข้อมูลจากผู้ให้บริการและวันที่ตรวจสอบ เผยแพร่โดย Vox.md"
 }
 </script>
 
@@ -140,27 +140,28 @@
     <div class="container"><div class="hero-inner">
       <div>
         <div class="eyebrow">Mac · การป้อนด้วยเสียง · การถอดเสียงในเครื่อง</div>
-        <h1 class="hero-title">วิธีป้อนข้อความด้วยเสียงบน Mac และตัวเลือกในเครื่องที่เป็นส่วนตัว</h1>
-        <p class="hero-subtitle">ตั้งค่าการป้อนด้วยเสียงในไม่กี่ขั้นตอน แก้ไขหากใช้ไม่ได้ และตัดสินใจว่าต้องการโมเดลในเครื่องหรือโน้ต Markdown</p>
+        <h1 class="hero-title">เปลี่ยนเสียงพูดเป็นข้อความบน Mac: เปิด Dictation หรือเลือกแอปส่วนตัว</h1>
+        <p class="hero-subtitle">ตั้งค่า Dictation ในไม่กี่ขั้นตอน แก้ไขเมื่อใช้งานไม่ได้ และดูว่าแอป Mac ใดประมวลผลเสียงพูดบน Mac ของคุณและแอปใดใช้คลาวด์</p>
       </div>
       <aside class="meta-card" aria-label="เกี่ยวกับคู่มือนี้">
         <dl>
           <div><dt>โดย</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
-          <div><dt>ปรับปรุง</dt><dd><time datetime="2026-11-22">22 พฤศจิกายน 2026</time></dd></div>
+          <div><dt>ปรับปรุง</dt><dd><time datetime="2026-12-10">10 ธันวาคม 2026</time></dd></div>
           <div><dt>ต้องใช้</dt><dd>Vox.md: macOS 14 ขึ้นไป ความพร้อมใช้งานของการป้อนด้วยเสียงของ Apple ขึ้นอยู่กับ Mac เวอร์ชัน macOS และภาษาของคุณ</dd></div>
         </dl>
       </aside>
     </div></div>
   </header>
-  <article aria-label="วิธีป้อนข้อความด้วยเสียงบน Mac และตัวเลือกในเครื่องที่เป็นส่วนตัว">
+  <article aria-label="เปลี่ยนเสียงพูดเป็นข้อความบน Mac: เปิด Dictation หรือเลือกแอปส่วนตัว">
     <div class="article-container article-body">
 <div class="answer-box" id="short-answer"><div class="label">คำตอบสั้น ๆ</div>
-        <p>เปิดการป้อนด้วยเสียงของ Apple ใน System Settings &gt; Keyboard แล้วกดปุ่มลัด Dictation ในช่องข้อความใดก็ได้ หากต้องการเลือกโมเดล Whisper หรือ Parakeet ในเครื่อง หรือส่งข้อความที่พูดไปยังโน้ต Markdown ให้กำหนดปุ่มลัดส่วนกลางของ Vox.md</p>
+        <p>เปิดการเปลี่ยนเสียงพูดเป็นข้อความบน Mac ที่ System Settings &gt; Keyboard &gt; Dictation หากต้องการให้ประมวลผลเสียงพูดบน Mac ด้วยโมเดลที่คุณเลือก ตัวเลือกในเครื่องมี MacWhisper, Superwhisper (โมเดลในเครื่อง), VoiceInk และ Vox.md ส่วนแอปบนคลาวด์อย่าง Wispr Flow ประมวลผลเสียงพูดบนเซิร์ฟเวอร์ของตน Vox.md เป็นแอปของเรา ดังนั้น <a href="#private-apps">การเปรียบเทียบด้านล่าง</a> อ้างอิงหน้าของผู้ให้บริการแต่ละราย</p>
       </div>
-      <p>ขั้นตอนของ Apple ด้านล่างนำมาจากหน้า Apple Support <a href="https://support.apple.com/guide/mac-help/use-dictation-mh40584/mac">ใช้การป้อนด้วยเสียงบน Mac</a> อ่านเมื่อวันที่ 22 พฤศจิกายน 2026 ชื่อเมนูอาจแตกต่างกันตามเวอร์ชัน macOS จึงควรดูหน้านั้นสำหรับเวอร์ชันของคุณ ขั้นตอนของ Vox.md เป็นไปตาม <a href="/th/docs/#mac-keybinds">ปุ่มลัดส่วนกลาง</a> และ <a href="/th/docs/#models">โมเดล</a> เอกสาร</p>
+      <p>ขั้นตอนของ Apple ด้านล่างนำมาจากหน้า Apple Support <a href="https://support.apple.com/guide/mac-help/use-dictation-mh40584/mac">ใช้การป้อนด้วยเสียงบน Mac</a>, อ่านเมื่อ 10 ธันวาคม 2026 ชื่อเมนูอาจต่างกันตามเวอร์ชัน macOS ดังนั้นให้ตรวจสอบหน้านั้นสำหรับเวอร์ชันของคุณ ขั้นตอนของ Vox.md เป็นไปตาม <a href="/th/docs/#mac-keybinds">ปุ่มลัดส่วนกลาง</a> และ <a href="/th/docs/#models">โมเดล</a> เอกสาร</p>
       <nav class="toc" aria-label="ในคู่มือนี้"><div class="toc-title">ในคู่มือนี้</div><ol>
         <li><a href="#apple-dictation">วิธีเปิดการป้อนด้วยเสียงบน Mac</a></li>
-        <li><a href="#which-to-use">การป้อนด้วยเสียงของ Apple หรือแอปป้อนด้วยเสียงในเครื่อง</a></li>
+        <li><a href="#private-apps">เปรียบเทียบแอปเปลี่ยนเสียงพูดเป็นข้อความแบบส่วนตัวสำหรับ Mac</a></li>
+        <li><a href="#which-to-use">ควรเลือกแบบไหน</a></li>
         <li><a href="#transcribe-to-clipboard">ป้อนด้วยเสียงในแอป Mac ใดก็ได้ด้วย Vox.md</a></li>
         <li><a href="#dictate-to-notes">ป้อนด้วยเสียงลงโน้ต Obsidian หรือไฟล์ Markdown</a></li>
         <li><a href="#privacy">สิ่งที่อยู่บน Mac</a></li>
@@ -180,24 +181,48 @@
       </ol>
       <p><strong>สิ่งที่ Apple ระบุเกี่ยวกับการประมวลผลและขีดจำกัด</strong> Apple ระบุว่าคุณตรวจสอบการตั้งค่า Keyboard ได้ว่าการป้อนข้อความทั่วไปด้วยเสียง “ถูกประมวลผลบนอุปกรณ์ของคุณและไม่ถูกส่งไปยังเซิร์ฟเวอร์ Siri” หรือไม่ หน้านั้นไม่ได้ระบุว่าการป้อนด้วยเสียงทำงานแบบออฟไลน์ได้ Apple ยังระบุว่าคุณป้อนข้อความด้วยเสียงได้ทุกความยาวโดยไม่มีการหมดเวลา และการป้อนด้วยเสียงจะหยุดอัตโนมัติเมื่อตรวจไม่พบเสียงพูดเป็นเวลา 30 วินาที การแชร์การบันทึกเสียงกับ Apple เป็นทางเลือก (<strong>แชร์การบันทึกเสียง</strong>) Apple ระบุว่าการป้อนด้วยเสียงไม่มีในทุกภาษาหรือภูมิภาค และฟีเจอร์อาจแตกต่างกัน ดู <a href="https://support.apple.com/guide/mac-help/use-dictation-mh40584/mac">หน้า Dictation</a> และหน้าความพร้อมใช้งานของฟีเจอร์ macOS ที่ลิงก์ไว้ เมื่อเปิด Voice Control Apple ระบุว่าการป้อนด้วยเสียงมาตรฐานของ macOS จะใช้ไม่ได้</p>
 
-      <h2 id="which-to-use">การป้อนด้วยเสียงของ Apple หรือแอปป้อนด้วยเสียงในเครื่อง</h2>
-      <p>การป้อนด้วยเสียงของ Apple มีอยู่ใน Mac ของคุณแล้วและเพียงพอสำหรับหลายคน เลือกวิธีอื่นเมื่อต้องการเลือกโมเดลเสียงพูด เก็บข้อความถอดเสียงไว้นอกเซิร์ฟเวอร์ของ Apple ตามการออกแบบ หรือบันทึกคำพูดเป็น Markdown ตารางเปรียบเทียบการตั้งค่าสามแบบตามที่ระบุไว้ในเอกสาร และไม่ได้อ้างเรื่องความแม่นยำหรือความเร็ว</p>
+      <h2 id="private-apps">เปรียบเทียบแอปเปลี่ยนเสียงพูดเป็นข้อความแบบส่วนตัวสำหรับ Mac</h2>
+      <p>หน้านี้เผยแพร่โดย Vox.md ดังนั้นโปรดอ่านในฐานะมุมมองหนึ่งของการเปรียบเทียบ แอปเรียงตามที่ที่ประมวลผลเสียงพูด: ในตัว แอปที่ใช้โมเดลในเครื่อง แล้วจึงคลาวด์ ลำดับนี้ไม่ใช่การจัดอันดับ ทุกข้อความเกี่ยวกับผลิตภัณฑ์อื่นมาจากหน้าของผลิตภัณฑ์นั้นเอง ซึ่งมีลิงก์อยู่ข้างกัน เราไม่ได้ทดสอบความแม่นยำหรือความเร็ว “ไม่ระบุ” หมายถึงหน้าที่ตรวจสอบไม่ได้ระบุไว้ ข้อความเกี่ยวกับ Vox.md เป็นไปตาม <a href="/th/docs/">เอกสาร</a> และ <a href="/th/privacy">นโยบายความเป็นส่วนตัว</a>.</p>
+      <h3 id="app-apple">การป้อนตามคำบอกของ Apple</h3>
+      <p>มีมาในตัว Mac Apple ระบุว่าคุณตรวจสอบการตั้งค่า Keyboard ได้ว่า Dictation ข้อความทั่วไป “ถูกประมวลผลบนอุปกรณ์ของคุณและไม่ส่งไปยังเซิร์ฟเวอร์ของ Siri” หรือไม่ หน้าของ Apple ไม่ได้ระบุว่าใช้งานแบบออฟไลน์ได้หรือไม่ แหล่งที่มา: <a href="https://support.apple.com/guide/mac-help/use-dictation-mh40584/mac">ใช้การป้อนด้วยเสียงบน Mac</a>.</p>
+      <h3 id="app-macwhisper">MacWhisper</h3>
+      <p>เว็บไซต์ของ MacWhisper ระบุว่า “เราใช้โมเดลในเครื่องเพื่อถอดเสียงไฟล์ของคุณ” โดยมีระดับฟรี ไลเซนส์ Pro แบบซื้อครั้งเดียว และฟีเจอร์ dictation ที่บทความเกี่ยวกับ dictation ระบุว่ามีเฉพาะรุ่นดาวน์โหลดโดยตรง แหล่งที่มา: <a href="https://www.macwhisper.com">MacWhisper (เว็บไซต์)</a>, <a href="https://docs.macwhisper.com/article/14-how-to-use-the-dictation-feature">บทความเกี่ยวกับการป้อนด้วยเสียง</a>.</p>
+      <h3 id="app-superwhisper">Superwhisper (แอปพิมพ์ตามคำบอก)</h3>
+      <p>Superwhisper มีทั้งโมเดลในเครื่องและบนคลาวด์ เอกสารแนะนำระบุว่า “โมเดลเสียงในเครื่องถอดเสียงได้โดยไม่ต้องใช้อินเทอร์เน็ต” และเมื่อใช้โมเดลในเครื่อง สิ่งที่คุณพูดจะไม่ออกจากอุปกรณ์ แหล่งที่มา: <a href="https://superwhisper.com">Superwhisper (เว็บไซต์)</a>, <a href="https://superwhisper.com/pricing">ราคา</a>, <a href="https://superwhisper.com/docs/get-started/introduction">เอกสารแนะนำ</a>.</p>
+      <h3 id="app-voiceink">VoiceInk (แอปพิมพ์ตามคำบอก)</h3>
+      <p>VoiceInk เป็นแอปบน Mac เว็บไซต์ระบุว่าเมื่อใช้โมเดลเสียงพูดในเครื่อง เสียงจะถูกถอดบน Mac ของคุณและไม่ออกจากเครื่อง ส่วนเมื่อใช้โมเดลบนคลาวด์ เสียงจะถูกส่งไปยังผู้ให้บริการรายนั้น ต้องใช้ macOS 15 ขึ้นไป แหล่งที่มา: <a href="https://www.tryvoiceink.com">VoiceInk (เว็บไซต์)</a>, <a href="https://www.tryvoiceink.com/pricing">ราคา</a>.</p>
+      <h3 id="app-spokenly">Spokenly (โหมดในเครื่อง)</h3>
+      <p>Spokenly มีโมเดลในเครื่องหรือโมเดลบนคลาวด์ หน้าราคาระบุว่า “Dictation ฟรีตลอดไปในทุกแพ็กเกจ” และแพ็กเกจฟรี “ทำงานแบบออฟไลน์ทั้งหมด” แหล่งที่มา: <a href="https://spokenly.app">Spokenly (เว็บไซต์)</a>, <a href="https://spokenly.app/pricing">ราคา</a>.</p>
+      <h3 id="app-handy">Handy (แอปพิมพ์ตามคำบอก)</h3>
+      <p>ที่เก็บโค้ดของ Handy อธิบายว่าเป็น “แอปเปลี่ยนเสียงพูดเป็นข้อความที่ฟรี เป็นโอเพนซอร์ส และขยายได้ ซึ่งทำงานแบบออฟไลน์ทั้งหมด” สำหรับ Windows, macOS และ Linux ภายใต้ MIT License แหล่งที่มา: <a href="https://github.com/cjpais/Handy">Handy (บน GitHub)</a>.</p>
+      <h3 id="app-wispr">Wispr Flow (คลาวด์ เพื่อเปรียบเทียบ)</h3>
+      <p>หน้า Data Controls ของ Wispr Flow ระบุว่า “การถอดเสียงเกิดขึ้นบนคลาวด์เสมอ” แหล่งที่มา: <a href="https://docs.wisprflow.ai/articles/2772472373-what-is-flow">Flow คืออะไร</a>, <a href="https://wisprflow.ai/data-controls">การควบคุมข้อมูล</a>, <a href="https://wisprflow.ai/pricing">ราคา</a>.</p>
+      <h3 id="app-vox">Vox.md (แอปของเรา)</h3>
+      <p>Vox.md ถอดเสียงบน Mac ของคุณด้วยโมเดล Whisper หรือ Parakeet ที่คุณดาวน์โหลด บน Mac จะไม่พิมพ์ลงในแอปที่อยู่ด้านหน้า: <strong>แปลงไปยัง Clipboard</strong> จะใส่ข้อความลงคลิปบอร์ดเพื่อให้คุณวางด้วย Command-V และ <strong>เส้นทาง</strong> ปุ่มลัดจะบันทึกทรานสคริปต์ลงในโน้ต Markdown หรือ Obsidian แหล่งที่มา: <a href="/th/docs/#mac-keybinds">เอกสาร Global Keybinds</a>.</p>
       <p class="guide-table-hint">บนหน้าจอเล็ก ให้ปัดตารางไปด้านข้าง</p>
-      <div class="guide-comparison" role="region" aria-label="การเปรียบเทียบตัวเลือกการป้อนด้วยเสียง เลื่อนในแนวนอนบนหน้าจอเล็ก" tabindex="0">
+      <div class="guide-comparison" role="region" aria-label="ตารางเปรียบเทียบแอปเปลี่ยนเสียงพูดเป็นข้อความแบบส่วนตัวสำหรับ Mac เลื่อนในแนวนอนบนหน้าจอขนาดเล็ก" tabindex="0">
         <table class="comparison">
-          <caption>ตัวเลือกการป้อนด้วยเสียงบน Mac ตรวจสอบเมื่อวันที่ 22 พฤศจิกายน 2026</caption>
-          <thead><tr><th scope="col">&nbsp;</th><th scope="col">การป้อนตามคำบอกของ Apple</th><th scope="col">Vox.md แปลงไปยัง Clipboard</th><th scope="col">ปุ่มลัด Route ของ Vox.md</th></tr></thead>
+          <caption>แอปเปลี่ยนเสียงพูดเป็นข้อความสำหรับ Mac ตรวจสอบเมื่อ 10 ธันวาคม 2026 (รายละเอียดของ Superwhisper, VoiceInk, Spokenly และ Wispr Flow จากหน้าของผู้ให้บริการที่ตรวจสอบเมื่อ 9 ธันวาคม 2026)</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">การป้อนตามคำบอกของ Apple</th><th scope="col">MacWhisper</th><th scope="col">Superwhisper (แอปพิมพ์ตามคำบอก)</th><th scope="col">VoiceInk (แอปพิมพ์ตามคำบอก)</th><th scope="col">Spokenly (แอปพิมพ์ตามคำบอก)</th><th scope="col">Handy (แอปพิมพ์ตามคำบอก)</th><th scope="col">Wispr Flow (แอปพิมพ์ตามคำบอก)</th><th scope="col">Vox.md (แอปของเรา)</th></tr></thead>
           <tbody>
-            <tr><th scope="row">ข้อความไปที่ไหน</th><td>ลงในช่องข้อความที่คุณอยู่</td><td>คลิปบอร์ด คุณวางด้วย Command-V</td><td>โน้ตหรือไฟล์ Markdown ตามที่ Route ของคุณกำหนด</td></tr>
-            <tr><th scope="row">เสียงพูดถูกประมวลผลที่ไหน</th><td>ตามที่ Apple ระบุ ขึ้นอยู่กับการตั้งค่าของคุณ ตรวจสอบการตั้งค่า Keyboard</td><td>บน Mac ของคุณ</td><td>บน Mac ของคุณ</td></tr>
-            <tr><th scope="row">การเลือกโมเดล</th><td>ไม่มี คุณเลือกภาษาและไมโครโฟนเอง</td><td>โมเดล Whisper หรือ Parakeet ที่คุณดาวน์โหลด</td><td>โมเดล Whisper หรือ Parakeet ที่คุณดาวน์โหลด</td></tr>
-            <tr><th scope="row">แบบสดหรือหลังจากคุณหยุด</th><td>ไม่ได้ระบุไว้ในหน้าของ Apple ลองดูบน Mac ของคุณ</td><td>หลังจากคุณหยุด</td><td>หลังจากคุณหยุด</td></tr>
-            <tr><th scope="row">ต้องมีบัญชีไหม</th><td>ไม่ได้ระบุไว้ในหน้าของ Apple</td><td>ไม่</td><td>ไม่</td></tr>
-            <tr><th scope="row">ค่าใช้จ่าย</th><td>เป็นส่วนหนึ่งของ macOS</td><td>การสมัครรายสัปดาห์หรือรายปีพร้อมทดลองใช้ฟรี 7 วัน หรือการซื้อตลอดชีพครั้งเดียว</td><td>การสมัครรายสัปดาห์หรือรายปีพร้อมทดลองใช้ฟรี 7 วัน หรือการซื้อตลอดชีพครั้งเดียว</td></tr>
+            <tr><th scope="row">เสียงพูดถูกประมวลผลที่ไหน</th><td>อาจอยู่บน Mac ของคุณ; ตรวจสอบการตั้งค่า Keyboard</td><td>โมเดลในเครื่องสำหรับไฟล์; บทความเกี่ยวกับ dictation ไม่ได้ระบุ</td><td>โมเดลในเครื่องหรือบนคลาวด์</td><td>โมเดลในเครื่องบน Mac ของคุณ หรือผู้ให้บริการคลาวด์ที่คุณเลือก</td><td>โมเดลในเครื่อง หรือโมเดลบนคลาวด์</td><td>บนคอมพิวเตอร์ของคุณ</td><td>บนคลาวด์</td><td>บน Mac ของคุณ</td></tr>
+            <tr><th scope="row">พิมพ์ลงในแอปหรือคลิปบอร์ด</th><td>พิมพ์ลงในช่องข้อความที่คุณใช้อยู่</td><td>พิมพ์ได้เฉพาะรุ่นดาวน์โหลดโดยตรง</td><td>พิมพ์ลงในแอปใดก็ได้</td><td>วางที่เคอร์เซอร์ในแอปใดก็ได้</td><td>พิมพ์บนเดสก์ท็อป</td><td>วางลงในช่องข้อความที่ใช้งานอยู่</td><td>พิมพ์ลงในช่องข้อความที่เลือก</td><td>คลิปบอร์ด; คุณวางด้วย Command-V</td></tr>
+            <tr><th scope="row">บันทึกลงโน้ตหรือ Markdown</th><td>ไม่ได้ระบุไว้</td><td>ไม่ได้ระบุไว้</td><td>ไม่ได้ระบุไว้</td><td>ไม่ได้ระบุไว้</td><td>ไม่ได้ระบุไว้</td><td>ไม่ได้ระบุไว้</td><td>ไม่ได้ระบุไว้</td><td>ได้ ผ่าน Route ไปยัง Markdown หรือ Obsidian</td></tr>
+            <tr><th scope="row">ต้องมีบัญชี</th><td>ไม่ได้ระบุไว้</td><td>ไม่ได้ระบุไว้</td><td>ไม่ได้ระบุไว้</td><td>ไม่ได้ระบุไว้</td><td>ไม่ได้ระบุไว้</td><td>ไม่ได้ระบุไว้</td><td>ไม่ได้ระบุไว้</td><td>ไม่</td></tr>
+            <tr><th scope="row">รูปแบบราคา</th><td>เป็นส่วนหนึ่งของ macOS</td><td>มีระดับฟรี; Pro เป็นไลเซนส์แบบซื้อครั้งเดียว</td><td>แพ็กเกจฟรี; Pro รายเดือน รายปี หรือตลอดชีพ</td><td>ซื้อครั้งเดียว; โอเพนซอร์สภายใต้ GPL v3</td><td>Dictation ฟรีในทุกแพ็กเกจ; Local+ และ Pro เป็นแบบชำระเงิน</td><td>ฟรี; โอเพนซอร์ส (MIT License)</td><td>แพ็กเกจฟรีจำกัดจำนวนคำต่อสัปดาห์; Pro รายเดือนหรือรายปี</td><td>Wispr Flow</td></tr>
+            <tr><th scope="row">แพลตฟอร์ม</th><td>Mac, iPhone และ iPad</td><td>Mac</td><td>Mac, Windows, iOS และ Android</td><td>Mac (macOS 15 ขึ้นไป)</td><td>macOS, Windows, Linux, iOS และ Android</td><td>Windows, macOS และ Linux</td><td>Mac, Windows, iPhone, iPad และ Android</td><td>Mac (macOS 14 ขึ้นไป), iPhone, iPad, Apple Watch และ Android</td></tr>
           </tbody>
         </table>
       </div>
-      <p>ถ้าคุณแค่ต้องพูดใส่อีเมลหรือเอกสารเป็นครั้งคราว การป้อนด้วยเสียงในตัวก็เพียงพอ ปุ่มลัดของ Vox.md น่าลองเมื่อคุณต้องการโมเดลในเครื่องเฉพาะ หรือต้องการให้คำพูดไปอยู่ในโน้ตของคุณ</p>
+      <p>ดูรายละเอียดเพิ่มเติมที่ <a href="/th/compare/superwhisper-alternative/">เปรียบเทียบทางเลือกแทน Superwhisper</a>, <a href="/th/compare/wispr-flow-alternative/">เปรียบเทียบทางเลือกแทน Wispr Flow</a> และ <a href="/th/compare/macwhisper-alternative/">ทางเลือกแทน MacWhisper</a> หน้า</p>
+
+      <h2 id="which-to-use">ควรเลือกแบบไหน</h2>
+      <ul>
+        <li><strong>Dictation ในตัว</strong> ก็เพียงพอ หากคุณพูดใส่อีเมลหรือเอกสารเป็นครั้งคราวและไม่ต้องการแอปเพิ่ม</li>
+        <li><strong>แอปในเครื่อง</strong> แอปอย่าง MacWhisper, Superwhisper, VoiceInk, Spokenly หรือ Handy เหมาะเมื่อคุณอยากเลือกโมเดลเอง หรืออยากให้ประมวลผลเสียงพูดบน Mac โดยไม่ผ่านเซิร์ฟเวอร์ ตรวจสอบหน้าของแต่ละแอปสำหรับโหมดที่คุณใช้ เพราะบางแอปมีโมเดลบนคลาวด์ด้วย</li>
+        <li><strong>แอปบนคลาวด์</strong> เช่น Wispr Flow เหมาะหากคุณไม่ขัดข้องที่เสียงพูดจะไปยังเซิร์ฟเวอร์ของแอป</li>
+        <li><strong>Vox.md</strong> เหมาะเมื่อต้องการให้คำพูดไปอยู่ในโน้ต Markdown หรือ Obsidian หรือต้องการจับเนื้อหาบน iPhone ด้วย บน Mac จะคัดลอกไปยังคลิปบอร์ดแทนการพิมพ์ลงในแอป</li>
+      </ul>
 
       <h2 id="transcribe-to-clipboard">ป้อนด้วยเสียงในแอป Mac ใดก็ได้ด้วย Vox.md</h2>
       <p><strong>แปลงไปยัง Clipboard</strong> เป็นปุ่มลัดส่วนกลาง คุณกดปุ่ม พูด แล้วกดอีกครั้ง Vox.md จะถอดเสียงบน Mac ของคุณและใส่ข้อความลงคลิปบอร์ด จากนั้นคุณวางด้วย Command-V มันไม่พิมพ์ลงในแอปที่อยู่ด้านหน้าเอง ไม่สร้างโน้ตหรือรายการใน Library และไม่เก็บเสียง</p>
@@ -238,12 +263,14 @@
       </ul>
 
       <h2 id="faq">คำถาม</h2>
-      <h3>การป้อนด้วยเสียงบน Mac ใช้แบบออฟไลน์ได้ไหม</h3>
-      <p>หน้า Use Dictation ของ Apple ไม่ได้ระบุเช่นนั้น หน้านั้นระบุว่าคุณตรวจสอบการตั้งค่า Keyboard ได้ว่าการป้อนข้อความทั่วไปด้วยเสียงถูกประมวลผลบนอุปกรณ์ของคุณและไม่ถูกส่งไปยังเซิร์ฟเวอร์ Siri หรือไม่ หน้าการแก้ปัญหาระบุว่าคุณอาจต้องใช้อินเทอร์เน็ต หลังจากดาวน์โหลดโมเดลแล้ว Vox.md จะถอดเสียงบน Mac ของคุณ</p>
+      <h3>Dictation บน Mac เป็นส่วนตัวหรือไม่ และใช้แบบออฟไลน์ได้หรือไม่</h3>
+      <p>หน้า Use Dictation ของ Apple ไม่ได้ระบุว่าใช้งานแบบออฟไลน์ได้ หน้านั้นระบุว่าคุณตรวจสอบการตั้งค่า Keyboard ได้ว่า Dictation ข้อความทั่วไปถูกประมวลผลบนอุปกรณ์ของคุณและไม่ส่งไปยังเซิร์ฟเวอร์ของ Siri หรือไม่ หน้าแก้ปัญหาระบุว่าอาจต้องใช้อินเทอร์เน็ต หลังจากดาวน์โหลดโมเดลแล้ว Vox.md จะถอดเสียงบน Mac ของคุณ</p>
       <h3>มีขีดจำกัดเวลาไหม</h3>
       <p>Apple ระบุว่าคุณบอกตามคำได้ทุกความยาวโดยไม่จำกัดเวลา และการบอกตามคำจะหยุดเมื่อไม่มีเสียงพูด 30 วินาที สำหรับ Vox.md การบอกตามคำต้องใช้ Vox.md Unlimited และบัญชีที่มีสิทธิ์ทดลองใช้ฟรีได้ 7 วัน</p>
       <h3>เปลี่ยนปุ่มลัดได้ไหม</h3>
       <p>ได้ ทั้งสองแบบ สำหรับการป้อนด้วยเสียงของ Apple ใช้เมนูป๊อปอัป Shortcut ใน System Settings &gt; Keyboard &gt; Dictation สำหรับ Vox.md กำหนดใน Settings &gt; Global Keybinds โดยใช้ปุ่มที่ไม่ใช่ตัวปรับแต่งร่วมกับ Control, Option หรือ Command</p>
+      <h3>แอปเปลี่ยนเสียงพูดเป็นข้อความฟรีที่ดีที่สุดสำหรับ Mac คืออะไร</h3>
+      <p>เราไม่จัดอันดับแอปหรือทดสอบความแม่นยำ ตัวเลือกฟรีตามหน้าของแต่ละแอป: Apple Dictation เป็นส่วนหนึ่งของ macOS; Handy ฟรีและเป็นโอเพนซอร์สภายใต้ MIT License ตามที่เก็บโค้ด; Spokenly ระบุว่า dictation ฟรีตลอดไปในทุกแพ็กเกจ; MacWhisper และ Superwhisper มีระดับฟรี Vox.md เป็นแบบชำระเงินหลังทดลองใช้ฟรี 7 วันสำหรับบัญชีที่มีสิทธิ์</p>
       <h3>Vox.md ต้องมีบัญชีไหม</h3>
       <p>ไม่</p>
 
@@ -254,6 +281,7 @@
       </section>
       <nav class="toc" aria-label="คู่มือที่เกี่ยวข้อง" id="related"><div class="toc-title">ดำเนินการต่อ</div><ul>
         <li><a href="/th/docs/#mac-keybinds">Global Keybinds ในเอกสาร</a></li>
+        <li><a href="/th/compare/superwhisper-alternative/">เปรียบเทียบทางเลือกแทน Superwhisper</a></li>
         <li><a href="/th/compare/macwhisper-alternative/">ทางเลือกแทน MacWhisper สำหรับ iPhone และ Obsidian</a></li>
         <li><a href="/th/compare/wispr-flow-alternative/">เปรียบเทียบทางเลือกแทน Wispr Flow</a></li>
         <li><a href="/th/blog/transcribe-audio-file-mac/">ถอดเสียงไฟล์เสียงบน Mac</a></li>
