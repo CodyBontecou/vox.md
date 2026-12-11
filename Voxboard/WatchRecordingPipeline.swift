@@ -25,6 +25,13 @@ final class WatchRecordingPipeline {
     private(set) var activeRecordingID: String?
     private(set) var lastDeliveredRecordingID: String?
 
+    /// Why a recording was saved without Apple Intelligence processing, when
+    /// it was. Information only; nil when processing applied or never ran.
+    func enrichmentNote(for item: WatchRecordingInboxItem) -> String? {
+        transcriptStore.transcripts.first(where: { $0.id == item.requestID })?
+            .enrichmentOutcome?.displayText
+    }
+
     private let inbox: WatchRecordingInbox
     private let transcriptStore: TranscriptStore
     private let usageTracker: UsageTracker

@@ -33,7 +33,8 @@ public struct EnrichedCapturePresetTextProcessor: CapturePresetTextProcessing {
                 text: text,
                 title: nil,
                 tags: [],
-                category: nil
+                category: nil,
+                enrichmentOutcome: .timedOut
             )
         }
         return CapturePresetTextProcessingResult(
