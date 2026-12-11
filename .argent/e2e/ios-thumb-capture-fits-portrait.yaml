@@ -86,8 +86,16 @@ steps:
         identifier: capture_quick_actions_more
       timeoutMs: 5000
   - echo: Tap the dots. Expect the panel to open, so taps reach the bar
+  - await: { idle: true }
+  # Coordinate, not `tap: id:`: SwiftUI bar buttons are absent from the
+  # injected UIKit tree that e2e taps resolve against (capture_quick_actions_more
+  # is only in the accessibility tree), so selector taps here always miss; the
+  # repo's other bar tests tap by point too. "•••" on the runner's iPhone 17
+  # with the keyboard up: frame (0.886,0.557,0.114,0.053). The idle wait keeps
+  # the tap off the bar while it still slides up with the keyboard.
   - tap:
-      id: capture_quick_actions_more
+      x: 0.943
+      y: 0.583
   - tool: await-ui-element
     args:
       condition: visible
