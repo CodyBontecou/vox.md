@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr" data-search-section="セクション" data-search-guide="ガイド記事" data-search-empty="「{query}」に一致する結果はありません">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Android で音声文字変換を使う方法と、プライベートなローカルの選択肢 | Vox.md</title>
+  <meta name="description" content="Gboard または Samsung Keyboard で音声入力をオンにし、各ページのオフライン利用に関する記載を確認してから、デバイス上で文字起こしして Markdown ノートに保存する Vox.md の Android キーボードや Route と比べます。">
+  <link rel="canonical" href="https://vox.isolated.tech/ja/blog/speech-to-text-android/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="言語モデル向けの Vox.md ドキュメント">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Android で音声文字変換を使う方法と、プライベートなローカルの選択肢">
+  <meta property="og:description" content="Gboard または Samsung Keyboard で音声入力をオンにし、各ページのオフライン利用に関する記載を確認してから、デバイス上で文字起こしして Markdown ノートに保存する Vox.md の Android キーボードや Route と比べます。">
+  <meta property="og:url" content="https://vox.isolated.tech/ja/blog/speech-to-text-android/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-11">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Android で音声文字変換を使う方法と、プライベートなローカルの選択肢">
+  <meta name="twitter:description" content="Gboard または Samsung Keyboard で音声入力をオンにし、各ページのオフライン利用に関する記載を確認してから、デバイス上で文字起こしして Markdown ノートに保存する Vox.md の Android キーボードや Route と比べます。">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Android で音声文字変換を使う方法と、プライベートなローカルの選択肢",
+  "description": "Gboard または Samsung Keyboard で音声入力をオンにし、各ページのオフライン利用に関する記載を確認してから、デバイス上で文字起こしして Markdown ノートに保存する Vox.md の Android キーボードや Route と比べます。",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-11",
+  "dateModified": "2026-12-11",
+  "mainEntityOfPage": "https://vox.isolated.tech/ja/blog/speech-to-text-android/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "ja",
+  "name": "Android で音声文字変換を使う方法と、プライベートなローカルの選択肢 | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/ja/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "ガイド",
+      "item": "https://vox.isolated.tech/ja/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Android で音声文字変換を使う方法と、プライベートなローカルの選択肢",
+      "item": "https://vox.isolated.tech/ja/blog/speech-to-text-android/"
+    }
+  ],
+  "inLanguage": "ja",
+  "name": "Android で音声文字変換を使う方法と、プライベートなローカルの選択肢 | Vox.md",
+  "description": "Gboard または Samsung Keyboard で音声入力をオンにし、各ページのオフライン利用に関する記載を確認してから、デバイス上で文字起こしして Markdown ノートに保存する Vox.md の Android キーボードや Route と比べます。"
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/speech-to-text-android/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">ガイド本文へ</a>
+<nav aria-label="メインナビゲーション">
+  <div class="nav-inner">
+    <a href="/ja/" class="logo" aria-label="Vox.md ホーム">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/ja/#how">動作の仕組み</a></li>
+      <li><a href="/ja/docs/">ドキュメント</a></li>
+      <li><a href="/ja/blog/">ガイド</a></li>
+      <li><a href="/ja/compare/">比較する</a></li>
+      <li><a href="/ja/privacy">プライバシー</a></li>
+      <li><a href="/ja/terms">利用規約</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_ja_2425750ed783">Vox.md をダウンロード</a>
+  <details class="language-switcher"><summary>言語</summary><ul><li><a href="/blog/speech-to-text-android/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/speech-to-text-android/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/speech-to-text-android/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/speech-to-text-android/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/speech-to-text-android/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/speech-to-text-android/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/speech-to-text-android/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/speech-to-text-android/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/speech-to-text-android/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/speech-to-text-android/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/speech-to-text-android/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/speech-to-text-android/" lang="ja" hreflang="ja" aria-current="page">日本語</a></li><li><a href="/ko/blog/speech-to-text-android/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/speech-to-text-android/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/speech-to-text-android/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/speech-to-text-android/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/speech-to-text-android/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/speech-to-text-android/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/speech-to-text-android/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/speech-to-text-android/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/speech-to-text-android/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/speech-to-text-android/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/speech-to-text-android/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/speech-to-text-android/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/speech-to-text-android/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Android · 音声文字変換 · ローカル文字起こし</div>
+        <h1 class="hero-title">Android で音声文字変換を使う方法と、プライベートなローカルの選択肢</h1>
+        <p class="hero-subtitle">音声入力をオンにし、Samsung Galaxy でマイクを見つけ、動かないときに直し、ローカルモデルや Markdown ノートが必要かどうかを判断します。</p>
+      </div>
+      <aside class="meta-card" aria-label="このガイドについて">
+        <dl>
+          <div><dt>作成者</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>更新日</dt><dd><time datetime="2026-12-11">2026年12月11日</time></dd></div>
+          <div><dt>必要条件</dt><dd>Vox.md:Google Play から Android 9 以降、ウォッチ用コンパニオンは Wear OS 3+。Gboard の音声入力の利用可否は、デバイス、Android のバージョン、言語によります。</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Android で音声文字変換を使う方法と、プライベートなローカルの選択肢">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">短く答えると</div>
+        <p>文字を入力できる欄を開き、Gboard キーボード上部のマイクをタップして話します。マイクが表示されない場合は Gboard の設定を開いて Voice typing をオンにしてください。プライベートなローカルの選択肢としては、Vox.md の Android キーボードと Vox.md の Route がダウンロードしたモデルでスマートフォン上で文字起こしし、Route は文字起こしを Markdown または Obsidian のノートに保存できます。Samsung Keyboard を使う Samsung Galaxy では、キーボードのツールバーにあるマイクアイコンをタップします。</p>
+      </div>
+      <p>以下の Google の手順は Gboard Help によるものです: <a href="https://support.google.com/gboard/answer/2781851">声で入力する</a>。Samsung の手順は Samsung のサポートページによるものです: <a href="https://www.samsung.com/us/support/answer/ANS10001592/">Galaxy のスマートフォンまたはタブレットのキーボード設定を調整する</a>。どちらも 2026年12月11日に確認しました。Google のページは一部しか読めなかったため、このガイドでは確認できた内容だけを引用し、残りはページへのリンクで示しています。メニュー名は Android のバージョンや端末メーカーによって異なるため、お使いのデバイス向けのページをご確認ください。Vox.md に関する事実は次によります: <a href="/ja/docs/#platform-availability">プラットフォーム対応状況</a> 表、 <a href="/ja/docs/#pricing-limits">プランと価格</a> ドキュメント、 <a href="/ja/privacy">プライバシーポリシー</a> および <a href="https://github.com/codybontecou/vox.md#readme">公開 README</a>。Apple のデバイスをお使いですか?こちらをご覧ください: <a href="/ja/blog/speech-to-text-iphone/">iPhone</a>, <a href="/ja/blog/speech-to-text-ipad/">iPad</a> または <a href="/ja/blog/dictation-on-mac/">Mac</a>.</p>
+      <nav class="toc" aria-label="このガイドの内容"><div class="toc-title">このガイドの内容</div><ol>
+        <li><a href="#turn-on-voice-typing">Android で音声文字変換をオンにする方法</a></li>
+        <li><a href="#samsung">Samsung Galaxy の音声文字変換</a></li>
+        <li><a href="#punctuation">句読点と音声コマンド</a></li>
+        <li><a href="#offline">Android の音声文字変換はオフラインで使えますか?</a></li>
+        <li><a href="#which-to-use">Gboard、Vox.md キーボード、または Vox.md の Route</a></li>
+        <li><a href="#vox-keyboard">Vox.md キーボードで、どのアプリでもローカルモデルを使う</a></li>
+        <li><a href="#dictate-to-notes">音声からテキストへ、Obsidian や Markdown ファイルに直接</a></li>
+        <li><a href="#privacy">端末に残るもの</a></li>
+        <li><a href="#pricing">Android で無料で使える範囲</a></li>
+        <li><a href="#troubleshooting">Android の音声入力が動作しない</a></li>
+        <li><a href="#faq">よくある質問</a></li>
+      </ol></nav>
+
+      <h2 id="turn-on-voice-typing">Android で音声文字変換をオンにする方法</h2>
+      <p>Android 標準の音声入力は Gboard キーボードの機能です。Android スマートフォンまたはタブレットでの Gboard Help の「Talk to write」の手順は次のとおりです:</p>
+      <ol>
+        <li>Android のスマートフォンまたはタブレットに Gboard をインストールします。</li>
+        <li>Gmail や Keep など、文字を入力できるアプリを開きます。</li>
+        <li>文字を入力できる場所をタップします。</li>
+        <li>次をタップします: <strong>マイク</strong> (キーボードの上部)。「Speak now」と表示されたら、書きたい内容を話します。</li>
+      </ol>
+      <p>Google のページには、すべての言語で動作するわけではないこと、一部の手順は Android 7.0 以降でのみ動作すること、一部の Pixel デバイスでは代わりに Advanced voice typing を使えることが書かれています。単語を置き換えるには、その単語を長押しして Microphone をタップし、新しい単語を話します。マイクが見つからない場合は、歯車アイコンからキーボードの設定を開き、次を探してください: <strong>「Voice typing」</strong>。メニューの正確な場所は機種によって異なるため、お使いの機種については Google のページをご覧ください。</p>
+
+      <h2 id="samsung">Samsung Galaxy の音声文字変換</h2>
+      <p>Samsung のサポートページによると、Galaxy のスマートフォンやタブレットには、Samsung voice input と Google Voice Typing の 2 つの標準の音声テキスト変換があり、Samsung voice input は Samsung Keyboard を使っているときにのみ利用できます。2026年12月11日時点のページの記載は次のとおりです:</p>
+      <ol>
+        <li>よくある <strong>設定</strong>、次をタップします <strong>「General management」</strong>。次にタップします <strong>「Keyboard list and default」</strong>をタップし、次をオンにします: <strong>「Google Voice Typing」</strong> スイッチ。</li>
+        <li>タップする項目は、 <strong>Samsung キーボード</strong>、スワイプして次をタップします: <strong>「Voice input」</strong>をタップし、使いたい音声入力を選びます。</li>
+        <li>次のセクションで言語を選びます: <strong>「Offline voice input」</strong> セクションで選択するか、次をタップします: <strong>「Install offline language pack」</strong> で新しい言語をダウンロードします。</li>
+        <li>次をタップします: <strong>マイク</strong> アイコン(キーボードのツールバー)をタップし、アイコンが有効の間に話します。</li>
+      </ol>
+      <p>Samsung によると、Samsung voice input を初めて使うときは、利用規約への同意やいくつかの権限の許可が必要な場合があり、マイクアイコンは Samsung キーボードの左下に表示されます。このガイドでは、特定の Samsung 機種での Vox.md の動作は説明していません。</p>
+
+      <h2 id="punctuation">句読点と音声コマンド</h2>
+      <p>Gboard の音声コマンドの完全な一覧は読めなかったため、ここには載せません。Google のページによると、タブレットの音声ツールバーでは、コマンドを話すか、ツールバーの候補をタップして音声コマンドを使えます。次を開いてください: <a href="https://support.google.com/gboard/answer/2781851">声で入力する</a> をご覧ください。お使いのデバイスと言語が対応するコマンドを確認できます。Vox.md は Android 向けの音声による句読点コマンドを文書化していないため、利用する前にテスト用のノートで結果を確認してください。</p>
+
+      <h2 id="offline">Android の音声文字変換はオフラインで使えますか?</h2>
+      <p>キーボードと言語によって異なります。上の Samsung のページには Offline voice input のセクションがあり、言語を選んだりオフライン言語パックをインストールしたりできるため、Samsung の音声入力はダウンロード済みの言語を使えます。Gboard については、Google のページに音声入力はすべての言語で動作するわけではないとありますが、オフラインに関する記述は読めませんでした。オフラインで使える言語は、お使いのスマートフォンの Voice typing 設定と Google のページで確認してください。音声の送信先が気になる場合は、利用する音声サービスのプライバシー条件をお読みください。</p>
+      <p>Vox.md は設計が異なります。その <a href="/ja/privacy">プライバシーポリシー</a> には、Android では文字起こしにデバイスへダウンロードした音声モデルを使い、マイクで取得した音声はネットワーク接続で送信されることはないと記載されています。モデルのダウンロードにはネットワーク接続が必要ですが、モデルのリクエストに音声、文字起こし、入力したテキストが含まれることはないとポリシーに明記されています。モデルの選び方は次をご覧ください: <a href="/ja/compare/whisper-vs-parakeet/">Whisper と Parakeet の比較</a>.</p>
+      <p>入力欄のテキストではなく会話の字幕が欲しい場合は、Google の <a href="https://www.android.com/accessibility/live-transcribe/">「Live Transcribe」</a> ページでは、瞬時に音声を文字にして表示する字幕機能と説明されています。</p>
+
+      <h2 id="which-to-use">Gboard、Vox.md キーボード、または Vox.md の Route</h2>
+      <p>Gboard と Samsung Keyboard は標準搭載で、多くの人にはこれで十分です。選んだモデルでスマートフォン上で文字起こししたい場合や、言葉をノートに残したい場合は Vox.md を検討してください。この表は、ドキュメントに記載されている構成を比較したもので、精度・速度・バッテリーについての主張はしていません。</p>
+      <p class="guide-table-hint">小さな画面では、表を横にスワイプしてください。</p>
+      <div class="guide-comparison" role="region" aria-label="Android の音声文字変換オプションの比較表。小さい画面では横にスクロールしてください" tabindex="0">
+        <table class="comparison">
+          <caption>Android の音声文字変換オプション(2026年12月11日確認)</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Gboard の音声入力</th><th scope="col">Vox.md キーボード</th><th scope="col">Vox.md ルート</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">テキストの行き先</th><td>いま入力中のテキストフィールドへ</td><td>キーボードをオンにしていれば、どのアプリでも、いま操作している入力欄に入力されます</td><td>Route の設定に従い、ノートまたは Markdown ファイル</td></tr>
+            <tr><th scope="row">音声を処理するもの</th><td>Google の音声入力。オフライン言語は Google のページを参照</td><td>スマートフォンにダウンロードしたモデルによる端末内文字起こし</td><td>スマートフォンにダウンロードしたモデルによる端末内文字起こし</td></tr>
+            <tr><th scope="row">ノートファイルを書き出す</th><td>いいえ</td><td>いいえ。入力欄に文字を入力します</td><td>はい。選んだボールトまたはフォルダ、ノート、見出しに書き込みます</td></tr>
+            <tr><th scope="row">設定</th><td>キーボードのマイクをタップ</td><td>Google Play からインストールし、システム設定で入力方法をオンにします</td><td>Google Play からインストールし、Route を作成または選択します</td></tr>
+            <tr><th scope="row">費用</th><td>対応デバイスでは Android の一部</td><td>参照先： <a href="#pricing">料金</a></td><td>参照先： <a href="#pricing">料金</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="vox-keyboard">Vox.md キーボードで、どのアプリでもローカルモデルを使う</h2>
+      <p>この <a href="/ja/docs/#platform-availability">プラットフォーム比較表</a> には Android 用のキーボード(入力方法)が掲載されています。プライバシーポリシーでは、システム設定でオンにする任意の入力方法と説明されています。</p>
+      <ol>
+        <li><strong>Vox.md をインストール</strong> 提供元: <a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a> (Android 9 以降)。</li>
+        <li><strong>モデルを選びます。</strong> README によると、Android では Automatic は同梱の Whisper Small モデルで始まり、ほかの Whisper、Parakeet、対応する Vosk モデルをダウンロードして選択できます。</li>
+        <li><strong>Vox.md の入力方法をオンにする</strong> を Android のシステム設定で有効にし、入力欄でキーボードとして選択します。</li>
+        <li><strong>マイクをタップ</strong> と話します。</li>
+      </ol>
+      <p>このガイドでは、話している間にいつ文字が表示されるか、特定のスマートフォンでキーボードがどう見えるかは説明していません。まずテスト用のノートで試してください。</p>
+
+      <h2 id="dictate-to-notes">音声からテキストへ、Obsidian や Markdown ファイルに直接</h2>
+      <p>言葉を別のアプリではなくノートに残したいときに選びます。 <a href="/ja/docs/#presets">ルート</a> は、文字起こしを選んだボールトまたはフォルダ、ノート、見出しに書き込みます。Android では、ドキュメントに次の開始方法が挙げられています。共有シート、ウィジェット、クイック設定タイルがあり、過去のキャプチャは履歴から確認できます。Wear OS 3+ では、ウォッチで録音し、route を選んでスマートフォンに同期できます。まずは次から始めてください: <a href="/ja/blog/voice-notes-to-obsidian-iphone/">Obsidian へのボイスメモ</a> (iPhone 向けの)Route の考え方と <a href="/ja/blog/brain-dump-app-iphone/">ブレインダンプアプリ</a> または <a href="/ja/compare/obsidian-voice-notes-apps/">Obsidian 向け音声ノートアプリの比較</a>。ボールトの同期は別に選びます。次をご覧ください: <a href="/ja/blog/obsidian-sync-iphone/">Obsidian 同期</a>.</p>
+      <section class="cta" aria-labelledby="guide-cta-mid">
+        <h2 id="guide-cta-mid">Google Play で Vox.md を入手。</h2>
+        <p><a class="btn-primary" href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play で Vox.md を入手</a></p>
+      </section>
+
+      <h2 id="privacy">端末に残るもの</h2>
+      <p>出典: <a href="/ja/privacy">プライバシーポリシー</a>:Android では、文字起こしにデバイスへダウンロードしたモデルを使い、音声がネットワークで送信されることはありません。Route でオンにすると、デバイスにダウンロードした任意の言語モデルで Capture のテキストを処理できます。エンドポイントの認証情報は Android Keystore で暗号化されます。Vox.md がキャプチャの内容を Vox.md のサーバーに送信することはありません。ノートが別のサービスで同期されるフォルダに保存される場合、そのファイルはそのサービス自身の規約に従って扱われます。</p>
+
+      <h2 id="pricing">Android で無料で使える範囲</h2>
+      <p>ドキュメントには次のとおり記載されています。「Android では、Google Play 版にローカル文字起こし 15 分と Capture の配信成功 10 回が無料で含まれ、その後は週額($2.99)または年額($29.99)(対象アカウントには 7 日間の無料トライアル付き)、または買い切りの Lifetime($49.99)をご利用いただけます。」Google Play にはお住まいの国の価格が表示されます。次をご覧ください: <a href="/ja/docs/#pricing-limits">プランと価格</a>.</p>
+
+      <h2 id="troubleshooting">Android の音声入力が動作しない</h2>
+      <h3>Google と Samsung の確認</h3>
+      <ul>
+        <li><strong>キーボードにマイクがない。</strong> Gboard がインストールされて選択されていることを確認し、キーボードの歯車アイコンから Voice typing の設定を確認します(<a href="https://support.google.com/gboard/answer/2781851">Gboard ヘルプ</a>).</li>
+        <li><strong>録音の許可を求められる。</strong> Google のページによると、録音オプションとして While using app、Only this time、Don’t allow のいずれかを選ぶよう求められることがあります。Don’t allow を選ぶと音声入力はブロックされます。</li>
+        <li><strong>言語。</strong> Google によると、音声入力はすべての言語で動作するわけではありません。Samsung では、Offline voice input で言語をインストールします(<a href="https://www.samsung.com/us/support/answer/ANS10001592/">サムスン</a>).</li>
+        <li><strong>Samsung voice input が表示されない。</strong> Samsung によると、Samsung Keyboard でのみ動作します。</li>
+      </ul>
+      <h3>Vox.md の確認事項</h3>
+      <ul>
+        <li><strong>キーボードが表示されない。</strong> Android のシステム設定で Vox.md の入力方法をオンにします。</li>
+        <li><strong>文字起こしが出ない。</strong> Vox.md でモデルがダウンロードされ、選択されていることを確認してください。</li>
+      </ul>
+      <p>詳しくは次を参照 <a href="/ja/docs/#troubleshooting">Vox.md のトラブルシューティングドキュメント</a>.</p>
+
+      <h2 id="faq">よくある質問</h2>
+      <h3>Android で音声文字変換をオンにするには?</h3>
+      <p>入力欄をタップし、Gboard 上部のマイクをタップします。表示されない場合は、Gboard の設定で Voice typing をオンにします。次をご覧ください: <a href="#turn-on-voice-typing">上記の手順</a>.</p>
+      <h3>Android には標準の音声文字変換がありますか?</h3>
+      <p>はい。Gboard には音声入力があり、Samsung Galaxy のスマートフォンには Samsung Keyboard 用の Samsung voice input もあります。利用可否は、デバイス、Android のバージョン、言語によります。</p>
+      <h3>Android で一番おすすめの無料の音声入力アプリは?</h3>
+      <p>アプリのランキングはしません。標準のキーボードに追加費用はかかりません。このサイトが提供する Vox.md には、Google Play でローカル文字起こし 15 分と Capture の配信 10 回が無料で含まれ、その後はプランが必要です。</p>
+      <h3>Samsung で音声文字変換はできますか?</h3>
+      <p>はい。Samsung Keyboard のツールバーにあるマイクアイコンを使います。次をご覧ください: <a href="#samsung">Samsung の手順</a>.</p>
+      <h3>オフラインで使えますか?</h3>
+      <p>Samsung は音声入力用のオフライン言語パックを提供しています。Gboard については、Google のページと Voice typing の設定を確認してください。モデルをダウンロードした後は、Vox.md はスマートフォン上で文字起こしします。モデルのダウンロードにはネットワーク接続が必要です。</p>
+      <h3>Android で Obsidian に音声入力できますか?</h3>
+      <p>はい。選んだボールトまたはフォルダのノートに配信する Vox.md の Route を使います。次をご覧ください: <a href="#dictate-to-notes">上記</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Google Play で Vox.md を入手。</h2>
+        <p>Android 9 以降。Google Play 版にはローカル文字起こし 15 分と Capture の配信成功 10 回が無料で含まれ、Google Play にはお住まいの地域の価格が表示されます。iPhone や iPad もお持ちですか?Vox.md は次でも入手できます: <a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ja_2425750ed783">(App Store)</a>.</p>
+        <p><a class="btn-primary" href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play で Vox.md を入手</a></p>
+      </section>
+      <nav class="toc" aria-label="関連ガイド" id="related"><div class="toc-title">続ける</div><ul>
+        <li><a href="/ja/blog/speech-to-text-iphone/">iPhone での音声からテキストへの変換</a></li>
+        <li><a href="/ja/blog/speech-to-text-ipad/">iPad での音声入力</a></li>
+        <li><a href="/ja/blog/dictation-on-mac/">Mac での音声入力</a></li>
+        <li><a href="/ja/blog/voice-notes-to-obsidian-iphone/">音声ノートを Obsidian へ</a></li>
+        <li><a href="/ja/compare/whisper-vs-parakeet/">Whisper と Parakeet の比較</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ja/">ホーム</a></li>
+        <li><a href="/ja/docs/">ドキュメント</a></li>
+        <li><a href="/ja/blog/">ガイド</a></li>
+        <li><a href="/ja/compare/">比較する</a></li>
+        <li><a href="/ja/privacy">プライバシー</a></li>
+        <li><a href="/ja/terms">利用規約</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">サポート</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ja_2425750ed783">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · ローカルノートにクイックキャプチャ · コンテンツのアップロードなし。</div>
+    </div>
+  <details class="language-switcher"><summary>言語</summary><ul><li><a href="/blog/speech-to-text-android/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/speech-to-text-android/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/speech-to-text-android/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/speech-to-text-android/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/speech-to-text-android/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/speech-to-text-android/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/speech-to-text-android/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/speech-to-text-android/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/speech-to-text-android/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/speech-to-text-android/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/speech-to-text-android/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/speech-to-text-android/" lang="ja" hreflang="ja" aria-current="page">日本語</a></li><li><a href="/ko/blog/speech-to-text-android/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/speech-to-text-android/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/speech-to-text-android/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/speech-to-text-android/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/speech-to-text-android/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/speech-to-text-android/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/speech-to-text-android/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/speech-to-text-android/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/speech-to-text-android/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/speech-to-text-android/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/speech-to-text-android/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/speech-to-text-android/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/speech-to-text-android/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
