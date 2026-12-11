@@ -20,6 +20,15 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 - Translations go in `CHANGELOG.<lang>.md` next to this file (for example `CHANGELOG.de.md`);
   English is the fallback.
 
+## [3.0.6] - 2026-12-11
+
+### Changed
+- The row of quick actions now fits your screen from the moment it opens and scrolls smoothly when it doesn't all fit.
+
+### Fixed
+- Fixed a problem where parts of the screen could go missing and buttons stopped responding to taps.
+- Removed the duplicate pins that showed up next to the ••• menu button.
+
 ## [3.0.5]
 
 ### Added
