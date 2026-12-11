@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr" data-search-section="Sección" data-search-guide="Guía" data-search-empty="Sin resultados para «{query}»">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cómo usar la voz a texto en Android, con una opción local y privada | Vox.md</title>
+  <meta name="description" content="Activa Voice typing en Gboard o Samsung Keyboard, mira qué dice cada página sobre el uso sin conexión y compáralo con el teclado de Vox.md para Android y las Routes que transcriben en el dispositivo y guardan en notas Markdown.">
+  <link rel="canonical" href="https://vox.isolated.tech/es/blog/speech-to-text-android/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Documentación de Vox.md para modelos de lenguaje">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Cómo usar la voz a texto en Android, con una opción local y privada">
+  <meta property="og:description" content="Activa Voice typing en Gboard o Samsung Keyboard, mira qué dice cada página sobre el uso sin conexión y compáralo con el teclado de Vox.md para Android y las Routes que transcriben en el dispositivo y guardan en notas Markdown.">
+  <meta property="og:url" content="https://vox.isolated.tech/es/blog/speech-to-text-android/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-11">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cómo usar la voz a texto en Android, con una opción local y privada">
+  <meta name="twitter:description" content="Activa Voice typing en Gboard o Samsung Keyboard, mira qué dice cada página sobre el uso sin conexión y compáralo con el teclado de Vox.md para Android y las Routes que transcriben en el dispositivo y guardan en notas Markdown.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Cómo usar la voz a texto en Android, con una opción local y privada",
+  "description": "Activa Voice typing en Gboard o Samsung Keyboard, mira qué dice cada página sobre el uso sin conexión y compáralo con el teclado de Vox.md para Android y las Routes que transcriben en el dispositivo y guardan en notas Markdown.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-11",
+  "dateModified": "2026-12-11",
+  "mainEntityOfPage": "https://vox.isolated.tech/es/blog/speech-to-text-android/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "es",
+  "name": "Cómo usar la voz a texto en Android, con una opción local y privada | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/es/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guías",
+      "item": "https://vox.isolated.tech/es/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Cómo usar la voz a texto en Android, con una opción local y privada",
+      "item": "https://vox.isolated.tech/es/blog/speech-to-text-android/"
+    }
+  ],
+  "inLanguage": "es",
+  "name": "Cómo usar la voz a texto en Android, con una opción local y privada | Vox.md",
+  "description": "Activa Voice typing en Gboard o Samsung Keyboard, mira qué dice cada página sobre el uso sin conexión y compáralo con el teclado de Vox.md para Android y las Routes que transcriben en el dispositivo y guardan en notas Markdown."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/speech-to-text-android/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Saltar a la guía</a>
+<nav aria-label="Navegación principal">
+  <div class="nav-inner">
+    <a href="/es/" class="logo" aria-label="inicio de Vox.md">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/es/#how">Cómo funciona</a></li>
+      <li><a href="/es/docs/">Documentación</a></li>
+      <li><a href="/es/blog/">Guías</a></li>
+      <li><a href="/es/compare/">Comparar</a></li>
+      <li><a href="/es/privacy">Privacidad</a></li>
+      <li><a href="/es/terms">Términos</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_es_2425750ed783">Descargar Vox.md</a>
+  <details class="language-switcher"><summary>Idioma</summary><ul><li><a href="/blog/speech-to-text-android/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/speech-to-text-android/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/speech-to-text-android/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/speech-to-text-android/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/speech-to-text-android/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/speech-to-text-android/" lang="es" hreflang="es" aria-current="page">Español</a></li><li><a href="/fi/blog/speech-to-text-android/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/speech-to-text-android/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/speech-to-text-android/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/speech-to-text-android/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/speech-to-text-android/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/speech-to-text-android/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/speech-to-text-android/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/speech-to-text-android/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/speech-to-text-android/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/speech-to-text-android/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/speech-to-text-android/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/speech-to-text-android/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/speech-to-text-android/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/speech-to-text-android/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/speech-to-text-android/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/speech-to-text-android/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/speech-to-text-android/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/speech-to-text-android/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/speech-to-text-android/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Android · Voz a texto · Transcripción local</div>
+        <h1 class="hero-title">Cómo usar la voz a texto en Android, con una opción local y privada</h1>
+        <p class="hero-subtitle">Activa el dictado por voz, encuentra el micrófono en un Samsung Galaxy, soluciona los fallos y decide si prefieres un modelo local o una nota Markdown.</p>
+      </div>
+      <aside class="meta-card" aria-label="Acerca de esta guía">
+        <dl>
+          <div><dt>Por</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Actualizado</dt><dd><time datetime="2026-12-11">11 de diciembre de 2026</time></dd></div>
+          <div><dt>Requiere</dt><dd>Vox.md: Android 9 o posterior desde Google Play; Wear OS 3+ para la app del reloj. La disponibilidad del dictado por voz de Gboard depende de tu dispositivo, versión de Android e idioma.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Cómo usar la voz a texto en Android, con una opción local y privada">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">La respuesta breve</div>
+        <p>Abre cualquier campo de texto, toca el micrófono en la parte superior del teclado Gboard y habla; si no aparece el micrófono, abre los ajustes de Gboard y activa Voice typing. Para una opción privada y local, el teclado de Vox.md para Android y las Routes de Vox.md transcriben en el teléfono con modelos descargados, y una Route puede guardar la transcripción en una nota Markdown o de Obsidian. En un Samsung Galaxy con Samsung Keyboard, toca el icono del micrófono en la barra de herramientas del teclado.</p>
+      </div>
+      <p>Los pasos de Google que siguen proceden de la Ayuda de Gboard: <a href="https://support.google.com/gboard/answer/2781851">Escribe con la voz</a>. Los pasos de Samsung proceden de la página de asistencia de Samsung <a href="https://www.samsung.com/us/support/answer/ANS10001592/">Ajusta los ajustes del teclado en tu teléfono o tableta Galaxy</a>. Leí ambas el 11 de diciembre de 2026. La página de Google solo pude leerla en parte, así que esta guía cita únicamente lo que pude confirmar en ella y enlaza a la página para el resto. Los nombres de menú cambian según la versión de Android y el fabricante, así que consulta las páginas de tu dispositivo. Los datos sobre Vox.md proceden de <a href="/es/docs/#platform-availability">disponibilidad por plataforma</a> la tabla, la <a href="/es/docs/#pricing-limits">planes y precios</a> documentación, la <a href="/es/privacy">política de privacidad</a> y la <a href="https://github.com/codybontecou/vox.md#readme">README público</a>. ¿Usas dispositivos Apple? Mira <a href="/es/blog/speech-to-text-iphone/">iPhone</a>, <a href="/es/blog/speech-to-text-ipad/">iPad</a> o <a href="/es/blog/dictation-on-mac/">Mac</a>.</p>
+      <nav class="toc" aria-label="En esta guía"><div class="toc-title">En esta guía</div><ol>
+        <li><a href="#turn-on-voice-typing">Cómo activar la voz a texto en Android</a></li>
+        <li><a href="#samsung">Voz a texto en Samsung Galaxy</a></li>
+        <li><a href="#punctuation">Puntuación y comandos de voz</a></li>
+        <li><a href="#offline">¿Funciona la voz a texto de Android sin conexión?</a></li>
+        <li><a href="#which-to-use">Gboard, el teclado de Vox.md o una Route de Vox.md</a></li>
+        <li><a href="#vox-keyboard">Usa un modelo local en cualquier app con el teclado de Vox.md</a></li>
+        <li><a href="#dictate-to-notes">De voz a texto directamente en Obsidian o un archivo Markdown</a></li>
+        <li><a href="#privacy">Lo que se queda en el teléfono</a></li>
+        <li><a href="#pricing">Qué es gratis en Android</a></li>
+        <li><a href="#troubleshooting">El dictado por voz de Android no funciona</a></li>
+        <li><a href="#faq">Preguntas</a></li>
+      </ol></nav>
+
+      <h2 id="turn-on-voice-typing">Cómo activar la voz a texto en Android</h2>
+      <p>El dictado por voz integrado de Android forma parte del teclado Gboard. Estos son los pasos de “Talk to write” de la Ayuda de Gboard para un teléfono o tableta Android:</p>
+      <ol>
+        <li>Instala Gboard en tu teléfono o tableta Android.</li>
+        <li>Abre cualquier app en la que puedas escribir, como Gmail o Keep.</li>
+        <li>Toca una zona donde puedas escribir texto.</li>
+        <li>Toca el botón <strong>Micrófono</strong> en la parte superior del teclado. Cuando veas “Speak now”, di lo que quieras escribir.</li>
+      </ol>
+      <p>La página de Google dice que no funciona con todos los idiomas, que algunos pasos solo funcionan en Android 7.0 y posteriores, y que algunos dispositivos Pixel pueden usar Advanced voice typing en su lugar. Para reemplazar una palabra, mantenla pulsada, toca el Microphone y di la palabra nueva. Si no encuentras el micrófono, abre los ajustes del teclado desde el icono de engranaje y busca <strong>Dictado por voz (Voice typing)</strong>; la ruta exacta del menú varía según el teléfono, así que usa la página de Google para el tuyo.</p>
+
+      <h2 id="samsung">Voz a texto en Samsung Galaxy</h2>
+      <p>La página de asistencia de Samsung dice que un teléfono o tableta Galaxy tiene dos opciones integradas de voz a texto, la entrada de voz de Samsung y Google Voice Typing, y que la entrada de voz de Samsung solo está disponible con Samsung Keyboard. Según la página al 11 de diciembre de 2026:</p>
+      <ol>
+        <li>abierta <strong>Ajustes</strong>, toca <strong>Administración general (General management)</strong>, luego toca <strong>Lista de teclados y predeterminado (Keyboard list and default)</strong>, y activa el <strong>Dictado por voz de Google</strong> el interruptor.</li>
+        <li>Toca <strong>Teclado Samsung (Samsung Keyboard)</strong>, desliza hasta y toca <strong>Entrada de voz (Voice input)</strong>, y luego elige la entrada de voz que quieras usar.</li>
+        <li>Selecciona un idioma en la <strong>Entrada de voz sin conexión (Offline voice input)</strong> sección, o toca <strong>Instalar paquete de idioma sin conexión</strong> para descargar un idioma nuevo.</li>
+        <li>Toca el botón <strong>Micrófono</strong> en la barra de herramientas del teclado y habla mientras el icono esté activo.</li>
+      </ol>
+      <p>Samsung dice que la primera vez que uses su entrada de voz quizá tengas que aceptar condiciones o conceder algunos permisos, y muestra el icono del micrófono abajo a la izquierda del teclado de Samsung. Esta guía no describe cómo se comporta Vox.md en ningún modelo concreto de Samsung.</p>
+
+      <h2 id="punctuation">Puntuación y comandos de voz</h2>
+      <p>No pude leer una lista completa de comandos de voz de Gboard, así que no la incluyo aquí. La página de Google dice que, en la barra de voz de una tableta, puedes usar comandos de voz diciendo un comando o tocando una sugerencia de la barra. Abre <a href="https://support.google.com/gboard/answer/2781851">Escribe con la voz</a> para ver los comandos que admiten tu dispositivo e idioma. Vox.md no documenta comandos de puntuación hablada para Android, así que comprueba el resultado en una nota de prueba antes de fiarte de él.</p>
+
+      <h2 id="offline">¿Funciona la voz a texto de Android sin conexión?</h2>
+      <p>Depende del teclado y del idioma. La página de Samsung mencionada arriba muestra una sección Offline voice input donde eliges un idioma o instalas un paquete de idioma sin conexión, así que la entrada de voz de Samsung puede usar idiomas descargados. En Gboard, la página de Google dice que el dictado por voz no funciona con todos los idiomas; no pude leer su redacción sobre el uso sin conexión, así que revisa los ajustes de Voice typing en tu teléfono y la página de Google para saber qué idiomas están disponibles sin conexión. Si necesitas saber adónde va tu audio, lee las condiciones de privacidad del servicio de voz que uses.</p>
+      <p>Vox.md es distinto por diseño. Su <a href="/es/privacy">política de privacidad</a> dice que en Android la transcripción usa modelos de voz que descargas al dispositivo, y que el audio captado por el micrófono nunca se transmite por una conexión de red. Descargar un modelo sí necesita conexión de red, y la política indica que las solicitudes de modelos nunca incluyen audio, transcripciones ni texto escrito. Para elegir un modelo, consulta <a href="/es/compare/whisper-vs-parakeet/">Whisper frente a Parakeet</a>.</p>
+      <p>Si lo que quieres son subtítulos de una conversación y no texto en un campo, la página de Google sobre <a href="https://www.android.com/accessibility/live-transcribe/">Transcripción en vivo (Live Transcribe)</a> la describe como subtítulos instantáneos de voz a texto.</p>
+
+      <h2 id="which-to-use">Gboard, el teclado de Vox.md o una Route de Vox.md</h2>
+      <p>Gboard y Samsung Keyboard vienen integrados y bastan para mucha gente. Fíjate en Vox.md cuando quieras que la transcripción se ejecute en el teléfono con un modelo que puedas elegir, o cuando las palabras deban acabar en una nota. La tabla compara configuraciones tal como están documentadas; no afirma nada sobre precisión, velocidad ni batería.</p>
+      <p class="guide-table-hint">En una pantalla pequeña, desliza la tabla hacia los lados.</p>
+      <div class="guide-comparison" role="region" aria-label="Comparación de opciones de voz a texto en Android; desplázate horizontalmente en pantallas pequeñas" tabindex="0">
+        <table class="comparison">
+          <caption>Opciones de voz a texto en Android, comprobadas el 11 de diciembre de 2026</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Dictado por voz de Gboard</th><th scope="col">Teclado de Vox.md</th><th scope="col">Ruta de Vox.md</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Adónde va el texto</th><td>En el campo de texto en el que estás</td><td>En el campo de texto en el que estés, en cualquier app, una vez activado el teclado</td><td>Una nota o archivo Markdown, según indique tu ruta</td></tr>
+            <tr><th scope="row">Qué procesa el audio</th><td>El dictado por voz de Google; consulta la página de Google para ver los idiomas sin conexión</td><td>Transcripción en el dispositivo con modelos descargados al teléfono</td><td>Transcripción en el dispositivo con modelos descargados al teléfono</td></tr>
+            <tr><th scope="row">Escribe un archivo de nota</th><td>No necesita</td><td>No; escribe en el campo de texto</td><td>Sí, en la bóveda o carpeta, la nota y el encabezado que elijas</td></tr>
+            <tr><th scope="row">Configuración</th><td>Toca el micrófono del teclado</td><td>Instala desde Google Play y activa el método de entrada en los ajustes del sistema</td><td>Instala desde Google Play, crea o elige una Route</td></tr>
+            <tr><th scope="row">Costo</th><td>Parte de Android en los dispositivos compatibles</td><td>Consulta <a href="#pricing">precios</a></td><td>Consulta <a href="#pricing">precios</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="vox-keyboard">Usa un modelo local en cualquier app con el teclado de Vox.md</h2>
+      <p>La <a href="/es/docs/#platform-availability">tabla de plataformas</a> incluye un teclado (método de entrada) para Android. La política de privacidad lo describe como un método de entrada opcional que activas en los ajustes del sistema.</p>
+      <ol>
+        <li><strong>Instala Vox.md</strong> de <a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a> (Android 9 o posterior).</li>
+        <li><strong>Elige un modelo.</strong> El README dice que Automatic empieza con el modelo Whisper Small incluido en Android, y que puedes descargar y seleccionar otros modelos Whisper, Parakeet o Vosk compatibles.</li>
+        <li><strong>Activa el método de entrada de Vox.md</strong> en los ajustes del sistema de Android y luego selecciónalo como teclado en un campo de texto.</li>
+        <li><strong>Toca el micrófono</strong> y habla.</li>
+      </ol>
+      <p>Esta guía no indica cuándo aparece el texto mientras hablas ni el aspecto del teclado en cada teléfono; pruébalo antes en una nota de prueba.</p>
+
+      <h2 id="dictate-to-notes">De voz a texto directamente en Obsidian o un archivo Markdown</h2>
+      <p>Elige esta opción cuando las palabras deban acabar en una nota y no en otra app. Una <a href="/es/docs/#presets">Ruta</a> escribe la transcripción en la bóveda o carpeta, la nota y el encabezado que elijas. En Android, la documentación enumera estas formas de empezar: la hoja de compartir, los widgets y el icono de Ajustes rápidos, además del historial para capturas anteriores. En Wear OS 3+ puedes grabar en el reloj, elegir una Route y sincronizar con el teléfono. Empieza con <a href="/es/blog/voice-notes-to-obsidian-iphone/">notas de voz a Obsidian</a> para la idea de Route (escrita para iPhone) y <a href="/es/blog/brain-dump-app-iphone/">apps de volcado mental</a> o <a href="/es/compare/obsidian-voice-notes-apps/">Comparativa de apps de notas de voz para Obsidian</a>. La sincronización de tu bóveda se elige por separado; consulta <a href="/es/blog/obsidian-sync-iphone/">Sincronización con Obsidian</a>.</p>
+      <section class="cta" aria-labelledby="guide-cta-mid">
+        <h2 id="guide-cta-mid">Consigue Vox.md en Google Play.</h2>
+        <p><a class="btn-primary" href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Consigue Vox.md en Google Play</a></p>
+      </section>
+
+      <h2 id="privacy">Lo que se queda en el teléfono</h2>
+      <p>Según la <a href="/es/privacy">política de privacidad</a>: en Android, la transcripción usa modelos descargados en el dispositivo y el audio nunca se envía por la red. Un modelo de lenguaje opcional descargado en el dispositivo puede procesar el texto de Capture si lo activas para una Route. Las credenciales de los endpoints se cifran con Android Keystore. Vox.md no envía el contenido de las capturas a servidores de Vox.md. Si una nota acaba en una carpeta que se sincroniza mediante otro servicio, ese servicio trata el archivo según sus propias condiciones.</p>
+
+      <h2 id="pricing">Qué es gratis en Android</h2>
+      <p>La documentación dice: “En Android, la versión de Google Play incluye gratis 15 minutos de transcripción local y 10 entregas de Capture correctas; después ofrece un plan semanal ($2.99) o anual ($29.99) con prueba gratuita de 7 días para cuentas elegibles, o de por vida ($49.99).” Google Play muestra el precio de tu país. Consulta <a href="/es/docs/#pricing-limits">planes y precios</a>.</p>
+
+      <h2 id="troubleshooting">El dictado por voz de Android no funciona</h2>
+      <h3>Comprobaciones de Google y Samsung</h3>
+      <ul>
+        <li><strong>No hay micrófono en el teclado.</strong> Confirma que Gboard está instalado y seleccionado, y luego revisa el ajuste Voice typing desde el icono de engranaje del teclado (<a href="https://support.google.com/gboard/answer/2781851">Ayuda de Gboard</a>).</li>
+        <li><strong>Pide permiso para grabar.</strong> La página de Google dice que puede pedirte elegir una opción de grabación: While using app, Only this time o Don’t allow. Elegir Don’t allow bloquea el dictado por voz.</li>
+        <li><strong>Idioma.</strong> Google dice que el dictado por voz no funciona con todos los idiomas. En Samsung, instala el idioma en Offline voice input (<a href="https://www.samsung.com/us/support/answer/ANS10001592/">Samsung (Galaxy)</a>).</li>
+        <li><strong>Falta la entrada de voz de Samsung.</strong> Solo funciona con Samsung Keyboard, según Samsung.</li>
+      </ul>
+      <h3>Comprobaciones de Vox.md</h3>
+      <ul>
+        <li><strong>El teclado no aparece como opción.</strong> Activa el método de entrada de Vox.md en los ajustes del sistema de Android.</li>
+        <li><strong>No hay transcripción.</strong> Comprueba que hay un modelo descargado y seleccionado en Vox.md.</li>
+      </ul>
+      <p>Más en la <a href="/es/docs/#troubleshooting">documentación de solución de problemas de Vox.md</a>.</p>
+
+      <h2 id="faq">Preguntas</h2>
+      <h3>¿Cómo activar la voz a texto en Android?</h3>
+      <p>Toca un campo de texto y luego el micrófono en la parte superior de Gboard. Si no aparece, activa Voice typing en los ajustes de Gboard. Mira <a href="#turn-on-voice-typing">los pasos anteriores</a>.</p>
+      <h3>¿Tiene Android voz a texto integrada?</h3>
+      <p>Sí. Gboard tiene dictado por voz, y los teléfonos Samsung Galaxy también tienen la entrada de voz de Samsung con Samsung Keyboard. La disponibilidad depende de tu dispositivo, versión de Android e idioma.</p>
+      <h3>¿Cuál es la mejor app gratuita de voz a texto para Android?</h3>
+      <p>No clasifico apps. Los teclados integrados no cuestan nada más. Vox.md, que hace este sitio, incluye gratis en Google Play 15 minutos de transcripción local y 10 entregas de Capture, y después requiere un plan.</p>
+      <h3>¿Puede Samsung convertir voz en texto?</h3>
+      <p>Sí. Usa el icono del micrófono en la barra de herramientas de Samsung Keyboard; mira <a href="#samsung">los pasos de Samsung</a>.</p>
+      <h3>¿Funciona sin conexión?</h3>
+      <p>Samsung ofrece paquetes de idiomas sin conexión para la entrada de voz. En Gboard, consulta la página de Google y los ajustes de Voice typing. Una vez descargado un modelo, Vox.md transcribe en el teléfono; descargar modelos requiere conexión de red.</p>
+      <h3>¿Puedo dictar en Obsidian en Android?</h3>
+      <p>Sí, con una Route de Vox.md que entregue a una nota en la bóveda o carpeta que elijas. Mira <a href="#dictate-to-notes">arriba</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Consigue Vox.md en Google Play.</h2>
+        <p>Android 9 o posterior. La versión de Google Play incluye gratis 15 minutos de transcripción local y 10 entregas de Capture correctas; Google Play muestra tu precio local. ¿Tienes también un iPhone o iPad? Vox.md también está <a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_es_2425750ed783">en la App Store</a>.</p>
+        <p><a class="btn-primary" href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Consigue Vox.md en Google Play</a></p>
+      </section>
+      <nav class="toc" aria-label="Guías relacionadas" id="related"><div class="toc-title">Continuar</div><ul>
+        <li><a href="/es/blog/speech-to-text-iphone/">Voz a texto en iPhone</a></li>
+        <li><a href="/es/blog/speech-to-text-ipad/">Voz a texto en iPad</a></li>
+        <li><a href="/es/blog/dictation-on-mac/">Dictado en un Mac</a></li>
+        <li><a href="/es/blog/voice-notes-to-obsidian-iphone/">Notas de voz a Obsidian</a></li>
+        <li><a href="/es/compare/whisper-vs-parakeet/">Whisper frente a Parakeet</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/es/">Inicio</a></li>
+        <li><a href="/es/docs/">Documentación</a></li>
+        <li><a href="/es/blog/">Guías</a></li>
+        <li><a href="/es/compare/">Comparar</a></li>
+        <li><a href="/es/privacy">Privacidad</a></li>
+        <li><a href="/es/terms">Términos</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Asistencia</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_es_2425750ed783">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Captura rápida para notas locales · Sin subir contenido.</div>
+    </div>
+  <details class="language-switcher"><summary>Idioma</summary><ul><li><a href="/blog/speech-to-text-android/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/speech-to-text-android/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/speech-to-text-android/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/speech-to-text-android/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/speech-to-text-android/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/speech-to-text-android/" lang="es" hreflang="es" aria-current="page">Español</a></li><li><a href="/fi/blog/speech-to-text-android/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/speech-to-text-android/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/speech-to-text-android/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/speech-to-text-android/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/speech-to-text-android/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/speech-to-text-android/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/speech-to-text-android/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/speech-to-text-android/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/speech-to-text-android/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/speech-to-text-android/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/speech-to-text-android/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/speech-to-text-android/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/speech-to-text-android/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/speech-to-text-android/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/speech-to-text-android/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/speech-to-text-android/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/speech-to-text-android/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/speech-to-text-android/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/speech-to-text-android/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
