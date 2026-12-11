@@ -1,0 +1,208 @@
+# Issue #471: route migration of "Add generated title, tags & category". A
+# route that creates a new note (Inbox) keeps generated metadata (on); a route
+# that prepends to an existing note (Journal) is off. Turns Inbox off and
+# checks both values survive a relaunch.
+# Side effects: the Inbox route ends with the switch off (the next run resets it).
+# Prerequisites: iOS simulator (iPhone 18 Pro Max layout) with a DEBUG build of
+#   Vox.md (bontecou.Voxboard) installed; a fresh install is fine (the test
+#   grants the microphone itself). `-VoxAdaptiveSeedDemo` creates the local
+#   "Vox Notes" demo vault and the starter routes; `-VoxDebugSeedAIRoutes`
+#   turns Apple Intelligence on for Inbox (new note per capture) and Journal
+#   (prepends to a weekly note, Inline Entry Fields) without touching the
+#   "Add generated title, tags & category" value, so the migration default is
+#   what shows. The first launch also passes `-VoxDebugResetGeneratedMetadata`
+#   so a value an earlier run set is cleared; relaunches keep the user's value.
+# Not covered here: the simulator has no Apple Intelligence model, so the
+#   written key:: value lines are covered by the VoxboardShared unit tests
+#   (GeneratedMetadataSettingTests), not by this UI test.
+# Taps are documented coordinates from `describe` on an iPhone 18 Pro Max
+#   (the route rows carry random ids); each is followed by a check.
+version: 1
+requires:
+  platform: ios
+steps:
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedAIRoutes
+          - -VoxDebugResetGeneratedMetadata
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 30000
+  - await: { idle: true }
+  - echo: Open Settings, Routes, then the Inbox route's Process step
+  - tap:
+      x: 0.905
+      y: 0.096
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_routes
+      timeoutMs: 10000
+  - tap:
+      x: 0.5
+      y: 0.326
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_add
+      timeoutMs: 10000
+  - await: { idle: true }
+  - tap:
+      x: 0.5
+      y: 0.536
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_step_2
+      timeoutMs: 10000
+  - await: { idle: true }
+  - tap:
+      x: 0.55
+      y: 0.458
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: writes_generated_metadata
+      timeoutMs: 10000
+  - echo: New-note route. Expect the switch on
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: writes_generated_metadata
+      expectedText: Add generated title, tags & category 1
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Turn it off. Expect 0
+  - tap:
+      x: 0.875
+      y: 0.24
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: writes_generated_metadata
+      expectedText: Add generated title, tags & category 0
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Relaunch and check Journal is still off
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedAIRoutes
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 30000
+  - await: { idle: true }
+  - echo: Open Settings, Routes, then the Journal route's Process step
+  - tap:
+      x: 0.905
+      y: 0.096
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_routes
+      timeoutMs: 10000
+  - tap:
+      x: 0.5
+      y: 0.326
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_add
+      timeoutMs: 10000
+  - await: { idle: true }
+  - tap:
+      x: 0.5
+      y: 0.666
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_step_2
+      timeoutMs: 10000
+  - await: { idle: true }
+  - tap:
+      x: 0.55
+      y: 0.458
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: writes_generated_metadata
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: writes_generated_metadata
+      expectedText: Add generated title, tags & category 0
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Check Inbox kept its choice (off)
+  - tap:
+      x: 0.104
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_add
+      timeoutMs: 10000
+  - tap:
+      x: 0.5
+      y: 0.536
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_step_2
+      timeoutMs: 10000
+  - tap:
+      x: 0.55
+      y: 0.458
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: writes_generated_metadata
+      expectedText: Add generated title, tags & category 0
+      textMatch: equals
+      timeoutMs: 5000
+  - tool: screenshot
+    args:
+      scale: 0.5
