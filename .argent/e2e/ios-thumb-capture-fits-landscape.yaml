@@ -45,7 +45,14 @@ steps:
           - -VoxAdaptiveNoAutofocus
           - -capture.routes.sideRail.v1
           - left
-  - echo: Tap into the note, then rotate to landscape
+  - echo: Wait for the screen to settle, tap into the note, then rotate to landscape
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 20000
+  - await: { idle: true }
   - tap:
       id: quick_capture_text
   - tool: await-ui-element
