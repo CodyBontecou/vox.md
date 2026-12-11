@@ -118,7 +118,7 @@ private struct BaselineStringBackend: LLMBackend {
 private struct BaselineEnrichment {
     @Guide(description: "A short descriptive title, at most 6 words, without surrounding quotation marks")
     let title: String
-    @Guide(description: "0 to 5 lowercase single-word tags describing the content (no spaces; hyphens allowed for compound words like app-dev)")
+    @Guide(description: "0 to 5 lowercase single-word tags describing the content (no spaces; join compound words with a hyphen; derive tags only from the captured text)")
     let tags: [String]
     @Guide(description: "The single best category for this captured text")
     let category: BaselineCategory

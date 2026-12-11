@@ -236,7 +236,7 @@ private struct GeneratedEnrichment {
     @Guide(description: "A short descriptive title, at most 6 words, without surrounding quotation marks")
     let title: String
 
-    @Guide(description: "0 to 5 lowercase single-word tags describing the content (no spaces; hyphens allowed for compound words like app-dev)")
+    @Guide(description: EnrichmentGuideText.tags)
     let tags: [String]
 
     @Guide(description: "The single best category for this captured text")
@@ -249,7 +249,7 @@ private struct GeneratedEnrichment {
 @available(iOS 26, macOS 26, *)
 @Generable
 private struct GeneratedFolderName {
-    @Guide(description: "1–3 lowercase words separated by hyphens. Reuse an existing folder name when the content fits, otherwise invent a new one. Examples: app-dev, meeting-notes, ideas, personal-journal")
+    @Guide(description: EnrichmentGuideText.folderName)
     let name: String
 }
 
