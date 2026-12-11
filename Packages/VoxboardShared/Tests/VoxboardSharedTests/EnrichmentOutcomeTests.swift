@@ -94,6 +94,20 @@ struct EnrichmentOutcomeTests {
         #expect(Date().timeIntervalSince(started) < 10)
     }
 
+    @Test("A failed pass keeps edits made to the record while it ran")
+    func failedPassKeepsConcurrentEdits() async {
+        let enricher = TranscriptEnricher(backend: FakeBackend(behavior: .fail(.unavailable)))
+        let store = TranscriptStore(fileURL: nil)
+        let original = Transcript(text: "raw", duration: 1, modelUsed: "m", language: "en")
+        store.add(original)
+        store.update(original.withEdits(text: "edited", title: "My title", tags: nil, category: nil, cleanedText: nil))
+        let outcome = await enricher.enrichAndUpdate(transcript: original, into: store, timeout: 5)
+        #expect(outcome == .skipped(.unavailable))
+        #expect(store.transcripts[0].text == "edited")
+        #expect(store.transcripts[0].title == "My title")
+        #expect(store.transcripts[0].enrichmentOutcome == .skipped(.unavailable))
+    }
+
     @Test("Outcome survives Codable and old records decode without it")
     func codable() throws {
         let t = Transcript(text: "x", duration: 1, modelUsed: "m", language: "en")

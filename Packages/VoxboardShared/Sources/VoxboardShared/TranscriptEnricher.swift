@@ -341,15 +341,25 @@ public struct TranscriptEnricher: Sendable {
         let started = Date()
         log.log("[Enrichment] start id=\(shortId) flow=\(flow?.id ?? "none") chars=\(transcript.text.count)")
 
-        func finish(_ outcome: EnrichmentOutcome, updating updated: Transcript? = nil) async -> EnrichmentOutcome {
+        func finish(_ outcome: EnrichmentOutcome, applying enrichment: TranscriptEnrichment? = nil) async -> EnrichmentOutcome {
             let elapsed = Date().timeIntervalSince(started)
             log.log(String(
                 format: "[Enrichment] outcome=%@ id=%@ elapsed=%.2fs at=%@",
                 outcome.logName, shortId, elapsed, ISO8601DateFormatter().string(from: Date())
             ))
-            let record = (updated ?? transcript).withEnrichmentOutcome(outcome)
+            // The pass can run for minutes: re-read the record so edits made
+            // meanwhile are kept, and change only what enrichment owns.
             await MainActor.run {
-                store.update(record)
+                guard var current = store.transcripts.first(where: { $0.id == transcript.id }) else { return }
+                if let enrichment {
+                    current = current.withEnrichment(
+                        title: enrichment.title,
+                        tags: enrichment.tags,
+                        category: enrichment.category,
+                        cleanedText: enrichment.cleanedText
+                    )
+                }
+                store.update(current.withEnrichmentOutcome(outcome))
             }
             return outcome
         }
@@ -367,13 +377,7 @@ public struct TranscriptEnricher: Sendable {
             return await finish(EnrichmentOutcome(error: error))
         }
         guard !Task.isCancelled else { return .skipped(.failed) }
-        let updated = transcript.withEnrichment(
-            title: enrichment.title,
-            tags: enrichment.tags,
-            category: enrichment.category,
-            cleanedText: enrichment.cleanedText
-        )
-        return await finish(.applied, updating: updated)
+        return await finish(.applied, applying: enrichment)
     }
 
     // MARK: - Prompt

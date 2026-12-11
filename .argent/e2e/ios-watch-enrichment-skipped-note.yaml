@@ -1,0 +1,46 @@
+# Checks (#473): a Watch recording whose Apple Intelligence enrichment was
+# skipped (model unavailable) is still saved, and its Watch queue row says
+# why: "Apple Intelligence unavailable — saved without processing".
+# The seeded recording is delivered with a transcript whose stored outcome is
+# skipped(unavailable); this checks the display and that delivery state is
+# unaffected. The live path (a real Watch transfer, transcription, then the
+# enrichment pass) needs a paired Apple Watch and is covered by unit tests
+# (EnrichmentOutcomeTests).
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md
+#   (bontecou.Voxboard).
+# Side effects: leaves one seeded, delivered Watch recording ("Seeded Watch
+#   recording" transcript) in the app's inbox. Uninstall the app to reset.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch with a seeded delivered Watch recording whose enrichment was
+      skipped. Expect the Watch queue to open on it
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedWatchEnrichmentSkipped
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Watch recording saved
+        role: StaticText
+      timeoutMs: 20000
+  - echo: The row names why it was saved without processing
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Apple Intelligence unavailable — saved without processing
+        role: StaticText
+      timeoutMs: 5000
+  - tool: screenshot
+    args:
+      scale: 0.5
