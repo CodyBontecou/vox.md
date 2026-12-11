@@ -15,6 +15,7 @@ import XCTest
 /// through `TranscriptEnricher`: `native` (the `@Generable` path in `FoundationModelsBackend`)
 /// and `prompt` (native path disabled, so the JSON-prompt fallback runs). Reports are written
 /// to `.perf/enrichment-eval/` (git-ignored), or `VOX_ENRICHMENT_EVAL_OUTPUT` when set.
+@available(iOS 26, macOS 26, *)
 final class EnrichmentEvaluationRunTests: XCTestCase {
     private struct Report: Codable {
         let corpusID: String
@@ -86,6 +87,7 @@ final class EnrichmentEvaluationRunTests: XCTestCase {
 }
 
 /// Forwards to the real backend; in `prompt` mode hides the native path so the fallback runs.
+@available(iOS 26, macOS 26, *)
 private final class RecordingBackend: LLMBackend, @unchecked Sendable {
     private let base: FoundationModelsBackend
     private let nativeEnabled: Bool
