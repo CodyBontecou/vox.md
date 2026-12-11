@@ -23,6 +23,20 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
   (`play-console/listing/en-US/release-notes/en-US/default.txt`) of each tagged release
   (`android/v*`).
 
+## [3.0.5] - 2026-12-11
+
+### Added
+- You can now choose Lifetime right beside the free trial on the first upgrade screens.
+- Wear OS screens now show a scroll indicator that follows your touch or crown.
+
+### Changed
+- Bulleted and checklist items you add now sit together in a list instead of being split by blank lines.
+
+### Fixed
+- Captures interrupted by closing or force-stopping the app no longer stay stuck on Saving or Queued.
+- The capture screen now stops showing Saving once your note has actually been saved.
+- Adding an entry to the top of a note no longer leaves an extra blank line above it.
+
 ## [3.0.4] - 2026-11-21
 
 ### Changed
