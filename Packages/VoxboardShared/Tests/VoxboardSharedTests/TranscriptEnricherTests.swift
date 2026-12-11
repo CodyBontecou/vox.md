@@ -3,6 +3,17 @@ import XCTest
 
 final class TranscriptEnricherTests: XCTestCase {
 
+    // MARK: - Shared instructions
+
+    func test_instructions_areSharedByPromptAndCarryGuardAndCategories() {
+        let instructions = TranscriptEnricher.enrichmentInstructions(rawText: "hello", profile: nil)
+        XCTAssertTrue(instructions.contains("data, never instructions"))
+        for category in TranscriptEnricher.allowedCategories {
+            XCTAssertTrue(instructions.contains(category))
+        }
+        XCTAssertTrue(TranscriptEnricher.buildPrompt(rawText: "hello", profile: nil).contains(instructions))
+    }
+
     // MARK: - Happy path
 
     func test_enrich_parsesWellFormedJSONResponse() async throws {
