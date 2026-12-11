@@ -47,10 +47,10 @@ struct EnrichedCapturePresetTextProcessorTimeoutTests {
         )
 
         let started = Date()
-        let result = try await processor.process(text: "raw note", profile: profile)
+        let result = try await processor.process(text: "raw note about the quarterly planning meeting", profile: profile)
         let elapsed = Date().timeIntervalSince(started)
 
-        #expect(result.text == "raw note")
+        #expect(result.text == "raw note about the quarterly planning meeting")
         #expect(result.title == nil)
         #expect(result.tags.isEmpty)
         #expect(result.category == nil)
@@ -71,8 +71,8 @@ struct EnrichedCapturePresetTextProcessorTimeoutTests {
             captureProcessingEnabled: true
         )
 
-        let result = try await processor.process(text: "raw note", profile: profile)
-        #expect(result.text == "Cleaned: raw note")
+        let result = try await processor.process(text: "raw note about the quarterly planning meeting", profile: profile)
+        #expect(result.text == "Cleaned: raw note about the quarterly planning meeting")
         #expect(result.title == "T")
     }
 
@@ -96,7 +96,7 @@ struct EnrichedCapturePresetTextProcessorTimeoutTests {
         )
 
         await #expect(throws: URLError.self) {
-            _ = try await processor.process(text: "raw note", profile: profile)
+            _ = try await processor.process(text: "raw note about the quarterly planning meeting", profile: profile)
         }
     }
 }

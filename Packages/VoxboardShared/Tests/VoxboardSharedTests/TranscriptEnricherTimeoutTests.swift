@@ -59,7 +59,7 @@ struct TranscriptEnricherTimeoutTests {
         )
         let store = TranscriptStore(fileURL: nil)
         let original = Transcript(
-            text: "raw voice transcript",
+            text: "raw voice transcript about the quarterly planning meeting",
             duration: 3.0,
             modelUsed: "tiny",
             language: "en"

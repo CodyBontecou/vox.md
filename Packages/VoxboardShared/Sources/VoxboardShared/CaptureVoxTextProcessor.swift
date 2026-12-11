@@ -38,9 +38,9 @@ public struct EnrichedCapturePresetTextProcessor: CapturePresetTextProcessing {
         }
         return CapturePresetTextProcessingResult(
             text: enrichment.cleanedText,
-            title: enrichment.title,
+            title: enrichment.title.isEmpty ? nil : enrichment.title,
             tags: enrichment.tags,
-            category: enrichment.category
+            category: TranscriptEnricher.isShortCapture(text) && profile.staticCategory == nil ? nil : enrichment.category
         )
     }
 }

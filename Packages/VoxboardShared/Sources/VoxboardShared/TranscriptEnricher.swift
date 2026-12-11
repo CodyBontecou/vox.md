@@ -116,8 +116,10 @@ public struct TranscriptEnricher: Sendable {
                 guard !native.cleanedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                     throw TranscriptEnricherError.malformedOutput("empty cleaned text")
                 }
-                return Self.preservingSourceStructure(Self.applyVoxDefaults(Self.normalize(native), profile: profile),
-                                                       source: rawText, profile: profile)
+                return Self.preservingSourceStructure(
+                    Self.applyVoxDefaults(Self.gatingShortCapture(Self.normalize(native), source: trimmed, profile: profile),
+                                          profile: profile),
+                    source: rawText, profile: profile)
             }
         } catch is CancellationError {
             throw CancellationError()
@@ -133,8 +135,32 @@ public struct TranscriptEnricher: Sendable {
         let prompt = Self.buildPrompt(rawText: trimmed, profile: profile)
         let response = try await backend.complete(prompt: prompt)
         try Task.checkCancellation()
-        return Self.preservingSourceStructure(Self.applyVoxDefaults(try Self.parse(response: response), profile: profile),
-                                               source: rawText, profile: profile)
+        return Self.preservingSourceStructure(
+            Self.applyVoxDefaults(Self.gatingShortCapture(try Self.parse(response: response), source: trimmed, profile: profile),
+                                  profile: profile),
+            source: rawText, profile: profile)
+    }
+
+    /// Captures shorter than this many words (and `shortCaptureMaxCharacters`
+    /// characters, which covers unspaced scripts) are too small to title or
+    /// categorize: the model invents titles like "Voice recording test".
+    public static let shortCaptureWordThreshold = 5
+    public static let shortCaptureMaxCharacters = 24
+
+    public static func isShortCapture(_ text: String) -> Bool {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let words = trimmed.split(whereSeparator: { $0.isWhitespace }).count
+        return words < shortCaptureWordThreshold && trimmed.count <= shortCaptureMaxCharacters
+    }
+
+    /// For short captures keep the cleaned text but drop the generated title,
+    /// tags and category. `applyVoxDefaults` then re-adds only the route's
+    /// static tags/category (empty category means "none").
+    static func gatingShortCapture(
+        _ enrichment: TranscriptEnrichment, source: String, profile: CapturePresetProfile?
+    ) -> TranscriptEnrichment {
+        guard isShortCapture(source) else { return enrichment }
+        return TranscriptEnrichment(title: "", tags: [], category: "other", cleanedText: enrichment.cleanedText)
     }
 
     /// Model prompts alone cannot guarantee literal links, code, or speaker attribution.
@@ -334,10 +360,11 @@ public struct TranscriptEnricher: Sendable {
             return
         }
         guard !Task.isCancelled else { return }
+        let isShort = Self.isShortCapture(transcript.text)
         let updated = transcript.withEnrichment(
-            title: enrichment.title,
+            title: enrichment.title.isEmpty ? nil : enrichment.title,
             tags: enrichment.tags,
-            category: enrichment.category,
+            category: isShort && flow?.captureProfile.staticCategory == nil ? nil : enrichment.category,
             cleanedText: enrichment.cleanedText
         )
         await MainActor.run {
