@@ -1,0 +1,146 @@
+# #459: Thumb layout: swiping sideways inside the bottom bar's pins strip leaves
+# the pinned controls (Speak, Record new, "•••") on screen and "•••" tappable.
+# It does NOT prove the strip scrolls: clipped pins keep their accessibility
+# frame, so that is checked by eye in the run's screenshots.
+#
+# Prerequisites: iOS simulator (iPhone) with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed. A fresh install's microphone prompt is
+#   answered by a coordinate tap and a relaunch. `-VoxScreenshotReset` starts
+#   from a clean state and `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault, so no
+#   onboarding, folder picker or personal data is involved.
+# Side effects: one more "Project sync" entry in the demo vault per run. No
+#   recording is started: Speak is only checked, never tapped.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch; a fresh install asks for the microphone, which the runner
+      cannot see, so tap Allow by coordinate and launch again
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - left
+  - wait: 4000
+  # System alert's Allow button; with the permission already answered this
+  # lands on the note and the relaunch below resets it.
+  - tap:
+      x: 0.684
+      y: 0.656
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - left
+  - tap:
+      id: quick_capture_text
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 5000
+  - echo: Scroll the strip both ways. Expect the pinned controls not to move
+  # Swipes start inside the strip, on the runner's iPhone 17 with the keyboard
+  # up: strip x 0.274-0.886 at y 0.557-0.610 (x 0.9 would land on "•••").
+  # Tag is the last pin of the seeded demo Route, past the far edge at first.
+  # Off-screen pins stay in argent's accessibility tree, so Tag visibility can't
+  # prove the scroll; this test checks the swipes leave the pinned controls working.
+  # Three flicks each way: two don't always reach the strip's end.
+  - await: { idle: true }
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args: { fromX: 0.82, fromY: 0.583, toX: 0.32, toY: 0.583, durationMs: 300 }
+        - tool: gesture-swipe
+          args: { fromX: 0.82, fromY: 0.583, toX: 0.32, toY: 0.583, durationMs: 300 }
+        - tool: gesture-swipe
+          args: { fromX: 0.82, fromY: 0.583, toX: 0.32, toY: 0.583, durationMs: 300 }
+  - await: { idle: true }
+  - echo: Expect the Tag pin reachable in the accessibility tree
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_action_tag
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_speak_record_new_note
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 5000
+  - await: { idle: true }
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args: { fromX: 0.32, fromY: 0.583, toX: 0.82, toY: 0.583, durationMs: 300 }
+        - tool: gesture-swipe
+          args: { fromX: 0.32, fromY: 0.583, toX: 0.82, toY: 0.583, durationMs: 300 }
+        - tool: gesture-swipe
+          args: { fromX: 0.32, fromY: 0.583, toX: 0.82, toY: 0.583, durationMs: 300 }
+  - await: { idle: true }
+  - echo: Expect the pinned controls unmoved after swiping back
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_speak_record_new_note
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_more
+      timeoutMs: 5000
+  - echo: Tap the dots after scrolling. Expect the panel
+  - await: { idle: true }
+  # Coordinate, not `tap: id:`: SwiftUI bar buttons are absent from the
+  # injected UIKit tree that e2e taps resolve against (capture_quick_actions_more
+  # is only in the accessibility tree), so selector taps here always miss; the
+  # repo's other bar tests tap by point too. "•••" on the runner's iPhone 17
+  # with the keyboard up: frame (0.886,0.557,0.114,0.053). The idle wait keeps
+  # the tap off the bar while it still slides up with the keyboard.
+  - tap:
+      x: 0.943
+      y: 0.583
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_quick_actions_configure
+      timeoutMs: 5000
