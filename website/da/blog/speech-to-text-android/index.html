@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="da" dir="ltr" data-search-section="Sektion" data-search-guide="Vejledning" data-search-empty="Ingen resultater for “{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sådan bruger du tale til tekst på Android, med en privat lokal mulighed | Vox.md</title>
+  <meta name="description" content="Slå stemmeindtastning til i Gboard eller Samsung Keyboard, se, hvad hver side siger om offlinebrug, og sammenlign derefter med Vox.md-tastaturet til Android og Routes, der transskriberer på enheden og gemmer i Markdown-noter.">
+  <link rel="canonical" href="https://vox.isolated.tech/da/blog/speech-to-text-android/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation til sprogmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Sådan bruger du tale til tekst på Android, med en privat lokal mulighed">
+  <meta property="og:description" content="Slå stemmeindtastning til i Gboard eller Samsung Keyboard, se, hvad hver side siger om offlinebrug, og sammenlign derefter med Vox.md-tastaturet til Android og Routes, der transskriberer på enheden og gemmer i Markdown-noter.">
+  <meta property="og:url" content="https://vox.isolated.tech/da/blog/speech-to-text-android/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-11">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sådan bruger du tale til tekst på Android, med en privat lokal mulighed">
+  <meta name="twitter:description" content="Slå stemmeindtastning til i Gboard eller Samsung Keyboard, se, hvad hver side siger om offlinebrug, og sammenlign derefter med Vox.md-tastaturet til Android og Routes, der transskriberer på enheden og gemmer i Markdown-noter.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Sådan bruger du tale til tekst på Android, med en privat lokal mulighed",
+  "description": "Slå stemmeindtastning til i Gboard eller Samsung Keyboard, se, hvad hver side siger om offlinebrug, og sammenlign derefter med Vox.md-tastaturet til Android og Routes, der transskriberer på enheden og gemmer i Markdown-noter.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-11",
+  "dateModified": "2026-12-11",
+  "mainEntityOfPage": "https://vox.isolated.tech/da/blog/speech-to-text-android/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "da",
+  "name": "Sådan bruger du tale til tekst på Android, med en privat lokal mulighed | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/da/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/da/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Sådan bruger du tale til tekst på Android, med en privat lokal mulighed",
+      "item": "https://vox.isolated.tech/da/blog/speech-to-text-android/"
+    }
+  ],
+  "inLanguage": "da",
+  "name": "Sådan bruger du tale til tekst på Android, med en privat lokal mulighed | Vox.md",
+  "description": "Slå stemmeindtastning til i Gboard eller Samsung Keyboard, se, hvad hver side siger om offlinebrug, og sammenlign derefter med Vox.md-tastaturet til Android og Routes, der transskriberer på enheden og gemmer i Markdown-noter."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/speech-to-text-android/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Gå til guiden</a>
+<nav aria-label="Primær navigation">
+  <div class="nav-inner">
+    <a href="/da/" class="logo" aria-label="Vox.md forside">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/da/#how">Sådan virker det</a></li>
+      <li><a href="/da/docs/">Dokumentation</a></li>
+      <li><a href="/da/blog/">Guider</a></li>
+      <li><a href="/da/compare/">Sammenlign</a></li>
+      <li><a href="/da/privacy">Privatliv</a></li>
+      <li><a href="/da/terms">Vilkår</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_da_2425750ed783">Hent Vox.md</a>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/speech-to-text-android/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/speech-to-text-android/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/speech-to-text-android/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/speech-to-text-android/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/speech-to-text-android/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/speech-to-text-android/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/speech-to-text-android/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/speech-to-text-android/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/speech-to-text-android/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/speech-to-text-android/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/speech-to-text-android/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/speech-to-text-android/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/speech-to-text-android/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/speech-to-text-android/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/speech-to-text-android/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/speech-to-text-android/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/speech-to-text-android/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/speech-to-text-android/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/speech-to-text-android/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/speech-to-text-android/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/speech-to-text-android/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/speech-to-text-android/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/speech-to-text-android/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/speech-to-text-android/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/speech-to-text-android/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Android · Tale til tekst · Lokal transskription</div>
+        <h1 class="hero-title">Sådan bruger du tale til tekst på Android, med en privat lokal mulighed</h1>
+        <p class="hero-subtitle">Slå stemmeindtastning til, find mikrofonen på en Samsung Galaxy, ret det, når det ikke virker, og afgør, om du hellere vil have en lokal model eller en Markdown-note.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om denne guide">
+        <dl>
+          <div><dt>Af</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Opdateret</dt><dd><time datetime="2026-12-11">11. december 2026</time></dd></div>
+          <div><dt>Kræver</dt><dd>Vox.md: Android 9 eller nyere fra Google Play; Wear OS 3+ til ur-appen. Hvor stemmeindtastning i Gboard er tilgængelig, afhænger af din enhed, Android-version og sprog.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Sådan bruger du tale til tekst på Android, med en privat lokal mulighed">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Det korte svar</div>
+        <p>Åbn et vilkårligt tekstfelt, tryk på mikrofonen øverst på Gboard-tastaturet, og tal; mangler mikrofonen, så åbn Gboards indstillinger og slå Voice typing til. Som privat, lokal mulighed transskriberer Vox.md-tastaturet til Android og Vox.md-routes på telefonen med hentede modeller, og en route kan gemme transskriptionen i en Markdown- eller Obsidian-note. På en Samsung Galaxy med Samsung Keyboard trykker du på mikrofonikonet på tastaturets værktøjslinje.</p>
+      </div>
+      <p>Google-trinnene nedenfor stammer fra Gboard Help: <a href="https://support.google.com/gboard/answer/2781851">Skriv med din stemme</a>. Samsung-trinnene stammer fra Samsungs supportside <a href="https://www.samsung.com/us/support/answer/ANS10001592/">Juster tastaturindstillinger på din Galaxy-telefon eller -tablet</a>. Jeg læste begge den 11. december 2026. Googles side kunne jeg kun delvist læse, så denne guide citerer kun det, jeg kunne bekræfte der, og linker til siden for resten. Menunavne varierer mellem Android-versioner og telefonproducenter, så tjek siderne for din enhed. Fakta om Vox.md stammer fra <a href="/da/docs/#platform-availability">tilgængelighed på platforme</a> tabellen, <a href="/da/docs/#pricing-limits">abonnementer og priser</a> dokumentationen, <a href="/da/privacy">privatlivspolitikken</a> og <a href="https://github.com/codybontecou/vox.md#readme">offentlige README</a>. Bruger du Apple-enheder? Se <a href="/da/blog/speech-to-text-iphone/">iPhone</a>, <a href="/da/blog/speech-to-text-ipad/">iPad</a> eller <a href="/da/blog/dictation-on-mac/">Mac</a>.</p>
+      <nav class="toc" aria-label="I denne guide"><div class="toc-title">I denne guide</div><ol>
+        <li><a href="#turn-on-voice-typing">Sådan slår du tale til tekst til på Android</a></li>
+        <li><a href="#samsung">Tale til tekst på Samsung Galaxy</a></li>
+        <li><a href="#punctuation">Tegnsætning og stemmekommandoer</a></li>
+        <li><a href="#offline">Virker tale til tekst på Android offline?</a></li>
+        <li><a href="#which-to-use">Gboard, Vox.md-tastaturet eller en Vox.md-route</a></li>
+        <li><a href="#vox-keyboard">Brug en lokal model i enhver app med Vox.md-tastaturet</a></li>
+        <li><a href="#dictate-to-notes">Tale til tekst direkte i Obsidian eller en Markdown-fil</a></li>
+        <li><a href="#privacy">Hvad der bliver på telefonen</a></li>
+        <li><a href="#pricing">Hvad er gratis på Android</a></li>
+        <li><a href="#troubleshooting">Stemmeindtastning på Android virker ikke</a></li>
+        <li><a href="#faq">Spørgsmål</a></li>
+      </ol></nav>
+
+      <h2 id="turn-on-voice-typing">Sådan slår du tale til tekst til på Android</h2>
+      <p>Androids indbyggede stemmeindtastning er en del af tastaturet Gboard. Trinnene fra Gboard Help under “Talk to write” til en Android-telefon eller -tablet:</p>
+      <ol>
+        <li>Installér Gboard på din Android-telefon eller -tablet.</li>
+        <li>Åbn en vilkårlig app, du kan skrive i, fx Gmail eller Keep.</li>
+        <li>Tryk på et område, hvor du kan skrive tekst.</li>
+        <li>Tryk på knappen <strong>Mikrofon</strong> øverst på tastaturet. Når du ser “Speak now”, så sig, hvad du vil have skrevet.</li>
+      </ol>
+      <p>Googles side siger, at den ikke virker med alle sprog, at nogle trin kun virker på Android 7.0 og nyere, og at nogle Pixel-enheder i stedet kan bruge Advanced voice typing. For at erstatte et ord skal du holde fingeren på det, trykke på Microphone og sige det nye ord. Kan du ikke finde mikrofonen, så åbn tastaturets indstillinger fra tandhjulsikonet og se efter <strong>Stemmeindtastning (Voice typing)</strong>; den præcise menusti varierer fra telefon til telefon, så brug Googles side for din.</p>
+
+      <h2 id="samsung">Tale til tekst på Samsung Galaxy</h2>
+      <p>Samsungs supportside siger, at en Galaxy-telefon eller -tablet har to indbyggede muligheder for tale til tekst, Samsungs stemmeinput og Google Voice Typing, og at Samsungs stemmeinput kun er tilgængeligt, når du bruger Samsung Keyboard. Sådan lyder siden den 11. december 2026:</p>
+      <ol>
+        <li>Åbn <strong>Indstillinger</strong>, tryk på <strong>Generel administration (General management)</strong>, og tryk derefter på <strong>Tastaturliste og standard (Keyboard list and default)</strong>, og slå <strong>Google-stemmeindtastning</strong> kontakten.</li>
+        <li>Tryk på <strong>Samsung Keyboard (Samsungs tastatur)</strong>, stryg til og tryk på <strong>Stemmeinput</strong>, og vælg derefter den stemmeinput, du vil bruge.</li>
+        <li>Vælg et sprog i afsnittet <strong>Offline-stemmeinput (Offline voice input)</strong> -afsnittet, eller tryk på <strong>Installér offlinesprogpakke</strong> for at hente et nyt sprog.</li>
+        <li>Tryk på knappen <strong>Mikrofon</strong> -ikonet på tastaturets værktøjslinje, og tal, mens ikonet er aktivt.</li>
+      </ol>
+      <p>Samsung siger, at første gang du bruger Samsungs stemmeinput, skal du muligvis acceptere vilkår eller give nogle tilladelser, og viser mikrofonikonet nederst til venstre på Samsung-tastaturet. Denne guide beskriver ikke, hvordan Vox.md opfører sig på en bestemt Samsung-model.</p>
+
+      <h2 id="punctuation">Tegnsætning og stemmekommandoer</h2>
+      <p>Jeg kunne ikke læse en fuldstændig liste over stemmekommandoer i Gboard, så jeg opstiller ikke nogen her. Googles side siger, at du på en tablets stemmeværktøjslinje kan bruge stemmekommandoer ved at sige en kommando eller trykke på et forslag på værktøjslinjen. Åbn <a href="https://support.google.com/gboard/answer/2781851">Skriv med din stemme</a> for de kommandoer, din enhed og dit sprog understøtter. Vox.md dokumenterer ikke talte tegnsætningskommandoer til Android, så tjek resultatet i en testnote, før du stoler på det.</p>
+
+      <h2 id="offline">Virker tale til tekst på Android offline?</h2>
+      <p>Det afhænger af tastatur og sprog. Samsungs side ovenfor viser et afsnit om Offline voice input, hvor du vælger et sprog eller installerer en offline sprogpakke, så Samsungs stemmeinput kan bruge hentede sprog. For Gboard siger Googles side, at stemmeindtastning ikke virker med alle sprog; jeg kunne ikke læse dens ordlyd om offline, så se indstillingerne for Voice typing på din telefon og Googles side for, hvilke sprog der er tilgængelige offline. Hvis du skal vide, hvor din lyd havner, så læs privatlivsvilkårene for den stemmetjeneste, du bruger.</p>
+      <p>Vox.md er anderledes med vilje. Dets <a href="/da/privacy">privatlivspolitikken</a> siger, at transskription på Android bruger talemodeller, du henter til enheden, og at lyd optaget af mikrofonen aldrig sendes over en netforbindelse. Det kræver en netforbindelse at hente en model, og politikken siger, at modelanmodninger aldrig indeholder lyd, transskriptioner eller skrevet tekst. Se mere om valg af model i <a href="/da/compare/whisper-vs-parakeet/">Whisper eller Parakeet</a>.</p>
+      <p>Hvis du vil have undertekster til en samtale frem for tekst i et felt, beskriver Googles <a href="https://www.android.com/accessibility/live-transcribe/">Live Transcribe (live-transskription)</a> -siden beskriver det som øjeblikkelige undertekster fra tale til tekst.</p>
+
+      <h2 id="which-to-use">Gboard, Vox.md-tastaturet eller en Vox.md-route</h2>
+      <p>Gboard og Samsung Keyboard er indbygget og rigeligt for mange. Se på Vox.md, når du vil have transskriptionen til at køre på telefonen med en model, du selv vælger, eller når ordene hører hjemme i en note. Tabellen sammenligner opsætninger som dokumenteret; den fremsætter ingen påstande om nøjagtighed, hastighed eller batteri.</p>
+      <p class="guide-table-hint">På en lille skærm kan du stryge tabellen til siden.</p>
+      <div class="guide-comparison" role="region" aria-label="Sammenligning af muligheder for tale til tekst på Android; rul vandret på små skærme" tabindex="0">
+        <table class="comparison">
+          <caption>Muligheder for tale til tekst på Android, tjekket den 11. december 2026</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Stemmeindtastning i Gboard</th><th scope="col">Vox.md-tastatur</th><th scope="col">Vox.md-rute</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Hvor teksten havner</th><td>I det tekstfelt, du står i</td><td>I det tekstfelt, du står i, i enhver app, når tastaturet er slået til</td><td>En note eller Markdown-fil, som din Route angiver</td></tr>
+            <tr><th scope="row">Hvad der behandler lyden</th><td>Googles stemmeindtastning; se Googles side for offlinesprog</td><td>Transskription på enheden med modeller hentet til telefonen</td><td>Transskription på enheden med modeller hentet til telefonen</td></tr>
+            <tr><th scope="row">Skriver en notefil</th><td>Nej</td><td>Nej, det skriver ind i feltet</td><td>Ja, til den vault eller mappe, note og overskrift, du vælger</td></tr>
+            <tr><th scope="row">Opsætning</th><td>Tryk på mikrofonen på tastaturet</td><td>Installér fra Google Play og slå inputmetoden til i systemindstillingerne</td><td>Installér fra Google Play, opret eller vælg en route</td></tr>
+            <tr><th scope="row">Pris</th><td>Del af Android på understøttede enheder</td><td>Se <a href="#pricing">priser</a></td><td>Se <a href="#pricing">priser</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="vox-keyboard">Brug en lokal model i enhver app med Vox.md-tastaturet</h2>
+      <p>Disse trin gennemgås i <a href="/da/docs/#platform-availability">platformstabellen</a> opfører et tastatur (inputmetode) til Android. Privatlivspolitikken beskriver det som en valgfri inputmetode, som du slår til i systemindstillingerne.</p>
+      <ol>
+        <li><strong>Installér Vox.md</strong> fra <a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a> (Android 9 eller nyere).</li>
+        <li><strong>Vælg en model.</strong> README siger, at Automatic starter med den medfølgende Whisper Small-model på Android, og at du kan hente og vælge andre Whisper-, Parakeet- eller understøttede Vosk-modeller.</li>
+        <li><strong>Slå Vox.md-inputmetoden til</strong> i Androids systemindstillinger, og vælg det derefter som dit tastatur i et tekstfelt.</li>
+        <li><strong>Tryk på mikrofonen</strong> og tal.</li>
+      </ol>
+      <p>Denne guide oplyser ikke, hvornår tekst dukker op, mens du taler, eller hvordan tastaturet ser ud på en bestemt telefon; prøv det først i en testnote.</p>
+
+      <h2 id="dictate-to-notes">Tale til tekst direkte i Obsidian eller en Markdown-fil</h2>
+      <p>Vælg dette, når ordene hører hjemme i en note frem for i en anden app. En <a href="/da/docs/#presets">Rute</a> skriver transskriptionen ind i en vault eller mappe, en note og en overskrift, du vælger. På Android nævner dokumentationen disse måder at starte på: delingsarket, widgets og fliserne i Hurtige indstillinger samt historik for tidligere optagelser. På Wear OS 3+ kan du optage på uret, vælge en route og synkronisere til telefonen. Start med <a href="/da/blog/voice-notes-to-obsidian-iphone/">taleoptagelser til Obsidian</a> til Route-ideen (skrevet til iPhone) og <a href="/da/blog/brain-dump-app-iphone/">brain dump-apps</a> eller <a href="/da/compare/obsidian-voice-notes-apps/">Sammenligning af apps til stemmenoter i Obsidian</a>. Din vault-synkronisering vælges separat; se <a href="/da/blog/obsidian-sync-iphone/">Obsidian-synkronisering</a>.</p>
+      <section class="cta" aria-labelledby="guide-cta-mid">
+        <h2 id="guide-cta-mid">Hent Vox.md på Google Play.</h2>
+        <p><a class="btn-primary" href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Hent Vox.md på Google Play</a></p>
+      </section>
+
+      <h2 id="privacy">Hvad der bliver på telefonen</h2>
+      <p>Ifølge <a href="/da/privacy">privatlivspolitikken</a>: På Android bruger transskription modeller hentet til enheden, og lyd sendes aldrig over et netværk. En valgfri sprogmodel hentet til enheden kan behandle Capture-tekst, hvis du slår den til for en route. Legitimationsoplysninger til endpoints krypteres med Android Keystore. Vox.md sender ikke capture-indhold til Vox.md-servere. Havner en note i en mappe, der synkroniseres via en anden tjeneste, håndterer den tjeneste filen efter sine egne vilkår.</p>
+
+      <h2 id="pricing">Hvad er gratis på Android</h2>
+      <p>Dokumentationen siger: “På Android indeholder versionen fra Google Play 15 minutters lokal transskription og 10 vellykkede Capture-leveringer gratis og tilbyder derefter ugentligt ($2.99) eller årligt ($29.99) abonnement med 7 dages gratis prøveperiode for berettigede konti eller livstid ($49.99).” Google Play viser prisen for dit land. Se <a href="/da/docs/#pricing-limits">abonnementer og priser</a>.</p>
+
+      <h2 id="troubleshooting">Stemmeindtastning på Android virker ikke</h2>
+      <h3>Tjek hos Google og Samsung</h3>
+      <ul>
+        <li><strong>Ingen mikrofon på tastaturet.</strong> Bekræft, at Gboard er installeret og valgt, og tjek derefter indstillingen Voice typing fra tastaturets tandhjulsikon (<a href="https://support.google.com/gboard/answer/2781851">Gboard-hjælp (Gboard Help)</a>).</li>
+        <li><strong>Den beder om lov til at optage.</strong> Googles side siger, at du måske bliver bedt om at vælge en optagemulighed: While using app, Only this time eller Don’t allow. Hvis du vælger Don’t allow, blokeres stemmeindtastning.</li>
+        <li><strong>Sprog.</strong> Google siger, at stemmeindtastning ikke virker med alle sprog. På Samsung skal du installere sproget under Offline voice input (<a href="https://www.samsung.com/us/support/answer/ANS10001592/">Samsung-enheder</a>).</li>
+        <li><strong>Samsungs stemmeinput mangler.</strong> Det virker kun med Samsung Keyboard ifølge Samsung.</li>
+      </ul>
+      <h3>Tjek af Vox.md</h3>
+      <ul>
+        <li><strong>Tastaturet tilbydes ikke.</strong> Slå Vox.md-inputmetoden til i Androids systemindstillinger.</li>
+        <li><strong>Ingen transskription.</strong> Sørg for, at en model er hentet og valgt i Vox.md.</li>
+      </ul>
+      <p>Mere i <a href="/da/docs/#troubleshooting">Vox.md-dokumentationen om fejlfinding</a>.</p>
+
+      <h2 id="faq">Spørgsmål</h2>
+      <h3>Hvordan slår man tale til tekst til på Android?</h3>
+      <p>Tryk på et tekstfelt, og tryk derefter på mikrofonen øverst i Gboard. Mangler den, så slå Voice typing til i Gboards indstillinger. Se <a href="#turn-on-voice-typing">trinnene ovenfor</a>.</p>
+      <h3>Har Android indbygget tale til tekst?</h3>
+      <p>Ja. Gboard har stemmeindtastning, og Samsung Galaxy-telefoner har også Samsungs stemmeinput med Samsung Keyboard. Tilgængeligheden afhænger af din enhed, Android-version og sprog.</p>
+      <h3>Hvad er den bedste gratis app til tale til tekst på Android?</h3>
+      <p>Jeg rangerer ikke apps. De indbyggede tastaturer koster ikke noget ekstra. Vox.md, som dette websted står bag, indeholder 15 minutters lokal transskription og 10 Capture-leveringer gratis på Google Play og kræver derefter en plan.</p>
+      <h3>Kan Samsung tale til tekst?</h3>
+      <p>Ja. Brug mikrofonikonet på værktøjslinjen i Samsung Keyboard; se <a href="#samsung">Samsung-trinnene</a>.</p>
+      <h3>Virker det offline?</h3>
+      <p>Samsung tilbyder offline sprogpakker til stemmeinput. For Gboard kan du se Googles side og dine indstillinger for Voice typing. Når en model er hentet, transskriberer Vox.md på telefonen; det kræver en netforbindelse at hente modeller.</p>
+      <h3>Kan jeg diktere ind i Obsidian på Android?</h3>
+      <p>Ja, med en Vox.md-route, der leverer til en note i en vault eller mappe, du vælger. Se <a href="#dictate-to-notes">ovenfor</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Hent Vox.md på Google Play.</h2>
+        <p>Android 9 eller nyere. Versionen fra Google Play indeholder 15 minutters lokal transskription og 10 vellykkede Capture-leveringer gratis; Google Play viser din lokale pris. Har du også en iPhone eller iPad? Vox.md findes også <a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_2425750ed783">i App Store</a>.</p>
+        <p><a class="btn-primary" href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Hent Vox.md på Google Play</a></p>
+      </section>
+      <nav class="toc" aria-label="Relaterede guider" id="related"><div class="toc-title">Fortsæt</div><ul>
+        <li><a href="/da/blog/speech-to-text-iphone/">Tale til tekst på iPhone</a></li>
+        <li><a href="/da/blog/speech-to-text-ipad/">Tale til tekst på iPad</a></li>
+        <li><a href="/da/blog/dictation-on-mac/">Diktering på en Mac</a></li>
+        <li><a href="/da/blog/voice-notes-to-obsidian-iphone/">Taleoptagelser til Obsidian</a></li>
+        <li><a href="/da/compare/whisper-vs-parakeet/">Whisper eller Parakeet</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/da/">Forside</a></li>
+        <li><a href="/da/docs/">Dokumentation</a></li>
+        <li><a href="/da/blog/">Guider</a></li>
+        <li><a href="/da/compare/">Sammenlign</a></li>
+        <li><a href="/da/privacy">Privatliv</a></li>
+        <li><a href="/da/terms">Vilkår</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_da_2425750ed783">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Hurtig optagelse til lokale noter · Ingen upload af indhold.</div>
+    </div>
+  <details class="language-switcher"><summary>Sprog</summary><ul><li><a href="/blog/speech-to-text-android/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/speech-to-text-android/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/speech-to-text-android/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/speech-to-text-android/" lang="da" hreflang="da" aria-current="page">Dansk</a></li><li><a href="/de/blog/speech-to-text-android/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/speech-to-text-android/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/speech-to-text-android/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/speech-to-text-android/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/speech-to-text-android/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/speech-to-text-android/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/speech-to-text-android/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/speech-to-text-android/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/speech-to-text-android/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/speech-to-text-android/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/speech-to-text-android/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/speech-to-text-android/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/speech-to-text-android/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/speech-to-text-android/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/speech-to-text-android/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/speech-to-text-android/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/speech-to-text-android/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/speech-to-text-android/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/speech-to-text-android/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/speech-to-text-android/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/speech-to-text-android/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
