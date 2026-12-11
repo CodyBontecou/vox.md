@@ -79,9 +79,68 @@ struct FoundationModelsEvaluation {
                             contextSize: SystemLanguageModel.default.contextSize,
                             preflightRejectedOversize: rejectedOversize, results: rows)
         print(String(decoding: try encoder.encode(report), as: UTF8.self))
+        await shortCaptureSweep(encoder: encoder)
         if !rejectedOversize || rows.contains(where: { $0.implementation == "candidate" && !$0.preservedRequiredText }) {
             Foundation.exit(1)
         }
+    }
+
+    struct ShortCase: Codable { let id: String; let words: Int; let text: String }
+    struct ShortCorpus: Codable { let cases: [ShortCase] }
+    struct ShortRow: Codable {
+        let id: String; let words: Int
+        let rawTitle: String; let rawTitleInvented: Bool       // ungated model output
+        let gatedTitle: String; let gatedTitleInvented: Bool   // through TranscriptEnricher
+        let modelSeconds: Double; let gatedSeconds: Double
+    }
+    struct ShortSummary: Codable {
+        let words: Int; let count: Int; let rawInventedRate: Double; let gatedInventedRate: Double
+        let medianModelSeconds: Double; let medianGatedSeconds: Double
+    }
+    struct ShortReport: Codable { let rows: [ShortRow]; let summary: [ShortSummary] }
+
+    /// Sweeps 1-8 word captures (short-captures.json) through the raw model and the gated
+    /// enricher. "Invented" = the title contains a word absent from the capture.
+    /// The gated path still calls the model, so medianGatedSeconds is about medianModelSeconds;
+    /// that is the most a model-skip could save. Set VOX_EVAL_ROOT to the repository root.
+    @available(macOS 26, *)
+    static func shortCaptureSweep(encoder: JSONEncoder) async {
+        guard let root = ProcessInfo.processInfo.environment["VOX_EVAL_ROOT"],
+              let data = FileManager.default.contents(atPath: root + "/evaluations/local-intelligence/v1/short-captures.json"),
+              let corpus = try? JSONDecoder().decode(ShortCorpus.self, from: data) else {
+            print("short-capture sweep skipped: set VOX_EVAL_ROOT to the repository root"); return
+        }
+        func words(_ t: String) -> Set<String> {
+            Set(t.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init))
+        }
+        func invented(_ title: String, in source: String) -> Bool {
+            !title.isEmpty && !words(title).isSubset(of: words(source))
+        }
+        func median(_ v: [Double]) -> Double { v.isEmpty ? 0 : v.sorted()[v.count / 2] }
+        func rate(_ g: [ShortRow], _ f: (ShortRow) -> Bool) -> Double { Double(g.filter(f).count) / Double(g.count) }
+        var rows: [ShortRow] = []
+        for c in corpus.cases {
+            do {
+                let t0 = ProcessInfo.processInfo.systemUptime
+                let raw = try await withRunningTask(timeout: 45) { try await FoundationModelsBackend().enrichNative(rawText: c.text) }
+                let t1 = ProcessInfo.processInfo.systemUptime
+                let gated = try await withRunningTask(timeout: 45) {
+                    try await TranscriptEnricher(backend: FoundationModelsBackend()).enrich(rawText: c.text)
+                }
+                let t2 = ProcessInfo.processInfo.systemUptime
+                let rawTitle = raw?.title ?? ""
+                rows.append(ShortRow(id: c.id, words: c.words, rawTitle: rawTitle,
+                                     rawTitleInvented: invented(rawTitle, in: c.text),
+                                     gatedTitle: gated.title, gatedTitleInvented: invented(gated.title, in: c.text),
+                                     modelSeconds: t1 - t0, gatedSeconds: t2 - t1))
+            } catch { print("short case \(c.id) failed: \(error)") }
+        }
+        let summary = Dictionary(grouping: rows, by: \.words).sorted { $0.key < $1.key }.map { n, g in
+            ShortSummary(words: n, count: g.count, rawInventedRate: rate(g) { $0.rawTitleInvented },
+                         gatedInventedRate: rate(g) { $0.gatedTitleInvented },
+                         medianModelSeconds: median(g.map(\.modelSeconds)), medianGatedSeconds: median(g.map(\.gatedSeconds)))
+        }
+        if let out = try? encoder.encode(ShortReport(rows: rows, summary: summary)) { print(String(decoding: out, as: UTF8.self)) }
     }
 
     struct Report: Codable { let os: String; let contextSize: Int; let preflightRejectedOversize: Bool; let results: [Row] }
