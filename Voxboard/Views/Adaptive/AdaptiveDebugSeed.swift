@@ -68,6 +68,9 @@ enum AdaptiveDebugSeed {
             }
             _ = viewModel.selectVox(route.id)
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedAIRoutes") {
+            seedAIRoutes(viewModel: viewModel)
+        }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedEndpointOnlyRoute") {
             seedEndpointOnlyRoute(viewModel: viewModel)
         }
@@ -265,6 +268,32 @@ enum AdaptiveDebugSeed {
     /// with Delivery Mode left at Local + remote, and selects it. Used by the
     /// #257 e2e test: the capture screen shows the endpoint host and no
     /// "Destination Not Configured" banner.
+    /// DEBUG only. `-VoxDebugSeedAIRoutes`: turns Apple Intelligence on for the
+    /// Inbox route (creates a new note per capture) and the Journal route
+    /// (prepends to a rolling note, with Inline Entry Fields). It never writes
+    /// `writesGeneratedMetadata`, so the route-library migration's default and
+    /// any value the user set survive a relaunch (unless
+    /// `-VoxDebugResetGeneratedMetadata` is also passed). Used by the generated
+    /// metadata e2e tests.
+    private static func seedAIRoutes(viewModel: QuickCaptureViewModel) {
+        let inbox = StarterRoute.inbox.name
+        let journal = StarterRoute.journal.name
+        var flows = CapturePresetStore.loadFlows()
+        for index in flows.indices where flows[index].name == inbox || flows[index].name == journal {
+            flows[index].captureProcessingEnabled = true
+            flows[index].captureProcessingScope = .both
+            flows[index].postProcessingMode = .clean
+            if flows[index].name == journal { flows[index].metadataScope = .entry }
+            // `-VoxDebugResetGeneratedMetadata` returns the value to
+            // "undecided" so the migration default applies again.
+            if ProcessInfo.processInfo.arguments.contains("-VoxDebugResetGeneratedMetadata") {
+                flows[index].writesGeneratedMetadataSetting = nil
+            }
+        }
+        CapturePresetStore.saveFlows(flows)
+        viewModel.refreshVoxProfiles()
+    }
+
     private static func seedEndpointOnlyRoute(viewModel: QuickCaptureViewModel) {
         let name = "Endpoint"
         var flows = CapturePresetStore.loadFlows()

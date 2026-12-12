@@ -153,17 +153,19 @@ public struct CapturePresetRequestProcessor: Sendable {
                 tags: &generatedTags
             )
         }
-        if resolved.frontmatter["title"] == nil, let generatedTitle = nonEmpty(generatedTitle) {
-            resolved.frontmatter["title"] = generatedTitle
-        }
-        if resolved.frontmatter["category"] == nil,
-           resolved.frontmatter["type"] == nil,
-           let generatedCategory = nonEmpty(generatedCategory) {
-            resolved.frontmatter["category"] = generatedCategory
-        }
-        let combinedTags = unique(profile.staticTags + generatedTags)
-        if !combinedTags.isEmpty {
-            resolved.frontmatter["tags"] = "[" + combinedTags.joined(separator: ", ") + "]"
+        if profile.writesGeneratedMetadata {
+            if resolved.frontmatter["title"] == nil, let generatedTitle = nonEmpty(generatedTitle) {
+                resolved.frontmatter["title"] = generatedTitle
+            }
+            if resolved.frontmatter["category"] == nil,
+               resolved.frontmatter["type"] == nil,
+               let generatedCategory = nonEmpty(generatedCategory) {
+                resolved.frontmatter["category"] = generatedCategory
+            }
+            let combinedTags = unique(profile.staticTags + generatedTags)
+            if !combinedTags.isEmpty {
+                resolved.frontmatter["tags"] = "[" + combinedTags.joined(separator: ", ") + "]"
+            }
         }
         resolved.voxProcessingState = .applied
         return resolved

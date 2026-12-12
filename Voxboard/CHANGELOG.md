@@ -39,6 +39,7 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 
 ### Added
 
+- Add generated title, tags & category: a per-route switch under Apple Intelligence. Turn it off to keep the cleanup but write only the route's own fields.
 - Spatial Audio: record High and Lossless audio in Spatial Audio with the iPhone's built-in microphones.
 - Record High and Lossless audio through high-quality AirPods, with an optional Natural sound mode for Mono recordings.
 - Turn off Transcribe Recordings on a route to save the audio only, without a transcript.
@@ -49,6 +50,7 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 
 - The route rail beside the record controls replaces the route pills in the top bar.
 - Stereo and Spatial Audio record from the iPhone's microphones even when AirPods are connected.
+- Apple Intelligence no longer adds a generated title, tags and category on routes that append or prepend to an existing note. Routes that create a new note keep them. Turn "Add generated title, tags & category" on or off per route.
 
 ### Fixed
 

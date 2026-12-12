@@ -1375,6 +1375,12 @@ struct CapturePresetEditorView: View {
             }
             .id("step-process")
 
+            if flow.captureProcessingEnabled {
+                Toggle("Add generated title, tags & category", isOn: $flow.writesGeneratedMetadata)
+                    .accessibilityIdentifier("writes_generated_metadata")
+                    .tint(Geist.accent)
+            }
+
             ImageAltTextSettings(
                 generateImageAltText: $flow.generateImageAltText,
                 processingEnabled: flow.captureProcessingEnabled

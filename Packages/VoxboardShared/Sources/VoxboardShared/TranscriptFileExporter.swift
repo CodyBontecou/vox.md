@@ -1040,7 +1040,7 @@ public enum TranscriptFileExporter {
     /// disabled, returns the written file, or throws a typed actionable error.
     @discardableResult
     public static func exportConfigured(
-        _ transcript: Transcript,
+        _ originalTranscript: Transcript,
         folderURLOverride: URL? = nil,
         autoOrganizeSubfolder: String? = nil,
         flow: CapturePreset? = nil,
@@ -1049,6 +1049,18 @@ public enum TranscriptFileExporter {
         defaults: UserDefaults? = AppConstants.sharedDefaults
     ) throws -> TranscriptConfiguredExportOutcome {
         guard let defaults else { throw TranscriptConfiguredExportError.settingsUnavailable }
+
+        // A route that doesn't write generated metadata keeps the cleaned text
+        // but exports only its static fields.
+        var transcript = originalTranscript
+        if let flow, !flow.writesGeneratedMetadata {
+            transcript = originalTranscript.withEnrichment(
+                title: nil,
+                tags: nil,
+                category: nil,
+                cleanedText: originalTranscript.cleanedText
+            )
+        }
 
         let custom = (flow?.exportSettings.usesCustomExportSettings == true) ? flow?.exportSettings : nil
         let exportEnabled = custom?.exportEnabled ?? defaults.bool(forKey: AppConstants.fileExportEnabledKey)
