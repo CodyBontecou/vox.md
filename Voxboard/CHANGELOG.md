@@ -22,12 +22,18 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 
 ## [3.0.6] - 2026-12-11
 
+### Added
+- Your Routes now sync between your iPhone, iPad and Mac.
+- You can now open shared Route links on your Mac to import a Route.
+
 ### Changed
 - The row of quick actions now fits your screen from the moment it opens and scrolls smoothly when it doesn't all fit.
+- Apple Intelligence now tags and sorts your notes more consistently, whichever way it runs on your device.
 
 ### Fixed
 - Fixed a problem where parts of the screen could go missing and buttons stopped responding to taps.
 - Removed the duplicate pins that showed up next to the ••• menu button.
+- Apple Intelligence no longer adds unrelated example tags, like "app-dev", to your notes.
 
 ## [3.0.5]
 
