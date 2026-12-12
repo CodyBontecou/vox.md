@@ -1,0 +1,71 @@
+# A capture that is only a photo (no typed text, no link) still says what it holds: on a Route
+# that processes text, Vox.md describes the photo on device with ML Kit's bundled image labeler
+# even when the Route's "Generate image alt text" switch is off, and the description becomes the
+# embed alias (`![[Attachments/<file>.jpg|Image may contain: ...]]`). Before the fix the note held
+# only `![[Attachments/<file>.jpg|<file name>.jpg]]`. Android analogue of
+# ios-image-only-capture-note (#330). Android note names have no {title} token, so the file name
+# stays `{timestamp}.md`; only the alias changes.
+#
+# Contract:
+#  - Setup (debug-only link, see below): starter Inbox route active with Image Alt Text off, a
+#    notes folder inside the app's own container, and a draft holding only the sunflower photo.
+#  - New writes it as a new Inbox note and closes it; the confirmation toast offers Reopen (it
+#    dismisses itself after 6 s, so Reopen follows immediately).
+#  - Reopened, the note's Markdown contains ML Kit's "Image may contain: ..." alias, not the
+#    filename. The notes folder is emptied by setup, so the check only sees this run's note.
+#  - New closes it again and returns to a blank Inbox note.
+#
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI. Nothing to
+#   finish by hand: no onboarding, no folder picker, no photo in the gallery. No model download:
+#   the labeler ships in the APK, so an emulator works.
+#   `launch:` cannot pass Android intent extras, so setup uses the debug-only link
+#   md.vox.android://debug-e2e-seed?scenario=image-only-capture
+#   (app/src/debug/AndroidManifest.xml, DebugE2ESeedActivity). It marks onboarding finished,
+#   points the notes folder at a directory inside the app's container (served by the debug
+#   TestDocumentsProvider, emptied on every run), installs and selects the starter Inbox route
+#   (Inbox/{timestamp}.md, Process on with Clean, alt text OFF) and stages the bundled sunflower
+#   photo (sunflower.jpg from googlesamples/mlkit, Apache-2.0; also in fixtures/) as the draft's
+#   only content. It is setup, not navigation; New, Reopen and the check go through the UI.
+# Side effects: the app's own debug container gets sample notes and attachments; the draft is
+#   replaced by the photo; the last step leaves a blank Inbox note.
+# Selectors: ids or fixed text. No coordinate taps.
+version: 2
+requires:
+  platform: android
+steps:
+  - echo: Restart Vox.md; a fresh install shows first-run onboarding, which the seed link replaces
+  - launch: md.vox.android
+  - echo: "Setup, not navigation: the debug-only seed link readies Inbox, the notes folder and the
+      photo-only draft (Android launch: cannot pass intent extras). Expect the composer on Inbox
+      with the sunflower staged"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=image-only-capture
+  - await: { visible: { id: capture-editor }, timeout: 30000 }
+  - await: { idle: true }
+  - await: { text: { in: { id: capture-preset-selector }, contains: Inbox } }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" } }
+  - await: { visible: { text: Remove }, timeout: 15000 }
+  - echo: Photo-only draft on Inbox (Clean processing on, Image Alt Text off); tap New to write
+      it; expect the release toast with Reopen
+  - tap: { id: live-note-new }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: live-note-reopen
+      timeoutMs: 20000
+  - echo: Note written and closed; Reopen it; expect its Markdown to carry the on-device
+      description (Image may contain ...) as the embed alias, not the filename
+  - tap: { id: live-note-reopen }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture-editor
+      expectedText: "Image may contain:"
+      timeoutMs: 15000
+  - echo: Description written; close the note with New so the next run starts from a blank Inbox
+      note
+  - tap: { id: live-note-new }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 10000 }
