@@ -18,6 +18,11 @@ requires:
   platform: ios
 steps:
   - echo: Launch with many Routes, Catch-all selected, no keyboard
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:
@@ -29,6 +34,8 @@ steps:
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
           - -VoxDebugSeedManyRoutes
+          - -capture.routes.sideRail.v1
+          - right
   - tool: await-ui-element
     args:
       condition: text
@@ -54,8 +61,7 @@ steps:
       timeoutMs: 10000
   - echo: Open the keyboard (tap the note body), then dismiss it; the selected Route stays clear
   - tap:
-      x: 0.4
-      y: 0.3
+      id: quick_capture_text
   - tool: await-ui-element
     args:
       condition: visible
