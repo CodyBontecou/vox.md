@@ -3,15 +3,14 @@
 # rail so its Routes move down passes Meeting Notes under Speak and the rail
 # leaves it there (the DEBUG probe capture_thumb_rail_speak_check reads
 # "Meeting Notes tile is under Speak": a manual scroll is not snapped back);
-# scrolling back and hiding the keyboard works; tapping Speak starts a
-# recording (the dock's Stop/Send shows) and Discard ends it.
+# scrolling back to the end and hiding the keyboard from the rail's foot works.
+# ios-thumb-rail-speak-still-taps.yaml covers Speak's tap target.
 #
 # Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
 #   whose App Group works, so `-VoxAdaptiveSeedDemo` can create the demo vault;
-#   `-VoxDebugSeedManyRoutes` adds six Routes. The microphone is granted by the
-#   first step (the simulator may still ask once; answer Allow).
+#   `-VoxDebugSeedManyRoutes` adds six Routes.
 # Starts clean: `-VoxScreenshotReset` wipes the app's data before the seed.
-# Side effects: a recording is started and discarded; nothing is saved or sent.
+# Side effects: none beyond the app's own data. Uninstall the app to reset.
 # Selectors: raw `tool: await-ui-element` steps on ids; taps and swipes are
 #   coordinates from `describe` on an iPhone 17 Pro Max simulator (the
 #   runner's tree has no capture controls), each followed by a check.
@@ -20,11 +19,6 @@ requires:
   platform: ios
 steps:
   - echo: Launch with many Routes, select Meeting Notes, open the keyboard
-  - tool: settings-permissions
-    args:
-      action: grant
-      permission: microphone
-      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:
@@ -122,15 +116,3 @@ steps:
       selector:
         identifier: capture_hide_keyboard
       timeoutMs: 10000
-  - echo: Tap Speak. Expect the recording dock
-  # Speak (0.9,0.9)
-  - tool: gesture-tap
-    args:
-      x: 0.9
-      y: 0.9
-  - tool: await-ui-element
-    args:
-      condition: visible
-      selector:
-        identifier: capture_recording_stop_send
-      timeoutMs: 15000
