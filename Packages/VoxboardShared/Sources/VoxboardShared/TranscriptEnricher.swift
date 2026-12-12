@@ -1,4 +1,5 @@
 import Foundation
+import VoxboardCaptureCore
 
 // MARK: - Backend protocol
 
@@ -27,8 +28,19 @@ public protocol LLMBackend: Sendable {
     func enrichNative(rawText: String, profile: CapturePresetProfile?) async throws -> TranscriptEnrichment?
 }
 
-public enum LLMBackendFailure: String, Error, Sendable {
+public enum LLMBackendFailure: String, Error, Sendable, EnrichmentSkipReasonProviding {
     case unavailable, unsupportedLanguage, inputTooLarge, refusal, cancelled, timedOut, busy, failed
+
+    public var enrichmentSkipReason: EnrichmentSkipReason {
+        switch self {
+        case .unavailable: .unavailable
+        case .unsupportedLanguage: .unsupportedLanguage
+        case .inputTooLarge: .inputTooLarge
+        case .refusal: .refusal
+        case .busy: .busy
+        case .cancelled, .timedOut, .failed: .failed
+        }
+    }
 }
 
 public extension LLMBackend {
@@ -307,44 +319,65 @@ public struct TranscriptEnricher: Sendable {
     }
 
     /// Run enrichment on a transcript and write the enriched copy back to the store.
-    /// Never throws — any backend or parse failure is swallowed, and the record
-    /// is left as-is (per the agreed failure policy: fields stay nil). A pass
-    /// that exceeds `timeout` is cancelled and degrades the same way: the raw
-    /// transcript is preserved and the caller's export proceeds, so delivery
-    /// never hangs behind a stalled model session (#11).
+    /// Never throws — any backend or parse failure leaves the record's fields
+    /// nil (per the agreed failure policy). A pass that exceeds `timeout` is
+    /// cancelled and degrades the same way: the raw transcript is preserved
+    /// and the caller's export proceeds, so delivery never hangs behind a
+    /// stalled model session (#11).
+    ///
+    /// The returned outcome is also stored on the transcript
+    /// (`enrichmentOutcome`) so the UI can say why a note has no processing.
+    /// It is information only and never blocks delivery. Every pass is timed
+    /// and logged with its outcome.
+    @discardableResult
     public func enrichAndUpdate(
         transcript: Transcript,
         flow: CapturePreset? = nil,
         into store: TranscriptStore,
         timeout: TimeInterval = TranscriptEnricher.defaultEnrichmentTimeout
-    ) async {
+    ) async -> EnrichmentOutcome {
         let log = KeyboardDebugLog.shared
         let shortId = String(transcript.id.uuidString.prefix(8))
+        let started = Date()
         log.log("[Enrichment] start id=\(shortId) flow=\(flow?.id ?? "none") chars=\(transcript.text.count)")
+
+        func finish(_ outcome: EnrichmentOutcome, applying enrichment: TranscriptEnrichment? = nil) async -> EnrichmentOutcome {
+            let elapsed = Date().timeIntervalSince(started)
+            log.log(String(
+                format: "[Enrichment] outcome=%@ id=%@ elapsed=%.2fs at=%@",
+                outcome.logName, shortId, elapsed, ISO8601DateFormatter().string(from: Date())
+            ))
+            // The pass can run for minutes: re-read the record so edits made
+            // meanwhile are kept, and change only what enrichment owns.
+            await MainActor.run {
+                guard var current = store.transcripts.first(where: { $0.id == transcript.id }) else { return }
+                if let enrichment {
+                    current = current.withEnrichment(
+                        title: enrichment.title,
+                        tags: enrichment.tags,
+                        category: enrichment.category,
+                        cleanedText: enrichment.cleanedText
+                    )
+                }
+                store.update(current.withEnrichmentOutcome(outcome))
+            }
+            return outcome
+        }
+
         let enrichment: TranscriptEnrichment
         do {
             enrichment = try await withRunningTask(timeout: timeout) {
                 try await self.enrich(rawText: transcript.text, flow: flow)
             }
-        } catch is EnrichmentTimeoutError {
-            log.log("[Enrichment] ⏱ id=\(shortId) exceeded its \(Int(timeout))s deadline — keeping the raw transcript so delivery proceeds")
-            return
+        } catch is CancellationError {
+            return .skipped(.failed)
+        } catch TranscriptEnricherError.emptyInput {
+            return await finish(.skipped(.emptyInput))
         } catch {
-            log.log("[Enrichment] failed id=\(shortId) outcome=\((error as? LLMBackendFailure)?.rawValue ?? "failed")")
-            return
+            return await finish(EnrichmentOutcome(error: error))
         }
-        guard !Task.isCancelled else { return }
-        let updated = transcript.withEnrichment(
-            title: enrichment.title,
-            tags: enrichment.tags,
-            category: enrichment.category,
-            cleanedText: enrichment.cleanedText
-        )
-        await MainActor.run {
-            guard !Task.isCancelled else { return }
-            store.update(updated)
-        }
-        log.log("[Enrichment] completed id=\(shortId)")
+        guard !Task.isCancelled else { return .skipped(.failed) }
+        return await finish(.applied, applying: enrichment)
     }
 
     // MARK: - Prompt

@@ -1645,6 +1645,15 @@ struct QuickCaptureView: View {
                 .sheet(isPresented: $showsWatchRecordingQueue) {
                     WatchRecordingQueueView(pipeline: watchRecordingPipeline)
                 }
+                #if DEBUG
+                .task {
+                    // `-VoxDebugSeedWatchEnrichmentSkipped`: seed a delivered Watch
+                    // recording whose enrichment was skipped and open the queue.
+                    guard ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedWatchEnrichmentSkipped") else { return }
+                    watchRecordingPipeline.debugSeedDeliveredWithSkippedEnrichment()
+                    showsWatchRecordingQueue = true
+                }
+                #endif
                 .sheet(isPresented: $showsRoutePicker, onDismiss: reloadFlows) {
                     CaptureRoutePickerView(viewModel: viewModel)
                 }
