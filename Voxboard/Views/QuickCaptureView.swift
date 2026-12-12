@@ -206,9 +206,6 @@ struct QuickCaptureView: View {
     /// path line.
     @State private var captureCanvasHeight: CGFloat = 0
     @State private var thumbBarTopY: CGFloat?
-    /// Top of Speak's circle in the canvas. Speak can stand higher than the
-    /// bar's own top (small screens), and the rail must stop above it (#502).
-    @State private var thumbSpeakTopY: CGFloat?
     /// The rail's bottom edge in the canvas: it runs past the canvas (#403).
     @State private var thumbRailMaxY: CGFloat?
     @State private var captureControlsTopY: CGFloat?
@@ -525,8 +522,7 @@ struct QuickCaptureView: View {
     /// bottom bar (or the recording dock), with the attachments and path
     /// line beside it.
     private var thumbRailBottomInset: CGFloat {
-        let barTop = thumbBarTopY ?? captureControlsTopY
-        let floor = usesInlineRecordingDock ? captureControlsTopY : [barTop, thumbSpeakTopY].compactMap { $0 }.min()
+        let floor = usesInlineRecordingDock ? captureControlsTopY : (thumbBarTopY ?? captureControlsTopY)
         // The rail runs past the canvas into the home indicator area, so
         // measure from its own bottom.
         return Self.thumbRailBottomInset(canvasHeight: thumbRailMaxY ?? captureCanvasHeight, floorY: floor)
@@ -725,10 +721,6 @@ struct QuickCaptureView: View {
     private var thumbSpeakCorner: CaptureViewSection {
         CaptureViewSection {
             CaptureThumbRailItem(control: voiceCaptureButton, caption: thumbSpeakCaption)
-                .onGeometryChange(for: CGFloat.self) {
-                    $0.frame(in: .named(Self.captureCanvasSpace)).minY
-                } action: { thumbSpeakTopY = $0 }
-                .onDisappear { thumbSpeakTopY = nil }
         }
     }
 
