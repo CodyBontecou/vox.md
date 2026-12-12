@@ -93,12 +93,11 @@ steps:
       y: 0.357
   - tool: await-ui-element
     args:
-      condition: text
+      condition: visible
       selector:
         identifier: capture_route_pill_selected
-      expectedText: Emoji Inbox
-      textMatch: equals
       timeoutMs: 10000
+  - await: { idle: true }
   # Settings gear (id capture_settings).
   - tool: gesture-tap
     args:

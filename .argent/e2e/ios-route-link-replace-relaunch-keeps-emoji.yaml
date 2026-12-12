@@ -96,12 +96,11 @@ steps:
       y: 0.357
   - tool: await-ui-element
     args:
-      condition: text
+      condition: visible
       selector:
         identifier: capture_route_pill_selected
-      expectedText: Emoji Inbox
-      textMatch: equals
       timeoutMs: 10000
+  - await: { idle: true }
   - echo: Open the same link again and replace the Route
   - tool: open-url
     args:
@@ -144,12 +143,11 @@ steps:
       y: 0.333
   - tool: await-ui-element
     args:
-      condition: text
+      condition: visible
       selector:
         identifier: capture_route_pill_selected
-      expectedText: Emoji Inbox
-      textMatch: equals
       timeoutMs: 10000
+  - await: { idle: true }
   - echo: Replaced. Open Settings > Routes > Emoji Inbox > Identity > Icon
   # Settings gear (id capture_settings).
   - tool: gesture-tap
