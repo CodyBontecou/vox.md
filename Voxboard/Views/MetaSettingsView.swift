@@ -39,6 +39,7 @@ struct MetaSettingsView: View {
     @State private var vocabularyRevision = 0
     @State private var showsWatchSetup = false
     @AppStorage(CapturePreferenceKeys.autosave) private var autosaveEnabled = true
+    @ObservedObject private var milestones = AppMilestoneRecorder.shared
     private let watchSetupHandoff = WatchSetupHandoffRouter.shared
 
     var body: some View {
@@ -64,6 +65,7 @@ struct MetaSettingsView: View {
                             .id("settings-keyboard")
                         lockScreenSection
                         debugSection
+                        privacySection
                         privacyFooter
                     }
                     .padding(.horizontal, 16)
@@ -152,7 +154,7 @@ struct MetaSettingsView: View {
                 .foregroundStyle(Geist.muted)
                 .padding(.top, 2)
                 .accessibilityHidden(true)
-            Text("Audio and transcripts stay on your devices and in your vault. No custom analytics.")
+            Text("Audio and transcripts stay on your devices and in your vault, and are never sent to us.")
                 .font(Geist.caption())
                 .foregroundStyle(Geist.muted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -160,6 +162,20 @@ struct MetaSettingsView: View {
         .padding(.horizontal, 8)
         .padding(.top, 14)
         .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - Privacy
+
+    /// Anonymous setup counts (docs/analytics/app-milestones.md). Off deletes the unsent queue.
+    private var privacySection: some View {
+        settingsGroup("Privacy") {
+            toggleRow(
+                "Share anonymous setup counts",
+                description: "Counts which setup steps are reached. No personal data or identifiers.",
+                isOn: Binding(get: { milestones.isSharing }, set: { milestones.setSharing($0) }),
+                identifier: "settings.analytics.share"
+            )
+        }
     }
 
     // MARK: - Vault
