@@ -158,6 +158,22 @@ final class CaptureThumbLayoutTests: XCTestCase {
         )
     }
 
+    /// #502: the selected route rests above the strip Speak covers; a route
+    /// scrolled under Speak by hand is not flagged.
+    func testRailLayoutCheckFlagsSelectedRouteUnderSpeak() {
+        typealias Frame = CaptureThumbRailFrame
+        let viewport = Frame(kind: .routesViewport, name: "routes", rect: CGRect(x: 0, y: 0, width: 52, height: 300))
+        let speak = Frame(kind: .speakClearance, name: "Speak", rect: CGRect(x: 0, y: 220, width: 52, height: 80))
+        let clear = Frame(kind: .selectedTile, name: "Catch-all", rect: CGRect(x: 0, y: 170, width: 52, height: 46))
+        let covered = Frame(kind: .selectedTile, name: "Catch-all", rect: CGRect(x: 0, y: 250, width: 52, height: 46))
+        let other = Frame(kind: .tile, name: "Ideas", rect: CGRect(x: 0, y: 250, width: 52, height: 46))
+        XCTAssertEqual(CaptureThumbRailLayoutCheck.problems(in: [viewport, speak, clear, other]), [])
+        XCTAssertEqual(
+            CaptureThumbRailLayoutCheck.problems(in: [viewport, speak, covered]),
+            ["Catch-all tile is under Speak"]
+        )
+    }
+
     /// #280 on #236: Speak and Record new stay pinned in the thumb's corner
     /// (#312) while the pins scroll, and "•••" holds the far end, away from
     /// the thumb, with no divider (#403). The order mirrors with the rail.

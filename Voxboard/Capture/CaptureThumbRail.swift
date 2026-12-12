@@ -76,6 +76,13 @@ struct CaptureThumbRail: View {
             .scrollBounceBehavior(.basedOnSize)
             .scrollClipDisabled()
             .captureThumbRailFrame(.routesViewport, "routes")
+            .overlay(alignment: .bottom) {
+                // The strip Speak covers: the selected route must rest above it.
+                Color.clear
+                    .frame(height: bottomInset)
+                    .allowsHitTesting(false)
+                    .captureThumbRailFrame(.speakClearance, "Speak")
+            }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
             .onAppear { scroller.scrollTo(selectedID) }
             // Speak's top is measured after the first layout and moves with
@@ -145,7 +152,7 @@ struct CaptureThumbRail: View {
             }
             .frame(width: Self.width, height: Self.tileHitHeight + (isOn && showsName ? Self.selectedNameHeight : 0))
             .contentShape(Rectangle())
-            .captureThumbRailFrame(.tile, profile.accessibilityName)
+            .captureThumbRailFrame(isOn ? .selectedTile : .tile, profile.accessibilityName)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: profile.accessibilityName))
@@ -219,6 +226,10 @@ struct CaptureThumbRailFrame: Equatable {
         case caption
         case divider
         case tile
+        /// The selected route's tile (with its name): it rests above Speak.
+        case selectedTile
+        /// The strip at the viewport's foot that Speak covers.
+        case speakClearance
         /// The routes' visible area; a tile is drawn only inside it.
         case routesViewport
     }
@@ -240,18 +251,25 @@ enum CaptureThumbRailLayoutCheck {
     static func problems(in frames: [CaptureThumbRailFrame]) -> [String] {
         let tolerance: CGFloat = 0.5
         let viewport = frames.first { $0.kind == .routesViewport }?.rect
+        let speak = frames.first { $0.kind == .speakClearance }?.rect
         var drawn: [CaptureThumbRailFrame] = []
         var problems: [String] = []
         for frame in frames {
             switch frame.kind {
-            case .routesViewport:
+            case .routesViewport, .speakClearance:
                 continue
-            case .tile:
+            case .tile, .selectedTile:
                 let visible = viewport.map { frame.rect.intersection($0) } ?? frame.rect
                 // Scrolled fully out of the window: not drawn.
                 guard !visible.isNull, visible.height > tolerance else { continue }
                 if visible.height < frame.rect.height - tolerance {
                     problems.append("\(frame.name) tile is cut off")
+                }
+                if frame.kind == .selectedTile, let speak, speak.height > tolerance {
+                    let under = frame.rect.intersection(speak)
+                    if !under.isNull, under.height > tolerance {
+                        problems.append("\(frame.name) tile is under Speak")
+                    }
                 }
                 drawn.append(CaptureThumbRailFrame(kind: .tile, name: frame.name, rect: visible))
             case .control, .caption, .divider:
@@ -259,7 +277,7 @@ enum CaptureThumbRailLayoutCheck {
             }
         }
         // Routes squeezed to nothing: the rail lost its route switcher.
-        if frames.contains(where: { $0.kind == .tile }), !drawn.contains(where: { $0.kind == .tile }) {
+        if frames.contains(where: { $0.kind == .tile || $0.kind == .selectedTile }), !drawn.contains(where: { $0.kind == .tile }) {
             problems.append("no route tile shows")
         }
         for first in drawn.indices {
