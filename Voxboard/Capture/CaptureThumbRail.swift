@@ -40,6 +40,7 @@ struct CaptureThumbRail: View {
 
     #if DEBUG
     @State private var layoutProblems: [String]?
+    @State private var speakProblems: [String]?
     #endif
 
     var body: some View {
@@ -101,7 +102,7 @@ struct CaptureThumbRail: View {
 
     #if DEBUG
     private var layoutProbe: CaptureThumbRailLayoutProbe {
-        CaptureThumbRailLayoutProbe(problems: $layoutProblems)
+        CaptureThumbRailLayoutProbe(problems: $layoutProblems, speakProblems: $speakProblems)
     }
     #else
     private var layoutProbe: EmptyModifier { EmptyModifier() }
@@ -248,10 +249,22 @@ struct CaptureThumbRailFrame: Equatable {
 enum CaptureThumbRailLayoutCheck {
     static let coordinateSpace = "captureThumbRail"
 
+    /// The selected route (tile and name) must not rest in the strip Speak
+    /// covers. Other routes may pass under Speak while the rail scrolls, so
+    /// this is separate from `problems(in:)`.
+    static func selectedRouteUnderSpeak(in frames: [CaptureThumbRailFrame]) -> [String] {
+        let tolerance: CGFloat = 0.5
+        guard let speak = frames.first(where: { $0.kind == .speakClearance })?.rect,
+              speak.height > tolerance else { return [] }
+        return frames.filter { $0.kind == .selectedTile }.compactMap { frame in
+            let under = frame.rect.intersection(speak)
+            return !under.isNull && under.height > tolerance ? "\(frame.name) tile is under Speak" : nil
+        }
+    }
+
     static func problems(in frames: [CaptureThumbRailFrame]) -> [String] {
         let tolerance: CGFloat = 0.5
         let viewport = frames.first { $0.kind == .routesViewport }?.rect
-        let speak = frames.first { $0.kind == .speakClearance }?.rect
         var drawn: [CaptureThumbRailFrame] = []
         var problems: [String] = []
         for frame in frames {
@@ -264,12 +277,6 @@ enum CaptureThumbRailLayoutCheck {
                 guard !visible.isNull, visible.height > tolerance else { continue }
                 if visible.height < frame.rect.height - tolerance {
                     problems.append("\(frame.name) tile is cut off")
-                }
-                if frame.kind == .selectedTile, let speak, speak.height > tolerance {
-                    let under = frame.rect.intersection(speak)
-                    if !under.isNull, under.height > tolerance {
-                        problems.append("\(frame.name) tile is under Speak")
-                    }
                 }
                 drawn.append(CaptureThumbRailFrame(kind: .tile, name: frame.name, rect: visible))
             case .control, .caption, .divider:
@@ -329,12 +336,14 @@ extension View {
 /// the problems found, e.g. "Journal tile is cut off".
 private struct CaptureThumbRailLayoutProbe: ViewModifier {
     @Binding var problems: [String]?
+    @Binding var speakProblems: [String]?
 
     func body(content: Content) -> some View {
         content
             .coordinateSpace(.named(CaptureThumbRailLayoutCheck.coordinateSpace))
             .onPreferenceChange(CaptureThumbRailFramesKey.self) { frames in
                 problems = CaptureThumbRailLayoutCheck.problems(in: frames)
+                speakProblems = CaptureThumbRailLayoutCheck.selectedRouteUnderSpeak(in: frames)
             }
             .overlay(alignment: .top) {
                 Color.clear
@@ -343,6 +352,14 @@ private struct CaptureThumbRailLayoutProbe: ViewModifier {
                     .accessibilityLabel(Text(verbatim: "Rail layout check"))
                     .accessibilityValue(Text(verbatim: problems.map { $0.isEmpty ? "none" : $0.joined(separator: "; ") } ?? "pending"))
                     .accessibilityIdentifier("capture_thumb_rail_layout_check")
+            }
+            .overlay(alignment: .bottom) {
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(verbatim: "Rail Speak check"))
+                    .accessibilityValue(Text(verbatim: speakProblems.map { $0.isEmpty ? "clear" : $0.joined(separator: "; ") } ?? "pending"))
+                    .accessibilityIdentifier("capture_thumb_rail_speak_check")
             }
     }
 }

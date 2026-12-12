@@ -167,9 +167,9 @@ final class CaptureThumbLayoutTests: XCTestCase {
         let clear = Frame(kind: .selectedTile, name: "Catch-all", rect: CGRect(x: 0, y: 170, width: 52, height: 46))
         let covered = Frame(kind: .selectedTile, name: "Catch-all", rect: CGRect(x: 0, y: 250, width: 52, height: 46))
         let other = Frame(kind: .tile, name: "Ideas", rect: CGRect(x: 0, y: 250, width: 52, height: 46))
-        XCTAssertEqual(CaptureThumbRailLayoutCheck.problems(in: [viewport, speak, clear, other]), [])
+        XCTAssertEqual(CaptureThumbRailLayoutCheck.selectedRouteUnderSpeak(in: [viewport, speak, clear, other]), [])
         XCTAssertEqual(
-            CaptureThumbRailLayoutCheck.problems(in: [viewport, speak, covered]),
+            CaptureThumbRailLayoutCheck.selectedRouteUnderSpeak(in: [viewport, speak, covered]),
             ["Catch-all tile is under Speak"]
         )
     }
