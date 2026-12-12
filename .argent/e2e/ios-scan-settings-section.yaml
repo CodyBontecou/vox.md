@@ -1,0 +1,159 @@
+# Issue #352: Settings > Capture Bar has a Scans section with Page Size, JPEG
+# Quality and Recognize Text, at their defaults (Letter, 90%, on).
+# Checks: the three rows exist with the default values and Recognize Text
+# toggles off and back on.
+#
+# Prerequisites: iOS simulator (iPhone 17 layout) with a DEBUG build of
+#   Vox.md (bontecou.Voxboard) installed and the scan settings at their
+#   defaults (fresh install). The seeded demo vault is sample data only.
+#   The test grants the microphone before launching, so no alert shows.
+# Debug launch argument `-VoxScrollSettingsToCaptureBar` centres the Capture Bar
+#   row in Settings, so no swipe is needed to reach it.
+# Side effects: Recognize Text is turned off and back on. Uninstall to reset.
+# Selectors: ids `capture_scan_page_size`, `capture_scan_jpeg_quality`,
+#   `capture_scan_recognize_text`. Taps are documented coordinates, each
+#   followed by a check.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Grant the microphone first so no system alert covers the app, then launch to Settings > Capture Bar
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxScrollSettingsToCaptureBar
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 30000
+  - tap:
+      x: 0.895
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_capture_bar
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_capture_bar
+      timeoutMs: 10000
+  - await:
+      idle: true
+  - tap:
+      x: 0.5
+      y: 0.516
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_show_button_labels
+      timeoutMs: 10000
+  - tool: run-sequence
+    args:
+      steps:
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+            durationMs: 120
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+            durationMs: 120
+          delayMs: 1500
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+            durationMs: 120
+          delayMs: 1500
+        - tool: gesture-swipe
+          args:
+            fromX: 0.5
+            fromY: 0.85
+            toX: 0.5
+            toY: 0.15
+            durationMs: 120
+          delayMs: 1500
+        - tool: await-ui-element
+          args:
+            condition: visible
+            selector:
+              identifier: capture_scan_page_size
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_scan_page_size
+      expectedText: "Page Size, Letter"
+      textMatch: equals
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_scan_jpeg_quality
+      expectedText: "JPEG Quality, 90%"
+      textMatch: equals
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_scan_recognize_text
+      expectedText: "Recognize Text 1"
+      textMatch: equals
+      timeoutMs: 5000
+  - tool: screenshot
+    args:
+      scale: 0.5
+  - tap:
+      x: 0.83
+      y: 0.74
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_scan_recognize_text
+      expectedText: "Recognize Text 0"
+      textMatch: equals
+      timeoutMs: 5000
+  - tap:
+      x: 0.83
+      y: 0.74
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_scan_recognize_text
+      expectedText: "Recognize Text 1"
+      textMatch: equals
+      timeoutMs: 5000

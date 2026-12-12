@@ -58,6 +58,50 @@ final class JournalImageOCRProcessorTests: XCTestCase {
     }
 
     @MainActor
+    func test_documentScanCanSkipTextRecognition() async throws {
+        let page = try XCTUnwrap(makePageImage(text: "SCANNED JOURNAL PAGE"))
+        var options = DocumentScanOptions()
+        options.recognizesText = false
+
+        let scan = try await DocumentScanProcessor.process(pageImages: [page], options: options)
+
+        XCTAssertNil(scan.extractedText)
+        XCTAssertFalse(scan.pdfData.isEmpty)
+    }
+
+    @MainActor
+    func test_exactSizePDFPageMatchesDocumentAndFixedSizesStayFixed() throws {
+        let page = try XCTUnwrap(makePageImage(text: "X")) // 1200x800 @ screen scale
+        let image = try XCTUnwrap(UIImage(data: page))
+
+        let exact = try DocumentScanProcessor.makePDF(from: [page], pageSize: .exact)
+        let exactBox = try XCTUnwrap(CGPDFDocument(CGDataProvider(data: exact as CFData)!)?
+            .page(at: 1)?.getBoxRect(.mediaBox))
+        XCTAssertEqual(exactBox.width / exactBox.height, image.size.width / image.size.height, accuracy: 0.001)
+
+        let a4 = try DocumentScanProcessor.makePDF(from: [page], pageSize: .a4)
+        let a4Box = try XCTUnwrap(CGPDFDocument(CGDataProvider(data: a4 as CFData)!)?
+            .page(at: 1)?.getBoxRect(.mediaBox))
+        XCTAssertEqual(a4Box.size, CGSize(width: 595, height: 842))
+    }
+
+    func test_scanOptionsDefaultsAndPersistence() throws {
+        let suite = try XCTUnwrap(UserDefaults(suiteName: "scan-options-\(UUID().uuidString)"))
+        XCTAssertEqual(DocumentScanOptions.load(defaults: suite), DocumentScanOptions())
+        XCTAssertEqual(DocumentScanOptions().pageSize, .letter)
+        XCTAssertEqual(DocumentScanOptions().jpegQuality, 0.9)
+        XCTAssertTrue(DocumentScanOptions().recognizesText)
+
+        suite.set("exact", forKey: CapturePreferenceKeys.scanPageSize)
+        suite.set(0.75, forKey: CapturePreferenceKeys.scanJPEGQuality)
+        suite.set(false, forKey: CapturePreferenceKeys.scanRecognizesText)
+        let loaded = DocumentScanOptions.load(defaults: suite)
+        XCTAssertEqual(loaded.pageSize, .exact)
+        XCTAssertEqual(loaded.jpegQuality, 0.75)
+        XCTAssertFalse(loaded.recognizesText)
+    }
+
+    @MainActor
     private func makePageImage(text: String) -> Data? {
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: 1_200, height: 800))
         let image = renderer.image { context in

@@ -72,6 +72,11 @@ struct MetaSettingsView: View {
                 #if DEBUG
                 .task {
                     await Task.yield()
+                    // e2e: `-VoxScrollSettingsToCaptureBar` puts the Capture
+                    // Bar row at the screen centre, so tests need no fling.
+                    if ProcessInfo.processInfo.arguments.contains("-VoxScrollSettingsToCaptureBar") {
+                        proxy.scrollTo("settings-capture-bar", anchor: .center)
+                    }
                     switch RootDestination.localizationScreenshotStory {
                     case "06-privacy-local": proxy.scrollTo("settings-about", anchor: .center)
                     case "07-keyboard": proxy.scrollTo("settings-keyboard", anchor: .center)
@@ -720,6 +725,7 @@ struct MetaSettingsView: View {
                 CaptureToolbarSettingsView(preferences: captureToolbarPreferences)
             }
             .accessibilityIdentifier("settings_capture_bar")
+            .id("settings-capture-bar")
 
             rowDivider
 
