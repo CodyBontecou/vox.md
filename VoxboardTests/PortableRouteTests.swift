@@ -343,6 +343,56 @@ final class PortableRouteTests: XCTestCase {
         }
     }
 
+    /// The reporter's link (#498): `route` carries `"emoji":"📥"` and
+    /// `"symbolName":"tray"` together, and the originID is "example-catch-all".
+    /// The payload is a base64url JSON object built here from a real encoded
+    /// Route with just those fields set, then taken through the link path.
+    func testReporterLinkKeepsEmojiAndSymbolThroughFolderBatchReplaceAndReload() async throws {
+        var (preset, destination, template) = configuredPreset()
+        preset.symbolName = "tray"
+        preset.emoji = "📥"
+        let base = PortableRoute(preset: preset, destination: destination, entryTemplates: [template])
+        var object = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(base)) as? [String: Any]
+        )
+        object["originID"] = "example-catch-all"
+        var routeObject = try XCTUnwrap(object["route"] as? [String: Any])
+        routeObject["emoji"] = "📥"
+        routeObject["symbolName"] = "tray"
+        object["route"] = routeObject
+        let json = try JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])
+        let payload = json.base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+        let url = try XCTUnwrap(PortableRouteLink.importURL(payload: payload))
+        let route = try PortableRouteCodec.decode(try XCTUnwrap(PortableRouteLink.payload(from: url)))
+        XCTAssertEqual(route.originID, "example-catch-all")
+        XCTAssertEqual(route.route.emoji, "📥")
+        XCTAssertEqual(route.route.symbolName, "tray")
+
+        // A second Route in the same batch (the reporter imported eight).
+        var other = route
+        other.originID = "example-other"
+        other.route.name = "Other"
+        other.route.emoji = "🎯"
+
+        try await withImportStorage { defaults, libraryURL, folder in
+            CapturePresetStore.saveFlows(CapturePresetStore.defaultFlows, defaults: defaults)
+            let first = try await RouteImporter.add(route, defaults: defaults, libraryURL: libraryURL)
+            let second = try await RouteImporter.add(other, defaults: defaults, libraryURL: libraryURL)
+            _ = try await RouteImporter.attachFolder(folder, presetID: first.presetID, defaults: defaults, libraryURL: libraryURL)
+            let again = try await RouteImporter.add(route, defaults: defaults, libraryURL: libraryURL)
+            XCTAssertEqual(again.presetID, first.presetID)
+
+            let reloaded = CapturePresetStore.loadFlows(defaults: defaults)
+            let one = try XCTUnwrap(reloaded.first { $0.id == first.presetID })
+            XCTAssertEqual(one.emoji, "📥")
+            XCTAssertEqual(one.symbolName, "tray")
+            XCTAssertEqual(reloaded.first { $0.id == second.presetID }?.emoji, "🎯")
+        }
+    }
+
     /// The Mac sheet reads `existingPreset` to choose "Add" or "Replace" and
     /// must not change anything until the person confirms.
     func testExistingPresetIsOnlyFoundAfterAnImport() async throws {
