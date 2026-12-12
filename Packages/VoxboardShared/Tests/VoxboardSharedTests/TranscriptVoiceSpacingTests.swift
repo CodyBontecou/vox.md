@@ -209,6 +209,21 @@ final class TranscriptVoiceSpacingTests: XCTestCase {
         }
     }
 
+    func test_cleanProseVoicePrependMatchesKeepOriginalBytes() async throws {
+        for document in ["Older\n", "Older line one\nOlder line two\n", "---\ntags: x\n---\nOlder\n"] {
+            for body in ["First", "First\n", "\nFirst\n\n", "First.\n"] {
+                var results: [CapturePresetProcessingMode: Data] = [:]
+                for mode in [CapturePresetProcessingMode.none, .clean] {
+                    let fixture = try await Fixture(document: document, mode: mode)
+                    defer { fixture.remove() }
+                    _ = try await fixture.export(body, cleanedText: mode == .clean ? body : nil)
+                    results[mode] = try fixture.bytes()
+                }
+                XCTAssertEqual(results[.clean], results[.none], "\(document.debugDescription) \(body.debugDescription)")
+            }
+        }
+    }
+
     func test_emptyVoiceBodyDoesNotChangeExistingFileBytes() async throws {
         for body in ["", "\n\r\n", " \t\r\n \t"] {
             let fixture = try await Fixture(document: "User paragraph.\n\n- Older", prefix: "- ")
