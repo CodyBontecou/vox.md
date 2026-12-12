@@ -1,0 +1,66 @@
+# Audio card and the capture bar's Play never play at once (#385): starting the
+# card pauses nothing else, but starting the bar's Play (thumb rail) pauses the card.
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
+#   The test grants the microphone itself and launches with `-VoxAdaptiveSeedDemo`
+#   (in-app "Vox Notes" demo vault) and `-VoxDebugSeedNoteRecording` (writes and
+#   opens "Voice memo.md" with a 60 s tone, Voice memo.wav, embedded).
+# Side effects: rewrites "Voice memo.md" and its .wav in the demo vault; plays a
+#   few seconds of a tone.
+# Taps are coordinates (the runner's tree does not match ids): card play centre
+#   (0.13,0.315) and the rail's Play (0.925,0.489), default thumb layout.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch with the seeded recording note. Start the card, then the bar's Play. Expect the card back on Play
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedNoteRecording
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Play Voice memo.wav
+      textMatch: equals
+      timeoutMs: 20000
+  - tap: { id: markdown_audio_embed_play }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Pause Voice memo.wav
+      textMatch: equals
+      timeoutMs: 10000
+  - tap:
+      x: 0.925
+      y: 0.489
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Play Voice memo.wav
+      textMatch: equals
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_play_note_recording
+      expectedText: Pause
+      textMatch: contains
+      timeoutMs: 10000

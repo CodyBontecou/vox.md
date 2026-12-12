@@ -3,9 +3,10 @@ import UIKit
 import XCTest
 @testable import Voxboard
 
-/// #206: a note's recording is no longer a player box at the bottom of the
-/// note. Its embed line stays plain Markdown in both views, and the capture
-/// bar's Play replays it.
+/// #385: the formatted view draws a note's recording as an audio card in
+/// place of its embed line; the raw view keeps plain Markdown (#206). The
+/// capture bar's Play also replays it.
+
 @MainActor
 final class NoteRecordingPlaybackTests: XCTestCase {
     private let note = "# Voice memo\n\nCall the venue about Friday.\n\n![[Voice memo.m4a]]\n"
@@ -34,11 +35,13 @@ final class NoteRecordingPlaybackTests: XCTestCase {
         return font.pointSize
     }
 
-    func testFormattedViewDrawsNoPlayerBoxForARecording() throws {
+    func testFormattedViewDrawsAnAudioCardForARecording() throws {
         let textView = makeTextView(note)
-        XCTAssertTrue(richCards(in: textView).isEmpty, "the recording must not get a player box")
-        // The embed line is readable text, not hidden under a widget.
-        XCTAssertGreaterThan(try embedFontSize(textView, note), 5)
+        let cards = richCards(in: textView)
+        XCTAssertEqual(cards.count, 1)
+        XCTAssertTrue(cards.first is MarkdownAudioEmbedView)
+        // The embed line is hidden under the card.
+        XCTAssertLessThan(try embedFontSize(textView, note), 5)
     }
 
     func testRawViewShowsTheRecordingEmbedAsPlainMarkdown() throws {

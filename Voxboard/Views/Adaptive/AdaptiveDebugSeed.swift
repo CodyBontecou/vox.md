@@ -367,7 +367,11 @@ enum AdaptiveDebugSeed {
                 ? stride(from: 1, through: 100, by: 2)
                     .map { String(format: "n%04d n%04d", $0, $0 + 1) }.joined(separator: "\n\n")
                 : "Call the venue about Friday and send Sam the deck."
-            try "# \(name)\n\n\(body)\n\n![[\(name).wav]]\n"
+            // `-VoxDebugSeedNoteMissingAudio` adds an embed whose file does not
+            // exist, for the audio card's "not found" state.
+            let missing = ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteMissingAudio")
+                ? "\n![[Gone memo.m4a]]\n" : ""
+            try ("# \(name)\n\n\(body)\n\n![[\(name).wav]]\n" + missing)
                 .write(to: folder.appendingPathComponent("\(name).md"), atomically: true, encoding: .utf8)
             await viewModel.openLiveNote(binding: LiveNoteBinding(
                 destinationID: destination.id,
