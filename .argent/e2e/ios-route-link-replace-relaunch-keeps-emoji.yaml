@@ -47,23 +47,9 @@ steps:
           - -VoxAdaptiveNoAutofocus
           - -VoxDebugRouteImportFolder
           - -VoxDebugScrollToRouteIdentity
-  - tool: await-ui-element
-    args:
-      condition: visible
-      selector:
-        identifier: capture_route_pill_selected
-      timeoutMs: 20000
-  - await: { idle: true }
+          - -VoxDebugOpenURL
+          - voxboard://route-import?d=eyJzY2hlbWFWZXJzaW9uIjoxLCJvcmlnaW5JRCI6ImN1c3RvbS1lMmUtZW1vamktaW5ib3giLCJmb2xkZXJIaW50IjoiUm91dGUgSW1wb3J0IFFBIiwicm91dGUiOnsibmFtZSI6IkVtb2ppIEluYm94Iiwic3ltYm9sTmFtZSI6InRyYXkiLCJlbW9qaSI6IvCfk6UiLCJzdGF0aWNGcm9udG1hdHRlciI6eyJ0eXBlIjoiaW5ib3gifSwidHJhbnNjcmlwdFByb3BlcnR5TmFtZSI6IiIsImluY2x1ZGVUcmFuc2NyaXB0SW5Cb2R5Ijp0cnVlLCJtZXRhZGF0YVNjb3BlIjoiZG9jdW1lbnQiLCJwb3N0UHJvY2Vzc2luZ01vZGUiOiJjbGVhbiIsImN1c3RvbVBvc3RQcm9jZXNzaW5nSW5zdHJ1Y3Rpb24iOiIiLCJzcGVha2VyRGlhcml6YXRpb25FbmFibGVkIjpmYWxzZSwiY2FwdHVyZVByb2Nlc3NpbmdFbmFibGVkIjpmYWxzZSwiZ2VuZXJhdGVJbWFnZUFsdFRleHQiOmZhbHNlLCJjYXB0dXJlUHJvY2Vzc2luZ1Njb3BlIjoiYm90aCIsImNhcHR1cmVQcm9tcHQiOiIiLCJhdWRpb1NhdmVNb2RlIjoib2ZmIiwiYXVkaW9GaWxlbmFtZVRlbXBsYXRlIjoiIiwiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJ0cmFuc2NyaXB0aW9uRW5hYmxlZCI6dHJ1ZSwieWFtbFByb3BlcnRpZXMiOltdLCJlbWJlZEF1ZGlvSW5NYXJrZG93biI6ZmFsc2UsImF1ZGlvRW1iZWRQbGFjZW1lbnQiOiJib3R0b20ifSwiZGVzdGluYXRpb24iOnsibm90ZVRhcmdldCI6eyJraW5kIjoibmV3Tm90ZSIsInBhdGhUZW1wbGF0ZSI6IkluYm94L3t0aXRsZX0ubWQifSwicGxhY2VtZW50Ijp7ImtpbmQiOiJhcHBlbmQifSwiZW50cnlQcmVmaXgiOiIiLCJlbnRyeVN1ZmZpeCI6IiIsImF0dGFjaG1lbnRzRm9sZGVyTmFtZSI6ImF0dGFjaG1lbnRzIiwicmV0cnlQcm90ZWN0aW9uRW5hYmxlZCI6ZmFsc2V9fQ
   - echo: Add the Route and attach its folder
-  - tool: open-url
-    args:
-      url: voxboard://route-import?d=eyJzY2hlbWFWZXJzaW9uIjoxLCJvcmlnaW5JRCI6ImN1c3RvbS1lMmUtZW1vamktaW5ib3giLCJmb2xkZXJIaW50IjoiUm91dGUgSW1wb3J0IFFBIiwicm91dGUiOnsibmFtZSI6IkVtb2ppIEluYm94Iiwic3ltYm9sTmFtZSI6InRyYXkiLCJlbW9qaSI6IvCfk6UiLCJzdGF0aWNGcm9udG1hdHRlciI6eyJ0eXBlIjoiaW5ib3gifSwidHJhbnNjcmlwdFByb3BlcnR5TmFtZSI6IiIsImluY2x1ZGVUcmFuc2NyaXB0SW5Cb2R5Ijp0cnVlLCJtZXRhZGF0YVNjb3BlIjoiZG9jdW1lbnQiLCJwb3N0UHJvY2Vzc2luZ01vZGUiOiJjbGVhbiIsImN1c3RvbVBvc3RQcm9jZXNzaW5nSW5zdHJ1Y3Rpb24iOiIiLCJzcGVha2VyRGlhcml6YXRpb25FbmFibGVkIjpmYWxzZSwiY2FwdHVyZVByb2Nlc3NpbmdFbmFibGVkIjpmYWxzZSwiZ2VuZXJhdGVJbWFnZUFsdFRleHQiOmZhbHNlLCJjYXB0dXJlUHJvY2Vzc2luZ1Njb3BlIjoiYm90aCIsImNhcHR1cmVQcm9tcHQiOiIiLCJhdWRpb1NhdmVNb2RlIjoib2ZmIiwiYXVkaW9GaWxlbmFtZVRlbXBsYXRlIjoiIiwiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJ0cmFuc2NyaXB0aW9uRW5hYmxlZCI6dHJ1ZSwieWFtbFByb3BlcnRpZXMiOltdLCJlbWJlZEF1ZGlvSW5NYXJrZG93biI6ZmFsc2UsImF1ZGlvRW1iZWRQbGFjZW1lbnQiOiJib3R0b20ifSwiZGVzdGluYXRpb24iOnsibm90ZVRhcmdldCI6eyJraW5kIjoibmV3Tm90ZSIsInBhdGhUZW1wbGF0ZSI6IkluYm94L3t0aXRsZX0ubWQifSwicGxhY2VtZW50Ijp7ImtpbmQiOiJhcHBlbmQifSwiZW50cnlQcmVmaXgiOiIiLCJlbnRyeVN1ZmZpeCI6IiIsImF0dGFjaG1lbnRzRm9sZGVyTmFtZSI6ImF0dGFjaG1lbnRzIiwicmV0cnlQcm90ZWN0aW9uRW5hYmxlZCI6ZmFsc2V9fQ
-  - wait: 3000
-  # "Open" in the system "Open in “Vox.md”?" alert (outside the app's tree).
-  - tool: gesture-tap
-    args:
-      x: 0.684
-      y: 0.5425
   - tool: await-ui-element
     args:
       condition: visible
@@ -101,16 +87,21 @@ steps:
         identifier: capture_route_pill_selected
       timeoutMs: 10000
   - await: { idle: true }
-  - echo: Open the same link again and replace the Route
-  - tool: open-url
-    args:
-      url: voxboard://route-import?d=eyJzY2hlbWFWZXJzaW9uIjoxLCJvcmlnaW5JRCI6ImN1c3RvbS1lMmUtZW1vamktaW5ib3giLCJmb2xkZXJIaW50IjoiUm91dGUgSW1wb3J0IFFBIiwicm91dGUiOnsibmFtZSI6IkVtb2ppIEluYm94Iiwic3ltYm9sTmFtZSI6InRyYXkiLCJlbW9qaSI6IvCfk6UiLCJzdGF0aWNGcm9udG1hdHRlciI6eyJ0eXBlIjoiaW5ib3gifSwidHJhbnNjcmlwdFByb3BlcnR5TmFtZSI6IiIsImluY2x1ZGVUcmFuc2NyaXB0SW5Cb2R5Ijp0cnVlLCJtZXRhZGF0YVNjb3BlIjoiZG9jdW1lbnQiLCJwb3N0UHJvY2Vzc2luZ01vZGUiOiJjbGVhbiIsImN1c3RvbVBvc3RQcm9jZXNzaW5nSW5zdHJ1Y3Rpb24iOiIiLCJzcGVha2VyRGlhcml6YXRpb25FbmFibGVkIjpmYWxzZSwiY2FwdHVyZVByb2Nlc3NpbmdFbmFibGVkIjpmYWxzZSwiZ2VuZXJhdGVJbWFnZUFsdFRleHQiOmZhbHNlLCJjYXB0dXJlUHJvY2Vzc2luZ1Njb3BlIjoiYm90aCIsImNhcHR1cmVQcm9tcHQiOiIiLCJhdWRpb1NhdmVNb2RlIjoib2ZmIiwiYXVkaW9GaWxlbmFtZVRlbXBsYXRlIjoiIiwiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJ0cmFuc2NyaXB0aW9uRW5hYmxlZCI6dHJ1ZSwieWFtbFByb3BlcnRpZXMiOltdLCJlbWJlZEF1ZGlvSW5NYXJrZG93biI6ZmFsc2UsImF1ZGlvRW1iZWRQbGFjZW1lbnQiOiJib3R0b20ifSwiZGVzdGluYXRpb24iOnsibm90ZVRhcmdldCI6eyJraW5kIjoibmV3Tm90ZSIsInBhdGhUZW1wbGF0ZSI6IkluYm94L3t0aXRsZX0ubWQifSwicGxhY2VtZW50Ijp7ImtpbmQiOiJhcHBlbmQifSwiZW50cnlQcmVmaXgiOiIiLCJlbnRyeVN1ZmZpeCI6IiIsImF0dGFjaG1lbnRzRm9sZGVyTmFtZSI6ImF0dGFjaG1lbnRzIiwicmV0cnlQcm90ZWN0aW9uRW5hYmxlZCI6ZmFsc2V9fQ
-  - wait: 3000
-  # "Open" in the system "Open in “Vox.md”?" alert (outside the app's tree).
-  - tool: gesture-tap
-    args:
-      x: 0.684
-      y: 0.5425
+  - echo: Relaunch keeping app data with the same link; expect the Replace Route sheet
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - --localization-screenshot
+          - 01-quick-capture
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugRouteImportFolder
+          - -VoxDebugScrollToRouteIdentity
+          - -VoxDebugOpenURL
+          - voxboard://route-import?d=eyJzY2hlbWFWZXJzaW9uIjoxLCJvcmlnaW5JRCI6ImN1c3RvbS1lMmUtZW1vamktaW5ib3giLCJmb2xkZXJIaW50IjoiUm91dGUgSW1wb3J0IFFBIiwicm91dGUiOnsibmFtZSI6IkVtb2ppIEluYm94Iiwic3ltYm9sTmFtZSI6InRyYXkiLCJlbW9qaSI6IvCfk6UiLCJzdGF0aWNGcm9udG1hdHRlciI6eyJ0eXBlIjoiaW5ib3gifSwidHJhbnNjcmlwdFByb3BlcnR5TmFtZSI6IiIsImluY2x1ZGVUcmFuc2NyaXB0SW5Cb2R5Ijp0cnVlLCJtZXRhZGF0YVNjb3BlIjoiZG9jdW1lbnQiLCJwb3N0UHJvY2Vzc2luZ01vZGUiOiJjbGVhbiIsImN1c3RvbVBvc3RQcm9jZXNzaW5nSW5zdHJ1Y3Rpb24iOiIiLCJzcGVha2VyRGlhcml6YXRpb25FbmFibGVkIjpmYWxzZSwiY2FwdHVyZVByb2Nlc3NpbmdFbmFibGVkIjpmYWxzZSwiZ2VuZXJhdGVJbWFnZUFsdFRleHQiOmZhbHNlLCJjYXB0dXJlUHJvY2Vzc2luZ1Njb3BlIjoiYm90aCIsImNhcHR1cmVQcm9tcHQiOiIiLCJhdWRpb1NhdmVNb2RlIjoib2ZmIiwiYXVkaW9GaWxlbmFtZVRlbXBsYXRlIjoiIiwiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJ0cmFuc2NyaXB0aW9uRW5hYmxlZCI6dHJ1ZSwieWFtbFByb3BlcnRpZXMiOltdLCJlbWJlZEF1ZGlvSW5NYXJrZG93biI6ZmFsc2UsImF1ZGlvRW1iZWRQbGFjZW1lbnQiOiJib3R0b20ifSwiZGVzdGluYXRpb24iOnsibm90ZVRhcmdldCI6eyJraW5kIjoibmV3Tm90ZSIsInBhdGhUZW1wbGF0ZSI6IkluYm94L3t0aXRsZX0ubWQifSwicGxhY2VtZW50Ijp7ImtpbmQiOiJhcHBlbmQifSwiZW50cnlQcmVmaXgiOiIiLCJlbnRyeVN1ZmZpeCI6IiIsImF0dGFjaG1lbnRzRm9sZGVyTmFtZSI6ImF0dGFjaG1lbnRzIiwicmV0cnlQcm90ZWN0aW9uRW5hYmxlZCI6ZmFsc2V9fQ
   - tool: await-ui-element
     args:
       condition: visible
