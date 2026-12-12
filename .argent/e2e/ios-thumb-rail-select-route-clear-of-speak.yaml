@@ -1,0 +1,113 @@
+# #502: selecting another Route keeps it fully above Speak. Covers: from
+# Catch-all (many Routes, the rail scrolls once the keyboard is up), selecting
+# Meeting Notes, the Route nearest Speak, leaves it selected and clear of the
+# strip Speak covers (DEBUG probe capture_thumb_rail_speak_check reads
+# "clear"), with and without the keyboard. The device size is whatever
+# simulator the run uses (small and large iPhones are covered by running it
+# on each).
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   whose App Group works, so `-VoxAdaptiveSeedDemo` can create the demo vault;
+#   `-VoxDebugSeedManyRoutes` adds six Routes and selects Catch-all.
+# Starts clean: `-VoxScreenshotReset` wipes the app's data before the seed.
+# Side effects: none beyond the app's own data. Uninstall the app to reset.
+# Selectors: raw `tool: await-ui-element` steps on ids and the seeded Route
+#   names, as in ios-thumb-layout.yaml.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch with many Routes, Catch-all selected
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedManyRoutes
+          - -capture.routes.sideRail.v1
+          - right
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Catch-all
+      textMatch: equals
+      timeoutMs: 20000
+  - echo: Select Meeting Notes without the keyboard
+  - tap:
+      text: Meeting Notes
+      role: button
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Meeting Notes
+      textMatch: equals
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_thumb_rail_speak_check
+      expectedText: Rail Speak check clear
+      textMatch: equals
+      timeoutMs: 10000
+  - echo: Keyboard up, select Ideas, then Meeting Notes again
+  - tap:
+      id: quick_capture_text
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_hide_keyboard
+      timeoutMs: 10000
+  - tap:
+      text: Ideas
+      role: button
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Ideas
+      textMatch: equals
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_thumb_rail_speak_check
+      expectedText: Rail Speak check clear
+      textMatch: equals
+      timeoutMs: 10000
+  - tap:
+      text: Meeting Notes
+      role: button
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Meeting Notes
+      textMatch: equals
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_thumb_rail_speak_check
+      expectedText: Rail Speak check clear
+      textMatch: equals
+      timeoutMs: 10000
