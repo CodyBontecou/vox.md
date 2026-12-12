@@ -315,6 +315,34 @@ final class PortableRouteTests: XCTestCase {
         }
     }
 
+    /// #498: an imported Route keeps its emoji through add, attach folder,
+    /// Replace Route and a reload of the stored Routes.
+    func testImportedRouteKeepsItsEmojiThroughFolderReplaceAndReload() async throws {
+        var (preset, destination, template) = configuredPreset()
+        preset.symbolName = "tray"
+        preset.emoji = "📥"
+        let route = PortableRoute(preset: preset, destination: destination, entryTemplates: [template])
+        try await withImportStorage { defaults, libraryURL, folder in
+            CapturePresetStore.saveFlows(CapturePresetStore.defaultFlows, defaults: defaults)
+
+            let added = try await RouteImporter.add(route, defaults: defaults, libraryURL: libraryURL)
+            XCTAssertEqual(CapturePresetStore.flow(id: added.presetID, defaults: defaults)?.emoji, "📥")
+
+            _ = try await RouteImporter.attachFolder(
+                folder, presetID: added.presetID, defaults: defaults, libraryURL: libraryURL
+            )
+            var saved = try XCTUnwrap(CapturePresetStore.flow(id: added.presetID, defaults: defaults))
+            XCTAssertEqual(saved.emoji, "📥")
+            XCTAssertEqual(saved.symbolName, "tray")
+
+            let replaced = try await RouteImporter.add(route, defaults: defaults, libraryURL: libraryURL)
+            XCTAssertEqual(replaced.presetID, added.presetID)
+            saved = try XCTUnwrap(CapturePresetStore.loadFlows(defaults: defaults).first { $0.id == added.presetID })
+            XCTAssertEqual(saved.emoji, "📥")
+            XCTAssertEqual(saved.symbolName, "tray")
+        }
+    }
+
     /// The Mac sheet reads `existingPreset` to choose "Add" or "Replace" and
     /// must not change anything until the person confirms.
     func testExistingPresetIsOnlyFoundAfterAnImport() async throws {

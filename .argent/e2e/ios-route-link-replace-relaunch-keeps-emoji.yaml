@@ -1,0 +1,380 @@
+# Issue #498: replacing an imported Route with the same link, and relaunching the app,
+# keeps the Route's emoji. The link carries emoji 📥 and symbolName tray. After Add Route
+# (folder attached), the same link is opened again and imported as Replace Route; Route
+# settings > Identity > Icon must show Emoji mode with 📥 both right after the replace and
+# after the app is killed and launched again.
+#
+# Contract:
+#  - Opening the same link again shows "You already have this Route" and Replace Route
+#    updates it ("Route updated.", the folder stays).
+#  - Identity > Icon reads "Emoji" and the icon picker shows 📥 in Emoji mode, after the
+#    replace and again after a relaunch that keeps the app's data.
+#
+# Prerequisites: iOS simulator (iPhone 17 size) with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed. The first launch passes `-VoxScreenshotReset` (wipes
+#   app data), `--localization-screenshot` (skips the first-run paywall) and
+#   `-VoxAdaptiveSeedDemo` (demo vault and starter routes); the relaunch omits the reset
+#   and the seed so the stored Routes are what loads. `-VoxDebugRouteImportFolder` (DEBUG
+#   only) attaches the app's own Documents/Route Import QA folder instead of opening the
+#   Files picker, and `-VoxDebugScrollToRouteIdentity` (DEBUG only) opens the Route editor
+#   at its Identity section.
+# Payload: a synthetic Route ("Emoji Inbox", emoji 📥, symbolName tray, new note
+#   Inbox/{title}.md, folder hint Route Import QA) as base64url JSON, schema version 1.
+# Side effects: resets the app's data on the first launch and adds the "Emoji Inbox" Route
+#   with an empty folder inside the app's container. Nothing leaves the simulator.
+version: 2
+requires:
+  platform: ios
+steps:
+  # A freshly installed app asks for the microphone; grant it first so the system
+  # alert never hides the app's tree.
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - --localization-screenshot
+          - 01-quick-capture
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugRouteImportFolder
+          - -VoxDebugScrollToRouteIdentity
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_route_pill_selected
+      timeoutMs: 20000
+  - await: { idle: true }
+  - echo: Add the Route and attach its folder
+  - tool: open-url
+    args:
+      url: voxboard://route-import?d=eyJzY2hlbWFWZXJzaW9uIjoxLCJvcmlnaW5JRCI6ImN1c3RvbS1lMmUtZW1vamktaW5ib3giLCJmb2xkZXJIaW50IjoiUm91dGUgSW1wb3J0IFFBIiwicm91dGUiOnsibmFtZSI6IkVtb2ppIEluYm94Iiwic3ltYm9sTmFtZSI6InRyYXkiLCJlbW9qaSI6IvCfk6UiLCJzdGF0aWNGcm9udG1hdHRlciI6eyJ0eXBlIjoiaW5ib3gifSwidHJhbnNjcmlwdFByb3BlcnR5TmFtZSI6IiIsImluY2x1ZGVUcmFuc2NyaXB0SW5Cb2R5Ijp0cnVlLCJtZXRhZGF0YVNjb3BlIjoiZG9jdW1lbnQiLCJwb3N0UHJvY2Vzc2luZ01vZGUiOiJjbGVhbiIsImN1c3RvbVBvc3RQcm9jZXNzaW5nSW5zdHJ1Y3Rpb24iOiIiLCJzcGVha2VyRGlhcml6YXRpb25FbmFibGVkIjpmYWxzZSwiY2FwdHVyZVByb2Nlc3NpbmdFbmFibGVkIjpmYWxzZSwiZ2VuZXJhdGVJbWFnZUFsdFRleHQiOmZhbHNlLCJjYXB0dXJlUHJvY2Vzc2luZ1Njb3BlIjoiYm90aCIsImNhcHR1cmVQcm9tcHQiOiIiLCJhdWRpb1NhdmVNb2RlIjoib2ZmIiwiYXVkaW9GaWxlbmFtZVRlbXBsYXRlIjoiIiwiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJ0cmFuc2NyaXB0aW9uRW5hYmxlZCI6dHJ1ZSwieWFtbFByb3BlcnRpZXMiOltdLCJlbWJlZEF1ZGlvSW5NYXJrZG93biI6ZmFsc2UsImF1ZGlvRW1iZWRQbGFjZW1lbnQiOiJib3R0b20ifSwiZGVzdGluYXRpb24iOnsibm90ZVRhcmdldCI6eyJraW5kIjoibmV3Tm90ZSIsInBhdGhUZW1wbGF0ZSI6IkluYm94L3t0aXRsZX0ubWQifSwicGxhY2VtZW50Ijp7ImtpbmQiOiJhcHBlbmQifSwiZW50cnlQcmVmaXgiOiIiLCJlbnRyeVN1ZmZpeCI6IiIsImF0dGFjaG1lbnRzRm9sZGVyTmFtZSI6ImF0dGFjaG1lbnRzIiwicmV0cnlQcm90ZWN0aW9uRW5hYmxlZCI6ZmFsc2V9fQ
+  - wait: 3000
+  # "Open" in the system "Open in “Vox.md”?" alert (outside the app's tree).
+  - tool: gesture-tap
+    args:
+      x: 0.684
+      y: 0.5425
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_import_add
+      timeoutMs: 10000
+  # Add Route (id route_import_add).
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.5655
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_import_done_message
+      expectedText: Route Import QA
+      timeoutMs: 15000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_import_done
+      timeoutMs: 5000
+  - await: { idle: true }
+  # Done (id route_import_done).
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.357
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_pill_selected
+      expectedText: Emoji Inbox
+      textMatch: equals
+      timeoutMs: 10000
+  - echo: Open the same link again and replace the Route
+  - tool: open-url
+    args:
+      url: voxboard://route-import?d=eyJzY2hlbWFWZXJzaW9uIjoxLCJvcmlnaW5JRCI6ImN1c3RvbS1lMmUtZW1vamktaW5ib3giLCJmb2xkZXJIaW50IjoiUm91dGUgSW1wb3J0IFFBIiwicm91dGUiOnsibmFtZSI6IkVtb2ppIEluYm94Iiwic3ltYm9sTmFtZSI6InRyYXkiLCJlbW9qaSI6IvCfk6UiLCJzdGF0aWNGcm9udG1hdHRlciI6eyJ0eXBlIjoiaW5ib3gifSwidHJhbnNjcmlwdFByb3BlcnR5TmFtZSI6IiIsImluY2x1ZGVUcmFuc2NyaXB0SW5Cb2R5Ijp0cnVlLCJtZXRhZGF0YVNjb3BlIjoiZG9jdW1lbnQiLCJwb3N0UHJvY2Vzc2luZ01vZGUiOiJjbGVhbiIsImN1c3RvbVBvc3RQcm9jZXNzaW5nSW5zdHJ1Y3Rpb24iOiIiLCJzcGVha2VyRGlhcml6YXRpb25FbmFibGVkIjpmYWxzZSwiY2FwdHVyZVByb2Nlc3NpbmdFbmFibGVkIjpmYWxzZSwiZ2VuZXJhdGVJbWFnZUFsdFRleHQiOmZhbHNlLCJjYXB0dXJlUHJvY2Vzc2luZ1Njb3BlIjoiYm90aCIsImNhcHR1cmVQcm9tcHQiOiIiLCJhdWRpb1NhdmVNb2RlIjoib2ZmIiwiYXVkaW9GaWxlbmFtZVRlbXBsYXRlIjoiIiwiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJ0cmFuc2NyaXB0aW9uRW5hYmxlZCI6dHJ1ZSwieWFtbFByb3BlcnRpZXMiOltdLCJlbWJlZEF1ZGlvSW5NYXJrZG93biI6ZmFsc2UsImF1ZGlvRW1iZWRQbGFjZW1lbnQiOiJib3R0b20ifSwiZGVzdGluYXRpb24iOnsibm90ZVRhcmdldCI6eyJraW5kIjoibmV3Tm90ZSIsInBhdGhUZW1wbGF0ZSI6IkluYm94L3t0aXRsZX0ubWQifSwicGxhY2VtZW50Ijp7ImtpbmQiOiJhcHBlbmQifSwiZW50cnlQcmVmaXgiOiIiLCJlbnRyeVN1ZmZpeCI6IiIsImF0dGFjaG1lbnRzRm9sZGVyTmFtZSI6ImF0dGFjaG1lbnRzIiwicmV0cnlQcm90ZWN0aW9uRW5hYmxlZCI6ZmFsc2V9fQ
+  - wait: 3000
+  # "Open" in the system "Open in “Vox.md”?" alert (outside the app's tree).
+  - tool: gesture-tap
+    args:
+      x: 0.684
+      y: 0.5425
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_import_replace_note
+      timeoutMs: 10000
+  # Add Route (id route_import_add).
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.631
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_import_done_message
+      expectedText: Route updated.
+      timeoutMs: 15000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_import_done
+      timeoutMs: 5000
+  - await: { idle: true }
+  # Done (id route_import_done).
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.333
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_pill_selected
+      expectedText: Emoji Inbox
+      textMatch: equals
+      timeoutMs: 10000
+  - echo: Replaced. Open Settings > Routes > Emoji Inbox > Identity > Icon
+  # Settings gear (id capture_settings).
+  - tool: gesture-tap
+    args:
+      x: 0.8955
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_routes
+      timeoutMs: 10000
+  - await: { idle: true }
+  # Routes row (id settings_routes).
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.3575
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_add
+      timeoutMs: 10000
+  - await: { idle: true }
+  # Scroll to the end of the list so card positions do not depend on swipe distance.
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.8
+      toX: 0.5
+      toY: 0.2
+      momentum: false
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.8
+      toX: 0.5
+      toY: 0.2
+      momentum: false
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.8
+      toX: 0.5
+      toY: 0.2
+      momentum: false
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.8
+      toX: 0.5
+      toY: 0.2
+      momentum: false
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Emoji Inbox
+      timeoutMs: 5000
+  - await: { idle: true }
+  # Emoji Inbox card (id capture_preset_edit_custom-<uuid>), the last card.
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.615
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_step_1
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Route editor open. Scroll down to Identity
+  # -VoxDebugScrollToRouteIdentity scrolls the editor to Identity about a second after it opens.
+  - wait: 3500
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_preset_icon_picker
+      expectedText: Icon for Emoji Inbox Emoji
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Identity > Icon reads Emoji. Open the icon picker; expect Emoji mode with 📥
+  # Icon row (id capture_preset_icon_picker).
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.229
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_preset_emoji_input
+      expectedText: "Emoji for Emoji Inbox 📥"
+      textMatch: equals
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_emoji_preview
+      timeoutMs: 5000
+  - echo: Replace check passed. Back out and relaunch
+  - echo: Relaunch (restarts the process) with the app's data kept (no reset, no seed); expect the
+      composer
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugScrollToRouteIdentity
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - await: { idle: true }
+  # Settings gear (id capture_settings); the relaunched composer has a different header.
+  - tool: gesture-tap
+    args:
+      x: 0.925
+      y: 0.19
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_routes
+      timeoutMs: 10000
+  - await: { idle: true }
+  # Routes row (id settings_routes).
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.3575
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_add
+      timeoutMs: 10000
+  - await: { idle: true }
+  # Scroll to the end of the list so card positions do not depend on swipe distance.
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.8
+      toX: 0.5
+      toY: 0.2
+      momentum: false
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.8
+      toX: 0.5
+      toY: 0.2
+      momentum: false
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.8
+      toX: 0.5
+      toY: 0.2
+      momentum: false
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.8
+      toX: 0.5
+      toY: 0.2
+      momentum: false
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Emoji Inbox
+      timeoutMs: 5000
+  - await: { idle: true }
+  # Emoji Inbox card (id capture_preset_edit_custom-<uuid>), the last card.
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.615
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_step_1
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Route editor open. Scroll down to Identity
+  # -VoxDebugScrollToRouteIdentity scrolls the editor to Identity about a second after it opens.
+  - wait: 3500
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_preset_icon_picker
+      expectedText: Icon for Emoji Inbox Emoji
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Identity > Icon reads Emoji. Open the icon picker; expect Emoji mode with 📥
+  # Icon row (id capture_preset_icon_picker).
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.229
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_preset_emoji_input
+      expectedText: "Emoji for Emoji Inbox 📥"
+      textMatch: equals
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_emoji_preview
+      timeoutMs: 5000
