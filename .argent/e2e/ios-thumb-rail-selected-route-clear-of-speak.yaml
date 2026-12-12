@@ -101,11 +101,17 @@ steps:
       selector:
         identifier: capture_hide_keyboard
       timeoutMs: 5000
-  # Coordinate: Hide keyboard (0.925,0.896) from `describe`; the runner's tree
-  # has no capture controls. The check below fails the run if the tap misses.
+  # The rail is full, so Hide keyboard (its foot) is scrolled out of view:
+  # swipe the rail to its end first, then tap Hide keyboard at its frame centre
+  # (0.925,0.521) from `describe`. The runner's tree has no capture controls;
+  # the hidden check below fails the run if the tap misses.
+  - tool: gesture-swipe
+    args: { fromX: 0.925, fromY: 0.55, toX: 0.925, toY: 0.25, durationMs: 300 }
+  - tool: gesture-swipe
+    args: { fromX: 0.925, fromY: 0.55, toX: 0.925, toY: 0.25, durationMs: 300 }
   - tap:
       x: 0.925
-      y: 0.896
+      y: 0.521
   - tool: await-ui-element
     args:
       condition: hidden
