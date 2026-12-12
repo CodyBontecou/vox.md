@@ -40,6 +40,7 @@ struct CaptureThumbRail: View {
 
     #if DEBUG
     @State private var layoutProblems: [String]?
+    @State private var speakProblems: [String]?
     #endif
 
     var body: some View {
@@ -76,8 +77,21 @@ struct CaptureThumbRail: View {
             .scrollBounceBehavior(.basedOnSize)
             .scrollClipDisabled()
             .captureThumbRailFrame(.routesViewport, "routes")
+            .overlay(alignment: .bottom) {
+                // The strip Speak covers: the selected route must rest above it.
+                Color.clear
+                    .frame(height: bottomInset)
+                    .allowsHitTesting(false)
+                    .captureThumbRailFrame(.speakClearance, "Speak")
+            }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
             .onAppear { scroller.scrollTo(selectedID) }
+            // Speak's top is measured after the first layout and moves with
+            // the keyboard and dock, so the first scroll can land the selected
+            // route under Speak. Bring it clear again once the insets settle.
+            .onChange(of: bottomInset) { _, _ in scroller.scrollTo(selectedID) }
+            .onChange(of: topInset) { _, _ in scroller.scrollTo(selectedID) }
+            .onChange(of: viewportHeight) { _, _ in scroller.scrollTo(selectedID) }
             .onChange(of: selectedID) { _, id in
                 withAnimation(.snappy) { scroller.scrollTo(id) }
             }
@@ -88,7 +102,7 @@ struct CaptureThumbRail: View {
 
     #if DEBUG
     private var layoutProbe: CaptureThumbRailLayoutProbe {
-        CaptureThumbRailLayoutProbe(problems: $layoutProblems)
+        CaptureThumbRailLayoutProbe(problems: $layoutProblems, speakProblems: $speakProblems)
     }
     #else
     private var layoutProbe: EmptyModifier { EmptyModifier() }
@@ -139,7 +153,7 @@ struct CaptureThumbRail: View {
             }
             .frame(width: Self.width, height: Self.tileHitHeight + (isOn && showsName ? Self.selectedNameHeight : 0))
             .contentShape(Rectangle())
-            .captureThumbRailFrame(.tile, profile.accessibilityName)
+            .captureThumbRailFrame(isOn ? .selectedTile : .tile, profile.accessibilityName)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: profile.accessibilityName))
@@ -213,6 +227,10 @@ struct CaptureThumbRailFrame: Equatable {
         case caption
         case divider
         case tile
+        /// The selected route's tile (with its name): it rests above Speak.
+        case selectedTile
+        /// The strip at the viewport's foot that Speak covers.
+        case speakClearance
         /// The routes' visible area; a tile is drawn only inside it.
         case routesViewport
     }
@@ -231,6 +249,19 @@ struct CaptureThumbRailFrame: Equatable {
 enum CaptureThumbRailLayoutCheck {
     static let coordinateSpace = "captureThumbRail"
 
+    /// The selected route (tile and name) must not rest in the strip Speak
+    /// covers. Other routes may pass under Speak while the rail scrolls, so
+    /// this is separate from `problems(in:)`.
+    static func selectedRouteUnderSpeak(in frames: [CaptureThumbRailFrame]) -> [String] {
+        let tolerance: CGFloat = 0.5
+        guard let speak = frames.first(where: { $0.kind == .speakClearance })?.rect,
+              speak.height > tolerance else { return [] }
+        return frames.filter { $0.kind == .selectedTile }.compactMap { frame in
+            let under = frame.rect.intersection(speak)
+            return !under.isNull && under.height > tolerance ? "\(frame.name) tile is under Speak" : nil
+        }
+    }
+
     static func problems(in frames: [CaptureThumbRailFrame]) -> [String] {
         let tolerance: CGFloat = 0.5
         let viewport = frames.first { $0.kind == .routesViewport }?.rect
@@ -238,9 +269,9 @@ enum CaptureThumbRailLayoutCheck {
         var problems: [String] = []
         for frame in frames {
             switch frame.kind {
-            case .routesViewport:
+            case .routesViewport, .speakClearance:
                 continue
-            case .tile:
+            case .tile, .selectedTile:
                 let visible = viewport.map { frame.rect.intersection($0) } ?? frame.rect
                 // Scrolled fully out of the window: not drawn.
                 guard !visible.isNull, visible.height > tolerance else { continue }
@@ -253,7 +284,7 @@ enum CaptureThumbRailLayoutCheck {
             }
         }
         // Routes squeezed to nothing: the rail lost its route switcher.
-        if frames.contains(where: { $0.kind == .tile }), !drawn.contains(where: { $0.kind == .tile }) {
+        if frames.contains(where: { $0.kind == .tile || $0.kind == .selectedTile }), !drawn.contains(where: { $0.kind == .tile }) {
             problems.append("no route tile shows")
         }
         for first in drawn.indices {
@@ -305,12 +336,14 @@ extension View {
 /// the problems found, e.g. "Journal tile is cut off".
 private struct CaptureThumbRailLayoutProbe: ViewModifier {
     @Binding var problems: [String]?
+    @Binding var speakProblems: [String]?
 
     func body(content: Content) -> some View {
         content
             .coordinateSpace(.named(CaptureThumbRailLayoutCheck.coordinateSpace))
             .onPreferenceChange(CaptureThumbRailFramesKey.self) { frames in
                 problems = CaptureThumbRailLayoutCheck.problems(in: frames)
+                speakProblems = CaptureThumbRailLayoutCheck.selectedRouteUnderSpeak(in: frames)
             }
             .overlay(alignment: .top) {
                 Color.clear
@@ -319,6 +352,14 @@ private struct CaptureThumbRailLayoutProbe: ViewModifier {
                     .accessibilityLabel(Text(verbatim: "Rail layout check"))
                     .accessibilityValue(Text(verbatim: problems.map { $0.isEmpty ? "none" : $0.joined(separator: "; ") } ?? "pending"))
                     .accessibilityIdentifier("capture_thumb_rail_layout_check")
+            }
+            .overlay(alignment: .bottom) {
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(verbatim: "Rail Speak check"))
+                    .accessibilityValue(Text(verbatim: speakProblems.map { $0.isEmpty ? "clear" : $0.joined(separator: "; ") } ?? "pending"))
+                    .accessibilityIdentifier("capture_thumb_rail_speak_check")
             }
     }
 }
