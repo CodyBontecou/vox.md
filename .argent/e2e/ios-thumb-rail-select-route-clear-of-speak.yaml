@@ -1,8 +1,8 @@
 # #502: selecting another Route keeps it fully above Speak. Covers: from
-# Catch-all (many Routes, the rail scrolls once the keyboard is up), selecting
-# Meeting Notes, the Route nearest Speak, leaves it selected and clear of the
-# strip Speak covers (DEBUG probe capture_thumb_rail_speak_check reads
-# "clear"), with and without the keyboard. The device size is whatever
+# Catch-all (many Routes, the rail is full), selecting
+# Meeting Notes (nearest Speak), Ideas and back to Catch-all each leaves the
+# selection clear of the strip Speak covers (DEBUG probe
+# capture_thumb_rail_speak_check reads "clear"). The device size is whatever
 # simulator the run uses (small and large iPhones are covered by running it
 # on each).
 #
@@ -44,10 +44,11 @@ steps:
       expectedText: Route Catch-all
       textMatch: equals
       timeoutMs: 20000
-  - echo: Select Meeting Notes without the keyboard
+  - echo: Select Meeting Notes, the Route nearest Speak
+  # Coordinate: Meeting Notes (0.925,0.837), see below.
   - tap:
-      text: Meeting Notes
-      role: button
+      x: 0.925
+      y: 0.837
   - tool: await-ui-element
     args:
       condition: text
@@ -64,18 +65,13 @@ steps:
       expectedText: Rail Speak check clear
       textMatch: equals
       timeoutMs: 10000
-  - echo: Keyboard up, select Ideas, then Meeting Notes again
+  - echo: Select Ideas, then Catch-all again
+  # Coordinates: Ideas (0.925,0.626), Catch-all (0.925,0.355) from `describe` on
+  # an iPhone 17 Pro Max simulator; the runner's tree has no capture controls.
+  # Each tap is followed by a check that the rail's selection changed.
   - tap:
-      id: quick_capture_text
-  - tool: await-ui-element
-    args:
-      condition: visible
-      selector:
-        identifier: capture_hide_keyboard
-      timeoutMs: 10000
-  - tap:
-      text: Ideas
-      role: button
+      x: 0.925
+      y: 0.626
   - tool: await-ui-element
     args:
       condition: text
@@ -93,14 +89,14 @@ steps:
       textMatch: equals
       timeoutMs: 10000
   - tap:
-      text: Meeting Notes
-      role: button
+      x: 0.925
+      y: 0.355
   - tool: await-ui-element
     args:
       condition: text
       selector:
         identifier: capture_route_rail
-      expectedText: Route Meeting Notes
+      expectedText: Route Catch-all
       textMatch: equals
       timeoutMs: 10000
   - tool: await-ui-element

@@ -101,8 +101,11 @@ steps:
       selector:
         identifier: capture_hide_keyboard
       timeoutMs: 5000
+  # Coordinate: Hide keyboard (0.925,0.896) from `describe`; the runner's tree
+  # has no capture controls. The check below fails the run if the tap misses.
   - tap:
-      identifier: capture_hide_keyboard
+      x: 0.925
+      y: 0.896
   - tool: await-ui-element
     args:
       condition: hidden
