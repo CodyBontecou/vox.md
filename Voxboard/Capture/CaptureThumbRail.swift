@@ -78,6 +78,12 @@ struct CaptureThumbRail: View {
             .captureThumbRailFrame(.routesViewport, "routes")
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
             .onAppear { scroller.scrollTo(selectedID) }
+            // Speak's top is measured after the first layout and moves with
+            // the keyboard and dock, so the first scroll can land the selected
+            // route under Speak. Bring it clear again once the insets settle.
+            .onChange(of: bottomInset) { _, _ in scroller.scrollTo(selectedID) }
+            .onChange(of: topInset) { _, _ in scroller.scrollTo(selectedID) }
+            .onChange(of: viewportHeight) { _, _ in scroller.scrollTo(selectedID) }
             .onChange(of: selectedID) { _, id in
                 withAnimation(.snappy) { scroller.scrollTo(id) }
             }
