@@ -23,6 +23,20 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
   (`play-console/listing/en-US/release-notes/en-US/default.txt`) of each tagged release
   (`android/v*`).
 
+## [3.0.5] - 2026-12-12
+
+### Added
+- You can now choose Lifetime right next to the free trial on the first upgrade screen.
+
+### Changed
+- Scroll indicators now appear on the Wear OS app's screens, so you can see where you are in a list.
+
+### Fixed
+- Captures interrupted by the app closing unexpectedly no longer stay stuck on Saving or Queued, and they finish when you reopen Vox.md.
+- The capture screen and Activity now update as soon as a note is saved, instead of still showing Saving.
+- Adding to the top of a note with properties no longer leaves an extra blank line above your new entry.
+- List items you add to an existing note now stay together instead of being split apart by blank lines.
+
 ## [3.0.4] - 2026-11-21
 
 ### Changed
