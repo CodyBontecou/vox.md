@@ -209,17 +209,63 @@ final class TranscriptVoiceSpacingTests: XCTestCase {
         }
     }
 
-    func test_cleanProseVoicePrependMatchesKeepOriginalBytes() async throws {
-        for document in ["Older\n", "Older line one\nOlder line two\n", "---\ntags: x\n---\nOlder\n"] {
-            for body in ["First", "First\n", "\nFirst\n\n", "First.\n"] {
-                var results: [CapturePresetProcessingMode: Data] = [:]
-                for mode in [CapturePresetProcessingMode.none, .clean] {
-                    let fixture = try await Fixture(document: document, mode: mode)
-                    defer { fixture.remove() }
-                    _ = try await fixture.export(body, cleanedText: mode == .clean ? body : nil)
-                    results[mode] = try fixture.bytes()
+    /// Clean prose (Apple Intelligence off, or a model that ends its answer with
+    /// newlines) must prepend with the same single separator as Keep original,
+    /// for typed text and for voice from the phone and the Watch (#506).
+    func test_cleanProsePrependUsesKeepOriginalSeparatorForTypedAndVoice() async throws {
+        let documents = ["Older\n", "Older one\nOlder two\n", "---\ntags: x\n---\nOlder\n"]
+        let expected = ["First\n\nOlder", "First\n\nOlder one\nOlder two", "---\ntags: x\n---\nFirst\n\nOlder"]
+        for (document, want) in zip(documents, expected) {
+            for aiProcessor in [false, true] {
+                for source in [CaptureSource.keyboard, .voice, .watch] {
+                    for mode in [CapturePresetProcessingMode.none, .clean] {
+                        let fixture = try await Fixture(document: document, mode: mode)
+                        defer { fixture.remove() }
+                        var profile = fixture.flow.captureProfile
+                        profile.captureProcessingEnabled = aiProcessor
+                        let spoken = source == .keyboard ? "First\n" : "First\n\n"
+                        let processor = CapturePresetRequestProcessor(
+                            textProcessor: aiProcessor ? NewlineEndingProcessor() : nil
+                        )
+                        if source == .keyboard {
+                            var destination = fixture.destination
+                            destination.noteTarget = .existingNote(relativePath: "Notes.md")
+                            let request = try CaptureDraft(text: spoken).makeRequest(
+                                source: .keyboard,
+                                resolvedDestinationID: destination.id,
+                                voxProfile: profile
+                            )
+                            _ = try await fixture.pipeline.capture(
+                                await processor.process(request), destination: destination, rootURL: fixture.vault
+                            )
+                        } else {
+                            let request = CaptureRequest(
+                                source: source,
+                                deliveryKind: .meteredVoiceTranscript,
+                                destinationID: fixture.destination.id,
+                                payloads: [.audio(
+                                    try CaptureAssetReference(
+                                        relativePath: "a.m4a",
+                                        originalFilename: "a.m4a",
+                                        contentTypeIdentifier: "public.mpeg-4-audio"
+                                    ),
+                                    transcript: spoken
+                                )],
+                                voxProfile: profile
+                            )
+                            let processed = await processor.process(request)
+                            guard case .audio(_, let text?) = processed.payloads[0] else {
+                                return XCTFail("missing transcript")
+                            }
+                            _ = try await fixture.export(text, source: source)
+                        }
+                        XCTAssertEqual(
+                            String(decoding: try fixture.bytes(), as: UTF8.self),
+                            want,
+                            "\(source) \(mode) ai=\(aiProcessor) \(document.debugDescription)"
+                        )
+                    }
                 }
-                XCTAssertEqual(results[.clean], results[.none], "\(document.debugDescription) \(body.debugDescription)")
             }
         }
     }
@@ -415,5 +461,11 @@ final class TranscriptVoiceSpacingTests: XCTestCase {
 
         func bytes() throws -> Data { try Data(contentsOf: note) }
         func remove() { try? FileManager.default.removeItem(at: root) }
+    }
+}
+
+private struct NewlineEndingProcessor: CapturePresetTextProcessing {
+    func process(text: String, profile: CapturePresetProfile) async throws -> CapturePresetTextProcessingResult {
+        CapturePresetTextProcessingResult(text: text.trimmingCharacters(in: .whitespacesAndNewlines) + "\n\n")
     }
 }
