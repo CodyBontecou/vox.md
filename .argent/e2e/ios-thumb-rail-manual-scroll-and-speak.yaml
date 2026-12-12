@@ -12,7 +12,7 @@
 # Starts clean: `-VoxScreenshotReset` wipes the app's data before the seed.
 # Side effects: none beyond the app's own data. Uninstall the app to reset.
 # Selectors: raw `tool: await-ui-element` steps on ids; taps and swipes are
-#   coordinates from `describe` on an iPhone 17 Pro Max simulator (the
+#   coordinates that hold on an iPhone 17 Pro Max and an iPhone SE simulator (the
 #   runner's tree has no capture controls), each followed by a check.
 version: 2
 requires:
@@ -30,6 +30,8 @@ steps:
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
           - -VoxDebugSeedManyRoutes
+          - -VoxDebugSelectRoute
+          - Meeting Notes
           - -capture.routes.sideRail.v1
           - right
   - tool: await-ui-element
@@ -37,13 +39,9 @@ steps:
       condition: text
       selector:
         identifier: capture_route_rail
-      expectedText: Route Catch-all
+      expectedText: Route Meeting Notes
       textMatch: equals
       timeoutMs: 20000
-  # Meeting Notes (0.925,0.837)
-  - tap:
-      x: 0.925
-      y: 0.837
   - tool: await-ui-element
     args:
       condition: text
@@ -106,10 +104,11 @@ steps:
       expectedText: Rail Speak check clear
       textMatch: equals
       timeoutMs: 10000
-  # Hide keyboard (0.925,0.521)
+  # Hide keyboard (0.925,0.502): inside its frame on an iPhone 17 Pro Max and
+  # an iPhone SE simulator.
   - tap:
       x: 0.925
-      y: 0.521
+      y: 0.502
   - tool: await-ui-element
     args:
       condition: hidden

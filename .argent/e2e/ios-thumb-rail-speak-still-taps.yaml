@@ -36,6 +36,8 @@ steps:
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
           - -VoxDebugSeedManyRoutes
+          - -VoxDebugSelectRoute
+          - Meeting Notes
           - -capture.routes.sideRail.v1
           - right
   - tool: await-ui-element
@@ -43,13 +45,9 @@ steps:
       condition: text
       selector:
         identifier: capture_route_rail
-      expectedText: Route Catch-all
+      expectedText: Route Meeting Notes
       textMatch: equals
       timeoutMs: 20000
-  # Meeting Notes (0.925,0.837)
-  - tap:
-      x: 0.925
-      y: 0.837
   - tool: await-ui-element
     args:
       condition: text

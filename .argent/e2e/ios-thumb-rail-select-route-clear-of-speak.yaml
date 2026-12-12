@@ -1,10 +1,9 @@
 # #502: selecting another Route keeps it fully above Speak. Covers: from
-# Catch-all (many Routes, the rail is full), selecting
-# Meeting Notes (nearest Speak), Ideas and back to Catch-all each leaves the
-# selection clear of the strip Speak covers (DEBUG probe
-# capture_thumb_rail_speak_check reads "clear"). The device size is whatever
-# simulator the run uses (small and large iPhones are covered by running it
-# on each).
+# Catch-all (many Routes, the rail is full), selecting Ideas, then Reading,
+# leaves the selection clear of the strip Speak covers (DEBUG probe
+# capture_thumb_rail_speak_check reads "clear"). The tap points sit inside the
+# Routes' frames on both an iPhone 17 Pro Max and an iPhone SE (3rd generation)
+# simulator, so the same test runs on a small and a large screen.
 #
 # Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
 #   whose App Group works, so `-VoxAdaptiveSeedDemo` can create the demo vault;
@@ -44,34 +43,14 @@ steps:
       expectedText: Route Catch-all
       textMatch: equals
       timeoutMs: 20000
-  - echo: Select Meeting Notes, the Route nearest Speak
-  # Coordinate: Meeting Notes (0.925,0.837), see below.
+  - echo: Select Ideas, then Reading
+  # Coordinates (x 0.925; Ideas y 0.63, Reading y 0.57): points inside those
+  # tiles' frames on an iPhone 17 Pro Max and an iPhone SE simulator, from
+  # `describe`; the runner's tree has no capture controls. Each tap is
+  # followed by a check that the rail's selection changed.
   - tap:
       x: 0.925
-      y: 0.837
-  - tool: await-ui-element
-    args:
-      condition: text
-      selector:
-        identifier: capture_route_rail
-      expectedText: Route Meeting Notes
-      textMatch: equals
-      timeoutMs: 10000
-  - tool: await-ui-element
-    args:
-      condition: text
-      selector:
-        identifier: capture_thumb_rail_speak_check
-      expectedText: Rail Speak check clear
-      textMatch: equals
-      timeoutMs: 10000
-  - echo: Select Ideas, then Catch-all again
-  # Coordinates: Ideas (0.925,0.626), Catch-all (0.925,0.355) from `describe` on
-  # an iPhone 17 Pro Max simulator; the runner's tree has no capture controls.
-  # Each tap is followed by a check that the rail's selection changed.
-  - tap:
-      x: 0.925
-      y: 0.626
+      y: 0.63
   - tool: await-ui-element
     args:
       condition: text
@@ -90,13 +69,13 @@ steps:
       timeoutMs: 10000
   - tap:
       x: 0.925
-      y: 0.355
+      y: 0.57
   - tool: await-ui-element
     args:
       condition: text
       selector:
         identifier: capture_route_rail
-      expectedText: Route Catch-all
+      expectedText: Route Reading
       textMatch: equals
       timeoutMs: 10000
   - tool: await-ui-element

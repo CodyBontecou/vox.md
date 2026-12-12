@@ -283,7 +283,8 @@ enum AdaptiveDebugSeed {
     }
 
     /// DEBUG only. `-VoxDebugSeedManyRoutes`: adds (once) six Routes after the
-    /// starters, the last named "Catch-all", and selects it, so the thumb rail
+    /// starters, the last named "Catch-all", and selects it (or the Route named by
+    /// `-VoxDebugSelectRoute <name>`), so the thumb rail
     /// holds more than fits and scrolls. Used by the #502 e2e tests (the
     /// selected Route rests clear of Speak).
     private static func seedManyRoutes(viewModel: QuickCaptureViewModel) {
@@ -301,7 +302,11 @@ enum AdaptiveDebugSeed {
             CapturePresetStore.saveFlows(flows)
             viewModel.refreshVoxProfiles()
         }
-        if let route = viewModel.voxProfiles.first(where: { $0.name == "Catch-all" }) {
+        // `-VoxDebugSelectRoute <name>` picks another Route to start on.
+        let arguments = ProcessInfo.processInfo.arguments
+        let selected = arguments.firstIndex(of: "-VoxDebugSelectRoute")
+            .flatMap { arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil } ?? "Catch-all"
+        if let route = viewModel.voxProfiles.first(where: { $0.name == selected }) {
             _ = viewModel.selectVox(route.id)
         }
     }

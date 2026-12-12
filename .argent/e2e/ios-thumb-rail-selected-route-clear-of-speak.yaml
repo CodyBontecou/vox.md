@@ -103,7 +103,8 @@ steps:
       timeoutMs: 5000
   # The rail is full, so Hide keyboard (its foot) is scrolled out of view:
   # swipe the rail to its end first, then tap Hide keyboard at its frame centre
-  # (0.925,0.521) from `describe`. The runner's tree has no capture controls;
+  # (0.925,0.502), a point inside its frame on both an iPhone 17 Pro Max
+  # and an iPhone SE (3rd generation) simulator (from `describe`). The runner's tree has no capture controls;
   # the hidden check below fails the run if the tap misses.
   - tool: gesture-swipe
     args: { fromX: 0.925, fromY: 0.55, toX: 0.925, toY: 0.25, durationMs: 300 }
@@ -111,7 +112,7 @@ steps:
     args: { fromX: 0.925, fromY: 0.55, toX: 0.925, toY: 0.25, durationMs: 300 }
   - tap:
       x: 0.925
-      y: 0.521
+      y: 0.502
   - tool: await-ui-element
     args:
       condition: hidden
