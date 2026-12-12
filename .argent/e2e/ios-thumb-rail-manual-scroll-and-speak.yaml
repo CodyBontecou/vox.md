@@ -75,10 +75,10 @@ steps:
       textMatch: equals
       timeoutMs: 10000
   - echo: Drag the rail so its Routes move down; Meeting Notes passes under Speak and stays
+  # One slow, short drag (about 100 pt) from the rail's end: the Routes move
+  # down into the strip Speak covers without flinging past it.
   - tool: gesture-swipe
-    args: { fromX: 0.925, fromY: 0.3, toX: 0.925, toY: 0.6, durationMs: 300 }
-  - tool: gesture-swipe
-    args: { fromX: 0.925, fromY: 0.3, toX: 0.925, toY: 0.6, durationMs: 300 }
+    args: { fromX: 0.925, fromY: 0.3, toX: 0.925, toY: 0.42, durationMs: 1200 }
   - tool: await-ui-element
     args:
       condition: text
