@@ -22,6 +22,9 @@ class VoxApplication : Application(), Configuration.Provider {
         // Begin verifying/materializing the install-time Whisper Small AI pack before the first
         // recording completes. Selection switches to it automatically as soon as it is ready.
         SpeechModelManager.get(this)
+        // Anonymous setup counts (docs/analytics/app-milestones.md): region lookup, then whatever
+        // an earlier launch left queued; flushed again when the app goes to the background.
+        AppMilestones.install(this)
         compositionRoot.billingManager.start()
         PrivacySafeDebugLog.record(
             this,
