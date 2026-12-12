@@ -355,6 +355,18 @@ struct VoxboardApp: App {
         .onOpenURL { url in
             handleURL(url)
         }
+        #if DEBUG
+        .task {
+            // `-VoxDebugOpenURL <url>`: e2e tests deliver a link at launch, as if
+            // it had been opened, without iOS's "Open in Vox.md?" alert.
+            let arguments = ProcessInfo.processInfo.arguments
+            guard let index = arguments.firstIndex(of: "-VoxDebugOpenURL"),
+                  arguments.indices.contains(index + 1),
+                  let url = URL(string: arguments[index + 1]) else { return }
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            handleURL(url)
+        }
+        #endif
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
             // Universal link: https://vox.isolated.tech/r#<payload> (#300).
             guard let url = activity.webpageURL else { return }
