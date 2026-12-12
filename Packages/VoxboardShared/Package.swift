@@ -18,7 +18,7 @@ let package = Package(
         .executable(name: "VoxboardM2Oracle", targets: ["VoxboardM2Oracle"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/FluidInference/FluidAudio.git", exact: "0.13.4"),
+        .package(url: "https://github.com/FluidInference/FluidAudio.git", exact: "0.18.5"),
         .package(url: "https://github.com/CodyBontecou/ExportKit", branch: "main"),
     ],
     targets: [
