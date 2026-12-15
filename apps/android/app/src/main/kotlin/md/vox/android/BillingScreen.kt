@@ -177,6 +177,7 @@ internal fun UpgradeScreen(
                         selected.plan.productID != billingState.scheduledSubscriptionProductID,
                     loading = billingState.isPurchasing,
                     variant = SignalButtonVariant.PRIMARY,
+                    modifier = Modifier.testTag("paywall-purchase"),
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
@@ -766,6 +767,19 @@ private const val FREE_CAPTURE_LIMIT = 10
 private fun formatQuotaMinutes(milliseconds: Long): String {
     val tenths = ((milliseconds.coerceAtLeast(0) / 6_000.0).toInt() / 10.0)
     return if (tenths == tenths.toLong().toDouble()) "${tenths.toLong()} min" else "$tenths min"
+}
+
+/** Shows the cancel notice when [lifetimeCancelNoticeVisible]; shared by the app and its debug stories. */
+@Composable
+internal fun LifetimeCancelNoticeHost(
+    billingState: BillingUiState,
+    noticeSeen: Boolean,
+    cancelSubscription: () -> Unit,
+    dismiss: () -> Unit,
+) {
+    if (lifetimeCancelNoticeVisible(billingState, noticeSeen)) {
+        LifetimeCancelSubscriptionDialog(cancelSubscription, dismiss)
+    }
 }
 
 /**

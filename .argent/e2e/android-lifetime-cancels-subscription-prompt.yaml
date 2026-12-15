@@ -1,60 +1,43 @@
-# android-lifetime-cancels-subscription-prompt: a subscriber who chooses Lifetime is told plainly,
-# before Google Play opens, that the subscription will need cancelling (#520). After a Lifetime
-# purchase or restore with a still-renewing subscription, and once on launch, a notice offers
-# "Cancel subscription", which opens Play's subscription page for Vox.md.
+# android-lifetime-cancels-subscription-prompt (#520): a subscriber (paid or in trial) who picks
+# Lifetime is told plainly, before Google Play opens, that the subscription keeps renewing and
+# must be cancelled in Play. Checks: the plans page of a Yearly subscriber lists Lifetime; the
+# purchase button opens the "Cancel your subscription too" dialog and starts nothing; "Not now"
+# closes it with no purchase under way; the button opens it again and "Buy Lifetime" hands over
+# to Google Play (the screen reads "Waiting for Google Play…").
 #
-# Prerequisite: a debug build signed in to a Play license-test account that holds an active
-# Weekly or Yearly subscription (trial or paid) and has NOT bought Lifetime, opened on the paywall
-# (Settings > Subscription > Change plan). Buying Lifetime needs Play test cards.
-# NOT YET RECORDED on a device: written from the UI tags and strings in this change.
-# Side effects: none until "Buy Lifetime" is confirmed; the last steps open Google Play.
+# Prerequisites: a debug build of md.vox.android; any state (a fresh install is fine). The
+# debug-only link md.vox.android://story?name=27-paywall-subscriber opens the real UpgradeScreen
+# with a fixture Yearly subscriber and fixture prices (an emulator has no Play account);
+# `launch:` cannot pass intent extras, so the link is setup, not navigation. Play itself is not
+# driven: the story's purchase callback only marks the screen as waiting for Google Play.
+# Side effects: none; nothing is bought and no data is written.
+# The follow-up claim, that the post-purchase and launch notice offers Cancel subscription, is
+# android-lifetime-owner-cancel-notice.
 version: 2
 requires:
   platform: android
 steps:
-  - tap:
-      text: Lifetime
-  - tap:
-      text: See all plans
-  - tool: await-ui-element
+  - launch: md.vox.android
+  - echo: "Setup, not navigation: open the plans page of a fixture Yearly subscriber"
+  - tool: open-url
     args:
-      condition: visible
-      selector:
-        identifier: plan-lifetime
-      timeoutMs: 10000
+      url: md.vox.android://story?name=27-paywall-subscriber&dark=false
+  - await: { visible: { id: plan-lifetime }, timeout: 20000 }
+  - await: { idle: true }
+  - echo: Choose Lifetime and press the purchase button. Expect the warning before Play opens
   - tap: { id: plan-lifetime }
-  - tap:
-      text: Unlock for $
-  - echo: Expect the plain warning before Play opens
-  - tool: await-ui-element
-    args:
-      condition: visible
-      selector:
-        text: Cancel your subscription too
-      timeoutMs: 5000
-  - tool: await-ui-element
-    args:
-      condition: visible
-      selector:
-        text: Buy Lifetime
-      timeoutMs: 5000
-  - echo: Cancelling the dialog buys nothing
-  - tap:
-      text: Not now
-  - tool: await-ui-element
-    args:
-      condition: hidden
-      selector:
-        text: Cancel your subscription too
-      timeoutMs: 5000
-  - echo: After a Lifetime purchase (test card) with the subscription still renewing, the notice appears
-  - tool: await-ui-element
-    args:
-      condition: visible
-      selector:
-        text: You own Lifetime. Cancel your subscription
-      timeoutMs: 60000
-  - tap:
-      text: Cancel subscription
-executionPrerequisite: "Debug build signed in to a Play license-test account with an
-  active, auto-renewing Weekly or Yearly subscription and no Lifetime, paywall open."
+  - await: { text: { in: { id: paywall-purchase }, contains: Unlock for } }
+  - tap: { id: paywall-purchase }
+  - await: { visible: { text: Cancel your subscription too }, timeout: 5000 }
+  - await: { visible: { text: Buy Lifetime }, timeout: 5000 }
+  - await: { visible: { text: Not now }, timeout: 5000 }
+  - echo: Not now closes the dialog and no purchase is under way
+  - tap: { text: Not now }
+  - await: { hidden: { text: Cancel your subscription too }, timeout: 5000 }
+  - await: { hidden: { text: Waiting for Google Play… }, timeout: 3000 }
+  - echo: Ask again and confirm. Expect the hand-over to Google Play
+  - tap: { id: paywall-purchase }
+  - await: { visible: { text: Cancel your subscription too }, timeout: 5000 }
+  - tap: { text: Buy Lifetime }
+  - await: { hidden: { text: Cancel your subscription too }, timeout: 5000 }
+  - await: { text: { in: { id: paywall-purchase }, contains: Waiting for Google Play }, timeout: 5000 }

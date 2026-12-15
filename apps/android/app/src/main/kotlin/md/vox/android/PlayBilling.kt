@@ -285,6 +285,29 @@ internal fun hasRenewingSubscription(purchases: Collection<PlayPurchaseSnapshot>
         purchase.productIDs.any { it in PlayBillingManager.SUBSCRIPTION_PRODUCT_IDS }
 }
 
+/** Remembers on this install that the Lifetime "cancel your subscription" launch notice was dismissed. */
+internal class LifetimeCancelNoticeStore(context: Context) {
+    private val preferences = context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+    private val mutableSeen = MutableStateFlow(preferences.getBoolean(KEY_SEEN, false))
+    val seen: StateFlow<Boolean> = mutableSeen.asStateFlow()
+
+    fun markSeen() {
+        preferences.edit().putBoolean(KEY_SEEN, true).apply()
+        mutableSeen.value = true
+    }
+
+    /** Debug stories only: show the launch notice again. */
+    fun reset() {
+        preferences.edit().remove(KEY_SEEN).apply()
+        mutableSeen.value = false
+    }
+
+    private companion object {
+        const val PREFERENCES = "vox-play-plan-change-v1"
+        const val KEY_SEEN = "lifetime-cancel-notice-seen"
+    }
+}
+
 /** The subscription product Play reports as still auto-renewing, if any. */
 internal fun renewingSubscriptionProductID(purchases: Collection<PlayPurchaseSnapshot>): String? = purchases.firstNotNullOfOrNull { purchase ->
     purchase.takeIf { it.purchaseState == Purchase.PurchaseState.PURCHASED && it.isAutoRenewing }
@@ -628,14 +651,13 @@ class PlayBillingManager private constructor(context: Context) {
 
     /** Dismisses the Lifetime "cancel your subscription" notice; it is not shown again on launch. */
     fun dismissLifetimeCancelNotice() {
-        planChangePreferences.edit().putBoolean(KEY_LIFETIME_CANCEL_NOTICE_SEEN, true).apply()
+        noticeStore.markSeen()
         mutableState.update { it.copy(lifetimeCancelPromptPending = false) }
-        noticeSeen.value = true
     }
 
     /** True once the launch notice has been shown and dismissed on this install. */
-    val lifetimeCancelNoticeSeen: StateFlow<Boolean> get() = noticeSeen.asStateFlow()
-    private val noticeSeen = MutableStateFlow(planChangePreferences.getBoolean(KEY_LIFETIME_CANCEL_NOTICE_SEEN, false))
+    val lifetimeCancelNoticeSeen: StateFlow<Boolean> get() = noticeStore.seen
+    private val noticeStore = LifetimeCancelNoticeStore(appContext)
 
     fun consumeOutcome() {
         mutableState.update { it.copy(lastOutcome = null, statusCode = null) }
@@ -1028,7 +1050,6 @@ class PlayBillingManager private constructor(context: Context) {
         private const val DAY_MILLIS = 24L * 60L * 60L * 1000L
         private const val PLAN_CHANGE_PREFERENCES = "vox-play-plan-change-v1"
         private const val KEY_SCHEDULED_PRODUCT = "scheduled-product-id"
-        private const val KEY_LIFETIME_CANCEL_NOTICE_SEEN = "lifetime-cancel-notice-seen"
 
         @Volatile private var shared: PlayBillingManager? = null
 
