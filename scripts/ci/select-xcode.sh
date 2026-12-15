@@ -3,8 +3,11 @@
 # as a standard user, so `xcode-select -s` is not available). Searches the
 # /Applications/Xcode*.app bundles that GitHub images and the Mac mini use and
 # exports DEVELOPER_DIR for the following steps.
+# Several versions may be given, in order of preference: the first one installed
+# wins (the Mac mini and GitHub's images don't always carry the same Xcode).
 set -euo pipefail
-want="${1:?usage: select-xcode.sh <version, e.g. 27.2>}"
+[ $# -gt 0 ] || { echo "usage: select-xcode.sh <version> [<fallback version>...], e.g. 27.3 27.2" >&2; exit 2; }
+for want in "$@"; do
 for app in /Applications/Xcode_"$want".app /Applications/Xcode_"$want".0.app /Applications/Xcode*.app; do
   [ -d "$app/Contents/Developer" ] || continue
   version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist" 2>/dev/null || true)
@@ -13,5 +16,6 @@ for app in /Applications/Xcode_"$want".app /Applications/Xcode_"$want".0.app /Ap
   DEVELOPER_DIR="$app/Contents/Developer" xcodebuild -version
   exit 0
 done
-echo "::error::Xcode $want is not installed on this runner (looked in /Applications/Xcode*.app)"
+done
+echo "::error::Xcode $* is not installed on this runner (looked in /Applications/Xcode*.app)"
 exit 1

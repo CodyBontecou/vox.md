@@ -105,8 +105,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - name: Select Xcode 27.2
-        run: ./scripts/ci/select-xcode.sh 27.2
+      - name: Select Xcode 27.3 (mini) or 27.2 (hosted)
+        run: ./scripts/ci/select-xcode.sh 27.3 27.2
       - name: Choose the build folder
         run: |
           # The mini reuses one DerivedData folder for this job; hosted runs start clean.
@@ -252,8 +252,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - name: Select Xcode 27.2
-        run: ./scripts/ci/select-xcode.sh 27.2
+      - name: Select Xcode 27.3 (mini) or 27.2 (hosted)
+        run: ./scripts/ci/select-xcode.sh 27.3 27.2
       - name: Choose the build folder
         run: |
           # The mini reuses one DerivedData folder for this job; hosted runs start clean.
@@ -299,8 +299,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - name: Select Xcode 27.2
-        run: ./scripts/ci/select-xcode.sh 27.2
+      - name: Select Xcode 27.3 (mini) or 27.2 (hosted)
+        run: ./scripts/ci/select-xcode.sh 27.3 27.2
       - name: Choose the build folders
         run: |
           # The mini reuses one DerivedData folder per build; hosted runs start clean.
@@ -416,8 +416,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - name: Select Xcode 27.2
-        run: ./scripts/ci/select-xcode.sh 27.2
+      - name: Select Xcode 27.3 (mini) or 27.2 (hosted)
+        run: ./scripts/ci/select-xcode.sh 27.3 27.2
       - name: Choose the build folder
         run: |
           # The mini reuses one DerivedData folder for this job; hosted runs start clean.
