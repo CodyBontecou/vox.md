@@ -12,6 +12,16 @@ private struct LifetimeCancelPrompt: ViewModifier {
     func body(content: Content) -> some View {
         content
             .manageSubscriptionsSheet(isPresented: $showsCancelSheet)
+            .overlay(alignment: .topLeading) {
+                // Apple's sheet is system UI outside the app's accessibility tree, so this
+                // marker lets the e2e test see that the cancel flow was requested.
+                if showsCancelSheet {
+                    Color.clear.frame(width: 1, height: 1)
+                        .accessibilityElement()
+                        .accessibilityLabel("Cancel subscription requested")
+                        .accessibilityIdentifier("lifetimeCancel.sheetRequested")
+                }
+            }
             .onChange(of: storeManager.requestsSubscriptionCancelFlow) { _, requested in
                 guard requested else { return }
                 storeManager.requestsSubscriptionCancelFlow = false

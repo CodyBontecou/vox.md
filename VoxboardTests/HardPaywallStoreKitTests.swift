@@ -662,12 +662,11 @@ final class HardPaywallStoreKitTests: XCTestCase {
         XCTAssertNil(store.renewingSubscription)
     }
 
-    /// Holds the real paywall for a subscriber (Yearly bought) so the Argent e2e
-    /// `ios-lifetime-cancels-subscription-prompt` can buy Lifetime on it.
+    /// Shows the real paywall for a subscriber (Yearly bought). With
+    /// TEST_RUNNER_VOX_LIFETIME_CANCEL_HOLD=<seconds> it stays up so the Argent e2e
+    /// `ios-lifetime-cancels-subscription-prompt` can buy Lifetime on it; otherwise it just asserts.
     func testSubscriberPaywallOnScreen() async throws {
-        #if targetEnvironment(simulator)
         let hold = ProcessInfo.processInfo.environment["VOX_LIFETIME_CANCEL_HOLD"].flatMap(Double.init)
-        try XCTSkipUnless(hold != nil, "Set TEST_RUNNER_VOX_LIFETIME_CANCEL_HOLD to run")
         let sharedDefaults = AppConstants.sharedDefaults ?? .standard
         let migrationKey = "v3_verifiedLegacyPaidAccessMigrationDone"
         let previousMigration = sharedDefaults.object(forKey: migrationKey)
@@ -692,10 +691,8 @@ final class HardPaywallStoreKitTests: XCTestCase {
         window.windowLevel = .normal + 1
         window.makeKeyAndVisible()
         defer { window.isHidden = true }
+        XCTAssertTrue(store.warnsAboutSubscription(buying: .individual), "A renewing Yearly subscriber is warned before buying Lifetime")
         print("[LifetimeCancel] READY")
         try await Task.sleep(for: .seconds(hold ?? 0))
-        #else
-        throw XCTSkip("Simulator-only preview")
-        #endif
     }
 }
