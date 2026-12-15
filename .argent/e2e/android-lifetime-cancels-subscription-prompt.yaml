@@ -1,0 +1,60 @@
+# android-lifetime-cancels-subscription-prompt: a subscriber who chooses Lifetime is told plainly,
+# before Google Play opens, that the subscription will need cancelling (#520). After a Lifetime
+# purchase or restore with a still-renewing subscription, and once on launch, a notice offers
+# "Cancel subscription", which opens Play's subscription page for Vox.md.
+#
+# Prerequisite: a debug build signed in to a Play license-test account that holds an active
+# Weekly or Yearly subscription (trial or paid) and has NOT bought Lifetime, opened on the paywall
+# (Settings > Subscription > Change plan). Buying Lifetime needs Play test cards.
+# NOT YET RECORDED on a device: written from the UI tags and strings in this change.
+# Side effects: none until "Buy Lifetime" is confirmed; the last steps open Google Play.
+version: 2
+requires:
+  platform: android
+steps:
+  - tap:
+      text: Lifetime
+  - tap:
+      text: See all plans
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: plan-lifetime
+      timeoutMs: 10000
+  - tap: { id: plan-lifetime }
+  - tap:
+      text: Unlock for $
+  - echo: Expect the plain warning before Play opens
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Cancel your subscription too
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Buy Lifetime
+      timeoutMs: 5000
+  - echo: Cancelling the dialog buys nothing
+  - tap:
+      text: Not now
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: Cancel your subscription too
+      timeoutMs: 5000
+  - echo: After a Lifetime purchase (test card) with the subscription still renewing, the notice appears
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: You own Lifetime. Cancel your subscription
+      timeoutMs: 60000
+  - tap:
+      text: Cancel subscription
+executionPrerequisite: "Debug build signed in to a Play license-test account with an
+  active, auto-renewing Weekly or Yearly subscription and no Lifetime, paywall open."
