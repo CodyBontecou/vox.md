@@ -121,7 +121,17 @@ public final class UsageTracker {
         accessLevel == .individual
             && (permanentAccessLevel == .individual || hasCurrentIndividualStoreEntitlement)
     }
+    /// Owns a permanent purchase (Lifetime, or the original paid app).
+    public var ownsLifetimeAccess: Bool {
+        lifetimeStoreAccess.hasUnlimitedAccess || permanentAccessLevel.hasUnlimitedAccess
+    }
     public var purchaseOptions: [VoxboardPurchaseProduct] {
+        // Lifetime owners never see subscription offers (#519).
+        LifetimeSubscriptionCancellation.removingSubscriptionOffers(
+            from: unfilteredPurchaseOptions, ownsLifetime: ownsLifetimeAccess
+        )
+    }
+    private var unfilteredPurchaseOptions: [VoxboardPurchaseProduct] {
         if accessLevel == .individual {
             if isEligibleForFamilyUpgrade { return [.familyUpgrade] }
             return isLegacyAccessClassificationPending ? [] : VoxboardPurchaseProduct.purchaseOptions(for: .free)

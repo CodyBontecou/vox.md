@@ -40,6 +40,41 @@ final class StoreManager {
     /// the original paid app. The root view thanks them, then clears it.
     var showsEarlySupporterUnlock = false
 
+    /// A subscription on this Apple Account that will still renew (#519).
+    private(set) var renewingSubscription: RenewingSubscription?
+    /// True while a Lifetime or grandfathered owner holds a current permanent purchase.
+    private(set) var ownsLifetime = false
+    /// Set after a Lifetime purchase or Restore with a subscription still
+    /// renewing: the view opens Apple's cancel flow, then clears it.
+    var requestsSubscriptionCancelFlow = false
+    /// The one-time launch notice for a Lifetime owner with a renewing subscription.
+    var showsLifetimeCancelNotice = false
+    @ObservationIgnored var lifetimeCancelNoticeStore = LifetimeCancelNoticeStore()
+
+    /// The person is about to buy Lifetime with a renewing subscription.
+    func warnsAboutSubscription(buying product: VoxboardPurchaseProduct) -> Bool {
+        LifetimeSubscriptionCancellation.warnsBeforePurchase(buying: product, renewing: renewingSubscription)
+    }
+
+    /// Opens the cancel flow when Lifetime is owned and a subscription still renews.
+    private func offerCancelFlowIfNeeded() {
+        if LifetimeSubscriptionCancellation.offersCancelFlow(ownsLifetime: ownsLifetime, renewing: renewingSubscription) {
+            requestsSubscriptionCancelFlow = true
+        }
+    }
+
+    /// Shows the notice once per renewal; dismissing it records the renewal date.
+    func evaluateLifetimeCancelNotice() {
+        showsLifetimeCancelNotice = lifetimeCancelNoticeStore.shouldShow(
+            ownsLifetime: ownsLifetime, renewing: renewingSubscription
+        )
+    }
+
+    func dismissLifetimeCancelNotice() {
+        lifetimeCancelNoticeStore.dismiss(renewing: renewingSubscription)
+        showsLifetimeCancelNotice = false
+    }
+
     var isPurchasing: Bool { purchasingProductID != nil }
     var product: Product? { product(for: .individual) }
     var familyProduct: Product? { product(for: .family) }
@@ -69,6 +104,7 @@ final class StoreManager {
         await refreshBetaBuildAccess()
         await verifyAppTransactionIfNeeded()
         await syncCurrentEntitlements()
+        evaluateLifetimeCancelNotice()
         await loadProducts()
     }
 
@@ -293,6 +329,7 @@ final class StoreManager {
                     }
                     await transaction.finish()
                     await syncCurrentEntitlements(including: [verifiedProduct])
+                    offerCancelFlowIfNeeded()
                 } catch {
                     errorMessage = String(localized: "Purchase verification failed")
                 }
@@ -327,6 +364,7 @@ final class StoreManager {
             await refreshBetaBuildAccess()
             await verifyAppTransactionIfNeeded(isRestore: true)
             let restoredProducts = await syncCurrentEntitlements()
+            offerCancelFlowIfNeeded()
             let outcome = PurchaseRestoreOutcome.resolve(
                 foundEntitlements: !restoredProducts.isEmpty,
                 hasEntitledAccess: usageTracker.hasEntitledUnlimitedAccess,
@@ -362,6 +400,7 @@ final class StoreManager {
         var currentProducts = additionalProducts.filter { !$0.isSubscription }
         var expirationDates: [Date] = []
         var observations: [PurchaseEntitlementObservation] = []
+        var renewing: RenewingSubscription?
 
         for await result in Transaction.currentEntitlements {
             switch result {
@@ -383,6 +422,10 @@ final class StoreManager {
                 if !currentProducts.contains(product) {
                     currentProducts.append(product)
                 }
+                if let candidate = await LifetimeSubscriptionCancellation.renewingSubscription(for: transaction),
+                   (candidate.renewalDate ?? .distantPast) >= (renewing?.renewalDate ?? .distantPast) {
+                    renewing = candidate
+                }
                 await transaction.finish()
             case .unverified(let transaction, let error):
                 observations.append(PurchaseEntitlementObservation(
@@ -399,6 +442,8 @@ final class StoreManager {
         }
 
         lastEntitlementObservations = observations
+        renewingSubscription = renewing
+        ownsLifetime = currentProducts.contains { !$0.isSubscription } || usageTracker.hasGrandfatheredAccess
         currentEntitlementProducts = currentProducts
         usageTracker.reconcileStoreEntitlements(currentProducts, expirationDate: expirationDates.max())
         if !usageTracker.hasUnlocked, !usageTracker.hasHadUnlimitedAccess,

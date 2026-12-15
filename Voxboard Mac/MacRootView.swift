@@ -5243,7 +5243,7 @@ struct MacPaywallView: View {
 
             purchaseOptions
 
-            Text("Subscriptions renew automatically unless canceled at least 24 hours before the period ends. Eligible subscriptions include a 7-day free trial, then renew at the displayed price. Lifetime is a one-time purchase without a trial. Deleting the app or buying Lifetime does not cancel an existing subscription.")
+            Text("Subscriptions renew automatically unless canceled at least 24 hours before the period ends. Eligible subscriptions include a 7-day free trial, then renew at the displayed price. Lifetime is a one-time purchase without a trial. Deleting the app does not cancel a subscription. If you buy Lifetime while subscribed, the app helps you cancel the subscription.")
                 .font(Geist.caption())
                 .foregroundStyle(Geist.muted)
             HStack {
@@ -5358,6 +5358,12 @@ struct MacPaywallView: View {
                      : String(localized: "\(price), once. No subscription."))
                     .font(Geist.caption())
                     .foregroundStyle(Thoughtful.secondary)
+            }
+            if storeManager.warnsAboutSubscription(buying: selectedProduct) {
+                Text("You have a subscription that is still renewing. Your Lifetime access starts when you buy, and you’ll need to cancel the subscription so you aren’t charged twice. The app opens the App Store subscriptions page right after you buy.")
+                    .font(Geist.caption())
+                    .foregroundStyle(Thoughtful.secondary)
+                    .frame(maxWidth: 480)
             }
             Button(purchaseButtonTitle(for: selectedProduct)) {
                 let product = selectedProduct

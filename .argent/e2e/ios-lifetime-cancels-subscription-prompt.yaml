@@ -1,0 +1,49 @@
+# ios-lifetime-cancels-subscription-prompt (#519): a subscriber who buys Lifetime is warned that
+# the subscription needs cancelling, and Apple's cancel flow opens right after the purchase.
+# Checks: with Yearly active, choosing Lifetime shows the warning above the purchase button;
+# buying it opens the manage-subscriptions sheet. Android counterpart: tracked in #520.
+#
+# Prerequisite (fragment, see executionPrerequisite): like ios-paywall-lifetime-choice, the real
+# PaywallView is held on screen by the StoreKit test plan, here with a Yearly subscription already
+# bought in the local catalog. Run on an iPhone simulator:
+#   xcodebuild build-for-testing -scheme VoxboardStoreKitTests -destination id=<udid> \
+#     -derivedDataPath .derived/qa CODE_SIGNING_ALLOWED=NO
+#   TEST_RUNNER_VOX_LIFETIME_CANCEL_HOLD=600 xcodebuild test-without-building -scheme VoxboardStoreKitTests \
+#     -destination id=<udid> -derivedDataPath .derived/qa CODE_SIGNING_ALLOWED=NO \
+#     -only-testing:VoxboardTests/HardPaywallStoreKitTests/testSubscriberPaywallOnScreen
+# and start this test after "[LifetimeCancel] READY". Each run needs a fresh hold.
+# Side effects: buys Lifetime in the local StoreKit session only (cleared when the hold ends).
+#
+# The held paywall runs inside the XCTest host, so checks are raw `await-ui-element` steps on
+# accessibility ids and taps are points from `describe`, each followed by a hard check.
+version: 2
+requires:
+  platform: ios
+steps:
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: paywall.choice.bontecou.Voxboard.unlock
+      timeoutMs: 10000
+  - echo: Choose Lifetime while Yearly is active. Expect the cancel warning
+  - tap: { x: 0.5, y: 0.688 } # Lifetime card in the footer choice
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: paywall.subscriptionWarning
+      timeoutMs: 5000
+  - echo: Buy Lifetime. Expect Apple's cancel flow (manage subscriptions sheet)
+  - tap: { x: 0.5, y: 0.78 } # purchase button (paywall.purchase)
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Subscriptions
+      timeoutMs: 15000
+executionPrerequisite: 'The real PaywallView is held on screen for a Yearly
+  subscriber by: TEST_RUNNER_VOX_LIFETIME_CANCEL_HOLD=600 xcodebuild
+  test-without-building -scheme VoxboardStoreKitTests
+  -only-testing:VoxboardTests/HardPaywallStoreKitTests/testSubscriberPaywallOnScreen,
+  after it prints "[LifetimeCancel] READY".'

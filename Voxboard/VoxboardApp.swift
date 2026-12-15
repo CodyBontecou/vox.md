@@ -297,6 +297,7 @@ struct VoxboardApp: App {
     private var applicationContent: some View {
         rootContent
         .earlySupporterUnlockBanner(isPresented: Bindable(storeManager).showsEarlySupporterUnlock)
+        .lifetimeCancelPrompt(storeManager: storeManager)
         .tint(Geist.tint)
         .toggleStyle(GeistSwitchToggleStyle())
         #if DEBUG

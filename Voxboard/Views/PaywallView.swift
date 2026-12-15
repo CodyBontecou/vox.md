@@ -456,7 +456,7 @@ struct PaywallView: View {
                     .disabled(storeManager.isPurchasing || storeManager.isRestoring)
                 }
             }
-            Text("Subscriptions renew automatically unless canceled at least 24 hours before the period ends. Manage or cancel in Apple Account settings. Lifetime is a one-time purchase with no trial. Deleting the app or buying Lifetime does not cancel an existing subscription.")
+            Text("Subscriptions renew automatically unless canceled at least 24 hours before the period ends. Manage or cancel in Apple Account settings. Lifetime is a one-time purchase with no trial. Deleting the app does not cancel a subscription. If you buy Lifetime while subscribed, the app helps you cancel the subscription.")
                 .font(Geist.caption(.caption))
                 .foregroundStyle(Geist.muted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -604,6 +604,14 @@ struct PaywallView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("paywall.billingSummary")
             }
+            if storeManager.warnsAboutSubscription(buying: product) {
+                Text("You have a subscription that is still renewing. Your Lifetime access starts when you buy, and you’ll need to cancel the subscription so you aren’t charged twice. The app opens Apple’s cancel screen right after you buy.")
+                    .font(Geist.caption())
+                    .foregroundStyle(Geist.muted)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("paywall.subscriptionWarning")
+            }
             Button {
                 Task { await storeManager.purchase(product, context: context) }
             } label: {
@@ -686,7 +694,7 @@ struct PaywallView: View {
     /// The full renewal terms stay on the plans page.
     private func finePrint(for product: VoxboardPurchaseProduct, trial: Bool) -> String {
         guard product.isSubscription else {
-            return String(localized: "One-time purchase. Doesn’t cancel an existing subscription. Prices shown from the App Store.")
+            return String(localized: "One-time purchase. If you’re subscribed, the app helps you cancel the subscription after you buy. Prices shown from the App Store.")
         }
         return trial
             ? String(localized: "Renews automatically unless cancelled 24 h before the trial ends. Manage in Settings. Prices shown from the App Store.")
