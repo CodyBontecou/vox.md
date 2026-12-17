@@ -1,14 +1,14 @@
-# ios-subscriber-switch-to-lifetime (#523): an active Yearly subscriber sees
-# "Switch to Lifetime" in Settings > Account with the Lifetime price, buying it
-# works, and the row is gone afterwards.
+# ios-subscriber-switch-to-lifetime (#523): an active Yearly subscriber sees "Switch to Lifetime" in Settings > Account
+# with the Lifetime price, buying it works, and the row is gone afterwards.
 #
 # Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
 #   installed. A simulator has no StoreKit account outside Xcode, so the DEBUG
-#   launch argument `-VoxDebugEntitlement individual.yearly` stands in for the
-#   App Store: it grants that subscription and the stand-in purchase for the
-#   Lifetime switch, with the fixed price $49.99. The real StoreKit purchase is
-#   covered by the StoreKit unit tests, not here.
-#   `-VoxScrollSettingsToAccount` centres the Account group in Settings.
+#   launch argument `-VoxDebugEntitlement <product>` stands in for the App
+#   Store: it grants that product (optionally `-VoxDebugAutoRenew NO` turns
+#   auto-renew off) and handles the Lifetime switch purchase with the fixed
+#   price $49.99. The real StoreKit purchase is covered by the StoreKit unit
+#   tests, not here. `-VoxScrollSettingsToAccount` centres Settings' Account
+#   group. The seeded demo vault is sample data only.
 # Side effects: none outside the app; nothing is bought from the App Store.
 #   The stand-in entitlement lives only in the launched process.
 version: 2
@@ -46,9 +46,42 @@ steps:
   - tap:
       x: 0.895
       y: 0.105
+  - echo: "Yearly subscriber: the switch row shows the Lifetime price"
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings.switchToLifetime
+      expectedText: "Switch to Lifetime"
+      textMatch: contains
+      timeoutMs: 15000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings.switchToLifetime
+      expectedText: "$49.99"
+      textMatch: contains
+      timeoutMs: 15000
+  - echo: "Tap it: the stand-in purchase makes the account Lifetime and the row disappears"
+  - tap:
+      x: 0.5
+      y: 0.532
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: settings.switchToLifetime
+      timeoutMs: 15000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: settings.manageSubscription
+      timeoutMs: 15000
   - tool: await-ui-element
     args:
       condition: visible
       selector:
-        identifier: settings.manageSubscription
+        identifier: settings_help
       timeoutMs: 15000
