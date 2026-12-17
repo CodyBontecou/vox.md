@@ -84,5 +84,7 @@ public struct LifetimeCancelNoticeStore {
 
     public func dismiss(renewing: RenewingSubscription?) {
         defaults.set(renewing?.renewalDate ?? Date(), forKey: Self.dismissedKey)
+        // Written through now: the app can be killed right after the person answers.
+        defaults.synchronize()
     }
 }

@@ -8,14 +8,16 @@ import SwiftUI
 private struct LifetimeCancelPrompt: ViewModifier {
     @Bindable var storeManager: StoreManager
     @State private var showsCancelSheet = false
+    @State private var cancelSheetWasRequested = false
 
     func body(content: Content) -> some View {
         content
             .manageSubscriptionsSheet(isPresented: $showsCancelSheet)
             .overlay(alignment: .topLeading) {
-                // Apple's sheet is system UI outside the app's accessibility tree, so this
-                // marker lets the e2e test see that the cancel flow was requested.
-                if showsCancelSheet {
+                // Apple's sheet is system UI outside the app's accessibility tree (and closes at
+                // once on a simulator without an account), so this marker stays once the cancel
+                // flow was requested, for the e2e tests.
+                if cancelSheetWasRequested {
                     Color.clear.frame(width: 1, height: 1)
                         .accessibilityElement()
                         .accessibilityLabel("Cancel subscription requested")
@@ -26,6 +28,9 @@ private struct LifetimeCancelPrompt: ViewModifier {
                 guard requested else { return }
                 storeManager.requestsSubscriptionCancelFlow = false
                 showsCancelSheet = true
+            }
+            .onChange(of: showsCancelSheet) { _, isPresented in
+                if isPresented { cancelSheetWasRequested = true }
             }
             .onChange(of: showsCancelSheet) { _, isPresented in
                 // Re-read the entitlements: the person may have just cancelled.
