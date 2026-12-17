@@ -9,20 +9,8 @@ version: 2
 requires:
   platform: ios
 steps:
-  - launch:
-      native: bontecou.Voxboard
-      ios:
-        app: bontecou.Voxboard
-        args:
-          - --disable-release-notes
-          - -VoxScreenshotUnlocked
-          - -VoxAdaptiveSeedDemo
-          - -VoxDebugSeedNoteRecording
-          - -VoxAdaptiveNoAutofocus
-          - -capture.layout.thumbRail.v1
-          - "NO"
-  # A fresh install asks for the microphone on launch and the prompt covers
-  # the note: grant it, then launch again so the seeded note opens clean.
+  # Grant the microphone before the first launch: a prompt raised at launch
+  # stays on screen over the note and a later grant does not dismiss it.
   - tool: settings-permissions
     args:
       action: grant
