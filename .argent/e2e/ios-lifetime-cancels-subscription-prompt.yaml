@@ -9,11 +9,17 @@
 # the DEBUG-only launch arguments replace the App Store with an in-memory fixture
 # (`-VoxDebugStoreFixture subscriber`), open the paywall at launch (`-VoxDebugShowPaywall`) and
 # skip What's New. The real StoreKit purchase path is covered by HardPaywallStoreKitTests.
+# The test grants the microphone itself so no system prompt covers the app.
 # Side effects: the "purchase" is in memory and lasts until the app is relaunched.
 version: 2
 requires:
   platform: ios
 steps:
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:

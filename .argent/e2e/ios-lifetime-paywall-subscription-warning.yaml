@@ -7,11 +7,17 @@
 # onboarding or earlier data is needed: the DEBUG-only launch arguments below replace the App Store
 # with an in-memory fixture (`-VoxDebugStoreFixture subscriber`: Yearly owned and renewing; prices
 # $2.99 / $29.99 / $49.99), open the paywall at launch (`-VoxDebugShowPaywall`), and skip What's New.
+# The test grants the microphone itself so no system prompt covers the app.
 # Side effects: none. Nothing is bought.
 version: 2
 requires:
   platform: ios
 steps:
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:

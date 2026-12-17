@@ -9,11 +9,17 @@
 # the App Store with an in-memory fixture (`-VoxDebugStoreFixture lifetimeRenewing`: Lifetime owned
 # and Yearly renewing), skip What's New, and (first launch of each run only)
 # `-VoxDebugResetLifetimeCancelNotice` forgets an earlier dismissal, so reruns work on any install.
+# The test grants the microphone itself so no system prompt covers the app.
 # Side effects: stores the notice's dismissal in the app's defaults.
 version: 2
 requires:
   platform: ios
 steps:
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - echo: Launch 1 as a Lifetime owner with a renewing subscription. Expect the notice
   - launch:
       native: bontecou.Voxboard
