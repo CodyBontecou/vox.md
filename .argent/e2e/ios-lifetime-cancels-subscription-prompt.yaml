@@ -11,6 +11,9 @@
 # skip What's New. The real StoreKit purchase path is covered by HardPaywallStoreKitTests.
 # The test grants the microphone itself so no system prompt covers the app.
 # Side effects: the "purchase" is in memory and lasts until the app is relaunched.
+# Coordinate exception: the runner's native hierarchy does not see the paywall's ids for taps
+# (verified on replay: "no visible element matched selector"), while `await-ui-element` does, so
+# taps are points from `describe` on iPhone 17 Pro, each followed by a hard check on the id.
 version: 2
 requires:
   platform: ios
@@ -36,7 +39,7 @@ steps:
         identifier: paywall.choice.bontecou.Voxboard.unlock
       timeoutMs: 20000
   - echo: Choose Lifetime while Yearly is active. Expect the cancel warning
-  - tap: { id: paywall.choice.bontecou.Voxboard.unlock }
+  - tap: { x: 0.5, y: 0.659 } # Lifetime card (paywall.choice.bontecou.Voxboard.unlock)
   - tool: await-ui-element
     args:
       condition: visible
@@ -44,7 +47,7 @@ steps:
         identifier: paywall.subscriptionWarning
       timeoutMs: 5000
   - echo: Buy Lifetime. Expect Apple's cancel flow to be requested
-  - tap: { id: paywall.purchase }
+  - tap: { x: 0.5, y: 0.763 } # Unlock for $49.99 (paywall.purchase)
   - tool: await-ui-element
     args:
       condition: visible

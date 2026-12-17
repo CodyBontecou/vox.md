@@ -9,6 +9,9 @@
 # $2.99 / $29.99 / $49.99), open the paywall at launch (`-VoxDebugShowPaywall`), and skip What's New.
 # The test grants the microphone itself so no system prompt covers the app.
 # Side effects: none. Nothing is bought.
+# Coordinate exception: the runner's native hierarchy does not see the paywall's ids for taps
+# (verified on replay: "no visible element matched selector"), while `await-ui-element` does, so
+# taps are points from `describe` on iPhone 17 Pro, each followed by a hard check on the id.
 version: 2
 requires:
   platform: ios
@@ -41,7 +44,7 @@ steps:
         identifier: paywall.subscriptionWarning
       timeoutMs: 5000
   - echo: Choose Lifetime while Yearly is active. Expect the cancel warning
-  - tap: { id: paywall.choice.bontecou.Voxboard.unlock }
+  - tap: { x: 0.5, y: 0.659 } # Lifetime card (paywall.choice.bontecou.Voxboard.unlock)
   - tool: await-ui-element
     args:
       condition: visible
@@ -49,7 +52,7 @@ steps:
         identifier: paywall.subscriptionWarning
       timeoutMs: 5000
   - echo: Back to Yearly. Expect the warning gone
-  - tap: { id: paywall.choice.bontecou.Voxboard.individual.yearly }
+  - tap: { x: 0.5, y: 0.49 } # Yearly card (paywall.choice.bontecou.Voxboard.individual.yearly)
   - tool: await-ui-element
     args:
       condition: hidden
@@ -57,14 +60,14 @@ steps:
         identifier: paywall.subscriptionWarning
       timeoutMs: 5000
   - echo: Plans page, Weekly. Expect no warning
-  - tap: { id: paywall.seeAllPlans }
+  - tap: { x: 0.344, y: 0.872 } # See all plans (paywall.seeAllPlans), after Yearly is chosen
   - tool: await-ui-element
     args:
       condition: visible
       selector:
         identifier: paywall.plan.bontecou.Voxboard.individual.weekly
       timeoutMs: 5000
-  - tap: { id: paywall.plan.bontecou.Voxboard.individual.weekly }
+  - tap: { x: 0.5, y: 0.404 } # Weekly row (paywall.plan.bontecou.Voxboard.individual.weekly)
   - tool: await-ui-element
     args:
       condition: hidden
