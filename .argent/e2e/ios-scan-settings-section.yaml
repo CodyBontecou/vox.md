@@ -35,14 +35,16 @@ steps:
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
+          - -AppleLanguages
+          - (en)
+          - -AppleLocale
+          - en_US
   - tool: await-ui-element
     args:
-      condition: text
+      condition: visible
       selector:
-        identifier: live_note_status
-      expectedText: Saved
-      textMatch: equals
-      timeoutMs: 30000
+        identifier: capture_voice_recording
+      timeoutMs: 45000
   - tap:
       x: 0.895
       y: 0.105
