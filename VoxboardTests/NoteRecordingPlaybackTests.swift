@@ -185,4 +185,49 @@ final class NoteRecordingPlaybackTests: XCTestCase {
         XCTAssertFalse(player.toggle(urls: []))
         XCTAssertFalse(player.isPlaying)
     }
+
+    // MARK: Inline audio card state
+
+    private func control(_ id: String, in card: UIView) throws -> UIControl {
+        func find(_ view: UIView) -> UIView? {
+            if view.accessibilityIdentifier == id { return view }
+            return view.subviews.lazy.compactMap(find).first
+        }
+        return try XCTUnwrap(find(card) as? UIControl, "no control \(id)")
+    }
+
+    func testAudioCardIdlesWithAPlayButtonNamedAfterTheFile() throws {
+        let card = MarkdownAudioEmbedView(frame: CGRect(x: 0, y: 0, width: 350, height: MarkdownAudioEmbedView.height))
+        card.configure(target: "attachments/Voice memo.m4a", url: try makeTone(seconds: 1))
+        let play = try control("markdown_audio_embed_play", in: card)
+        XCTAssertEqual(play.accessibilityLabel, "Play Voice memo.m4a")
+        XCTAssertTrue(play.isEnabled)
+        XCTAssertTrue(try control("markdown_audio_embed_slider", in: card).isEnabled)
+    }
+
+    func testAudioCardWithAMissingFileIsDisabled() throws {
+        let card = MarkdownAudioEmbedView(frame: CGRect(x: 0, y: 0, width: 350, height: MarkdownAudioEmbedView.height))
+        card.configure(target: "gone.m4a", url: nil)
+        XCTAssertFalse(try control("markdown_audio_embed_play", in: card).isEnabled)
+        XCTAssertFalse(try control("markdown_audio_embed_slider", in: card).isEnabled)
+        // Tapping Play with nothing loaded must stay idle, not crash.
+        try control("markdown_audio_embed_play", in: card).sendActions(for: .touchUpInside)
+        XCTAssertEqual(try control("markdown_audio_embed_play", in: card).accessibilityLabel, "Play gone.m4a")
+    }
+
+    func testAudioCardReconfiguredForANewFileFollowsItsName() throws {
+        let card = MarkdownAudioEmbedView(frame: CGRect(x: 0, y: 0, width: 350, height: MarkdownAudioEmbedView.height))
+        card.configure(target: "a.m4a", url: try makeTone(seconds: 1))
+        card.configure(target: "b.m4a", url: nil)
+        XCTAssertEqual(try control("markdown_audio_embed_play", in: card).accessibilityLabel, "Play b.m4a")
+        XCTAssertFalse(try control("markdown_audio_embed_play", in: card).isEnabled)
+    }
+
+    func testAudioCardTimeFormat() {
+        XCTAssertEqual(MarkdownAudioEmbedView.format(0), "0:00")
+        XCTAssertEqual(MarkdownAudioEmbedView.format(65.9), "1:05")
+        XCTAssertEqual(MarkdownAudioEmbedView.format(-3), "0:00")
+        XCTAssertEqual(MarkdownAudioEmbedView.format(.nan), "0:00")
+        XCTAssertEqual(MarkdownAudioEmbedView.format(3600), "60:00")
+    }
 }

@@ -8,7 +8,8 @@ own Markdown files, so a bad change either leaks what people said or damages not
   voice, transcripts or notes (CONTRIBUTING.md "Code style"); the retired analytics stay gone
   (`scripts/tests/test_custom_analytics_removal.py`). Today's network paths are model downloads
   (`ModelDownloadSupport.swift`), user-configured URL delivery (`TranscriptURLDeliverer.swift`), the quote fetch
-  (`InspirationQuoteService.swift`) and the share extension fetching a shared link's page; a new one, or content sent down an
+  (`InspirationQuoteService.swift`), the map tile fetch of the inline map card (`MKMapSnapshotter` in
+  `MarkdownRichBlocks.swift`: Apple Maps tiles for coordinates already in the note, nothing else sent) and the share extension fetching a shared link's page; a new one, or content sent down an
   existing one, is a concern.
 - **Loosens URL delivery.** It is additive and off by default; tokens and header values live only in the
   Keychain, never in presets, queued requests, receipts or logs; redirects are refused; a missing credential fails

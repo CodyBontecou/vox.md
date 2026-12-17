@@ -94,3 +94,9 @@ steps:
   - tap:
       x: 0.074
       y: 0.672
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: markdown_audio_embed_play
+      timeoutMs: 10000

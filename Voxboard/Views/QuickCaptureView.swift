@@ -103,9 +103,6 @@ struct QuickCaptureView: View {
     @Environment(\.adaptiveHingeState) private var hingeState
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    /// Kept for the spoken-word highlight (#347); the inline audio card (#394)
-    /// replaced the bar's Play button, so nothing starts it from here yet.
-    @State private var noteRecordingPlayer = NoteRecordingPlayer()
     @State private var workspaceWidth: CGFloat = 0
     @State private var previewIsEnabled = false
 
@@ -2740,11 +2737,9 @@ struct QuickCaptureView: View {
     /// its pill is on screen (on/off) and whether the lit text is exactly one
     /// seeded word `nNNNN` (ok/bad). Invisible; read by the e2e tests.
     private var spokenWordProbe: CaptureViewSection {
-        let text = viewModel.draft.text as NSString
-        var word = ""
-        if let range = noteRecordingPlayer.spokenWordRange, NSMaxRange(range) <= text.length {
-            word = text.substring(with: range)
-        }
+        // Nothing plays from the capture view since the inline audio card
+        // (#394), so no word is lit here.
+        let word = ""
         let isWholeWord = word.range(of: #"^n\d{4}$"#, options: .regularExpression) != nil
         let label = "\(word)|\(spokenWordOnScreen ? "on" : "off")|\(isWholeWord ? "ok" : "bad")"
         return CaptureViewSection {
@@ -2775,7 +2770,6 @@ struct QuickCaptureView: View {
                 },
                 highlightedEntry: viewModel.liveNoteHighlightedEntry,
                 showsRawMarkdown: showsRawMarkdown,
-                spokenWordRange: noteRecordingPlayer.spokenWordRange,
                 spokenWordVisibilityDidChange: spokenWordVisibilityProbe,
                 resolveEmbedURL: { [viewModel] target in viewModel.liveNoteEmbedURL(target) },
                 topContentInset: composerTopInset,
