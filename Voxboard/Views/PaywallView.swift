@@ -625,7 +625,7 @@ struct PaywallView: View {
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(GeistButtonStyle(variant: .accent))
-            .disabled(!storeManager.isEntitlementStateReady || storeManager.isPurchasing || storeManager.isRestoring || storeManager.product(for: product) == nil)
+            .disabled(!storeManager.isEntitlementStateReady || storeManager.isPurchasing || storeManager.isRestoring || !storeManager.hasProduct(product))
             .accessibilityIdentifier("paywall.purchase")
             Text(finePrint(for: product, trial: trial))
                 .font(Geist.caption(.caption))
@@ -734,8 +734,8 @@ struct PaywallView: View {
     /// Whole-percent saving of Yearly over 52 weeks of Weekly, from the
     /// storefront's own prices. Nil when either price is missing.
     private func yearlySavingsPercent(for yearly: VoxboardPurchaseProduct) -> Int? {
-        guard let yearlyPrice = storeManager.product(for: yearly)?.price,
-              let weeklyPrice = storeManager.product(for: weeklyCounterpart(of: yearly))?.price else { return nil }
+        guard let yearlyPrice = storeManager.price(for: yearly),
+              let weeklyPrice = storeManager.price(for: weeklyCounterpart(of: yearly)) else { return nil }
         return PaywallPricing.savingsPercent(yearly: yearlyPrice, weekly: weeklyPrice)
     }
 
@@ -743,11 +743,10 @@ struct PaywallView: View {
     /// $2.99/wk" for Weekly; renewal or one-time copy otherwise.
     private func planNote(for product: VoxboardPurchaseProduct) -> String {
         guard product.isSubscription else { return String(localized: "One purchase, no renewals") }
-        guard let storeProduct = storeManager.product(for: product) else { return product.billingLabel }
-        let price = storeProduct.displayPrice
+        guard let price = storeManager.displayPrice(for: product) else { return product.billingLabel }
         let trial = storeManager.offersFreeTrial(product)
         if product == .individualYearly || product == .familyYearly {
-            let perWeek = (storeProduct.price / 52).formatted(storeProduct.priceFormatStyle)
+            let perWeek = storeManager.perWeekDisplayPrice(for: product) ?? price
             return trial
                 ? String(localized: "7 days free · \(perWeek)/wk billed yearly")
                 : String(localized: "\(perWeek)/wk billed yearly")

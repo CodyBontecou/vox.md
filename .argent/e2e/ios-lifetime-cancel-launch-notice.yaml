@@ -1,0 +1,106 @@
+# ios-lifetime-cancel-launch-notice (#519): a Lifetime owner whose subscription still renews sees
+# "Your subscription is still renewing" once at launch. "Not now" and "Cancel subscription" both
+# count as dismissing it: relaunching does not show it again.
+# Checks: launch 1 shows the alert; "Not now" closes it; launch 2 (no reset) shows no alert and the
+# capture screen; launch 3 with the reset argument shows it again; "Cancel subscription" requests
+# Apple's cancel flow (`lifetimeCancel.sheetRequested`); launch 4 shows no alert.
+#
+# Prerequisites: the Debug build on an iPhone simulator. The DEBUG-only launch arguments replace
+# the App Store with an in-memory fixture (`-VoxDebugStoreFixture lifetimeRenewing`: Lifetime owned
+# and Yearly renewing), skip What's New, and (first launch of each run only)
+# `-VoxDebugResetLifetimeCancelNotice` forgets an earlier dismissal, so reruns work on any install.
+# Side effects: stores the notice's dismissal in the app's defaults.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch 1 as a Lifetime owner with a renewing subscription. Expect the notice
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxDebugStoreFixture
+          - lifetimeRenewing
+          - -VoxDebugResetLifetimeCancelNotice
+          - --disable-release-notes
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Your subscription is still renewing
+      timeoutMs: 20000
+  - tap: { text: Not now }
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: Your subscription is still renewing
+      timeoutMs: 5000
+  - echo: Launch 2. Expect no notice
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxDebugStoreFixture
+          - lifetimeRenewing
+          - --disable-release-notes
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 20000
+  - wait: 2000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: Your subscription is still renewing
+      timeoutMs: 3000
+  - echo: Launch 3 after a reset. Expect the notice; Cancel subscription requests Apple's flow
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxDebugStoreFixture
+          - lifetimeRenewing
+          - -VoxDebugResetLifetimeCancelNotice
+          - --disable-release-notes
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Your subscription is still renewing
+      timeoutMs: 20000
+  - tap: { text: Cancel subscription }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: lifetimeCancel.sheetRequested
+      timeoutMs: 10000
+  - echo: Launch 4. Expect no notice
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxDebugStoreFixture
+          - lifetimeRenewing
+          - --disable-release-notes
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 20000
+  - wait: 2000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: Your subscription is still renewing
+      timeoutMs: 3000

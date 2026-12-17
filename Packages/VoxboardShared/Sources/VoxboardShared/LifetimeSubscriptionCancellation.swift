@@ -77,6 +77,11 @@ public struct LifetimeCancelNoticeStore {
         return renewalDate > dismissed
     }
 
+    /// Forgets a dismissal (DEBUG e2e launches).
+    public func reset() {
+        defaults.removeObject(forKey: Self.dismissedKey)
+    }
+
     public func dismiss(renewing: RenewingSubscription?) {
         defaults.set(renewing?.renewalDate ?? Date(), forKey: Self.dismissedKey)
     }

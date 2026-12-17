@@ -163,6 +163,9 @@ struct VoxboardApp: App {
     }
 
     @Environment(\.scenePhase) private var scenePhase
+    #if DEBUG
+    @State private var debugShowsPaywall = ProcessInfo.processInfo.arguments.contains("-VoxDebugShowPaywall")
+    #endif
 
     /// Handles transcription requests from the keyboard extension (legacy IPC flow).
     private let transcriptionServer = TranscriptionServer(
@@ -313,6 +316,11 @@ struct VoxboardApp: App {
             \.defersCaptureInputFocusForReleaseNotes,
             defersCaptureInputFocusForReleaseNotes
         )
+        #if DEBUG
+        // e2e: `-VoxDebugShowPaywall` opens the Settings paywall over the app at launch, for the
+        // subscriber who has no in-app way to it (Settings' plan row opens Manage instead).
+        .sheet(isPresented: $debugShowsPaywall) { PaywallView(context: .settings) }
+        #endif
         .onAppear {
             #if DEBUG
             AdaptiveLayout.requestDebugLandscapeIfNeeded()

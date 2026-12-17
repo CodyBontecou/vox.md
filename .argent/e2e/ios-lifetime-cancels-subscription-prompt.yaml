@@ -1,49 +1,47 @@
 # ios-lifetime-cancels-subscription-prompt (#519): a subscriber who buys Lifetime is warned that
-# the subscription needs cancelling, and Apple's cancel flow opens right after the purchase.
-# Checks: with Yearly active, choosing Lifetime shows the warning above the purchase button;
-# buying it opens the manage-subscriptions sheet. Android counterpart: tracked in #520.
+# the subscription needs cancelling, and Apple's cancel flow is requested right after the purchase.
+# Checks: with Yearly active, choosing Lifetime shows the warning; buying it requests the
+# manage-subscriptions sheet (`lifetimeCancel.sheetRequested`, a marker the app shows while the
+# request is open, because Apple's sheet is system UI outside the app's accessibility tree). The
+# request is made at the app root while the paywall sheet is up or dismissing. Android: #520.
 #
-# Prerequisite (fragment, see executionPrerequisite): like ios-paywall-lifetime-choice, the real
-# PaywallView is held on screen by the StoreKit test plan, here with a Yearly subscription already
-# bought in the local catalog. Run on an iPhone simulator:
-#   xcodebuild build-for-testing -scheme VoxboardStoreKitTests -destination id=<udid> \
-#     -derivedDataPath .derived/qa CODE_SIGNING_ALLOWED=NO
-#   TEST_RUNNER_VOX_LIFETIME_CANCEL_HOLD=600 xcodebuild test-without-building -scheme VoxboardStoreKitTests \
-#     -destination id=<udid> -derivedDataPath .derived/qa CODE_SIGNING_ALLOWED=NO \
-#     -only-testing:VoxboardTests/HardPaywallStoreKitTests/testSubscriberPaywallOnScreen
-# and start this test after "[LifetimeCancel] READY". Each run needs a fresh hold.
-# Side effects: buys Lifetime in the local StoreKit session only (cleared when the hold ends).
-#
-# The held paywall runs inside the XCTest host, so checks are raw `await-ui-element` steps on
-# accessibility ids and taps are points from `describe`, each followed by a hard check.
+# Prerequisites: the Debug build on an iPhone simulator. No account or StoreKit catalog is needed:
+# the DEBUG-only launch arguments replace the App Store with an in-memory fixture
+# (`-VoxDebugStoreFixture subscriber`), open the paywall at launch (`-VoxDebugShowPaywall`) and
+# skip What's New. The real StoreKit purchase path is covered by HardPaywallStoreKitTests.
+# Side effects: the "purchase" is in memory and lasts until the app is relaunched.
 version: 2
 requires:
   platform: ios
 steps:
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxDebugStoreFixture
+          - subscriber
+          - -VoxDebugShowPaywall
+          - --disable-release-notes
   - tool: await-ui-element
     args:
       condition: visible
       selector:
         identifier: paywall.choice.bontecou.Voxboard.unlock
-      timeoutMs: 10000
+      timeoutMs: 20000
   - echo: Choose Lifetime while Yearly is active. Expect the cancel warning
-  - tap: { x: 0.5, y: 0.688 } # Lifetime card in the footer choice
+  - tap: { id: paywall.choice.bontecou.Voxboard.unlock }
   - tool: await-ui-element
     args:
       condition: visible
       selector:
         identifier: paywall.subscriptionWarning
       timeoutMs: 5000
-  - echo: Buy Lifetime. Expect Apple's cancel flow (manage subscriptions sheet)
-  - tap: { x: 0.5, y: 0.78 } # purchase button (paywall.purchase)
+  - echo: Buy Lifetime. Expect Apple's cancel flow to be requested
+  - tap: { id: paywall.purchase }
   - tool: await-ui-element
     args:
       condition: visible
       selector:
         identifier: lifetimeCancel.sheetRequested
       timeoutMs: 15000
-executionPrerequisite: 'The real PaywallView is held on screen for a Yearly
-  subscriber by: TEST_RUNNER_VOX_LIFETIME_CANCEL_HOLD=600 xcodebuild
-  test-without-building -scheme VoxboardStoreKitTests
-  -only-testing:VoxboardTests/HardPaywallStoreKitTests/testSubscriberPaywallOnScreen,
-  after it prints "[LifetimeCancel] READY".'
