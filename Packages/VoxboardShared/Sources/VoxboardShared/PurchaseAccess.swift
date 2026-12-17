@@ -77,6 +77,18 @@ public enum VoxboardPurchaseProduct: String, CaseIterable, Sendable {
         }
     }
 
+    /// The Lifetime a current subscriber can switch to: Lifetime for an
+    /// individual plan, Family Lifetime for a Family plan. Lifetime is a
+    /// one-time purchase, so Apple's subscription screen never lists it.
+    /// Nil when the person already owns a one-time product or has no subscription.
+    public static func lifetimeSwitchOffer(for entitlements: some Sequence<Self>) -> Self? {
+        let products = Array(entitlements)
+        guard !products.contains(where: { !$0.isSubscription }) else { return nil }
+        let subscriptions = products.filter(\.isSubscription)
+        guard !subscriptions.isEmpty else { return nil }
+        return subscriptions.contains { $0.grantedAccessLevel == .family } ? .family : .individual
+    }
+
     public static func strongest(in products: some Sequence<Self>) -> Self? {
         products.max { productPriority($0) < productPriority($1) }
     }

@@ -401,6 +401,24 @@ struct MetaSettingsView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settings.manageSubscription")
+                    if let offer = VoxboardPurchaseProduct.lifetimeSwitchOffer(for: entitlementProducts) {
+                        rowDivider
+                        // Lifetime is a one-time purchase, so Apple's
+                        // subscription screen never lists it (#523).
+                        Button { Task { await storeManager.purchase(offer, context: .settings) } } label: {
+                            planRowLabel(
+                                title: offer.grantedAccessLevel == .family
+                                    ? String(localized: "Switch to Family Lifetime")
+                                    : String(localized: "Switch to Lifetime"),
+                                detail: String(localized: "One-time purchase, no renewals"),
+                                value: storeManager.displayPrice(for: offer),
+                                showsChevron: true
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(storeManager.isPurchasing)
+                        .accessibilityIdentifier("settings.switchToLifetime")
+                    }
                 } else if usageTracker.isEligibleForFamilyUpgrade {
                     Button { showPaywall = true } label: {
                         planRowLabel(value: String(localized: "Upgrade"), showsChevron: true)
@@ -430,13 +448,13 @@ struct MetaSettingsView: View {
         }
     }
 
-    private func planRowLabel(value: String?, showsChevron: Bool) -> some View {
+    private func planRowLabel(title: String? = nil, detail: String? = nil, value: String?, showsChevron: Bool) -> some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(planTitle)
+                Text(title ?? planTitle)
                     .font(Geist.label(.body))
                     .foregroundColor(Geist.text)
-                Text(planDetail)
+                Text(detail ?? planDetail)
                     .font(Geist.mono(size: 11, relativeTo: .caption))
                     .foregroundColor(Geist.muted)
                     .lineLimit(subtitleLineLimit)
@@ -531,6 +549,9 @@ struct MetaSettingsView: View {
             : String(localized: "Family Sharing off")
         if let renewal = usageTracker.subscriptionExpirationDate, isSubscriptionPlan {
             let date = renewal.formatted(.iso8601.year().month().day())
+            if storeManager.subscriptionWillAutoRenew == false {
+                return String(localized: "Ends \(date) · \(family)")
+            }
             return String(localized: "Renews \(date) · \(family)")
         }
         return String(localized: "One-time purchase · \(family)")

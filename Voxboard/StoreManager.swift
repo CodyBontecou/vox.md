@@ -29,6 +29,8 @@ final class StoreManager {
     private(set) var isEntitlementStateReady = false
     /// Verified, unexpired products from the last entitlement sync (Settings' plan row).
     private(set) var currentEntitlementProducts: [VoxboardPurchaseProduct] = []
+    /// False when the subscriber turned auto-renew off (it ends, not renews). Nil if unknown.
+    private(set) var subscriptionWillAutoRenew: Bool?
     var purchasingProductID: String?
     var isRestoring = false
     var errorMessage: String?
@@ -260,7 +262,8 @@ final class StoreManager {
             return
         }
 
-        guard usageTracker.purchaseOptions.contains(purchaseProduct) else {
+        let isLifetimeSwitch = purchaseProduct == VoxboardPurchaseProduct.lifetimeSwitchOffer(for: currentEntitlementProducts)
+        guard isLifetimeSwitch || usageTracker.purchaseOptions.contains(purchaseProduct) else {
             errorMessage = purchaseProduct == .familyUpgrade
                 ? String(localized: "The Family upgrade is available to existing Unlimited owners.")
                 : String(localized: "This purchase is not available for your current access level.")
@@ -362,6 +365,7 @@ final class StoreManager {
         var currentProducts = additionalProducts.filter { !$0.isSubscription }
         var expirationDates: [Date] = []
         var observations: [PurchaseEntitlementObservation] = []
+        var willAutoRenew: Bool?
 
         for await result in Transaction.currentEntitlements {
             switch result {
@@ -380,6 +384,14 @@ final class StoreManager {
                       transaction.expirationDate.map({ $0 > Date() }) ?? true,
                       let product else { continue }
                 if let expiration = transaction.expirationDate { expirationDates.append(expiration) }
+                if product.isSubscription {
+                    var renews = transaction.expirationDate != nil
+                    if let status = try? await self.product(for: product)?.subscription?.status.first,
+                       case .verified(let info) = status.renewalInfo {
+                        renews = info.willAutoRenew
+                    }
+                    willAutoRenew = (willAutoRenew ?? false) || renews
+                }
                 if !currentProducts.contains(product) {
                     currentProducts.append(product)
                 }
@@ -400,6 +412,7 @@ final class StoreManager {
 
         lastEntitlementObservations = observations
         currentEntitlementProducts = currentProducts
+        subscriptionWillAutoRenew = willAutoRenew
         usageTracker.reconcileStoreEntitlements(currentProducts, expirationDate: expirationDates.max())
         if !usageTracker.hasUnlocked, !usageTracker.hasHadUnlimitedAccess,
            await Self.hasEndedSubscription() {
