@@ -17,7 +17,7 @@
 #   (GeneratedMetadataSettingTests), not by this UI test.
 # Taps are documented coordinates from `describe` on an iPhone 18 Pro Max
 #   (the route rows carry random ids); each is followed by a check.
-version: 1
+version: 2
 requires:
   platform: ios
 steps:
@@ -26,11 +26,15 @@ steps:
       action: grant
       permission: microphone
       bundleId: bontecou.Voxboard
+  - tool: terminate-app
+    args:
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:
         app: bontecou.Voxboard
         args:
+          - -VoxScreenshotReset
           - -capture.layout.thumbRail.v1
           - "NO"
           - --disable-release-notes

@@ -263,11 +263,6 @@ enum AdaptiveDebugSeed {
         inbox.transition(id: id, to: .discarded)
     }
 
-    /// DEBUG only. `-VoxDebugSeedEndpointOnlyRoute`: adds (once) a Route that
-    /// delivers to a synthetic URL endpoint and has no destination folder,
-    /// with Delivery Mode left at Local + remote, and selects it. Used by the
-    /// #257 e2e test: the capture screen shows the endpoint host and no
-    /// "Destination Not Configured" banner.
     /// DEBUG only. `-VoxDebugSeedAIRoutes`: turns Apple Intelligence on for the
     /// Inbox route (creates a new note per capture) and the Journal route
     /// (prepends to a rolling note, with Inline Entry Fields). It never writes
@@ -304,6 +299,11 @@ enum AdaptiveDebugSeed {
         viewModel.refreshVoxProfiles()
     }
 
+    /// DEBUG only. `-VoxDebugSeedEndpointOnlyRoute`: adds (once) a Route that
+    /// delivers to a synthetic URL endpoint and has no destination folder,
+    /// with Delivery Mode left at Local + remote, and selects it. Used by the
+    /// #257 e2e test: the capture screen shows the endpoint host and no
+    /// "Destination Not Configured" banner.
     private static func seedEndpointOnlyRoute(viewModel: QuickCaptureViewModel) {
         let name = "Endpoint"
         var flows = CapturePresetStore.loadFlows()
