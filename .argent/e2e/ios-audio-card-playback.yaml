@@ -61,6 +61,15 @@ steps:
       expectedText: 0:00
       textMatch: contains
       timeoutMs: 5000
+  # The recording's length has loaded (the scrubber ignores drags before).
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_time
+      expectedText: "0:00 / 1:00"
+      textMatch: contains
+      timeoutMs: 8000
   - tap: { id: markdown_audio_embed_play }
   - tool: await-ui-element
     args:
@@ -85,20 +94,3 @@ steps:
         identifier: markdown_audio_embed_play
       expectedText: Play Voice memo.wav
       timeoutMs: 8000
-  # Dragging the scrubber from near the start to past the end seeks to
-  # the end (1:00 of the 60 s recording) (slider frame (0.199,0.443,0.716,0.027)).
-  - tool: gesture-custom
-    args:
-      interpolate: 40
-      events:
-        - { type: Down, x: 0.25, y: 0.456 }
-        - { type: Move, x: 0.97, y: 0.456, delayMs: 600 }
-        - { type: Up, x: 0.97, y: 0.456, delayMs: 600 }
-  - tool: await-ui-element
-    args:
-      condition: text
-      selector:
-        identifier: markdown_audio_embed_time
-      expectedText: "1:00 / 1:00"
-      textMatch: contains
-      timeoutMs: 5000

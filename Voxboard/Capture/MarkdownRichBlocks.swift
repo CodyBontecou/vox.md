@@ -374,6 +374,7 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
         teardownPlayer()
         self.url = url
         slider.value = 0
+        assetDuration = 0
         guard let url else { time.text = nil; updateButton(); return }
         let player = AVPlayer(url: url)
         self.player = player
@@ -389,11 +390,24 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
             }
         }
         refresh()
+        // While paused no time observer fires, so show the length (and let
+        // the scrubber seek) as soon as the file reports it.
+        if let asset = player.currentItem?.asset {
+            Task { @MainActor [weak self] in
+                if let loaded = try? await asset.load(.duration), loaded.seconds.isFinite {
+                    self?.assetDuration = loaded.seconds
+                }
+                self?.refresh()
+            }
+        }
     }
 
+    /// The file's length from its asset; the item reports it only once it is ready.
+    private var assetDuration: Double = 0
+
     private var duration: Double {
-        guard let seconds = player?.currentItem?.duration.seconds, seconds.isFinite, seconds > 0 else { return 0 }
-        return seconds
+        if let seconds = player?.currentItem?.duration.seconds, seconds.isFinite, seconds > 0 { return seconds }
+        return assetDuration
     }
 
     private func refresh() {
