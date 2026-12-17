@@ -96,10 +96,6 @@ enum AdaptiveDebugSeed {
             await seedNoteWithAssets(viewModel: viewModel)
             return
         }
-        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedSpokenNote") {
-            await seedNoteWithRecording(viewModel: viewModel, spoken: true)
-            return
-        }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteDeleted") {
             await seedNoteWithDeletedFile(viewModel: viewModel)
             return
@@ -340,12 +336,7 @@ enum AdaptiveDebugSeed {
     /// bottom (`![[Voice memo.wav]]`), as a Route's recording would, and
     /// opens it. Used by the #206 e2e test (bar Play, no player box) and the
     /// hosted 375pt bar test.
-    ///
-    /// `-VoxDebugSeedSpokenNote` (#347, `spoken`): "Spoken memo.md" with a
-    /// 100-word transcript, `n0001` to `n0100` (two to a line, so it scrolls),
-    /// above a 60 s recording that is tone for 0-8 s, silent 8-38 s, tone
-    /// 38-60 s. All words weigh the same, so the word at 8 s is `n0027`.
-    static func seedNoteWithRecording(viewModel: QuickCaptureViewModel, spoken: Bool = false) async {
+    static func seedNoteWithRecording(viewModel: QuickCaptureViewModel) async {
         guard let destination = viewModel.selectedDestination else { return }
         // A note restored from the last launch (maybe this one, with edits)
         // is closed first, so rewriting the file below starts clean instead
@@ -361,16 +352,13 @@ enum AdaptiveDebugSeed {
             let folder = documents.appendingPathComponent("Vox Notes", isDirectory: true)
             let attachments = folder.appendingPathComponent("attachments", isDirectory: true)
             try FileManager.default.createDirectory(at: attachments, withIntermediateDirectories: true)
-            let name = spoken ? "Spoken memo" : "Voice memo"
+            let name = "Voice memo"
             try writeTone(
                 to: attachments.appendingPathComponent("\(name).wav"),
                 seconds: 60,
-                isSilent: spoken ? { (8..<38).contains($0) } : { _ in false }
+                isSilent: { _ in false }
             )
-            let body = spoken
-                ? stride(from: 1, through: 100, by: 2)
-                    .map { String(format: "n%04d n%04d", $0, $0 + 1) }.joined(separator: "\n\n")
-                : "Call the venue about Friday and send Sam the deck."
+            let body = "Call the venue about Friday and send Sam the deck."
             try "# \(name)\n\n\(body)\n\n![[\(name).wav]]\n"
                 .write(to: folder.appendingPathComponent("\(name).md"), atomically: true, encoding: .utf8)
             await viewModel.openLiveNote(binding: LiveNoteBinding(
