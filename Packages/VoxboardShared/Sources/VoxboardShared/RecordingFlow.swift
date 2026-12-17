@@ -84,6 +84,14 @@ public struct CapturePreset: Identifiable, Codable, Equatable, Sendable {
         set { writesGeneratedMetadataSetting = newValue }
     }
 
+    /// Resolves an undecided `writesGeneratedMetadata` from the route the
+    /// preset writes to: on for a new note per capture, off when it appends or
+    /// prepends to an existing note. A stored choice is left alone.
+    public mutating func resolveGeneratedMetadataDefault(for route: CaptureDestination) {
+        guard writesGeneratedMetadataSetting == nil else { return }
+        writesGeneratedMetadata = !route.modifiesExistingNote
+    }
+
     public init(
         id: String,
         name: String,
@@ -1102,9 +1110,7 @@ public enum CapturePresetStore {
             }
             // Keep generated title/tags/category on routes that create a note;
             // turn them off on routes that append or prepend to an existing one.
-            if presets[index].writesGeneratedMetadataSetting == nil {
-                presets[index].writesGeneratedMetadata = !owned.modifiesExistingNote
-            }
+            presets[index].resolveGeneratedMetadataDefault(for: owned)
             if let templateID = presets[index].captureEntryTemplateID {
                 owned.entryTemplateID = templateID
             }

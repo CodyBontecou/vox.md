@@ -69,7 +69,7 @@ enum AdaptiveDebugSeed {
             _ = viewModel.selectVox(route.id)
         }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedAIRoutes") {
-            seedAIRoutes(viewModel: viewModel)
+            await seedAIRoutes(viewModel: viewModel)
         }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedEndpointOnlyRoute") {
             seedEndpointOnlyRoute(viewModel: viewModel)
@@ -275,10 +275,16 @@ enum AdaptiveDebugSeed {
     /// any value the user set survive a relaunch (unless
     /// `-VoxDebugResetGeneratedMetadata` is also passed). Used by the generated
     /// metadata e2e tests.
-    private static func seedAIRoutes(viewModel: QuickCaptureViewModel) {
+    private static func seedAIRoutes(viewModel: QuickCaptureViewModel) async {
         let inbox = StarterRoute.inbox.name
         let journal = StarterRoute.journal.name
         var flows = CapturePresetStore.loadFlows()
+        // The route-library migration already ran before this seed, so a value
+        // reset to "undecided" is resolved here from the route's destination.
+        var library: CaptureLibraryEnvelope?
+        if let libraryURL = AppConstants.captureLibraryURL {
+            library = try? await CaptureLibraryStore(fileURL: libraryURL).load()
+        }
         for index in flows.indices where flows[index].name == inbox || flows[index].name == journal {
             flows[index].captureProcessingEnabled = true
             flows[index].captureProcessingScope = .both
@@ -288,6 +294,10 @@ enum AdaptiveDebugSeed {
             // "undecided" so the migration default applies again.
             if ProcessInfo.processInfo.arguments.contains("-VoxDebugResetGeneratedMetadata") {
                 flows[index].writesGeneratedMetadataSetting = nil
+                if let id = flows[index].captureDestinationID,
+                   let route = library?.destinations.first(where: { $0.id == id }) {
+                    flows[index].resolveGeneratedMetadataDefault(for: route)
+                }
             }
         }
         CapturePresetStore.saveFlows(flows)
