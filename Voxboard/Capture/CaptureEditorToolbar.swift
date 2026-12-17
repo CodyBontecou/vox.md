@@ -99,7 +99,6 @@ struct CaptureEditorToolbar: View {
     /// Full-screen panel's Edit mode: a tile toggles its pin instead of
     /// running.
     @State private var isEditingPins = false
-    /// Speak's width, kept clear at the strip's near end.
 
     private var usesFullScreenPanel: Bool {
         Self.usesFullScreenPanel(
@@ -330,14 +329,27 @@ struct CaptureEditorToolbar: View {
             } else {
                 staticMoreControls
             }
-            ViewThatFits(in: .horizontal) {
-                scrollingRow(fillsWidth: true)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    scrollingRow(fillsWidth: false)
+            // A plain scroll view, not ViewThatFits: inside an HStack the
+            // stack probes ViewThatFits with an unbounded width, it picks the
+            // unscrolled row, and the whole bar is laid out as wide as every
+            // pin together, pushing the screen's content off to the side.
+            // The scroll view takes only the room the pinned controls leave;
+            // the row is padded out to that width, from the first layout, by
+            // an invisible view as wide as the scroll view, so short rows
+            // still hug the thumb's end.
+            ScrollView(.horizontal, showsIndicators: false) {
+                ZStack(alignment: placesControlsLeading ? .bottomLeading : .bottomTrailing) {
+                    Color.clear
+                        .frame(height: 0)
+                        .containerRelativeFrame(.horizontal)
+                    scrollingRow
                 }
-                .modifier(KeepsNearEndInView(anchor: placesControlsLeading ? .leading : .trailing))
-                .accessibilityIdentifier("capture_bottom_bar_strip")
             }
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            .frame(maxWidth: .infinity)
+            .clipped()
+            .modifier(KeepsNearEndInView(anchor: placesControlsLeading ? .leading : .trailing))
+            .accessibilityIdentifier("capture_bottom_bar_strip")
             if placesControlsLeading {
                 staticMoreControls
             } else {
@@ -373,17 +385,8 @@ struct CaptureEditorToolbar: View {
 
     /// "•••", pinned at the end of the bar away from Speak.
     private var staticMoreControls: some View {
-        HStack(spacing: 6) {
-            if placesControlsLeading {
-                pinnedChips
-                moreButton
-            } else {
-                moreButton
-                pinnedChips
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Quick actions")
+        // Only "•••": the pins are in the scrolling strip, not here too.
+        moreButton
         .frame(height: rowHeight)
         .alignmentGuide(.captureOrbCenter) { $0[VerticalAlignment.center] }
         // Only the orbs get the band's vertical padding, so Speak sits as
@@ -393,20 +396,14 @@ struct CaptureEditorToolbar: View {
     }
 
     /// The scrolling part: the pins, between the pinned corner and "•••".
-    private func scrollingRow(fillsWidth: Bool) -> some View {
+    private var scrollingRow: some View {
         HStack(alignment: .bottom, spacing: Geist.Spacing.two) {
-            if fillsWidth, !placesControlsLeading {
-                Spacer(minLength: 0)
-            }
             pinnedChips
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Quick actions")
                 .frame(height: rowHeight)
                 .padding(.vertical, usesRingedControls ? 5 : 8)
                 .padding(.bottom, accessoryCaptionInset)
-            if fillsWidth, placesControlsLeading {
-                Spacer(minLength: 0)
-            }
         }
     }
 
