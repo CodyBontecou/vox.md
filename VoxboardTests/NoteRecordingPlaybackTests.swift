@@ -217,6 +217,27 @@ final class NoteRecordingPlaybackTests: XCTestCase {
         XCTAssertFalse(card.findButton().isEnabled)
     }
 
+    func testAudioCardPlayPostsWillPlayAndPausesWhenAnotherPlayerStarts() throws {
+        let url = try makeTone(seconds: 3)
+        let card = MarkdownAudioEmbedView(frame: CGRect(x: 0, y: 0, width: 320, height: 64))
+        card.configure(target: url.lastPathComponent, url: url)
+        let button = card.findButton()
+        XCTAssertEqual(button.accessibilityLabel, "Play \(url.lastPathComponent)")
+
+        var posted: AnyObject?
+        let token = NotificationCenter.default.addObserver(forName: .voxNoteAudioWillPlay, object: nil, queue: .main) { posted = $0.object as AnyObject? }
+        defer { NotificationCenter.default.removeObserver(token) }
+        button.sendActions(for: .touchUpInside)
+        XCTAssertTrue(posted === card, "starting the card tells the others to pause")
+        XCTAssertEqual(button.accessibilityLabel, "Pause \(url.lastPathComponent)")
+
+        // The card ignores its own notification, and pauses for another player's (the bar's Play).
+        NotificationCenter.default.post(name: .voxNoteAudioWillPlay, object: card)
+        XCTAssertEqual(button.accessibilityLabel, "Pause \(url.lastPathComponent)")
+        NotificationCenter.default.post(name: .voxNoteAudioWillPlay, object: NoteRecordingPlayer())
+        XCTAssertEqual(button.accessibilityLabel, "Play \(url.lastPathComponent)")
+    }
+
     func testStartingAnotherPlayerPostsTheStopNotification() {
         let posted = expectation(description: "will play")
         let token = NotificationCenter.default.addObserver(forName: .voxNoteAudioWillPlay, object: nil, queue: .main) { _ in posted.fulfill() }
