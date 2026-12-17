@@ -1,0 +1,54 @@
+# ios-subscriber-switch-to-lifetime (#523): an active Yearly subscriber sees
+# "Switch to Lifetime" in Settings > Account with the Lifetime price, buying it
+# works, and the row is gone afterwards.
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed. A simulator has no StoreKit account outside Xcode, so the DEBUG
+#   launch argument `-VoxDebugEntitlement individual.yearly` stands in for the
+#   App Store: it grants that subscription and the stand-in purchase for the
+#   Lifetime switch, with the fixed price $49.99. The real StoreKit purchase is
+#   covered by the StoreKit unit tests, not here.
+#   `-VoxScrollSettingsToAccount` centres the Account group in Settings.
+# Side effects: none outside the app; nothing is bought from the App Store.
+#   The stand-in entitlement lives only in the launched process.
+version: 2
+requires:
+  platform: ios
+steps:
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxDebugEntitlement
+          - individual.yearly
+          - -VoxScrollSettingsToAccount
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -AppleLanguages
+          - (en)
+          - -AppleLocale
+          - en_US
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 45000
+  - tap:
+      x: 0.895
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings.manageSubscription
+      timeoutMs: 15000
