@@ -1,8 +1,7 @@
 # ios-lifetime-cancels-subscription-prompt (#519): a subscriber who buys Lifetime is warned that
 # the subscription needs cancelling, and Apple's cancel flow is requested right after the purchase.
 # Checks: with Yearly active, choosing Lifetime shows the warning; buying it requests the
-# manage-subscriptions sheet (`lifetimeCancel.sheetRequested`, a marker the app shows while the
-# request is open, because Apple's sheet is system UI outside the app's accessibility tree). The
+# manage-subscriptions sheet (Apple's system sheet, found by its close button). The
 # request is made at the app root while the paywall sheet is up or dismissing. Android: #520.
 #
 # Prerequisites: the Debug build on an iPhone simulator. No account or StoreKit catalog is needed:
@@ -49,18 +48,12 @@ steps:
   - echo: Buy Lifetime. Expect Apple's cancel flow to be requested
   - tap: { x: 0.5, y: 0.763 } # Unlock for $49.99 (paywall.purchase)
   # Apple's manage-subscriptions sheet is system UI that covers the app (on a simulator without an
-  # account it says "Cannot Connect"). Its close button proves it was presented; closing it brings
-  # the app back, where the sticky `lifetimeCancel.sheetRequested` marker proves the app asked.
+  # account it says "Cannot Connect"). Its close button proves it was presented, right after the
+  # purchase, over the paywall sheet. (The app's `lifetimeCancel.sheetRequested` marker sits under
+  # the paywall sheet here, so it is checked by ios-lifetime-cancel-launch-notice instead.)
   - tool: await-ui-element
     args:
       condition: visible
       selector:
         identifier: right_bar_button_item
       timeoutMs: 15000
-  - tap: { x: 0.905, y: 0.114 } # close (right_bar_button_item) on Apple's sheet
-  - tool: await-ui-element
-    args:
-      condition: visible
-      selector:
-        identifier: lifetimeCancel.sheetRequested
-      timeoutMs: 10000
