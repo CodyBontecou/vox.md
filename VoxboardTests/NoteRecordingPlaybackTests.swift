@@ -6,7 +6,6 @@ import XCTest
 /// #385: the formatted view draws a note's recording as an audio card in
 /// place of its embed line; the raw view keeps plain Markdown (#206). The
 /// capture bar's Play also replays it.
-
 @MainActor
 final class NoteRecordingPlaybackTests: XCTestCase {
     private let note = "# Voice memo\n\nCall the venue about Friday.\n\n![[Voice memo.m4a]]\n"
@@ -208,5 +207,31 @@ final class NoteRecordingPlaybackTests: XCTestCase {
         let player = NoteRecordingPlayer()
         XCTAssertFalse(player.toggle(urls: []))
         XCTAssertFalse(player.isPlaying)
+    }
+
+    func testAudioCardShowsTheFileNameOrANotFoundState() {
+        let card = MarkdownAudioEmbedView(frame: CGRect(x: 0, y: 0, width: 320, height: 64))
+        card.configure(target: "attachments/Gone memo.m4a", url: nil)
+        let missing = card.findLabel("markdown_audio_embed_title_missing")
+        XCTAssertTrue(missing?.text?.contains("Gone memo.m4a") ?? false)
+        XCTAssertFalse(card.findButton().isEnabled)
+    }
+
+    func testStartingAnotherPlayerPostsTheStopNotification() {
+        let posted = expectation(description: "will play")
+        let token = NotificationCenter.default.addObserver(forName: .voxNoteAudioWillPlay, object: nil, queue: .main) { _ in posted.fulfill() }
+        defer { NotificationCenter.default.removeObserver(token) }
+        NotificationCenter.default.post(name: .voxNoteAudioWillPlay, object: nil)
+        wait(for: [posted], timeout: 1)
+    }
+}
+
+private extension UIView {
+    func findLabel(_ id: String) -> UILabel? {
+        if let l = self as? UILabel, l.accessibilityIdentifier == id { return l }
+        return subviews.lazy.compactMap { $0.findLabel(id) }.first
+    }
+    func findButton() -> UIButton {
+        (self as? UIButton) ?? subviews.lazy.compactMap { $0.findButton() as UIButton? }.first!
     }
 }

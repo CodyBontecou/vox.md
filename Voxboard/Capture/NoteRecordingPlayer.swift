@@ -3,16 +3,16 @@ import Foundation
 import Observation
 import VoxboardShared
 
-/// Replays the open note's recordings from the capture bar (#206): the
-/// note's audio embeds (`![[clip.m4a]]`) play one after another, in the
-/// order they appear in the note. The editor shows those embed lines as
-/// plain Markdown; this is where they are played.
 extension Notification.Name {
     /// Posted (object: the starter) when a note's audio starts playing, so
     /// the bar's player and the audio cards never play at once (#385).
     static let voxNoteAudioWillPlay = Notification.Name("voxNoteAudioWillPlay")
 }
 
+/// Replays the open note's recordings from the capture bar (#206): the
+/// note's audio embeds (`![[clip.m4a]]`) play one after another, in the
+/// order they appear in the note. The formatted view also draws them as
+/// audio cards (#385); this plays them from the bar.
 @MainActor
 @Observable
 final class NoteRecordingPlayer {
