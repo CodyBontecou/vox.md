@@ -319,7 +319,11 @@ struct VoxboardApp: App {
         #if DEBUG
         // e2e: `-VoxDebugShowPaywall` opens the Settings paywall over the app at launch, for the
         // subscriber who has no in-app way to it (Settings' plan row opens Manage instead).
-        .sheet(isPresented: $debugShowsPaywall) { PaywallView(context: .settings) }
+        .sheet(isPresented: $debugShowsPaywall) {
+            PaywallView(context: .settings)
+                .environment(usageTracker)
+                .environment(storeManager)
+        }
         #endif
         .onAppear {
             #if DEBUG
