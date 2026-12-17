@@ -49,8 +49,8 @@ android {
         // Setup links for ScrawlKit (debug builds): `scrawl link --scheme voxscrawl`.
         manifestPlaceholders["scrawlScheme"] = "voxscrawl"
         applicationId = "md.vox.android"
-        versionCode = 10
-        versionName = "3.0.4"
+        versionCode = 11
+        versionName = "3.0.5"
         // The Android Play release workflow sets the version from its inputs
         // (-PvoxVersionCode / -PvoxVersionName) instead of a bump commit. Unset, the committed
         // values above apply, so local and tag-release builds are unchanged.
