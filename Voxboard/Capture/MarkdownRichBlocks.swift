@@ -325,9 +325,13 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
     private var otherAudioObserver: NSObjectProtocol?
     private var isScrubbing = false
     private var name = ""
+    /// Tapping the title shows the embed's Markdown under the caret.
+    var onReveal: (() -> Void)?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        title.isUserInteractionEnabled = true
+        title.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(reveal)))
         button.tintColor = UIColor(Geist.accent)
         button.addTarget(self, action: #selector(toggle), for: .touchUpInside)
         button.accessibilityIdentifier = "markdown_audio_embed_play"
@@ -426,6 +430,7 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
         updateButton()
     }
 
+    @objc private func reveal() { onReveal?() }
     @objc private func scrubBegan() { isScrubbing = true }
     @objc private func scrubChanged() { refresh() }
     @objc private func scrubEnded() {
