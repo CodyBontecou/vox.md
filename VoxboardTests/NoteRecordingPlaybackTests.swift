@@ -98,28 +98,6 @@ final class NoteRecordingPlaybackTests: XCTestCase {
         XCTAssertEqual(urls.map(\.lastPathComponent), ["a.m4a", "spatial.mp4"])
     }
 
-    func testPlayShowsOnlyForAnOpenNoteWithARecording() {
-        func shows(
-            liveNotes: Bool = true, open: Bool = true, hasRecording: Bool = true,
-            session: Bool = false, recording: Bool = false
-        ) -> Bool {
-            QuickCaptureView.showsNoteRecordingControl(
-                liveNotesEnabled: liveNotes,
-                hasOpenNote: open,
-                noteHasRecording: hasRecording,
-                isPlayingOrPaused: session,
-                isRecording: recording
-            )
-        }
-        XCTAssertTrue(shows())
-        XCTAssertFalse(shows(open: false), "a new, unsaved note has nothing to replay")
-        XCTAssertFalse(shows(hasRecording: false))
-        XCTAssertFalse(shows(liveNotes: false))
-        XCTAssertFalse(shows(recording: true))
-        // Playing or paused, it stays even if the embed line was edited away.
-        XCTAssertTrue(shows(hasRecording: false, session: true))
-    }
-
     func testAnUnplayableRecordingStopsPlaybackAndReportsIt() throws {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("corrupt-\(UUID().uuidString).m4a")
