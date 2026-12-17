@@ -96,6 +96,8 @@ struct CaptureCameraPicker: UIViewControllerRepresentable {
 }
 
 struct CaptureDocumentScanner: UIViewControllerRepresentable {
+    /// JPEG quality for each scanned page (#352). Defaults to the long-standing 90%.
+    var jpegQuality: CGFloat = DocumentScanOptions.defaultJPEGQuality
     var onScan: ([Data]) -> Void
     var onCancel: () -> Void
     var onError: (Error) -> Void
@@ -119,7 +121,7 @@ struct CaptureDocumentScanner: UIViewControllerRepresentable {
             didFinishWith scan: VNDocumentCameraScan
         ) {
             let pages = (0..<scan.pageCount).compactMap {
-                scan.imageOfPage(at: $0).jpegData(compressionQuality: 0.9)
+                scan.imageOfPage(at: $0).jpegData(compressionQuality: parent.jpegQuality)
             }
             parent.onScan(pages)
         }
@@ -327,17 +329,78 @@ enum JournalImageOCRProcessor {
     }
 }
 
+/// How scanned pages are laid out in the PDF (#352).
+enum DocumentScanPageSize: String, CaseIterable, Identifiable, Sendable {
+    /// US Letter with a margin, scan centered (the original behavior).
+    case letter
+    /// A4 with a margin, scan centered.
+    case a4
+    /// Each page matches the scanned document exactly, with no border.
+    case exact
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .letter: return String(localized: "Letter")
+        case .a4: return String(localized: "A4")
+        case .exact: return String(localized: "Exact Size")
+        }
+    }
+
+    /// Fixed page size in points, or nil when the page follows the scan.
+    var fixedPageSize: CGSize? {
+        switch self {
+        case .letter: return CGSize(width: 612, height: 792)
+        case .a4: return CGSize(width: 595, height: 842)
+        case .exact: return nil
+        }
+    }
+}
+
+/// User-chosen scan output settings (#352). Defaults keep the original behavior.
+struct DocumentScanOptions: Sendable, Equatable {
+    static let defaultJPEGQuality: CGFloat = 0.9
+    static let jpegQualityChoices: [Double] = [0.75, 0.9, 1.0]
+
+    var pageSize: DocumentScanPageSize = .letter
+    var jpegQuality: CGFloat = DocumentScanOptions.defaultJPEGQuality
+    var recognizesText = true
+
+    static func load(defaults: UserDefaults = .standard) -> DocumentScanOptions {
+        var options = DocumentScanOptions()
+        if let raw = defaults.string(forKey: CapturePreferenceKeys.scanPageSize),
+           let size = DocumentScanPageSize(rawValue: raw) {
+            options.pageSize = size
+        }
+        if defaults.object(forKey: CapturePreferenceKeys.scanJPEGQuality) != nil {
+            let value = defaults.double(forKey: CapturePreferenceKeys.scanJPEGQuality)
+            if value > 0, value <= 1 { options.jpegQuality = CGFloat(value) }
+        }
+        if defaults.object(forKey: CapturePreferenceKeys.scanRecognizesText) != nil {
+            options.recognizesText = defaults.bool(forKey: CapturePreferenceKeys.scanRecognizesText)
+        }
+        return options
+    }
+}
+
 enum DocumentScanProcessor {
-    static func process(pageImages: [Data]) async throws -> ProcessedDocumentScan {
-        // Preserve the attachment scanner's established best-effort OCR behavior:
-        // unreadable pages still belong in its PDF and must not abort staging.
-        let pageTexts = try await VisionPageTextRecognizer.recognizePageTexts(
-            in: pageImages,
-            unreadableImagePolicy: .skip,
-            automaticallyDetectsLanguage: false
-        )
-        let text = CaptureOCRMarkdownFormatter().render(pageTexts: pageTexts)
-        let pdf = try makePDF(from: pageImages)
+    static func process(
+        pageImages: [Data],
+        options: DocumentScanOptions = DocumentScanOptions()
+    ) async throws -> ProcessedDocumentScan {
+        var text = ""
+        if options.recognizesText {
+            // Preserve the attachment scanner's established best-effort OCR behavior:
+            // unreadable pages still belong in its PDF and must not abort staging.
+            let pageTexts = try await VisionPageTextRecognizer.recognizePageTexts(
+                in: pageImages,
+                unreadableImagePolicy: .skip,
+                automaticallyDetectsLanguage: false
+            )
+            text = CaptureOCRMarkdownFormatter().render(pageTexts: pageTexts)
+        }
+        let pdf = try makePDF(from: pageImages, pageSize: options.pageSize)
         return ProcessedDocumentScan(
             pageImages: pageImages,
             pdfData: pdf,
@@ -346,18 +409,28 @@ enum DocumentScanProcessor {
     }
 
     @MainActor
-    private static func makePDF(from pages: [Data]) throws -> Data {
+    static func makePDF(from pages: [Data], pageSize: DocumentScanPageSize = .letter) throws -> Data {
         let images = pages.compactMap(UIImage.init(data:))
-        let pageRect = CGRect(x: 0, y: 0, width: 612, height: 792)
-        let renderer = UIGraphicsPDFRenderer(bounds: pageRect)
+        let format = UIGraphicsPDFRendererFormat()
+        let renderer = UIGraphicsPDFRenderer(
+            bounds: CGRect(origin: .zero, size: pageSize.fixedPageSize ?? CGSize(width: 612, height: 792)),
+            format: format
+        )
         return renderer.pdfData { context in
             for image in images {
-                context.beginPage()
-                let inset = pageRect.insetBy(dx: 24, dy: 24)
-                let scale = min(inset.width / image.size.width, inset.height / image.size.height)
-                let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-                let origin = CGPoint(x: inset.midX - size.width / 2, y: inset.midY - size.height / 2)
-                image.draw(in: CGRect(origin: origin, size: size))
+                if let fixed = pageSize.fixedPageSize {
+                    let pageRect = CGRect(origin: .zero, size: fixed)
+                    context.beginPage(withBounds: pageRect, pageInfo: [:])
+                    let inset = pageRect.insetBy(dx: 24, dy: 24)
+                    let scale = min(inset.width / image.size.width, inset.height / image.size.height)
+                    let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+                    let origin = CGPoint(x: inset.midX - size.width / 2, y: inset.midY - size.height / 2)
+                    image.draw(in: CGRect(origin: origin, size: size))
+                } else {
+                    let pageRect = CGRect(origin: .zero, size: image.size)
+                    context.beginPage(withBounds: pageRect, pageInfo: [:])
+                    image.draw(in: pageRect)
+                }
             }
         }
     }
