@@ -4,22 +4,22 @@
   <meta charset="UTF-8">
   <meta name="is-agentic-site-type" content="business">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>在本地将 Mac 会议转录到 Obsidian | Vox.md</title>
-  <meta name="description" content="使用 Vox.md for Mac 将一个应用的音频和你的麦克风录制为独立音轨，在设备端转录两者，并将带说话人标签的 Markdown 笔记保存到 Obsidian。无需会议机器人或账户。">
+  <title>在 Mac 上转录会议而不上传音频 | Vox.md</title>
+  <meta name="description" content="在设备上转录 Mac 会议,无需会议机器人。比较 Vox.md、MacWhisper、Superwhisper、语音备忘录和 whisper.cpp,然后在 Obsidian 中保存一份 Markdown 笔记。">
   <link rel="canonical" href="https://vox.isolated.tech/zh-hans/blog/transcribe-meetings-mac-obsidian/">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="供语言模型使用的 Vox.md 文档">
 
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Vox.md">
-  <meta property="og:title" content="在本地将 Mac 会议转录到 Obsidian">
-  <meta property="og:description" content="使用 Vox.md for Mac 将一个应用的音频和你的麦克风录制为独立音轨，在设备端转录两者，并将带说话人标签的 Markdown 笔记保存到 Obsidian。无需会议机器人或账户。">
+  <meta property="og:title" content="在 Mac 上转录会议而不上传音频">
+  <meta property="og:description" content="在设备上转录 Mac 会议,无需会议机器人。比较 Vox.md、MacWhisper、Superwhisper、语音备忘录和 whisper.cpp,然后在 Obsidian 中保存一份 Markdown 笔记。">
   <meta property="og:url" content="https://vox.isolated.tech/zh-hans/blog/transcribe-meetings-mac-obsidian/">
   <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
   <meta property="article:published_time" content="2026-11-18">
   <meta property="article:author" content="Cody Bontecou">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="在本地将 Mac 会议转录到 Obsidian">
-  <meta name="twitter:description" content="使用 Vox.md for Mac 将一个应用的音频和你的麦克风录制为独立音轨，在设备端转录两者，并将带说话人标签的 Markdown 笔记保存到 Obsidian。无需会议机器人或账户。">
+  <meta name="twitter:title" content="在 Mac 上转录会议而不上传音频">
+  <meta name="twitter:description" content="在设备上转录 Mac 会议,无需会议机器人。比较 Vox.md、MacWhisper、Superwhisper、语音备忘录和 whisper.cpp,然后在 Obsidian 中保存一份 Markdown 笔记。">
   <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
 
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -36,11 +36,11 @@
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "在本地将 Mac 会议转录到 Obsidian",
-  "description": "使用 Vox.md for Mac 将一个应用的音频和你的麦克风录制为独立音轨，在设备端转录两者，并将带说话人标签的 Markdown 笔记保存到 Obsidian。无需会议机器人或账户。",
+  "headline": "在 Mac 上转录会议而不上传音频",
+  "description": "在设备上转录 Mac 会议,无需会议机器人。比较 Vox.md、MacWhisper、Superwhisper、语音备忘录和 whisper.cpp,然后在 Obsidian 中保存一份 Markdown 笔记。",
   "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
   "datePublished": "2026-11-18",
-  "dateModified": "2026-11-18",
+  "dateModified": "2026-12-08",
   "mainEntityOfPage": "https://vox.isolated.tech/zh-hans/blog/transcribe-meetings-mac-obsidian/",
   "author": {
     "@type": "Person",
@@ -53,7 +53,7 @@
     "url": "https://isolated.tech/"
   },
   "inLanguage": "zh-Hans",
-  "name": "在本地将 Mac 会议转录到 Obsidian | Vox.md"
+  "name": "在 Mac 上转录会议而不上传音频 | Vox.md"
 }
 </script>
 <script type="application/ld+json">
@@ -76,13 +76,13 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "在本地将 Mac 会议转录到 Obsidian",
+      "name": "在 Mac 上转录会议而不上传音频",
       "item": "https://vox.isolated.tech/zh-hans/blog/transcribe-meetings-mac-obsidian/"
     }
   ],
   "inLanguage": "zh-Hans",
-  "name": "在本地将 Mac 会议转录到 Obsidian | Vox.md",
-  "description": "使用 Vox.md for Mac 将一个应用的音频和你的麦克风录制为独立音轨，在设备端转录两者，并将带说话人标签的 Markdown 笔记保存到 Obsidian。无需会议机器人或账户。"
+  "name": "在 Mac 上转录会议而不上传音频 | Vox.md",
+  "description": "在设备上转录 Mac 会议,无需会议机器人。比较 Vox.md、MacWhisper、Superwhisper、语音备忘录和 whisper.cpp,然后在 Obsidian 中保存一份 Markdown 笔记。"
 }
 </script>
 
@@ -140,34 +140,57 @@
     <div class="container"><div class="hero-inner">
       <div>
         <div class="eyebrow">Mac · 会议 · Markdown</div>
-        <h1 class="hero-title">在本地将 Mac 会议转录到 Obsidian</h1>
-        <p class="hero-subtitle">选择通话应用，录制，停止，即可在仓库中得到一篇 Markdown 笔记。了解哪些内容留在你的 Mac 上，哪些不会。</p>
+        <h1 class="hero-title">在 Mac 上转录会议而不上传音频</h1>
+        <p class="hero-subtitle">在 Mac 上录下通话,用本地模型转录,并在你的 vault 中保存一份 Markdown 笔记。比较本地工具,并查看哪些内容会留在你的 Mac 上。</p>
       </div>
       <aside class="meta-card" aria-label="关于本指南">
         <dl>
           <div><dt>作者：</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
-          <div><dt>更新于</dt><dd><time datetime="2026-11-18">2026 年 11 月 18 日</time></dd></div>
+          <div><dt>更新于</dt><dd><time datetime="2026-12-08">2026 年 12 月 8 日</time></dd></div>
           <div><dt>需要</dt><dd>macOS 14+ · 已下载的语音模型 · 可写入的仓库文件夹</dd></div>
         </dl>
       </aside>
     </div></div>
   </header>
-  <article aria-label="在本地将 Mac 会议转录到 Obsidian">
+  <article aria-label="在 Mac 上转录会议而不上传音频">
     <div class="article-container article-body">
 <div class="answer-box" id="short-answer"><div class="label">简短回答</div>
-        <p>Mac 版 Vox.md 可以把某个应用的音频和你的麦克风分别录成两条轨道，在你的 Mac 上转写这两条轨道，并把带说话人标签的 Markdown 笔记保存到 Obsidian 库或任意文件夹。没有会议机器人，也不需要账户。从 Otter 转过来？请看 <a href="/zh-hans/compare/otter-ai-alternative/">Otter.ai 替代品</a> 对比，或 <a href="/zh-hans/compare/granola-alternative/">Granola 替代品</a> 一个。</p>
+        <p>要在 Mac 上转录会议而不上传音频,请在 Mac 上录下通话,并使用 Whisper 或 Parakeet 等本地语音模型进行转录,而不是把它发送给云端记录员。本地选项包括适用于 Mac 的 Vox.md(我们的应用)、MacWhisper、Superwhisper、Apple 语音备忘录和 whisper.cpp; <a href="#local-options">下表</a> 比较了它们各自如何听到通话中的其他人。</p>
+        <p>Vox.md 将某个应用的音频和你的麦克风录为独立的音轨,在你的 Mac 上转录两者,并将它们标记为 <code>You</code> 和 <code>Speaker 2</code>,并将 Markdown 笔记保存到你选择的文件夹中。从 Otter 转过来?请参阅 <a href="/zh-hans/compare/otter-ai-alternative/">Otter.ai 替代品</a> 对比，或 <a href="/zh-hans/compare/granola-alternative/">Granola 替代品</a> 一个。</p>
       </div>
       <p>本指南介绍一套可用的设置：从写入仓库中 <code>Meetings/</code> 的路由，到完成的笔记。步骤依据 <a href="/zh-hans/docs/#mac-meeting">Mac 会议采集文档</a> 以及应用实际发布的行为。下方显示的 Markdown 是示意示例，并非真实通话的录音。</p>
       <nav class="toc" aria-label="本指南中"><div class="toc-title">本指南中</div><ol>
+        <li><a href="#local-options">在 Mac 上转录会议的本地方式</a></li>
         <li><a href="#requirements">你需要准备什么</a></li>
         <li><a href="#prepare-route">准备会议路由</a></li>
         <li><a href="#record">录制通话</a></li>
         <li><a href="#stop-transcribe">停止、转录并投递</a></li>
         <li><a href="#recovery">如果录制中断</a></li>
         <li><a href="#consent">告知他人你正在录音</a></li>
-        <li><a href="#compare">比较会议笔记方式</a></li>
+        <li><a href="#compare">机器人记录员还是本地采集?</a></li>
+        <li><a href="#verify-local">检查音频是否留在你的 Mac 上</a></li>
         <li><a href="#limitations">长时间通话前需了解的限制</a></li>
       </ol></nav>
+
+      <h2 id="local-options">在 Mac 上转录会议的本地方式</h2>
+      <p>Vox.md 是我们自己的应用,请带着这一点阅读它那一行。其他每一行都来自该产品自己的页面,页面没有说明的地方,单元格里会注明。多数回答最含糊的一栏是工具如何听到通话中的其他人:来自应用的音频、仅来自麦克风,还是通过你自己设置的虚拟音频驱动程序。</p>
+      <p class="guide-table-hint">在小屏幕上,可左右滑动表格来比较各个工具。</p>
+      <div class="guide-comparison" role="region" aria-label="适用于 Mac 的本地会议转录工具;在小屏幕上可横向滚动" tabindex="0">
+        <table class="comparison">
+          <caption>评测日期:2026 年 12 月 8 日;购买前请查看各厂商的页面</caption>
+          <thead><tr><th scope="col">工具</th><th scope="col">它如何听到通话中的其他人</th><th scope="col">转录在哪里运行</th><th scope="col">输出</th><th scope="col">价格模式</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">适用于 Mac 的 Vox.md(我们的应用)</th><td>使用 Apple 的 ScreenCaptureKit,将所选的一个应用的音频与你的麦克风录为独立的音轨</td><td>在你的 Mac 上,使用已下载的 Whisper 或 Parakeet 模型</td><td>带说话人标签的 Markdown 笔记(<code>You</code> / <code>Speaker 2</code>)保存在你的 vault 或文件夹中</td><td>免费下载;录音需要 Vox.md Unlimited(每周或每年订阅,符合条件的账户可享 7 天免费试用)或一次性终身购买。请参阅 <a href="/zh-hans/docs/#pricing-limits">方案与价格</a></td></tr>
+            <tr><th scope="row"><a href="https://www.macwhisper.com/" target="_blank" rel="noopener">MacWhisper</a></th><td>其网站称它“records all your online meetings”,“No bots joining”,并能“capture and transcribe audio from any app on your Mac”</td><td>默认在本地运行。其 <a href="https://docs.macwhisper.com/article/52-keeping-transcriptions-private" target="_blank" rel="noopener">隐私文章</a> 将云端转录服务商(Groq、ElevenLabs、Deepgram)、DeepL 翻译和 AI 提示词(例如 OpenAI 或 Anthropic)列为会把数据发送出 Mac 的功能</td><td>导出 .txt、.md、.pdf、.html、.docx、.srt 和 .vtt 等格式</td><td>免费版加一次性 Pro 许可;该网站在评测日列出的价格为 €64。请参阅 <a href="https://www.macwhisper.com/" target="_blank" rel="noopener">www.macwhisper.com</a>。请比较 <a href="/zh-hans/compare/macwhisper-alternative/">MacWhisper 替代方案</a></td></tr>
+            <tr><th scope="row"><a href="https://superwhisper.com/offline-transcription" target="_blank" rel="noopener">Superwhisper 应用</a></th><td>其离线转录页面未说明,该页面也未提及会议或应用音频采集。请确认你的版本是否会录制应用音频</td><td>其页面称离线模型只需下载一次,之后在本地运行,音频不会通过互联网发送</td><td>厂商未说明</td><td>其页面称离线模式无需账户,并提供不会过期的免费版;其他套餐在该页面未说明。请比较 <a href="/zh-hans/compare/superwhisper-alternative/">Superwhisper 替代方案</a></td></tr>
+            <tr><th scope="row"><a href="https://support.apple.com/guide/voice-memos/view-a-transcription-of-a-recording-vm4a03609f0d/mac" target="_blank" rel="noopener">Apple 语音备忘录(macOS)</a></th><td>Apple 未说明。Apple 的指南介绍了录制和查看转录文本,但未涉及通话应用的音频</td><td>Apple 未说明</td><td>可在语音备忘录中查看、搜索和复制的转录文本</td><td>该页面未说明。Apple 表示转录并非在所有国家或地区都可用,且该处未列出最低 macOS 版本;其指南涵盖 macOS 27、Tahoe 26 和 Sequoia 15</td></tr>
+            <tr><th scope="row"><a href="https://github.com/ggml-org/whisper.cpp" target="_blank" rel="noopener">whisper.cpp</a></th><td>它不会录制通话。你需要先录下音频,例如通过虚拟音频回环驱动程序,如 <a href="https://github.com/ExistentialAudio/BlackHole" target="_blank" rel="noopener">BlackHole 驱动程序</a>,然后转录该文件</td><td>在你的机器上;其 README 描述了通过 Metal 和 Core ML 在 Apple Silicon 上进行推理</td><td>命令行工具;输出选项请参阅 README</td><td>免费且开源(MIT)。BlackHole 采用 GPL-3.0,其 README 称非 GPL-3.0 的项目需要许可</td></tr>
+            <tr><th scope="row"><a href="https://github.com/mraza007/minute" target="_blank" rel="noopener">Minute 应用</a></th><td>其 README 称,当通话在 Zoom、Teams、Slack、FaceTime、Webex、Discord 或浏览器中开始时,会出现一个小胶囊提示是否录音。该处未说明音频是如何采集的</td><td>其 README 称录音和转录在你的 Mac 上运行,不使用网络,下载或列出模型以及检查更新除外</td><td>摘要,以及搜索和提问;文件格式未说明</td><td>免费且开源(MIT);需要 macOS 11 或更高版本</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_zh_hans_f0ba2ed6ae97">用一次简短的测试通话试用 Vox.md</a></p>
+      <p>在某些情况下,另一种工具是更合适的选择。如果你只有现成的录音并想要多种导出格式,MacWhisper 列出的格式比 Vox.md 的 Markdown 笔记更多。如果你想要免费的命令行工具,并且不介意自己设置音频采集,whisper.cpp 合适。当你想把笔记放进 Obsidian 或任意 Markdown 文件夹,并带有你和对方的标签、且不需要账户时,Vox.md 更合适。此表没有说明哪个工具转录得更准确或更快。</p>
 
       <h2 id="requirements">1. 你需要准备什么</h2>
       <ul>
@@ -229,23 +252,19 @@ I’ll take the screenshots by Friday.</code></pre>
       <h2 id="consent">6. 告知他人你正在录音</h2>
       <p>录音相关法律和工作场所政策因地区和组织而异。有些要求所有人同意。请告诉其他参与者你正在录音和转录，并在开始前征得他们的同意。本文不构成法律建议；请查看适用于你的规定。</p>
 
-      <h2 id="compare">7. 比较会议笔记方式</h2>
-      <p>会议笔记工具大致分为三类。产品各不相同且不断变化，因此此表描述的是各种方式，而非具体产品。如果你在比较 Granola、Otter 或 Fireflies 等应用，请查阅各厂商自己的文档，了解音频在何处处理、笔记存储在何处。对于 Granola，我们已在 <a href="/zh-hans/compare/granola-alternative/">在 Mac 上转录的 Granola 替代品</a>.</p>
-      <p class="guide-table-hint">在小屏幕上，左右滑动表格以比较各方式。</p>
-      <div class="guide-comparison" role="region" aria-label="会议笔记方式比较；在小屏幕上可水平滚动" tabindex="0">
-        <table class="comparison">
-          <caption>一般方式，审阅于 2026 年 11 月 18 日</caption>
-          <thead><tr><th scope="col">问题</th><th scope="col">机器人记录员</th><th scope="col">无机器人的云端应用</th><th scope="col">Vox.md 本地采集</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">加入方式</th><td>机器人作为参与者加入通话</td><td>你电脑上的应用录制通话</td><td>Mac 应用录制一个应用的音频和你的麦克风</td></tr>
-            <tr><th scope="row">音频处理位置</td><td>通常在供应商的服务器上</td><td>通常在供应商的服务器上</td><td>在你的 Mac 上</td></tr>
-            <tr><th scope="row">笔记存放位置</td><td>通常在供应商的工作区中</td><td>通常在供应商的工作区中</td><td>你所选文件夹中的 Markdown 文件</td></tr>
-            <tr><th scope="row">账户</th><td>通常需要</td><td>通常需要</td><td>不需要</td></tr>
-            <tr><th scope="row">定价模式</td><td>查看供应商的价格页面</td><td>查看供应商的价格页面</td><td>按周或按年订阅（含 7 天免费试用），或一次性终身购买</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>云端工具可能提供本地应用没有的功能，例如共享工作区或跨多场会议的摘要。请根据你希望音频在哪里处理、笔记最终存放在哪里来选择。</p>
+      <h2 id="compare">7. 机器人记录员还是本地采集?</h2>
+      <p>机器人记录员会作为参与者加入通话,而云端的免机器人应用则在你的电脑上录音;两者通常都在厂商的服务器上处理音频,并把笔记保存在厂商的工作区中。请查阅各厂商自己的文档,了解音频在哪里处理、笔记存放在哪里。对于 Granola,我们在以下文章中做了这件事: <a href="/zh-hans/compare/granola-alternative/">在 Mac 上转录的 Granola 替代品</a>,关于 Otter 请参阅 <a href="/zh-hans/compare/otter-ai-alternative/">Otter.ai 替代品</a>。本地采集将录音和转录保留在你的 Mac 上,并把纯文件写入你选择的文件夹。云端工具可能提供本地应用没有的功能,例如共享工作区或跨多场会议的摘要,因此请根据你希望在哪里处理音频、希望笔记最终存放在哪里来选择。 <a href="#local-options">按工具命名的对照表</a> 比较了本地方案。</p>
+
+      <h2 id="verify-local">检查音频是否留在你的 Mac 上</h2>
+      <p>这条建议适用于表中的任何工具,而不只是 Vox.md。</p>
+      <ol>
+        <li><strong>先下载模型。</strong> 本地转录需要在录音前将语音模型存放在磁盘上。</li>
+        <li><strong>选择本地模型,而不是云端服务商。</strong> 有些应用两者都提供;请选择在 Mac 上运行的那一个。</li>
+        <li><strong>关闭 Wi-Fi,进行一次 1 分钟的测试通话。</strong> 与同意录音的同事一起录制并转录一段简短通话。如果转录文本仍然出现,说明转录不需要网络。</li>
+        <li><strong>关闭云端 AI 和翻译功能</strong> ,无论你使用哪个应用。即使转录在本地进行,这些功能也可能把文本或音频发送出 Mac。</li>
+        <li><strong>检查目标文件夹是否会同步。</strong> 位于 iCloud Drive 或 Obsidian Sync 中的 vault 或文件夹,会把完成的笔记复制到该服务。</li>
+      </ol>
+      <p>关于 Vox.md 有哪些内容会离开 Mac,请参阅 <a href="/zh-hans/privacy#third-party-services">隐私政策</a>.</p>
 
       <h2 id="limitations">8. 长时间通话前需了解的限制</h2>
       <ul>

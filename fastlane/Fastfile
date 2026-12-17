@@ -17,6 +17,46 @@ def app_version
   versions.first
 end
 
+# Owner rule: every new App Store version gets a 7-day phased release, turned
+# on when the version is submitted and never after approval. Set
+# SKIP_PHASED_RELEASE=1 only for an urgent fix the owner chose to release to
+# everyone at once. The isobot release train does the same for its submissions.
+ASC_APP_ID = "6758967337"
+
+def skip_phased_release?
+  ENV["SKIP_PHASED_RELEASE"].to_s == "1"
+end
+
+def asc_json(*args)
+  require "open3"
+  require "json"
+  out, err, status = Open3.capture3("asc", *args, "--output", "json")
+  UI.user_error!("asc #{args.join(' ')} failed: #{err.strip}") unless status.success?
+  JSON.parse(out)
+end
+
+# Creates the phased release if it is missing, then checks that
+# `asc versions phased-release view` returns a real record (a non-empty id).
+# `asc status` reporting phasedRelease.configured is not enough: it has said
+# true while no phased release existed.
+def ensure_phased_release!(version_string, platform: "IOS")
+  versions = asc_json("versions", "list", "--app", ASC_APP_ID, "--platform", platform, "--version", version_string)["data"] || []
+  UI.user_error!("No #{platform} App Store version #{version_string} found") if versions.empty?
+  version_id = versions.first["id"]
+  view = lambda do
+    record = asc_json("versions", "phased-release", "view", "--version-id", version_id)["data"] rescue nil
+    record && record["id"].to_s != "" ? record : nil
+  end
+  record = view.call
+  unless record
+    UI.message("Creating the 7-day phased release for #{platform} #{version_string} (#{version_id})")
+    asc_json("versions", "phased-release", "create", "--version-id", version_id)
+    record = view.call
+  end
+  UI.user_error!("Phased release for #{platform} #{version_string} (#{version_id}) is missing after create") unless record
+  UI.success("Phased release #{record['id']} is #{record.dig('attributes', 'phasedReleaseState')} for #{platform} #{version_string}")
+end
+
 def connect_api_key
   app_store_connect_api_key(
     key_id: API_KEY_ID,
@@ -108,7 +148,7 @@ platform :ios do
     )
   end
 
-  desc "Submit for review (uploads metadata + screenshots first)"
+  desc "Submit for review with a 7-day phased release (SKIP_PHASED_RELEASE=1 for an urgent fix)"
   lane :submit do
     api_key = connect_api_key
     deliver(
@@ -121,6 +161,7 @@ platform :ios do
       precheck_include_in_app_purchases: false,
       submit_for_review: true,
       automatic_release: true,
+      phased_release: !skip_phased_release?,
       force: true,
       platform: "ios",
       submission_information: {
@@ -128,6 +169,11 @@ platform :ios do
         export_compliance_uses_encryption: false
       }
     )
+    if skip_phased_release?
+      UI.important("SKIP_PHASED_RELEASE=1: #{app_version} releases to everyone once approved")
+    else
+      ensure_phased_release!(app_version)
+    end
   end
 end
 

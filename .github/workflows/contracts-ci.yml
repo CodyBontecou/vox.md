@@ -20,24 +20,10 @@ on:
       - 'docs/validation/**'
       - 'scripts/test-project-contracts.sh'
       - 'scripts/validate-android-wear-m0.py'
+  # No `paths:` on pull_request: a required check from a workflow that never
+  # starts would block the merge forever. The `changes` job filters instead,
+  # and `contracts-gate` always reports.
   pull_request:
-    paths:
-      - '.github/workflows/contracts-ci.yml'
-      - 'docs/featureset/**'
-      - 'Packages/contracts/**'
-      - 'Packages/VoxboardShared/Tests/Fixtures/Contracts/**'
-      - 'Packages/vox-core-rust/tests/resources/contracts/**'
-      - 'apps/android/**'
-      - 'toolchains/**'
-      - 'docs/android-wear-shared-core-implementation-plan.md'
-      - 'docs/architecture/adr-*.md'
-      - 'docs/architecture/android-wear-m1-decisions.md'
-      - 'docs/architecture/android-wear-m0-capabilities.json'
-      - 'docs/architecture/android-wear-m3-scope-and-entry-audit.md'
-      - 'docs/architecture/android-wear-toolchain-baseline.md'
-      - 'docs/validation/**'
-      - 'scripts/test-project-contracts.sh'
-      - 'scripts/validate-android-wear-m0.py'
   workflow_dispatch:
 
 permissions:
@@ -45,10 +31,46 @@ permissions:
 
 concurrency:
   group: contracts-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Superseded PR pushes are cancelled; every push to main keeps its own run.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      contracts: ${{ steps.filter.outputs.contracts }}
+    steps:
+      - name: Detect contract-relevant changes
+        id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            contracts:
+              - '.github/workflows/contracts-ci.yml'
+              - 'docs/featureset/**'
+              - 'Packages/contracts/**'
+              - 'Packages/VoxboardShared/Tests/Fixtures/Contracts/**'
+              - 'Packages/vox-core-rust/tests/resources/contracts/**'
+              - 'apps/android/**'
+              - 'toolchains/**'
+              - 'docs/android-wear-shared-core-implementation-plan.md'
+              - 'docs/architecture/adr-*.md'
+              - 'docs/architecture/android-wear-m1-decisions.md'
+              - 'docs/architecture/android-wear-m0-capabilities.json'
+              - 'docs/architecture/android-wear-m3-scope-and-entry-audit.md'
+              - 'docs/architecture/android-wear-toolchain-baseline.md'
+              - 'docs/validation/**'
+              - 'scripts/test-project-contracts.sh'
+              - 'scripts/validate-android-wear-m0.py'
+
   featureset-baseline:
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.contracts == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -57,6 +79,8 @@ jobs:
       - name: Validate featureset inventories and registry coverage
         run: python3 docs/featureset/scripts/check_inventory.py
   portable-contracts:
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.contracts == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -82,3 +106,18 @@ jobs:
           python3 Packages/contracts/scripts/validate.py --regenerate-manifest
           scan > "$RUNNER_TEMP/contracts-after.sha256"
           diff -u "$RUNNER_TEMP/contracts-before.sha256" "$RUNNER_TEMP/contracts-after.sha256"
+
+  # The single required check for this workflow. It always reports, so
+  # branch protection can require it even when the jobs above are skipped.
+  contracts-gate:
+    needs: [changes, featureset-baseline, portable-contracts]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail if any contracts job failed or was cancelled
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e 'all(.[]; .result == "success" or .result == "skipped")' > /dev/null

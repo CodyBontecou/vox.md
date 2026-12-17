@@ -1,0 +1,37 @@
+name: Shared Rust core portable checks
+
+# Format, test, lint, binding drift and MSRV for Packages/vox-core-rust.
+# Called by core-rust-ci.yml (main, nightly, manual) and core-rust-pr.yml
+# (pull requests), so both run exactly the same steps.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  portable-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master 2026-08-05 (no version tags)
+        with:
+          toolchain: 1.97.1
+          components: rustfmt, clippy
+      - name: Validate exact toolchain governance
+        run: python3 Packages/contracts/scripts/validate_toolchain.py
+      - name: Format, test, lint, and binding drift
+        working-directory: Packages/vox-core-rust
+        run: |
+          cargo fmt --all -- --check
+          cargo test --workspace --locked
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          ./scripts/check-bindings.sh
+      - name: MSRV 1.87.0
+        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master 2026-08-05 (no version tags)
+        with:
+          toolchain: 1.87.0
+      - name: Test runtime crates at MSRV
+        working-directory: Packages/vox-core-rust
+        run: cargo +1.87.0 test --locked -p vox-core -p vox-core-uniffi

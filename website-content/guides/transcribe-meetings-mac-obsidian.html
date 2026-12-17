@@ -1,28 +1,51 @@
 <!--{
   "slug": "transcribe-meetings-mac-obsidian",
-  "title": "Transcribe Mac meetings locally into Obsidian",
-  "description": "Record one app’s audio and your microphone as separate tracks with Vox.md for Mac, transcribe both on device, and save a speaker-labelled Markdown note to Obsidian. No meeting bot or account.",
-  "subtitle": "Pick the call app, record, stop, and get a Markdown note in your vault. Know what stays on your Mac and what does not.",
+  "title": "Transcribe Mac meetings without uploading the audio",
+  "description": "Transcribe Mac meetings on device with no meeting bot. Compare Vox.md, MacWhisper, Superwhisper, Voice Memos and whisper.cpp, then save a Markdown note in Obsidian.",
+  "subtitle": "Record the call on your Mac, transcribe it with a local model, and keep a Markdown note in your vault. Compare local tools and check what stays on your Mac.",
   "eyebrow": "Mac · Meetings · Markdown",
   "requirements": "macOS 14+ · downloaded speech model · writable vault folder",
   "published": "2026-11-18",
-  "modified": "2026-11-18",
+  "modified": "2026-12-08",
   "image": "/screenshots/00-capture-light.png"
 }-->
 <div class="answer-box" id="short-answer"><div class="label">The short answer</div>
-        <p>Vox.md for Mac can record one app’s audio and your microphone as separate tracks, transcribe both on your Mac, and save a speaker-labelled Markdown note to an Obsidian vault or any folder. There’s no meeting bot and no account. Coming from Otter? See the <a href="../../compare/otter-ai-alternative/">Otter.ai alternative</a> comparison, or the <a href="../../compare/granola-alternative/">Granola alternative</a> one.</p>
+        <p>To transcribe a meeting on your Mac without uploading the audio, record the call on the Mac and transcribe it with a local speech model such as Whisper or Parakeet instead of sending it to a cloud notetaker. Local options include Vox.md for Mac (our app), MacWhisper, Superwhisper, Apple Voice Memos and whisper.cpp; <a href="#local-options">the table below</a> compares how each one hears the other people on the call.</p>
+        <p>Vox.md records one app’s audio and your microphone as separate tracks, transcribes both on your Mac, labels them <code>You</code> and <code>Speaker 2</code>, and saves a Markdown note in a folder you choose. Coming from Otter? See the <a href="../../compare/otter-ai-alternative/">Otter.ai alternative</a> comparison, or the <a href="../../compare/granola-alternative/">Granola alternative</a> one.</p>
       </div>
       <p>This guide walks through one working setup, from a Route that writes to <code>Meetings/</code> in your vault to a finished note. The steps follow the <a href="../../docs/#mac-meeting">Mac meeting capture documentation</a> and the app’s shipped behavior. The Markdown shown below is an illustrative example, not a recording of a real call.</p>
       <nav class="toc" aria-label="In this guide"><div class="toc-title">In this guide</div><ol>
+        <li><a href="#local-options">Local ways to transcribe a meeting on a Mac</a></li>
         <li><a href="#requirements">What you need</a></li>
         <li><a href="#prepare-route">Prepare a meeting Route</a></li>
         <li><a href="#record">Record the call</a></li>
         <li><a href="#stop-transcribe">Stop, transcribe and deliver</a></li>
         <li><a href="#recovery">If the recording is interrupted</a></li>
         <li><a href="#consent">Tell people you are recording</a></li>
-        <li><a href="#compare">Compare meeting note approaches</a></li>
+        <li><a href="#compare">Bot notetaker or local capture?</a></li>
+        <li><a href="#verify-local">Check that the audio stays on your Mac</a></li>
         <li><a href="#limitations">Limits to know before a long call</a></li>
       </ol></nav>
+
+      <h2 id="local-options">Local ways to transcribe a meeting on a Mac</h2>
+      <p>Vox.md is our app, so read its row with that in mind. Every other row comes from that product’s own page, and where a page does not say something, the cell says so. The column most answers get vague is how the tool hears the other people on the call: from the app’s audio, from the microphone only, or through a virtual audio driver you set up yourself.</p>
+      <p class="guide-table-hint">On a small screen, swipe the table sideways to compare the tools.</p>
+      <div class="guide-comparison" role="region" aria-label="Local meeting transcription tools for Mac; scroll horizontally on small screens" tabindex="0">
+        <table class="comparison">
+          <caption>Reviewed December 8, 2026; check each vendor’s page before you buy</caption>
+          <thead><tr><th scope="col">Tool</th><th scope="col">How it hears the other people on the call</th><th scope="col">Where transcription runs</th><th scope="col">Output</th><th scope="col">Price model</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Vox.md for Mac (our app)</th><td>Records one chosen app’s audio plus your microphone as separate tracks, using Apple’s ScreenCaptureKit</td><td>On your Mac, with a downloaded Whisper or Parakeet model</td><td>Speaker-labelled Markdown note (<code>You</code> / <code>Speaker 2</code>) in your vault or folder</td><td>Free download; recording needs Vox.md Unlimited, a weekly or yearly subscription with a 7-day free trial for eligible accounts, or a lifetime purchase. See <a href="../../docs/#pricing-limits">plans and pricing</a></td></tr>
+            <tr><th scope="row"><a href="https://www.macwhisper.com/" target="_blank" rel="noopener">MacWhisper</a></th><td>Its site says it “records all your online meetings” with “No bots joining” and can “capture and transcribe audio from any app on your Mac”</td><td>Local by default. Its <a href="https://docs.macwhisper.com/article/52-keeping-transcriptions-private" target="_blank" rel="noopener">privacy article</a> lists cloud transcription providers (Groq, ElevenLabs, Deepgram), DeepL translation and AI prompts (for example OpenAI or Anthropic) as features that send data off the Mac</td><td>Exports .txt, .md, .pdf, .html, .docx, .srt and .vtt, among others</td><td>Free tier plus a one-time Pro licence; the site listed €64 on the review date. See <a href="https://www.macwhisper.com/" target="_blank" rel="noopener">macwhisper.com</a>. Compare in <a href="../../compare/macwhisper-alternative/">MacWhisper alternative</a></td></tr>
+            <tr><th scope="row"><a href="https://superwhisper.com/offline-transcription" target="_blank" rel="noopener">Superwhisper app</a></th><td>Not stated on its offline transcription page, which doesn’t mention meeting or app audio capture. Check whether your version records app audio</td><td>Its page says offline models download once, then run locally, and audio isn’t sent over the internet</td><td>Not stated by the vendor</td><td>Its page says offline mode needs no account and has a free tier that doesn’t expire; other plans are not stated there. Compare in <a href="../../compare/superwhisper-alternative/">Superwhisper alternative</a></td></tr>
+            <tr><th scope="row"><a href="https://support.apple.com/guide/voice-memos/view-a-transcription-of-a-recording-vm4a03609f0d/mac" target="_blank" rel="noopener">Apple Voice Memos (macOS)</a></th><td>Not stated by Apple. Apple’s guide describes recording and viewing a transcription but doesn’t address call app audio</td><td>Not stated by Apple</td><td>Transcript you can view, search and copy in Voice Memos</td><td>Not stated on that page. Apple says transcription isn’t available in all countries or regions and lists no minimum macOS version there; its guide covers macOS 27, Tahoe 26 and Sequoia 15</td></tr>
+            <tr><th scope="row"><a href="https://github.com/ggml-org/whisper.cpp" target="_blank" rel="noopener">whisper.cpp</a></th><td>It doesn’t record calls. You record the audio first, for example through a virtual audio loopback driver such as <a href="https://github.com/ExistentialAudio/BlackHole" target="_blank" rel="noopener">BlackHole driver</a>, then transcribe the file</td><td>On your machine; the README describes inference on Apple Silicon through Metal and Core ML</td><td>Command-line tool; see the README for output options</td><td>Free and open source (MIT). BlackHole is GPL-3.0 and its README says non-GPL-3.0 projects need a licence</td></tr>
+            <tr><th scope="row"><a href="https://github.com/mraza007/minute" target="_blank" rel="noopener">Minute app</a></th><td>Its README says a small pill offers to record when a call starts in Zoom, Teams, Slack, FaceTime, Webex, Discord or a browser. How the audio is captured is not stated there</td><td>Its README says recording and transcription run on your Mac and don’t use the network, except to download or list models and check for updates</td><td>A summary, plus search and Ask; file format not stated</td><td>Free and open source (MIT); needs macOS 11 or later</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener">Try Vox.md on a short test call</a></p>
+      <p>Another tool is the better pick in some cases. If you only have existing recordings and want many export formats, MacWhisper lists more formats than Vox.md’s Markdown note. If you want a free command-line tool and don’t mind setting up audio capture yourself, whisper.cpp fits. Vox.md is the better fit when you want the note in Obsidian or any Markdown folder with you and the other side labelled, and no account. This table says nothing about which tool transcribes more accurately or faster.</p>
 
       <h2 id="requirements">1. What you need</h2>
       <ul>
@@ -84,23 +107,19 @@ I’ll take the screenshots by Friday.</code></pre>
       <h2 id="consent">6. Tell people you are recording</h2>
       <p>Recording laws and workplace policies differ by place and organization. Some require everyone’s consent. Tell the other participants that you are recording and transcribing, and get their consent before you start. This is not legal advice; check the rules that apply to you.</p>
 
-      <h2 id="compare">7. Compare meeting note approaches</h2>
-      <p>Meeting note tools roughly fall into three groups. Products differ and change, so this table describes the approaches, not specific products. If you are comparing apps such as Granola, Otter or Fireflies, check each vendor’s own documentation for where audio is processed and where notes are stored. For Granola, we did that in <a href="../../compare/granola-alternative/">Granola alternative that transcribes on your Mac</a>.</p>
-      <p class="guide-table-hint">On a small screen, swipe the table sideways to compare the approaches.</p>
-      <div class="guide-comparison" role="region" aria-label="Meeting note approach comparison; scroll horizontally on small screens" tabindex="0">
-        <table class="comparison">
-          <caption>General approaches, reviewed November 18, 2026</caption>
-          <thead><tr><th scope="col">Question</th><th scope="col">Bot notetaker</th><th scope="col">Cloud bot-free app</th><th scope="col">Vox.md local capture</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">How it joins</th><td>A bot joins the call as a participant</td><td>An app on your computer records the call</td><td>The Mac app records one app’s audio and your microphone</td></tr>
-            <tr><th scope="row">Where audio is processed</td><td>Usually on the vendor’s servers</td><td>Usually on the vendor’s servers</td><td>On your Mac</td></tr>
-            <tr><th scope="row">Where notes live</td><td>Usually in the vendor’s workspace</td><td>Usually in the vendor’s workspace</td><td>Markdown files in a folder you choose</td></tr>
-            <tr><th scope="row">Account</th><td>Usually required</td><td>Usually required</td><td>Not required</td></tr>
-            <tr><th scope="row">Pricing model</td><td>Check the vendor’s pricing page</td><td>Check the vendor’s pricing page</td><td>Weekly or yearly subscription with a 7-day free trial, or a one-time lifetime purchase</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>Cloud tools can offer features a local app does not, such as shared workspaces or summaries across many meetings. Choose based on where you want the audio processed and where you want the notes to end up.</p>
+      <h2 id="compare">7. Bot notetaker or local capture?</h2>
+      <p>Bot notetakers join the call as a participant, and cloud bot-free apps record on your computer; both usually process audio on the vendor’s servers and keep notes in the vendor’s workspace. Check each vendor’s own documentation for where audio is processed and where notes are stored. For Granola, we did that in <a href="../../compare/granola-alternative/">Granola alternative that transcribes on your Mac</a>, and for Otter see the <a href="../../compare/otter-ai-alternative/">Otter.ai alternative</a>. Local capture keeps recording and transcription on your Mac and writes plain files to a folder you choose. Cloud tools can offer features a local app does not, such as shared workspaces or summaries across many meetings, so choose based on where you want the audio processed and where you want the notes to end up. The <a href="#local-options">named-tool table</a> compares local options.</p>
+
+      <h2 id="verify-local">Check that the audio stays on your Mac</h2>
+      <p>This advice applies to any tool in the table, not just Vox.md.</p>
+      <ol>
+        <li><strong>Download the model first.</strong> Local transcription needs the speech model on disk before you record.</li>
+        <li><strong>Choose a local model, not a cloud provider.</strong> Some apps offer both; pick the one that runs on the Mac.</li>
+        <li><strong>Run a 1-minute test call with Wi-Fi off.</strong> Record and transcribe a short call with a colleague who agreed to it. If the transcript still appears, transcription did not need the network.</li>
+        <li><strong>Turn off cloud AI and translation features</strong> in whatever app you use. Those can send text or audio off the Mac even when transcription is local.</li>
+        <li><strong>Check whether the destination folder syncs.</strong> A vault or folder in iCloud Drive or Obsidian Sync copies the finished note to that service.</li>
+      </ol>
+      <p>For Vox.md, what leaves the Mac is described in the <a href="../../privacy.html#third-party-services">privacy policy</a>.</p>
 
       <h2 id="limitations">8. Limits to know before a long call</h2>
       <ul>
