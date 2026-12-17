@@ -436,8 +436,11 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
     @objc private func scrubEnded() {
         isScrubbing = false
         guard duration > 0 else { return }
-        player?.seek(to: CMTime(seconds: Double(slider.value) * duration, preferredTimescale: 600))
-        refresh()
+        // Refresh once the seek lands: while paused no time observer fires,
+        // and reading the time now would snap the scrubber back.
+        player?.seek(to: CMTime(seconds: Double(slider.value) * duration, preferredTimescale: 600)) { [weak self] _ in
+            Task { @MainActor in self?.refresh() }
+        }
     }
 
     override func layoutSubviews() {
