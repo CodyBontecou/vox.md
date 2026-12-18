@@ -1,0 +1,182 @@
+# Audio card scrolled off screen and back (#385): scrolling the card away and back, while it plays, leaves the app alive and the card controllable.
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
+#   `-VoxAdaptiveSeedDemo` creates the in-app "Vox Notes" demo vault;
+#   `-VoxDebugSeedSpokenNote` writes and opens "Spoken memo.md": a long
+#   transcript above a 60 s tone recording (Spoken memo.wav), so the card is
+#   at the bottom of a scrolling note. Thumb rail off.
+# The microphone permission is granted by the test (settings-permissions).
+# Side effects: rewrites Spoken memo.md and its .wav in the demo vault; plays a tone.
+version: 2
+requires:
+  platform: ios
+steps:
+  # Grant the microphone before the first launch: a prompt raised at launch
+  # stays on screen over the note and a later grant does not dismiss it.
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedSpokenNote
+          - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: quick_capture_text
+      timeoutMs: 25000
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.7
+      toX: 0.5
+      toY: 0.2
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.7
+      toX: 0.5
+      toY: 0.2
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.7
+      toX: 0.5
+      toY: 0.2
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.7
+      toX: 0.5
+      toY: 0.2
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.7
+      toX: 0.5
+      toY: 0.2
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.7
+      toX: 0.5
+      toY: 0.2
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.7
+      toX: 0.5
+      toY: 0.2
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: "Play Spoken memo.wav"
+      timeoutMs: 25000
+  - tap: { id: markdown_audio_embed_play }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: "Pause Spoken memo.wav"
+      timeoutMs: 8000
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.25
+      toX: 0.5
+      toY: 0.8
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.25
+      toX: 0.5
+      toY: 0.8
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.25
+      toX: 0.5
+      toY: 0.8
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.25
+      toX: 0.5
+      toY: 0.8
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: markdown_audio_embed_play
+      timeoutMs: 5000
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.7
+      toX: 0.5
+      toY: 0.2
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.7
+      toX: 0.5
+      toY: 0.2
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.7
+      toX: 0.5
+      toY: 0.2
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.7
+      toX: 0.5
+      toY: 0.2
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.7
+      toX: 0.5
+      toY: 0.2
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.7
+      toX: 0.5
+      toY: 0.2
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.7
+      toX: 0.5
+      toY: 0.2
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: "Spoken memo.wav"
+      textMatch: contains
+      timeoutMs: 8000
+  - tap: { id: markdown_audio_embed_play }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: "Play Spoken memo.wav"
+      timeoutMs: 8000

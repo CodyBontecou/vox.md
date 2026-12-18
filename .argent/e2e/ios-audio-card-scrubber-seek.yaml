@@ -1,0 +1,54 @@
+# Audio card scrubber (#385): dragging the scrubber seeks and the time label follows.
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
+#   `-VoxAdaptiveSeedDemo` creates the in-app "Vox Notes" demo vault;
+#   `-VoxDebugSeedNoteRecording` writes and opens "Voice memo.md" with a 60 s
+#   tone (Voice memo.wav) embedded. Thumb rail off (classic bar).
+# The microphone permission is granted by the test (settings-permissions).
+# Side effects: rewrites Voice memo.md and its .wav in the demo vault; plays a tone.
+version: 2
+requires:
+  platform: ios
+steps:
+  # Grant the microphone before the first launch: a prompt raised at launch
+  # stays on screen over the note and a later grant does not dismiss it.
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedNoteRecording
+          - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_time
+      expectedText: "0:00 / 1:00"
+      textMatch: contains
+      timeoutMs: 25000
+  - tool: gesture-custom
+    args:
+      interpolate: 40
+      events:
+        # Start on the thumb (a UISlider only tracks a drag that begins on it).
+        - { type: Down, x: 0.205, y: 0.4565 }
+        - { type: Move, x: 0.6, y: 0.4565, delayMs: 600 }
+        - { type: Up, x: 0.6, y: 0.4565, delayMs: 600 }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_time
+      expectedText: "0:3"
+      textMatch: contains
+      timeoutMs: 5000
