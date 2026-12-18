@@ -11,8 +11,13 @@
 # `launch:` cannot pass intent extras, so the link is setup, not navigation. Play itself is not
 # driven: the story's purchase callback only marks the screen as waiting for Google Play.
 # Side effects: none; nothing is bought and no data is written.
-# The follow-up claim, that the post-purchase and launch notice offers Cancel subscription, is
-# android-lifetime-owner-cancel-notice.
+# Second half: the debug-only story 30-subscriber-buys-lifetime-endpoint-down confirms the
+# purchase the way PlayBilling does, then the app's real cancel request goes to a refused local
+# port (endpoint unreachable). The warning shows first; after Buy Lifetime the "You own Lifetime.
+# Cancel your subscription" prompt appears with a Cancel subscription button, the prompt says
+# Lifetime access is active and only Lifetime is listed; the button leaves
+# Vox.md for Google Play's subscription page. Real Play billing is never driven.
+# The launch notice is covered by android-lifetime-owner-cancel-notice.
 version: 2
 requires:
   platform: android
@@ -41,3 +46,29 @@ steps:
   - tap: { text: Buy Lifetime }
   - await: { hidden: { text: Cancel your subscription too }, timeout: 5000 }
   - await: { text: { in: { id: paywall-purchase }, contains: Waiting for Google Play }, timeout: 5000 }
+  - echo: "Setup, not navigation: a fixture Yearly subscriber whose cancel endpoint is unreachable"
+  - tool: open-url
+    args:
+      url: md.vox.android://story?name=30-subscriber-buys-lifetime-endpoint-down&dark=false
+  - await: { visible: { id: plan-lifetime }, timeout: 20000 }
+  - await: { idle: true }
+  - await: { hidden: { text: You own Lifetime. Cancel your subscription }, timeout: 3000 }
+  - tap: { id: plan-lifetime }
+  - await: { text: { in: { id: paywall-purchase }, contains: Unlock for } }
+  - tap: { id: paywall-purchase }
+  - echo: The warning comes first, before any purchase
+  - await: { visible: { text: Cancel your subscription too }, timeout: 5000 }
+  - await: { hidden: { text: You own Lifetime. Cancel your subscription }, timeout: 3000 }
+  - tap: { text: Buy Lifetime }
+  - echo: The cancel request fails, so the in-app prompt appears with the Cancel subscription button
+  - await: { hidden: { text: Cancel your subscription too }, timeout: 5000 }
+  - await: { visible: { text: You own Lifetime. Cancel your subscription }, timeout: 30000 }
+  - await: { visible: { text: Cancel subscription }, timeout: 5000 }
+  - await: { visible: { text: Not now }, timeout: 5000 }
+  - echo: Lifetime access is active either way, and only Lifetime is listed
+  - await: { visible: { text: "Your Lifetime access is active, but your subscription will keep renewing and charging you until you cancel it in Google Play." }, timeout: 5000 }
+  - await: { hidden: { id: plan-weekly }, timeout: 3000 }
+  - await: { hidden: { id: plan-yearly }, timeout: 3000 }
+  - echo: Cancel subscription leaves Vox.md for Google Play's subscription page
+  - tap: { text: Cancel subscription }
+  - await: { hidden: { id: plan-lifetime }, timeout: 10000 }

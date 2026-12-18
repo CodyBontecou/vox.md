@@ -7,6 +7,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -89,6 +92,7 @@ class VisualStoryActivity : AppCompatActivity() {
         const val STORY_PAYWALL_SUBSCRIBER = "27-paywall-subscriber"
         const val STORY_LIFETIME_RENEWING = "28-lifetime-renewing-subscription"
         const val STORY_LIFETIME_CLEAN = "29-lifetime-no-subscription"
+        const val STORY_SUBSCRIBER_BUYS_LIFETIME = "30-subscriber-buys-lifetime-endpoint-down"
     }
 }
 
@@ -177,6 +181,7 @@ internal fun VisualParityStory(story: String) {
             initialPage = 1,
         )
         VisualStoryActivity.STORY_PAYWALL_SUBSCRIBER -> SubscriberPaywallStory()
+        VisualStoryActivity.STORY_SUBSCRIBER_BUYS_LIFETIME -> SubscriberBuysLifetimeStory()
         VisualStoryActivity.STORY_LIFETIME_RENEWING -> LifetimeOwnerStory(renewing = true)
         VisualStoryActivity.STORY_LIFETIME_CLEAN -> LifetimeOwnerStory(renewing = false)
         else -> if (
@@ -408,6 +413,64 @@ internal fun SubscriberPaywallStory() {
         restore = {},
         initialPage = 2,
         nowEpochMillis = 1_793_620_800_000L,
+    )
+}
+
+/**
+ * A Yearly subscriber who buys Lifetime while the cancel endpoint is unreachable. Play is not
+ * involved: confirming the purchase marks Lifetime as bought, then the app's real request goes to
+ * a refused local port (no response), and the real fallback state decides whether the prompt shows.
+ */
+@androidx.compose.runtime.Composable
+internal fun SubscriberBuysLifetimeStory() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val subscriber = BillingUiState(
+        connectionPhase = BillingConnectionPhase.READY,
+        entitlement = VoxEntitlement.UNLIMITED,
+        plans = storyPlans,
+        productAvailable = true,
+        hasActiveSubscription = true,
+        activeSubscriptionProductID = VoxPlayCatalog.YEARLY_PRODUCT_ID,
+        renewingSubscriptionProductID = VoxPlayCatalog.YEARLY_PRODUCT_ID,
+    )
+    var state by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(subscriber) }
+    UpgradeScreen(
+        billingState = state,
+        stats = ActivityStats(
+            recordingCount = 4, captureCount = 9, recordedDurationMillis = 12 * 60_000L,
+            attachmentCount = 3, lastSevenDays = emptyList(), captureSources = mapOf("app" to 9),
+        ),
+        transcriptionUsage = TranscriptionUsageState(usedMillis = 13 * 60_000L),
+        navigateBack = {},
+        purchase = {
+            // What PlayBilling does when Lifetime is bought over a renewing subscription.
+            state = state.copy(
+                ownsLifetime = true,
+                lifetimeCancelPromptPending = true,
+                lifetimeAutoCancelInFlight = true,
+            )
+            scope.launch {
+                val status = withContext(Dispatchers.IO) {
+                    LifetimeAutoCancelNetwork.post(
+                        "http://127.0.0.1:9/v1/play-lifetime-cancel",
+                        LifetimeAutoCancelNetwork.requestBody("md.vox.android", "story-subscription-token", "story-lifetime-token"),
+                    )
+                }
+                state = state.afterLifetimeAutoCancel(LifetimeAutoCancelNetwork.succeeded(status))
+            }
+        },
+        restore = {},
+        initialPage = 2,
+        nowEpochMillis = 1_793_620_800_000L,
+    )
+    LifetimeCancelNoticeHost(
+        billingState = state,
+        noticeSeen = true, // the launch notice was already shown; only the post-purchase prompt can appear
+        cancelSubscription = {
+            context.findActivity()?.let { openPlaySubscriptionCenter(it, state.subscriptionToCancelProductID()) }
+        },
+        dismiss = { state = state.copy(lifetimeCancelPromptPending = false) },
     )
 }
 

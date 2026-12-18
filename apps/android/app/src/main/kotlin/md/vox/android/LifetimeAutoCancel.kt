@@ -30,24 +30,25 @@ internal object LifetimeAutoCancelNetwork : LifetimeSubscriptionCanceller {
     /** Only a 200 means renewal is stopped; anything else keeps the fallback prompt. */
     fun succeeded(status: Int?): Boolean = status == 200
 
-    override fun cancelRenewal(packageName: String, subscriptionToken: String, lifetimeToken: String): Boolean = succeeded(
-        runCatching {
-            val connection = URL(CANCEL_URL).openConnection() as HttpURLConnection
-            try {
-                connection.requestMethod = "POST"
-                connection.connectTimeout = TIMEOUT_MILLIS
-                connection.readTimeout = TIMEOUT_MILLIS
-                connection.useCaches = false
-                connection.doOutput = true
-                connection.setRequestProperty("Content-Type", "application/json")
-                val body = requestBody(packageName, subscriptionToken, lifetimeToken)
-                connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
-                connection.responseCode
-            } finally {
-                connection.disconnect()
-            }
-        }.getOrNull(),
-    )
+    override fun cancelRenewal(packageName: String, subscriptionToken: String, lifetimeToken: String): Boolean =
+        succeeded(post(CANCEL_URL, requestBody(packageName, subscriptionToken, lifetimeToken)))
+
+    /** The HTTP status, or null when no response arrived (offline, refused, timed out). */
+    fun post(url: String, body: String): Int? = runCatching {
+        val connection = URL(url).openConnection() as HttpURLConnection
+        try {
+            connection.requestMethod = "POST"
+            connection.connectTimeout = TIMEOUT_MILLIS
+            connection.readTimeout = TIMEOUT_MILLIS
+            connection.useCaches = false
+            connection.doOutput = true
+            connection.setRequestProperty("Content-Type", "application/json")
+            connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            connection.responseCode
+        } finally {
+            connection.disconnect()
+        }
+    }.getOrNull()
 }
 
 /** What the screen should show once the automatic cancel call has finished. */
