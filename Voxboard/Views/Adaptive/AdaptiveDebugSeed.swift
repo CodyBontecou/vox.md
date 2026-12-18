@@ -74,6 +74,9 @@ enum AdaptiveDebugSeed {
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedUnconfiguredRoute") {
             seedUnconfiguredRoute(viewModel: viewModel)
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedManyRoutes") {
+            seedManyRoutes(viewModel: viewModel)
+        }
         if ProcessInfo.processInfo.arguments.contains("-VoxAdaptiveSeedLibrary") {
             await seedLibrary(viewModel: viewModel)
         }
@@ -275,6 +278,35 @@ enum AdaptiveDebugSeed {
             viewModel.refreshVoxProfiles()
         }
         if let route = viewModel.voxProfiles.first(where: { $0.name == name }) {
+            _ = viewModel.selectVox(route.id)
+        }
+    }
+
+    /// DEBUG only. `-VoxDebugSeedManyRoutes`: adds (once) six Routes after the
+    /// starters, the last named "Catch-all", and selects it (or the Route named by
+    /// `-VoxDebugSelectRoute <name>`), so the thumb rail
+    /// holds more than fits and scrolls. Used by the #502 e2e tests (the
+    /// selected Route rests clear of Speak).
+    private static func seedManyRoutes(viewModel: QuickCaptureViewModel) {
+        let names = ["Ideas", "Reading", "Errands", "Health", "Travel", "Catch-all"]
+        var flows = CapturePresetStore.loadFlows()
+        var added = false
+        for name in names where !flows.contains(where: { $0.name == name }) {
+            var route = CapturePresetStore.makeCustomFlow()
+            route.name = name
+            route.captureDestinationID = nil
+            flows.append(route)
+            added = true
+        }
+        if added {
+            CapturePresetStore.saveFlows(flows)
+            viewModel.refreshVoxProfiles()
+        }
+        // `-VoxDebugSelectRoute <name>` picks another Route to start on.
+        let arguments = ProcessInfo.processInfo.arguments
+        let selected = arguments.firstIndex(of: "-VoxDebugSelectRoute")
+            .flatMap { arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil } ?? "Catch-all"
+        if let route = viewModel.voxProfiles.first(where: { $0.name == selected }) {
             _ = viewModel.selectVox(route.id)
         }
     }

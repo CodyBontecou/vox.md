@@ -34,6 +34,7 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 - Fixed a problem where parts of the screen could go missing and buttons stopped responding to taps.
 - Removed the duplicate pins that showed up next to the ••• menu button.
 - Apple Intelligence no longer adds unrelated example tags, like "app-dev", to your notes.
+- On the Capture screen, the selected Route no longer slips behind the Speak button, even after the keyboard or recording controls appear.
 
 ## [3.0.5]
 
