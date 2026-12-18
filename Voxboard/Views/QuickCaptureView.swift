@@ -2729,6 +2729,33 @@ struct QuickCaptureView: View {
         }
     }
 
+    #if DEBUG
+    @State private var spokenWordOnScreen = false
+    private var spokenWordVisibilityProbe: ((Bool) -> Void)? {
+        { visible in DispatchQueue.main.async { spokenWordOnScreen = visible } }
+    }
+    /// DEBUG e2e probe (#347): "<word>|on|ok" for the highlighted word, whether
+    /// its pill is on screen (on/off) and whether the lit text is exactly one
+    /// seeded word `nNNNN` (ok/bad). Invisible; read by the e2e tests.
+    private var spokenWordProbe: CaptureViewSection {
+        // Nothing plays from the capture view since the inline audio card
+        // (#394), so no word is lit here.
+        let word = ""
+        let isWholeWord = word.range(of: #"^n\d{4}$"#, options: .regularExpression) != nil
+        let label = "\(word)|\(spokenWordOnScreen ? "on" : "off")|\(isWholeWord ? "ok" : "bad")"
+        return CaptureViewSection {
+            Text(verbatim: label)
+                .font(.system(size: 1))
+                .opacity(0.02)
+                .frame(width: 20, height: 4)
+                .allowsHitTesting(false)
+                .accessibilityIdentifier("capture_spoken_word")
+        }
+    }
+    #else
+    private var spokenWordVisibilityProbe: ((Bool) -> Void)? { nil }
+    #endif
+
     private var composer: CaptureViewSection {
         CaptureViewSection {
             MarkdownComposerTextView(
@@ -2744,6 +2771,7 @@ struct QuickCaptureView: View {
                 },
                 highlightedEntry: viewModel.liveNoteHighlightedEntry,
                 showsRawMarkdown: showsRawMarkdown,
+                spokenWordVisibilityDidChange: spokenWordVisibilityProbe,
                 resolveEmbedURL: { [viewModel] target in viewModel.liveNoteEmbedURL(target) },
                 topContentInset: composerTopInset,
                 bottomContentInset: composerBottomInset,
@@ -2757,6 +2785,9 @@ struct QuickCaptureView: View {
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Geist.bg)
+            #if DEBUG
+            .overlay(alignment: .bottomTrailing) { spokenWordProbe }
+            #endif
             .overlay(alignment: .topLeading) {
                 // An explicit leading ZStack: the overlay's implicit stack
                 // centers its children, which drew the idle caret in the
