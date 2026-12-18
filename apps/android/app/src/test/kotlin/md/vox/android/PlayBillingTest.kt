@@ -172,4 +172,27 @@ class PlayBillingTest {
             VoxPlayCatalog.manageSubscriptionsUrl("md.vox.android", lifetimeOwnerRenewing.subscriptionToCancelProductID()),
         )
     }
+
+    @Test fun noticeWaitsWhileTheServerIsStoppingRenewal() {
+        val pending = lifetimeOwnerRenewing.copy(lifetimeCancelPromptPending = true, lifetimeAutoCancelInFlight = true)
+        assertEquals(false, lifetimeCancelNoticeVisible(pending, noticeSeen = false))
+    }
+
+    @Test fun successfulAutoCancelClearsThePromptAndFailureKeepsItAsFallback() {
+        val pending = lifetimeOwnerRenewing.copy(lifetimeCancelPromptPending = true, lifetimeAutoCancelInFlight = true)
+        val ok = pending.afterLifetimeAutoCancel(succeeded = true)
+        assertEquals(false, lifetimeCancelNoticeVisible(ok, noticeSeen = false))
+        assertEquals(false, ok.lifetimeAutoCancelInFlight)
+        val failed = pending.afterLifetimeAutoCancel(succeeded = false)
+        assertEquals(true, lifetimeCancelNoticeVisible(failed, noticeSeen = true))
+        assertEquals(PlayBillingManager.YEARLY_PRODUCT_ID, failed.subscriptionToCancelProductID())
+    }
+
+    @Test fun autoCancelRequestCarriesOnlyTheThreeFieldsAndOnly200IsSuccess() {
+        val body = LifetimeAutoCancelNetwork.requestBody("md.vox.android", "sub-token", "life-token")
+        assertEquals("""{"packageName":"md.vox.android","subscriptionToken":"sub-token","lifetimeToken":"life-token"}""", body)
+        assertEquals(true, LifetimeAutoCancelNetwork.succeeded(200))
+        assertEquals(false, LifetimeAutoCancelNetwork.succeeded(502))
+        assertEquals(false, LifetimeAutoCancelNetwork.succeeded(null))
+    }
 }
