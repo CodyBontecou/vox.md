@@ -29,6 +29,12 @@ steps:
   - tool: terminate-app
     args:
       bundleId: bontecou.Voxboard
+  # A microphone prompt left on screen by an earlier ungranted launch stays up
+  # after the grant and hides the app. Tapping where its Allow button sits
+  # dismisses it; with no prompt the tap lands on the empty home screen.
+  - tap:
+      x: 0.684
+      y: 0.655
   - launch:
       native: bontecou.Voxboard
       ios:
@@ -98,6 +104,7 @@ steps:
       expectedText: Add generated title, tags & category 0
       textMatch: equals
       timeoutMs: 5000
+  - await: { idle: true }
   - echo: Turn it on. Expect 1
   - tap:
       x: 0.875
