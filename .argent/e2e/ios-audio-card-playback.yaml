@@ -1,0 +1,105 @@
+# Audio card (#385): formatted view shows a play button, scrubber and time; play switches to Pause and the time advances; pausing switches back.
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
+#   `-VoxAdaptiveSeedDemo` creates the in-app "Vox Notes" demo vault;
+#   `-VoxDebugSeedNoteRecording` writes and opens "Voice memo.md" with a 60 s
+#   tone (Voice memo.wav) embedded. Thumb rail off (classic bar with Play).
+# The microphone permission is granted by the test (settings-permissions).
+# Side effects: rewrites Voice memo.md and its .wav in the demo vault; plays a tone.
+version: 2
+requires:
+  platform: ios
+steps:
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedNoteRecording
+          - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
+  # The microphone prompt (raised by this launch, or left on screen by an earlier
+  # test run on the simulator) covers the note and a grant does not dismiss it:
+  # grant, tap its Allow button (on the note this tap lands on empty space) and
+  # launch again so the seeded note opens clean.
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - tap:
+      x: 0.684
+      y: 0.655
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedNoteRecording
+          - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Play Voice memo.wav
+      timeoutMs: 25000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: markdown_audio_embed_slider
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_time
+      expectedText: 0:00
+      textMatch: contains
+      timeoutMs: 5000
+  # The recording's length has loaded (the scrubber ignores drags before).
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_time
+      expectedText: "0:00 / 1:00"
+      textMatch: contains
+      timeoutMs: 8000
+  # A tap right after the card appears can be lost: let the screen settle.
+  - tool: await-screen-idle
+    args:
+      minStableMs: 1500
+  - tap: { id: markdown_audio_embed_play }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Pause Voice memo.wav
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_time
+      expectedText: 0:01
+      textMatch: contains
+      timeoutMs: 8000
+  - tap: { id: markdown_audio_embed_play }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Play Voice memo.wav
+      timeoutMs: 8000
