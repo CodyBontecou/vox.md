@@ -59,10 +59,12 @@ checks above do not keep outside code off the mini. What does:
 The separate `ci-runner` macOS user, with deny rules that keep it out of the
 owners' home folders, is the second line of defence if a run gets through.
 
-All Apple CI jobs use Xcode 27.2, on the mini and on the hosted `xcode-27`
-image (`scripts/ci/select-xcode.sh` sets `DEVELOPER_DIR`, so no `sudo` is needed
-on the mini). `storekit-tests` moved from Xcode 27.1 to 27.2 with this, since the
-mini has only 27.2.
+All Apple CI jobs ask for Xcode 27.3 and fall back to 27.2
+(`scripts/ci/select-xcode.sh 27.3 27.2`; the first installed version wins). The mini
+has 27.3 since it updated itself on 2026-12-15; the hosted `xcode-27` image may still
+have only 27.2. The script sets `DEVELOPER_DIR`, so no `sudo` is needed on the mini.
+After an Xcode update the mini also needs `sudo xcodebuild -runFirstLaunch` once, or
+simulators can't be created.
 
 ## Simulator selection
 
@@ -164,7 +166,13 @@ Using PR #34 head `4600bded54ea725dbc22461f5437bcd7ae38193d` and Xcode 26.6
   guard.
 
 PR #34 removes the retry workaround: `-retry-tests-on-failure` does not reliably
-rerun a test whose host process aborts. The shared runtime selector and diagnostic
+rerun a test whose host process aborts.
+
+Since the CI hardening PR, the iOS, Watch and StoreKit test runs use
+`-retry-tests-on-failure -test-iterations 2` again, as a safety net for timing
+flakes on hosted simulators (not for the #22 host crashes, which it cannot
+rerun). A test that passes only on its retry is listed in the job summary and
+as a warning annotation, so it still gets fixed. The shared runtime selector and diagnostic
 retention are inherited from merged PR #36. This policy changes the CI baseline,
 **not** the app's deployment target, recording engine, or supported-OS behavior.
 It does not fix Apple's older installed runtime or establish physical-device

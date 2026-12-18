@@ -1,6 +1,6 @@
 # Vox.md
 
-The unpublished candidate removes custom in-app analytics, installation-linked event uploads, and advertising attribution. Upgrades erase retired local analytics state. Essential purchase, scheduling, provider and user-requested services remain; myself.md purchase claims stay disabled. Earlier released versions and retained server data require a separate approved retirement. Website measurement is a separate surface and is not removed by this app change.
+The apps send no installation-linked analytics or advertising attribution; upgrades erase retired local analytics state. The iPhone/iPad, Mac and Android apps send only anonymous setup counts with consent matching the website (`docs/analytics/app-milestones.md`). Essential purchase, scheduling, provider and user-requested services remain; myself.md purchase claims stay disabled. Earlier released versions and retained server data require a separate approved retirement. Website measurement is a separate surface and is not removed by this app change.
 
 > **Open source, local-first quick capture for Obsidian and Markdown on iPhone, iPad, Mac, and Apple Watch.**
 

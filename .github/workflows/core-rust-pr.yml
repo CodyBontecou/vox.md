@@ -1,0 +1,65 @@
+name: Shared Rust core PR checks
+
+# Pull-request half of core-rust-ci.yml. No `paths:` filter on the trigger:
+# a required check from a workflow that never starts would block the merge
+# forever. The `changes` job filters instead, and `rust-core-gate` always
+# reports.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-rust-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      rust: ${{ steps.filter.outputs.rust }}
+    steps:
+      - name: Detect shared-core changes
+        id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            rust:
+              - '.github/workflows/core-rust-ci.yml'
+              - 'Packages/vox-core-rust/**'
+              - 'Packages/VoxboardShared/Package.swift'
+              - 'Packages/VoxboardShared/Sources/VoxboardCaptureCore/**'
+              - 'Packages/VoxboardShared/Sources/VoxboardM2MaterializationEvidence/**'
+              - 'Packages/VoxboardShared/Sources/VoxCoreFFI/**'
+              - 'Packages/VoxboardShared/Sources/VoxCoreGenerated/**'
+              - 'Packages/VoxboardShared/Sources/VoxCoreRust/**'
+              - 'Packages/VoxboardShared/Tests/VoxboardCaptureCoreTests/CaptureCoreEnginePolicyTests.swift'
+              - 'Packages/contracts/**'
+              - 'toolchains/android-wear-shared-core*'
+              - '.github/workflows/core-rust-pr.yml'
+              - '.github/workflows/core-rust-portable.yml'
+
+  portable-core:
+    needs: changes
+    if: ${{ needs.changes.outputs.rust == 'true' }}
+    uses: ./.github/workflows/core-rust-portable.yml
+
+  # The single required check for the shared Rust core. It always reports,
+  # so branch protection can require it even when `portable-core` is skipped.
+  rust-core-gate:
+    needs: [changes, portable-core]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail if any Rust core job failed or was cancelled
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e 'all(.[]; .result == "success" or .result == "skipped")' > /dev/null

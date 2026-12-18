@@ -519,7 +519,11 @@ final class DraftRecordingActionTests: XCTestCase {
         buffer.append(Array(repeating: Float(0.2), count: 8_000))
         recorder.stopInAppSegment()
 
-        let deadline = Date().addingTimeInterval(3)
+        // Both saves run in the background. Hosted CI simulators are slow
+        // enough that 3 s timed out with 0 jobs queued (Apple CI runs
+        // 47700063490, 47710147948, 47764649351), so allow what the other
+        // queue tests in this file allow.
+        let deadline = Date().addingTimeInterval(10)
         var jobs: [RecordingJob] = []
         while Date() < deadline {
             jobs = try await jobStore.load(recoverInterrupted: false)

@@ -208,6 +208,10 @@ class ContractValidatorTests(unittest.TestCase):
   self.tearDown();self.setUp();p=self.root/"apps/android/gradle/wrapper/gradle-wrapper.jar";p.write_bytes(p.read_bytes()+b"\0");r=subprocess.run([sys.executable,str(validator),"--root",str(self.root)],cwd=self.root,text=True,capture_output=True);self.assertNotEqual(r.returncode,0);self.assertIn("Gradle wrapper JAR drift",r.stderr+r.stdout)
  def test_governed_ci_actions_require_immutable_revisions(self):
   validator=ROOT/"Packages/contracts/scripts/validate_toolchain.py"; rel=".github/workflows/contracts-ci.yml"; p=self.root/rel; p.write_text(p.read_text().replace("actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd", "actions/checkout@v6")); r=subprocess.run([sys.executable,str(validator),"--root",str(self.root)],cwd=self.root,text=True,capture_output=True); self.rejected(r,"Contracts CI action is not immutable")
+ def test_every_workflow_action_requires_immutable_revisions(self):
+  validator=ROOT/"Packages/contracts/scripts/validate_toolchain.py"; p=self.root/".github/workflows/extra.yml"
+  p.write_text("name: Extra\non: workflow_dispatch\npermissions:\n  contents: read\njobs:\n  x:\n    runs-on: ubuntu-24.04\n    steps:\n      - uses: ./.github/actions/local\n      - uses: actions/setup-node@v4\n")
+  r=subprocess.run([sys.executable,str(validator),"--root",str(self.root)],cwd=self.root,text=True,capture_output=True); self.rejected(r,".github/workflows/extra.yml action is not immutable: v4")
  def test_android_release_actions_require_immutable_revisions(self):
   validator=ROOT/"Packages/contracts/scripts/validate_toolchain.py"
   for rel,label in ((".github/workflows/android-play-release.yml","Android Play release"),(".github/actions/android-release-toolchain/action.yml","Android release toolchain action")):

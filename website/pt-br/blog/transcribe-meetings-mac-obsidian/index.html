@@ -4,22 +4,22 @@
   <meta charset="UTF-8">
   <meta name="is-agentic-site-type" content="business">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Transcreva reuniões do Mac localmente no Obsidian | Vox.md</title>
-  <meta name="description" content="Grave o áudio de um app e o seu microfone em faixas separadas com o Vox.md para Mac, transcreva as duas no dispositivo e salve no Obsidian uma nota Markdown com rótulos de orador. Sem bot de reunião nem conta.">
+  <title>Transcreva reuniões no Mac sem enviar o áudio | Vox.md</title>
+  <meta name="description" content="Transcreva reuniões no Mac no próprio dispositivo, sem bot de reunião. Compare Vox.md, MacWhisper, Superwhisper, Voice Memos e whisper.cpp e depois salve uma nota em Markdown no Obsidian.">
   <link rel="canonical" href="https://vox.isolated.tech/pt-br/blog/transcribe-meetings-mac-obsidian/">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Documentação Vox.md para modelos de linguagem">
 
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Vox.md">
-  <meta property="og:title" content="Transcreva reuniões do Mac localmente no Obsidian">
-  <meta property="og:description" content="Grave o áudio de um app e o seu microfone em faixas separadas com o Vox.md para Mac, transcreva as duas no dispositivo e salve no Obsidian uma nota Markdown com rótulos de orador. Sem bot de reunião nem conta.">
+  <meta property="og:title" content="Transcreva reuniões no Mac sem enviar o áudio">
+  <meta property="og:description" content="Transcreva reuniões no Mac no próprio dispositivo, sem bot de reunião. Compare Vox.md, MacWhisper, Superwhisper, Voice Memos e whisper.cpp e depois salve uma nota em Markdown no Obsidian.">
   <meta property="og:url" content="https://vox.isolated.tech/pt-br/blog/transcribe-meetings-mac-obsidian/">
   <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
   <meta property="article:published_time" content="2026-11-18">
   <meta property="article:author" content="Cody Bontecou">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Transcreva reuniões do Mac localmente no Obsidian">
-  <meta name="twitter:description" content="Grave o áudio de um app e o seu microfone em faixas separadas com o Vox.md para Mac, transcreva as duas no dispositivo e salve no Obsidian uma nota Markdown com rótulos de orador. Sem bot de reunião nem conta.">
+  <meta name="twitter:title" content="Transcreva reuniões no Mac sem enviar o áudio">
+  <meta name="twitter:description" content="Transcreva reuniões no Mac no próprio dispositivo, sem bot de reunião. Compare Vox.md, MacWhisper, Superwhisper, Voice Memos e whisper.cpp e depois salve uma nota em Markdown no Obsidian.">
   <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
 
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -36,11 +36,11 @@
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "Transcreva reuniões do Mac localmente no Obsidian",
-  "description": "Grave o áudio de um app e o seu microfone em faixas separadas com o Vox.md para Mac, transcreva as duas no dispositivo e salve no Obsidian uma nota Markdown com rótulos de orador. Sem bot de reunião nem conta.",
+  "headline": "Transcreva reuniões no Mac sem enviar o áudio",
+  "description": "Transcreva reuniões no Mac no próprio dispositivo, sem bot de reunião. Compare Vox.md, MacWhisper, Superwhisper, Voice Memos e whisper.cpp e depois salve uma nota em Markdown no Obsidian.",
   "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
   "datePublished": "2026-11-18",
-  "dateModified": "2026-11-18",
+  "dateModified": "2026-12-08",
   "mainEntityOfPage": "https://vox.isolated.tech/pt-br/blog/transcribe-meetings-mac-obsidian/",
   "author": {
     "@type": "Person",
@@ -53,7 +53,7 @@
     "url": "https://isolated.tech/"
   },
   "inLanguage": "pt-BR",
-  "name": "Transcreva reuniões do Mac localmente no Obsidian | Vox.md"
+  "name": "Transcreva reuniões no Mac sem enviar o áudio | Vox.md"
 }
 </script>
 <script type="application/ld+json">
@@ -76,13 +76,13 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "Transcreva reuniões do Mac localmente no Obsidian",
+      "name": "Transcreva reuniões no Mac sem enviar o áudio",
       "item": "https://vox.isolated.tech/pt-br/blog/transcribe-meetings-mac-obsidian/"
     }
   ],
   "inLanguage": "pt-BR",
-  "name": "Transcreva reuniões do Mac localmente no Obsidian | Vox.md",
-  "description": "Grave o áudio de um app e o seu microfone em faixas separadas com o Vox.md para Mac, transcreva as duas no dispositivo e salve no Obsidian uma nota Markdown com rótulos de orador. Sem bot de reunião nem conta."
+  "name": "Transcreva reuniões no Mac sem enviar o áudio | Vox.md",
+  "description": "Transcreva reuniões no Mac no próprio dispositivo, sem bot de reunião. Compare Vox.md, MacWhisper, Superwhisper, Voice Memos e whisper.cpp e depois salve uma nota em Markdown no Obsidian."
 }
 </script>
 
@@ -140,34 +140,57 @@
     <div class="container"><div class="hero-inner">
       <div>
         <div class="eyebrow">Mac · Reuniões · Markdown</div>
-        <h1 class="hero-title">Transcreva reuniões do Mac localmente no Obsidian</h1>
-        <p class="hero-subtitle">Escolha o app de chamada, grave, pare e receba uma nota Markdown no seu cofre. Saiba o que fica no seu Mac e o que não fica.</p>
+        <h1 class="hero-title">Transcreva reuniões no Mac sem enviar o áudio</h1>
+        <p class="hero-subtitle">Grave a chamada no seu Mac, transcreva com um modelo local e mantenha uma nota em Markdown no seu vault. Compare ferramentas locais e veja o que fica no seu Mac.</p>
       </div>
       <aside class="meta-card" aria-label="Sobre este guia">
         <dl>
           <div><dt>Por</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
-          <div><dt>Atualizado</dt><dd><time datetime="2026-11-18">18 de novembro de 2026</time></dd></div>
+          <div><dt>Atualizado</dt><dd><time datetime="2026-12-08">8 de dezembro de 2026</time></dd></div>
           <div><dt>Requer</dt><dd>macOS 14+ · modelo de fala baixado · pasta do cofre gravável</dd></div>
         </dl>
       </aside>
     </div></div>
   </header>
-  <article aria-label="Transcreva reuniões do Mac localmente no Obsidian">
+  <article aria-label="Transcreva reuniões no Mac sem enviar o áudio">
     <div class="article-container article-body">
 <div class="answer-box" id="short-answer"><div class="label">Resposta curta</div>
-        <p>O Vox.md para Mac pode gravar o áudio de um app e o seu microfone como faixas separadas, transcrever ambas no seu Mac e salvar uma nota Markdown com rótulos de falantes em um cofre do Obsidian ou em qualquer pasta. Não há bot de reunião nem conta. Vindo do Otter? Veja a página <a href="/pt-br/compare/otter-ai-alternative/">Alternativa ao Otter.ai</a> comparação, ou o <a href="/pt-br/compare/granola-alternative/">Alternativa ao Granola</a> esta.</p>
+        <p>Para transcrever uma reunião no seu Mac sem enviar o áudio, grave a chamada no Mac e transcreva com um modelo de fala local, como Whisper ou Parakeet, em vez de enviá-la a um assistente de anotações na nuvem. As opções locais incluem Vox.md para Mac (nosso app), MacWhisper, Superwhisper, Apple Voice Memos e whisper.cpp; <a href="#local-options">a tabela abaixo</a> compara como cada um ouve as outras pessoas na chamada.</p>
+        <p>O Vox.md grava o áudio de um app e o seu microfone como faixas separadas, transcreve as duas no seu Mac, identifica-as como <code>You</code> e <code>Speaker 2</code>, e salva uma nota em Markdown em uma pasta que você escolhe. Vem do Otter? Veja o <a href="/pt-br/compare/otter-ai-alternative/">Alternativa ao Otter.ai</a> comparação, ou o <a href="/pt-br/compare/granola-alternative/">Alternativa ao Granola</a> esta.</p>
       </div>
       <p>Este guia percorre uma configuração que funciona, desde uma rota que grava em <code>Meetings/</code> no seu cofre até uma nota pronta. Os passos seguem a <a href="/pt-br/docs/#mac-meeting">documentação de captura de reuniões no Mac</a> e o comportamento do app publicado. O Markdown mostrado abaixo é um exemplo ilustrativo, não a gravação de uma chamada real.</p>
       <nav class="toc" aria-label="Neste guia"><div class="toc-title">Neste guia</div><ol>
+        <li><a href="#local-options">Formas locais de transcrever uma reunião no Mac</a></li>
         <li><a href="#requirements">Do que você precisa</a></li>
         <li><a href="#prepare-route">Prepare uma rota para reuniões</a></li>
         <li><a href="#record">Grave a chamada</a></li>
         <li><a href="#stop-transcribe">Pare, transcreva e entregue</a></li>
         <li><a href="#recovery">Se a gravação for interrompida</a></li>
         <li><a href="#consent">Avise que você está gravando</a></li>
-        <li><a href="#compare">Compare abordagens de notas de reunião</a></li>
+        <li><a href="#compare">Bot de anotações ou captura local?</a></li>
+        <li><a href="#verify-local">Verifique se o áudio fica no seu Mac</a></li>
         <li><a href="#limitations">Limites para conhecer antes de uma chamada longa</a></li>
       </ol></nav>
+
+      <h2 id="local-options">Formas locais de transcrever uma reunião no Mac</h2>
+      <p>O Vox.md é o nosso app, então leia a linha dele com isso em mente. Todas as outras linhas vêm da página do próprio produto e, quando uma página não diz algo, a célula informa isso. A coluna em que a maioria das respostas fica vaga é como a ferramenta ouve as outras pessoas na chamada: pelo áudio do app, só pelo microfone ou por um driver de áudio virtual que você mesmo configura.</p>
+      <p class="guide-table-hint">Em uma tela pequena, deslize a tabela para o lado para comparar as ferramentas.</p>
+      <div class="guide-comparison" role="region" aria-label="Ferramentas locais de transcrição de reuniões para Mac; role horizontalmente em telas pequenas" tabindex="0">
+        <table class="comparison">
+          <caption>Analisado em 8 de dezembro de 2026; confira a página de cada fornecedor antes de comprar</caption>
+          <thead><tr><th scope="col">Ferramenta</th><th scope="col">Como ele ouve as outras pessoas na chamada</th><th scope="col">Onde a transcrição acontece</th><th scope="col">Saída</th><th scope="col">Modelo de preço</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Vox.md para Mac (nosso app)</th><td>Grava o áudio de um app escolhido mais o seu microfone como faixas separadas, usando o ScreenCaptureKit da Apple</td><td>No seu Mac, com um modelo Whisper ou Parakeet baixado</td><td>Nota em Markdown com falantes identificados (<code>You</code> / <code>Speaker 2</code>) no seu vault ou pasta</td><td>Download gratuito; gravar exige o Vox.md Unlimited, uma assinatura semanal ou anual com teste grátis de 7 dias para contas elegíveis, ou uma compra vitalícia. Veja <a href="/pt-br/docs/#pricing-limits">planos e preços</a></td></tr>
+            <tr><th scope="row"><a href="https://www.macwhisper.com/" target="_blank" rel="noopener">MacWhisper</a></th><td>O site diz que “grava todas as suas reuniões online” com “nenhum bot entrando” e pode “capturar e transcrever o áudio de qualquer app no seu Mac”</td><td>Local por padrão. Seu <a href="https://docs.macwhisper.com/article/52-keeping-transcriptions-private" target="_blank" rel="noopener">artigo de privacidade</a> lista provedores de transcrição na nuvem (Groq, ElevenLabs, Deepgram), tradução DeepL e prompts de IA (por exemplo, OpenAI ou Anthropic) como recursos que enviam dados para fora do Mac</td><td>Exporta .txt, .md, .pdf, .html, .docx, .srt e .vtt, entre outros</td><td>Plano gratuito mais uma licença Pro única; o site listava €64 na data da análise. Veja <a href="https://www.macwhisper.com/" target="_blank" rel="noopener">www.macwhisper.com</a>. Compare em <a href="/pt-br/compare/macwhisper-alternative/">Alternativa ao MacWhisper</a></td></tr>
+            <tr><th scope="row"><a href="https://superwhisper.com/offline-transcription" target="_blank" rel="noopener">app Superwhisper</a></th><td>Não informado na página de transcrição offline, que não menciona captura de áudio de reunião ou de app. Verifique se a sua versão grava o áudio do app</td><td>A página diz que os modelos offline são baixados uma vez e depois rodam localmente, e que o áudio não é enviado pela internet</td><td>Não informado pelo fornecedor</td><td>A página diz que o modo offline não precisa de conta e tem um plano gratuito que não expira; os outros planos não são informados ali. Compare em <a href="/pt-br/compare/superwhisper-alternative/">Alternativa ao Superwhisper</a></td></tr>
+            <tr><th scope="row"><a href="https://support.apple.com/guide/voice-memos/view-a-transcription-of-a-recording-vm4a03609f0d/mac" target="_blank" rel="noopener">Apple Memos de Voz (macOS)</a></th><td>Não informado pela Apple. O guia da Apple descreve gravar e ver uma transcrição, mas não aborda o áudio de apps de chamada</td><td>Não informado pela Apple</td><td>Transcrição que você pode ver, pesquisar e copiar no Voice Memos</td><td>Não informado nessa página. A Apple diz que a transcrição não está disponível em todos os países ou regiões e não lista versão mínima do macOS ali; o guia dela cobre macOS 27, Tahoe 26 e Sequoia 15</td></tr>
+            <tr><th scope="row"><a href="https://github.com/ggml-org/whisper.cpp" target="_blank" rel="noopener">whisper.cpp</a></th><td>Não grava chamadas. Você grava o áudio antes, por exemplo, por meio de um driver virtual de loopback de áudio como o <a href="https://github.com/ExistentialAudio/BlackHole" target="_blank" rel="noopener">driver BlackHole</a>, e depois transcreva o arquivo</td><td>Na sua máquina; o README descreve inferência no Apple Silicon por meio de Metal e Core ML</td><td>Ferramenta de linha de comando; veja o README para opções de saída</td><td>Gratuito e de código aberto (MIT). O BlackHole é GPL-3.0 e o README diz que projetos que não são GPL-3.0 precisam de uma licença</td></tr>
+            <tr><th scope="row"><a href="https://github.com/mraza007/minute" target="_blank" rel="noopener">app Minute</a></th><td>O README diz que uma pequena pílula oferece gravar quando uma chamada começa no Zoom, Teams, Slack, FaceTime, Webex, Discord ou em um navegador. Como o áudio é capturado não é informado ali</td><td>O README diz que a gravação e a transcrição rodam no seu Mac e não usam a rede, exceto para baixar ou listar modelos e verificar atualizações</td><td>Um resumo, além de busca e Ask; formato de arquivo não informado</td><td>Gratuito e de código aberto (MIT); requer macOS 11 ou posterior</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_pt_br_f0ba2ed6ae97">Experimente o Vox.md em uma chamada de teste curta</a></p>
+      <p>Em alguns casos, outra ferramenta é a melhor escolha. Se você só tem gravações existentes e quer muitos formatos de exportação, o MacWhisper lista mais formatos do que a nota em Markdown do Vox.md. Se você quer uma ferramenta de linha de comando gratuita e não se importa em configurar a captura de áudio por conta própria, o whisper.cpp serve. O Vox.md se encaixa melhor quando você quer a nota no Obsidian ou em qualquer pasta Markdown, com você e o outro lado identificados, e sem conta. Esta tabela não diz nada sobre qual ferramenta transcreve com mais precisão ou rapidez.</p>
 
       <h2 id="requirements">1. Do que você precisa</h2>
       <ul>
@@ -229,23 +252,19 @@ I’ll take the screenshots by Friday.</code></pre>
       <h2 id="consent">6. Avise que você está gravando</h2>
       <p>Leis de gravação e políticas de trabalho variam conforme o local e a organização. Algumas exigem o consentimento de todos. Avise os outros participantes de que você está gravando e transcrevendo, e obtenha o consentimento deles antes de começar. Isto não é aconselhamento jurídico; verifique as regras que se aplicam a você.</p>
 
-      <h2 id="compare">7. Compare abordagens de notas de reunião</h2>
-      <p>As ferramentas de notas de reunião se dividem, de modo geral, em três grupos. Os produtos diferem e mudam, então esta tabela descreve as abordagens, não produtos específicos. Se você estiver comparando apps como Granola, Otter ou Fireflies, consulte a documentação de cada fornecedor para saber onde o áudio é processado e onde as notas ficam armazenadas. No caso do Granola, fizemos isso em <a href="/pt-br/compare/granola-alternative/">Alternativa ao Granola que transcreve no seu Mac</a>.</p>
-      <p class="guide-table-hint">Em uma tela pequena, deslize a tabela para o lado para comparar as abordagens.</p>
-      <div class="guide-comparison" role="region" aria-label="Comparação de abordagens de notas de reunião; role na horizontal em telas pequenas" tabindex="0">
-        <table class="comparison">
-          <caption>Abordagens gerais, revisadas em 18 de novembro de 2026</caption>
-          <thead><tr><th scope="col">Pergunta</th><th scope="col">Bot de anotações</th><th scope="col">App em nuvem sem bot</th><th scope="col">Captura local do Vox.md</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Como participa</th><td>Um bot entra na chamada como participante</td><td>Um app no seu computador grava a chamada</td><td>O app para Mac grava o áudio de um app e o seu microfone</td></tr>
-            <tr><th scope="row">Onde o áudio é processado</td><td>Geralmente nos servidores do fornecedor</td><td>Geralmente nos servidores do fornecedor</td><td>No seu Mac</td></tr>
-            <tr><th scope="row">Onde as notas ficam</td><td>Geralmente no espaço de trabalho do fornecedor</td><td>Geralmente no espaço de trabalho do fornecedor</td><td>Arquivos Markdown em uma pasta que você escolhe</td></tr>
-            <tr><th scope="row">Conta</th><td>Geralmente obrigatória</td><td>Geralmente obrigatória</td><td>Não necessário</td></tr>
-            <tr><th scope="row">Modelo de preço</td><td>Consulte a página de preços do fornecedor</td><td>Consulte a página de preços do fornecedor</td><td>Assinatura semanal ou anual com teste grátis de 7 dias, ou compra única vitalícia</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>Ferramentas em nuvem podem oferecer recursos que um app local não tem, como espaços de trabalho compartilhados ou resumos de várias reuniões. Escolha com base em onde você quer que o áudio seja processado e onde quer que as notas fiquem.</p>
+      <h2 id="compare">7. Bot de anotações ou captura local?</h2>
+      <p>Bots de anotações entram na chamada como participante, e apps na nuvem sem bot gravam no seu computador; ambos geralmente processam o áudio nos servidores do fornecedor e guardam as notas no espaço de trabalho dele. Consulte a documentação de cada fornecedor para saber onde o áudio é processado e onde as notas ficam armazenadas. No caso do Granola, fizemos isso em <a href="/pt-br/compare/granola-alternative/">Alternativa ao Granola que transcreve no seu Mac</a>, e para o Otter veja o <a href="/pt-br/compare/otter-ai-alternative/">Alternativa ao Otter.ai</a>. A captura local mantém a gravação e a transcrição no seu Mac e grava arquivos simples em uma pasta que você escolhe. Ferramentas na nuvem podem oferecer recursos que um app local não tem, como espaços de trabalho compartilhados ou resumos de muitas reuniões; por isso, escolha conforme onde você quer que o áudio seja processado e onde quer que as notas fiquem. A <a href="#local-options">tabela de ferramentas citadas pelo nome</a> compara opções locais.</p>
+
+      <h2 id="verify-local">Verifique se o áudio fica no seu Mac</h2>
+      <p>Este conselho vale para qualquer ferramenta da tabela, não só para o Vox.md.</p>
+      <ol>
+        <li><strong>Baixe o modelo primeiro.</strong> A transcrição local precisa do modelo de fala no disco antes de você gravar.</li>
+        <li><strong>Escolha um modelo local, não um provedor na nuvem.</strong> Alguns apps oferecem os dois; escolha o que roda no Mac.</li>
+        <li><strong>Faça uma chamada de teste de 1 minuto com o Wi-Fi desligado.</strong> Grave e transcreva uma chamada curta com um colega que concordou com isso. Se a transcrição ainda aparecer, ela não precisou da rede.</li>
+        <li><strong>Desative os recursos de IA e tradução na nuvem</strong> em qualquer app que você use. Eles podem enviar texto ou áudio para fora do Mac mesmo quando a transcrição é local.</li>
+        <li><strong>Verifique se a pasta de destino sincroniza.</strong> Um vault ou pasta no iCloud Drive ou no Obsidian Sync copia a nota pronta para esse serviço.</li>
+      </ol>
+      <p>O que sai do Mac no caso do Vox.md está descrito na <a href="/pt-br/privacy#third-party-services">política de privacidade</a>.</p>
 
       <h2 id="limitations">8. Limites para conhecer antes de uma chamada longa</h2>
       <ul>

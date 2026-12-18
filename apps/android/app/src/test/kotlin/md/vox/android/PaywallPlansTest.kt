@@ -211,4 +211,20 @@ class PaywallPlansTest {
     }
 
     // endregion
+
+    // region Quick choice (Yearly or Lifetime beside the purchase button)
+
+    private val lifetime = VoxPlanOption(VoxPlan.LIFETIME, "$49.99", 49_990_000L, "USD", null, null, "l")
+
+    @Test fun quickChoiceOffersYearlyThenLifetimeWithoutWeekly() {
+        assertEquals(listOf(yearly, lifetime), paywallQuickChoices(listOf(yearly, weekly, lifetime)))
+    }
+
+    @Test fun quickChoiceIsHiddenUnlessPlayPricedBothPlans() {
+        assertTrue(paywallQuickChoices(listOf(yearly, weekly)).isEmpty())
+        assertTrue(paywallQuickChoices(listOf(lifetime)).isEmpty())
+        assertTrue(paywallQuickChoices(emptyList()).isEmpty())
+    }
+
+    // endregion
 }

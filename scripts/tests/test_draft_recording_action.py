@@ -81,11 +81,19 @@ class DraftRecordingActionRegistrationTests(unittest.TestCase):
         self.assertIn(f'Text("{text}")', banner)
         self.assertIn('Button("Cancel", action: cancel)', banner)
         catalog = json.loads((ROOT / "Voxboard/Localizable.xcstrings").read_text())
+        # Every language the app ships (the project's knownRegions, minus
+        # Base) must have it. Languages the i18n train adds to the catalog
+        # before they ship are allowed: a fixed count of 23 failed i18n
+        # PRs #387 and #399 with 24 != 23.
+        project = (ROOT / "Voxboard.xcodeproj/project.pbxproj").read_text()
+        regions = project.split("knownRegions = (", 1)[1].split(");", 1)[0]
+        shipped = {r.strip().strip('"') for r in regions.split(",") if r.strip()} - {"Base"}
+        self.assertGreaterEqual(len(shipped), 23)
         localizations = catalog["strings"][text]["localizations"]
-        self.assertEqual(len(localizations), 23)
+        self.assertLessEqual(shipped, set(localizations))
         for locale, entry in localizations.items():
             self.assertEqual(entry["stringUnit"]["state"], "translated", locale)
-        self.assertEqual(len(catalog["strings"]["Cancel"]["localizations"]), 23)
+        self.assertLessEqual(shipped, set(catalog["strings"]["Cancel"]["localizations"]))
 
     def test_draft_event_sink_has_no_delivery_api(self):
         sink = (ROOT / "Voxboard/QuickRecordingDraftRouting.swift").read_text()

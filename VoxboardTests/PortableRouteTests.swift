@@ -315,6 +315,22 @@ final class PortableRouteTests: XCTestCase {
         }
     }
 
+    /// The Mac sheet reads `existingPreset` to choose "Add" or "Replace" and
+    /// must not change anything until the person confirms.
+    func testExistingPresetIsOnlyFoundAfterAnImport() async throws {
+        let (preset, destination, template) = configuredPreset()
+        let route = PortableRoute(preset: preset, destination: destination, entryTemplates: [template])
+        try await withImportStorage { defaults, libraryURL, _ in
+            CapturePresetStore.saveFlows(CapturePresetStore.defaultFlows, defaults: defaults)
+            let before = CapturePresetStore.loadFlows(defaults: defaults)
+            XCTAssertNil(RouteImporter.existingPreset(for: route, defaults: defaults))
+            XCTAssertEqual(CapturePresetStore.loadFlows(defaults: defaults), before, "Looking must not import")
+
+            let added = try await RouteImporter.add(route, defaults: defaults, libraryURL: libraryURL)
+            XCTAssertEqual(RouteImporter.existingPreset(for: route, defaults: defaults)?.id, added.presetID)
+        }
+    }
+
     func testExistingNoteRouteNeedsTheNoteInThePickedFolder() async throws {
         var (preset, destination, _) = configuredPreset()
         destination.noteTarget = .existingNote(relativePath: "Tasks.md")

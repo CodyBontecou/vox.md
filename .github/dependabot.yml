@@ -1,0 +1,76 @@
+# Weekly dependency updates, one grouped PR of minor and patch updates per
+# ecosystem. Major updates still arrive as separate PRs. Security updates are
+# not limited by open-pull-requests-limit.
+#
+# Gradle and Cargo versions are governed: every Android library and the Rust
+# crates are pinned in toolchains/android-wear-shared-core.json, Gradle checks
+# apps/android/gradle/verification-metadata.xml and the lockfiles, and
+# Packages/contracts/scripts/validate_toolchain.py fails on drift. Their
+# Dependabot PRs therefore fail CI until someone updates the manifest, the
+# lockfiles and the verification metadata in the same PR. That is intended:
+# the required gates keep them from merging half-done.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    labels: [dependencies]
+    groups:
+      github-actions:
+        update-types: [minor, patch]
+    ignore:
+      # Every action is pinned to a commit SHA (`@<sha> # vX.Y.Z`), which
+      # validate_toolchain.py enforces for all workflows; Dependabot bumps the
+      # SHA and the comment together. These three are pinned to exact SHAs the
+      # validator names in android-ci.yml; bump them together with it.
+      - dependency-name: actions/checkout
+      - dependency-name: actions/setup-java
+      - dependency-name: dtolnay/rust-toolchain
+
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /release-video
+      - /scripts/app-store-images
+      - /worker/onboarding-analytics
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    labels: [dependencies]
+    groups:
+      npm:
+        update-types: [minor, patch]
+
+  - package-ecosystem: gradle
+    directory: /apps/android
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    labels: [dependencies]
+    groups:
+      gradle:
+        update-types: [minor, patch]
+
+  - package-ecosystem: cargo
+    directory: /Packages/vox-core-rust
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    labels: [dependencies]
+    groups:
+      cargo:
+        update-types: [minor, patch]
+
+  - package-ecosystem: swift
+    directory: /Packages/VoxboardShared
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    labels: [dependencies]
+    groups:
+      swift:
+        update-types: [minor, patch]
