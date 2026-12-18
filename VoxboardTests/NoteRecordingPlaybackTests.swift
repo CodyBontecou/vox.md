@@ -257,6 +257,19 @@ final class NoteRecordingPlaybackTests: XCTestCase {
         XCTAssertEqual(card.findButton().accessibilityLabel, "Play \(url.lastPathComponent)")
     }
 
+    func testTappingTheAudioCardTitleRevealsTheMarkdownSource() throws {
+        let card = MarkdownAudioEmbedView(frame: CGRect(x: 0, y: 0, width: 320, height: 64))
+        card.configure(target: "Voice memo.wav", url: nil)
+        var revealed = 0
+        card.onReveal = { revealed += 1 }
+        let title = try XCTUnwrap(card.findLabel("markdown_audio_embed_title_missing"))
+        XCTAssertTrue(title.isUserInteractionEnabled)
+        XCTAssertTrue(title.gestureRecognizers?.contains { $0 is UITapGestureRecognizer } ?? false)
+        // The tap recognizer's action is the card's private `reveal`.
+        _ = card.perform(NSSelectorFromString("reveal"))
+        XCTAssertEqual(revealed, 1)
+    }
+
     func testStartingAnotherPlayerPostsTheStopNotification() {
         let posted = expectation(description: "will play")
         let token = NotificationCenter.default.addObserver(forName: .voxNoteAudioWillPlay, object: nil, queue: .main) { _ in posted.fulfill() }
