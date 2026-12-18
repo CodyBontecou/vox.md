@@ -569,7 +569,7 @@ struct MetaSettingsView: View {
             : String(localized: "Family Sharing off")
         if let renewal = usageTracker.subscriptionExpirationDate, isSubscriptionPlan {
             let date = renewal.formatted(.iso8601.year().month().day())
-            if storeManager.subscriptionWillAutoRenew == false {
+            if SubscriptionDateKind(willAutoRenew: storeManager.subscriptionWillAutoRenew) == .ends {
                 return String(localized: "Ends \(date) · \(family)")
             }
             return String(localized: "Renews \(date) · \(family)")

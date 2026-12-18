@@ -18,3 +18,11 @@ final class LifetimeSwitchOfferTests: XCTestCase {
         XCTAssertNil(VoxboardPurchaseProduct.lifetimeSwitchOffer(for: [VoxboardPurchaseProduct]()))
     }
 }
+
+final class SubscriptionDateKindTests: XCTestCase {
+    func testEndsOnlyWhenAutoRenewIsOff() {
+        XCTAssertEqual(SubscriptionDateKind(willAutoRenew: false), .ends)
+        XCTAssertEqual(SubscriptionDateKind(willAutoRenew: true), .renews)
+        XCTAssertEqual(SubscriptionDateKind(willAutoRenew: nil), .renews)
+    }
+}

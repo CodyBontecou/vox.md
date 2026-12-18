@@ -236,3 +236,13 @@ public enum PurchaseRestoreOutcome: Equatable, Sendable {
         }
     }
 }
+
+/// Whether a subscription's date reads "Ends" (auto-renew turned off) or
+/// "Renews". Unknown renewal status keeps the "Renews" wording.
+public enum SubscriptionDateKind: Equatable, Sendable {
+    case renews, ends
+
+    public init(willAutoRenew: Bool?) {
+        self = willAutoRenew == false ? .ends : .renews
+    }
+}
