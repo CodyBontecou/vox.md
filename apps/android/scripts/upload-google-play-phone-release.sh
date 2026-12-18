@@ -194,6 +194,30 @@ curl --fail-with-body --max-time 30 -sS \
   --data '' -o "$work/commit-response.json"
 commit_exit_code=$?
 set -e
+commit_message=''
+not_sent_for_review=false
+if [[ $commit_exit_code -eq 22 ]]; then
+  commit_message=$(jq -r '.error.message // .errorMessage // ""' "$work/commit-response.json" 2>/dev/null || true)
+fi
+# While the app has changes Google rejected, or changes waiting in Publishing overview, Play refuses
+# any commit that would send for review on its own and says to set changesNotSentForReview=true. That
+# 400 committed nothing, so committing again once is safe. The edit then waits in Publishing overview
+# until someone sends it for review there; this run says so in the job summary.
+if [[ $commit_exit_code -eq 22 && "$commit_message" == *changesNotSentForReview* ]]; then
+  echo "::warning::$label: Play can't send this change for review automatically; committing it as not sent for review. Send it from Play Console > Publishing overview."
+  not_sent_for_review=true
+  set +e
+  curl --fail-with-body --max-time 30 -sS \
+    -X POST "${auth[@]}" -H 'Content-Type: application/json' \
+    "$api/edits/$edit_id:commit?changesNotSentForReview=true&changesInReviewBehavior=ERROR_IF_IN_REVIEW" \
+    --data '' -o "$work/commit-response.json"
+  commit_exit_code=$?
+  set -e
+  if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+    printf '> [!WARNING]\n> %s %s (%s) was committed to Play but **not sent for review**: send it from Play Console > Publishing overview.\n\n' \
+      "$label" "$version_code" "$track" >>"$GITHUB_STEP_SUMMARY"
+  fi
+fi
 if [[ $commit_exit_code -eq 22 ]]; then
   jq -r '.error.message // .errorMessage // "(no body)"' "$work/commit-response.json" >&2 2>/dev/null || true
   fail "$label Play commit received a definite HTTP rejection; reconciliation is forbidden"
@@ -211,6 +235,13 @@ for _ in $(seq 1 20); do
   fi
   sleep 5
 done
+# A change committed as not sent for review isn't active on the track until it is sent from Play
+# Console, so the track can't show it yet; Play's 2xx commit response is the proof here.
+if ! $commit_visible && $not_sent_for_review && $commit_response_received \
+    && jq -e --arg id "$edit_id" '.id == $id' "$work/commit-response.json" >/dev/null 2>&1; then
+  commit_visible=true
+  echo "::warning::$label $version_code is committed but not active on $track until it is sent for review."
+fi
 $commit_visible || fail "$label Play commit response/postcondition is absent; edit was not proven committed"
 committed=true
 
