@@ -1,0 +1,122 @@
+# Only one thing plays at a time in a note (iOS): the inline audio card's Play
+# (markdown_audio_embed_play) and the capture bar's Play
+# (capture_play_note_recording, which also drives the spoken-word highlight,
+# #347) pause each other. Starting the bar's Play while the card plays turns
+# the card back to "Play Voice memo.wav"; starting the card while the bar plays
+# turns the bar back to Play.
+#
+# Prerequisites: a DEBUG build of Vox.md (bontecou.Voxboard) on a booted iOS
+#   simulator whose App Group works. `-VoxAdaptiveSeedDemo` creates the
+#   "Vox Notes" demo vault; `-VoxDebugSeedNoteRecording` writes and opens
+#   "Voice memo.md" with a 60 s tone, so a fresh install needs nothing else.
+#   The microphone is granted first so its prompt cannot cover the app.
+# Side effects: rewrites "Voice memo.md" and its .wav in the demo vault; plays
+#   a few seconds of tone, paused again at the end.
+# Selectors: the card's button is found by id; the bar's Play is not in the
+#   runner's directive tree (see ios-note-recording-play.yaml), so the waits
+#   are raw `tool: await-ui-element` steps and the taps documented
+#   coordinates for the classic layout (thumb rail off): card Play
+#   (0.129,0.446), bar Play (0.264,0.893) on the iPhone 17 simulator. Every tap
+#   is followed by a check on its result.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with Voice memo open. Expect the card and the bar both ready to Play
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedNoteRecording
+          - -capture.layout.thumbRail.v1
+          - "NO"
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Play Voice memo.wav
+      textMatch: equals
+      timeoutMs: 30000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_play_note_recording
+      expectedText: Play this note’s recording
+      textMatch: equals
+      timeoutMs: 10000
+  - echo: Tap the card's Play. Expect the card to read Pause
+  - tap:
+      x: 0.129
+      y: 0.446
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Pause Voice memo.wav
+      textMatch: equals
+      timeoutMs: 8000
+  - echo: Tap the bar's Play. Expect the bar to read Pause and the card to stop (Play again)
+  - tap:
+      x: 0.264
+      y: 0.893
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_play_note_recording
+      expectedText: Pause recording playback
+      textMatch: equals
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Play Voice memo.wav
+      textMatch: equals
+      timeoutMs: 8000
+  - echo: Tap the card's Play again. Expect the card to read Pause and the bar to stop (Play)
+  - tap:
+      x: 0.129
+      y: 0.446
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Pause Voice memo.wav
+      textMatch: equals
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_play_note_recording
+      expectedText: Play this note’s recording
+      textMatch: equals
+      timeoutMs: 8000
+  - echo: Tap the card to pause. Expect Play
+  - tap:
+      x: 0.129
+      y: 0.446
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_audio_embed_play
+      expectedText: Play Voice memo.wav
+      textMatch: equals
+      timeoutMs: 8000

@@ -549,6 +549,9 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
         slider.addTarget(self, action: #selector(scrubChanged), for: .valueChanged)
         slider.addTarget(self, action: #selector(scrubEnded), for: [.touchUpInside, .touchUpOutside, .touchCancel])
         slider.accessibilityIdentifier = "markdown_audio_embed_slider"
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(otherAudioWillPlay(_:)), name: .noteAudioWillPlay, object: nil
+        )
         title.lineBreakMode = .byTruncatingMiddle
         time.textAlignment = .right
         [button, title, slider, time].forEach(addSubview)
@@ -619,8 +622,16 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
             player.pause()
         } else {
             try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+            NotificationCenter.default.post(name: .noteAudioWillPlay, object: self)
             player.play()
         }
+        updateButton()
+    }
+
+    /// The capture bar's Play or another card started: this one pauses.
+    @objc private func otherAudioWillPlay(_ note: Notification) {
+        guard (note.object as AnyObject?) !== self, isPlaying else { return }
+        player?.pause()
         updateButton()
     }
 

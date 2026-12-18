@@ -21,6 +21,7 @@ final class NoteRecordingPlayer {
     /// queue's item can't end the current one.
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
+    @ObservationIgnored private var exclusivityObserver: NSObjectProtocol?
     @ObservationIgnored private var statusObservations: [NSKeyValueObservation] = []
     /// Called when a queued recording can't be played (corrupt, or a cloud
     /// file not downloaded yet). Playback has already stopped.
@@ -269,10 +270,29 @@ final class NoteRecordingPlayer {
     /// Keyboard Listening keeps a `.playAndRecord` session running, which
     /// plays fine; switching it to `.playback` would stop the microphone.
     private func activateSession() {
+        // Only one thing plays at a time: the inline audio cards pause when
+        // this starts, and this pauses when a card starts.
+        if exclusivityObserver == nil {
+            exclusivityObserver = NotificationCenter.default.addObserver(
+                forName: .noteAudioWillPlay, object: nil, queue: .main
+            ) { [weak self] note in
+                MainActor.assumeIsolated {
+                    guard let self, note.object as AnyObject? !== self else { return }
+                    self.pause()
+                }
+            }
+        }
+        NotificationCenter.default.post(name: .noteAudioWillPlay, object: self)
         let session = AVAudioSession.sharedInstance()
         if session.category != .playAndRecord {
             try? session.setCategory(.playback, mode: .default)
         }
         try? session.setActive(true)
     }
+}
+
+extension Notification.Name {
+    /// Posted (object: the player) just before the capture bar's Play or an
+    /// inline audio card starts playing, so the others pause.
+    static let noteAudioWillPlay = Notification.Name("noteAudioWillPlay")
 }
