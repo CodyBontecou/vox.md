@@ -572,6 +572,8 @@ class PlayBillingManager private constructor(context: Context) {
     }
 
     private fun launchPurchase(activity: Activity, plan: VoxPlan, offerTokenOverride: String?) {
+        // Anonymous setup counts: the purchase button was tapped for this plan (labels only).
+        AppMilestones.recordAndFlush(AppMilestoneName.PAYWALL_TAP, AppMilestoneLabels.plan(plan))
         val current = mutableState.value
         if (!current.canPurchase() || !operations.beginPurchase(
                 current.entitlement,
@@ -868,6 +870,9 @@ class PlayBillingManager private constructor(context: Context) {
         }
         relevant.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED && !it.isAcknowledged }
             .forEach(::acknowledge)
+        if (wasRestoring && decision.authoritativeOwned == true) {
+            AppMilestones.recordAndFlush(AppMilestoneName.PURCHASE_DONE, "restored")
+        }
         if (wasRestoring) recordRestoreDiagnostics(BillingClient.BillingResponseCode.OK, purchasesResult)
     }
 
@@ -909,6 +914,9 @@ class PlayBillingManager private constructor(context: Context) {
                 val decision = evaluation.decision
                 val ownership = voxOwnership(relevant.filter { !it.isSuspended })
                 ownership.activeSubscriptionToken?.let { activeSubscriptionToken = it }
+                val freeTrialStarted = trialLaunch?.let { plan ->
+                    relevant.any { plan.plan.productID in it.products && it.purchaseState == Purchase.PurchaseState.PURCHASED }
+                } == true
                 val trialStarted = scheduleTrialReminderIfStarted(relevant)
                 val scheduled = deferredLaunchProductID?.also { persistScheduledPlan(it) }
                 deferredLaunchProductID = null
@@ -958,6 +966,14 @@ class PlayBillingManager private constructor(context: Context) {
                 }
                 relevant.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED && !it.isAcknowledged }
                     .forEach(::acknowledge)
+                // Anonymous setup counts: the plan Play granted, and whether it started a free trial.
+                if (decision.authoritativeOwned == true) {
+                    val granted = scheduled ?: evaluation.grantingProductID
+                        ?: relevant.firstOrNull { it.purchaseState == Purchase.PurchaseState.PURCHASED }?.products?.firstOrNull()
+                    AppMilestoneLabels.planForProduct(granted)?.let { AppMilestones.record(AppMilestoneName.PURCHASE_DONE, it) }
+                    if (freeTrialStarted) AppMilestones.record(AppMilestoneName.TRIAL_START)
+                    AppMilestones.flush()
+                }
                 // A replacement changes which purchase token is live; confirm with Play.
                 if (scheduled != null || ownership.activeSubscriptionToken != null || boughtLifetimeWhileSubscribed) queryOwnership(restored = false)
             }

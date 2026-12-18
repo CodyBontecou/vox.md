@@ -239,7 +239,11 @@ extension CaptureHistoryRecord {
         ]
         switch request.voxProcessingState {
         case .applied:
-            steps.append(CaptureRouteLogStep(kind: .process, outcome: .succeeded, at: date))
+            if let note = request.voxEnrichmentOutcome?.displayText {
+                steps.append(CaptureRouteLogStep(kind: .process, outcome: .skipped, at: date, detail: note))
+            } else {
+                steps.append(CaptureRouteLogStep(kind: .process, outcome: .succeeded, at: date))
+            }
         case .pending:
             steps.append(CaptureRouteLogStep(kind: .process, outcome: outcome == .failed ? .failed : .skipped, at: date))
         case .notRequested:

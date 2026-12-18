@@ -110,6 +110,13 @@ struct WatchRecordingQueueView: View {
                         }
                     }
 
+                    if let note = pipeline.enrichmentNote(for: item) {
+                        Label(note, systemImage: "sparkles")
+                            .font(Geist.caption())
+                            .foregroundStyle(Geist.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
                     HStack(spacing: Geist.Spacing.two) {
                         Label(item.displayPresetName, systemImage: "waveform.circle")
                         if let duration = item.duration {

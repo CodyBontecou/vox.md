@@ -1,0 +1,83 @@
+# android-analytics-consent-opt-out: anonymous setup counts, opt-out region (on by default),
+# Android (docs/analytics/app-milestones.md). Welcome shows the one-line notice "Anonymous setup
+# counts help improve Vox.md. Turn off in Settings."; first run completes through the system
+# folder picker; Settings > Privacy > Share anonymous setup counts is on and turning it off
+# declines (and deletes the unsent queue). iPhone counterpart: ios-analytics-consent-opt-out.
+#
+# Prerequisites: a debug build of md.vox.android on a pool emulator with cleared app data
+#   (`adb -s <serial> shell pm clear md.vox.android`), so first run shows Welcome; English UI;
+#   an emulator whose DocumentsUI shows the shared-storage root with a Documents folder.
+#   Debug builds never look up the region, so the test forces it with the debug-only link
+#   md.vox.android://debug-analytics?region=opt-out (app/src/debug/AndroidManifest.xml,
+#   AppMilestones.applyDebugIntent; launch: cannot pass intent extras). It is setup, not
+#   navigation. The override keeps milestone state in memory only.
+# Evidence outside the runner: `adb logcat -s AppMilestones:I` shows log-only batches with
+#   "consent":"default" for onboarding_step welcome, onboarding_step setup and setup_done folder,
+#   and nothing after the switch is turned off. The switch's on/off state is in the
+#   accessibility tree (checked) but has no YAML condition; see the run's screenshots/logcat.
+# Side effects: grants the app SAF access to /sdcard/Documents and completes first run
+#   (installs the starter routes; the Meeting Notes route writes to Documents/Meetings only when
+#   something is captured, which this test doesn't do). Leaves the app on Settings.
+# Selectors: test tags as resource ids (onboarding.*, capture-*, settings.*) and DocumentsUI ids.
+#   No coordinate taps or raw gestures.
+version: 2
+requires:
+  platform: android
+steps:
+  - echo: Start Vox.md (debug) with cleared app data. Expect the Welcome page (first
+      run)
+  - launch: md.vox.android
+  - await: { visible: { id: onboarding.continue }, timeout: 20000 }
+  - await: { idle: true }
+  - echo: "Setup, not navigation: the debug-only
+      md.vox.android://debug-analytics?region=opt-out link forces the opt-out
+      region rule with in-memory state. Expect the one-line notice under Get
+      started"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-analytics?region=opt-out
+  - await: { text: { in: { id: onboarding.analytics.notice }, contains: Turn off in Settings }, timeout: 10000 }
+  - echo: Notice shown (on by default). Tap Get started; expect Setup with the
+      folder card
+  - tap: { id: onboarding.continue }
+  - await: { visible: { id: onboarding.folder }, timeout: 10000 }
+  - await: { idle: true }
+  - echo: On Setup. Tap the folder card; expect Android's folder picker with Use
+      this folder
+  - tap: { id: onboarding.folder }
+  - await: { visible: { id: "android:id/button1" }, timeout: 15000 }
+  - await: { idle: true }
+  - echo: The picker reopens where it was last left; open Documents if it is
+      elsewhere (the device root can't be chosen). Expect its folder listing
+  - when: { hidden: { text: Files in Documents } }
+    steps:
+      - tap: { text: Documents, within: { id: "com.google.android.documentsui:id/dir_list" } }
+  - await: { text: { in: { id: "com.google.android.documentsui:id/header_title" }, contains: Files in Documents }, timeout: 10000 }
+  - await: { idle: true }
+  - echo: In Documents. Tap Use this folder; expect Android's access confirmation
+  - tap: { id: "android:id/button1" }
+  - await: { visible: { id: "com.google.android.documentsui:id/alertTitle" }, timeout: 10000 }
+  - echo: Allow scoped access to Documents; expect Setup again, now with the folder
+      chosen (Change)
+  - tap: { id: "android:id/button1" }
+  - await: { text: { in: { id: onboarding.folder }, contains: Change }, timeout: 10000 }
+  - await: { idle: true }
+  - echo: Folder chosen. Tap Start capturing (setup_done folder); expect the Capture
+      screen
+  - tap: { id: onboarding.start }
+  - await: { visible: { id: capture-speak }, timeout: 15000 }
+  - await: { idle: true }
+  - echo: On Capture with the editor focused. Hide the keyboard so the header shows
+      Settings
+  - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 5000 }
+  - echo: Open Settings; expect the Privacy switch Share anonymous setup counts, on
+      by default (opt-out region)
+  - tap: { id: capture-settings }
+  - await: { visible: { id: settings-unlimited }, timeout: 10000 }
+  - await: { idle: true }
+  - scroll-to: { target: { id: settings.analytics.share } }
+  - echo: Switch is on by default. Turn it off (declines and deletes the unsent
+      queue)
+  - tap: { id: settings.analytics.share }
+  - await: { visible: { id: settings.analytics.share }, timeout: 5000 }
