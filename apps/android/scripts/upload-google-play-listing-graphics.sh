@@ -138,7 +138,9 @@ for type in "${changed[@]}"; do
   done < <(files_for "$type")
 done
 
-call POST "$api/edits/$edit_id:validate" -H 'Content-Type: application/json' -d '' >/dev/null
+# Validate as not sent for review: Play refuses plain validation while the app has rejected or waiting
+# changes. The commit below still tries to send for review first.
+call POST "$api/edits/$edit_id:validate?changesNotSentForReview=true" -H 'Content-Type: application/json' -d '' >/dev/null
 # Never cancel or disturb a submission that is already in review; fail visibly instead and retry
 # later with the Android Play Listing workflow.
 # While the app has changes Google rejected, or changes waiting in Publishing overview, Play refuses a

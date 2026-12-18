@@ -174,12 +174,25 @@ curl --fail-with-body --retry 3 --retry-all-errors --max-time 30 -sS \
 play_phone_validate_track_response "$work/track-update.json" "$version_code" "$release_status" \
   || fail "$track update response did not contain only versionCode $version_code"
 
-validation_response=$(curl -sS --max-time 30 -w '\n%{http_code}' "${auth[@]}" \
-  -X POST -H 'Content-Type: application/json' -d '' "$api/edits/$edit_id:validate")
-validation_http=$(printf '%s' "$validation_response" | tail -n 1)
-validation_body=$(printf '%s' "$validation_response" | sed '$d')
-validation_errors=$(printf '%s' "$validation_body" \
-  | jq -r '(.error.message // .errorMessage // empty)' 2>/dev/null || true)
+# While the app has changes Google rejected, or changes waiting in Publishing overview, Play refuses to
+# validate or commit an edit that would be sent for review on its own, and says to set
+# changesNotSentForReview=true. Then this edit is validated and committed that way: it waits in Play
+# Console > Publishing overview until someone sends it for review there, and the run says so.
+not_sent_for_review=false
+validate_edit() {
+  validation_response=$(curl -sS --max-time 30 -w '\n%{http_code}' "${auth[@]}" \
+    -X POST -H 'Content-Type: application/json' -d '' "$api/edits/$edit_id:validate?changesNotSentForReview=$not_sent_for_review")
+  validation_http=$(printf '%s' "$validation_response" | tail -n 1)
+  validation_body=$(printf '%s' "$validation_response" | sed '$d')
+  validation_errors=$(printf '%s' "$validation_body" \
+    | jq -r '(.error.message // .errorMessage // empty)' 2>/dev/null || true)
+}
+validate_edit
+if [[ "$validation_errors" == *changesNotSentForReview* ]]; then
+  echo "::warning::$label: Play can't send this change for review automatically; committing it as not sent for review. Send it from Play Console > Publishing overview."
+  not_sent_for_review=true
+  validate_edit
+fi
 if [[ "$validation_http" != 200 || -n "$validation_errors" ]]; then
   fail "Play rejected the $label edit at validation: $validation_errors${validation_body:+ ($validation_body)}"
 fi
@@ -190,20 +203,17 @@ commit_response_received=true
 set +e
 curl --fail-with-body --max-time 30 -sS \
   -X POST "${auth[@]}" -H 'Content-Type: application/json' \
-  "$api/edits/$edit_id:commit?changesNotSentForReview=false&changesInReviewBehavior=ERROR_IF_IN_REVIEW" \
+  "$api/edits/$edit_id:commit?changesNotSentForReview=$not_sent_for_review&changesInReviewBehavior=ERROR_IF_IN_REVIEW" \
   --data '' -o "$work/commit-response.json"
 commit_exit_code=$?
 set -e
 commit_message=''
-not_sent_for_review=false
 if [[ $commit_exit_code -eq 22 ]]; then
   commit_message=$(jq -r '.error.message // .errorMessage // ""' "$work/commit-response.json" 2>/dev/null || true)
 fi
-# While the app has changes Google rejected, or changes waiting in Publishing overview, Play refuses
-# any commit that would send for review on its own and says to set changesNotSentForReview=true. That
-# 400 committed nothing, so committing again once is safe. The edit then waits in Publishing overview
-# until someone sends it for review there; this run says so in the job summary.
-if [[ $commit_exit_code -eq 22 && "$commit_message" == *changesNotSentForReview* ]]; then
+# The same refusal can come at commit even after validation passed. That 400 committed nothing, so
+# committing again once that way is safe.
+if [[ $commit_exit_code -eq 22 && "$commit_message" == *changesNotSentForReview* ]] && ! $not_sent_for_review; then
   echo "::warning::$label: Play can't send this change for review automatically; committing it as not sent for review. Send it from Play Console > Publishing overview."
   not_sent_for_review=true
   set +e
@@ -213,10 +223,6 @@ if [[ $commit_exit_code -eq 22 && "$commit_message" == *changesNotSentForReview*
     --data '' -o "$work/commit-response.json"
   commit_exit_code=$?
   set -e
-  if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
-    printf '> [!WARNING]\n> %s %s (%s) was committed to Play but **not sent for review**: send it from Play Console > Publishing overview.\n\n' \
-      "$label" "$version_code" "$track" >>"$GITHUB_STEP_SUMMARY"
-  fi
 fi
 if [[ $commit_exit_code -eq 22 ]]; then
   jq -r '.error.message // .errorMessage // "(no body)"' "$work/commit-response.json" >&2 2>/dev/null || true
@@ -226,7 +232,15 @@ elif [[ $commit_exit_code -ne 0 ]]; then
 fi
 
 commit_visible=false
+# A change committed as not sent for review isn't active on the track until it is sent from Play
+# Console, so the track can't show it yet; Play's 2xx commit response naming this edit is the proof.
+if $not_sent_for_review && $commit_response_received \
+    && jq -e --arg id "$edit_id" '.id == $id' "$work/commit-response.json" >/dev/null 2>&1; then
+  commit_visible=true
+  echo "::warning::$label $version_code is committed but not active on $track until it is sent for review."
+fi
 for _ in $(seq 1 20); do
+  $commit_visible && break
   if curl --fail-with-body --retry 2 --retry-all-errors --max-time 30 -sS "${auth[@]}" \
       "$api/tracks/$encoded_track/releases" -o "$work/track-after.json" \
     && track_contains_code "$work/track-after.json" "$version_code"; then
@@ -235,15 +249,12 @@ for _ in $(seq 1 20); do
   fi
   sleep 5
 done
-# A change committed as not sent for review isn't active on the track until it is sent from Play
-# Console, so the track can't show it yet; Play's 2xx commit response is the proof here.
-if ! $commit_visible && $not_sent_for_review && $commit_response_received \
-    && jq -e --arg id "$edit_id" '.id == $id' "$work/commit-response.json" >/dev/null 2>&1; then
-  commit_visible=true
-  echo "::warning::$label $version_code is committed but not active on $track until it is sent for review."
-fi
 $commit_visible || fail "$label Play commit response/postcondition is absent; edit was not proven committed"
 committed=true
+if $not_sent_for_review && [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+  printf '> [!WARNING]\n> %s %s (%s) was committed to Play but **not sent for review**: send it from Play Console > Publishing overview.\n\n' \
+    "$label" "$version_code" "$track" >>"$GITHUB_STEP_SUMMARY"
+fi
 
 if [[ -n "$receipt" ]]; then
   mkdir -p "$(dirname "$receipt")"
