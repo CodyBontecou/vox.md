@@ -98,7 +98,6 @@ rebaseline v1 output or already-prepared jobs.
 A prepended entry sits directly above the previous content, joined with a single
 newline regardless of processing mode (As typed, Clean Prose, ...). Append and
 beneath-heading placements keep the paragraph/list spacing described above.
-The shared Rust core (`vox-core` `materialize`, used by Android) mirrors this, keeping Swift and Android byte-identical (ADR-0002).
 
 Android parity is pending: `vox-core` (`join_markdown_blocks`, `lib.rs`) still joins a
 prepend with `\n\n`. It cannot change without rerunning the full on-device model gate,
