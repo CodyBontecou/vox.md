@@ -238,6 +238,25 @@ final class NoteRecordingPlaybackTests: XCTestCase {
         XCTAssertEqual(button.accessibilityLabel, "Play \(url.lastPathComponent)")
     }
 
+    func testDraggingTheAudioCardScrubberSeeksAndTheTimeFollows() throws {
+        let url = try makeTone(seconds: 4)
+        let card = MarkdownAudioEmbedView(frame: CGRect(x: 0, y: 0, width: 320, height: 64))
+        card.configure(target: url.lastPathComponent, url: url)
+        let slider = try XCTUnwrap(card.findSlider())
+        let time = try XCTUnwrap(card.findLabel("markdown_audio_embed_time"))
+        // Paused, the card still shows the file's length once it loads.
+        try waitUntil(timeout: 10) { time.text == "0:00 / 0:04" }
+
+        slider.value = 0.5
+        slider.sendActions(for: .touchDown)
+        slider.sendActions(for: .valueChanged)
+        XCTAssertEqual(time.text, "0:02 / 0:04", "the label follows the drag")
+        slider.sendActions(for: .touchUpInside)
+        // The seek lands and the label settles on the new position, still paused.
+        try waitUntil(timeout: 10) { time.text == "0:02 / 0:04" && slider.value > 0.4 }
+        XCTAssertEqual(card.findButton().accessibilityLabel, "Play \(url.lastPathComponent)")
+    }
+
     func testStartingAnotherPlayerPostsTheStopNotification() {
         let posted = expectation(description: "will play")
         let token = NotificationCenter.default.addObserver(forName: .voxNoteAudioWillPlay, object: nil, queue: .main) { _ in posted.fulfill() }
@@ -251,6 +270,9 @@ private extension UIView {
     func findLabel(_ id: String) -> UILabel? {
         if let l = self as? UILabel, l.accessibilityIdentifier == id { return l }
         return subviews.lazy.compactMap { $0.findLabel(id) }.first
+    }
+    func findSlider() -> UISlider? {
+        (self as? UISlider) ?? subviews.lazy.compactMap { $0.findSlider() }.first
     }
     func findButton() -> UIButton {
         (self as? UIButton) ?? subviews.lazy.compactMap { $0.findButton() as UIButton? }.first!
