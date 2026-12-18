@@ -660,6 +660,15 @@ struct CapturePresetEditorView: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             if usesSignalHeader { signalHeader }
         }
+        #if DEBUG
+        .task {
+            // `-VoxDebugScrollToRouteIdentity`: e2e tests open the editor at the
+            // Identity section, where its position no longer depends on swipes.
+            guard ProcessInfo.processInfo.arguments.contains("-VoxDebugScrollToRouteIdentity") else { return }
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            proxy.scrollTo("route-identity", anchor: .top)
+        }
+        #endif
         .onAppear {
             // Effective pins: Watch and the keyboard list every enabled route
             // until configured, so the editor matches what those surfaces show.
@@ -1209,6 +1218,7 @@ struct CapturePresetEditorView: View {
 
     private var identitySection: some View {
         CapturePresetSettingsIdentitySection(preset: $flow)
+            .id("route-identity")
     }
 
     private var watchOutputSection: some View {
