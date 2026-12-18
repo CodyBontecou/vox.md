@@ -259,6 +259,18 @@ struct VoxboardApp: App {
             guard !ProcessInfo.processInfo.arguments.contains(Self.storeKitTestHostArgument) else { return }
             #endif
             updateIdleTimer(for: phase)
+            // Anonymous setup counts (docs/analytics/app-milestones.md): the first
+            // activation resolves the region and sends what an earlier launch left;
+            // going to the background sends the rest.
+            switch phase {
+            case .active:
+                AppMilestoneRecorder.shared.noteAppDidBecomeActive()
+                Task { await AppMilestoneRecorder.shared.start() }
+            case .background:
+                Task { await AppMilestoneRecorder.shared.flush() }
+            default:
+                break
+            }
             if phase == .active {
                 transcriptionServer.checkForPendingRequest()
                 usageTracker.reload()
@@ -296,6 +308,10 @@ struct VoxboardApp: App {
 
     private var applicationContent: some View {
         rootContent
+        // `onboarding_done`: the first-run access gate opened (purchase, restore or beta access).
+        .onChange(of: showsPurchaseGate) { wasGated, isGated in
+            if wasGated && !isGated { AppMilestoneRecorder.shared.recordAndFlush(.onboardingDone) }
+        }
         .earlySupporterUnlockBanner(isPresented: Bindable(storeManager).showsEarlySupporterUnlock)
         .tint(Geist.tint)
         .toggleStyle(GeistSwitchToggleStyle())

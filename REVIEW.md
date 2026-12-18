@@ -4,12 +4,14 @@ Vox.md captures voice and text on iPhone, iPad, Mac, Apple Watch and Android and
 own Markdown files, so a bad change either leaks what people said or damages notes they keep. It fails when it:
 
 - **Sends captured content off the device.** Transcription and enrichment run locally (Apple Speech, whisper.cpp,
-  Parakeet, Foundation Models). No analytics, telemetry, cloud transcription or new network call that carries
-  voice, transcripts or notes (CONTRIBUTING.md "Code style"); the retired analytics stay gone
+  Parakeet, Foundation Models). No telemetry, cloud transcription or new network call that carries
+  voice, transcripts or notes (CONTRIBUTING.md "Code style"). The only analytics are the anonymous setup counts
+  (`docs/analytics/app-milestones.md`): fixed names and labels, no identifiers, consent rule, off switch. A new name
+  or label, an identifier, or any content in that payload is a concern. The retired analytics stay gone
   (`scripts/tests/test_custom_analytics_removal.py`). Today's network paths are model downloads
   (`ModelDownloadSupport.swift`), user-configured URL delivery (`TranscriptURLDeliverer.swift`), the quote fetch
-  (`InspirationQuoteService.swift`) and the share extension fetching a shared link's page; a new one, or content sent down an
-  existing one, is a concern.
+  (`InspirationQuoteService.swift`), the setup-count upload (`AppMilestones.swift`, Android `AppMilestones.kt`) and the
+  share extension fetching a shared link's page; a new one, or content sent down an existing one, is a concern.
 - **Loosens URL delivery.** It is additive and off by default; tokens and header values live only in the
   Keychain, never in presets, queued requests, receipts or logs; redirects are refused; a missing credential fails
   closed instead of sending anonymously; attachments are never uploaded (`docs/issue-32-url-delivery.md`).
