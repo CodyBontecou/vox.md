@@ -407,6 +407,9 @@ public struct CaptureRequest: Identifiable, Codable, Equatable, Sendable {
     /// read live settings, so later edits cannot change queued user content.
     public var voxProfile: CapturePresetProfile?
     public var voxProcessingState: CapturePresetProcessingState
+    /// How enrichment ended when the Preset asked for it. Information only:
+    /// the request is delivered either way. Nil when no pass ran.
+    public var voxEnrichmentOutcome: EnrichmentOutcome?
     /// Language chosen when the request is created, reused during deferred processing.
     public var imageDescriptionLocaleIdentifier: String?
     /// The final origin-time location result. A durable unavailable result is
@@ -436,6 +439,7 @@ public struct CaptureRequest: Identifiable, Codable, Equatable, Sendable {
         frontmatter: [String: String] = [:],
         voxProfile: CapturePresetProfile? = nil,
         voxProcessingState: CapturePresetProcessingState = .notRequested,
+        voxEnrichmentOutcome: EnrichmentOutcome? = nil,
         imageDescriptionLocaleIdentifier: String? = Locale.current.identifier,
         locationOutcome: CaptureLocationOutcome? = nil,
         locationDecisionOverride: CaptureLocationDecisionOverride? = nil,
@@ -454,6 +458,7 @@ public struct CaptureRequest: Identifiable, Codable, Equatable, Sendable {
         self.frontmatter = frontmatter
         self.voxProfile = voxProfile
         self.voxProcessingState = voxProcessingState
+        self.voxEnrichmentOutcome = voxEnrichmentOutcome
         self.imageDescriptionLocaleIdentifier = voxProfile?.describesImages(in: payloads) == true
             ? imageDescriptionLocaleIdentifier : nil
         self.locationOutcome = locationOutcome
@@ -479,6 +484,7 @@ public struct CaptureRequest: Identifiable, Codable, Equatable, Sendable {
         case frontmatter
         case voxProfile
         case voxProcessingState
+        case voxEnrichmentOutcome
         case imageDescriptionLocaleIdentifier
         case locationOutcome
         case locationDecisionOverride
@@ -504,6 +510,7 @@ public struct CaptureRequest: Identifiable, Codable, Equatable, Sendable {
             voxProfile: container.decodeIfPresent(CapturePresetProfile.self, forKey: .voxProfile),
             voxProcessingState: container.decodeIfPresent(CapturePresetProcessingState.self, forKey: .voxProcessingState)
                 ?? .notRequested,
+            voxEnrichmentOutcome: container.decodeIfPresent(EnrichmentOutcome.self, forKey: .voxEnrichmentOutcome),
             imageDescriptionLocaleIdentifier: container.decodeIfPresent(String.self, forKey: .imageDescriptionLocaleIdentifier),
             locationOutcome: container.decodeIfPresent(CaptureLocationOutcome.self, forKey: .locationOutcome),
             locationDecisionOverride: container.decodeIfPresent(

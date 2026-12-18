@@ -3235,6 +3235,12 @@ private struct MacTranscriptDetailView: View {
                     .foregroundStyle(MacBrand.attention)
             }
 
+            if let note = transcript.enrichmentOutcome?.displayText {
+                Label(note, systemImage: "sparkles")
+                    .font(Geist.caption())
+                    .foregroundStyle(Geist.muted)
+            }
+
             if let tags = transcript.tags, !tags.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Geist.Spacing.two) {
