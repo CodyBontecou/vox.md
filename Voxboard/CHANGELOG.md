@@ -20,6 +20,12 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 - Translations go in `CHANGELOG.<lang>.md` next to this file (for example `CHANGELOG.de.md`);
   English is the fallback.
 
+## [3.0.7] - 2026-12-18
+
+### Added
+- The document scanner has new settings for page size, image quality and whether scanned text is recognized.
+- On Apple Watch and Mac, Vox.md now tells you when Apple Intelligence skipped a recording, failed or ran out of time, and why.
+
 ## [3.0.6] - 2026-12-11
 
 ### Added
