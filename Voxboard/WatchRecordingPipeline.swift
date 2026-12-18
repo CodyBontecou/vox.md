@@ -25,6 +25,51 @@ final class WatchRecordingPipeline {
     private(set) var activeRecordingID: String?
     private(set) var lastDeliveredRecordingID: String?
 
+    /// Why a recording was saved without Apple Intelligence processing, when
+    /// it was. Information only; nil when processing applied or never ran.
+    func enrichmentNote(for item: WatchRecordingInboxItem) -> String? {
+        transcriptStore.transcripts.first(where: { $0.id == item.requestID })?
+            .enrichmentOutcome?.displayText
+    }
+
+    #if DEBUG
+    /// DEBUG only (`-VoxDebugSeedWatchEnrichmentSkipped`): one delivered Watch
+    /// recording whose transcript records that Apple Intelligence was
+    /// unavailable, so the queue row can be checked without a Watch or a model.
+    func debugSeedDeliveredWithSkippedEnrichment() {
+        let marker = "Seeded Watch recording"
+        guard !transcriptStore.transcripts.contains(where: { $0.text == marker }) else { return }
+        let id = UUID().uuidString
+        let audio = FileManager.default.temporaryDirectory
+            .appendingPathComponent("vox-debug-watch-enrichment.m4a")
+        do {
+            try Data().write(to: audio)
+            try inbox.enqueue(
+                fileURL: audio,
+                metadata: [
+                    WatchRecordingFileMetadataKey.recordingID: id,
+                    WatchRecordingFileMetadataKey.duration: TimeInterval(12),
+                ]
+            )
+            transcriptStore.add(
+                Transcript(
+                    id: UUID(uuidString: id) ?? UUID(),
+                    text: marker,
+                    date: Date(),
+                    duration: 12,
+                    modelUsed: "debug",
+                    language: "en",
+                    enrichmentOutcome: .skipped(.unavailable)
+                )
+            )
+            _ = inbox.transition(id: id, to: .delivered, message: nil)
+            refresh()
+        } catch {
+            print("[WatchRecordingPipeline] debug seed: \(error)")
+        }
+    }
+    #endif
+
     private let inbox: WatchRecordingInbox
     private let transcriptStore: TranscriptStore
     private let usageTracker: UsageTracker
