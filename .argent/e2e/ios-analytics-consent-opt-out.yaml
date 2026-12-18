@@ -1,0 +1,80 @@
+# ios-analytics-consent-opt-out: anonymous setup counts in an opt-out region
+# (docs/analytics/app-milestones.md).
+#
+# Contract:
+#  - Opt-out region: counts are on by default. The first onboarding page shows only the one-line
+#    notice "Anonymous setup counts help improve Vox.md. Turn off in Settings." and no
+#    No thanks / Allow prompt.
+#  - Get started opens the setup page (records onboarding_step "setup" with consent "default"; a
+#    Debug build only logs it: os.Logger subsystem bontecou.Voxboard, category AppMilestones).
+#
+# The region comes from the DEBUG-only `-VoxAnalyticsRegion` launch argument (consent state then
+# lives in memory). `-VoxDebugOriginalAppVersion 5` makes the install a freemium download so the
+# first-run gate (onboarding) shows.
+#
+# Prerequisites: a Debug build of Vox.md whose first-run gate is still showing (fresh install, or
+#   any install without Individual access), microphone permission already answered, on an iPhone
+#   with the iPhone 18 Pro Max screen size (see coordinate exception).
+# Side effects: none persistent (leaves the app on the setup page).
+#
+# Waits stay raw `tool: await-ui-element`: the onboarding ids are in the accessibility tree but not
+# in the runner's native hierarchy. The `hidden` check on onboarding.analytics.allow has no
+# `visible` partner here because the prompt never shows in this region; ios-analytics-consent-opt-in
+# proves that selector resolves when it does.
+# Coordinate exception: Get started is not in the runner's native hierarchy, so
+# `tap: { id: onboarding.continue }` resolves nothing. The point is its centre from `describe` on
+# iPhone 18 Pro Max; the setup-page wait after it proves the tap landed.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch a freemium install (original build 5) with the region forced to
+      opt-out; expect the Welcome page with the one-line notice and no Allow
+      prompt
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxDebugOriginalAppVersion
+          - "5"
+          - -VoxAnalyticsRegion
+          - opt-out
+          - -AppleLanguages
+          - (en)
+          - -AppleLocale
+          - en_US
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: onboarding.continue
+      timeoutMs: 15000
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: onboarding.analytics.notice
+      expectedText: Anonymous setup counts help improve Vox.md. Turn off in Settings.
+      textMatch: equals
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: onboarding.analytics.allow
+      timeoutMs: 2000
+  - echo: Tap Get started; expect the setup page (logs onboarding_step setup,
+      consent default)
+  # Coordinate exception: centre of onboarding.continue (see header).
+  - tap:
+      x: 0.5
+      y: 0.829
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: onboarding.plans
+      timeoutMs: 5000
+  - await: { idle: true }

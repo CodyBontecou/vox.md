@@ -1345,6 +1345,7 @@ struct QuickCaptureView: View {
                     guard receipt != nil else { return }
                     if !hasSavedFirstNote {
                         hasSavedFirstNote = true
+                        AppMilestoneRecorder.shared.recordAndFlush(.firstCapture)
                         if !setupChoseFolder {
                             firstNoteReceipt = receipt
                             dismissComposer()
