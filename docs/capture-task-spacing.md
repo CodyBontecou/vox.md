@@ -95,9 +95,11 @@ rebaseline v1 output or already-prepared jobs.
 
 ## Prepend spacing (#506)
 
-A prepended entry sits directly above the previous content, joined with a single
-newline regardless of processing mode (As typed, Clean Prose, ...). Append and
-beneath-heading placements keep the paragraph/list spacing described above.
+A prepended prose entry sits directly above the previous content, joined with a
+single newline regardless of processing mode (As typed, Clean Prose, ...). A
+prepended list or task entry keeps the list/paragraph boundary rules above, so it
+does not absorb following content. Append and beneath-heading placements are
+unchanged.
 
 Android parity is pending: `vox-core` (`join_markdown_blocks`, `lib.rs`) still joins a
 prepend with `\n\n`. It cannot change without rerunning the full on-device model gate,

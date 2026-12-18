@@ -157,8 +157,13 @@ public struct MarkdownDocumentEditor: Sendable {
         case .append:
             editedBody = joinBlocks([documentParts.body, captureBlock])
         case .prepend:
-            // A prepended entry sits directly above the previous one (one newline).
-            editedBody = joinBlocks([captureBlock, documentParts.body], separator: "\n")
+            // A prepended prose entry sits directly above the previous one (one
+            // newline). A list or task entry keeps the list/paragraph boundary
+            // rules so it never turns following content into a lazy continuation.
+            editedBody = joinBlocks(
+                [captureBlock, documentParts.body],
+                separator: listItemMarker(in: firstLine(of: captureBlock)) == nil ? "\n" : nil
+            )
         case .beneathHeading(let selector, let missingHeadingBehavior, let headingPosition):
             editedBody = try inserting(
                 captureBlock,

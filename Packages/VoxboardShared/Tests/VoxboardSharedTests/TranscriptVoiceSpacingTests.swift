@@ -164,7 +164,7 @@ final class TranscriptVoiceSpacingTests: XCTestCase {
 
         XCTAssertEqual(
             try fixture.bytes(),
-            Data("- voice\n\nSpoken {date}\n\nAfter voice  \n- Older\n\n- Oldest".utf8)
+            Data("- voice\n\nSpoken {date}\n\nAfter voice  \n\n- Older\n\n- Oldest".utf8)
         )
     }
 

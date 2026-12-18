@@ -152,7 +152,7 @@ final class MarkdownTaskSpacingTests: XCTestCase {
         ] {
             XCTAssertEqual(
                 try edit(document, entry: "- [ ] New", placement: .prepend),
-                "- [ ] New\n" + document,
+                "- [ ] New\n\n" + document,
                 document
             )
             XCTAssertEqual(
