@@ -9,6 +9,13 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="${applicationId}" android:host="debug-changelog" />
             </intent-filter>
+            <!-- Setup-count consent QA (debug only): <applicationId>://debug-analytics?region=opt-in|opt-out
+                 forces the region rule with in-memory state (AppMilestones.applyDebugIntent). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="${applicationId}" android:host="debug-analytics" />
+            </intent-filter>
         </activity>
         <activity android:name="md.vox.android.PhysicalQualificationActivity"
             android:exported="true" android:launchMode="singleTop" android:permission="android.permission.DUMP" />

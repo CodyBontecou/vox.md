@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl" data-search-section="حصہ" data-search-guide="رہنمائی" data-search-empty="«{query}» کا نتیجہ نہیں">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Android پر اسپیچ ٹو ٹیکسٹ کیسے استعمال کریں، ایک نجی مقامی اختیار کے ساتھ | Vox.md</title>
+  <meta name="description" content="Gboard یا Samsung Keyboard میں آواز سے ٹائپنگ آن کریں، دیکھیں ہر صفحہ آف لائن استعمال کے بارے میں کیا کہتا ہے، پھر اس کا موازنہ Vox.md Android کی بورڈ اور ان Route سے کریں جو ڈیوائس پر ٹرانسکرپشن کرتے ہیں اور Markdown نوٹس میں محفوظ کرتے ہیں۔">
+  <link rel="canonical" href="https://vox.isolated.tech/ur/blog/speech-to-text-android/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="لسانی ماڈلز کے لیے Vox.md دستاویزات">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Android پر اسپیچ ٹو ٹیکسٹ کیسے استعمال کریں، ایک نجی مقامی اختیار کے ساتھ">
+  <meta property="og:description" content="Gboard یا Samsung Keyboard میں آواز سے ٹائپنگ آن کریں، دیکھیں ہر صفحہ آف لائن استعمال کے بارے میں کیا کہتا ہے، پھر اس کا موازنہ Vox.md Android کی بورڈ اور ان Route سے کریں جو ڈیوائس پر ٹرانسکرپشن کرتے ہیں اور Markdown نوٹس میں محفوظ کرتے ہیں۔">
+  <meta property="og:url" content="https://vox.isolated.tech/ur/blog/speech-to-text-android/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-11">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Android پر اسپیچ ٹو ٹیکسٹ کیسے استعمال کریں، ایک نجی مقامی اختیار کے ساتھ">
+  <meta name="twitter:description" content="Gboard یا Samsung Keyboard میں آواز سے ٹائپنگ آن کریں، دیکھیں ہر صفحہ آف لائن استعمال کے بارے میں کیا کہتا ہے، پھر اس کا موازنہ Vox.md Android کی بورڈ اور ان Route سے کریں جو ڈیوائس پر ٹرانسکرپشن کرتے ہیں اور Markdown نوٹس میں محفوظ کرتے ہیں۔">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Android پر اسپیچ ٹو ٹیکسٹ کیسے استعمال کریں، ایک نجی مقامی اختیار کے ساتھ",
+  "description": "Gboard یا Samsung Keyboard میں آواز سے ٹائپنگ آن کریں، دیکھیں ہر صفحہ آف لائن استعمال کے بارے میں کیا کہتا ہے، پھر اس کا موازنہ Vox.md Android کی بورڈ اور ان Route سے کریں جو ڈیوائس پر ٹرانسکرپشن کرتے ہیں اور Markdown نوٹس میں محفوظ کرتے ہیں۔",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-11",
+  "dateModified": "2026-12-11",
+  "mainEntityOfPage": "https://vox.isolated.tech/ur/blog/speech-to-text-android/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "ur",
+  "name": "Android پر اسپیچ ٹو ٹیکسٹ کیسے استعمال کریں، ایک نجی مقامی اختیار کے ساتھ | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/ur/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "رہنما",
+      "item": "https://vox.isolated.tech/ur/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Android پر اسپیچ ٹو ٹیکسٹ کیسے استعمال کریں، ایک نجی مقامی اختیار کے ساتھ",
+      "item": "https://vox.isolated.tech/ur/blog/speech-to-text-android/"
+    }
+  ],
+  "inLanguage": "ur",
+  "name": "Android پر اسپیچ ٹو ٹیکسٹ کیسے استعمال کریں، ایک نجی مقامی اختیار کے ساتھ | Vox.md",
+  "description": "Gboard یا Samsung Keyboard میں آواز سے ٹائپنگ آن کریں، دیکھیں ہر صفحہ آف لائن استعمال کے بارے میں کیا کہتا ہے، پھر اس کا موازنہ Vox.md Android کی بورڈ اور ان Route سے کریں جو ڈیوائس پر ٹرانسکرپشن کرتے ہیں اور Markdown نوٹس میں محفوظ کرتے ہیں۔"
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/speech-to-text-android/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">رہنمائی پر جائیں</a>
+<nav aria-label="بنیادی سمت یابی">
+  <div class="nav-inner">
+    <a href="/ur/" class="logo" aria-label="Vox.md مرکزی صفحہ">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/ur/#how">کیسے کام کرتا ہے</a></li>
+      <li><a href="/ur/docs/">دستاویزات</a></li>
+      <li><a href="/ur/blog/">رہنما</a></li>
+      <li><a href="/ur/compare/">موازنہ</a></li>
+      <li><a href="/ur/privacy">رازداری</a></li>
+      <li><a href="/ur/terms">شرائط</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_ur_2425750ed783">Vox.md ڈاؤن لوڈ کریں</a>
+  <details class="language-switcher"><summary>زبان</summary><ul><li><a href="/blog/speech-to-text-android/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/speech-to-text-android/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/speech-to-text-android/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/speech-to-text-android/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/speech-to-text-android/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/speech-to-text-android/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/speech-to-text-android/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/speech-to-text-android/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/speech-to-text-android/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/speech-to-text-android/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/speech-to-text-android/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/speech-to-text-android/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/speech-to-text-android/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/speech-to-text-android/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/speech-to-text-android/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/speech-to-text-android/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/speech-to-text-android/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/speech-to-text-android/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/speech-to-text-android/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/speech-to-text-android/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/speech-to-text-android/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/speech-to-text-android/" lang="ur" hreflang="ur" aria-current="page">اردو</a></li><li><a href="/vi/blog/speech-to-text-android/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/speech-to-text-android/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/speech-to-text-android/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Android · اسپیچ ٹو ٹیکسٹ · مقامی ٹرانسکرپشن</div>
+        <h1 class="hero-title">Android پر اسپیچ ٹو ٹیکسٹ کیسے استعمال کریں، ایک نجی مقامی اختیار کے ساتھ</h1>
+        <p class="hero-subtitle">آواز سے ٹائپنگ آن کریں، Samsung Galaxy پر مائیک تلاش کریں، کام نہ کرے تو ٹھیک کریں، اور طے کریں کہ آپ مقامی ماڈل چاہتے ہیں یا Markdown نوٹ۔</p>
+      </div>
+      <aside class="meta-card" aria-label="اس رہنمائی کا تعارف">
+        <dl>
+          <div><dt>تحریر</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>تازہ کاری</dt><dd><time datetime="2026-12-11">11 دسمبر 2026</time></dd></div>
+          <div><dt>درکار ہے</dt><dd>Vox.md: Google Play سے Android 9 یا اس کے بعد؛ گھڑی کے ساتھی کے لیے Wear OS 3+۔ Gboard آواز سے ٹائپنگ کی دستیابی آپ کی ڈیوائس، Android ورژن اور زبان پر منحصر ہے۔</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Android پر اسپیچ ٹو ٹیکسٹ کیسے استعمال کریں، ایک نجی مقامی اختیار کے ساتھ">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">مختصر جواب</div>
+        <p>کوئی بھی ٹیکسٹ فیلڈ کھولیں، Gboard کی بورڈ کے اوپر مائیکروفون کو ٹیپ کریں اور بولیں؛ اگر مائیکروفون نہ ملے تو Gboard سیٹنگز کھولیں اور Voice typing آن کریں۔ نجی، مقامی اختیار کے لیے Vox.md Android کی بورڈ اور Vox.md Route ڈاؤن لوڈ کیے گئے ماڈلز سے فون پر ہی ٹرانسکرپشن کرتے ہیں، اور Route ٹرانسکرپٹ کو Markdown یا Obsidian نوٹ میں محفوظ کر سکتا ہے۔ Samsung Keyboard والے Samsung Galaxy پر کی بورڈ ٹول بار پر مائیکروفون آئیکن کو ٹیپ کریں۔</p>
+      </div>
+      <p>نیچے Google کے مراحل Gboard Help سے لیے گئے ہیں: <a href="https://support.google.com/gboard/answer/2781851">اپنی آواز سے ٹائپ کریں</a>۔ Samsung کے مراحل Samsung کے سپورٹ صفحے سے لیے گئے ہیں <a href="https://www.samsung.com/us/support/answer/ANS10001592/">اپنے Galaxy فون یا ٹیبلیٹ پر کی بورڈ سیٹنگز ایڈجسٹ کریں</a>۔ میں نے دونوں 11 دسمبر 2026 کو پڑھے۔ Google کا صفحہ مجھے صرف جزوی طور پر پڑھنے کے قابل ملا، اس لیے یہ گائیڈ صرف وہی نقل کرتی ہے جس کی میں تصدیق کر سکا اور باقی کے لیے صفحے سے لنک کرتی ہے۔ مینو کے نام Android ورژنز اور فون بنانے والوں کے درمیان مختلف ہوتے ہیں، اس لیے اپنی ڈیوائس کے صفحات دیکھیں۔ Vox.md کے حقائق یہاں سے ہیں <a href="/ur/docs/#platform-availability">پلیٹ فارم کی دستیابی</a> جدول، <a href="/ur/docs/#pricing-limits">پلانز اور قیمتیں</a> دستاویزات، <a href="/ur/privacy">رازداری پالیسی</a> اور <a href="https://github.com/codybontecou/vox.md#readme">عوامی README</a>۔ Apple ڈیوائسز پر؟ دیکھیں <a href="/ur/blog/speech-to-text-iphone/">iPhone</a>, <a href="/ur/blog/speech-to-text-ipad/">iPad</a> یا <a href="/ur/blog/dictation-on-mac/">Mac</a>.</p>
+      <nav class="toc" aria-label="اس رہنما میں"><div class="toc-title">اس رہنما میں</div><ol>
+        <li><a href="#turn-on-voice-typing">Android پر اسپیچ ٹو ٹیکسٹ کیسے آن کریں</a></li>
+        <li><a href="#samsung">Samsung Galaxy اسپیچ ٹو ٹیکسٹ</a></li>
+        <li><a href="#punctuation">اوقاف اور صوتی کمانڈز</a></li>
+        <li><a href="#offline">کیا Android اسپیچ ٹو ٹیکسٹ آف لائن کام کرتا ہے؟</a></li>
+        <li><a href="#which-to-use">Gboard، Vox.md کی بورڈ، یا Vox.md Route</a></li>
+        <li><a href="#vox-keyboard">Vox.md کی بورڈ کے ساتھ کسی بھی ایپ میں مقامی ماڈل استعمال کریں</a></li>
+        <li><a href="#dictate-to-notes">براہ راست Obsidian یا Markdown فائل میں اسپیچ ٹو ٹیکسٹ</a></li>
+        <li><a href="#privacy">فون پر کیا رہتا ہے</a></li>
+        <li><a href="#pricing">Android پر کیا مفت ہے</a></li>
+        <li><a href="#troubleshooting">Android پر آواز سے ٹائپنگ کام نہیں کر رہی</a></li>
+        <li><a href="#faq">سوالات</a></li>
+      </ol></nav>
+
+      <h2 id="turn-on-voice-typing">Android پر اسپیچ ٹو ٹیکسٹ کیسے آن کریں</h2>
+      <p>Android کی بلٹ اِن آواز سے ٹائپنگ Gboard کی بورڈ کا حصہ ہے۔ Android فون یا ٹیبلیٹ کے لیے Gboard Help کے “Talk to write” مراحل:</p>
+      <ol>
+        <li>اپنے Android فون یا ٹیبلیٹ پر Gboard انسٹال کریں۔</li>
+        <li>کوئی بھی ایپ کھولیں جس میں آپ ٹائپ کر سکیں، جیسے Gmail یا Keep۔</li>
+        <li>ٹیکسٹ درج کرنے کی جگہ پر ٹیپ کریں۔</li>
+        <li>ٹیپ کریں <strong>مائیکروفون</strong> کی بورڈ کے اوپر۔ جب “Speak now” نظر آئے تو جو لکھوانا چاہتے ہیں وہ بولیں۔</li>
+      </ol>
+      <p>Google کا صفحہ کہتا ہے کہ یہ تمام زبانوں کے ساتھ کام نہیں کرتا، کچھ مراحل صرف Android 7.0 اور اس کے بعد پر کام کرتے ہیں، اور کچھ Pixel ڈیوائسز اس کی جگہ Advanced voice typing استعمال کر سکتی ہیں۔ کسی لفظ کو بدلنے کے لیے اسے دبائے رکھیں، Microphone کو ٹیپ کریں اور نیا لفظ بولیں۔ اگر مائیکروفون نہ ملے تو گیئر آئیکن سے کی بورڈ کی سیٹنگز کھولیں اور تلاش کریں <strong>آواز سے ٹائپنگ</strong>؛ مینو کا درست راستہ فون کے لحاظ سے مختلف ہے، اس لیے اپنے فون کے لیے Google کا صفحہ استعمال کریں۔</p>
+
+      <h2 id="samsung">Samsung Galaxy اسپیچ ٹو ٹیکسٹ</h2>
+      <p>Samsung کا سپورٹ صفحہ کہتا ہے کہ Galaxy فون یا ٹیبلیٹ میں دو بلٹ اِن وائس ٹو ٹیکسٹ اختیارات ہیں، Samsung وائس ان پٹ اور Google وائس ٹائپنگ، اور Samsung وائس ان پٹ صرف Samsung Keyboard استعمال کرنے پر دستیاب ہے۔ جیسا صفحہ 11 دسمبر 2026 کو لکھا ہے:</p>
+      <ol>
+        <li>کھولیں <strong>سیٹنگز</strong>، ٹیپ کریں <strong>عمومی انتظام</strong>، پھر ٹیپ کریں <strong>کی بورڈ فہرست اور ڈیفالٹ</strong>، اور آن کریں <strong>Google وائس ٹائپنگ</strong> سوئچ۔</li>
+        <li>دبائیں <strong>Samsung کی بورڈ</strong>، سوائپ کر کے جائیں اور ٹیپ کریں <strong>وائس ان پٹ</strong>، پھر وہ وائس ان پٹ منتخب کریں جو آپ استعمال کرنا چاہتے ہیں۔</li>
+        <li>اس میں ایک زبان منتخب کریں <strong>آف لائن وائس ان پٹ</strong> سیکشن، یا ٹیپ کریں <strong>آف لائن زبان کا پیکیج انسٹال کریں</strong> نئی زبان ڈاؤن لوڈ کرنے کے لیے۔</li>
+        <li>ٹیپ کریں <strong>مائیکروفون</strong> آئیکن کی بورڈ کے ٹول بار پر ہے، پھر آئیکن فعال ہونے کے دوران بولیں۔</li>
+      </ol>
+      <p>Samsung کہتا ہے کہ Samsung وائس ان پٹ پہلی بار استعمال کرتے وقت آپ کو شرائط ماننی یا کچھ اجازتیں دینی پڑ سکتی ہیں، اور مائیکروفون آئیکن Samsung کی بورڈ کے نیچے بائیں جانب دکھاتا ہے۔ یہ گائیڈ بیان نہیں کرتی کہ Vox.md کسی مخصوص Samsung ماڈل پر کیسے کام کرتا ہے۔</p>
+
+      <h2 id="punctuation">اوقاف اور صوتی کمانڈز</h2>
+      <p>میں Gboard کی صوتی کمانڈز کی مکمل فہرست نہیں پڑھ سکا، اس لیے یہاں درج نہیں کروں گا۔ Google کا صفحہ کہتا ہے کہ ٹیبلیٹ کے وائس ٹول بار پر آپ کمانڈ بول کر یا ٹول بار میں تجویز کو ٹیپ کر کے صوتی کمانڈز استعمال کر سکتے ہیں۔ کھولیں <a href="https://support.google.com/gboard/answer/2781851">اپنی آواز سے ٹائپ کریں</a> کے لیے کہ آپ کی ڈیوائس اور زبان کون سی کمانڈز سپورٹ کرتی ہے۔ Vox.md Android کے لیے بولی جانے والی اوقاف کی کمانڈز دستاویز نہیں کرتا، اس لیے اس پر بھروسا کرنے سے پہلے نتیجہ ٹیسٹ نوٹ میں جانچ لیں۔</p>
+
+      <h2 id="offline">کیا Android اسپیچ ٹو ٹیکسٹ آف لائن کام کرتا ہے؟</h2>
+      <p>یہ کی بورڈ اور زبان پر منحصر ہے۔ اوپر Samsung کا صفحہ ایک Offline voice input سیکشن دکھاتا ہے جہاں آپ زبان منتخب کر سکتے ہیں یا آف لائن زبان کا پیکیج انسٹال کر سکتے ہیں، اس لیے Samsung وائس ان پٹ ڈاؤن لوڈ کی گئی زبانیں استعمال کر سکتا ہے۔ Gboard کے لیے Google کا صفحہ کہتا ہے کہ آواز سے ٹائپنگ تمام زبانوں کے ساتھ کام نہیں کرتی؛ میں اس کے آف لائن بارے میں الفاظ نہیں پڑھ سکا، اس لیے اپنے فون پر Voice typing سیٹنگز اور Google کا صفحہ دیکھیں کہ کون سی زبانیں آف لائن دستیاب ہیں۔ اگر آپ کو جاننا ہے کہ آپ کا آڈیو کہاں جاتا ہے تو جو وائس سروس آپ استعمال کرتے ہیں اس کی پرائیویسی شرائط پڑھیں۔</p>
+      <p>Vox.md ڈیزائن کے لحاظ سے مختلف ہے۔ اس کا <a href="/ur/privacy">رازداری پالیسی</a> کہتی ہے کہ Android پر ٹرانسکرپشن ان اسپیچ ماڈلز سے ہوتی ہے جو آپ ڈیوائس پر ڈاؤن لوڈ کرتے ہیں، اور مائیکروفون سے ریکارڈ کیا گیا آڈیو کبھی نیٹ ورک کنکشن پر منتقل نہیں ہوتا۔ ماڈل ڈاؤن لوڈ کرنے کے لیے نیٹ ورک کنکشن درکار ہے، اور پالیسی کے مطابق ماڈل کی درخواستوں میں آڈیو، ٹرانسکرپٹس یا ٹائپ کیا گیا متن کبھی شامل نہیں ہوتا۔ ماڈل کے انتخاب کے لیے دیکھیں <a href="/ur/compare/whisper-vs-parakeet/">Whisper بمقابلہ Parakeet</a>.</p>
+      <p>اگر آپ فیلڈ میں متن کے بجائے گفتگو کے کیپشنز چاہتے ہیں تو Google کا <a href="https://www.android.com/accessibility/live-transcribe/">لائیو ٹرانسکرائب</a> صفحہ اسے فوری اسپیچ ٹو ٹیکسٹ کیپشنز کے طور پر بیان کرتا ہے۔</p>
+
+      <h2 id="which-to-use">Gboard، Vox.md کی بورڈ، یا Vox.md Route</h2>
+      <p>Gboard اور Samsung Keyboard پہلے سے موجود ہیں اور بہت سے لوگوں کے لیے کافی ہیں۔ جب آپ چاہیں کہ ٹرانسکرپشن فون پر ہی اپنی پسند کے ماڈل سے ہو، یا الفاظ کسی نوٹ میں جانے چاہییں، تو Vox.md دیکھیں۔ جدول دستاویزات کے مطابق سیٹ اپس کا موازنہ کرتا ہے؛ یہ درستگی، رفتار یا بیٹری کے بارے میں کوئی دعویٰ نہیں کرتا۔</p>
+      <p class="guide-table-hint">چھوٹی اسکرین پر جدول کو سائیڈ میں سوائپ کریں۔</p>
+      <div class="guide-comparison" role="region" aria-label="Android اسپیچ ٹو ٹیکسٹ کے اختیارات کا موازنہ؛ چھوٹی اسکرینوں پر افقی طور پر اسکرول کریں" tabindex="0">
+        <table class="comparison">
+          <caption>Android اسپیچ ٹو ٹیکسٹ کے اختیارات، 11 دسمبر 2026 کو جانچے گئے</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Gboard آواز سے ٹائپنگ</th><th scope="col">Vox.md کی بورڈ</th><th scope="col">Vox.md راستہ</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">متن کہاں جاتا ہے</th><td>اس ٹیکسٹ فیلڈ میں جس میں آپ ہیں</td><td>کسی بھی ایپ میں اس ٹیکسٹ فیلڈ میں جس میں آپ ہیں، کی بورڈ آن ہونے کے بعد</td><td>ایک نوٹ یا Markdown فائل، جیسا آپ کا روٹ بتائے</td></tr>
+            <tr><th scope="row">آڈیو کون پروسیس کرتا ہے</th><td>Google کی آواز سے ٹائپنگ؛ آف لائن زبانوں کے لیے Google کا صفحہ دیکھیں</td><td>فون پر ڈاؤن لوڈ کیے گئے ماڈلز کے ساتھ آن ڈیوائس ٹرانسکرپشن</td><td>فون پر ڈاؤن لوڈ کیے گئے ماڈلز کے ساتھ آن ڈیوائس ٹرانسکرپشن</td></tr>
+            <tr><th scope="row">نوٹ فائل لکھتا ہے</th><td>نہیں</td><td>نہیں؛ یہ ٹیکسٹ فیلڈ میں ٹائپ کرتا ہے</td><td>جی ہاں، آپ کے منتخب کردہ والٹ یا فولڈر، نوٹ اور ہیڈنگ میں</td></tr>
+            <tr><th scope="row">ترتیب</th><td>کی بورڈ پر مائیکروفون کو ٹیپ کریں</td><td>Google Play سے انسٹال کریں اور سسٹم سیٹنگز میں ان پٹ میتھڈ آن کریں</td><td>Google Play سے انسٹال کریں، Route بنائیں یا منتخب کریں</td></tr>
+            <tr><th scope="row">لاگت</th><td>معاون ڈیوائسز پر Android کا حصہ</td><td>دیکھیے <a href="#pricing">قیمتوں</a></td><td>دیکھیے <a href="#pricing">قیمتوں</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="vox-keyboard">Vox.md کی بورڈ کے ساتھ کسی بھی ایپ میں مقامی ماڈل استعمال کریں</h2>
+      <p>یہ <a href="/ur/docs/#platform-availability">پلیٹ فارم جدول</a> Android کے لیے ایک کی بورڈ (ان پٹ میتھڈ) درج کرتا ہے۔ پرائیویسی پالیسی اسے ایک اختیاری ان پٹ میتھڈ بتاتی ہے جسے آپ سسٹم سیٹنگز میں آن کرتے ہیں۔</p>
+      <ol>
+        <li><strong>Vox.md انسٹال کریں</strong> از <a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a> (Android 9 یا اس کے بعد)۔</li>
+        <li><strong>ایک ماڈل منتخب کریں۔</strong> README کے مطابق Android پر خودکار بنڈل کیے گئے Whisper Small ماڈل سے شروع ہوتا ہے، اور آپ دوسرے Whisper، Parakeet یا معاون Vosk ماڈلز ڈاؤن لوڈ اور منتخب کر سکتے ہیں۔</li>
+        <li><strong>Vox.md ان پٹ میتھڈ آن کریں</strong> Android کی سسٹم سیٹنگز میں، پھر ٹیکسٹ فیلڈ میں اسے اپنے کی بورڈ کے طور پر منتخب کریں۔</li>
+        <li><strong>مائیکروفون کو ٹیپ کریں</strong> اور بولیں۔</li>
+      </ol>
+      <p>یہ گائیڈ نہیں بتاتی کہ بولتے وقت متن کب ظاہر ہوتا ہے یا کسی خاص فون پر کی بورڈ کیسا دکھتا ہے؛ پہلے کسی ٹیسٹ نوٹ میں آزما لیں۔</p>
+
+      <h2 id="dictate-to-notes">براہ راست Obsidian یا Markdown فائل میں اسپیچ ٹو ٹیکسٹ</h2>
+      <p>یہ تب منتخب کریں جب الفاظ کسی دوسری ایپ کے بجائے نوٹ میں جانے چاہییں۔ ایک <a href="/ur/docs/#presets">راستہ</a> ٹرانسکرپٹ کو آپ کے منتخب کردہ والٹ یا فولڈر، نوٹ اور ہیڈنگ میں لکھتا ہے۔ Android پر دستاویزات شروع کرنے کے یہ طریقے بتاتی ہیں: شیئر شیٹ، ویجٹس اور Quick Settings ٹائل، اور پچھلی Capture کے لیے ہسٹری۔ Wear OS 3+ پر آپ گھڑی پر ریکارڈ کر سکتے ہیں، Route منتخب کر سکتے ہیں اور فون سے سنک کر سکتے ہیں۔ یہاں سے شروع کریں <a href="/ur/blog/voice-notes-to-obsidian-iphone/">Obsidian میں وائس نوٹس</a> Route کے خیال (iPhone کے لیے لکھا گیا) کے لیے اور <a href="/ur/blog/brain-dump-app-iphone/">خیالات اتارنے والی ایپس</a> یا <a href="/ur/compare/obsidian-voice-notes-apps/">Obsidian کے لیے وائس نوٹس ایپس کا موازنہ</a>۔ آپ کا والٹ سنک الگ سے منتخب ہوتا ہے؛ دیکھیں <a href="/ur/blog/obsidian-sync-iphone/">Obsidian سنک</a>.</p>
+      <section class="cta" aria-labelledby="guide-cta-mid">
+        <h2 id="guide-cta-mid">Google Play پر Vox.md حاصل کریں۔</h2>
+        <p><a class="btn-primary" href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play پر Vox.md حاصل کریں</a></p>
+      </section>
+
+      <h2 id="privacy">فون پر کیا رہتا ہے</h2>
+      <p>کے مطابق <a href="/ur/privacy">رازداری پالیسی</a>: Android پر ٹرانسکرپشن ڈیوائس پر ڈاؤن لوڈ کیے گئے ماڈلز سے ہوتی ہے، اور آڈیو کبھی نیٹ ورک پر نہیں بھیجا جاتا۔ ڈیوائس پر ڈاؤن لوڈ کیا گیا ایک اختیاری لینگوئج ماڈل Capture کے متن کو پروسیس کر سکتا ہے اگر آپ اسے کسی Route کے لیے آن کریں۔ اینڈ پوائنٹ کی اسناد Android Keystore سے انکرپٹ ہوتی ہیں۔ Vox.md کیپچر کا مواد Vox.md سرورز کو نہیں بھیجتا۔ اگر نوٹ کسی ایسے فولڈر میں جائے جو کسی دوسری سروس کے ذریعے سنک ہوتا ہے تو وہ سروس فائل کو اپنی شرائط کے مطابق سنبھالتی ہے۔</p>
+
+      <h2 id="pricing">Android پر کیا مفت ہے</h2>
+      <p>دستاویزات کے مطابق: Android پر Google Play بلڈ میں 15 منٹ مقامی ٹرانسکرپشن اور 10 کامیاب Capture ڈیلیوریاں مفت شامل ہیں، پھر ہفتہ وار ($2.99) یا سالانہ ($29.99) پلان ملتا ہے جس میں اہل اکاؤنٹس کے لیے 7 دن کی مفت آزمائش ہے، یا لائف ٹائم ($49.99)۔ Google Play آپ کے ملک کی قیمت دکھاتا ہے۔ دیکھیں <a href="/ur/docs/#pricing-limits">پلانز اور قیمتیں</a>.</p>
+
+      <h2 id="troubleshooting">Android پر آواز سے ٹائپنگ کام نہیں کر رہی</h2>
+      <h3>Google اور Samsung کی جانچ</h3>
+      <ul>
+        <li><strong>کی بورڈ پر مائیکروفون نہیں ہے۔</strong> تصدیق کریں کہ Gboard انسٹال اور منتخب ہے، پھر کی بورڈ کے گیئر آئیکن سے Voice typing سیٹنگ دیکھیں (<a href="https://support.google.com/gboard/answer/2781851">Gboard مدد</a>).</li>
+        <li><strong>یہ ریکارڈ کرنے کی اجازت مانگتا ہے۔</strong> Google کا صفحہ کہتا ہے کہ آپ سے ریکارڈنگ کا اختیار منتخب کرنے کو کہا جا سکتا ہے: While using app، Only this time، یا Don’t allow۔ Don’t allow منتخب کرنے سے آواز سے ٹائپنگ بلاک ہو جاتی ہے۔</li>
+        <li><strong>زبان۔</strong> Google کہتا ہے کہ آواز سے ٹائپنگ تمام زبانوں کے ساتھ کام نہیں کرتی۔ Samsung پر زبان Offline voice input کے تحت انسٹال کریں (<a href="https://www.samsung.com/us/support/answer/ANS10001592/">Samsung ڈیوائسز</a>).</li>
+        <li><strong>Samsung وائس ان پٹ موجود نہیں۔</strong> Samsung کے مطابق یہ صرف Samsung Keyboard کے ساتھ کام کرتا ہے۔</li>
+      </ul>
+      <h3>Vox.md کی جانچ</h3>
+      <ul>
+        <li><strong>کی بورڈ پیش نہیں کیا جاتا۔</strong> Android کی سسٹم سیٹنگز میں Vox.md ان پٹ میتھڈ آن کریں۔</li>
+        <li><strong>کوئی نقل نہیں۔</strong> یقینی بنائیں کہ Vox.md میں ایک ماڈل ڈاؤن لوڈ اور منتخب ہے۔</li>
+      </ul>
+      <p>مزید اس میں <a href="/ur/docs/#troubleshooting">Vox.md ٹربل شوٹنگ دستاویزات</a>.</p>
+
+      <h2 id="faq">سوالات</h2>
+      <h3>Android پر اسپیچ ٹو ٹیکسٹ کیسے آن کریں؟</h3>
+      <p>ٹیکسٹ فیلڈ کو ٹیپ کریں، پھر Gboard کے اوپر مائیکروفون کو ٹیپ کریں۔ اگر یہ نہ ملے تو Gboard کی سیٹنگز میں Voice typing آن کریں۔ دیکھیں <a href="#turn-on-voice-typing">اوپر دیے گئے مراحل</a>.</p>
+      <h3>کیا Android میں بلٹ اِن اسپیچ ٹو ٹیکسٹ ہے؟</h3>
+      <p>جی ہاں۔ Gboard میں آواز سے ٹائپنگ ہے، اور Samsung Galaxy فونز میں Samsung Keyboard کے ساتھ Samsung وائس ان پٹ بھی ہے۔ دستیابی آپ کی ڈیوائس، Android ورژن اور زبان پر منحصر ہے۔</p>
+      <h3>Android کے لیے بہترین مفت وائس ٹو ٹیکسٹ ایپ کون سی ہے؟</h3>
+      <p>میں ایپس کی درجہ بندی نہیں کرتا۔ بلٹ اِن کی بورڈز پر کوئی اضافی لاگت نہیں۔ Vox.md، جو یہ سائٹ بناتی ہے، Google Play پر 15 منٹ مقامی ٹرانسکرپشن اور 10 Capture ڈیلیوریاں مفت شامل کرتا ہے، پھر پلان درکار ہوتا ہے۔</p>
+      <h3>کیا Samsung اسپیچ ٹو ٹیکسٹ کر سکتا ہے؟</h3>
+      <p>جی ہاں۔ Samsung Keyboard کے ٹول بار پر مائیکروفون آئیکن استعمال کریں؛ دیکھیں <a href="#samsung">Samsung کے مراحل</a>.</p>
+      <h3>کیا یہ آف لائن کام کرتی ہے؟</h3>
+      <p>Samsung آواز کے ان پٹ کے لیے آف لائن زبان کے پیکیج فراہم کرتا ہے۔ Gboard کے لیے Google کا صفحہ اور اپنی Voice typing سیٹنگز دیکھیں۔ ماڈل ڈاؤن لوڈ ہو جانے کے بعد Vox.md فون پر ہی ٹرانسکرپشن کرتا ہے؛ ماڈل ڈاؤن لوڈ کرنے کے لیے نیٹ ورک کنکشن درکار ہے۔</p>
+      <h3>کیا میں Android پر Obsidian میں بول کر لکھ سکتا ہوں؟</h3>
+      <p>جی ہاں، Vox.md Route کے ساتھ جو آپ کے منتخب کردہ والٹ یا فولڈر میں نوٹ تک پہنچاتا ہے۔ دیکھیں <a href="#dictate-to-notes">اوپر</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Google Play پر Vox.md حاصل کریں۔</h2>
+        <p>Android 9 یا اس کے بعد۔ Google Play بلڈ میں 15 منٹ مقامی ٹرانسکرپشن اور 10 کامیاب Capture ڈیلیوریاں مفت شامل ہیں؛ Google Play آپ کی مقامی قیمت دکھاتا ہے۔ iPhone یا iPad بھی ہے؟ Vox.md یہاں بھی دستیاب ہے <a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ur_2425750ed783">App Store پر</a>.</p>
+        <p><a class="btn-primary" href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play پر Vox.md حاصل کریں</a></p>
+      </section>
+      <nav class="toc" aria-label="متعلقہ رہنما" id="related"><div class="toc-title">جاری رکھیں</div><ul>
+        <li><a href="/ur/blog/speech-to-text-iphone/">iPhone پر اسپیچ ٹو ٹیکسٹ</a></li>
+        <li><a href="/ur/blog/speech-to-text-ipad/">iPad پر اسپیچ ٹو ٹیکسٹ</a></li>
+        <li><a href="/ur/blog/dictation-on-mac/">Mac پر ڈکٹیشن</a></li>
+        <li><a href="/ur/blog/voice-notes-to-obsidian-iphone/">آواز کے نوٹس Obsidian میں</a></li>
+        <li><a href="/ur/compare/whisper-vs-parakeet/">Whisper بمقابلہ Parakeet</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ur/">مرکزی صفحہ</a></li>
+        <li><a href="/ur/docs/">دستاویزات</a></li>
+        <li><a href="/ur/blog/">رہنما</a></li>
+        <li><a href="/ur/compare/">موازنہ</a></li>
+        <li><a href="/ur/privacy">رازداری</a></li>
+        <li><a href="/ur/terms">شرائط</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">معاونت</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ur_2425750ed783">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · مقامی نوٹس کا فوری کیپچر · مواد اپ لوڈ نہیں۔</div>
+    </div>
+  <details class="language-switcher"><summary>زبان</summary><ul><li><a href="/blog/speech-to-text-android/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/speech-to-text-android/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/speech-to-text-android/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/speech-to-text-android/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/speech-to-text-android/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/speech-to-text-android/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/speech-to-text-android/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/speech-to-text-android/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/speech-to-text-android/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/speech-to-text-android/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/speech-to-text-android/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/speech-to-text-android/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/speech-to-text-android/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/speech-to-text-android/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/speech-to-text-android/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/speech-to-text-android/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/speech-to-text-android/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/speech-to-text-android/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/speech-to-text-android/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/speech-to-text-android/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/speech-to-text-android/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/speech-to-text-android/" lang="ur" hreflang="ur" aria-current="page">اردو</a></li><li><a href="/vi/blog/speech-to-text-android/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/speech-to-text-android/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/speech-to-text-android/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

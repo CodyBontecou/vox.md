@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" dir="ltr" data-search-section="部分" data-search-guide="指南" data-search-empty="没有与“{query}”匹配的结果">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>如何在 Android 上使用语音转文字，附带私密的本地方案 | Vox.md</title>
+  <meta name="description" content="在 Gboard 或 Samsung Keyboard 中开启语音输入，查看各页面对离线使用的说明，然后与 Vox.md Android 键盘和 Route 进行比较，后者在设备上转写并保存为 Markdown 笔记。">
+  <link rel="canonical" href="https://vox.isolated.tech/zh-hans/blog/speech-to-text-android/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="供语言模型使用的 Vox.md 文档">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="如何在 Android 上使用语音转文字，附带私密的本地方案">
+  <meta property="og:description" content="在 Gboard 或 Samsung Keyboard 中开启语音输入，查看各页面对离线使用的说明，然后与 Vox.md Android 键盘和 Route 进行比较，后者在设备上转写并保存为 Markdown 笔记。">
+  <meta property="og:url" content="https://vox.isolated.tech/zh-hans/blog/speech-to-text-android/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-12-11">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="如何在 Android 上使用语音转文字，附带私密的本地方案">
+  <meta name="twitter:description" content="在 Gboard 或 Samsung Keyboard 中开启语音输入，查看各页面对离线使用的说明，然后与 Vox.md Android 键盘和 Route 进行比较，后者在设备上转写并保存为 Markdown 笔记。">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "如何在 Android 上使用语音转文字，附带私密的本地方案",
+  "description": "在 Gboard 或 Samsung Keyboard 中开启语音输入，查看各页面对离线使用的说明，然后与 Vox.md Android 键盘和 Route 进行比较，后者在设备上转写并保存为 Markdown 笔记。",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-12-11",
+  "dateModified": "2026-12-11",
+  "mainEntityOfPage": "https://vox.isolated.tech/zh-hans/blog/speech-to-text-android/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "zh-Hans",
+  "name": "如何在 Android 上使用语音转文字，附带私密的本地方案 | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/zh-hans/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "指南",
+      "item": "https://vox.isolated.tech/zh-hans/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "如何在 Android 上使用语音转文字，附带私密的本地方案",
+      "item": "https://vox.isolated.tech/zh-hans/blog/speech-to-text-android/"
+    }
+  ],
+  "inLanguage": "zh-Hans",
+  "name": "如何在 Android 上使用语音转文字，附带私密的本地方案 | Vox.md",
+  "description": "在 Gboard 或 Samsung Keyboard 中开启语音输入，查看各页面对离线使用的说明，然后与 Vox.md Android 键盘和 Route 进行比较，后者在设备上转写并保存为 Markdown 笔记。"
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/speech-to-text-android/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/speech-to-text-android/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至指南</a>
+<nav aria-label="主导航">
+  <div class="nav-inner">
+    <a href="/zh-hans/" class="logo" aria-label="Vox.md 首页">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/zh-hans/#how">工作原理</a></li>
+      <li><a href="/zh-hans/docs/">文档</a></li>
+      <li><a href="/zh-hans/blog/">指南</a></li>
+      <li><a href="/zh-hans/compare/">比较</a></li>
+      <li><a href="/zh-hans/privacy">隐私</a></li>
+      <li><a href="/zh-hans/terms">条款</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_zh_hans_2425750ed783">下载 Vox.md</a>
+  <details class="language-switcher"><summary>语言</summary><ul><li><a href="/blog/speech-to-text-android/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/speech-to-text-android/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/speech-to-text-android/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/speech-to-text-android/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/speech-to-text-android/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/speech-to-text-android/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/speech-to-text-android/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/speech-to-text-android/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/speech-to-text-android/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/speech-to-text-android/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/speech-to-text-android/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/speech-to-text-android/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/speech-to-text-android/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/speech-to-text-android/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/speech-to-text-android/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/speech-to-text-android/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/speech-to-text-android/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/speech-to-text-android/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/speech-to-text-android/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/speech-to-text-android/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/speech-to-text-android/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/speech-to-text-android/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/speech-to-text-android/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/speech-to-text-android/" lang="zh-Hans" hreflang="zh-Hans" aria-current="page">简体中文</a></li><li><a href="/zh-hant/blog/speech-to-text-android/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Android · 语音转文字 · 本地转写</div>
+        <h1 class="hero-title">如何在 Android 上使用语音转文字，附带私密的本地方案</h1>
+        <p class="hero-subtitle">开启语音输入，在三星 Galaxy 上找到麦克风，无法使用时进行修复，并决定你想要的是本地模型还是 Markdown 笔记。</p>
+      </div>
+      <aside class="meta-card" aria-label="关于本指南">
+        <dl>
+          <div><dt>作者：</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>更新于</dt><dd><time datetime="2026-12-11">2026年12月11日</time></dd></div>
+          <div><dt>需要</dt><dd>Vox.md：需要 Android 9 或更高版本，从 Google Play 获取；手表配套应用需要 Wear OS 3+。Gboard 语音输入是否可用取决于你的设备、Android 版本和语言。</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="如何在 Android 上使用语音转文字，附带私密的本地方案">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">简短回答</div>
+        <p>打开任意文本框，点按 Gboard 键盘顶部的麦克风并说话；如果找不到麦克风，请打开 Gboard 设置并开启 Voice typing。若想要私密的本地方案，Vox.md Android 键盘和 Vox.md Route 会用下载的模型在手机上转写，Route 还可以将转写内容保存为 Markdown 或 Obsidian 笔记。在使用 Samsung Keyboard 的三星 Galaxy 上，请点按键盘工具栏上的麦克风图标。</p>
+      </div>
+      <p>以下 Google 的步骤来自 Gboard 帮助： <a href="https://support.google.com/gboard/answer/2781851">用语音输入</a>。三星的步骤来自三星支持页面 <a href="https://www.samsung.com/us/support/answer/ANS10001592/">调整 Galaxy 手机或平板的键盘设置</a>。我于 2026年12月11日 阅读了这两个页面。Google 的页面我只能读到一部分，因此本指南只引用我能确认的内容，其余请通过链接查看该页面。菜单名称因 Android 版本和手机厂商而异，请对照你设备的页面核对。Vox.md 的相关事实来自 <a href="/zh-hans/docs/#platform-availability">平台支持情况</a> 表格、 <a href="/zh-hans/docs/#pricing-limits">方案与价格</a> 文档、 <a href="/zh-hans/privacy">隐私政策</a> 以及 <a href="https://github.com/codybontecou/vox.md#readme">公开 README</a>。使用 Apple 设备？请查看 <a href="/zh-hans/blog/speech-to-text-iphone/">iPhone</a>, <a href="/zh-hans/blog/speech-to-text-ipad/">iPad</a> 或 <a href="/zh-hans/blog/dictation-on-mac/">Mac</a>.</p>
+      <nav class="toc" aria-label="本指南中"><div class="toc-title">本指南中</div><ol>
+        <li><a href="#turn-on-voice-typing">如何在 Android 上开启语音转文字</a></li>
+        <li><a href="#samsung">三星 Galaxy 语音转文字</a></li>
+        <li><a href="#punctuation">标点与语音命令</a></li>
+        <li><a href="#offline">Android 语音转文字可以离线使用吗？</a></li>
+        <li><a href="#which-to-use">Gboard、Vox.md 键盘或 Vox.md Route</a></li>
+        <li><a href="#vox-keyboard">用 Vox.md 键盘在任何 App 中使用本地模型</a></li>
+        <li><a href="#dictate-to-notes">语音转文字，直接进入 Obsidian 或 Markdown 文件</a></li>
+        <li><a href="#privacy">留在手机上的内容</a></li>
+        <li><a href="#pricing">Android 上哪些是免费的</a></li>
+        <li><a href="#troubleshooting">Android 语音输入无法使用</a></li>
+        <li><a href="#faq">常见问题</a></li>
+      </ol></nav>
+
+      <h2 id="turn-on-voice-typing">如何在 Android 上开启语音转文字</h2>
+      <p>Android 内置的语音输入属于 Gboard 键盘。以下是 Gboard 帮助中针对 Android 手机或平板的“Talk to write”步骤：</p>
+      <ol>
+        <li>在你的 Android 手机或平板上安装 Gboard。</li>
+        <li>打开任何可以输入文字的应用，例如 Gmail 或 Keep。</li>
+        <li>点按可输入文字的区域。</li>
+        <li>轻点 <strong>麦克风</strong> 位于键盘顶部。看到“Speak now”时，说出你想写的内容。</li>
+      </ol>
+      <p>Google 的页面称它并不支持所有语言，部分步骤仅适用于 Android 7.0 及更高版本，部分 Pixel 设备可改用 Advanced voice typing。要替换某个词，请长按该词，点按 Microphone，然后说出新词。如果找不到麦克风，请通过齿轮图标打开键盘设置，并查找 <strong>语音输入</strong>；具体菜单路径因手机而异，请参考 Google 页面中适用于你手机的说明。</p>
+
+      <h2 id="samsung">三星 Galaxy 语音转文字</h2>
+      <p>三星支持页面称，Galaxy 手机或平板有两种内置语音转文字方式：Samsung voice input 和 Google Voice Typing，而 Samsung voice input 仅在使用 Samsung Keyboard 时可用。该页面于 2026年12月11日 的内容如下：</p>
+      <ol>
+        <li>开放 <strong>设置</strong>，轻点 <strong>常规管理</strong>，然后轻点 <strong>键盘列表和默认设置</strong>，并开启 <strong>Google 语音输入</strong> 开关。</li>
+        <li>轻点 <strong>三星键盘</strong>，滑动到并点按 <strong>语音输入法</strong>，然后选择你想使用的语音输入。</li>
+        <li>在以下位置选择语言： <strong>离线语音输入</strong> 部分，或点按 <strong>安装离线语言包</strong> 以下载新语言。</li>
+        <li>轻点 <strong>麦克风</strong> 图标位于键盘工具栏，图标处于激活状态时即可说话。</li>
+      </ol>
+      <p>三星称，首次使用 Samsung voice input 时，你可能需要同意条款或允许某些权限，并且麦克风图标位于 Samsung 键盘的左下角。本指南不描述 Vox.md 在任何具体三星机型上的表现。</p>
+
+      <h2 id="punctuation">标点与语音命令</h2>
+      <p>我无法读到 Gboard 语音命令的完整列表，所以这里不列出。Google 的页面称，在平板的语音工具栏上，你可以说出命令或点按工具栏中的建议来使用语音命令。请打开 <a href="https://support.google.com/gboard/answer/2781851">用语音输入</a> 了解你的设备和语言所支持的命令。Vox.md 没有记载适用于 Android 的语音标点命令，因此请先在测试笔记中检查结果，再决定是否依赖它。</p>
+
+      <h2 id="offline">Android 语音转文字可以离线使用吗？</h2>
+      <p>这取决于键盘和语言。上述三星页面中有一个 Offline voice input 部分，你可以在其中选择语言或安装离线语言包，因此三星语音输入可以使用已下载的语言。对于 Gboard，Google 的页面称语音输入并不支持所有语言；我无法读到其中关于离线的表述，所以请查看手机上的 Voice typing 设置和 Google 的页面，了解哪些语言可离线使用。如果你需要了解音频的去向，请阅读你所用语音服务的隐私条款。</p>
+      <p>Vox.md 在设计上有所不同。它的 <a href="/zh-hans/privacy">隐私政策</a> 表示，在 Android 上，转写使用你下载到设备上的语音模型，麦克风采集的音频绝不会通过网络连接传输。下载模型确实需要网络连接，而且政策称模型请求从不包含音频、转写文本或输入的文字。关于如何选择模型，请查看 <a href="/zh-hans/compare/whisper-vs-parakeet/">Whisper 与 Parakeet</a>.</p>
+      <p>如果你想要的是对话的字幕，而不是输入框中的文字，Google 的 <a href="https://www.android.com/accessibility/live-transcribe/">实时转录</a> 页面将其描述为即时语音转文字字幕。</p>
+
+      <h2 id="which-to-use">Gboard、Vox.md 键盘或 Vox.md Route</h2>
+      <p>Gboard 和 Samsung Keyboard 为系统内置，对许多人来说已经够用。如果你希望转写在手机上用你可选的模型运行，或者希望文字进入笔记，可以看看 Vox.md。该表格按文档记载对比各种方案，不对准确率、速度或电池消耗作任何声明。</p>
+      <p class="guide-table-hint">在小屏幕上，请左右滑动表格。</p>
+      <div class="guide-comparison" role="region" aria-label="Android 语音转文字方案对比；在小屏幕上可横向滚动" tabindex="0">
+        <table class="comparison">
+          <caption>Android 语音转文字方案，核对于 2026年12月11日</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Gboard 语音输入</th><th scope="col">Vox.md 键盘</th><th scope="col">Vox.md 路线</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">文字去向</th><td>进入你所在的文本栏</td><td>在你所处的任意应用的文本框中，只要键盘已开启</td><td>一条笔记或 Markdown 文件，取决于你的路线设置</td></tr>
+            <tr><th scope="row">由什么处理音频</th><td>Google 的语音输入；离线语言请参见 Google 的页面</td><td>使用下载到手机上的模型进行设备端转写</td><td>使用下载到手机上的模型进行设备端转写</td></tr>
+            <tr><th scope="row">写入笔记文件</th><td>否</td><td>不是；它直接输入到文本框中</td><td>是，写入你选择的库或文件夹、笔记和标题</td></tr>
+            <tr><th scope="row">设置</th><td>点按键盘上的麦克风</td><td>从 Google Play 安装，并在系统设置中开启该输入法</td><td>从 Google Play 安装，创建或选择一个 Route</td></tr>
+            <tr><th scope="row">费用</th><td>受支持设备上的 Android 自带功能</td><td>参阅 <a href="#pricing">价格</a></td><td>参阅 <a href="#pricing">价格</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="vox-keyboard">用 Vox.md 键盘在任何 App 中使用本地模型</h2>
+      <p>该 <a href="/zh-hans/docs/#platform-availability">平台表</a> 列出了一个适用于 Android 的键盘（输入法）。隐私政策将其描述为一种可选的输入法，需要你在系统设置中开启。</p>
+      <ol>
+        <li><strong>安装 Vox.md</strong> 来自 <a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a> （Android 9 或更高版本）。</li>
+        <li><strong>选择模型。</strong> README 称，在 Android 上，“自动”会从内置的 Whisper Small 模型开始，你可以下载并选择其他 Whisper、Parakeet 或受支持的 Vosk 模型。</li>
+        <li><strong>开启 Vox.md 输入法</strong> 在 Android 系统设置中，然后在文本框里将其选为你的键盘。</li>
+        <li><strong>点按麦克风</strong> 然后开始说话。</li>
+      </ol>
+      <p>本指南未说明说话时文字何时出现，也未说明键盘在具体某款手机上的外观；请先在测试笔记中试用。</p>
+
+      <h2 id="dictate-to-notes">语音转文字，直接进入 Obsidian 或 Markdown 文件</h2>
+      <p>当你希望文字进入笔记而不是另一个应用时，请选择此项。 <a href="/zh-hans/docs/#presets">路线</a> 会将转写内容写入你选择的库或文件夹、笔记和标题。在 Android 上，文档列出的启动方式有：分享面板、小组件和快速设置图块，另可通过历史记录查看过往的 Capture。在 Wear OS 3+ 上，你可以在手表上录音、选择 Route，并同步到手机。请从以下内容开始： <a href="/zh-hans/blog/voice-notes-to-obsidian-iphone/">语音笔记到 Obsidian</a> 了解 Route 的思路（为 iPhone 编写），以及 <a href="/zh-hans/blog/brain-dump-app-iphone/">随想倾倒类应用</a> 或 <a href="/zh-hans/compare/obsidian-voice-notes-apps/">Obsidian 语音笔记应用对比</a>。你的库同步方式需另行选择；请查看 <a href="/zh-hans/blog/obsidian-sync-iphone/">Obsidian 同步</a>.</p>
+      <section class="cta" aria-labelledby="guide-cta-mid">
+        <h2 id="guide-cta-mid">在 Google Play 获取 Vox.md。</h2>
+        <p><a class="btn-primary" href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">在 Google Play 获取 Vox.md</a></p>
+      </section>
+
+      <h2 id="privacy">留在手机上的内容</h2>
+      <p>根据 <a href="/zh-hans/privacy">隐私政策</a>：在 Android 上，转写使用下载到设备上的模型，音频绝不会通过网络发送。如果你为某个 Route 开启，下载到设备上的可选语言模型可以处理 Capture 文本。端点凭据由 Android Keystore 加密。Vox.md 不会把 Capture 内容发送到 Vox.md 服务器。如果笔记落在通过其他服务同步的文件夹中，该服务将按其自身条款处理该文件。</p>
+
+      <h2 id="pricing">Android 上哪些是免费的</h2>
+      <p>文档写道：在 Android 上，Google Play 版本包含 15 分钟本地转写和 10 次成功的 Capture 投递，免费使用；之后可选每周（$2.99）或每年（$29.99）订阅，符合条件的账户享 7 天免费试用，或一次性买断（$49.99）。Google Play 会显示你所在国家或地区的价格。请查看 <a href="/zh-hans/docs/#pricing-limits">方案与价格</a>.</p>
+
+      <h2 id="troubleshooting">Android 语音输入无法使用</h2>
+      <h3>Google 与三星的核对</h3>
+      <ul>
+        <li><strong>键盘上没有麦克风。</strong> 确认已安装并选用 Gboard，然后通过键盘的齿轮图标检查 Voice typing 设置（<a href="https://support.google.com/gboard/answer/2781851">Gboard 帮助</a>).</li>
+        <li><strong>它会请求录音权限。</strong> Google 的页面称，你可能会被提示选择录音选项：While using app、Only this time 或 Don’t allow。选择 Don’t allow 会阻止语音输入。</li>
+        <li><strong>语言。</strong> Google 表示语音输入并不支持所有语言。在三星设备上，请在 Offline voice input 下安装该语言（<a href="https://www.samsung.com/us/support/answer/ANS10001592/">三星</a>).</li>
+        <li><strong>Samsung voice input 缺失。</strong> 据三星称，它仅适用于 Samsung Keyboard。</li>
+      </ul>
+      <h3>Vox.md 检查</h3>
+      <ul>
+        <li><strong>未提供该键盘。</strong> 在 Android 系统设置中开启 Vox.md 输入法。</li>
+        <li><strong>没有转录文字。</strong> 请确认已在 Vox.md 中下载并选择了模型。</li>
+      </ul>
+      <p>更多内容见 <a href="/zh-hans/docs/#troubleshooting">Vox.md 故障排除文档</a>.</p>
+
+      <h2 id="faq">常见问题</h2>
+      <h3>如何在 Android 上开启语音转文字？</h3>
+      <p>点按文本框，然后点按 Gboard 顶部的麦克风。如果找不到，请在 Gboard 设置中开启 Voice typing。请查看 <a href="#turn-on-voice-typing">上述步骤</a>.</p>
+      <h3>Android 有内置的语音转文字吗？</h3>
+      <p>可以。Gboard 提供语音输入，三星 Galaxy 手机在使用 Samsung Keyboard 时也提供 Samsung voice input。可用性取决于你的设备、Android 版本和语言。</p>
+      <h3>Android 上最好的免费语音转文字应用是什么？</h3>
+      <p>我不对应用排名。内置键盘无需额外付费。本站制作的 Vox.md 在 Google Play 上包含 15 分钟本地转写和 10 次 Capture 投递的免费额度，之后需要订阅计划。</p>
+      <h3>三星能做语音转文字吗？</h3>
+      <p>可以。使用 Samsung Keyboard 工具栏上的麦克风图标；请查看 <a href="#samsung">三星的步骤</a>.</p>
+      <h3>可以离线使用吗？</h3>
+      <p>三星提供用于语音输入的离线语言包。对于 Gboard，请查看 Google 的页面以及你的 Voice typing 设置。模型下载完成后，Vox.md 会在手机上转写；下载模型需要网络连接。</p>
+      <h3>我可以在 Android 上向 Obsidian 语音输入吗？</h3>
+      <p>可以，通过一个将内容投递到你所选库或文件夹中笔记的 Vox.md Route。请查看 <a href="#dictate-to-notes">上文</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">在 Google Play 获取 Vox.md。</h2>
+        <p>需要 Android 9 或更高版本。Google Play 版本包含 15 分钟本地转写和 10 次成功的 Capture 投递，免费使用；Google Play 会显示你当地的价格。也有 iPhone 或 iPad？Vox.md 也提供 <a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_zh_hans_2425750ed783">在 App Store 上</a>.</p>
+        <p><a class="btn-primary" href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">在 Google Play 获取 Vox.md</a></p>
+      </section>
+      <nav class="toc" aria-label="相关指南" id="related"><div class="toc-title">继续</div><ul>
+        <li><a href="/zh-hans/blog/speech-to-text-iphone/">iPhone 上的语音转文字</a></li>
+        <li><a href="/zh-hans/blog/speech-to-text-ipad/">iPad 上的语音转文字</a></li>
+        <li><a href="/zh-hans/blog/dictation-on-mac/">Mac 上的听写</a></li>
+        <li><a href="/zh-hans/blog/voice-notes-to-obsidian-iphone/">语音笔记到 Obsidian</a></li>
+        <li><a href="/zh-hans/compare/whisper-vs-parakeet/">Whisper 与 Parakeet</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/zh-hans/">首页</a></li>
+        <li><a href="/zh-hans/docs/">文档</a></li>
+        <li><a href="/zh-hans/blog/">指南</a></li>
+        <li><a href="/zh-hans/compare/">比较</a></li>
+        <li><a href="/zh-hans/privacy">隐私</a></li>
+        <li><a href="/zh-hans/terms">条款</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">支持</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_zh_hans_2425750ed783">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · 本地笔记快速采集 · 不上传内容。</div>
+    </div>
+  <details class="language-switcher"><summary>语言</summary><ul><li><a href="/blog/speech-to-text-android/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/speech-to-text-android/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/speech-to-text-android/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/speech-to-text-android/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/speech-to-text-android/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/speech-to-text-android/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/speech-to-text-android/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/speech-to-text-android/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/speech-to-text-android/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/speech-to-text-android/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/speech-to-text-android/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/speech-to-text-android/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/speech-to-text-android/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nl/blog/speech-to-text-android/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/speech-to-text-android/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/speech-to-text-android/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/speech-to-text-android/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/ta/blog/speech-to-text-android/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/speech-to-text-android/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/speech-to-text-android/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/speech-to-text-android/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/speech-to-text-android/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/speech-to-text-android/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/speech-to-text-android/" lang="zh-Hans" hreflang="zh-Hans" aria-current="page">简体中文</a></li><li><a href="/zh-hant/blog/speech-to-text-android/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
