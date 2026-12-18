@@ -92,3 +92,10 @@ rebaseline v1 output or already-prepared jobs.
   and Retry Protection on/off. No live model is required.
 - Existing Markdown editor, writer, and pipeline tests continue to cover the
   surrounding behavior. These are shared-code tests, not device UI/AI validation.
+
+## Prepend spacing (#506)
+
+A prepended entry sits directly above the previous content, joined with a single
+newline regardless of processing mode (As typed, Clean Prose, ...). Append and
+beneath-heading placements keep the paragraph/list spacing described above.
+This is a Swift-writer change only; the Android writer is untouched.

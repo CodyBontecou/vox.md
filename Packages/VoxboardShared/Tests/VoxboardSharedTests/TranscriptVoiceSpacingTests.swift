@@ -25,7 +25,7 @@ final class TranscriptVoiceSpacingTests: XCTestCase {
 
         _ = try await fixture.export(" \n    code  \n\t ")
 
-        XCTAssertEqual(try fixture.bytes(), Data("    code  \n\nOlder paragraph.".utf8))
+        XCTAssertEqual(try fixture.bytes(), Data("    code  \nOlder paragraph.".utf8))
     }
 
     func test_voiceWhitespaceOnlyBoundaryLinesDoNotSeparateTaskFromPrefixOrSuffix() async throws {
@@ -132,7 +132,7 @@ final class TranscriptVoiceSpacingTests: XCTestCase {
 
         XCTAssertEqual(
             try fixture.bytes(),
-            Data("Voice: First {date}.\n\nSecond <% crypto.randomUUID() %>.\n\nEnd of entry.\n\nOlder first.\n\nOlder second.".utf8)
+            Data("Voice: First {date}.\n\nSecond <% crypto.randomUUID() %>.\n\nEnd of entry.\nOlder first.\n\nOlder second.".utf8)
         )
     }
 
@@ -164,7 +164,7 @@ final class TranscriptVoiceSpacingTests: XCTestCase {
 
         XCTAssertEqual(
             try fixture.bytes(),
-            Data("- voice\n\nSpoken {date}\n\nAfter voice  \n\n- Older\n\n- Oldest".utf8)
+            Data("- voice\n\nSpoken {date}\n\nAfter voice  \n- Older\n\n- Oldest".utf8)
         )
     }
 
@@ -204,8 +204,24 @@ final class TranscriptVoiceSpacingTests: XCTestCase {
 
             _ = try await fixture.export("\r\nFirst\r\n\r\n")
 
-            let expected = placement == .prepend ? "First\n\nOlder" : "Older\n\nFirst"
+            let expected = placement == .prepend ? "First\nOlder" : "Older\n\nFirst"
             XCTAssertEqual(try fixture.bytes(), Data(expected.utf8))
+        }
+    }
+
+    /// Issue #506: a prepended entry sits directly above the previous one
+    /// (single newline) in Clean Prose exactly as in "As typed".
+    func test_prependEntriesSitDirectlyAbovePreviousInCleanProseAndAsTyped() async throws {
+        for mode in [CapturePresetProcessingMode.none, .clean] {
+            for source in [CaptureSource.voice, .watch, .keyboard] {
+                let fixture = try await Fixture(document: "Older", mode: mode)
+                defer { fixture.remove() }
+
+                _ = try await fixture.export("First\n", source: source)
+                _ = try await fixture.export("Second\n\n", source: source)
+
+                XCTAssertEqual(try fixture.bytes(), Data("Second\nFirst\nOlder".utf8), "\(mode) \(source)")
+            }
         }
     }
 
@@ -292,7 +308,7 @@ final class TranscriptVoiceSpacingTests: XCTestCase {
 
             // The reporter said disabling processing produced notes, not tasks.
             // Raw prose still requires a paragraph boundary beside a checklist.
-            XCTAssertEqual(try fixture.bytes(), Data("Buy milk\n\n- [x] Older".utf8))
+            XCTAssertEqual(try fixture.bytes(), Data("Buy milk\n- [x] Older".utf8))
         }
     }
 
