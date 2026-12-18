@@ -175,23 +175,22 @@ play_phone_validate_track_response "$work/track-update.json" "$version_code" "$r
   || fail "$track update response did not contain only versionCode $version_code"
 
 # While the app has changes Google rejected, or changes waiting in Publishing overview, Play refuses to
-# validate or commit an edit that would be sent for review on its own, and says to set
-# changesNotSentForReview=true. Then this edit is validated and committed that way: it waits in Play
-# Console > Publishing overview until someone sends it for review there, and the run says so.
+# validate an edit that would be sent for review on its own, and says to set changesNotSentForReview=true.
+# :validate doesn't accept that parameter (only :commit does), so on that refusal the edit is committed
+# with it, and Play checks the edit as part of that commit. The change then waits in Play Console >
+# Publishing overview until someone sends it for review there; the run says so.
 not_sent_for_review=false
-validate_edit() {
-  validation_response=$(curl -sS --max-time 30 -w '\n%{http_code}' "${auth[@]}" \
-    -X POST -H 'Content-Type: application/json' -d '' "$api/edits/$edit_id:validate?changesNotSentForReview=$not_sent_for_review")
-  validation_http=$(printf '%s' "$validation_response" | tail -n 1)
-  validation_body=$(printf '%s' "$validation_response" | sed '$d')
-  validation_errors=$(printf '%s' "$validation_body" \
-    | jq -r '(.error.message // .errorMessage // empty)' 2>/dev/null || true)
-}
-validate_edit
-if [[ "$validation_errors" == *changesNotSentForReview* ]]; then
+validation_response=$(curl -sS --max-time 30 -w '\n%{http_code}' "${auth[@]}" \
+  -X POST -H 'Content-Type: application/json' -d '' "$api/edits/$edit_id:validate")
+validation_http=$(printf '%s' "$validation_response" | tail -n 1)
+validation_body=$(printf '%s' "$validation_response" | sed '$d')
+validation_errors=$(printf '%s' "$validation_body" \
+  | jq -r '(.error.message // .errorMessage // empty)' 2>/dev/null || true)
+if [[ "$validation_errors" == *"query parameter changesNotSentForReview"* ]]; then
   echo "::warning::$label: Play can't send this change for review automatically; committing it as not sent for review. Send it from Play Console > Publishing overview."
   not_sent_for_review=true
-  validate_edit
+  validation_http=200
+  validation_errors=''
 fi
 if [[ "$validation_http" != 200 || -n "$validation_errors" ]]; then
   fail "Play rejected the $label edit at validation: $validation_errors${validation_body:+ ($validation_body)}"
@@ -213,7 +212,7 @@ if [[ $commit_exit_code -eq 22 ]]; then
 fi
 # The same refusal can come at commit even after validation passed. That 400 committed nothing, so
 # committing again once that way is safe.
-if [[ $commit_exit_code -eq 22 && "$commit_message" == *changesNotSentForReview* ]] && ! $not_sent_for_review; then
+if [[ $commit_exit_code -eq 22 && "$commit_message" == *"query parameter changesNotSentForReview"* ]] && ! $not_sent_for_review; then
   echo "::warning::$label: Play can't send this change for review automatically; committing it as not sent for review. Send it from Play Console > Publishing overview."
   not_sent_for_review=true
   set +e
