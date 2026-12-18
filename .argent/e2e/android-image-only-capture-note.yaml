@@ -41,11 +41,14 @@ steps:
   - tool: open-url
     args:
       url: md.vox.android://debug-e2e-seed?scenario=image-only-capture
-  - await: { visible: { id: capture-editor }, timeout: 30000 }
-  - await: { idle: true }
-  - await: { text: { in: { id: capture-preset-selector }, contains: Inbox } }
-  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" } }
-  - await: { visible: { text: Remove }, timeout: 15000 }
+  - await: { visible: { id: capture-editor }, timeout: 45000 }
+  - await: { idle: true, timeout: 15000 }
+  - echo: The seed restarts MainActivity, so on a slow fresh emulator the route pill and staged photo
+      render a moment after the editor; wait for each with a generous timeout instead of the default
+  - await: { visible: { id: capture-preset-selector }, timeout: 45000 }
+  - await: { text: { in: { id: capture-preset-selector }, contains: Inbox }, timeout: 15000 }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 15000 }
+  - await: { visible: { text: Remove }, timeout: 30000 }
   - echo: Photo-only draft on Inbox (Clean processing on, Image Alt Text off); tap New to write
       it; expect the release toast with Reopen
   - tap: { id: live-note-new }
