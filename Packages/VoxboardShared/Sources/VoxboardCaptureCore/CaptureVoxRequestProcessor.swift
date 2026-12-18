@@ -5,13 +5,18 @@ public struct CapturePresetTextProcessingResult: Equatable, Sendable {
     public var title: String?
     public var tags: [String]
     public var category: String?
+    /// Set by a processor that degraded to the raw text (e.g. `.timedOut`);
+    /// nil means the pass applied normally.
+    public var enrichmentOutcome: EnrichmentOutcome?
 
     public init(
         text: String,
         title: String? = nil,
         tags: [String] = [],
-        category: String? = nil
+        category: String? = nil,
+        enrichmentOutcome: EnrichmentOutcome? = nil
     ) {
+        self.enrichmentOutcome = enrichmentOutcome
         self.text = text
         self.title = title
         self.tags = tags
@@ -65,6 +70,7 @@ public struct CapturePresetRequestProcessor: Sendable {
         var generatedTitle: String?
         var generatedCategory: String?
         var generatedTags: [String] = []
+        var enrichmentOutcome: EnrichmentOutcome?
         let deadline = ProcessInfo.processInfo.systemUptime + requestTimeout
 
         for index in resolved.payloads.indices {
@@ -73,7 +79,7 @@ public struct CapturePresetRequestProcessor: Sendable {
             switch resolved.payloads[index] {
             case .text(let text):
                 guard profile.captureProcessingScope.appliesToTypedText else { continue }
-                let result = await processText(text, profile: profile, deadline: deadline)
+                let result = await processText(text, profile: profile, deadline: deadline, outcome: &enrichmentOutcome)
                 resolved.payloads[index] = .text(result.text)
                 mergeMetadata(
                     result,
@@ -88,7 +94,7 @@ public struct CapturePresetRequestProcessor: Sendable {
                       !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                     continue
                 }
-                let result = await processText(transcript, profile: profile, deadline: deadline)
+                let result = await processText(transcript, profile: profile, deadline: deadline, outcome: &enrichmentOutcome)
                 resolved.payloads[index] = .audio(asset, transcript: result.text)
                 mergeMetadata(
                     result,
@@ -103,7 +109,7 @@ public struct CapturePresetRequestProcessor: Sendable {
                       !extractedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                     continue
                 }
-                let result = await processText(extractedText, profile: profile, deadline: deadline)
+                let result = await processText(extractedText, profile: profile, deadline: deadline, outcome: &enrichmentOutcome)
                 resolved.payloads[index] = .scannedDocument(
                     pages: pages,
                     pdf: pdf,
@@ -144,7 +150,7 @@ public struct CapturePresetRequestProcessor: Sendable {
         // text and no text is added to the note.
         if isImageOnly, profile.describesImageOnlyCaptures, generatedTitle == nil,
            let description = CaptureImageOnlyContent.firstDescription(in: resolved.payloads) {
-            let result = await processText(description, profile: profile, deadline: deadline)
+            let result = await processText(description, profile: profile, deadline: deadline, outcome: &enrichmentOutcome)
             guard !Task.isCancelled else { return request }
             mergeMetadata(
                 result,
@@ -166,6 +172,7 @@ public struct CapturePresetRequestProcessor: Sendable {
             resolved.frontmatter["tags"] = "[" + combinedTags.joined(separator: ", ") + "]"
         }
         resolved.voxProcessingState = .applied
+        resolved.voxEnrichmentOutcome = enrichmentOutcome
         return resolved
     }
 
@@ -242,21 +249,43 @@ public struct CapturePresetRequestProcessor: Sendable {
     private func processText(
         _ text: String,
         profile: CapturePresetProfile,
-        deadline: TimeInterval
+        deadline: TimeInterval,
+        outcome: inout EnrichmentOutcome?
     ) async -> CapturePresetTextProcessingResult {
-        if let textProcessor,
-           let result = try? await withCaptureProcessingDeadline(
-               timeout: deadline - ProcessInfo.processInfo.systemUptime,
-               operation: { try await textProcessor.process(text: text, profile: profile) }
-           ),
-           !result.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return result
+        if let textProcessor {
+            do {
+                let result = try await withCaptureProcessingDeadline(
+                    timeout: deadline - ProcessInfo.processInfo.systemUptime,
+                    operation: { try await textProcessor.process(text: text, profile: profile) }
+                )
+                if !result.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Self.record(result.enrichmentOutcome ?? .applied, into: &outcome)
+                    return result
+                }
+                Self.record(.skipped(.emptyInput), into: &outcome)
+            } catch {
+                Self.record(EnrichmentOutcome(error: error), into: &outcome)
+            }
         }
         return CapturePresetTextProcessingResult(
             text: Self.deterministicText(text, mode: profile.postProcessingMode),
             tags: profile.staticTags,
             category: profile.staticCategory
         )
+    }
+
+    /// Keeps the most informative outcome across payloads: any failure wins
+    /// over a success, and a timeout wins over a skip.
+    private static func record(_ new: EnrichmentOutcome, into current: inout EnrichmentOutcome?) {
+        func rank(_ o: EnrichmentOutcome) -> Int {
+            switch o {
+            case .applied: 0
+            case .skipped: 1
+            case .timedOut: 2
+            }
+        }
+        if let existing = current, rank(existing) >= rank(new) { return }
+        current = new
     }
 
     public static func deterministicText(
