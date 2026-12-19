@@ -102,6 +102,16 @@ public struct TranscriptEnricher: Sendable {
     /// must never hang behind the model (#11).
     public static let defaultEnrichmentTimeout: TimeInterval = 120
 
+    /// A capture is "short" when it has fewer than this many words...
+    public static let shortCaptureWordThreshold = 5
+    /// ...and at most this many characters.
+    public static let shortCaptureMaxCharacters = 24
+
+    public static func isShortCapture(_ trimmed: String) -> Bool {
+        trimmed.count <= shortCaptureMaxCharacters
+            && trimmed.split(whereSeparator: \.isWhitespace).count < shortCaptureWordThreshold
+    }
+
     private let backend: LLMBackend
 
     public init(backend: LLMBackend) {
@@ -119,6 +129,18 @@ public struct TranscriptEnricher: Sendable {
         let trimmed = rawText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             throw TranscriptEnricherError.emptyInput
+        }
+
+        // Very short captures give the model nothing to title or classify, and
+        // it invents titles and categories. Keep the text as spoken and skip
+        // the model call (no generated title/tags; only a static category).
+        if Self.isShortCapture(trimmed) {
+            return TranscriptEnrichment(
+                title: "",
+                tags: profile?.staticTags ?? [],
+                category: profile?.staticCategory ?? "",
+                cleanedText: trimmed
+            )
         }
 
         try Task.checkCancellation()
@@ -353,9 +375,9 @@ public struct TranscriptEnricher: Sendable {
                 guard var current = store.transcripts.first(where: { $0.id == transcript.id }) else { return }
                 if let enrichment {
                     current = current.withEnrichment(
-                        title: enrichment.title,
+                        title: enrichment.title.isEmpty ? nil : enrichment.title,
                         tags: enrichment.tags,
-                        category: enrichment.category,
+                        category: enrichment.category.isEmpty ? nil : enrichment.category,
                         cleanedText: enrichment.cleanedText
                     )
                 }
