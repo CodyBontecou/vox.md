@@ -111,18 +111,18 @@ def main(argv=None):
             "languageLevel": 17, "jvmTarget": "17",
         },
         "gradle": {
-            "version": "9.3.1",
-            "distributionURL": "https://services.gradle.org/distributions/gradle-9.3.1-bin.zip",
-            "distributionSha256": "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06",
+            "version": "9.9.4",
+            "distributionURL": "https://services.gradle.org/distributions/gradle-9.9.4-bin.zip",
+            "distributionSha256": "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b",
             "wrapperJarPath": "apps/android/gradle/wrapper/gradle-wrapper.jar",
-            "wrapperJarSha256": "b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13",
+            "wrapperJarSha256": "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8",
         },
-        "androidGradlePluginVersion": "9.1.1",
+        "androidGradlePluginVersion": "9.5.3",
         "kotlin": {
-            "version": "2.4.10", "builtIn": True,
-            "composeCompilerPluginVersion": "2.4.10",
+            "version": "2.5.0", "builtIn": True,
+            "composeCompilerPluginVersion": "2.5.0",
             "annotationProcessingPlugin": "com.android.legacy-kapt",
-            "annotationProcessingPluginVersion": "9.1.1",
+            "annotationProcessingPluginVersion": "9.5.3",
         },
         "sdk": {
             "compileSdk": 37, "buildToolsVersion": "36.0.0",
@@ -137,22 +137,22 @@ def main(argv=None):
         },
         "compose": {"bomVersion": "2026.08.00"},
         "dependencies": {
-            "activityCompose": "1.13.0", "androidxAnnotation": "1.7.0",
+            "activityCompose": "1.13.0", "androidxAnnotation": "1.11.0",
             "androidxHilt": "1.4.0",
             "androidxTest": "1.7.0", "androidxTestExtJunit": "1.3.0",
-            "appcompat": "1.8.0", "billing": "9.1.0",
+            "appcompat": "1.8.0", "billing": "9.2.1",
             "playReview": "2.0.2",
             "composeBom": "2026.08.00", "concurrent": "1.3.0", "coreKtx": "1.19.0",
             "coroutines": "1.11.0", "dataStore": "1.2.1",
-            "daggerHilt": "2.60.1", "espresso": "3.7.0", "jna": "5.17.0",
+            "daggerHilt": "2.61", "espresso": "3.7.0", "jna": "5.19.1",
             "junit4": "4.13.2", "lifecycle": "2.11.0",
             "mlkitDocumentScanner": "16.0.0", "mlkitImageLabeling": "17.0.9",
             "mlkitTextRecognition": "16.0.1",
-            "navigationCompose": "2.9.8", "room": "2.8.4",
-            "serialization": "1.11.0", "sherpaOnnx": "1.13.4", "vosk": "0.3.75",
-            "wearCompose": "1.6.2", "wearOngoing": "1.1.0", "wearProtoLayout": "1.4.2",
+            "navigationCompose": "2.10.2", "room": "2.8.5",
+            "serialization": "1.13.0", "sherpaOnnx": "1.13.4", "vosk": "0.3.75",
+            "wearCompose": "1.6.2", "wearOngoing": "1.1.1", "wearProtoLayout": "1.4.2",
             "wearTiles": "1.6.2", "wearWatchface": "1.3.0",
-            "wearable": "20.0.1", "workManager": "2.11.2",
+            "wearable": "20.0.1", "workManager": "2.12.0",
         },
         "configurationPaths": {
             "rootBuild": "apps/android/build.gradle.kts",
@@ -275,8 +275,8 @@ def main(argv=None):
     expected_wrapper = (
         "distributionBase=GRADLE_USER_HOME\n"
         "distributionPath=wrapper/dists\n"
-        "distributionSha256Sum=b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06\n"
-        "distributionUrl=https\\://services.gradle.org/distributions/gradle-9.3.1-bin.zip\n"
+        "distributionSha256Sum=b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b\n"
+        "distributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.4-bin.zip\n"
         "networkTimeout=10000\n"
         "validateDistributionUrl=true\n"
         "zipStoreBase=GRADLE_USER_HOME\n"
@@ -292,18 +292,18 @@ def main(argv=None):
 
     catalog_text = (root / android["versionCatalog"]).read_text()
     expected_versions = {
-        "agp": "9.1.1", "kotlin": "2.4.10", "compose-bom": "2026.08.00",
+        "agp": "9.5.3", "kotlin": "2.5.0", "compose-bom": "2026.08.00",
         "core": "1.19.0", "activity": "1.13.0", "appcompat": "1.8.0",
         "lifecycle": "2.11.0",
-        "navigation": "2.9.8", "room": "2.8.4", "datastore": "1.2.1",
-        "work": "2.11.2", "concurrent": "1.3.0", "wear-compose": "1.6.2",
-        "wearable": "20.0.1", "wear-ongoing": "1.1.0", "wear-tiles": "1.6.2", "wear-protolayout": "1.4.2",
-        "wear-watchface": "1.3.0", "hilt": "2.60.1", "androidx-hilt": "1.4.0",
-        "coroutines": "1.11.0", "serialization": "1.11.0", "jna": "5.17.0",
+        "navigation": "2.10.2", "room": "2.8.5", "datastore": "1.2.1",
+        "work": "2.12.0", "concurrent": "1.3.0", "wear-compose": "1.6.2",
+        "wearable": "20.0.1", "wear-ongoing": "1.1.1", "wear-tiles": "1.6.2", "wear-protolayout": "1.4.2",
+        "wear-watchface": "1.3.0", "hilt": "2.61", "androidx-hilt": "1.4.0",
+        "coroutines": "1.11.0", "serialization": "1.13.0", "jna": "5.19.1",
         "mlkit-text-recognition": "16.0.1", "mlkit-document-scanner": "16.0.0",
-        "mlkit-image-labeling": "17.0.9", "sherpa-onnx": "1.13.4", "vosk": "0.3.75", "billing": "9.1.0",
+        "mlkit-image-labeling": "17.0.9", "sherpa-onnx": "1.13.4", "vosk": "0.3.75", "billing": "9.2.1",
         "play-review": "2.0.2",
-        "androidx-annotation": "1.7.0", "androidx-test": "1.7.0", "androidx-test-ext-junit": "1.3.0",
+        "androidx-annotation": "1.11.0", "androidx-test": "1.7.0", "androidx-test-ext-junit": "1.3.0",
         "espresso": "3.7.0", "junit4": "4.13.2",
     }
     if version_catalog(catalog_text) != expected_versions:
@@ -343,7 +343,7 @@ def main(argv=None):
 
     build_logic = (root / android["buildLogicBuild"]).read_text()
     for needle in (
-        'compileOnly("com.android.tools.build:gradle:9.1.1")',
+        'compileOnly("com.android.tools.build:gradle:9.5.3")',
         'id = "vox.android.application"', 'id = "vox.android.library"',
         'id = "vox.android.compose"', 'id = "vox.android.test"',
         "lockAllConfigurations()",
@@ -474,7 +474,7 @@ def main(argv=None):
     if "<verify-metadata>true</verify-metadata>" not in verification or "Generated by Gradle" not in verification:
         fail("Gradle dependency verification metadata drift")
     if (
-        'name="gradle" version="9.1.1"' not in verification
+        'name="gradle" version="9.5.3"' not in verification
         or '<component group="com.android.tools.build" name="gradle" version="9.1.0">' in verification
     ):
         fail("Gradle verification metadata has missing/stale AGP resolution")
@@ -488,7 +488,7 @@ def main(argv=None):
         if component.attrib == {
             "group": "com.android.tools.build",
             "name": "aapt2",
-            "version": "9.1.1-14792394",
+            "version": "9.5.3-16666295",
         }
     ]
     if len(aapt_components) != 1:
@@ -500,12 +500,12 @@ def main(argv=None):
             fail("Gradle verification metadata AAPT2 artifact checksum shape drift")
         aapt_artifacts[artifact.get("name")] = checksums[0].attrib
     expected_aapt = {
-        "aapt2-9.1.1-14792394-osx.jar": {
-            "value": "b58cb80ac24aa343d02316fa50a662e2710b2f9ea14fc7da6d08d9cd801cafa3",
+        "aapt2-9.5.3-16666295-osx.jar": {
+            "value": "a43df4c45549e8a877a8d61b130ee255669eec8a36064f2fc8cd58206457f2a3",
             "origin": "Generated by Gradle",
         },
-        "aapt2-9.1.1-14792394-linux.jar": {
-            "value": "e7ae17af6e4093c771243e82d66462353de87befaac206bfb43e557ac1c34440",
+        "aapt2-9.5.3-16666295-linux.jar": {
+            "value": "fa1014cb1431622d292ef55ba870e75882ea19987bec541698b912f446a2d08f",
             "origin": "Manually verified from pinned Google Maven URL",
         },
     }
@@ -543,8 +543,8 @@ def main(argv=None):
             fail(f"Gradle dependency lock missing or malformed: {lock_path}")
         if re.search(r"^com\.android\.tools\.build:[^:]+:9\.1\.0=", lock.read_text(), re.MULTILINE):
             fail(f"Gradle dependency lock retains AGP 9.1.0: {lock_path}")
-    if "com.android.tools.build:gradle:9.1.1=" not in (root / metadata["buildLogicLock"]).read_text():
-        fail("Gradle build logic lock lacks AGP 9.1.1")
+    if "com.android.tools.build:gradle:9.5.3=" not in (root / metadata["buildLogicLock"]).read_text():
+        fail("Gradle build logic lock lacks AGP 9.5.3")
 
     workflow = (root / android["androidCI"]).read_text()
     command_line_tools = expected_android["androidCommandLineTools"]
@@ -803,7 +803,7 @@ def main(argv=None):
     print(
         "Toolchain validation passed: "
         "UniFFI 0.32.0 bindings, "
-        "Gradle 9.3.1/AGP 9.1.1/Kotlin 2.4.10/API 37 application pins, "
+        "Gradle 9.9.4/AGP 9.5.3/Kotlin 2.5.0/API 37 application pins, "
         "4 Android API-28 native and 3 iOS-17.6 targets."
     )
 

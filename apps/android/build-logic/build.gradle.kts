@@ -28,7 +28,7 @@ java {
 }
 
 dependencies {
-    compileOnly("com.android.tools.build:gradle:9.1.1")
+    compileOnly("com.android.tools.build:gradle:9.5.3")
 }
 
 gradlePlugin {
