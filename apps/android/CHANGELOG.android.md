@@ -23,6 +23,20 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
   (`play-console/listing/en-US/release-notes/en-US/default.txt`) of each tagged release
   (`android/v*`).
 
+## [3.0.6] - 2026-12-19
+
+### Added
+- Photo-only captures on Routes that process text are now described on your device, so the image gets a useful description.
+- Scroll indicators now appear on your Wear OS watch screens, including the Speak to list, recording and saved recordings.
+- Anonymous setup counts help us see where onboarding goes wrong, and you can turn them off in Settings.
+
+### Changed
+- The first upgrade screens now offer Lifetime right next to the free trial, so you can pick it without opening the full plans page.
+
+### Fixed
+- Captures no longer get stuck on "Saving" or "Queued" after the app is force-stopped or closed unexpectedly.
+- Adding to an existing note no longer leaves a stray blank line under its properties, and list items stay together.
+
 ## [3.0.5] - 2026-12-17
 
 ### Changed
