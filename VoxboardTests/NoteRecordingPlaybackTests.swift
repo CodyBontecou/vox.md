@@ -3,9 +3,9 @@ import UIKit
 import XCTest
 @testable import Voxboard
 
-/// #206: a note's recording is no longer a player box at the bottom of the
-/// note. Its embed line stays plain Markdown in both views, and the capture
-/// bar's Play replays it.
+/// #385: the formatted view draws a note's recording as an audio card in
+/// place of its embed line; the raw view keeps plain Markdown (#206). The
+/// capture bar's Play also replays it.
 @MainActor
 final class NoteRecordingPlaybackTests: XCTestCase {
     private let note = "# Voice memo\n\nCall the venue about Friday.\n\n![[Voice memo.m4a]]\n"
@@ -34,11 +34,13 @@ final class NoteRecordingPlaybackTests: XCTestCase {
         return font.pointSize
     }
 
-    func testFormattedViewDrawsNoPlayerBoxForARecording() throws {
+    func testFormattedViewDrawsAnAudioCardForARecording() throws {
         let textView = makeTextView(note)
-        XCTAssertTrue(richCards(in: textView).isEmpty, "the recording must not get a player box")
-        // The embed line is readable text, not hidden under a widget.
-        XCTAssertGreaterThan(try embedFontSize(textView, note), 5)
+        let cards = richCards(in: textView)
+        XCTAssertEqual(cards.count, 1)
+        XCTAssertTrue(cards.first is MarkdownAudioEmbedView)
+        // The embed line is hidden under the card.
+        XCTAssertLessThan(try embedFontSize(textView, note), 5)
     }
 
     func testRawViewShowsTheRecordingEmbedAsPlainMarkdown() throws {
@@ -205,5 +207,87 @@ final class NoteRecordingPlaybackTests: XCTestCase {
         let player = NoteRecordingPlayer()
         XCTAssertFalse(player.toggle(urls: []))
         XCTAssertFalse(player.isPlaying)
+    }
+
+    func testAudioCardShowsTheFileNameOrANotFoundState() {
+        let card = MarkdownAudioEmbedView(frame: CGRect(x: 0, y: 0, width: 320, height: 64))
+        card.configure(target: "attachments/Gone memo.m4a", url: nil)
+        let missing = card.findLabel("markdown_audio_embed_title_missing")
+        XCTAssertTrue(missing?.text?.contains("Gone memo.m4a") ?? false)
+        XCTAssertFalse(card.findButton().isEnabled)
+    }
+
+    func testAudioCardPlayPostsWillPlayAndPausesWhenAnotherPlayerStarts() throws {
+        let url = try makeTone(seconds: 3)
+        let card = MarkdownAudioEmbedView(frame: CGRect(x: 0, y: 0, width: 320, height: 64))
+        card.configure(target: url.lastPathComponent, url: url)
+        let button = card.findButton()
+        XCTAssertEqual(button.accessibilityLabel, "Play \(url.lastPathComponent)")
+
+        var posted: AnyObject?
+        let token = NotificationCenter.default.addObserver(forName: .voxNoteAudioWillPlay, object: nil, queue: .main) { posted = $0.object as AnyObject? }
+        defer { NotificationCenter.default.removeObserver(token) }
+        button.sendActions(for: .touchUpInside)
+        XCTAssertTrue(posted === card, "starting the card tells the others to pause")
+        XCTAssertEqual(button.accessibilityLabel, "Pause \(url.lastPathComponent)")
+
+        // The card ignores its own notification, and pauses for another player's (the bar's Play).
+        NotificationCenter.default.post(name: .voxNoteAudioWillPlay, object: card)
+        XCTAssertEqual(button.accessibilityLabel, "Pause \(url.lastPathComponent)")
+        NotificationCenter.default.post(name: .voxNoteAudioWillPlay, object: NoteRecordingPlayer())
+        XCTAssertEqual(button.accessibilityLabel, "Play \(url.lastPathComponent)")
+    }
+
+    func testDraggingTheAudioCardScrubberSeeksAndTheTimeFollows() throws {
+        let url = try makeTone(seconds: 4)
+        let card = MarkdownAudioEmbedView(frame: CGRect(x: 0, y: 0, width: 320, height: 64))
+        card.configure(target: url.lastPathComponent, url: url)
+        let slider = try XCTUnwrap(card.findSlider())
+        let time = try XCTUnwrap(card.findLabel("markdown_audio_embed_time"))
+        // Paused, the card still shows the file's length once it loads.
+        try waitUntil(timeout: 10) { time.text == "0:00 / 0:04" }
+
+        slider.value = 0.5
+        slider.sendActions(for: .touchDown)
+        slider.sendActions(for: .valueChanged)
+        XCTAssertEqual(time.text, "0:02 / 0:04", "the label follows the drag")
+        slider.sendActions(for: .touchUpInside)
+        // The seek lands and the label settles on the new position, still paused.
+        try waitUntil(timeout: 10) { time.text == "0:02 / 0:04" && slider.value > 0.4 }
+        XCTAssertEqual(card.findButton().accessibilityLabel, "Play \(url.lastPathComponent)")
+    }
+
+    func testTappingTheAudioCardTitleRevealsTheMarkdownSource() throws {
+        let card = MarkdownAudioEmbedView(frame: CGRect(x: 0, y: 0, width: 320, height: 64))
+        card.configure(target: "Voice memo.wav", url: nil)
+        var revealed = 0
+        card.onReveal = { revealed += 1 }
+        let title = try XCTUnwrap(card.findLabel("markdown_audio_embed_title_missing"))
+        XCTAssertTrue(title.isUserInteractionEnabled)
+        XCTAssertTrue(title.gestureRecognizers?.contains { $0 is UITapGestureRecognizer } ?? false)
+        // The tap recognizer's action is the card's private `reveal`.
+        _ = card.perform(NSSelectorFromString("reveal"))
+        XCTAssertEqual(revealed, 1)
+    }
+
+    func testStartingAnotherPlayerPostsTheStopNotification() {
+        let posted = expectation(description: "will play")
+        let token = NotificationCenter.default.addObserver(forName: .voxNoteAudioWillPlay, object: nil, queue: .main) { _ in posted.fulfill() }
+        defer { NotificationCenter.default.removeObserver(token) }
+        NotificationCenter.default.post(name: .voxNoteAudioWillPlay, object: nil)
+        wait(for: [posted], timeout: 1)
+    }
+}
+
+private extension UIView {
+    func findLabel(_ id: String) -> UILabel? {
+        if let l = self as? UILabel, l.accessibilityIdentifier == id { return l }
+        return subviews.lazy.compactMap { $0.findLabel(id) }.first
+    }
+    func findSlider() -> UISlider? {
+        (self as? UISlider) ?? subviews.lazy.compactMap { $0.findSlider() }.first
+    }
+    func findButton() -> UIButton {
+        (self as? UIButton) ?? subviews.lazy.compactMap { $0.findButton() as UIButton? }.first!
     }
 }
