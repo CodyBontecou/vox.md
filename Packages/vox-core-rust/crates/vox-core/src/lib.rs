@@ -2626,7 +2626,14 @@ pub fn materialize(
                 || (had_frontmatter && list_item_marker(first_line(&existing_body)).is_some());
             let edited_body = match placement {
                 "append" => join_markdown_blocks(&[&existing_body, &capture_block]),
-                "prepend" => join_markdown_blocks(&[&capture_block, &existing_body]),
+                "prepend" => join_markdown_blocks_with(
+                    &[&capture_block, &existing_body],
+                    // Prose entries sit directly above the older content; list and
+                    // task entries keep the list/paragraph boundary (Apple editor).
+                    list_item_marker(first_line(&capture_block))
+                        .is_none()
+                        .then_some("\n"),
+                ),
                 "beneathHeading" => insert_beneath_heading(
                     &existing_body,
                     &capture_block,
@@ -2674,6 +2681,12 @@ pub fn materialize(
 }
 
 fn join_markdown_blocks(blocks: &[&str]) -> String {
+    join_markdown_blocks_with(blocks, None)
+}
+
+/// `separator` overrides the seam separator (used by prose prepends, which sit
+/// one newline above the older content like the Apple editor).
+fn join_markdown_blocks_with(blocks: &[&str], separator: Option<&'static str>) -> String {
     let blocks = blocks
         .iter()
         .map(|block| trim_boundary_newlines(block))
@@ -2682,7 +2695,7 @@ fn join_markdown_blocks(blocks: &[&str]) -> String {
     let mut joined = String::new();
     for (index, block) in blocks.iter().enumerate() {
         if index > 0 {
-            joined.push_str(block_separator(&blocks[index - 1], block));
+            joined.push_str(separator.unwrap_or_else(|| block_separator(&blocks[index - 1], block)));
         }
         joined.push_str(block);
     }
@@ -3510,7 +3523,7 @@ mod tests {
         let (_, prepended) = materialize(&prepend, None, Some(existing)).unwrap();
         assert_eq!(
             String::from_utf8(prepended).unwrap(),
-            "---\ntitle: Original\n---\n\ncaptured payload\n\nExisting body"
+            "---\ntitle: Original\n---\n\ncaptured payload\nExisting body"
         );
     }
 
@@ -3521,23 +3534,52 @@ mod tests {
         String::from_utf8(bytes).unwrap()
     }
 
+    /// Prepend bytes shared with the Apple editor (ADR-0002, #506).
+    #[test]
+    fn prepend_matches_shared_parity_corpus() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../contracts/parity/prepend-placement-v1.json");
+        let corpus: serde_json::Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+        assert_eq!(corpus["entryText"], "captured payload");
+        let cases = corpus["cases"].as_array().unwrap();
+        assert!(!cases.is_empty());
+        for case in cases {
+            let mut input = mutation_input("existingNotePrepend");
+            input.preset.route_policy.placement = Some("prepend".to_owned());
+            input.preset.route_policy.entry_prefix =
+                Some(case["entryPrefix"].as_str().unwrap().to_owned());
+            let (_, bytes) = materialize(
+                &input,
+                None,
+                Some(case["existing"].as_str().unwrap().as_bytes()),
+            )
+            .unwrap();
+            assert_eq!(
+                String::from_utf8(bytes).unwrap(),
+                case["expected"].as_str().unwrap(),
+                "{}",
+                case["id"]
+            );
+        }
+    }
+
     /// Exact newline layout for append and prepend (#365), matching the Apple editor.
     #[test]
     fn placement_newline_layout_matches_apple_editor() {
         let cases: [(&[u8], &str, &str); 4] = [
             (
                 b"Older line\n",
-                "captured payload\n\nOlder line",
+                "captured payload\nOlder line",
                 "Older line\n\ncaptured payload",
             ),
             (
                 b"---\ntags: journal\n---\nOlder line\n",
-                "---\ntags: journal\n---\ncaptured payload\n\nOlder line",
+                "---\ntags: journal\n---\ncaptured payload\nOlder line",
                 "---\ntags: journal\n---\nOlder line\n\ncaptured payload",
             ),
             (
                 b"---\ntags: journal\n---\n\nOlder line\n",
-                "---\ntags: journal\n---\n\ncaptured payload\n\nOlder line",
+                "---\ntags: journal\n---\n\ncaptured payload\nOlder line",
                 "---\ntags: journal\n---\n\nOlder line\n\ncaptured payload",
             ),
             (
@@ -3585,7 +3627,7 @@ mod tests {
             "Older line\n",
             "",
             "existingNotePrepend",
-            "captured payload\n\nOlder line",
+            "captured payload\nOlder line",
         ),
         (
             "Older line\n",
@@ -3621,7 +3663,7 @@ mod tests {
             "- Older\n",
             "",
             "existingNotePrepend",
-            "captured payload\n\n- Older",
+            "captured payload\n- Older",
         ),
         (
             "- Older\n",
@@ -3657,7 +3699,7 @@ mod tests {
             "- [ ] Older\n",
             "",
             "existingNotePrepend",
-            "captured payload\n\n- [ ] Older",
+            "captured payload\n- [ ] Older",
         ),
         (
             "- [ ] Older\n",
@@ -3693,7 +3735,7 @@ mod tests {
             "# Log\n- a\n- b\n",
             "",
             "existingNotePrepend",
-            "captured payload\n\n# Log\n- a\n- b",
+            "captured payload\n# Log\n- a\n- b",
         ),
         (
             "# Log\n- a\n- b\n",
@@ -3729,7 +3771,7 @@ mod tests {
             "---\ntags: x\n---\nOlder line\n",
             "",
             "existingNotePrepend",
-            "---\ntags: x\n---\ncaptured payload\n\nOlder line",
+            "---\ntags: x\n---\ncaptured payload\nOlder line",
         ),
         (
             "---\ntags: x\n---\nOlder line\n",
@@ -3765,7 +3807,7 @@ mod tests {
             "---\ntags: x\n---\n- Older\n",
             "",
             "existingNotePrepend",
-            "---\ntags: x\n---\ncaptured payload\n\n- Older",
+            "---\ntags: x\n---\ncaptured payload\n- Older",
         ),
         (
             "---\ntags: x\n---\n- Older\n",
@@ -3801,7 +3843,7 @@ mod tests {
             "---\ntags: x\n---\n\n- Older\n",
             "",
             "existingNotePrepend",
-            "---\ntags: x\n---\n\ncaptured payload\n\n- Older",
+            "---\ntags: x\n---\n\ncaptured payload\n- Older",
         ),
         (
             "---\ntags: x\n---\n\n- Older\n",
@@ -3837,7 +3879,7 @@ mod tests {
             "---\ntags: x\n---\n\nOlder line\n",
             "",
             "existingNotePrepend",
-            "---\ntags: x\n---\n\ncaptured payload\n\nOlder line",
+            "---\ntags: x\n---\n\ncaptured payload\nOlder line",
         ),
         (
             "---\ntags: x\n---\n\nOlder line\n",
@@ -3873,7 +3915,7 @@ mod tests {
             "---\ntags: x\n---\n# Log\n- Older\n",
             "",
             "existingNotePrepend",
-            "---\ntags: x\n---\ncaptured payload\n\n# Log\n- Older",
+            "---\ntags: x\n---\ncaptured payload\n# Log\n- Older",
         ),
         (
             "---\ntags: x\n---\n# Log\n- Older\n",
@@ -3909,7 +3951,7 @@ mod tests {
             "```\n- code\n```\n",
             "",
             "existingNotePrepend",
-            "captured payload\n\n```\n- code\n```",
+            "captured payload\n```\n- code\n```",
         ),
         (
             "```\n- code\n```\n",
@@ -3945,7 +3987,7 @@ mod tests {
             "<!--\n- hidden\n-->\n",
             "",
             "existingNotePrepend",
-            "captured payload\n\n<!--\n- hidden\n-->",
+            "captured payload\n<!--\n- hidden\n-->",
         ),
         (
             "<!--\n- hidden\n-->\n",

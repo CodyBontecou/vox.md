@@ -101,8 +101,7 @@ prepended list or task entry keeps the list/paragraph boundary rules above, so i
 does not absorb following content. Append and beneath-heading placements are
 unchanged.
 
-Android parity is pending: `vox-core` (`join_markdown_blocks`, `lib.rs`) still joins a
-prepend with `\n\n`. It cannot change without rerunning the full on-device model gate,
-because `lib.rs` is in the evaluation receipt's implementation hashes
-(`apps/android/scripts/validate-intelligence-evaluations.py`). Until then Android and
-Apple differ for prepend of non-list entries.
+The shared Rust core (`vox-core` `join_markdown_blocks`, used by Android) applies the
+same rule, and `Packages/contracts/parity/prepend-placement-v1.json` is a byte corpus
+checked by both `MarkdownPrependParityTests` (Swift) and
+`prepend_matches_shared_parity_corpus` (Rust), as ADR-0002 requires.
