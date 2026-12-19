@@ -52,7 +52,10 @@ final class EnrichmentEvaluationRunTests: XCTestCase {
             do {
                 let result = try await enricher.enrich(rawText: test.source)
                 // A native-mode row is only valid when the guided path produced it.
-                let fellBack = mode == "native" && !recorder.nativeSucceeded(for: test.source)
+                // Short captures skip the model by design, so there is no native call to check.
+                let skippedShort = TranscriptEnricher.isShortCapture(
+                    test.source.trimmingCharacters(in: .whitespacesAndNewlines))
+                let fellBack = mode == "native" && !skippedShort && !recorder.nativeSucceeded(for: test.source)
                 scores.append(EnrichmentEvaluation.score(
                     test, mode: mode, promptExamples: corpus.promptExamples, title: result.title, tags: result.tags,
                     category: result.category, cleanedText: result.cleanedText,
