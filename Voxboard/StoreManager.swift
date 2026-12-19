@@ -29,6 +29,8 @@ final class StoreManager {
     private(set) var isEntitlementStateReady = false
     /// Verified, unexpired products from the last entitlement sync (Settings' plan row).
     private(set) var currentEntitlementProducts: [VoxboardPurchaseProduct] = []
+    /// False when the subscriber turned auto-renew off (it ends, not renews). Nil if unknown.
+    private(set) var subscriptionWillAutoRenew: Bool?
     var purchasingProductID: String?
     var isRestoring = false
     var errorMessage: String?
@@ -84,6 +86,24 @@ final class StoreManager {
     private static let legacyClassificationFlagKey = "v3_verifiedLegacyPaidAccessMigrationDone"
 
     #if DEBUG
+    /// DEBUG-only stand-in for the App Store, for e2e tests (a simulator has no
+    /// StoreKit account outside Xcode). `-VoxDebugEntitlement individual.yearly`
+    /// (any product id after `bontecou.Voxboard.`) gives that entitlement,
+    /// `-VoxDebugAutoRenew NO` turns its auto-renew off, and the Lifetime
+    /// switch buys into the same stand-in. Never reaches StoreKit.
+    struct DebugEntitlementSeed {
+        var products: [VoxboardPurchaseProduct]
+        var willAutoRenew: Bool
+    }
+
+    @ObservationIgnored private var debugEntitlementSeed: DebugEntitlementSeed? = {
+        let defaults = UserDefaults.standard
+        guard let id = defaults.string(forKey: "VoxDebugEntitlement"),
+              let product = VoxboardPurchaseProduct(rawValue: "bontecou.Voxboard." + id) else { return nil }
+        let renews = defaults.object(forKey: "VoxDebugAutoRenew") == nil || defaults.bool(forKey: "VoxDebugAutoRenew")
+        return DebugEntitlementSeed(products: [product], willAutoRenew: renews)
+    }()
+
     /// DEBUG-only stand-in for `AppTransaction.originalAppVersion`, e.g.
     /// `-VoxDebugOriginalAppVersion 4` (paid build) or `5` (freemium).
     /// Sandbox and TestFlight always report `1.0`, so this is the only way to
@@ -232,7 +252,10 @@ final class StoreManager {
     }
 
     func displayPrice(for purchaseProduct: VoxboardPurchaseProduct) -> String? {
-        product(for: purchaseProduct)?.displayPrice
+        #if DEBUG
+        if debugEntitlementSeed != nil, !purchaseProduct.isSubscription { return "$49.99" }
+        #endif
+        return product(for: purchaseProduct)?.displayPrice
     }
 
     var displayPrice: String? { displayPrice(for: .individual) }
@@ -246,6 +269,19 @@ final class StoreManager {
         context: PaywallContext = .limit
     ) async {
         guard !isPurchasing, !isRestoring else { return }
+        #if DEBUG
+        if debugEntitlementSeed != nil {
+            // Same eligibility rule as a real purchase, without the App Store.
+            guard purchaseProduct == VoxboardPurchaseProduct.lifetimeSwitchOffer(for: currentEntitlementProducts) else {
+                errorMessage = String(localized: "This purchase is not available for your current access level.")
+                return
+            }
+            usageTracker.applyVerifiedPurchase(purchaseProduct)
+            debugEntitlementSeed = DebugEntitlementSeed(products: [purchaseProduct], willAutoRenew: true)
+            await syncCurrentEntitlements()
+            return
+        }
+        #endif
         purchasingProductID = purchaseProduct.rawValue
         defer { purchasingProductID = nil }
         // A new purchase replaces the last restore result, so its own errors show.
@@ -260,7 +296,8 @@ final class StoreManager {
             return
         }
 
-        guard usageTracker.purchaseOptions.contains(purchaseProduct) else {
+        let isLifetimeSwitch = purchaseProduct == VoxboardPurchaseProduct.lifetimeSwitchOffer(for: currentEntitlementProducts)
+        guard isLifetimeSwitch || usageTracker.purchaseOptions.contains(purchaseProduct) else {
             errorMessage = purchaseProduct == .familyUpgrade
                 ? String(localized: "The Family upgrade is available to existing Unlimited owners.")
                 : String(localized: "This purchase is not available for your current access level.")
@@ -362,9 +399,21 @@ final class StoreManager {
     func syncCurrentEntitlements(
         including additionalProducts: [VoxboardPurchaseProduct] = []
     ) async -> [VoxboardPurchaseProduct] {
+        #if DEBUG
+        if let seed = debugEntitlementSeed {
+            let expiry = seed.products.contains(where: \.isSubscription)
+                ? Date().addingTimeInterval(30 * 86_400) : nil
+            currentEntitlementProducts = seed.products
+            subscriptionWillAutoRenew = seed.products.contains(where: \.isSubscription) ? seed.willAutoRenew : nil
+            usageTracker.reconcileStoreEntitlements(seed.products, expirationDate: expiry)
+            isEntitlementStateReady = true
+            return seed.products
+        }
+        #endif
         var currentProducts = additionalProducts.filter { !$0.isSubscription }
         var expirationDates: [Date] = []
         var observations: [PurchaseEntitlementObservation] = []
+        var willAutoRenew: Bool?
 
         for await result in Transaction.currentEntitlements {
             switch result {
@@ -383,6 +432,14 @@ final class StoreManager {
                       transaction.expirationDate.map({ $0 > Date() }) ?? true,
                       let product else { continue }
                 if let expiration = transaction.expirationDate { expirationDates.append(expiration) }
+                if product.isSubscription {
+                    var renews = transaction.expirationDate != nil
+                    if let status = try? await self.product(for: product)?.subscription?.status.first,
+                       case .verified(let info) = status.renewalInfo {
+                        renews = info.willAutoRenew
+                    }
+                    willAutoRenew = (willAutoRenew ?? false) || renews
+                }
                 if !currentProducts.contains(product) {
                     currentProducts.append(product)
                 }
@@ -403,6 +460,7 @@ final class StoreManager {
 
         lastEntitlementObservations = observations
         currentEntitlementProducts = currentProducts
+        subscriptionWillAutoRenew = willAutoRenew
         usageTracker.reconcileStoreEntitlements(currentProducts, expirationDate: expirationDates.max())
         if !usageTracker.hasUnlocked, !usageTracker.hasHadUnlimitedAccess,
            await Self.hasEndedSubscription() {

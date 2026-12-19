@@ -1,0 +1,69 @@
+# ios-storekit-switch-to-lifetime (#523): with a REAL StoreKit test session (the checked-in
+# Voxboard.storekit catalog, not the DEBUG stand-in), an active Yearly subscriber sees "Switch to
+# Lifetime" in Settings > Account. Buying it through the session shows the "Lifetime Is Active"
+# alert (the subscription still auto-renews), and afterwards the switch row is gone (Manage
+# Subscription stays: the real subscription is still running until cancelled). The auto-renew-off case (no alert, "Ends") is asserted against the
+# same real session by HardPaywallStoreKitTests.testAutoRenewOffShowsEndsAndSkipsTheCancelPromptForTrialAndPaid.
+#
+# Prerequisite (fragment, like ios-paywall-lifetime-choice): the app cannot load StoreKit
+# products outside Xcode, so the real Settings screen is held on screen by the StoreKit test plan
+# after it buys Yearly in a local StoreKit session. On an iPhone simulator:
+#   xcodebuild build-for-testing -scheme VoxboardStoreKitTests -destination id=<udid> \
+#     -derivedDataPath .derived/qa CODE_SIGNING_ALLOWED=NO
+#   TEST_RUNNER_VOX_SWITCH_LIFETIME_HOLD=180 TEST_RUNNER_VOX_SCROLL_SETTINGS_TO_ACCOUNT=1 \
+#     xcodebuild test-without-building -scheme VoxboardStoreKitTests -destination id=<udid> \
+#     -derivedDataPath .derived/qa CODE_SIGNING_ALLOWED=NO \
+#     -only-testing:VoxboardTests/HardPaywallStoreKitTests/testSwitchToLifetimeSettingsOnScreen
+# and start this test after "[SwitchLifetime] READY". Answer the notification prompt once after
+# installing (it covers the screen otherwise). Each run needs a fresh hold.
+# Side effects: a purchase inside the local StoreKit test session only. Nothing real is bought.
+#
+# Coordinate exception: the held screen runs inside the XCTest host, which Argent's native
+# devtools cannot attach to, so checks stay raw `tool: await-ui-element` steps and the tap is
+# a point from `describe`, followed by hard checks.
+version: 2
+requires:
+  platform: ios
+steps:
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings.switchToLifetime
+      expectedText: Switch to Lifetime
+      textMatch: contains
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings.manageSubscription
+      timeoutMs: 5000
+  - echo: Tap Switch to Lifetime; the real session buys Lifetime, the subscription still renews
+  - tap: { x: 0.5, y: 0.532 } # settings.switchToLifetime (from `describe`)
+  - wait: 3000
+  - tool: alert
+    args:
+      action: press
+      button: Not Now
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: settings.switchToLifetime
+      timeoutMs: 15000
+  - echo: The Yearly subscription itself keeps running in the real session, so Manage Subscription stays
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings.manageSubscription
+      timeoutMs: 5000
+executionPrerequisite: 'The real Settings screen, scrolled to Account, is held on
+  screen with an active Yearly subscription in a local StoreKit session by:
+  TEST_RUNNER_VOX_SWITCH_LIFETIME_HOLD=180
+  TEST_RUNNER_VOX_SCROLL_SETTINGS_TO_ACCOUNT=1 xcodebuild test-without-building
+  -scheme VoxboardStoreKitTests
+  -only-testing:VoxboardTests/HardPaywallStoreKitTests/testSwitchToLifetimeSettingsOnScreen,
+  after it prints "[SwitchLifetime] READY". XCTest owns the app; do not restart it.
+  The test buys Lifetime inside the local StoreKit session only.'
