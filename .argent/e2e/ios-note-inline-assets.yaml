@@ -1,0 +1,105 @@
+# Note assets show inline and open with a tap (iOS). Building on the inline
+# audio card (#394), a note's other assets become cards where they sit:
+#   - frontmatter places (location presets' `coordinates:`) -> a map under
+#     Properties (markdown_frontmatter_map)
+#   - a line holding only a map link (Insert Location's Google Maps link) -> a
+#     map card (markdown_map_embed); tapping it opens Maps (not tapped here: it
+#     leaves the app)
+#   - `![[file.pdf]]` -> a file card (markdown_file_embed), tap opens Quick Look
+#   - `![[photo.jpg]]` -> the image card, tap opens it full screen in Quick Look
+#
+# Prerequisites: a DEBUG build of Vox.md (bontecou.Voxboard) on a booted iOS
+#   simulator whose App Group works (ad-hoc signed or properly signed), so
+#   `-VoxAdaptiveSeedDemo` can create the "Vox Notes" demo vault.
+#   `-VoxDebugSeedNoteAssets` then writes "Site visit.md" with a frontmatter
+#   place, a map link, a generated PDF and a generated image, and opens it, so
+#   a fresh install needs nothing else.
+# Side effects: rewrites "Site visit.md", e2e-agenda.pdf and e2e-sunflower.jpg
+#   in the demo vault; leaves the image open in Quick Look. Uninstall the app
+#   to reset.
+# Selectors: the runner's directive tree lacks the capture controls and Quick
+#   Look's content labels, so those waits stay raw `tool: await-ui-element`
+#   steps; the cards are tapped by their file names. Quick Look's Done button
+#   is tapped by its id.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the Site visit note open. Expect the
+      frontmatter place as a map under Properties, the Ferry Building link as
+      a map, a PDF file card and the image card
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedNoteAssets
+  - tool: await-ui-element
+    args:
+      condition: exists
+      selector:
+        identifier: markdown_frontmatter_map
+        text: Civic Center
+      timeoutMs: 30000
+  - tool: await-ui-element
+    args:
+      condition: exists
+      selector:
+        identifier: markdown_map_embed
+        text: Ferry Building
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: exists
+      selector:
+        identifier: markdown_file_embed
+        text: e2e-agenda.pdf
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: exists
+      selector:
+        text: e2e-sunflower.jpg
+      timeoutMs: 10000
+  - echo: Tap the PDF card. Expect Quick Look to show the PDF
+  - tap:
+      text: e2e-agenda.pdf
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Agenda (e2e)
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: QLOverlayDoneButtonAccessibilityIdentifier
+      timeoutMs: 5000
+  - echo: Close Quick Look. Expect the note again; then tap the image card.
+      Expect it full screen in Quick Look
+  - tap:
+      id: QLOverlayDoneButtonAccessibilityIdentifier
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: QLOverlayDoneButtonAccessibilityIdentifier
+      timeoutMs: 5000
+  - tap:
+      text: e2e-sunflower.jpg
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Image canvas
+      timeoutMs: 10000

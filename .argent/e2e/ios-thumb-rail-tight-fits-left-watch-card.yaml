@@ -35,6 +35,11 @@ steps:
       the top) and Voice memo open (Play in the rail): seven rail buttons and
       four routes. Expect the rail's layout check to find no cut-off tile and no
       overlap"
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:
