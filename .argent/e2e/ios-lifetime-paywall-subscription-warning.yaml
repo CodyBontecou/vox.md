@@ -1,0 +1,87 @@
+# ios-lifetime-paywall-subscription-warning (#519): a subscriber who is about to buy Lifetime is
+# told their subscription must be cancelled; choosing a subscription plan shows no such warning.
+# Checks: with Yearly active, the paywall footer offers Yearly and Lifetime; choosing Lifetime shows
+# `paywall.subscriptionWarning`; choosing Yearly or Weekly (plans page) hides it again.
+#
+# Prerequisites: the Debug build installed on an iPhone simulator. No account, StoreKit catalog,
+# onboarding or earlier data is needed: the DEBUG-only launch arguments below replace the App Store
+# with an in-memory fixture (`-VoxDebugStoreFixture subscriber`: Yearly owned and renewing; prices
+# $2.99 / $29.99 / $49.99), open the paywall at launch (`-VoxDebugShowPaywall`), and skip What's New.
+# The test answers the microphone prompt of a fresh install by a coordinate tap and relaunches.
+# Side effects: none. Nothing is bought.
+# Coordinate exception: the runner's native hierarchy does not see the paywall's ids for taps
+# (verified on replay: "no visible element matched selector"), while `await-ui-element` does, so
+# taps are points from `describe` on iPhone 17 Pro, each followed by a hard check on the id.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: A fresh install asks for the microphone, which the runner cannot see (granting it
+      beforehand does not stop the prompt). Tap Allow by coordinate, then launch again
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxDebugStoreFixture
+          - subscriber
+          - --disable-release-notes
+  - wait: 4000
+  # System alert's Allow button; with the permission already answered this lands harmlessly on the
+  # app and the next launch resets it.
+  - tap:
+      x: 0.684
+      y: 0.656
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxDebugStoreFixture
+          - subscriber
+          - -VoxDebugShowPaywall
+          - --disable-release-notes
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: paywall.choice.bontecou.Voxboard.unlock
+      timeoutMs: 20000
+  - echo: Yearly is preselected. Expect no cancel warning
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: paywall.subscriptionWarning
+      timeoutMs: 5000
+  - echo: Choose Lifetime while Yearly is active. Expect the cancel warning
+  - tap: { x: 0.5, y: 0.659 } # Lifetime card (paywall.choice.bontecou.Voxboard.unlock)
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: paywall.subscriptionWarning
+      timeoutMs: 5000
+  - echo: Back to Yearly. Expect the warning gone
+  - tap: { x: 0.5, y: 0.49 } # Yearly card (paywall.choice.bontecou.Voxboard.individual.yearly)
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: paywall.subscriptionWarning
+      timeoutMs: 5000
+  - echo: Plans page, Weekly. Expect no warning
+  - tap: { x: 0.344, y: 0.872 } # See all plans (paywall.seeAllPlans), after Yearly is chosen
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: paywall.plan.bontecou.Voxboard.individual.weekly
+      timeoutMs: 5000
+  - tap: { x: 0.5, y: 0.404 } # Weekly row (paywall.plan.bontecou.Voxboard.individual.weekly)
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: paywall.subscriptionWarning
+      timeoutMs: 5000
