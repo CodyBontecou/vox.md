@@ -3,10 +3,16 @@ import Foundation
 import Observation
 import VoxboardShared
 
+extension Notification.Name {
+    /// Posted (object: the starter) when a note's audio starts playing, so
+    /// the bar's player and the audio cards never play at once (#385).
+    static let voxNoteAudioWillPlay = Notification.Name("voxNoteAudioWillPlay")
+}
+
 /// Replays the open note's recordings from the capture bar (#206): the
 /// note's audio embeds (`![[clip.m4a]]`) play one after another, in the
-/// order they appear in the note. The editor shows those embed lines as
-/// plain Markdown; this is where they are played.
+/// order they appear in the note. The formatted view also draws them as
+/// audio cards (#385); this plays them from the bar.
 @MainActor
 @Observable
 final class NoteRecordingPlayer {
@@ -21,7 +27,7 @@ final class NoteRecordingPlayer {
     /// queue's item can't end the current one.
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
-    @ObservationIgnored private var exclusivityObserver: NSObjectProtocol?
+    @ObservationIgnored private var otherAudioObserver: NSObjectProtocol?
     @ObservationIgnored private var statusObservations: [NSKeyValueObservation] = []
     /// Called when a queued recording can't be played (corrupt, or a cloud
     /// file not downloaded yet). Playback has already stopped.
@@ -195,6 +201,17 @@ final class NoteRecordingPlayer {
     func play(_ urls: [URL]) -> Bool {
         stop()
         guard !urls.isEmpty else { return false }
+        NotificationCenter.default.post(name: .voxNoteAudioWillPlay, object: self)
+        if otherAudioObserver == nil {
+            otherAudioObserver = NotificationCenter.default.addObserver(
+                forName: .voxNoteAudioWillPlay, object: nil, queue: .main
+            ) { [weak self] note in
+                MainActor.assumeIsolated {
+                    guard let self, note.object as AnyObject? !== self else { return }
+                    self.pause()
+                }
+            }
+        }
         let items = urls.map { AVPlayerItem(url: $0) }
         let player = AVQueuePlayer(items: items)
         player.actionAtItemEnd = .advance
@@ -270,29 +287,10 @@ final class NoteRecordingPlayer {
     /// Keyboard Listening keeps a `.playAndRecord` session running, which
     /// plays fine; switching it to `.playback` would stop the microphone.
     private func activateSession() {
-        // Only one thing plays at a time: the inline audio cards pause when
-        // this starts, and this pauses when a card starts.
-        if exclusivityObserver == nil {
-            exclusivityObserver = NotificationCenter.default.addObserver(
-                forName: .noteAudioWillPlay, object: nil, queue: .main
-            ) { [weak self] note in
-                MainActor.assumeIsolated {
-                    guard let self, note.object as AnyObject? !== self else { return }
-                    self.pause()
-                }
-            }
-        }
-        NotificationCenter.default.post(name: .noteAudioWillPlay, object: self)
         let session = AVAudioSession.sharedInstance()
         if session.category != .playAndRecord {
             try? session.setCategory(.playback, mode: .default)
         }
         try? session.setActive(true)
     }
-}
-
-extension Notification.Name {
-    /// Posted (object: the player) just before the capture bar's Play or an
-    /// inline audio card starts playing, so the others pause.
-    static let noteAudioWillPlay = Notification.Name("noteAudioWillPlay")
 }

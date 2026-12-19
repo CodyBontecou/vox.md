@@ -764,6 +764,14 @@ internal fun VoxNavigation(
     val latestState by rememberUpdatedState(state)
     val billingState by billingManager.state.collectAsStateWithLifecycle()
     val expanded = currentVoxWindowWidthClass() == VoxWindowWidthClass.EXPANDED
+    // Lifetime plus a still-renewing subscription: once on launch, and right after buying or restoring.
+    val lifetimeNoticeSeen by billingManager.lifetimeCancelNoticeSeen.collectAsStateWithLifecycle()
+    LifetimeCancelNoticeHost(
+        billingState = billingState,
+        noticeSeen = lifetimeNoticeSeen,
+        cancelSubscription = { context.findActivity()?.let(billingManager::manageSubscriptions) },
+        dismiss = billingManager::dismissLifetimeCancelNotice,
+    )
     var adaptiveHistorySelection by rememberSaveable { mutableStateOf<String?>(null) }
     var adaptivePresetEditorID by rememberSaveable { mutableStateOf<String?>(null) }
     var adaptiveSettingsDestination by rememberSaveable { mutableStateOf<String?>(null) }

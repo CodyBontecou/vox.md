@@ -93,10 +93,11 @@ steps:
   - await: { idle: true }
   - echo: Tap Aa in the rail. Expect raw Markdown, then tap again for formatted
   # Aa (capture_markdown_mode), first rail button: frame
-  # (0.868,0.134,0.114,0.053) on the job's iPhone simulator.
+  # (0.868,0.053,0.114,0.053) on the job's iPhone simulator (Voice memo open:
+  # its Play joins the rail, which then rests with Aa near the top).
   - tap:
       x: 0.925
-      y: 0.16
+      y: 0.079
   - tool: await-ui-element
     args:
       condition: text
@@ -107,7 +108,7 @@ steps:
   # Aa again: same frame.
   - tap:
       x: 0.925
-      y: 0.16
+      y: 0.079
   - tool: await-ui-element
     args:
       condition: text
@@ -123,15 +124,7 @@ steps:
       selector:
         identifier: capture_new_note
       timeoutMs: 5000
-  # Guard: the New note coordinate assumes no Play button above it (an open
-  # note with a recording, e.g. left by ios-note-recording-play, adds one).
-  - tool: await-ui-element
-    args:
-      condition: hidden
-      selector:
-        identifier: capture_play_note_recording
-      timeoutMs: 3000
-  # New note (capture_new_note): frame (0.868,0.522,0.114,0.053) on iPhone 17.
+  # New note (capture_new_note): frame (0.868,0.544,0.114,0.053), with Play above it.
   - tap:
       x: 0.925
       y: 0.57

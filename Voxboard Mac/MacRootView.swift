@@ -1159,6 +1159,9 @@ private struct MacCapturePresetEditor: View {
                     .help("About Apple Intelligence Processing")
                     .accessibilityLabel("About Apple Intelligence Processing")
                 }
+                if flow.captureProcessingEnabled {
+                    Toggle("Add generated title, tags & category", isOn: $flow.writesGeneratedMetadata)
+                }
                 ImageAltTextSettings(
                     generateImageAltText: $flow.generateImageAltText,
                     processingEnabled: flow.captureProcessingEnabled
@@ -3230,6 +3233,12 @@ private struct MacTranscriptDetailView: View {
                 Label(reason.displayText, systemImage: "exclamationmark.triangle")
                     .font(Geist.caption())
                     .foregroundStyle(MacBrand.attention)
+            }
+
+            if let note = transcript.enrichmentOutcome?.displayText {
+                Label(note, systemImage: "sparkles")
+                    .font(Geist.caption())
+                    .foregroundStyle(Geist.muted)
             }
 
             if let tags = transcript.tags, !tags.isEmpty {

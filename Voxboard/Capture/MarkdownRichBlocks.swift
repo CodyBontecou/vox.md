@@ -535,11 +535,16 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
     private var url: URL?
     private var timeObserver: Any?
     private var endObserver: NSObjectProtocol?
+    private var otherAudioObserver: NSObjectProtocol?
     private var isScrubbing = false
-    private var fileName = ""
+    private var name = ""
+    /// Tapping the title shows the embed's Markdown under the caret.
+    var onReveal: (() -> Void)?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        title.isUserInteractionEnabled = true
+        title.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(reveal)))
         button.tintColor = UIColor(Geist.accent)
         button.addTarget(self, action: #selector(toggle), for: .touchUpInside)
         button.accessibilityIdentifier = "markdown_audio_embed_play"
@@ -549,9 +554,7 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
         slider.addTarget(self, action: #selector(scrubChanged), for: .valueChanged)
         slider.addTarget(self, action: #selector(scrubEnded), for: [.touchUpInside, .touchUpOutside, .touchCancel])
         slider.accessibilityIdentifier = "markdown_audio_embed_slider"
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(otherAudioWillPlay(_:)), name: .noteAudioWillPlay, object: nil
-        )
+        time.accessibilityIdentifier = "markdown_audio_embed_time"
         title.lineBreakMode = .byTruncatingMiddle
         time.textAlignment = .right
         [button, title, slider, time].forEach(addSubview)
@@ -561,7 +564,22 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
     func configure(target: String, url: URL?) {
         let name = (target as NSString).lastPathComponent
         title.text = url == nil ? String(localized: "\(name) not found") : name
-        fileName = name
+        title.isAccessibilityElement = true
+        title.accessibilityLabel = title.text
+        title.accessibilityIdentifier = url == nil ? "markdown_audio_embed_title_missing" : "markdown_audio_embed_title"
+        self.name = name
+        if otherAudioObserver == nil {
+            // Another card or the bar's Play started: pause this one.
+            otherAudioObserver = NotificationCenter.default.addObserver(
+                forName: .voxNoteAudioWillPlay, object: nil, queue: .main
+            ) { [weak self] note in
+                MainActor.assumeIsolated {
+                    guard let self, note.object as AnyObject? !== self, self.isPlaying else { return }
+                    self.player?.pause()
+                    self.updateButton()
+                }
+            }
+        }
         updateButton()
         button.isEnabled = url != nil
         slider.isEnabled = url != nil
@@ -569,6 +587,7 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
         teardownPlayer()
         self.url = url
         slider.value = 0
+        assetDuration = 0
         guard let url else { time.text = nil; updateButton(); return }
         let player = AVPlayer(url: url)
         self.player = player
@@ -584,11 +603,24 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
             }
         }
         refresh()
+        // While paused no time observer fires, so show the length (and let
+        // the scrubber seek) as soon as the file reports it.
+        if let asset = player.currentItem?.asset {
+            Task { @MainActor [weak self] in
+                if let loaded = try? await asset.load(.duration), loaded.seconds.isFinite {
+                    self?.assetDuration = loaded.seconds
+                }
+                self?.refresh()
+            }
+        }
     }
 
+    /// The file's length from its asset; the item reports it only once it is ready.
+    private var assetDuration: Double = 0
+
     private var duration: Double {
-        guard let seconds = player?.currentItem?.duration.seconds, seconds.isFinite, seconds > 0 else { return 0 }
-        return seconds
+        if let seconds = player?.currentItem?.duration.seconds, seconds.isFinite, seconds > 0 { return seconds }
+        return assetDuration
     }
 
     private func refresh() {
@@ -609,11 +641,8 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
     private func updateButton() {
         let name = isPlaying ? "pause.circle.fill" : "play.circle.fill"
         button.setImage(UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 34)), for: .normal)
-        // The label follows the state, so VoiceOver (and tests) can tell
-        // whether the recording is playing.
-        button.accessibilityLabel = isPlaying
-            ? String(localized: "Pause \(fileName)")
-            : String(localized: "Play \(fileName)")
+        let file = self.name
+        button.accessibilityLabel = isPlaying ? String(localized: "Pause \(file)") : String(localized: "Play \(file)")
     }
 
     @objc private func toggle() {
@@ -621,27 +650,24 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
         if isPlaying {
             player.pause()
         } else {
+            NotificationCenter.default.post(name: .voxNoteAudioWillPlay, object: self)
             try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
-            NotificationCenter.default.post(name: .noteAudioWillPlay, object: self)
             player.play()
         }
         updateButton()
     }
 
-    /// The capture bar's Play or another card started: this one pauses.
-    @objc private func otherAudioWillPlay(_ note: Notification) {
-        guard (note.object as AnyObject?) !== self, isPlaying else { return }
-        player?.pause()
-        updateButton()
-    }
-
+    @objc private func reveal() { onReveal?() }
     @objc private func scrubBegan() { isScrubbing = true }
     @objc private func scrubChanged() { refresh() }
     @objc private func scrubEnded() {
         isScrubbing = false
         guard duration > 0 else { return }
-        player?.seek(to: CMTime(seconds: Double(slider.value) * duration, preferredTimescale: 600))
-        refresh()
+        // Refresh once the seek lands: while paused no time observer fires,
+        // and reading the time now would snap the scrubber back.
+        player?.seek(to: CMTime(seconds: Double(slider.value) * duration, preferredTimescale: 600)) { [weak self] _ in
+            Task { @MainActor in self?.refresh() }
+        }
     }
 
     override func layoutSubviews() {
@@ -665,6 +691,8 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
     }
 
     override func removeFromSuperview() {
+        if let otherAudioObserver { NotificationCenter.default.removeObserver(otherAudioObserver) }
+        otherAudioObserver = nil
         teardownPlayer()
         url = nil
         super.removeFromSuperview()

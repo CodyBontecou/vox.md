@@ -992,7 +992,10 @@ final class MarkdownComposerUITextView: UITextView {
                 embedViews[key] = view
             }
             switch view {
-            case let audio as MarkdownAudioEmbedView: audio.configure(target: embed.target, url: url)
+            case let audio as MarkdownAudioEmbedView:
+                let location = embed.range.location
+                audio.onReveal = { [weak self] in self?.revealBlock(at: location) }
+                audio.configure(target: embed.target, url: url)
             case let video as MarkdownVideoEmbedView: video.configure(target: embed.target, url: url)
             case let image as MarkdownImageEmbedView: image.configure(target: embed.target, url: url)
             case let file as MarkdownFileEmbedView: file.configure(target: embed.target, url: url, kind: embed.kind)
