@@ -71,6 +71,26 @@ public struct CapturePreset: Identifiable, Codable, Equatable, Sendable {
     /// route when they start; see `CapturePresetStore.resolvedRecordingQuality`.
     /// Existing routes decode as nil, so they keep the app-wide quality.
     public var recordingQuality: RecordingQuality?
+    /// Stored choice for `writesGeneratedMetadata`. Nil means "not decided
+    /// yet": it reads as on, and the route-ownership pass resolves it from the
+    /// route's destination (off when the route appends or prepends to an
+    /// existing note).
+    public var writesGeneratedMetadataSetting: Bool?
+    /// Whether Apple Intelligence may add a generated title, tags and category
+    /// to this route's captures. Off still cleans the text but writes only
+    /// `staticFrontmatter`.
+    public var writesGeneratedMetadata: Bool {
+        get { writesGeneratedMetadataSetting ?? true }
+        set { writesGeneratedMetadataSetting = newValue }
+    }
+
+    /// Resolves an undecided `writesGeneratedMetadata` from the route the
+    /// preset writes to: on for a new note per capture, off when it appends or
+    /// prepends to an existing note. A stored choice is left alone.
+    public mutating func resolveGeneratedMetadataDefault(for route: CaptureDestination) {
+        guard writesGeneratedMetadataSetting == nil else { return }
+        writesGeneratedMetadata = !route.modifiesExistingNote
+    }
 
     public init(
         id: String,
@@ -103,7 +123,8 @@ public struct CapturePreset: Identifiable, Codable, Equatable, Sendable {
         capturePlacementOverride: CapturePlacement? = nil,
         transcriptionModelID: String? = nil,
         transcriptionEnabled: Bool = true,
-        recordingQuality: RecordingQuality? = nil
+        recordingQuality: RecordingQuality? = nil,
+        writesGeneratedMetadata: Bool? = nil
     ) {
         self.id = id
         self.name = name
@@ -136,6 +157,7 @@ public struct CapturePreset: Identifiable, Codable, Equatable, Sendable {
         self.transcriptionModelID = transcriptionModelID
         self.transcriptionEnabled = transcriptionEnabled
         self.recordingQuality = recordingQuality
+        self.writesGeneratedMetadataSetting = writesGeneratedMetadata
     }
 
     public var visibleName: String? {
@@ -186,6 +208,7 @@ public struct CapturePreset: Identifiable, Codable, Equatable, Sendable {
             generateImageAltText: generateImageAltText,
             captureProcessingScope: captureProcessingScope,
             capturePrompt: capturePrompt,
+            writesGeneratedMetadata: writesGeneratedMetadata,
             captureDestinationID: captureDestinationID,
             captureEntryTemplateID: captureEntryTemplateID,
             capturePlacementOverride: capturePlacementOverride
@@ -241,6 +264,7 @@ public struct CapturePreset: Identifiable, Codable, Equatable, Sendable {
         case transcriptionModelID
         case transcriptionEnabled
         case recordingQuality
+        case writesGeneratedMetadata
     }
 
     public init(from decoder: Decoder) throws {
@@ -283,7 +307,8 @@ public struct CapturePreset: Identifiable, Codable, Equatable, Sendable {
             // An unknown value (a newer app's quality) falls back to the default.
             recordingQuality: (try? container.decodeIfPresent(String.self, forKey: .recordingQuality))
                 .flatMap { $0 }
-                .flatMap(RecordingQuality.init(rawValue:))
+                .flatMap(RecordingQuality.init(rawValue:)),
+            writesGeneratedMetadata: try container.decodeIfPresent(Bool.self, forKey: .writesGeneratedMetadata)
         )
     }
 
@@ -327,6 +352,7 @@ public struct CapturePreset: Identifiable, Codable, Equatable, Sendable {
         }
         // Nil ("Use Default") is omitted for the same reason.
         try container.encodeIfPresent(recordingQuality?.rawValue, forKey: .recordingQuality)
+        try container.encodeIfPresent(writesGeneratedMetadataSetting, forKey: .writesGeneratedMetadata)
     }
 }
 
@@ -1082,6 +1108,9 @@ public enum CapturePresetStore {
             if let placement = presets[index].capturePlacementOverride {
                 owned.placement = placement
             }
+            // Keep generated title/tags/category on routes that create a note;
+            // turn them off on routes that append or prepend to an existing one.
+            presets[index].resolveGeneratedMetadataDefault(for: owned)
             if let templateID = presets[index].captureEntryTemplateID {
                 owned.entryTemplateID = templateID
             }
