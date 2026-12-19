@@ -123,7 +123,7 @@ enum RouteImporter {
         let bookmark: Data
         do {
             bookmark = try folderURL.bookmarkData(
-                options: .minimalBookmark,
+                options: bookmarkOptions,
                 includingResourceValuesForKeys: nil,
                 relativeTo: nil
             )
@@ -165,6 +165,16 @@ enum RouteImporter {
         CapturePresetStore.saveFlows(presets, defaults: defaults)
         PortableRouteImportStore.setPendingDestination(nil, presetID: presetID, defaults: defaults)
         return saved
+    }
+
+    /// The Mac app is sandboxed: its folders are kept as security-scoped
+    /// bookmarks, like every other Mac Route folder.
+    private static var bookmarkOptions: URL.BookmarkCreationOptions {
+        #if os(macOS)
+        [.withSecurityScope]
+        #else
+        .minimalBookmark
+        #endif
     }
 
     private static func fileExists(_ relativePath: String, in rootURL: URL) -> Bool {

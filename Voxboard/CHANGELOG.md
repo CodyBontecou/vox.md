@@ -20,6 +20,28 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 - Translations go in `CHANGELOG.<lang>.md` next to this file (for example `CHANGELOG.de.md`);
   English is the fallback.
 
+## [3.0.7] - 2026-12-18
+
+### Added
+- The document scanner has new settings for page size, image quality and whether scanned text is recognized.
+- On Apple Watch and Mac, Vox.md now tells you when Apple Intelligence skipped a recording, failed or ran out of time, and why.
+
+## [3.0.6] - 2026-12-11
+
+### Added
+- Your Routes now sync between your iPhone, iPad and Mac.
+- You can now open shared Route links on your Mac to import a Route.
+
+### Changed
+- The row of quick actions now fits your screen from the moment it opens and scrolls smoothly when it doesn't all fit.
+- Apple Intelligence now tags and sorts your notes more consistently, whichever way it runs on your device.
+
+### Fixed
+- Fixed a problem where parts of the screen could go missing and buttons stopped responding to taps.
+- Removed the duplicate pins that showed up next to the ••• menu button.
+- Apple Intelligence no longer adds unrelated example tags, like "app-dev", to your notes.
+- On the Capture screen, the selected Route no longer slips behind the Speak button, even after the keyboard or recording controls appear.
+
 ## [3.0.5]
 
 ### Added

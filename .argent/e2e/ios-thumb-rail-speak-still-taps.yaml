@@ -1,0 +1,89 @@
+# #502: Speak keeps its tap target now that the rail's last Route is held clear
+# of it. Covers: with many Routes and the selected Route resting just above
+# Speak, tapping Speak's centre starts a recording (the dock's Stop and add to
+# draft shows), and Stop returns to the idle composer with Speak.
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   whose App Group works, so `-VoxAdaptiveSeedDemo` can create the demo vault;
+#   `-VoxDebugSeedManyRoutes` adds six Routes. The microphone is granted by the
+#   first step. iOS asks for Speech Recognition on the first recording on a
+#   simulator and the test has no grant for it: answer Allow once (as in
+#   ios-recording-restart.yaml); later runs on that simulator don't ask.
+# Starts clean: `-VoxScreenshotReset` wipes the app's data before the seed.
+# Side effects: a short recording is added to the draft, then the app data is
+#   wiped by the next run. Nothing is sent. Uninstall the app to reset.
+# Selectors: raw `tool: await-ui-element` on ids; taps are coordinates from
+#   `describe` on an iPhone 17 Pro Max simulator (the runner's tree has no
+#   capture controls), each followed by a check.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch with many Routes and Meeting Notes (nearest Speak) selected
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedManyRoutes
+          - -VoxDebugSelectRoute
+          - Meeting Notes
+          - -capture.routes.sideRail.v1
+          - right
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Meeting Notes
+      textMatch: equals
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Meeting Notes
+      textMatch: equals
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_thumb_rail_speak_check
+      expectedText: Rail Speak check clear
+      textMatch: equals
+      timeoutMs: 10000
+  - echo: Tap Speak. Expect the recording dock
+  # Speak (0.9,0.9)
+  - tool: gesture-tap
+    args:
+      x: 0.9
+      y: 0.9
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_recording_stop_send
+      timeoutMs: 30000
+  - echo: Stop and add to draft. Expect the idle composer with Speak
+  # Stop and add to draft (0.861,0.908)
+  - tap:
+      x: 0.861
+      y: 0.908
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_voice_recording
+      timeoutMs: 30000

@@ -1,0 +1,105 @@
+# #502: in the thumb layout the selected Route rests fully above Speak, even
+# with many Routes (the rail scrolls). Covers: with the last Route, Catch-all,
+# selected the rail's DEBUG layout check reads "none" and the Speak check
+# reads "clear" (the latter flags the selected
+# tile or its name lying over the strip Speak covers, read on a second probe,
+# capture_thumb_rail_speak_check, because other tiles may be cut while the
+# rail scrolls with the keyboard up) after load and with the
+# keyboard up (the keyboard going away is checked in
+# ios-thumb-rail-manual-scroll-and-speak.yaml, where Hide keyboard is
+# reachable on small and large screens); selecting another Route keeps it clear.
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   whose App Group works, so `-VoxAdaptiveSeedDemo` can create the "Vox Notes"
+#   demo vault; `-VoxDebugSeedManyRoutes` adds six more Routes and selects
+#   Catch-all. No account or folder picker is needed.
+# Starts clean: `-VoxScreenshotReset` wipes the app's data before the seed.
+# Side effects: none beyond the app's own data. Uninstall the app to reset.
+# Selectors: the runner's directive tree carries none of the capture controls
+#   (as in ios-thumb-layout.yaml), so checks stay raw `tool: await-ui-element`
+#   steps. Routes are matched by their seeded names.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch with many Routes, Catch-all selected, no keyboard
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedManyRoutes
+          - -capture.routes.sideRail.v1
+          - right
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Catch-all
+      textMatch: equals
+      timeoutMs: 20000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Catch-all
+        role: button
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_thumb_rail_layout_check
+      expectedText: Rail layout check none
+      textMatch: equals
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_thumb_rail_speak_check
+      expectedText: Rail Speak check clear
+      textMatch: equals
+      timeoutMs: 10000
+  - echo: Open the keyboard (tap the note body), then dismiss it; the selected Route stays clear
+  - tap:
+      id: quick_capture_text
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_hide_keyboard
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_thumb_rail_speak_check
+      expectedText: Rail Speak check clear
+      textMatch: equals
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Catch-all
+      textMatch: equals
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_hide_keyboard
+      timeoutMs: 5000
