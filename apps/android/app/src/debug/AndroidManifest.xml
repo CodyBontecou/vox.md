@@ -17,6 +17,19 @@
                 <data android:scheme="${applicationId}" android:host="debug-analytics" />
             </intent-filter>
         </activity>
+        <!-- e2e setup (debug only): <applicationId>://debug-e2e-seed?scenario=image-only-capture
+             Shell-only (DUMP), not BROWSABLE: only `adb shell am start` can seed, not web pages or other apps. -->
+        <activity
+            android:name="md.vox.android.DebugE2ESeedActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="${applicationId}" android:host="debug-e2e-seed" />
+            </intent-filter>
+        </activity>
         <activity android:name="md.vox.android.PhysicalQualificationActivity"
             android:exported="true" android:launchMode="singleTop" android:permission="android.permission.DUMP" />
         <activity
