@@ -135,6 +135,7 @@ class TestDocumentsProvider : DocumentsProvider() {
         MatrixCursor(projection?.map(String::toString)?.toTypedArray() ?: defaults)
 
     private fun mimeType(name: String): String = when (name.substringAfterLast('.', "").lowercase()) {
+        "jpg", "jpeg" -> "image/jpeg"
         "json" -> "application/json"
         "yaml", "yml" -> "application/yaml"
         "md", "markdown" -> "text/markdown"

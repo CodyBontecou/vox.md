@@ -214,6 +214,23 @@ struct VoxboardMacApp: App {
                 }
             }
                 .tint(MacBrand.orange)
+                // Anonymous setup counts (docs/analytics/app-milestones.md): the first
+                // activation resolves the region and sends what an earlier launch left;
+                // resigning active sends the rest.
+                .task {
+                    AppMilestoneRecorder.shared.noteAppDidBecomeActive()
+                    await AppMilestoneRecorder.shared.start()
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                    AppMilestoneRecorder.shared.noteAppDidBecomeActive()
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+                    Task { await AppMilestoneRecorder.shared.flush() }
+                }
+                // `onboarding_done`: the first-run access gate opened (purchase, restore or beta access).
+                .onChange(of: usageTracker.hasUnlocked || usageTracker.hasAccessEnded) { wasOpen, isOpen in
+                    if !wasOpen && isOpen { AppMilestoneRecorder.shared.recordAndFlush(.onboardingDone) }
+                }
                 .task {
                     // Busy notes (open with unsaved changes or locked in
                     // another app) are retried every minute while Vox.md runs.
@@ -495,6 +512,10 @@ struct VoxboardMacApp: App {
 
     private func handleURL(_ url: URL) {
         guard url.scheme?.lowercased() == AppConstants.urlScheme else { return }
+        if PortableRouteLink.isRouteLink(url) {
+            handleRouteLink(url)
+            return
+        }
         switch url.host?.lowercased() {
         case "capture", "capture-request":
             do {
@@ -514,6 +535,30 @@ struct VoxboardMacApp: App {
             windowCoordinator.showMain(.navigate(.capture))
         default:
             break
+        }
+    }
+
+    /// Route links (#355): decode, then ask before importing. A bad link shows
+    /// an alert and changes nothing.
+    private func handleRouteLink(_ url: URL) {
+        let route: PortableRoute
+        do {
+            guard let payload = PortableRouteLink.payload(from: url) else {
+                throw PortableRouteError.malformed
+            }
+            route = try PortableRouteCodec.decode(payload)
+        } catch {
+            NSApp.activate(ignoringOtherApps: true)
+            let alert = NSAlert()
+            alert.messageText = String(localized: "Route Link Can't Be Opened")
+            alert.informativeText = error.localizedDescription
+            alert.runModal()
+            return
+        }
+        let quickCaptureViewModel = quickCaptureViewModel
+        MacRouteImportWindowController.shared.present(route) { presetID in
+            await quickCaptureViewModel.refreshLibrary()
+            _ = quickCaptureViewModel.selectVox(presetID)
         }
     }
 
