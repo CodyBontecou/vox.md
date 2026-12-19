@@ -26,3 +26,12 @@ final class SubscriptionDateKindTests: XCTestCase {
         XCTAssertEqual(SubscriptionDateKind(willAutoRenew: nil), .renews)
     }
 }
+
+final class LifetimeCancelPromptTests: XCTestCase {
+    func testPromptsOnlyWhenSubscriptionStillRenews() {
+        XCTAssertTrue(LifetimeCancelPrompt.shouldPrompt(hadSubscription: true, willAutoRenew: true))
+        XCTAssertTrue(LifetimeCancelPrompt.shouldPrompt(hadSubscription: true, willAutoRenew: nil))
+        XCTAssertFalse(LifetimeCancelPrompt.shouldPrompt(hadSubscription: true, willAutoRenew: false))
+        XCTAssertFalse(LifetimeCancelPrompt.shouldPrompt(hadSubscription: false, willAutoRenew: true))
+    }
+}

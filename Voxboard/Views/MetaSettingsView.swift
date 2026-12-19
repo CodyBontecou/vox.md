@@ -17,6 +17,7 @@ struct MetaSettingsView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var showPaywall = false
+    @State private var showsLifetimeCancelPrompt = false
     @State private var showDebugLog = false
     @State private var showsFeedbackFallback = false
     @State private var showsChangelog = false
@@ -425,7 +426,7 @@ struct MetaSettingsView: View {
                         rowDivider
                         // Lifetime is a one-time purchase, so Apple's
                         // subscription screen never lists it (#523).
-                        Button { Task { await storeManager.purchase(offer, context: .settings) } } label: {
+                        Button { Task { await switchToLifetime(offer) } } label: {
                             planRowLabel(
                                 title: offer.grantedAccessLevel == .family
                                     ? String(localized: "Switch to Family Lifetime")
@@ -527,6 +528,12 @@ struct MetaSettingsView: View {
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Geist.bg, for: .navigationBar)
+        .alert("Lifetime Is Active", isPresented: $showsLifetimeCancelPrompt) {
+            Button("Manage Subscription") { manageSubscription() }
+            Button("Not Now", role: .cancel) {}
+        } message: {
+            Text("Your subscription still renews. Cancel it so you are not charged again.")
+        }
         .alert("Email Unavailable", isPresented: $showsFeedbackFallback) {
             Button("Copy Email Address") { FeedbackHelper.copySupportEmailAddress() }
             Button("OK", role: .cancel) {}
@@ -575,6 +582,17 @@ struct MetaSettingsView: View {
             return String(localized: "Renews \(date) · \(family)")
         }
         return String(localized: "One-time purchase · \(family)")
+    }
+
+    /// Buys the Lifetime switch, then asks to cancel a subscription that still
+    /// renews (the purchase doesn't cancel it).
+    private func switchToLifetime(_ offer: VoxboardPurchaseProduct) async {
+        let renewalBefore = storeManager.subscriptionWillAutoRenew
+        await storeManager.purchase(offer, context: .settings)
+        let ownsLifetime = storeManager.currentEntitlementProducts.contains { !$0.isSubscription }
+        if ownsLifetime, LifetimeCancelPrompt.shouldPrompt(hadSubscription: true, willAutoRenew: renewalBefore) {
+            showsLifetimeCancelPrompt = true
+        }
     }
 
     private func manageSubscription() {

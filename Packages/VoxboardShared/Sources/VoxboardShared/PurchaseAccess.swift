@@ -246,3 +246,12 @@ public enum SubscriptionDateKind: Equatable, Sendable {
         self = willAutoRenew == false ? .ends : .renews
     }
 }
+
+/// After a Lifetime purchase, whether to ask the person to cancel the
+/// subscription that still bills them. Only when one still renews; unknown
+/// renewal status counts as renewing so nobody keeps paying unseen.
+public enum LifetimeCancelPrompt {
+    public static func shouldPrompt(hadSubscription: Bool, willAutoRenew: Bool?) -> Bool {
+        hadSubscription && willAutoRenew != false
+    }
+}

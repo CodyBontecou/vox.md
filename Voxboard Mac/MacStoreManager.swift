@@ -17,6 +17,8 @@ final class MacStoreManager {
         trialEligibleProductIDs.contains(product.rawValue)
     }
     private(set) var isEntitlementStateReady = false
+    /// Verified, unexpired products from the last entitlement sync.
+    private(set) var currentEntitlementProducts: [VoxboardPurchaseProduct] = []
     var purchasingProductID: String?
     var isRestoring = false
     var errorMessage: String?
@@ -125,7 +127,9 @@ final class MacStoreManager {
         // the discounted-upgrade eligibility rule.
         await syncCurrentEntitlements()
 
-        guard usageTracker.purchaseOptions.contains(purchaseProduct) else {
+        // A subscriber may switch to Lifetime even though plans are not offered (#523).
+        let isLifetimeSwitch = purchaseProduct == VoxboardPurchaseProduct.lifetimeSwitchOffer(for: currentEntitlementProducts)
+        guard isLifetimeSwitch || usageTracker.purchaseOptions.contains(purchaseProduct) else {
             errorMessage = purchaseProduct == .familyUpgrade
                 ? String(localized: "The Family upgrade is available to existing Unlimited owners.")
                 : String(localized: "This purchase is not available for your current access level.")
@@ -273,6 +277,7 @@ final class MacStoreManager {
         }
 
         lastEntitlementObservations = observations
+        currentEntitlementProducts = currentProducts
         usageTracker.reconcileStoreEntitlements(currentProducts, expirationDate: expirationDates.max())
         isEntitlementStateReady = true
         return currentProducts
