@@ -6,6 +6,12 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.material3.Text
+import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -32,8 +38,11 @@ import md.vox.android.ui.VoxTheme
 class VisualStoryActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val story = intent.getStringExtra(EXTRA_STORY) ?: STORY_CAPTURE
-        val dark = intent.getBooleanExtra(EXTRA_DARK, true)
+        val link = intent.data
+        val story = link?.getQueryParameter("name") ?: intent.getStringExtra(EXTRA_STORY) ?: STORY_CAPTURE
+        val dark = link?.getQueryParameter("dark")?.toBooleanStrictOrNull() ?: intent.getBooleanExtra(EXTRA_DARK, true)
+        // Lifetime notice stories: forget that the launch notice was dismissed (fresh install).
+        if (link?.getQueryParameter("reset") == "true") LifetimeCancelNoticeStore(this).reset()
         val systemBarStyle = if (dark) {
             SystemBarStyle.dark(Color.TRANSPARENT)
         } else {
@@ -80,6 +89,10 @@ class VisualStoryActivity : AppCompatActivity() {
         const val STORY_PAYWALL_TRIAL = "24-paywall-trial"
         const val STORY_PAYWALL_PLANS = "25-paywall-plans"
         const val STORY_PAYWALL_LIFETIME_ONLY = "26-paywall-lifetime-only"
+        const val STORY_PAYWALL_SUBSCRIBER = "27-paywall-subscriber"
+        const val STORY_LIFETIME_RENEWING = "28-lifetime-renewing-subscription"
+        const val STORY_LIFETIME_CLEAN = "29-lifetime-no-subscription"
+        const val STORY_SUBSCRIBER_BUYS_LIFETIME = "30-subscriber-buys-lifetime-endpoint-down"
     }
 }
 
@@ -167,6 +180,10 @@ internal fun VisualParityStory(story: String) {
             plans = storyPlans.filter { it.plan == VoxPlan.LIFETIME },
             initialPage = 1,
         )
+        VisualStoryActivity.STORY_PAYWALL_SUBSCRIBER -> SubscriberPaywallStory()
+        VisualStoryActivity.STORY_SUBSCRIBER_BUYS_LIFETIME -> SubscriberBuysLifetimeStory()
+        VisualStoryActivity.STORY_LIFETIME_RENEWING -> LifetimeOwnerStory(renewing = true)
+        VisualStoryActivity.STORY_LIFETIME_CLEAN -> LifetimeOwnerStory(renewing = false)
         else -> if (
             !CaptureStories(story) &&
             !LibraryStories(story) &&
@@ -365,6 +382,138 @@ internal fun UpgradeStory(
         restore = {},
         initialPage = initialPage,
         nowEpochMillis = 1_793_620_800_000L, // 2026-11-02 12:00 UTC, so trial dates stay deterministic
+    )
+}
+
+/**
+ * A paid or trial Yearly subscriber on the plans page. Play is not involved: the purchase
+ * callback only marks the screen as waiting for Google Play, as the real launch does.
+ */
+@androidx.compose.runtime.Composable
+internal fun SubscriberPaywallStory() {
+    var purchasing by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    UpgradeScreen(
+        billingState = BillingUiState(
+            connectionPhase = BillingConnectionPhase.READY,
+            entitlement = VoxEntitlement.UNLIMITED,
+            plans = storyPlans,
+            productAvailable = true,
+            hasActiveSubscription = true,
+            activeSubscriptionProductID = VoxPlayCatalog.YEARLY_PRODUCT_ID,
+            renewingSubscriptionProductID = VoxPlayCatalog.YEARLY_PRODUCT_ID,
+            isPurchasing = purchasing,
+        ),
+        stats = ActivityStats(
+            recordingCount = 4, captureCount = 9, recordedDurationMillis = 12 * 60_000L,
+            attachmentCount = 3, lastSevenDays = emptyList(), captureSources = mapOf("app" to 9),
+        ),
+        transcriptionUsage = TranscriptionUsageState(usedMillis = 13 * 60_000L),
+        navigateBack = {},
+        purchase = { purchasing = true },
+        restore = {},
+        initialPage = 2,
+        nowEpochMillis = 1_793_620_800_000L,
+    )
+}
+
+/**
+ * A Yearly subscriber who buys Lifetime while the cancel endpoint is unreachable. Play is not
+ * involved: confirming the purchase marks Lifetime as bought, then the app's real request goes to
+ * a refused local port (no response), and the real fallback state decides whether the prompt shows.
+ */
+@androidx.compose.runtime.Composable
+internal fun SubscriberBuysLifetimeStory() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val subscriber = BillingUiState(
+        connectionPhase = BillingConnectionPhase.READY,
+        entitlement = VoxEntitlement.UNLIMITED,
+        plans = storyPlans,
+        productAvailable = true,
+        hasActiveSubscription = true,
+        activeSubscriptionProductID = VoxPlayCatalog.YEARLY_PRODUCT_ID,
+        renewingSubscriptionProductID = VoxPlayCatalog.YEARLY_PRODUCT_ID,
+    )
+    var state by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(subscriber) }
+    UpgradeScreen(
+        billingState = state,
+        stats = ActivityStats(
+            recordingCount = 4, captureCount = 9, recordedDurationMillis = 12 * 60_000L,
+            attachmentCount = 3, lastSevenDays = emptyList(), captureSources = mapOf("app" to 9),
+        ),
+        transcriptionUsage = TranscriptionUsageState(usedMillis = 13 * 60_000L),
+        navigateBack = {},
+        purchase = {
+            // What PlayBilling does when Lifetime is bought over a renewing subscription.
+            state = state.copy(
+                ownsLifetime = true,
+                lifetimeCancelPromptPending = true,
+                lifetimeAutoCancelInFlight = true,
+            )
+            scope.launch {
+                val status = withContext(Dispatchers.IO) {
+                    LifetimeAutoCancelNetwork.post(
+                        "http://127.0.0.1:9/v1/play-lifetime-cancel",
+                        LifetimeAutoCancelNetwork.requestBody("md.vox.android", "story-subscription-token", "story-lifetime-token"),
+                    )
+                }
+                state = state.afterLifetimeAutoCancel(LifetimeAutoCancelNetwork.succeeded(status))
+            }
+        },
+        restore = {},
+        initialPage = 2,
+        nowEpochMillis = 1_793_620_800_000L,
+    )
+    LifetimeCancelNoticeHost(
+        billingState = state,
+        noticeSeen = true, // the launch notice was already shown; only the post-purchase prompt can appear
+        cancelSubscription = {
+            context.findActivity()?.let { openPlaySubscriptionCenter(it, state.subscriptionToCancelProductID()) }
+        },
+        dismiss = { state = state.copy(lifetimeCancelPromptPending = false) },
+    )
+}
+
+/**
+ * A Lifetime owner on the plans page, hosting the real launch notice. With [renewing] a
+ * Yearly subscription still auto-renews; without it nothing is left to cancel. Dismissal is
+ * remembered in the app's real store, so a relaunch shows whether the notice returns.
+ */
+@androidx.compose.runtime.Composable
+internal fun LifetimeOwnerStory(renewing: Boolean) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val store = androidx.compose.runtime.remember { LifetimeCancelNoticeStore(context) }
+    val seen by store.seen.collectAsState()
+    val state = BillingUiState(
+        connectionPhase = BillingConnectionPhase.READY,
+        entitlement = VoxEntitlement.UNLIMITED,
+        plans = storyPlans,
+        productAvailable = true,
+        ownsLifetime = true,
+        hasActiveSubscription = renewing,
+        activeSubscriptionProductID = VoxPlayCatalog.YEARLY_PRODUCT_ID.takeIf { renewing },
+        renewingSubscriptionProductID = VoxPlayCatalog.YEARLY_PRODUCT_ID.takeIf { renewing },
+    )
+    UpgradeScreen(
+        billingState = state,
+        stats = ActivityStats(
+            recordingCount = 4, captureCount = 9, recordedDurationMillis = 12 * 60_000L,
+            attachmentCount = 3, lastSevenDays = emptyList(), captureSources = mapOf("app" to 9),
+        ),
+        transcriptionUsage = TranscriptionUsageState(usedMillis = 13 * 60_000L),
+        navigateBack = {},
+        purchase = {},
+        restore = {},
+        initialPage = 2,
+        nowEpochMillis = 1_793_620_800_000L,
+    )
+    LifetimeCancelNoticeHost(
+        billingState = state,
+        noticeSeen = seen,
+        cancelSubscription = {
+            context.findActivity()?.let { openPlaySubscriptionCenter(it, state.subscriptionToCancelProductID()) }
+        },
+        dismiss = store::markSeen,
     )
 }
 

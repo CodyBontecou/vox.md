@@ -65,7 +65,9 @@ import md.vox.android.capturedomain.CaptureNoteTargetKind
 import md.vox.android.capturedomain.CaptureRollingPeriod
 import md.vox.android.capturedomain.CapturePlacementKind
 import md.vox.android.capturedomain.CaptureMissingHeadingBehavior
+import md.vox.android.capturedomain.CaptureImageOnlyContent
 import md.vox.android.capturedomain.CaptureProcessingMode
+import md.vox.android.capturedomain.describeCaptureImages
 import md.vox.android.capturedomain.CaptureProcessingScope
 import md.vox.android.capturedomain.CapturePresetLocationPolicy
 import md.vox.android.capturedomain.CaptureLocationPrecision
@@ -677,13 +679,17 @@ class AndroidCaptureRepository(
             }
         } else draft.attachments
         val deliveryAssets = packagedAssets.zip(deliveryAttachments).map { (asset, attachment) -> asset.copy(fileName = attachment.vaultFileName) }
-        val imageDescriptions = if (preset.generateImageAltText) {
-            draft.attachments.zip(packagedAssets).associate { (attachment, asset) ->
-                attachment.id to if (attachment.isImage) {
-                    runCatching { generateImageAltText(asset.bytes, attachment.mediaType) }.getOrNull()
-                } else null
-            }
-        } else emptyMap()
+        // A photo-only capture on a Route that processes text is described even with Image Alt
+        // Text off, so the note says what it holds. A capture sent to a specific note (a photo
+        // added to the open note, or a note picked in the route picker) stays a raw embed.
+        val imageDescriptions = describeCaptureImages(
+            attachments = draft.attachments,
+            preset = preset,
+            isImageOnly = CaptureImageOnlyContent.isImageOnly(normalizedText, normalizedURL, draft.attachments),
+            targetsNote = draft.routeOverride?.relativeNotePath != null,
+            imageBytes = { index -> packagedAssets[index].bytes },
+            describe = generateImageAltText,
+        )
         val processedText = processingResult?.processedText ?: normalizedText
         val propertyName = if (draft.originRecordingID != null) normalizedTranscriptProperty(preset.transcriptPropertyName) else null
         val requestText = composeCaptureRequestText(

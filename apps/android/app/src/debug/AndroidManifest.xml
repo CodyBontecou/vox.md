@@ -9,12 +9,41 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="${applicationId}" android:host="debug-changelog" />
             </intent-filter>
+            <!-- Setup-count consent QA (debug only): <applicationId>://debug-analytics?region=opt-in|opt-out
+                 forces the region rule with in-memory state (AppMilestones.applyDebugIntent). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="${applicationId}" android:host="debug-analytics" />
+            </intent-filter>
+        </activity>
+        <!-- e2e setup (debug only): <applicationId>://debug-e2e-seed?scenario=image-only-capture
+             Shell-only (DUMP), not BROWSABLE: only `adb shell am start` can seed, not web pages or other apps. -->
+        <activity
+            android:name="md.vox.android.DebugE2ESeedActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="${applicationId}" android:host="debug-e2e-seed" />
+            </intent-filter>
         </activity>
         <activity android:name="md.vox.android.PhysicalQualificationActivity"
             android:exported="true" android:launchMode="singleTop" android:permission="android.permission.DUMP" />
         <activity
             android:name="md.vox.android.VisualStoryActivity"
-            android:exported="true" />
+            android:exported="true">
+            <!-- Debug stories from e2e tests (launch: cannot pass extras):
+                 <applicationId>://story?name=<story>&dark=<bool>&reset=<bool> -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${applicationId}" android:host="story" />
+            </intent-filter>
+        </activity>
         <provider
             android:name="md.vox.android.TestDocumentsProvider"
             android:authorities="${applicationId}.test.documents"

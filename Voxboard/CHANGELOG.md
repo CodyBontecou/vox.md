@@ -20,6 +20,18 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 - Translations go in `CHANGELOG.<lang>.md` next to this file (for example `CHANGELOG.de.md`);
   English is the fallback.
 
+## [3.0.7] - 2026-12-18
+
+### Added
+- The document scanner has new settings for page size, image quality and whether scanned text is recognized.
+- On Apple Watch and Mac, Vox.md now tells you when Apple Intelligence skipped a recording, failed or ran out of time, and why.
+- Audio clips in your notes now appear as a player in the formatted view, with play/pause, a scrubber and elapsed time.
+- You can now turn Apple Intelligence titles, tags and categories on or off for each route, and they're off by default for routes that add to an existing note.
+
+### Changed
+- Spatial Audio recordings saved as audio-only files now get the same in-note player.
+- The in-note player replaces the separate Play button in the capture bar, so there's one place to listen.
+
 ## [3.0.6] - 2026-12-11
 
 ### Added
@@ -34,11 +46,13 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 - Fixed a problem where parts of the screen could go missing and buttons stopped responding to taps.
 - Removed the duplicate pins that showed up next to the ••• menu button.
 - Apple Intelligence no longer adds unrelated example tags, like "app-dev", to your notes.
+- On the Capture screen, the selected Route no longer slips behind the Speak button, even after the keyboard or recording controls appear.
 
 ## [3.0.5]
 
 ### Added
 
+- Add generated title, tags & category: a per-route switch under Apple Intelligence. Turn it off to keep the cleanup but write only the route's own fields.
 - Spatial Audio: record High and Lossless audio in Spatial Audio with the iPhone's built-in microphones.
 - Record High and Lossless audio through high-quality AirPods, with an optional Natural sound mode for Mono recordings.
 - Turn off Transcribe Recordings on a route to save the audio only, without a transcript.
@@ -49,6 +63,7 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 
 - The route rail beside the record controls replaces the route pills in the top bar.
 - Stereo and Spatial Audio record from the iPhone's microphones even when AirPods are connected.
+- Apple Intelligence no longer adds a generated title, tags and category on routes that append or prepend to an existing note. Routes that create a new note keep them. Turn "Add generated title, tags & category" on or off per route.
 
 ### Fixed
 

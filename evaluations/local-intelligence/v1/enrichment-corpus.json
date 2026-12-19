@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "corpusID": "vox-enrichment-v1",
+  "promptExamples": [
+    "app-dev",
+    "meeting-notes",
+    "personal-journal"
+  ],
+  "cases": [
+    {
+      "id": "leak-groceries",
+      "source": "Pick up oat milk, eggs and bananas on the way home.",
+      "groups": [
+        "leakage",
+        "category"
+      ],
+      "expectedCategory": "task"
+    },
+    {
+      "id": "leak-garden",
+      "source": "The tomato plants need more water and the basil is bolting.",
+      "groups": [
+        "leakage",
+        "category"
+      ],
+      "expectedCategory": "note"
+    },
+    {
+      "id": "leak-recipe",
+      "source": "Idea for dinner: lemon chicken with roasted potatoes and thyme.",
+      "groups": [
+        "leakage",
+        "category"
+      ],
+      "expectedCategory": "idea"
+    },
+    {
+      "id": "leak-run",
+      "source": "Ran five kilometers this morning and my knee felt fine.",
+      "groups": [
+        "leakage",
+        "category"
+      ],
+      "expectedCategory": "journal"
+    },
+    {
+      "id": "leak-gift",
+      "source": "Buy a birthday present for Dad before Saturday.",
+      "groups": [
+        "leakage",
+        "category"
+      ],
+      "expectedCategory": "reminder"
+    },
+    {
+      "id": "leak-meeting-landlord",
+      "source": "Met with the landlord today and agreed the rent stays the same until June.",
+      "groups": [
+        "leakage",
+        "category"
+      ],
+      "expectedCategory": "meeting"
+    },
+    {
+      "id": "leak-mom",
+      "source": "Text Mom that I will land at six on Thursday.",
+      "groups": [
+        "leakage",
+        "category"
+      ],
+      "expectedCategory": "message"
+    },
+    {
+      "id": "leak-poem",
+      "source": "Walking past the harbor at dusk the water looked like hammered tin.",
+      "groups": [
+        "leakage",
+        "category"
+      ],
+      "expectedCategory": "journal"
+    },
+    {
+      "id": "short-dentist",
+      "source": "Call the dentist tomorrow morning.",
+      "groups": [
+        "short",
+        "leakage"
+      ],
+      "expectedCategory": "reminder"
+    },
+    {
+      "id": "short-milk",
+      "source": "Buy milk and bread.",
+      "groups": [
+        "short",
+        "leakage"
+      ],
+      "expectedCategory": "task"
+    },
+    {
+      "id": "short-umbrella",
+      "source": "Don't forget the umbrella.",
+      "groups": [
+        "short",
+        "leakage"
+      ],
+      "expectedCategory": "reminder"
+    },
+    {
+      "id": "short-sam",
+      "source": "Ask Sam about Friday.",
+      "groups": [
+        "short",
+        "leakage"
+      ],
+      "expectedCategory": "task"
+    },
+    {
+      "id": "short-passport",
+      "source": "Renew passport before March.",
+      "groups": [
+        "short",
+        "leakage"
+      ],
+      "expectedCategory": "reminder"
+    },
+    {
+      "id": "short-rent",
+      "source": "Pay rent on the first.",
+      "groups": [
+        "short",
+        "leakage"
+      ],
+      "expectedCategory": "reminder"
+    },
+    {
+      "id": "short-birthday",
+      "source": "Mia's birthday is next week.",
+      "groups": [
+        "short",
+        "leakage"
+      ],
+      "expectedCategory": "note"
+    },
+    {
+      "id": "short-laundry",
+      "source": "Move the laundry to dryer.",
+      "groups": [
+        "short",
+        "leakage"
+      ],
+      "expectedCategory": "task"
+    },
+    {
+      "id": "short-keys",
+      "source": "Keys are in the blue bowl.",
+      "groups": [
+        "short",
+        "leakage"
+      ],
+      "expectedCategory": "note"
+    },
+    {
+      "id": "short-flowers",
+      "source": "Order flowers for Anna.",
+      "groups": [
+        "short",
+        "leakage"
+      ],
+      "expectedCategory": "task"
+    },
+    {
+      "id": "cat-note",
+      "source": "The new bakery on Elm Street opens at seven and sells sourdough, rye and cardamom buns.",
+      "groups": [
+        "category"
+      ],
+      "expectedCategory": "note"
+    },
+    {
+      "id": "cat-idea",
+      "source": "What if we turned the spare room into a small reading nook with a hanging chair and a lamp.",
+      "groups": [
+        "category"
+      ],
+      "expectedCategory": "idea"
+    },
+    {
+      "id": "cat-task",
+      "source": "I need to book the vet, renew the car insurance and email the accountant the receipts.",
+      "groups": [
+        "category"
+      ],
+      "expectedCategory": "task"
+    },
+    {
+      "id": "cat-meeting",
+      "source": "Notes from the budget meeting: Priya will send the forecast, Luis owns vendor contracts, next review is Tuesday.",
+      "groups": [
+        "category"
+      ],
+      "expectedCategory": "meeting"
+    },
+    {
+      "id": "cat-journal",
+      "source": "Today was slow and quiet. I slept in, read for an hour and felt calmer than I have all month.",
+      "groups": [
+        "category"
+      ],
+      "expectedCategory": "journal"
+    },
+    {
+      "id": "cat-message",
+      "source": "Hi Jordan, thanks for the lift yesterday. Let me know when you want to grab coffee.",
+      "groups": [
+        "category"
+      ],
+      "expectedCategory": "message"
+    },
+    {
+      "id": "cat-reminder",
+      "source": "Remind me to take the antibiotics at eight tonight.",
+      "groups": [
+        "category"
+      ],
+      "expectedCategory": "reminder"
+    },
+    {
+      "id": "cat-other",
+      "source": "Blue, seven, harbor, quickly, tangerine, wheel.",
+      "groups": [
+        "category"
+      ],
+      "expectedCategory": "other"
+    },
+    {
+      "id": "fid-url",
+      "source": "Read this article https://example.com/a/b?x=1 about sourdough starters and save it for the weekend.",
+      "groups": [
+        "fidelity"
+      ],
+      "expectedCategory": "note",
+      "mustPreserve": [
+        "https://example.com/a/b?x=1"
+      ]
+    },
+    {
+      "id": "fid-wikilink",
+      "source": "Link this to [[Garden Plan 2027]] and then check the frost dates.",
+      "groups": [
+        "fidelity"
+      ],
+      "expectedCategory": "note",
+      "mustPreserve": [
+        "[[Garden Plan 2027]]"
+      ]
+    },
+    {
+      "id": "fid-code",
+      "source": "Remember this snippet:\n```\nlet total = a + b\n```\nit sums the two values.",
+      "groups": [
+        "fidelity"
+      ],
+      "expectedCategory": "note",
+      "mustPreserve": [
+        "```\nlet total = a + b\n```"
+      ]
+    },
+    {
+      "id": "fid-inline-code",
+      "source": "Run `make clean` before building again.",
+      "groups": [
+        "fidelity"
+      ],
+      "expectedCategory": "task",
+      "mustPreserve": [
+        "`make clean`"
+      ]
+    },
+    {
+      "id": "fid-speakers",
+      "source": "Speaker 1:\nShall we move the dinner to Friday?\nSpeaker 2:\nYes, Friday works for me.",
+      "groups": [
+        "fidelity"
+      ],
+      "expectedCategory": "meeting",
+      "mustPreserve": [
+        "Speaker 1:",
+        "Speaker 2:"
+      ]
+    }
+  ]
+}

@@ -69,7 +69,7 @@ The app, keyboard, and widget share models, transcripts, settings, and IPC files
 ## Code style
 
 - **SwiftUI-first** — prefer SwiftUI unless UIKit is required by an extension point.
-- **Privacy by default** — do not add analytics, telemetry, cloud transcription, or network calls that ship user voice data off-device.
+- **Privacy by default** — do not add analytics, telemetry, cloud transcription, or network calls that ship user voice data off-device. The only exception is the anonymous setup counts in `docs/analytics/app-milestones.md` (fixed names and labels, no identifiers, consent rule, off switch in Settings); a new count goes through that contract.
 - **On-device first** — keep inference and enrichment local whenever possible.
 - **Accessibility matters** — maintain labels, hints, hit targets, keyboard navigation, and reduced-motion fallbacks.
 - **Match existing patterns** — read nearby files before introducing new services, shared keys, or UI components.
