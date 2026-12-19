@@ -59,3 +59,11 @@ steps:
       selector:
         identifier: settings.manageSubscription
       timeoutMs: 5000
+executionPrerequisite: 'The real Settings screen, scrolled to Account, is held on
+  screen with an active Yearly subscription in a local StoreKit session by:
+  TEST_RUNNER_VOX_SWITCH_LIFETIME_HOLD=180
+  TEST_RUNNER_VOX_SCROLL_SETTINGS_TO_ACCOUNT=1 xcodebuild test-without-building
+  -scheme VoxboardStoreKitTests
+  -only-testing:VoxboardTests/HardPaywallStoreKitTests/testSwitchToLifetimeSettingsOnScreen,
+  after it prints "[SwitchLifetime] READY". XCTest owns the app; do not restart it.
+  The test buys Lifetime inside the local StoreKit session only.'
