@@ -25,6 +25,12 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 ### Added
 - The document scanner has new settings for page size, image quality and whether scanned text is recognized.
 - On Apple Watch and Mac, Vox.md now tells you when Apple Intelligence skipped a recording, failed or ran out of time, and why.
+- Audio clips in your notes now appear as a player in the formatted view, with play/pause, a scrubber and elapsed time.
+- You can now turn Apple Intelligence titles, tags and categories on or off for each route, and they're off by default for routes that add to an existing note.
+
+### Changed
+- Spatial Audio recordings saved as audio-only files now get the same in-note player.
+- The in-note player replaces the separate Play button in the capture bar, so there's one place to listen.
 
 ## [3.0.6] - 2026-12-11
 
