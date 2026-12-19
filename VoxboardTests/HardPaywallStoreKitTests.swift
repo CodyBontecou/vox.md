@@ -597,6 +597,16 @@ final class HardPaywallStoreKitTests: XCTestCase {
         #endif
     }
 
+    /// StoreKit publishes a new lifetime entitlement asynchronously, so one sync
+    /// right after a purchase can miss it; sync until it shows up (as above for expiry).
+    private func syncUntilOwnsLifetime(_ store: StoreManager) async throws {
+        for _ in 0..<50 {
+            await store.syncCurrentEntitlements()
+            if store.ownsLifetime { return }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+    }
+
     // MARK: - Lifetime buyers must cancel their subscription (#519)
 
     func testSubscriberBuyingLifetimeIsOfferedTheCancelFlow() async throws {
@@ -616,7 +626,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
         // Purchase confirmation needs UI that the host can't answer here, so
         // buy through the session, then sync as the purchase flow does.
         try await session.buyProduct(identifier: VoxboardPurchaseProduct.individual.rawValue)
-        await store.syncCurrentEntitlements()
+        try await syncUntilOwnsLifetime(store)
         XCTAssertTrue(store.ownsLifetime)
         XCTAssertNotNil(store.renewingSubscription, "The subscription keeps renewing, so the cancel flow is due")
         XCTAssertFalse(store.warnsAboutSubscription(buying: .individualWeekly))
@@ -642,7 +652,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
         store.lifetimeCancelNoticeStore = LifetimeCancelNoticeStore(defaults: defaults)
         try await session.buyProduct(identifier: VoxboardPurchaseProduct.individualYearly.rawValue)
         try await session.buyProduct(identifier: VoxboardPurchaseProduct.individual.rawValue)
-        await store.syncCurrentEntitlements()
+        try await syncUntilOwnsLifetime(store)
         store.evaluateLifetimeCancelNotice()
         XCTAssertTrue(store.showsLifetimeCancelNotice)
         store.dismissLifetimeCancelNotice()
@@ -656,7 +666,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
         let tracker = makeTracker()
         let store = StoreManager(usageTracker: tracker)
         try await session.buyProduct(identifier: VoxboardPurchaseProduct.individual.rawValue)
-        await store.syncCurrentEntitlements()
+        try await syncUntilOwnsLifetime(store)
         XCTAssertTrue(tracker.purchaseOptions.allSatisfy { !$0.isSubscription })
         XCTAssertEqual(tracker.purchaseOptions, [.familyUpgrade])
         XCTAssertNil(store.renewingSubscription)
