@@ -107,7 +107,7 @@ public struct TranscriptEnricher: Sendable {
     /// ...and at most this many characters.
     public static let shortCaptureMaxCharacters = 24
 
-    static func isShortCapture(_ trimmed: String) -> Bool {
+    public static func isShortCapture(_ trimmed: String) -> Bool {
         trimmed.count <= shortCaptureMaxCharacters
             && trimmed.split(whereSeparator: \.isWhitespace).count < shortCaptureWordThreshold
     }
