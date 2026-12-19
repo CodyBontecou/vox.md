@@ -40,6 +40,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -213,6 +214,12 @@ internal fun FirstRunFlow(
     var page by rememberSaveable { mutableStateOf(0) }
     var selectedNames by rememberSaveable { mutableStateOf(StarterRoute.defaultSelection.map { it.name }) }
     val selection = selectedNames.mapNotNull { name -> StarterRoute.entries.firstOrNull { it.name == name } }.toSet()
+    // Anonymous setup counts (docs/analytics/app-milestones.md): each page counts once per install.
+    // Keyed on the recorder too: a debug region override swaps it while Welcome is up.
+    val milestones = rememberAppMilestoneRecorder()
+    LaunchedEffect(page, milestones) {
+        AppMilestones.recordAndFlush(AppMilestoneName.ONBOARDING_STEP, if (page == 0) "welcome" else "setup")
+    }
     if (page == 0) {
         OnboardingWelcomeScreen(onGetStarted = { page = 1 })
     } else {
@@ -226,7 +233,11 @@ internal fun FirstRunFlow(
                 selectedNames = if (route in selection) selectedNames - route.name else selectedNames + route.name
             },
             onChooseFolder = onChooseFolder,
-            onStartCapturing = { onStartCapturing(selection) },
+            onStartCapturing = {
+                // Android's Start capturing needs a folder (without one it opens the picker).
+                AppMilestones.recordAndFlush(AppMilestoneName.SETUP_DONE, "folder")
+                onStartCapturing(selection)
+            },
         )
     }
 }
@@ -295,7 +306,12 @@ internal fun OnboardingWelcomeScreen(onGetStarted: () -> Unit) {
                 onClick = onGetStarted,
                 modifier = Modifier.testTag("onboarding.continue"),
             )
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(10.dp))
+            // Allow counts the Welcome page it was tapped on (recorded before consent existed).
+            AppMilestonesConsentRow(onAllow = {
+                AppMilestones.recordAndFlush(AppMilestoneName.ONBOARDING_STEP, "welcome")
+            })
+            Spacer(Modifier.height(4.dp))
             Text(
                 WELCOME_LICENSE_LINE,
                 style = SignalType.caption.copy(fontSize = 13.sp),

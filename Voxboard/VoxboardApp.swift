@@ -262,6 +262,18 @@ struct VoxboardApp: App {
             guard !ProcessInfo.processInfo.arguments.contains(Self.storeKitTestHostArgument) else { return }
             #endif
             updateIdleTimer(for: phase)
+            // Anonymous setup counts (docs/analytics/app-milestones.md): the first
+            // activation resolves the region and sends what an earlier launch left;
+            // going to the background sends the rest.
+            switch phase {
+            case .active:
+                AppMilestoneRecorder.shared.noteAppDidBecomeActive()
+                Task { await AppMilestoneRecorder.shared.start() }
+            case .background:
+                Task { await AppMilestoneRecorder.shared.flush() }
+            default:
+                break
+            }
             if phase == .active {
                 transcriptionServer.checkForPendingRequest()
                 usageTracker.reload()
@@ -299,6 +311,10 @@ struct VoxboardApp: App {
 
     private var applicationContent: some View {
         rootContent
+        // `onboarding_done`: the first-run access gate opened (purchase, restore or beta access).
+        .onChange(of: showsPurchaseGate) { wasGated, isGated in
+            if wasGated && !isGated { AppMilestoneRecorder.shared.recordAndFlush(.onboardingDone) }
+        }
         .earlySupporterUnlockBanner(isPresented: Bindable(storeManager).showsEarlySupporterUnlock)
         .lifetimeCancelPrompt(storeManager: storeManager)
         .tint(Geist.tint)
@@ -368,6 +384,18 @@ struct VoxboardApp: App {
         .onOpenURL { url in
             handleURL(url)
         }
+        #if DEBUG
+        .task {
+            // `-VoxDebugOpenURL <url>`: e2e tests deliver a link at launch, as if
+            // it had been opened, without iOS's "Open in Vox.md?" alert.
+            let arguments = ProcessInfo.processInfo.arguments
+            guard let index = arguments.firstIndex(of: "-VoxDebugOpenURL"),
+                  arguments.indices.contains(index + 1),
+                  let url = URL(string: arguments[index + 1]) else { return }
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            handleURL(url)
+        }
+        #endif
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
             // Universal link: https://vox.isolated.tech/r#<payload> (#300).
             guard let url = activity.webpageURL else { return }

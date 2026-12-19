@@ -157,6 +157,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -440,6 +441,7 @@ internal fun SettingsScreen(
                     onClick = openAppLanguage,
                 )
             }
+            AppMilestonesSettingsGroup()
             SettingsPrivacyFooter(
                 voxString("Capture contents stay on this device until Vox.md writes them to your selected folder or sends text to an endpoint you explicitly enabled. Audio and attachments are not uploaded. Android backup is disabled for content-bearing storage."),
             )
@@ -472,6 +474,25 @@ internal fun SettingsScreen(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             )
         }
+    }
+}
+
+/** Anonymous setup counts (docs/analytics/app-milestones.md). Off deletes the unsent queue. */
+@Composable
+private fun AppMilestonesSettingsGroup() {
+    val recorder = rememberAppMilestoneRecorder()
+    val milestones by recorder.ui.collectAsStateWithLifecycle()
+    SettingsSignalGroup(voxUiText("Privacy")) {
+        SignalToggleRow(
+            title = voxString("Share anonymous setup counts"),
+            description = voxString("Counts which setup steps are reached. No personal data or identifiers."),
+            checked = milestones.isSharing,
+            onCheckedChange = recorder::setSharing,
+            enabled = recorder.delivery != AppMilestoneRecorder.Delivery.DISABLED,
+            modifier = Modifier
+                .testTag("settings.analytics.share")
+                .semantics { toggleableState = androidx.compose.ui.state.ToggleableState(milestones.isSharing) },
+        )
     }
 }
 

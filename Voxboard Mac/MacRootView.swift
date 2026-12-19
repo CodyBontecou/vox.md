@@ -1159,6 +1159,9 @@ private struct MacCapturePresetEditor: View {
                     .help("About Apple Intelligence Processing")
                     .accessibilityLabel("About Apple Intelligence Processing")
                 }
+                if flow.captureProcessingEnabled {
+                    Toggle("Add generated title, tags & category", isOn: $flow.writesGeneratedMetadata)
+                }
                 ImageAltTextSettings(
                     generateImageAltText: $flow.generateImageAltText,
                     processingEnabled: flow.captureProcessingEnabled
@@ -3232,6 +3235,12 @@ private struct MacTranscriptDetailView: View {
                     .foregroundStyle(MacBrand.attention)
             }
 
+            if let note = transcript.enrichmentOutcome?.displayText {
+                Label(note, systemImage: "sparkles")
+                    .font(Geist.caption())
+                    .foregroundStyle(Geist.muted)
+            }
+
             if let tags = transcript.tags, !tags.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Geist.Spacing.two) {
@@ -3667,6 +3676,8 @@ struct MacSettingsView: View {
     @AppStorage(MacAgentAccess.enabledKey, store: AppConstants.sharedDefaults)
     private var agentAccessEnabled = false
     @State private var copiedAgentCommand = false
+    /// Anonymous setup counts (docs/analytics/app-milestones.md).
+    @ObservedObject private var milestones = AppMilestoneRecorder.shared
     @State private var selectedDestination: MacSettingsDestination = .general
     @State private var launchesAtLogin = SMAppService.mainApp.status == .enabled
     @State private var launchAtLoginError: String?
@@ -4344,6 +4355,21 @@ struct MacSettingsView: View {
                                 .accessibilityIdentifier("agent-access-copy-command")
                             }
                             .disabled(!agentAccessEnabled)
+                        }
+                    }
+                    formRow("Privacy", alignment: .firstTextBaseline) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Toggle("Share anonymous setup counts", isOn: Binding(
+                                get: { milestones.isSharing },
+                                set: { milestones.setSharing($0) }
+                            ))
+                            .toggleStyle(.checkbox)
+                            .tint(MacBrand.accent) // white glyph on indigo, legible in dark
+                            .accessibilityIdentifier("settings.analytics.share")
+                            Text("Counts which setup steps are reached. No personal data or identifiers.")
+                                .font(Geist.caption())
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     if let launchAtLoginError {
@@ -5216,7 +5242,15 @@ struct MacPaywallView: View {
         }
     }
 
+    /// The plans, counted once per install by what opened them (docs/analytics/app-milestones.md).
     private var paywallContent: some View {
+        paywallStack
+            .onAppear {
+                AppMilestoneRecorder.shared.recordAndFlush(.paywallView, AppMilestoneLabels.paywallView(context))
+            }
+    }
+
+    private var paywallStack: some View {
         VStack(spacing: 22) {
             if isAccessGate && historyViewModel != nil {
                 Button("View and Export Your Library", systemImage: "clock") { showsHistory = true }
@@ -5367,6 +5401,7 @@ struct MacPaywallView: View {
             }
             Button(purchaseButtonTitle(for: selectedProduct)) {
                 let product = selectedProduct
+                AppMilestoneRecorder.shared.record(.paywallTap, AppMilestoneLabels.plan(product))
                 Task { await storeManager.purchase(product, context: context) }
             }
             .buttonStyle(GeistButtonStyle(variant: .primary))

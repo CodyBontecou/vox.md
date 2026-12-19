@@ -189,6 +189,10 @@ final class MacStoreManager {
                         throw MacStoreError.unrecognizedProduct
                     }
                     usageTracker.applyVerifiedPurchase(verifiedProduct)
+                    AppMilestoneRecorder.shared.record(.purchaseDone, AppMilestoneLabels.plan(verifiedProduct))
+                    if #available(macOS 14.2, *), transaction.offer?.paymentMode == .freeTrial {
+                        AppMilestoneRecorder.shared.record(.trialStart)
+                    }
                     await transaction.finish()
                     await syncCurrentEntitlements(including: [verifiedProduct])
                     offerCancelFlowIfNeeded()
@@ -233,6 +237,7 @@ final class MacStoreManager {
             if outcome == .nothingFound {
                 errorMessage = String(localized: "No Vox.md Unlimited purchase was found.")
             }
+            if outcome == .restored { AppMilestoneRecorder.shared.record(.purchaseDone, "restored") }
             restoreOutcome = outcome
             await recordRestoreDiagnostics(syncSucceeded: true, syncError: nil)
         } catch {

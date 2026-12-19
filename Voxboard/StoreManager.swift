@@ -369,7 +369,9 @@ final class StoreManager {
                         throw StoreError.failedVerification
                     }
                     usageTracker.applyVerifiedPurchase(verifiedProduct)
+                    AppMilestoneRecorder.shared.record(.purchaseDone, AppMilestoneLabels.plan(verifiedProduct))
                     if transaction.offer?.paymentMode == .freeTrial, let trialEnd = transaction.expirationDate {
+                        AppMilestoneRecorder.shared.record(.trialStart)
                         Task { await TrialReminder.schedule(trialEndsAt: trialEnd) }
                     }
                     await transaction.finish()
@@ -424,6 +426,7 @@ final class StoreManager {
                 isLegacyAccessClassificationPending: usageTracker.isLegacyAccessClassificationPending,
                 hasBetaBuildAccess: usageTracker.hasBetaBuildAccess
             )
+            if outcome == .restored { AppMilestoneRecorder.shared.record(.purchaseDone, "restored") }
             switch outcome {
             case .restored, .betaBuild, .failed:
                 errorMessage = nil

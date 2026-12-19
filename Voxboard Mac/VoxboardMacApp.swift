@@ -215,6 +215,23 @@ struct VoxboardMacApp: App {
                 }
             }
                 .tint(MacBrand.orange)
+                // Anonymous setup counts (docs/analytics/app-milestones.md): the first
+                // activation resolves the region and sends what an earlier launch left;
+                // resigning active sends the rest.
+                .task {
+                    AppMilestoneRecorder.shared.noteAppDidBecomeActive()
+                    await AppMilestoneRecorder.shared.start()
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                    AppMilestoneRecorder.shared.noteAppDidBecomeActive()
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+                    Task { await AppMilestoneRecorder.shared.flush() }
+                }
+                // `onboarding_done`: the first-run access gate opened (purchase, restore or beta access).
+                .onChange(of: usageTracker.hasUnlocked || usageTracker.hasAccessEnded) { wasOpen, isOpen in
+                    if !wasOpen && isOpen { AppMilestoneRecorder.shared.recordAndFlush(.onboardingDone) }
+                }
                 .task {
                     // Busy notes (open with unsaved changes or locked in
                     // another app) are retried every minute while Vox.md runs.

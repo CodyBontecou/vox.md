@@ -434,6 +434,47 @@ final class CapturePresetTests: XCTestCase {
         XCTAssertEqual(loaded.first(where: { $0.id == "newer" })?.captureDestinationID, newerDestinationID)
     }
 
+    func test_ownedRouteMigrationResolvesUndecidedGeneratedMetadataAndPersistsIt() throws {
+        let suiteName = "test.preset.generated-metadata.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let prependRoute = CaptureDestination(
+            name: "Weekly", rootBookmark: Data([1]), rootName: "Vault",
+            noteTarget: .rollingNote(pathTemplate: "Week.md", period: .weekly), placement: .prepend
+        )
+        let newNoteRoute = CaptureDestination(
+            name: "Notes", rootBookmark: Data([1]), rootName: "Vault",
+            noteTarget: .newNote(pathTemplate: "Notes/{{title}}.md"), placement: .append
+        )
+        var journal = CapturePresetStore.defaultFlow
+        journal.name = "Journal"
+        journal.captureDestinationID = prependRoute.id
+        var inbox = CapturePresetStore.makeCustomFlow()
+        inbox.id = "inbox"
+        inbox.name = "Inbox"
+        inbox.captureDestinationID = newNoteRoute.id
+        var decided = CapturePresetStore.makeCustomFlow()
+        decided.id = "decided"
+        decided.name = "Decided"
+        decided.captureDestinationID = prependRoute.id
+        decided.writesGeneratedMetadata = true
+        // Legacy presets carry no stored value.
+        XCTAssertNil(journal.writesGeneratedMetadataSetting)
+        CapturePresetStore.saveFlows([journal, inbox, decided], defaults: defaults)
+        var library = CaptureLibraryEnvelope(
+            destinations: [prependRoute, newNoteRoute],
+            defaultDestinationID: newNoteRoute.id
+        )
+
+        XCTAssertTrue(CapturePresetStore.migrateToOwnedPresetRoutes(library: &library, defaults: defaults))
+        // Reload from storage: the resolved value is persisted, not recomputed.
+        let loaded = CapturePresetStore.loadFlows(defaults: defaults)
+        XCTAssertEqual(loaded.first(where: { $0.id == journal.id })?.writesGeneratedMetadataSetting, false)
+        XCTAssertEqual(loaded.first(where: { $0.id == "inbox" })?.writesGeneratedMetadataSetting, true)
+        XCTAssertEqual(loaded.first(where: { $0.id == "decided" })?.writesGeneratedMetadataSetting, true)
+    }
+
     func test_ownedPresetRouteMigrationClonesSharedRouteAndFoldsOverrides() throws {
         let suiteName = "test.preset.owned-route.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
