@@ -110,7 +110,7 @@ allprojects {
     // Annotation processors (kapt) pull an older guava. A constraint only raises a module that
     // is already in a graph; it never adds one.
     val securityFloors = listOf(
-        "com.squareup.okhttp3:okhttp:4.9.2",
+        "com.squareup.okhttp3:okhttp:5.5.1",
         "com.squareup.okio:okio:3.9.1",
         "com.google.guava:guava:33.7.2-jre",
     )
