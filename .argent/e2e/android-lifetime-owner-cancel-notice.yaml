@@ -1,0 +1,71 @@
+# android-lifetime-owner-cancel-notice (#520): a Lifetime owner whose subscription still
+# auto-renews gets a one-time notice with a "Cancel subscription" button that opens Play's
+# subscription page for Vox.md; a Lifetime owner with nothing renewing gets no notice. Lifetime
+# owners never see subscription offers.
+#
+# Checks, in order: (1) the notice shows with its Cancel subscription and Not now buttons;
+# (2) Not now closes it, the plans page lists only Lifetime (no Weekly or Yearly), and after a
+# relaunch the notice does not return; (3) with the memory reset it shows again, Cancel subscription
+# leaves Vox.md for Google Play's subscription page, and after a relaunch it does not return;
+# (4) an owner with no renewing subscription sees no notice and no subscription offers.
+#
+# Prerequisites: a debug build of md.vox.android, any state (a fresh install is fine). The
+# debug-only link md.vox.android://story?name=28-lifetime-renewing-subscription&reset=true
+# (and 29-lifetime-no-subscription) opens the real UpgradeScreen and the real notice host with
+# a fixture Lifetime owner and fixture prices; `reset=true` forgets that the notice was
+# dismissed, as on a fresh install. `launch:` cannot pass intent extras, so the link is setup,
+# not navigation. The dismissal is stored by the app's real LifetimeCancelNoticeStore.
+# Side effects: writes the app's lifetime-cancel-notice-seen preference (left set); step 3
+# opens Google Play's subscription page, which this test does not drive.
+version: 2
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: "Setup, not navigation: a fixture Lifetime owner whose Yearly subscription still
+      renews, notice not yet dismissed"
+  - tool: open-url
+    args:
+      url: md.vox.android://story?name=28-lifetime-renewing-subscription&dark=false&reset=true
+  - await: { visible: { text: You own Lifetime. Cancel your subscription }, timeout: 20000 }
+  - await: { visible: { text: Cancel subscription }, timeout: 5000 }
+  - await: { visible: { text: Not now }, timeout: 5000 }
+  - echo: Not now closes the notice; the plans page then lists Lifetime only, never Weekly or Yearly
+  - tap: { text: Not now }
+  - await: { hidden: { text: You own Lifetime. Cancel your subscription }, timeout: 5000 }
+  - await: { visible: { id: plan-lifetime }, timeout: 5000 }
+  - await: { hidden: { id: plan-weekly }, timeout: 3000 }
+  - await: { hidden: { id: plan-yearly }, timeout: 3000 }
+  - echo: Relaunch without resetting. Expect no notice
+  - launch: md.vox.android
+  - tool: open-url
+    args:
+      url: md.vox.android://story?name=28-lifetime-renewing-subscription&dark=false
+  - await: { visible: { id: plan-lifetime }, timeout: 20000 }
+  - await: { idle: true }
+  - await: { hidden: { text: You own Lifetime. Cancel your subscription }, timeout: 3000 }
+  - echo: Forget the dismissal. The notice returns; Cancel subscription leaves for Google Play
+  - tool: open-url
+    args:
+      url: md.vox.android://story?name=28-lifetime-renewing-subscription&dark=false&reset=true
+  - await: { visible: { text: You own Lifetime. Cancel your subscription }, timeout: 20000 }
+  - tap: { text: Cancel subscription }
+  - await: { hidden: { id: plan-lifetime }, timeout: 10000 }
+  - echo: Relaunch without resetting. Expect no notice after the cancel button too
+  - launch: md.vox.android
+  - tool: open-url
+    args:
+      url: md.vox.android://story?name=28-lifetime-renewing-subscription&dark=false
+  - await: { visible: { id: plan-lifetime }, timeout: 20000 }
+  - await: { idle: true }
+  - await: { hidden: { text: You own Lifetime. Cancel your subscription }, timeout: 3000 }
+  - echo: A Lifetime owner with nothing renewing, notice not yet dismissed. Expect no notice
+      and no subscription offers
+  - tool: open-url
+    args:
+      url: md.vox.android://story?name=29-lifetime-no-subscription&dark=false&reset=true
+  - await: { visible: { id: plan-lifetime }, timeout: 20000 }
+  - await: { idle: true }
+  - await: { hidden: { text: You own Lifetime. Cancel your subscription }, timeout: 3000 }
+  - await: { hidden: { id: plan-weekly }, timeout: 3000 }
+  - await: { hidden: { id: plan-yearly }, timeout: 3000 }
