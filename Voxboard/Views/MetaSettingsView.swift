@@ -81,7 +81,8 @@ struct MetaSettingsView: View {
                         proxy.scrollTo("settings-capture-bar", anchor: .center)
                     }
                     // e2e: `-VoxScrollSettingsToAccount` centres the Account group.
-                    if ProcessInfo.processInfo.arguments.contains("-VoxScrollSettingsToAccount") {
+                    if ProcessInfo.processInfo.arguments.contains("-VoxScrollSettingsToAccount")
+                        || ProcessInfo.processInfo.environment["VOX_SCROLL_SETTINGS_TO_ACCOUNT"] != nil {
                         proxy.scrollTo("settings-about", anchor: .center)
                     }
                     switch RootDestination.localizationScreenshotStory {
