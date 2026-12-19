@@ -1159,6 +1159,9 @@ private struct MacCapturePresetEditor: View {
                     .help("About Apple Intelligence Processing")
                     .accessibilityLabel("About Apple Intelligence Processing")
                 }
+                if flow.captureProcessingEnabled {
+                    Toggle("Add generated title, tags & category", isOn: $flow.writesGeneratedMetadata)
+                }
                 ImageAltTextSettings(
                     generateImageAltText: $flow.generateImageAltText,
                     processingEnabled: flow.captureProcessingEnabled
