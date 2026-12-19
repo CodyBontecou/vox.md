@@ -102,6 +102,12 @@ struct MetaSettingsView: View {
         .navigationDestination(isPresented: $showsWatchSetup) {
             RouteSurfacePinsView(surface: .watch)
         }
+        .alert("Lifetime Is Active", isPresented: $showsLifetimeCancelPrompt) {
+            Button("Manage Subscription") { manageSubscription() }
+            Button("Not Now", role: .cancel) {}
+        } message: {
+            Text("Your subscription still renews. Cancel it so you are not charged again.")
+        }
         .onAppear(perform: consumeWatchSetupHandoff)
         .onChange(of: watchSetupHandoff.isPending) { _, _ in consumeWatchSetupHandoff() }
         .sheet(isPresented: $showPaywall) {
@@ -528,12 +534,6 @@ struct MetaSettingsView: View {
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Geist.bg, for: .navigationBar)
-        .alert("Lifetime Is Active", isPresented: $showsLifetimeCancelPrompt) {
-            Button("Manage Subscription") { manageSubscription() }
-            Button("Not Now", role: .cancel) {}
-        } message: {
-            Text("Your subscription still renews. Cancel it so you are not charged again.")
-        }
         .alert("Email Unavailable", isPresented: $showsFeedbackFallback) {
             Button("Copy Email Address") { FeedbackHelper.copySupportEmailAddress() }
             Button("OK", role: .cancel) {}

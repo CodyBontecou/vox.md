@@ -67,6 +67,15 @@ steps:
   - tap:
       x: 0.5
       y: 0.532
+  - echo: "The subscription still renews, so the app asks to cancel it"
+  - tool: await-screen-idle
+    args:
+      minStableMs: 1500
+      timeoutMs: 10000
+  - tool: alert
+    args:
+      action: press
+      button: Not Now
   - tool: await-ui-element
     args:
       condition: hidden
