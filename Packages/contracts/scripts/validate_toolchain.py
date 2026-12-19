@@ -135,14 +135,14 @@ def main(argv=None):
             "linuxURL": "https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip",
             "linuxSha256": "4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583",
         },
-        "compose": {"bomVersion": "2026.12.00"},
+        "compose": {"bomVersion": "2026.08.00"},
         "dependencies": {
             "activityCompose": "1.13.0", "androidxAnnotation": "1.11.0",
             "androidxHilt": "1.4.0",
             "androidxTest": "1.7.0", "androidxTestExtJunit": "1.3.0",
             "appcompat": "1.8.0", "billing": "9.2.1",
             "playReview": "2.0.2",
-            "composeBom": "2026.12.00", "concurrent": "1.3.0", "coreKtx": "1.19.0",
+            "composeBom": "2026.08.00", "concurrent": "1.3.0", "coreKtx": "1.19.0",
             "coroutines": "1.11.0", "dataStore": "1.2.1",
             "daggerHilt": "2.61", "espresso": "3.7.0", "jna": "5.19.1",
             "junit4": "4.13.2", "lifecycle": "2.11.0",
@@ -292,7 +292,7 @@ def main(argv=None):
 
     catalog_text = (root / android["versionCatalog"]).read_text()
     expected_versions = {
-        "agp": "9.5.3", "kotlin": "2.5.0", "compose-bom": "2026.12.00",
+        "agp": "9.5.3", "kotlin": "2.5.0", "compose-bom": "2026.08.00",
         "core": "1.19.0", "activity": "1.13.0", "appcompat": "1.8.0",
         "lifecycle": "2.11.0",
         "navigation": "2.10.2", "room": "2.8.5", "datastore": "1.2.1",

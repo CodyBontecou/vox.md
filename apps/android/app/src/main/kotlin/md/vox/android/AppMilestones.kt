@@ -405,7 +405,7 @@ internal class AppMilestoneRecorder(
 
     fun setSharing(on: Boolean) = if (on) allow() else decline()
 
-    private fun setChoice(choice: AppMilestoneChoice) = synchronized(lock) {
+    private fun setChoice(choice: AppMilestoneChoice): Unit = synchronized(lock) {
         if (delivery == Delivery.DISABLED) return
         state = state.copy(
             choice = choice,
