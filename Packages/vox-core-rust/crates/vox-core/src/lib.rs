@@ -2695,7 +2695,8 @@ fn join_markdown_blocks_with(blocks: &[&str], separator: Option<&'static str>) -
     let mut joined = String::new();
     for (index, block) in blocks.iter().enumerate() {
         if index > 0 {
-            joined.push_str(separator.unwrap_or_else(|| block_separator(&blocks[index - 1], block)));
+            joined
+                .push_str(separator.unwrap_or_else(|| block_separator(&blocks[index - 1], block)));
         }
         joined.push_str(block);
     }
@@ -3539,7 +3540,8 @@ mod tests {
     fn prepend_matches_shared_parity_corpus() {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../../contracts/parity/prepend-placement-v1.json");
-        let corpus: serde_json::Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+        let corpus: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
         assert_eq!(corpus["entryText"], "captured payload");
         let cases = corpus["cases"].as_array().unwrap();
         assert!(!cases.is_empty());
