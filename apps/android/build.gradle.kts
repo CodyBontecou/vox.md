@@ -106,11 +106,11 @@ allprojects {
     }
 
     // ML Kit (vision-internal-vkp) pulls okhttp 3.0.0 into the shipped app, and no 3.x release has
-    // the security fix, so raise it to the lowest fixed version (4.9.2) and keep okio consistent.
+    // the security fix, so raise it to a fixed release (5.5.1, which also needs okio 3.x) and keep okio consistent.
     // Annotation processors (kapt) pull an older guava. A constraint only raises a module that
     // is already in a graph; it never adds one.
     val securityFloors = listOf(
-        "com.squareup.okhttp3:okhttp:4.9.2",
+        "com.squareup.okhttp3:okhttp:5.5.1",
         "com.squareup.okio:okio:3.18.2",
         "com.google.guava:guava:33.8.0-jre",
     )
