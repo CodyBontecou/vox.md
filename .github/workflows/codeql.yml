@@ -87,7 +87,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Swift is off for now: vox.md builds with Xcode 27.2, and under CodeQL
+          # Swift is off for now: vox.md builds with Xcode 27.3 (27.2 on hosted images), and under CodeQL
           # 2.27.6 (codeql-action v4.39.5) every Swift macro plugin fails to load
           # ("Bad CPU type in executable", runs 47916364123 and 47951799774), in
           # our code and in FluidAudio's @TaskLocal. The other repos build with
@@ -113,9 +113,9 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       # --- swift: toolchain (same as apple-ci.yml) ---
-      - name: Select Xcode 27.2
+      - name: Select Xcode 27.3 (or 27.2)
         if: ${{ matrix.language == 'swift' }}
-        run: ./scripts/ci/select-xcode.sh 27.2
+        run: ./scripts/ci/select-xcode.sh 27.3 27.2
 
       # --- java-kotlin: toolchain (same as android-ci.yml) ---
       - name: Configure controlled Android SDK root

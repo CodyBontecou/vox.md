@@ -31,7 +31,7 @@ struct TranscriptEnricherTimeoutTests {
         let enricher = TranscriptEnricher(backend: HangingLLMBackend())
         let store = TranscriptStore(fileURL: nil)
         let original = Transcript(
-            text: "raw voice transcript",
+            text: "this is a longer spoken note about the plan",
             duration: 3.0,
             modelUsed: "tiny",
             language: "en"
@@ -44,7 +44,7 @@ struct TranscriptEnricherTimeoutTests {
 
         #expect(store.transcripts.count == 1)
         #expect(store.transcripts[0].id == original.id)
-        #expect(store.transcripts[0].text == "raw voice transcript")
+        #expect(store.transcripts[0].text == "this is a longer spoken note about the plan")
         #expect(store.transcripts[0].title == nil)
         #expect(store.transcripts[0].tags == nil)
         #expect(store.transcripts[0].category == nil)
@@ -59,7 +59,7 @@ struct TranscriptEnricherTimeoutTests {
         )
         let store = TranscriptStore(fileURL: nil)
         let original = Transcript(
-            text: "raw voice transcript",
+            text: "this is a longer spoken note about the plan",
             duration: 3.0,
             modelUsed: "tiny",
             language: "en"

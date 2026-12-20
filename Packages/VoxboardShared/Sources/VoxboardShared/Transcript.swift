@@ -1,4 +1,5 @@
 import Foundation
+import VoxboardCaptureCore
 
 /// A contiguous piece of a transcript attributed to one anonymous speaker.
 /// Speaker indices are zero-based in storage and rendered as “Speaker 1”,
@@ -61,6 +62,10 @@ public struct Transcript: Identifiable, Codable, Equatable, Sendable {
     public let tags: [String]?
     public let category: String?
     public let cleanedText: String?
+    /// How the last enrichment pass ended. Nil for records that never had one
+    /// (older records, or routes that don't use Apple Intelligence). Information
+    /// only: it never affects delivery.
+    public let enrichmentOutcome: EnrichmentOutcome?
 
     public init(text: String, duration: TimeInterval, modelUsed: String, language: String) {
         self.init(
@@ -88,7 +93,8 @@ public struct Transcript: Identifiable, Codable, Equatable, Sendable {
         title: String? = nil,
         tags: [String]? = nil,
         category: String? = nil,
-        cleanedText: String? = nil
+        cleanedText: String? = nil,
+        enrichmentOutcome: EnrichmentOutcome? = nil
     ) {
         self.id = id
         self.text = text
@@ -102,6 +108,7 @@ public struct Transcript: Identifiable, Codable, Equatable, Sendable {
         self.tags = tags
         self.category = category
         self.cleanedText = cleanedText
+        self.enrichmentOutcome = enrichmentOutcome
     }
 
     /// Returns a copy with user-edited text and metadata while preserving the
@@ -125,7 +132,8 @@ public struct Transcript: Identifiable, Codable, Equatable, Sendable {
             title: title,
             tags: tags,
             category: category,
-            cleanedText: cleanedText
+            cleanedText: cleanedText,
+            enrichmentOutcome: enrichmentOutcome
         )
     }
 
@@ -150,7 +158,27 @@ public struct Transcript: Identifiable, Codable, Equatable, Sendable {
             title: title,
             tags: tags,
             category: category,
-            cleanedText: cleanedText
+            cleanedText: cleanedText,
+            enrichmentOutcome: enrichmentOutcome
+        )
+    }
+
+    /// Returns a copy recording how the latest enrichment pass ended.
+    public func withEnrichmentOutcome(_ outcome: EnrichmentOutcome?) -> Transcript {
+        Transcript(
+            id: id,
+            text: text,
+            date: date,
+            duration: duration,
+            modelUsed: modelUsed,
+            language: language,
+            speakerTurns: speakerTurns,
+            speakerDiarizationSkipReason: speakerDiarizationSkipReason,
+            title: title,
+            tags: tags,
+            category: category,
+            cleanedText: cleanedText,
+            enrichmentOutcome: outcome
         )
     }
 

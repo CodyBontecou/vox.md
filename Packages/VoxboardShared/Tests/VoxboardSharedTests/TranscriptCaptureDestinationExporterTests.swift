@@ -2,6 +2,28 @@ import XCTest
 @testable import VoxboardShared
 
 final class TranscriptCaptureDestinationExporterTests: XCTestCase {
+    func test_adapterFrontmatterOmitsGeneratedFieldsWhenRouteTurnsThemOff() {
+        var flow = CapturePresetStore.makeCustomFlow()
+        flow.staticFrontmatter = ["project": "vox"]
+        let transcript = Transcript(text: "raw", duration: 1, modelUsed: "base", language: "en")
+            .withEnrichment(title: "Planning", tags: ["meeting"], category: "work", cleanedText: "Clean")
+
+        XCTAssertEqual(TranscriptCaptureAdapter.frontmatter(transcript: transcript, flow: flow)["title"], "Planning")
+        flow.writesGeneratedMetadata = false
+        XCTAssertEqual(TranscriptCaptureAdapter.frontmatter(transcript: transcript, flow: flow), ["project": "vox"])
+    }
+
+    func test_presetDecodesWithoutSettingAsUndecidedAndRoundTripsExplicitValue() throws {
+        let json = #"{"id":"a","name":"A"}"#.data(using: .utf8)!
+        var preset = try JSONDecoder().decode(CapturePreset.self, from: json)
+        XCTAssertNil(preset.writesGeneratedMetadataSetting)
+        XCTAssertTrue(preset.writesGeneratedMetadata)
+        preset.writesGeneratedMetadata = false
+        let decoded = try JSONDecoder().decode(CapturePreset.self, from: JSONEncoder().encode(preset))
+        XCTAssertEqual(decoded.writesGeneratedMetadataSetting, false)
+        XCTAssertFalse(decoded.captureProfile.writesGeneratedMetadata)
+    }
+
     func test_adapterEmitsPlainEnrichedBodyWithoutLegacyTranscriptDocumentFormatting() throws {
         var flow = CapturePresetStore.makeCustomFlow()
         flow.staticFrontmatter = ["type": "meeting", "project": "vox"]
