@@ -1,0 +1,50 @@
+# android-toolchain-bump-capture-history: smoke check after the Gradle 9.9.4 / AGP 9.5.3 /
+# Kotlin 2.5.0 / Hilt 2.61 / Room 2.8.5 bump. The debug app launches on a fresh install, a
+# typed capture is saved, the Room-backed Activity history lists it after a relaunch, and the
+# Hilt-injected Settings screen opens, all without a crash.
+#
+# Contract:
+#  - Capture opens on a blank Inbox note (Hilt graph and view models are up).
+#  - Typing words and closing the note with New clears the editor (the capture was taken).
+#  - After relaunching the app, Activity lists "Capture saved" (Room reopened its database
+#    with the data written before the relaunch).
+#  - Settings opens and shows the Unlimited card.
+#
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI. Nothing to
+#   finish by hand: no onboarding, no folder picker. Setup uses the debug-only link
+#   md.vox.android://debug-e2e-seed?scenario=ready (app/src/debug/AndroidManifest.xml,
+#   DebugE2ESeedActivity): onboarding counts as finished, the notes folder is a directory inside
+#   the app's container (emptied every run), the starter Inbox route is active, the draft is
+#   empty. It is setup, not navigation; typing, saving, Activity and Settings go through the UI.
+# Side effects: one sample capture in the app's own debug container; ends on Settings.
+# Selectors: test tags as resource ids and visible text. No coordinate taps.
+version: 2
+requires:
+  platform: android
+steps:
+  - echo: Start Vox.md; the seed link replaces first-run onboarding with a ready notes folder
+  - launch: md.vox.android
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=ready
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 45000 }
+  - await: { idle: true, timeout: 15000 }
+  - echo: Type a capture and close it with New; expect the editor to clear
+  - tool: keyboard
+    args:
+      text: Toolchain bump keeps this capture
+  - await: { text: { in: { id: capture-editor }, contains: Toolchain bump keeps this capture } }
+  - tap: { id: live-note-new }
+  - await: { hidden: { text: Toolchain bump keeps this capture }, timeout: 20000 }
+  - echo: Relaunch; expect Capture again, then Activity listing the saved capture
+  - launch: md.vox.android
+  - await: { visible: { id: live-note-path }, timeout: 30000 }
+  - await: { idle: true }
+  - tap: { text: Done }
+  - await: { visible: { id: capture-activity } }
+  - tap: { id: capture-activity }
+  - await: { visible: { id: activity-library }, timeout: 10000 }
+  - await: { visible: { text: Capture saved }, timeout: 10000 }
+  - echo: Back to Capture, then open Settings; expect the Unlimited card
+  - tap: { id: capture-settings }
+  - await: { visible: { id: settings-unlimited }, timeout: 10000 }
