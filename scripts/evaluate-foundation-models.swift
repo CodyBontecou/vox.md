@@ -75,16 +75,55 @@ struct FoundationModelsEvaluation {
         } catch {
             rejectedOversize = (error as? LLMBackendFailure) == .inputTooLarge
         }
+        let leakage = try await measureLeakage()
         let report = Report(os: ProcessInfo.processInfo.operatingSystemVersionString,
                             contextSize: SystemLanguageModel.default.contextSize,
-                            preflightRejectedOversize: rejectedOversize, results: rows)
+                            preflightRejectedOversize: rejectedOversize, results: rows, leakage: leakage)
         print(String(decoding: try encoder.encode(report), as: UTF8.self))
         if !rejectedOversize || rows.contains(where: { $0.implementation == "candidate" && !$0.preservedRequiredText }) {
             Foundation.exit(1)
         }
     }
 
-    struct Report: Codable { let os: String; let contextSize: Int; let preflightRejectedOversize: Bool; let results: [Row] }
+    struct Report: Codable { let os: String; let contextSize: Int; let preflightRejectedOversize: Bool; let results: [Row]; let leakage: Leakage }
+
+    /// Share of tag and folder-name outputs for non-app-development notes that contain a
+    /// forbidden example string. Run before and after a prompt change and compare `rate`.
+    struct Leakage: Codable { let samples: Int; let leaked: Int; let rate: Double; let leakedValues: [String] }
+
+    static let forbiddenExamples = ["app-dev", "meeting-notes", "personal-journal"]
+    static let unrelatedNotes = [
+        "Simmer the tomatoes with garlic and basil for twenty minutes, then stir in the pasta.",
+        "Water the tomato plants every morning and move the pots to the sunny side of the garden.",
+        "Remember to book the dentist and pick up the dry cleaning on the way home.",
+    ]
+
+    @available(macOS 26, *)
+    static func measureLeakage() async throws -> Leakage {
+        var values: [String] = []
+        for text in unrelatedNotes {
+            values += try await withRunningTask(timeout: 45) {
+                try await FoundationModelsBackend().enrichNative(rawText: text)?.tags ?? []
+            }
+            values += try await withRunningTask(timeout: 45) {
+                try await baselineTags(text)
+            }
+            let transcript = VoxboardShared.Transcript(text: text, duration: 5, modelUsed: "synthetic", language: "en")
+            if let folder = try await withRunningTask(timeout: 45, {
+                try await FoundationModelsBackend().generateFolderName(transcript: transcript, existingFolders: [])
+            }) { values.append(folder) }
+        }
+        let leaked = values.filter { value in forbiddenExamples.contains { value.localizedCaseInsensitiveContains($0) } }
+        return Leakage(samples: values.count, leaked: leaked.count,
+                       rate: values.isEmpty ? 0 : Double(leaked.count) / Double(values.count), leakedValues: leaked)
+    }
+
+    @available(macOS 26, *)
+    static func baselineTags(_ text: String) async throws -> [String] {
+        let session = LanguageModelSession(model: SystemLanguageModel.default)
+        return try await session.respond(to: "Captured text:\n\"\"\"\n\(text)\n\"\"\"",
+                                         generating: BaselineEnrichment.self).content.tags
+    }
 
     @available(macOS 26, *)
     static func baseline(_ fixture: Fixture, profile: CapturePresetProfile) async throws -> String {
@@ -118,7 +157,7 @@ private struct BaselineStringBackend: LLMBackend {
 private struct BaselineEnrichment {
     @Guide(description: "A short descriptive title, at most 6 words, without surrounding quotation marks")
     let title: String
-    @Guide(description: "0 to 5 lowercase single-word tags describing the content (no spaces; hyphens allowed for compound words like app-dev)")
+    @Guide(description: EnrichmentGuideText.tags)
     let tags: [String]
     @Guide(description: "The single best category for this captured text")
     let category: BaselineCategory

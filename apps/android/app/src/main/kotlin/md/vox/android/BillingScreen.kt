@@ -51,7 +51,9 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -99,8 +101,10 @@ internal fun UpgradeScreen(
     val scope = rememberCoroutineScope()
     val plans = billingState.purchasablePlans
     var selectedName by rememberSaveable { mutableStateOf<String?>(null) }
+    var confirmingLifetime by rememberSaveable { mutableStateOf(false) }
     val selected = plans.firstOrNull { it.plan.name == selectedName } ?: plans.firstOrNull()
     val trialPlan = plans.firstOrNull { it.plan == VoxPlan.YEARLY && it.hasFreeTrial } ?: plans.firstOrNull { it.hasFreeTrial }
+    val quickChoices = paywallQuickChoices(plans)
     Scaffold(
         containerColor = c.bg,
         topBar = { VoxTopBar(voxUiText("Vox.md Unlimited"), navigateBack) },
@@ -122,6 +126,26 @@ internal fun UpgradeScreen(
                 billingMessage(billingState)?.let { message ->
                     BillingNotice(message.localized(), billingNoticeStatus(billingState))
                 }
+                // Yearly (with its trial) and Lifetime beside the purchase button before the
+                // plans page, so Lifetime can be bought without a trial or "See all plans".
+                if (pager.currentPage != pager.pageCount - 1 && quickChoices.isNotEmpty() && !billingState.hasUnlimitedAccess) {
+                    val choiceLabel = voxString("Choose your plan")
+                    Column(
+                        Modifier.fillMaxWidth().selectableGroup().semantics { contentDescription = choiceLabel },
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        quickChoices.forEach { option ->
+                            PaywallPlanRow(
+                                option = option,
+                                selected = option == selected,
+                                savingsPercent = null,
+                                enabled = !billingState.isPurchasing,
+                                onSelect = { selectedName = option.plan.name },
+                                tagPrefix = "choice",
+                            )
+                        }
+                    }
+                }
                 if (!billingState.ownsLifetime && selected != null) {
                     Text(
                         paywallSummary(selected),
@@ -142,12 +166,18 @@ internal fun UpgradeScreen(
                 }
                 SignalButton(
                     text = purchaseLabel,
-                    onClick = { selected?.let { purchase(it.plan) } },
+                    onClick = {
+                        selected?.let {
+                            // A subscriber buying Lifetime keeps renewing until they cancel: say so first.
+                            if (billingState.lifetimePurchaseNeedsCancelWarning(it.plan)) confirmingLifetime = true else purchase(it.plan)
+                        }
+                    },
                     enabled = billingState.canPurchase() && selected != null &&
                         selected.plan.productID != billingState.activeSubscriptionProductID &&
                         selected.plan.productID != billingState.scheduledSubscriptionProductID,
                     loading = billingState.isPurchasing,
                     variant = SignalButtonVariant.PRIMARY,
+                    modifier = Modifier.testTag("paywall-purchase"),
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
@@ -184,6 +214,26 @@ internal fun UpgradeScreen(
             }
         },
     ) { padding ->
+        if (confirmingLifetime) {
+            AlertDialog(
+                onDismissRequest = { confirmingLifetime = false },
+                title = { Text(voxString("Cancel your subscription too")) },
+                text = {
+                    Text(
+                        voxString("Buying Lifetime does not cancel your subscription. It keeps renewing and charging you until you cancel it in Google Play. After you buy, we will take you there."),
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confirmingLifetime = false
+                        selected?.let { purchase(it.plan) }
+                    }) { Text(voxString("Buy Lifetime")) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmingLifetime = false }) { Text(voxString("Not now")) }
+                },
+            )
+        }
         HorizontalPager(
             state = pager,
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -222,7 +272,7 @@ internal fun UpgradeScreen(
                         )
                     }
                     1 -> {
-                        if (trialPlan != null && !billingState.hasUnlimitedAccess) {
+                        if (trialPlan != null && selected?.plan != VoxPlan.LIFETIME && !billingState.hasUnlimitedAccess) {
                             PaywallTrialTimeline(trialPlan, nowEpochMillis ?: System.currentTimeMillis())
                         }
                         if (!billingState.hasUnlimitedAccess) {
@@ -316,6 +366,16 @@ internal fun UpgradeScreen(
 @Composable
 private fun periodWord(option: VoxPlanOption): String =
     voxString(if (option.plan == VoxPlan.WEEKLY) "per week" else "per year")
+
+/**
+ * The two plans offered beside the purchase button before the plans page: Yearly, then
+ * Lifetime. Empty unless Play priced both, so the footer never offers half a choice.
+ */
+internal fun paywallQuickChoices(plans: List<VoxPlanOption>): List<VoxPlanOption> {
+    val yearly = plans.firstOrNull { it.plan == VoxPlan.YEARLY } ?: return emptyList()
+    val lifetime = plans.firstOrNull { it.plan == VoxPlan.LIFETIME } ?: return emptyList()
+    return listOf(yearly, lifetime)
+}
 
 /** Footer line under the page dots for the selected plan, priced from Play. */
 @Composable
@@ -498,6 +558,7 @@ private fun PaywallPlanRow(
     savingsPercent: Int?,
     enabled: Boolean,
     onSelect: () -> Unit,
+    tagPrefix: String = "plan",
 ) {
     val c = Signal.colors
     val shape = RoundedCornerShape(20.dp)
@@ -521,7 +582,7 @@ private fun PaywallPlanRow(
             .border(if (selected) 2.dp else 1.dp, if (selected) c.accent else c.border, shape)
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect)
             .padding(horizontal = 16.dp, vertical = 12.dp)
-            .testTag("plan-${option.plan.name.lowercase()}"),
+            .testTag("$tagPrefix-${option.plan.name.lowercase()}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -706,4 +767,44 @@ private const val FREE_CAPTURE_LIMIT = 10
 private fun formatQuotaMinutes(milliseconds: Long): String {
     val tenths = ((milliseconds.coerceAtLeast(0) / 6_000.0).toInt() / 10.0)
     return if (tenths == tenths.toLong().toDouble()) "${tenths.toLong()} min" else "$tenths min"
+}
+
+/** Shows the cancel notice when [lifetimeCancelNoticeVisible]; shared by the app and its debug stories. */
+@Composable
+internal fun LifetimeCancelNoticeHost(
+    billingState: BillingUiState,
+    noticeSeen: Boolean,
+    cancelSubscription: () -> Unit,
+    dismiss: () -> Unit,
+) {
+    if (lifetimeCancelNoticeVisible(billingState, noticeSeen)) {
+        LifetimeCancelSubscriptionDialog(cancelSubscription, dismiss)
+    }
+}
+
+/**
+ * Tells a Lifetime owner whose subscription still renews to cancel it in Google Play.
+ * Lifetime access is active either way; [cancelSubscription] opens Play's page for Vox.md.
+ */
+@Composable
+internal fun LifetimeCancelSubscriptionDialog(
+    cancelSubscription: () -> Unit,
+    dismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = dismiss,
+        title = { Text(voxString("You own Lifetime. Cancel your subscription")) },
+        text = {
+            Text(
+                voxString("Your Lifetime access is active, but your subscription will keep renewing and charging you until you cancel it in Google Play."),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                cancelSubscription()
+                dismiss()
+            }) { Text(voxString("Cancel subscription")) }
+        },
+        dismissButton = { TextButton(onClick = dismiss) { Text(voxString("Not now")) } },
+    )
 }
