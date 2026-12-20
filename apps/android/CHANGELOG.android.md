@@ -23,6 +23,17 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
   (`play-console/listing/en-US/release-notes/en-US/default.txt`) of each tagged release
   (`android/v*`).
 
+## [3.0.7] - 2026-12-20
+
+### Added
+- After you buy or restore Lifetime, Vox.md reminds you to cancel your subscription and takes you straight to the page to do it.
+
+### Changed
+- If you have a subscription, you now get a heads-up before buying Lifetime so you don't keep paying for both.
+
+### Fixed
+- Adding new entries to the top of a note in Clean Prose mode no longer leaves an extra blank line after each one.
+
 ## [3.0.6] - 2026-12-19
 
 ### Added
