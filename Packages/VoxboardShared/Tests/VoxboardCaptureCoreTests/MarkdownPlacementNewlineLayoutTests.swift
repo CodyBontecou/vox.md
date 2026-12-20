@@ -19,8 +19,8 @@ final class MarkdownPlacementNewlineLayoutTests: XCTestCase {
 
     // MARK: File with content
 
-    func test_content_prependSeparatesParagraphsWithOneBlankLine() throws {
-        XCTAssertEqual(try edit("Older line\n", "Typed", .prepend), "Typed\n\nOlder line")
+    func test_content_prependSitsDirectlyAboveWithOneNewline() throws {
+        XCTAssertEqual(try edit("Older line\n", "Typed", .prepend), "Typed\nOlder line")
     }
 
     func test_content_appendSeparatesParagraphsWithOneBlankLine() throws {
@@ -40,7 +40,7 @@ final class MarkdownPlacementNewlineLayoutTests: XCTestCase {
     func test_tightFrontmatter_prependAddsNoBlankLineBeforeEntry() throws {
         XCTAssertEqual(
             try edit("---\ntags: journal\n---\nOlder line\n", "Typed", .prepend),
-            "---\ntags: journal\n---\nTyped\n\nOlder line"
+            "---\ntags: journal\n---\nTyped\nOlder line"
         )
     }
 
@@ -63,7 +63,7 @@ final class MarkdownPlacementNewlineLayoutTests: XCTestCase {
     func test_looseFrontmatter_prependKeepsTheBlankLine() throws {
         XCTAssertEqual(
             try edit("---\ntags: journal\n---\n\nOlder line\n", "Typed", .prepend),
-            "---\ntags: journal\n---\n\nTyped\n\nOlder line"
+            "---\ntags: journal\n---\n\nTyped\nOlder line"
         )
     }
 
