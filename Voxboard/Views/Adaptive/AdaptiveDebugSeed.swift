@@ -68,11 +68,17 @@ enum AdaptiveDebugSeed {
             }
             _ = viewModel.selectVox(route.id)
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedAIRoutes") {
+            await seedAIRoutes(viewModel: viewModel)
+        }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedEndpointOnlyRoute") {
             seedEndpointOnlyRoute(viewModel: viewModel)
         }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedUnconfiguredRoute") {
             seedUnconfiguredRoute(viewModel: viewModel)
+        }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedManyRoutes") {
+            seedManyRoutes(viewModel: viewModel)
         }
         if ProcessInfo.processInfo.arguments.contains("-VoxAdaptiveSeedLibrary") {
             await seedLibrary(viewModel: viewModel)
@@ -257,6 +263,42 @@ enum AdaptiveDebugSeed {
         inbox.transition(id: id, to: .discarded)
     }
 
+    /// DEBUG only. `-VoxDebugSeedAIRoutes`: turns Apple Intelligence on for the
+    /// Inbox route (creates a new note per capture) and the Journal route
+    /// (prepends to a rolling note, with Inline Entry Fields). It never writes
+    /// `writesGeneratedMetadata`, so the route-library migration's default and
+    /// any value the user set survive a relaunch (unless
+    /// `-VoxDebugResetGeneratedMetadata` is also passed). Used by the generated
+    /// metadata e2e tests.
+    private static func seedAIRoutes(viewModel: QuickCaptureViewModel) async {
+        let inbox = StarterRoute.inbox.name
+        let journal = StarterRoute.journal.name
+        var flows = CapturePresetStore.loadFlows()
+        // The route-library migration already ran before this seed, so a value
+        // reset to "undecided" is resolved here from the route's destination.
+        var library: CaptureLibraryEnvelope?
+        if let libraryURL = AppConstants.captureLibraryURL {
+            library = try? await CaptureLibraryStore(fileURL: libraryURL).load()
+        }
+        for index in flows.indices where flows[index].name == inbox || flows[index].name == journal {
+            flows[index].captureProcessingEnabled = true
+            flows[index].captureProcessingScope = .both
+            flows[index].postProcessingMode = .clean
+            if flows[index].name == journal { flows[index].metadataScope = .entry }
+            // `-VoxDebugResetGeneratedMetadata` returns the value to
+            // "undecided" so the migration default applies again.
+            if ProcessInfo.processInfo.arguments.contains("-VoxDebugResetGeneratedMetadata") {
+                flows[index].writesGeneratedMetadataSetting = nil
+                if let id = flows[index].captureDestinationID,
+                   let route = library?.destinations.first(where: { $0.id == id }) {
+                    flows[index].resolveGeneratedMetadataDefault(for: route)
+                }
+            }
+        }
+        CapturePresetStore.saveFlows(flows)
+        viewModel.refreshVoxProfiles()
+    }
+
     /// DEBUG only. `-VoxDebugSeedEndpointOnlyRoute`: adds (once) a Route that
     /// delivers to a synthetic URL endpoint and has no destination folder,
     /// with Delivery Mode left at Local + remote, and selects it. Used by the
@@ -275,6 +317,35 @@ enum AdaptiveDebugSeed {
             viewModel.refreshVoxProfiles()
         }
         if let route = viewModel.voxProfiles.first(where: { $0.name == name }) {
+            _ = viewModel.selectVox(route.id)
+        }
+    }
+
+    /// DEBUG only. `-VoxDebugSeedManyRoutes`: adds (once) six Routes after the
+    /// starters, the last named "Catch-all", and selects it (or the Route named by
+    /// `-VoxDebugSelectRoute <name>`), so the thumb rail
+    /// holds more than fits and scrolls. Used by the #502 e2e tests (the
+    /// selected Route rests clear of Speak).
+    private static func seedManyRoutes(viewModel: QuickCaptureViewModel) {
+        let names = ["Ideas", "Reading", "Errands", "Health", "Travel", "Catch-all"]
+        var flows = CapturePresetStore.loadFlows()
+        var added = false
+        for name in names where !flows.contains(where: { $0.name == name }) {
+            var route = CapturePresetStore.makeCustomFlow()
+            route.name = name
+            route.captureDestinationID = nil
+            flows.append(route)
+            added = true
+        }
+        if added {
+            CapturePresetStore.saveFlows(flows)
+            viewModel.refreshVoxProfiles()
+        }
+        // `-VoxDebugSelectRoute <name>` picks another Route to start on.
+        let arguments = ProcessInfo.processInfo.arguments
+        let selected = arguments.firstIndex(of: "-VoxDebugSelectRoute")
+            .flatMap { arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil } ?? "Catch-all"
+        if let route = viewModel.voxProfiles.first(where: { $0.name == selected }) {
             _ = viewModel.selectVox(route.id)
         }
     }

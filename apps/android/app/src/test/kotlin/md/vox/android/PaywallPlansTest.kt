@@ -211,4 +211,28 @@ class PaywallPlansTest {
     }
 
     // endregion
+
+    // region Quick choice (Yearly or Lifetime beside the purchase button)
+
+    private val lifetime = VoxPlanOption(VoxPlan.LIFETIME, "$49.99", 49_990_000L, "USD", null, null, "l")
+
+    @Test fun quickChoiceOffersYearlyThenLifetimeWithoutWeekly() {
+        assertEquals(listOf(yearly, lifetime), paywallQuickChoices(listOf(yearly, weekly, lifetime)))
+    }
+
+    @Test fun quickChoiceIsHiddenUnlessPlayPricedBothPlans() {
+        assertTrue(paywallQuickChoices(listOf(yearly, weekly)).isEmpty())
+        assertTrue(paywallQuickChoices(listOf(lifetime)).isEmpty())
+        assertTrue(paywallQuickChoices(emptyList()).isEmpty())
+    }
+
+    // endregion
+
+    @Test fun lifetimeOwnersNeverSeeSubscriptionOffers() {
+        fun option(plan: VoxPlan) = VoxPlanOption(plan, "$1", 1L, "USD", null, null, "token")
+        val plans = listOf(option(VoxPlan.YEARLY), option(VoxPlan.WEEKLY), option(VoxPlan.LIFETIME))
+        val subscriber = BillingUiState(plans = plans, hasActiveSubscription = true)
+        assertEquals(listOf(VoxPlan.YEARLY, VoxPlan.WEEKLY, VoxPlan.LIFETIME), subscriber.purchasablePlans.map { it.plan })
+        assertEquals(listOf(VoxPlan.LIFETIME), subscriber.copy(ownsLifetime = true).purchasablePlans.map { it.plan })
+    }
 }

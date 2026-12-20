@@ -169,6 +169,12 @@ data class BillingUiState(
      * decided by [eligibleYearlySwitchOffer]. Null when Play returned no such offer.
      */
     val yearlySwitchOffer: VoxYearlySwitchOffer? = null,
+    /** Subscription product Play still reports as auto-renewing (`isAutoRenewing`), if any. */
+    val renewingSubscriptionProductID: String? = null,
+    /** Set when Lifetime was bought or restored this session while a subscription still renews. */
+    val lifetimeCancelPromptPending: Boolean = false,
+    /** True while the server is asked to stop the subscription renewing; the prompt waits for the answer. */
+    val lifetimeAutoCancelInFlight: Boolean = false,
 ) {
     val hasUnlimitedAccess: Boolean get() = entitlement == VoxEntitlement.UNLIMITED
 
@@ -180,8 +186,29 @@ data class BillingUiState(
                     VoxPlanOption(VoxPlan.LIFETIME, it, 0L, "", null, null, "")
                 },
             )
-        }
+        }.filter { !ownsLifetime || it.plan == VoxPlan.LIFETIME } // Lifetime owners never see subscription offers.
 }
+
+/** Lifetime is owned but a subscription will still renew: the person is paying twice. */
+internal fun BillingUiState.lifetimeOwnerStillPaying(): Boolean = ownsLifetime && renewingSubscriptionProductID != null
+
+/** The subscription page to open for the "Cancel subscription" button. */
+internal fun BillingUiState.subscriptionToCancelProductID(): String? =
+    renewingSubscriptionProductID ?: activeSubscriptionProductID
+
+/**
+ * Whether to show the cancel notice: right after a Lifetime purchase or restore, or once per
+ * install on launch ([noticeSeen]) when Lifetime is owned and a subscription still renews.
+ */
+internal fun lifetimeCancelNoticeVisible(state: BillingUiState, noticeSeen: Boolean): Boolean =
+    state.lifetimeOwnerStillPaying() && !state.lifetimeAutoCancelInFlight && (state.lifetimeCancelPromptPending || !noticeSeen)
+
+/**
+ * Buying Lifetime while a subscription is active leaves that subscription renewing, so the
+ * person must be told plainly, before Play opens, that it will need cancelling.
+ */
+internal fun BillingUiState.lifetimePurchaseNeedsCancelWarning(plan: VoxPlan): Boolean =
+    plan == VoxPlan.LIFETIME && !ownsLifetime && hasActiveSubscription
 
 internal fun entitlementForPurchaseStates(states: Collection<Int>): VoxEntitlement = when {
     Purchase.PurchaseState.PURCHASED in states -> VoxEntitlement.UNLIMITED
@@ -258,6 +285,35 @@ internal fun hasRenewingSubscription(purchases: Collection<PlayPurchaseSnapshot>
     purchase.purchaseState == Purchase.PurchaseState.PURCHASED &&
         purchase.isAutoRenewing &&
         purchase.productIDs.any { it in PlayBillingManager.SUBSCRIPTION_PRODUCT_IDS }
+}
+
+/** Remembers on this install that the Lifetime "cancel your subscription" launch notice was dismissed. */
+internal class LifetimeCancelNoticeStore(context: Context) {
+    private val preferences = context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+    private val mutableSeen = MutableStateFlow(preferences.getBoolean(KEY_SEEN, false))
+    val seen: StateFlow<Boolean> = mutableSeen.asStateFlow()
+
+    fun markSeen() {
+        preferences.edit().putBoolean(KEY_SEEN, true).apply()
+        mutableSeen.value = true
+    }
+
+    /** Debug stories only: show the launch notice again. */
+    fun reset() {
+        preferences.edit().remove(KEY_SEEN).apply()
+        mutableSeen.value = false
+    }
+
+    private companion object {
+        const val PREFERENCES = "vox-play-plan-change-v1"
+        const val KEY_SEEN = "lifetime-cancel-notice-seen"
+    }
+}
+
+/** The subscription product Play reports as still auto-renewing, if any. */
+internal fun renewingSubscriptionProductID(purchases: Collection<PlayPurchaseSnapshot>): String? = purchases.firstNotNullOfOrNull { purchase ->
+    purchase.takeIf { it.purchaseState == Purchase.PurchaseState.PURCHASED && it.isAutoRenewing }
+        ?.productIDs?.firstOrNull { it in PlayBillingManager.SUBSCRIPTION_PRODUCT_IDS }
 }
 
 /**
@@ -411,6 +467,8 @@ class PlayBillingManager private constructor(context: Context) {
     @Volatile private var subscriptionDetails: Map<String, ProductDetails> = emptyMap()
     /** Held only in memory to switch plans; never logged, cached or put in UI state. */
     @Volatile private var activeSubscriptionToken: String? = null
+    /** Asks the server to stop renewal after a Lifetime purchase; replaced in tests. */
+    @Volatile internal var lifetimeCanceller: LifetimeSubscriptionCanceller = LifetimeAutoCancelNetwork
     /** The free-trial plan whose billing flow is open, so a success can schedule the reminder. */
     @Volatile private var trialLaunch: VoxPlanOption? = null
     /** Product a deferred replacement flow is switching to while that flow is open. */
@@ -503,7 +561,7 @@ class PlayBillingManager private constructor(context: Context) {
      */
     fun manageSubscriptions(activity: Activity) {
         val state = mutableState.value
-        openPlaySubscriptionCenter(activity, state.activeSubscriptionProductID ?: state.endedSubscriptionProductID)
+        openPlaySubscriptionCenter(activity, state.subscriptionToCancelProductID() ?: state.endedSubscriptionProductID)
     }
 
     fun launchPurchase(activity: Activity, plan: VoxPlan = VoxPlan.LIFETIME) = launchPurchase(activity, plan, offerTokenOverride = null)
@@ -518,6 +576,8 @@ class PlayBillingManager private constructor(context: Context) {
     }
 
     private fun launchPurchase(activity: Activity, plan: VoxPlan, offerTokenOverride: String?) {
+        // Anonymous setup counts: the purchase button was tapped for this plan (labels only).
+        AppMilestones.recordAndFlush(AppMilestoneName.PAYWALL_TAP, AppMilestoneLabels.plan(plan))
         val current = mutableState.value
         if (!current.canPurchase() || !operations.beginPurchase(
                 current.entitlement,
@@ -594,6 +654,16 @@ class PlayBillingManager private constructor(context: Context) {
     fun consumeTrialReminderPrompt() {
         mutableState.update { it.copy(trialReminderPromptPending = false) }
     }
+
+    /** Dismisses the Lifetime "cancel your subscription" notice; it is not shown again on launch. */
+    fun dismissLifetimeCancelNotice() {
+        noticeStore.markSeen()
+        mutableState.update { it.copy(lifetimeCancelPromptPending = false) }
+    }
+
+    /** True once the launch notice has been shown and dismissed on this install. */
+    val lifetimeCancelNoticeSeen: StateFlow<Boolean> get() = noticeStore.seen
+    private val noticeStore = LifetimeCancelNoticeStore(appContext)
 
     fun consumeOutcome() {
         mutableState.update { it.copy(lastOutcome = null, statusCode = null) }
@@ -749,6 +819,7 @@ class PlayBillingManager private constructor(context: Context) {
         val decision = evaluation.decision
         val ownership = voxOwnership(relevant.filter { !it.isSuspended })
         activeSubscriptionToken = ownership.activeSubscriptionToken
+        val renewingProductID = renewingSubscriptionProductID(snapshots.filter { !it.isSuspended })
         if (!hasRenewingSubscription(snapshots)) TrialReminderScheduler.cancel(appContext)
         val scheduled = scheduledPlanAfterQuery(
             mutableState.value.scheduledSubscriptionProductID,
@@ -781,6 +852,9 @@ class PlayBillingManager private constructor(context: Context) {
                 ownsLifetime = ownership.ownsLifetime,
                 hasActiveSubscription = ownership.activeSubscriptionToken != null,
                 activeSubscriptionProductID = ownership.activeSubscriptionProductID,
+                renewingSubscriptionProductID = renewingProductID,
+                lifetimeCancelPromptPending = it.lifetimeCancelPromptPending && ownership.ownsLifetime && renewingProductID != null ||
+                    (wasRestoring && ownership.ownsLifetime && renewingProductID != null),
                 scheduledSubscriptionProductID = scheduled,
                 lastCheckedAtEpochMillis = if (decision.authoritativeOwned != null) checkedAt else it.lastCheckedAtEpochMillis,
                 lastOutcome = when {
@@ -800,6 +874,9 @@ class PlayBillingManager private constructor(context: Context) {
         }
         relevant.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED && !it.isAcknowledged }
             .forEach(::acknowledge)
+        if (wasRestoring && decision.authoritativeOwned == true) {
+            AppMilestones.recordAndFlush(AppMilestoneName.PURCHASE_DONE, "restored")
+        }
         if (wasRestoring) recordRestoreDiagnostics(BillingClient.BillingResponseCode.OK, purchasesResult)
     }
 
@@ -840,10 +917,28 @@ class PlayBillingManager private constructor(context: Context) {
                 )
                 val decision = evaluation.decision
                 val ownership = voxOwnership(relevant.filter { !it.isSuspended })
+                val subscriptionTokenBeforePurchase = activeSubscriptionToken
                 ownership.activeSubscriptionToken?.let { activeSubscriptionToken = it }
+                val freeTrialStarted = trialLaunch?.let { plan ->
+                    relevant.any { plan.plan.productID in it.products && it.purchaseState == Purchase.PurchaseState.PURCHASED }
+                } == true
                 val trialStarted = scheduleTrialReminderIfStarted(relevant)
                 val scheduled = deferredLaunchProductID?.also { persistScheduledPlan(it) }
                 deferredLaunchProductID = null
+                val boughtLifetimeWhileSubscribed = ownership.ownsLifetime && mutableState.value.hasActiveSubscription &&
+                    !mutableState.value.ownsLifetime
+                val autoCancelTokens = if (boughtLifetimeWhileSubscribed) {
+                    val lifetimeToken = relevant.firstOrNull {
+                        it.purchaseState == Purchase.PurchaseState.PURCHASED && LIFETIME_PRODUCT_ID in it.products
+                    }?.purchaseToken
+                    if (subscriptionTokenBeforePurchase != null && lifetimeToken != null) {
+                        subscriptionTokenBeforePurchase to lifetimeToken
+                    } else {
+                        null
+                    }
+                } else {
+                    null
+                }
                 val checkedAt = System.currentTimeMillis()
                 val cachePersisted = decision.authoritativeOwned?.let { owned ->
                     entitlementCache.write(owned, checkedAt, evaluation.grantingProductID ?: PRODUCT_ID)
@@ -863,6 +958,14 @@ class PlayBillingManager private constructor(context: Context) {
                             ownership.activeSubscriptionProductID ?: it.activeSubscriptionProductID
                         },
                         scheduledSubscriptionProductID = scheduled ?: it.scheduledSubscriptionProductID,
+                        // The prompt is the fallback: with a token to cancel by, wait for the server first.
+                        lifetimeCancelPromptPending = it.lifetimeCancelPromptPending || boughtLifetimeWhileSubscribed,
+                        lifetimeAutoCancelInFlight = it.lifetimeAutoCancelInFlight || autoCancelTokens != null,
+                        renewingSubscriptionProductID = if (ownership.ownsLifetime) {
+                            it.renewingSubscriptionProductID ?: if (boughtLifetimeWhileSubscribed) it.activeSubscriptionProductID else null
+                        } else {
+                            it.renewingSubscriptionProductID
+                        },
                         trialReminderPromptPending = it.trialReminderPromptPending || trialStarted,
                         lastCheckedAtEpochMillis = if (decision.authoritativeOwned != null) checkedAt else it.lastCheckedAtEpochMillis,
                         lastOutcome = when {
@@ -882,8 +985,20 @@ class PlayBillingManager private constructor(context: Context) {
                 }
                 relevant.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED && !it.isAcknowledged }
                     .forEach(::acknowledge)
-                // A replacement changes which purchase token is live; confirm with Play.
-                if (scheduled != null || ownership.activeSubscriptionToken != null) queryOwnership(restored = false)
+                // Anonymous setup counts: the plan Play granted, and whether it started a free trial.
+                if (decision.authoritativeOwned == true) {
+                    val granted = scheduled ?: evaluation.grantingProductID
+                        ?: relevant.firstOrNull { it.purchaseState == Purchase.PurchaseState.PURCHASED }?.products?.firstOrNull()
+                    AppMilestoneLabels.planForProduct(granted)?.let { AppMilestones.record(AppMilestoneName.PURCHASE_DONE, it) }
+                    if (freeTrialStarted) AppMilestones.record(AppMilestoneName.TRIAL_START)
+                    AppMilestones.flush()
+                }
+                if (autoCancelTokens != null) {
+                    startLifetimeAutoCancel(autoCancelTokens.first, autoCancelTokens.second)
+                } else if (scheduled != null || ownership.activeSubscriptionToken != null || boughtLifetimeWhileSubscribed) {
+                    // A replacement changes which purchase token is live; confirm with Play.
+                    queryOwnership(restored = false)
+                }
             }
             BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> queryOwnership(restored = true)
             BillingClient.BillingResponseCode.USER_CANCELED -> mutableState.update {
@@ -900,6 +1015,20 @@ class PlayBillingManager private constructor(context: Context) {
         // A callback invalidates older ownership queries; finish any outstanding restore
         // with a new authoritative query instead of losing its diagnostics or busy state.
         if (operations.isRestoring() && result.responseCode != BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) queryOwnership(restored = false)
+    }
+
+    /**
+     * Owner decision: after Lifetime is bought over a renewing subscription, the server stops that
+     * subscription renewing. On any failure the in-app cancel prompt (already pending) is the fallback.
+     */
+    private fun startLifetimeAutoCancel(subscriptionToken: String, lifetimeToken: String) {
+        Thread({
+            val succeeded = runCatching {
+                lifetimeCanceller.cancelRenewal(appContext.packageName, subscriptionToken, lifetimeToken)
+            }.getOrDefault(false)
+            mutableState.update { it.afterLifetimeAutoCancel(succeeded) }
+            queryOwnership(restored = false)
+        }, "vox-lifetime-auto-cancel").start()
     }
 
     private fun acknowledge(purchase: Purchase) {

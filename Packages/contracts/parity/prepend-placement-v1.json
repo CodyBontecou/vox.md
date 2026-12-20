@@ -1,0 +1,13 @@
+{
+  "description": "Byte parity of an existing-note prepend of the entry text `captured payload` (after entryPrefix) between the Apple MarkdownDocumentEditor and the shared Rust core (ADR-0002, #506). Consumed by MarkdownPrependParityTests (Swift) and prepend_matches_shared_parity_corpus (Rust).",
+  "entryText": "captured payload",
+  "cases": [
+    {"id": "prose-above-prose", "existing": "Older line\n", "entryPrefix": "", "expected": "captured payload\nOlder line"},
+    {"id": "prose-below-tight-frontmatter", "existing": "---\ntags: journal\n---\nOlder line\n", "entryPrefix": "", "expected": "---\ntags: journal\n---\ncaptured payload\nOlder line"},
+    {"id": "prose-below-spaced-frontmatter", "existing": "---\ntags: journal\n---\n\nOlder line\n", "entryPrefix": "", "expected": "---\ntags: journal\n---\n\ncaptured payload\nOlder line"},
+    {"id": "prose-above-task", "existing": "- [x] Older", "entryPrefix": "", "expected": "captured payload\n- [x] Older"},
+    {"id": "task-above-task", "existing": "- [x] Older", "entryPrefix": "- [ ] ", "expected": "- [ ] captured payload\n- [x] Older"},
+    {"id": "task-above-paragraph", "existing": "Paragraph.", "entryPrefix": "- [ ] ", "expected": "- [ ] captured payload\n\nParagraph."},
+    {"id": "bullet-above-indented-code", "existing": "    # Indented code", "entryPrefix": "- ", "expected": "- captured payload\n\n    # Indented code"}
+  ]
+}

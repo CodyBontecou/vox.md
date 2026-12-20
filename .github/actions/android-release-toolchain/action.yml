@@ -19,6 +19,19 @@ runs:
         distribution: temurin
         java-version: '21'
 
+    - name: Restore the Gradle cache from main (read-only)
+      # Release builds resolved every plugin cold from the Gradle Plugin Portal, which intermittently
+      # fails to serve kotlin-dsl. Restore the newest cache android-ci.yml saved on main; release
+      # jobs never write a cache. Dependency verification still checks every artifact read.
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: gradle-${{ runner.os }}-${{ hashFiles('apps/android/**/*.gradle*', 'apps/android/**/gradle-wrapper.properties', 'apps/android/**/gradle.lockfile', 'apps/android/settings-gradle.lockfile', 'apps/android/gradle/libs.versions.toml', 'apps/android/gradle/verification-metadata.xml') }}
+        restore-keys: |
+          gradle-${{ runner.os }}-
+
     - name: Install exact governed Rust and Android targets
       uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master 2026-08-05 (no version tags)
       with:

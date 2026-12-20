@@ -1,0 +1,126 @@
+# ios-paywall-lifetime-choice: before the plans page, the paywall footer offers Yearly (with its
+# 7-day trial, preselected) and Lifetime side by side, so Lifetime can be bought without starting a
+# trial or opening "See all plans" (owner decision 2026-12-10, same choice as Health.md's
+# "Make it daily?" step). Checks: choosing Lifetime turns the button into "Unlock for <price>" with
+# the one-time summary; page 2 then explains ownership instead of the trial timeline; switching
+# back to Yearly restores the trial; the plans page lists all plans and drops the footer choice.
+# Nothing is bought. Android counterpart: android-paywall-lifetime-choice.
+#
+# Prerequisite (fragment, see executionPrerequisite): the app cannot load StoreKit prices when
+# launched outside Xcode, so the real PaywallView is held on screen by the StoreKit test plan with
+# the checked-in Voxboard.storekit catalog. Run on an iPhone simulator, e.g.:
+#   xcodebuild build-for-testing -scheme VoxboardStoreKitTests -destination id=<udid> \
+#     -derivedDataPath .derived/qa CODE_SIGNING_ALLOWED=NO
+#   TEST_RUNNER_VOX_PAYWALL_PLANS_HOLD=600 xcodebuild test-without-building -scheme VoxboardStoreKitTests \
+#     -destination id=<udid> -derivedDataPath .derived/qa CODE_SIGNING_ALLOWED=NO \
+#     -only-testing:VoxboardTests/HardPaywallStoreKitTests/testPaywallPlanRowsOnScreen
+# and start this test after "[PaywallPlans] READY". Answer the notification prompt once after
+# installing (it covers the paywall otherwise). Each run needs a fresh hold (it leaves the
+# paywall on the plans page). Prices are not asserted: the local catalog differs from the store.
+# Side effects: none (the hold test asserts nothing was bought).
+#
+# Coordinate exception: the held paywall runs inside the XCTest host, which Argent's native
+# devtools cannot attach to, so checks stay raw `tool: await-ui-element` steps (accessibility tree,
+# where the ids exist) and taps are points from `describe` on iPhone 18 Pro Max, each followed by
+# a hard check.
+version: 2
+requires:
+  platform: ios
+steps:
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: paywall.choice.bontecou.Voxboard.unlock
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: paywall.purchase
+      expectedText: Start 7-day free trial
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Choose Lifetime on page 1. Expect Unlock for <price> and the one-time
+      summary, no trial
+  - tap: { x: 0.5, y: 0.688 } # Lifetime card in the footer choice (paywall.choice.bontecou.Voxboard.unlock)
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: paywall.purchase
+      expectedText: Unlock for $
+      textMatch: contains
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: paywall.billingSummary
+      expectedText: once. No subscription.
+      textMatch: contains
+      timeoutMs: 5000
+  - echo: Swipe to page 2 with Lifetime chosen. Expect the ownership page, not the
+      trial timeline
+  # Page swipe right-to-left across the page content (the TabView has no per-page control).
+  - tool: gesture-swipe
+    args:
+      fromX: 0.85
+      fromY: 0.3
+      toX: 0.15
+      toY: 0.3
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Transcribed on your device
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: Everything unlocks
+      timeoutMs: 5000
+  - wait: 500 # page swipe settles before the next point tap
+  - echo: Back to Yearly on page 2. Expect the trial timeline and Start 7-day free
+      trial again. Nothing is bought
+  - tap: { x: 0.5, y: 0.613 } # Yearly card in the footer choice (paywall.choice.bontecou.Voxboard.individual.yearly)
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: paywall.purchase
+      expectedText: Start 7-day free trial
+      textMatch: equals
+      timeoutMs: 5000
+  # First trial-timeline step; it is not on the ownership page Lifetime shows.
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Everything unlocks
+      timeoutMs: 5000
+  # Let the page settle before tapping "See all plans": a point tap sent during the plan-change
+  # animation was dropped on replay (the paywall stayed on page 2). `await: { idle }` cannot run
+  # here (it needs the app's native devtools), so this is a fixed wait.
+  - wait: 800
+  - echo: "See all plans: the plans page lists all three plans and the footer choice
+      goes away"
+  - tap: { x: 0.358, y: 0.883 } # "See all plans" (paywall.seeAllPlans)
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: paywall.plan.bontecou.Voxboard.individual.weekly
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: paywall.choice
+      timeoutMs: 5000
+executionPrerequisite: 'The real PaywallView (access gate, page 1) is held on
+  screen with local StoreKit prices by: TEST_RUNNER_VOX_PAYWALL_PLANS_HOLD=600
+  xcodebuild test-without-building -scheme VoxboardStoreKitTests
+  -only-testing:VoxboardTests/HardPaywallStoreKitTests/testPaywallPlanRowsOnScreen,
+  after it prints "[PaywallPlans] READY".'
