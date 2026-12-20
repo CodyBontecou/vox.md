@@ -311,6 +311,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
+            AppMilestones.applyDebugIntent(this, intent)
             applyChangelogDebugOverrides(intent)
             // Captures a process death interrupted resume on this launch, not after the
             // regular drain's retry backoff.
@@ -370,6 +371,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        AppMilestones.applyDebugIntent(this, intent)
         applyChangelogDebugOverrides(intent)
         ExternalCaptureRequestParser.parse(intent)?.let { externalCaptureRequest = it }
     }
@@ -450,6 +452,9 @@ internal fun VoxApp(
         val preset = pendingRecordingPreset
         pendingRecordingPreset = null
         val granted = grants[Manifest.permission.RECORD_AUDIO] == true
+        if (Manifest.permission.RECORD_AUDIO in grants) {
+            AppMilestones.record(AppMilestoneName.MICROPHONE_ACCESS, AppMilestoneLabels.microphone(granted))
+        }
         MicrophonePermissionMemory.recordResult(
             context,
             granted = granted,
@@ -565,6 +570,7 @@ internal fun VoxApp(
                 when (val result = exportResult) {
                     ConfiguredTranscriptExportResult.Disabled -> Unit
                     is ConfiguredTranscriptExportResult.Exported -> {
+                        AppMilestones.record(AppMilestoneName.FIRST_CAPTURE)
                         if (!withContext(Dispatchers.IO) { configuredExportReceiptStore.markExported(transcription.sessionID) }) {
                             model.presentNotice(voxUiText("The transcript was exported, but its local delivery receipt could not be saved."))
                         }
@@ -758,6 +764,14 @@ internal fun VoxNavigation(
     val latestState by rememberUpdatedState(state)
     val billingState by billingManager.state.collectAsStateWithLifecycle()
     val expanded = currentVoxWindowWidthClass() == VoxWindowWidthClass.EXPANDED
+    // Lifetime plus a still-renewing subscription: once on launch, and right after buying or restoring.
+    val lifetimeNoticeSeen by billingManager.lifetimeCancelNoticeSeen.collectAsStateWithLifecycle()
+    LifetimeCancelNoticeHost(
+        billingState = billingState,
+        noticeSeen = lifetimeNoticeSeen,
+        cancelSubscription = { context.findActivity()?.let(billingManager::manageSubscriptions) },
+        dismiss = billingManager::dismissLifetimeCancelNotice,
+    )
     var adaptiveHistorySelection by rememberSaveable { mutableStateOf<String?>(null) }
     var adaptivePresetEditorID by rememberSaveable { mutableStateOf<String?>(null) }
     var adaptiveSettingsDestination by rememberSaveable { mutableStateOf<String?>(null) }
@@ -776,6 +790,8 @@ internal fun VoxNavigation(
     // A newer success restarts the wait; a blocked moment is skipped, never queued.
     LaunchedEffect(state.reviewMoment) {
         if (state.reviewMoment == 0L) return@LaunchedEffect
+        // A capture (typed, voice or a Live Note) reached its note: the install's first capture.
+        AppMilestones.record(AppMilestoneName.FIRST_CAPTURE)
         val activity = context.findActivity() ?: return@LaunchedEffect
         offerReviewAfterVisibleSuccess(
             store = reviewPromptStore,
@@ -879,7 +895,10 @@ internal fun VoxNavigation(
                             title = voxString("Your subscription has ended"),
                             message = voxString("You can still read, search, copy, export and delete everything here. New captures and edits need Vox.md."),
                             actionLabel = voxString("See plans"),
-                            onAction = { navController.navigate(Destination.Upgrade.route) },
+                            onAction = {
+                                AppMilestones.record(AppMilestoneName.PAYWALL_VIEW, "limit")
+                                navController.navigate(Destination.Upgrade.route)
+                            },
                         )
                         SignalButton(text = voxString("Library"), onClick = { navController.navigate(Destination.History.route) })
                     }
@@ -1023,7 +1042,10 @@ internal fun VoxNavigation(
                         transcriptRouteName = { recordingClient.frozenPreset(it)?.name },
                         loadCaptureDetail = model::historyDetailSnapshot,
                         isReadOnly = billingState.hasSubscriptionAccessEnded,
-                        openPlans = { navController.navigate(Destination.Upgrade.route) },
+                        openPlans = {
+                            AppMilestones.record(AppMilestoneName.PAYWALL_VIEW, "limit")
+                            navController.navigate(Destination.Upgrade.route)
+                        },
                     )
                 }
                 if (!expanded) {
@@ -1209,6 +1231,7 @@ internal fun VoxNavigation(
                             else navController.navigate(Destination.DebugLog.route)
                         },
                         openUpgrade = {
+                            AppMilestones.record(AppMilestoneName.PAYWALL_VIEW, "settings")
                             if (expanded) adaptiveSettingsDestination = Destination.Upgrade.route
                             else navController.navigate(Destination.Upgrade.route)
                         },
@@ -1228,7 +1251,10 @@ internal fun VoxNavigation(
                                 adaptiveSettingsDestination == Destination.Subscription.route -> SubscriptionScreen(
                                     billingState = billingState,
                                     navigateBack = closeAdaptiveSettingsDetail,
-                                    openPlans = { adaptiveSettingsDestination = Destination.UpgradePlans.route },
+                                    openPlans = {
+                                        AppMilestones.record(AppMilestoneName.PAYWALL_VIEW, "settings")
+                                        adaptiveSettingsDestination = Destination.UpgradePlans.route
+                                    },
                                     restore = billingManager::restore,
                                     continueToCancel = { context.findActivity()?.let(billingManager::manageSubscriptions) },
                                     switchToYearly = { context.findActivity()?.let(billingManager::launchYearlySwitchOffer) },
@@ -1340,7 +1366,10 @@ internal fun VoxNavigation(
                 SubscriptionScreen(
                     billingState = billingState,
                     navigateBack = { navController.popBackStack() },
-                    openPlans = { navController.navigate(Destination.UpgradePlans.route) },
+                    openPlans = {
+                        AppMilestones.record(AppMilestoneName.PAYWALL_VIEW, "settings")
+                        navController.navigate(Destination.UpgradePlans.route)
+                    },
                     restore = billingManager::restore,
                     continueToCancel = { activity?.let(billingManager::manageSubscriptions) },
                     switchToYearly = { activity?.let(billingManager::launchYearlySwitchOffer) },
