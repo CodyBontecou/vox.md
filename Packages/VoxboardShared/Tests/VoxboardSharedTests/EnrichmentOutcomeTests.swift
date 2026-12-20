@@ -31,7 +31,7 @@ private struct FakeBackend: LLMBackend {
 struct EnrichmentOutcomeTests {
     private func run(
         _ behavior: FakeBackend.Behavior,
-        text: String = "raw voice transcript",
+        text: String = "this is a raw voice transcript about the plan",
         timeout: TimeInterval = 30
     ) async -> (EnrichmentOutcome, Transcript) {
         let enricher = TranscriptEnricher(backend: FakeBackend(behavior: behavior))
@@ -65,10 +65,20 @@ struct EnrichmentOutcomeTests {
             let (outcome, stored) = await run(.fail(failure))
             #expect(outcome == .skipped(reason))
             #expect(stored.enrichmentOutcome == .skipped(reason))
-            #expect(stored.text == "raw voice transcript")
+            #expect(stored.text == "this is a raw voice transcript about the plan")
             #expect(stored.cleanedText == nil)
             #expect(stored.enrichmentOutcome?.displayText?.isEmpty == false)
         }
+    }
+
+    @Test("A short capture skips the model: no title or category, cleanup kept, not a failure")
+    func shortCapture() async {
+        let (outcome, stored) = await run(.fail(.unavailable), text: "buy milk")
+        #expect(outcome == .applied)
+        #expect(stored.title == nil)
+        #expect(stored.category == nil)
+        #expect(stored.cleanedText == "buy milk")
+        #expect(stored.text == "buy milk")
     }
 
     @Test("Unavailable shows the short saved-without-processing reason")
@@ -98,7 +108,7 @@ struct EnrichmentOutcomeTests {
     func failedPassKeepsConcurrentEdits() async {
         let enricher = TranscriptEnricher(backend: FakeBackend(behavior: .fail(.unavailable)))
         let store = TranscriptStore(fileURL: nil)
-        let original = Transcript(text: "raw", duration: 1, modelUsed: "m", language: "en")
+        let original = Transcript(text: "this is a raw voice transcript about the plan", duration: 1, modelUsed: "m", language: "en")
         store.add(original)
         store.update(original.withEdits(text: "edited", title: "My title", tags: nil, category: nil, cleanedText: nil))
         let outcome = await enricher.enrichAndUpdate(transcript: original, into: store, timeout: 5)
@@ -136,7 +146,7 @@ struct EnrichmentOutcomeTests {
                 )
             )
             let request = CaptureRequest(
-                source: .app, destinationID: UUID(), payloads: [.text("hello")],
+                source: .app, destinationID: UUID(), payloads: [.text("this is a longer spoken note about the plan")],
                 voxProfile: profile, voxProcessingState: .pending
             )
             return await processor.process(request)
@@ -150,6 +160,6 @@ struct EnrichmentOutcomeTests {
             Issue.record("expected text")
             return
         }
-        #expect(text == "hello")
+        #expect(text == "this is a longer spoken note about the plan")
     }
 }
