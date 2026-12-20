@@ -1,0 +1,49 @@
+# android-onboarding-folder: Android first run on the current UI. Welcome (Get started) -> Setup
+# (folder card, starter routes) -> the system folder picker -> Documents -> Allow -> Start
+# capturing -> Capture. Replaces the legacy .argent/flows/android-onboarding-folder.yaml, whose
+# "Choose Markdown Folder" first-run screen no longer exists. Also shows that a debug build
+# without the region override puts no setup-count row on Welcome and logs nothing.
+#
+# Prerequisites: a debug build of md.vox.android on a pool emulator with cleared app data
+#   (`adb -s <serial> shell pm clear md.vox.android`); English UI; DocumentsUI with a Documents
+#   folder in shared storage. The picker opens where it was last left, so the Documents step is
+#   a `when:` interstitial (it was recorded live in android-analytics-consent-opt-out).
+# Side effects: grants the app SAF access to /sdcard/Documents, completes first run and installs
+#   the starter routes. Leaves the app on Capture.
+# Selectors: test tags as resource ids (onboarding.*, capture-*) and DocumentsUI ids.
+#   No coordinate taps or raw gestures.
+version: 2
+requires:
+  platform: android
+steps:
+  - echo: Launch a clean Vox.md install. Expect the first-run Welcome page with Get
+      started and no setup-count row (debug builds don't look up the region)
+  - launch: md.vox.android
+  - await: { visible: { id: onboarding.continue }, timeout: 20000 }
+  - await: { idle: true }
+  - echo: On Welcome. Tap Get started; expect Setup with the folder card
+  - tap: { id: onboarding.continue }
+  - await: { visible: { id: onboarding.folder }, timeout: 10000 }
+  - await: { idle: true }
+  - echo: On Setup. Tap the folder card; expect Android's folder picker
+  - tap: { id: onboarding.folder }
+  - await: { visible: { id: "android:id/button1" }, timeout: 15000 }
+  - await: { idle: true }
+  - echo: The picker reopens where it was last left; open Documents if it is
+      elsewhere (the device root can't be chosen)
+  - when: { hidden: { text: Files in Documents } }
+    steps:
+      - tap: { text: Documents, within: { id: "com.google.android.documentsui:id/dir_list" } }
+  - await: { text: { in: { id: "com.google.android.documentsui:id/header_title" }, contains: Files in Documents }, timeout: 10000 }
+  - echo: Picker on Documents. Tap Use this folder; expect Android's access
+      confirmation
+  - tap: { id: "android:id/button1" }
+  - await: { visible: { id: "com.google.android.documentsui:id/alertTitle" }, timeout: 10000 }
+  - echo: Allow scoped access; expect Setup with the folder chosen (Change)
+  - tap: { id: "android:id/button1" }
+  - await: { text: { in: { id: onboarding.folder }, contains: Change }, timeout: 10000 }
+  - await: { idle: true }
+  - echo: Tap Start capturing; expect the Capture screen with Speak
+  - tap: { id: onboarding.start }
+  - await: { visible: { id: capture-speak }, timeout: 15000 }
+  - await: { idle: true }

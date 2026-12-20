@@ -74,4 +74,19 @@ class BillingOperationsTest {
         assertFalse(ready.copy(hasPendingPurchase=true).canPurchase())
         assertFalse(ready.copy(connectionPhase=BillingConnectionPhase.UNAVAILABLE).canPurchase())
     }
+
+    private val subscriber = BillingUiState(
+        connectionPhase = BillingConnectionPhase.READY,
+        entitlement = VoxEntitlement.UNLIMITED,
+        productAvailable = true,
+        hasActiveSubscription = true,
+        activeSubscriptionProductID = PlayBillingManager.WEEKLY_PRODUCT_ID,
+    )
+    @Test fun subscriberBuyingLifetimeIsToldToCancelFirst() {
+        assertTrue(subscriber.canPurchase())
+        assertTrue(subscriber.lifetimePurchaseNeedsCancelWarning(VoxPlan.LIFETIME))
+        assertFalse(subscriber.lifetimePurchaseNeedsCancelWarning(VoxPlan.YEARLY))
+        assertFalse(BillingUiState().lifetimePurchaseNeedsCancelWarning(VoxPlan.LIFETIME))
+        assertFalse(subscriber.copy(ownsLifetime = true).lifetimePurchaseNeedsCancelWarning(VoxPlan.LIFETIME))
+    }
 }

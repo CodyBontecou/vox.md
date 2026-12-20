@@ -747,6 +747,8 @@ struct ThoughtfulOnboarding: View {
     var initialPage = 0
     @State private var path: [Int] = []
     @State private var isInstallingRoutes = false
+    /// Anonymous setup counts (docs/analytics/app-milestones.md).
+    @ObservedObject private var milestones = AppMilestoneRecorder.shared
     #if os(iOS)
     @State private var vault: VoxVault?
     @State private var isPickingVault = false
@@ -778,7 +780,21 @@ struct ThoughtfulOnboarding: View {
         #if os(iOS)
         .task { if vault == nil { vault = await VoxVaultStore.current() } }
         #endif
+        .onChange(of: currentPage, initial: true) { _, page in recordStep(page) }
     }
+
+    /// `onboarding_step`: Welcome (0) or Setup (1) appeared.
+    private func recordStep(_ page: Int) {
+        milestones.recordAndFlush(.onboardingStep, page == 0 ? "welcome" : "setup")
+    }
+
+    #if os(iOS)
+    /// `setup_done`: Setup ended with Start capturing, with or without a folder.
+    private func finishSetup() {
+        milestones.recordAndFlush(.setupDone, vault == nil ? "no_folder" : "folder")
+        onFinish()
+    }
+    #endif
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -789,7 +805,7 @@ struct ThoughtfulOnboarding: View {
         #if os(iOS)
         guard !isInstallingRoutes else { return }
         guard let vault else {
-            if starterRoutes.isEmpty { onFinish() } else { isPickingVault = true }
+            if starterRoutes.isEmpty { finishSetup() } else { isPickingVault = true }
             return
         }
         isInstallingRoutes = true
@@ -800,7 +816,7 @@ struct ThoughtfulOnboarding: View {
                     StarterRoute.allCases.filter { starterRoutes.contains($0) }, in: vault
                 )
                 setupError = nil
-                onFinish()
+                finishSetup()
             } catch {
                 setupError = error.localizedDescription
             }
@@ -840,6 +856,7 @@ struct ThoughtfulOnboarding: View {
             .disabled(isInstallingRoutes)
             .accessibilityIdentifier(currentPage == 0 ? "onboarding.continue" : "onboarding.plans")
             if currentPage == 0 {
+                AppMilestonesConsentRow(recorder: milestones, onAllow: { recordStep(0) })
                 Text(verbatim: "Open source · AGPL-3.0")
                     .font(Geist.caption())
                     .foregroundStyle(Thoughtful.secondary)

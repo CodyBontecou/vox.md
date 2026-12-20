@@ -128,6 +128,9 @@ struct PaywallView: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .background(Geist.bg.ignoresSafeArea())
+            .onAppear {
+                AppMilestoneRecorder.shared.recordAndFlush(.paywallView, AppMilestoneLabels.paywallView(context))
+            }
             .safeAreaInset(edge: .bottom, spacing: 0) { footer }
             .navigationTitle("Vox.md")
             .navigationBarTitleDisplayMode(.inline)
@@ -605,6 +608,7 @@ struct PaywallView: View {
                     .accessibilityIdentifier("paywall.billingSummary")
             }
             Button {
+                AppMilestoneRecorder.shared.record(.paywallTap, AppMilestoneLabels.plan(product))
                 Task { await storeManager.purchase(product, context: context) }
             } label: {
                 HStack {
