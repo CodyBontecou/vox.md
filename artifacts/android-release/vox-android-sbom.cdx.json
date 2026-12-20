@@ -4167,12 +4167,26 @@
       "properties": [
         {
           "name": "vox.android.modules",
-          "value": "app,platform-services,wear"
+          "value": "platform-services,wear"
         }
       ],
       "purl": "pkg:maven/androidx.startup/startup-runtime@1.1.1",
       "type": "library",
       "version": "1.1.1"
+    },
+    {
+      "bom-ref": "pkg:maven/androidx.startup/startup-runtime@1.2.0",
+      "group": "androidx.startup",
+      "name": "startup-runtime",
+      "properties": [
+        {
+          "name": "vox.android.modules",
+          "value": "app"
+        }
+      ],
+      "purl": "pkg:maven/androidx.startup/startup-runtime@1.2.0",
+      "type": "library",
+      "version": "1.2.0"
     },
     {
       "bom-ref": "pkg:maven/androidx.swiperefreshlayout/swiperefreshlayout@1.0.0",
@@ -5085,7 +5099,21 @@
       "version": "18.2.3"
     },
     {
-      "bom-ref": "pkg:maven/com.squareup.okhttp3/okhttp@4.9.2",
+      "bom-ref": "pkg:maven/com.squareup.okhttp3/okhttp-android@5.5.1",
+      "group": "com.squareup.okhttp3",
+      "name": "okhttp-android",
+      "properties": [
+        {
+          "name": "vox.android.modules",
+          "value": "app"
+        }
+      ],
+      "purl": "pkg:maven/com.squareup.okhttp3/okhttp-android@5.5.1",
+      "type": "library",
+      "version": "5.5.1"
+    },
+    {
+      "bom-ref": "pkg:maven/com.squareup.okhttp3/okhttp@5.5.1",
       "group": "com.squareup.okhttp3",
       "name": "okhttp",
       "properties": [
@@ -5094,9 +5122,23 @@
           "value": "app"
         }
       ],
-      "purl": "pkg:maven/com.squareup.okhttp3/okhttp@4.9.2",
+      "purl": "pkg:maven/com.squareup.okhttp3/okhttp@5.5.1",
       "type": "library",
-      "version": "4.9.2"
+      "version": "5.5.1"
+    },
+    {
+      "bom-ref": "pkg:maven/com.squareup.okio/okio-jvm@3.18.1",
+      "group": "com.squareup.okio",
+      "name": "okio-jvm",
+      "properties": [
+        {
+          "name": "vox.android.modules",
+          "value": "app"
+        }
+      ],
+      "purl": "pkg:maven/com.squareup.okio/okio-jvm@3.18.1",
+      "type": "library",
+      "version": "3.18.1"
     },
     {
       "bom-ref": "pkg:maven/com.squareup.okio/okio-jvm@3.9.1",
@@ -5105,12 +5147,26 @@
       "properties": [
         {
           "name": "vox.android.modules",
-          "value": "app,data"
+          "value": "data"
         }
       ],
       "purl": "pkg:maven/com.squareup.okio/okio-jvm@3.9.1",
       "type": "library",
       "version": "3.9.1"
+    },
+    {
+      "bom-ref": "pkg:maven/com.squareup.okio/okio@3.18.1",
+      "group": "com.squareup.okio",
+      "name": "okio",
+      "properties": [
+        {
+          "name": "vox.android.modules",
+          "value": "app"
+        }
+      ],
+      "purl": "pkg:maven/com.squareup.okio/okio@3.18.1",
+      "type": "library",
+      "version": "3.18.1"
     },
     {
       "bom-ref": "pkg:maven/com.squareup.okio/okio@3.9.1",
@@ -5119,7 +5175,7 @@
       "properties": [
         {
           "name": "vox.android.modules",
-          "value": "app,data"
+          "value": "data"
         }
       ],
       "purl": "pkg:maven/com.squareup.okio/okio@3.9.1",
