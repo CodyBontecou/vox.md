@@ -52,10 +52,11 @@ class MlKitOnDeviceInstrumentationTest {
 
     @Test
     fun okHttpOnTheAppClasspathIsTheFixedRelease() {
-        // okhttp3.OkHttp.VERSION exists from 4.x on; ML Kit's 3.0.0 has no such class.
+        // okhttp3.OkHttp.VERSION exists from 4.x on; ML Kit's 3.0.0 has no such class. The build
+        // raises okhttp to 5.5.1.
         val version = Class.forName("okhttp3.OkHttp").getField("VERSION").get(null) as String
         val (major, minor, patch) = version.split('.').map { it.takeWhile(Char::isDigit).toInt() }
-        assertTrue("okhttp $version", major > 4 || (major == 4 && (minor > 9 || (minor == 9 && patch >= 2))))
+        assertTrue("okhttp $version", major > 5 || (major == 5 && (minor > 5 || (minor == 5 && patch >= 1))))
     }
 
     private fun renderText(text: String): ByteArray {

@@ -1,0 +1,60 @@
+# ML Kit's bundled image labeler still runs inside the app against okhttp 5.5.1 (the build's
+# security floor for com.squareup.okhttp3:okhttp, which ML Kit's image labeling pulls in): a
+# photo-only note gets on-device "Image may contain: ..." text as its embed alias. A linkage
+# problem (NoSuchMethodError, NoClassDefFoundError) between ML Kit and okhttp 5 would leave the
+# alias as the file name instead. The exact version (okhttp3.OkHttp.VERSION starts with 5.) is
+# asserted by MlKitOnDeviceInstrumentationTest; this test covers the real capture path.
+#
+# Contract:
+#  - Setup (debug-only link): starter Inbox route, a notes folder inside the app's own container,
+#    and a draft holding only the bundled sunflower photo. No onboarding, picker or gallery.
+#  - New writes the note; Reopen shows its Markdown containing "Image may contain:".
+#  - New closes it and returns to a blank Inbox note.
+#
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI. The labeler
+#   ships in the APK, so an emulator works. Setup uses md.vox.android://debug-e2e-seed?scenario=
+#   image-only-capture (app/src/debug/AndroidManifest.xml, DebugE2ESeedActivity), because
+#   `launch:` cannot pass intent extras.
+# Side effects: the app's own debug container gets sample notes and attachments; the draft is
+#   replaced by the photo; the last step leaves a blank Inbox note.
+version: 2
+requires:
+  platform: android
+steps:
+  - echo: Restart Vox.md; a fresh install shows first-run onboarding, which the seed link replaces
+  - launch: md.vox.android
+  - echo: "Setup, not navigation: the debug-only seed link readies Inbox, the notes folder and the
+      photo-only draft (Android launch: cannot pass intent extras). Expect the composer on Inbox
+      with the sunflower staged"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=image-only-capture
+  - await: { visible: { id: capture-editor }, timeout: 45000 }
+  - await: { idle: true, timeout: 15000 }
+  - echo: Wait on the seed's results, not on the route pill (the header shows a Files back button
+      instead of pills in some layouts); the Inbox note path proves the starter Inbox route is active
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 45000 }
+  - await: { visible: { text: Remove }, timeout: 45000 }
+  - echo: Photo-only draft on Inbox (Clean processing on, Image Alt Text off); tap New to write
+      it; expect the release toast with Reopen
+  - tap: { id: live-note-new }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: live-note-reopen
+      timeoutMs: 20000
+  - echo: Note written and closed; Reopen it; expect its Markdown to carry the on-device
+      description (Image may contain ...) as the embed alias, not the filename
+  - tap: { id: live-note-reopen }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture-editor
+      expectedText: "Image may contain:"
+      timeoutMs: 15000
+  - echo: Description written; close the note with New so the next run starts from a blank Inbox
+      note
+  - tap: { id: live-note-new }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 10000 }
