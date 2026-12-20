@@ -122,7 +122,7 @@ jobs:
             >"$RUNNER_TEMP/phone-upload-intent.json"
 
       - name: Retain release intent evidence
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vox-android-phone-upload-intent-${{ needs.resolve.outputs.version }}-${{ needs.resolve.outputs.release_sha }}
           path: ${{ runner.temp }}/phone-upload-intent.json
@@ -193,7 +193,7 @@ jobs:
         run: rm -f "${{ steps.keystore.outputs.path }}"
 
       - name: Transfer only the exact signed artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vox-android-phone-signed-aab-${{ needs.resolve.outputs.version }}-${{ needs.resolve.outputs.release_sha }}
           path: apps/android/app/build/outputs/bundle/release/app-release.aab
@@ -202,7 +202,7 @@ jobs:
           compression-level: 0
 
       - name: Transfer only the exact signed Wear artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vox-android-wear-signed-aab-${{ needs.resolve.outputs.version }}-${{ needs.resolve.outputs.release_sha }}
           path: apps/android/wear/build/outputs/bundle/release/wear-release.aab
@@ -284,7 +284,7 @@ jobs:
         run: ./apps/android/scripts/upload-google-play-phone-release.sh
 
       - name: Retain verified phone upload receipt
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vox-android-phone-upload-result-${{ needs.resolve.outputs.version }}-${{ needs.resolve.outputs.release_sha }}-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/phone-upload-receipt.json
@@ -375,7 +375,7 @@ jobs:
         run: ./apps/android/scripts/upload-google-play-phone-release.sh
 
       - name: Retain verified Wear upload receipt
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vox-android-wear-upload-result-${{ needs.resolve.outputs.version }}-${{ needs.resolve.outputs.release_sha }}-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/wear-upload-receipt.json
