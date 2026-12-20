@@ -597,14 +597,23 @@ final class HardPaywallStoreKitTests: XCTestCase {
         #endif
     }
 
-    /// StoreKit publishes a new lifetime entitlement asynchronously, so one sync
-    /// right after a purchase can miss it; sync until it shows up (as above for expiry).
-    private func syncUntilOwnsLifetime(_ store: StoreManager) async throws {
+    /// StoreKit publishes new entitlements asynchronously, so one sync right after a
+    /// purchase can miss them; sync until the condition holds (as above for expiry).
+    private func syncUntil(_ store: StoreManager, _ condition: () -> Bool) async throws {
         for _ in 0..<50 {
             await store.syncCurrentEntitlements()
-            if store.ownsLifetime { return }
+            if condition() { return }
             try await Task.sleep(for: .milliseconds(100))
         }
+    }
+
+    private func syncUntilOwnsLifetime(_ store: StoreManager) async throws {
+        try await syncUntil(store) { store.ownsLifetime }
+    }
+
+    /// Both the subscription and Lifetime are visible: the state the cancel flow is due in.
+    private func syncUntilLifetimeAndRenewing(_ store: StoreManager) async throws {
+        try await syncUntil(store) { store.ownsLifetime && store.renewingSubscription != nil }
     }
 
     // MARK: - Lifetime buyers must cancel their subscription (#519)
@@ -616,7 +625,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
         let store = StoreManager(usageTracker: tracker)
         await store.loadProducts()
         try await session.buyProduct(identifier: VoxboardPurchaseProduct.individualYearly.rawValue)
-        await store.syncCurrentEntitlements()
+        try await syncUntil(store) { store.renewingSubscription != nil }
         XCTAssertNotNil(store.renewingSubscription)
         XCTAssertFalse(store.ownsLifetime)
         XCTAssertTrue(store.warnsAboutSubscription(buying: .individual))
@@ -626,10 +635,13 @@ final class HardPaywallStoreKitTests: XCTestCase {
         // Purchase confirmation needs UI that the host can't answer here, so
         // buy through the session, then sync as the purchase flow does.
         try await session.buyProduct(identifier: VoxboardPurchaseProduct.individual.rawValue)
-        try await syncUntilOwnsLifetime(store)
+        try await syncUntilLifetimeAndRenewing(store)
         XCTAssertTrue(store.ownsLifetime)
         XCTAssertNotNil(store.renewingSubscription, "The subscription keeps renewing, so the cancel flow is due")
         XCTAssertFalse(store.warnsAboutSubscription(buying: .individualWeekly))
+        // The purchase path ends in the same `offerCancelFlowIfNeeded()` that Restore calls.
+        await store.restorePurchases()
+        XCTAssertTrue(store.requestsSubscriptionCancelFlow, "Lifetime with a renewing subscription must request Apple's cancel flow")
     }
 
     func testRestoreWithLifetimeAndRenewingSubscriptionOffersCancelFlow() async throws {
@@ -638,6 +650,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
         let store = StoreManager(usageTracker: makeTracker())
         try await session.buyProduct(identifier: VoxboardPurchaseProduct.individualWeekly.rawValue)
         try await session.buyProduct(identifier: VoxboardPurchaseProduct.individual.rawValue)
+        try await syncUntilLifetimeAndRenewing(store)
         await store.restorePurchases()
         XCTAssertTrue(store.requestsSubscriptionCancelFlow)
     }
@@ -652,7 +665,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
         store.lifetimeCancelNoticeStore = LifetimeCancelNoticeStore(defaults: defaults)
         try await session.buyProduct(identifier: VoxboardPurchaseProduct.individualYearly.rawValue)
         try await session.buyProduct(identifier: VoxboardPurchaseProduct.individual.rawValue)
-        try await syncUntilOwnsLifetime(store)
+        try await syncUntilLifetimeAndRenewing(store)
         store.evaluateLifetimeCancelNotice()
         XCTAssertTrue(store.showsLifetimeCancelNotice)
         store.dismissLifetimeCancelNotice()
