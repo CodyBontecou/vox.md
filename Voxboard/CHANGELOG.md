@@ -31,6 +31,11 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 ### Changed
 - Spatial Audio recordings saved as audio-only files now get the same in-note player.
 - The in-note player replaces the separate Play button in the capture bar, so there's one place to listen.
+- Apple Intelligence no longer makes up titles or tags for very short captures, so a quick note stays exactly as you said it.
+
+### Fixed
+- On Android, buying Lifetime while subscribed now warns you first, then shows a button that takes you to Google Play to cancel the subscription.
+- Adding entries to the top of a note in Clean Prose mode no longer puts an extra blank line after each one.
 
 ## [3.0.6] - 2026-12-11
 
