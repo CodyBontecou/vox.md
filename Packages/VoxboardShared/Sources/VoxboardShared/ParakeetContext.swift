@@ -89,7 +89,7 @@ public final class ParakeetContext: @unchecked Sendable {
             }
 
             let manager = AsrManager()
-            try await manager.initialize(models: models)
+            try await manager.loadModels(models)
 
             let elapsed = CFAbsoluteTimeGetCurrent() - startTime
             log.log("[ParakeetContext] ✅ Loaded in \(String(format: "%.2f", elapsed))s")
@@ -226,7 +226,8 @@ public final class ParakeetContext: @unchecked Sendable {
         }
 
         do {
-            let result = try await manager.transcribe(audioURL, source: .microphone)
+            var decoderState = try TdtDecoderState()
+            let result = try await manager.transcribe(audioURL, decoderState: &decoderState)
             await drainProgressObserver()
             let elapsed = CFAbsoluteTimeGetCurrent() - startTime
             let text = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
