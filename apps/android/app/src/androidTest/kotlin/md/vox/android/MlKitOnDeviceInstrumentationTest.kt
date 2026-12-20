@@ -18,7 +18,7 @@ import org.junit.runner.RunWith
 /**
  * Runs the bundled ML Kit models through the production wrappers inside the app process.
  *
- * ML Kit's image labeling pulls in okhttp, which the build raises to a fixed 4.x release (#225).
+ * ML Kit's image labeling pulls in okhttp, which the build raises to a fixed 5.x release (#225).
  * A linkage problem between ML Kit and that okhttp would fail here, on device, rather than in
  * a user's capture.
  */
