@@ -45,6 +45,11 @@ steps:
   - tap: { id: capture-activity }
   - await: { visible: { id: activity-library }, timeout: 10000 }
   - await: { visible: { text: Capture saved }, timeout: 10000 }
-  - echo: Back to Capture, then open Settings; expect the Unlimited card
+  - echo: Restart onto Capture, then open Settings; expect the Unlimited card
+  - launch: md.vox.android
+  - await: { visible: { id: live-note-path }, timeout: 30000 }
+  - await: { idle: true }
+  - tap: { text: Done }
+  - await: { visible: { id: capture-settings } }
   - tap: { id: capture-settings }
   - await: { visible: { id: settings-unlimited }, timeout: 10000 }
