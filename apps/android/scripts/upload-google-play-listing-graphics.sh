@@ -138,10 +138,30 @@ for type in "${changed[@]}"; do
   done < <(files_for "$type")
 done
 
-call POST "$api/edits/$edit_id:validate" -H 'Content-Type: application/json' -d '' >/dev/null
+# Play refuses plain validation while the app has rejected or waiting changes ("set
+# changesNotSentForReview to true", a parameter only :commit accepts). On that refusal the commit below,
+# which Play checks too, decides.
+validate_http=$(curl -sS --max-time 120 -X POST "${auth[@]}" -H 'Content-Type: application/json' -d '' \
+  "$api/edits/$edit_id:validate" -o "$work/validate.json" -w '%{http_code}') || true
+if [[ ! "$validate_http" =~ ^2 ]] && ! jq -e '(.error.message // "") | contains("query parameter changesNotSentForReview")' "$work/validate.json" >/dev/null 2>&1; then
+  fail "POST /edits/$edit_id:validate → HTTP $validate_http: $(jq -r '.error.message // .' "$work/validate.json" 2>/dev/null | head -c 500)"
+fi
 # Never cancel or disturb a submission that is already in review; fail visibly instead and retry
 # later with the Android Play Listing workflow.
-call POST "$api/edits/$edit_id:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW" \
-  -H 'Content-Type: application/json' -d '' >/dev/null
+# While the app has changes Google rejected, or changes waiting in Publishing overview, Play refuses a
+# commit that would send for review on its own and says to set changesNotSentForReview=true. That 400
+# committed nothing, so commit again once that way; the change then waits in Publishing overview.
+commit_http=$(curl -sS --max-time 120 -X POST "${auth[@]}" -H 'Content-Type: application/json' -d '' \
+  "$api/edits/$edit_id:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW" -o "$work/commit.json" -w '%{http_code}') || true
+if [[ "$commit_http" == 400 ]] && jq -e '(.error.message // "") | contains("query parameter changesNotSentForReview")' "$work/commit.json" >/dev/null 2>&1; then
+  echo "::warning::Play can't send the listing graphics for review automatically; committing them as not sent for review. Send them from Play Console > Publishing overview."
+  call POST "$api/edits/$edit_id:commit?changesNotSentForReview=true&changesInReviewBehavior=ERROR_IF_IN_REVIEW" \
+    -H 'Content-Type: application/json' -d '' >/dev/null
+  if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+    printf '> [!WARNING]\n> Listing graphics were committed to Play but **not sent for review**: send them from Play Console > Publishing overview.\n\n' >>"$GITHUB_STEP_SUMMARY"
+  fi
+elif [[ ! "$commit_http" =~ ^2 ]]; then
+  fail "POST /edits/$edit_id:commit → HTTP $commit_http: $(jq -r '.error.message // .' "$work/commit.json" 2>/dev/null | head -c 500)"
+fi
 committed=true
 printf 'Committed. Replaced %s for %s (%s).\n' "${changed[*]}" "$package" "$locale"

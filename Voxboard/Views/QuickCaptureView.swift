@@ -1381,6 +1381,7 @@ struct QuickCaptureView: View {
                     guard receipt != nil else { return }
                     if !hasSavedFirstNote {
                         hasSavedFirstNote = true
+                        AppMilestoneRecorder.shared.recordAndFlush(.firstCapture)
                         if !setupChoseFolder {
                             firstNoteReceipt = receipt
                             dismissComposer()
@@ -1645,6 +1646,15 @@ struct QuickCaptureView: View {
                 .sheet(isPresented: $showsWatchRecordingQueue) {
                     WatchRecordingQueueView(pipeline: watchRecordingPipeline)
                 }
+                #if DEBUG
+                .task {
+                    // `-VoxDebugSeedWatchEnrichmentSkipped`: seed a delivered Watch
+                    // recording whose enrichment was skipped and open the queue.
+                    guard ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedWatchEnrichmentSkipped") else { return }
+                    watchRecordingPipeline.debugSeedDeliveredWithSkippedEnrichment()
+                    showsWatchRecordingQueue = true
+                }
+                #endif
                 .sheet(isPresented: $showsRoutePicker, onDismiss: reloadFlows) {
                     CaptureRoutePickerView(viewModel: viewModel)
                 }
@@ -1718,6 +1728,7 @@ struct QuickCaptureView: View {
                 }
                 .sheet(isPresented: $showsScanner) {
                     CaptureDocumentScanner(
+                        jpegQuality: DocumentScanOptions.load().jpegQuality,
                         onScan: { pages in
                             showsScanner = false
                             Task {
@@ -4581,7 +4592,10 @@ struct QuickCaptureView: View {
         isProcessingMedia = true
         defer { isProcessingMedia = false }
         do {
-            let scan = try await DocumentScanProcessor.process(pageImages: pages)
+            let scan = try await DocumentScanProcessor.process(
+                pageImages: pages,
+                options: DocumentScanOptions.load()
+            )
             await viewModel.stageScan(
                 pageImages: scan.pageImages,
                 pdfData: scan.pdfData,

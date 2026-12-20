@@ -79,6 +79,8 @@ public struct PortableRoutePolicy: Codable, Equatable, Sendable {
     public var generateImageAltText: Bool
     public var captureProcessingScope: CapturePresetProcessingScope
     public var capturePrompt: String
+    /// Nil (absent) lets the receiving device pick from the route's destination.
+    public var writesGeneratedMetadata: Bool?
     public var audioSaveMode: CapturePresetAudioSaveMode
     public var audioFilenameTemplate: String
     public var attachmentsFolderName: String
@@ -103,6 +105,7 @@ public struct PortableRoutePolicy: Codable, Equatable, Sendable {
         generateImageAltText = preset.generateImageAltText
         captureProcessingScope = preset.captureProcessingScope
         capturePrompt = preset.capturePrompt
+        writesGeneratedMetadata = preset.writesGeneratedMetadataSetting
         audioSaveMode = preset.audioSaveMode
         audioFilenameTemplate = preset.audioFilenameTemplate
         attachmentsFolderName = preset.attachmentsFolderName
@@ -144,7 +147,8 @@ public struct PortableRoutePolicy: Codable, Equatable, Sendable {
             audioFilenameTemplate: audioFilenameTemplate,
             attachmentsFolderName: attachmentsFolderName,
             transcriptionEnabled: transcriptionEnabled,
-            recordingQuality: recordingQuality
+            recordingQuality: recordingQuality,
+            writesGeneratedMetadata: writesGeneratedMetadata
         )
     }
 
@@ -166,6 +170,7 @@ public struct PortableRoutePolicy: Codable, Equatable, Sendable {
         preset.generateImageAltText = imported.generateImageAltText
         preset.captureProcessingScope = imported.captureProcessingScope
         preset.capturePrompt = imported.capturePrompt
+        preset.writesGeneratedMetadataSetting = imported.writesGeneratedMetadataSetting
         preset.audioSaveMode = imported.audioSaveMode
         preset.audioFilenameTemplate = imported.audioFilenameTemplate
         preset.attachmentsFolderName = imported.attachmentsFolderName
@@ -307,7 +312,7 @@ public enum PortableRouteCodec {
         "includeTranscriptInBody", "metadataScope", "postProcessingMode",
         "customPostProcessingInstruction", "speakerDiarizationEnabled",
         "captureProcessingEnabled", "generateImageAltText", "captureProcessingScope",
-        "capturePrompt", "audioSaveMode", "audioFilenameTemplate", "attachmentsFolderName",
+        "capturePrompt", "writesGeneratedMetadata", "audioSaveMode", "audioFilenameTemplate", "attachmentsFolderName",
         "transcriptionEnabled", "recordingQuality", "yamlProperties", "embedAudioInMarkdown",
         "audioEmbedPlacement",
     ]
