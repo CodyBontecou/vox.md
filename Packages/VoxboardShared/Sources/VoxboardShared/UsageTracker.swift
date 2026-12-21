@@ -10,7 +10,6 @@ public final class UsageTracker {
 
     // MARK: - Constants
 
-    // The trial is provided by StoreKit, not a device-local free allowance.
     #if DEBUG
     /// `-VoxScreenshotUnlocked` (DEBUG only): see `accessLevel`.
     static let debugScreenshotUnlocked = ProcessInfo.processInfo.arguments.contains("-VoxScreenshotUnlocked")
@@ -48,8 +47,14 @@ public final class UsageTracker {
     /// ignoring beta-build and DEBUG unlocks.
     public var hasEntitledUnlimitedAccess: Bool { entitledAccessLevel.hasUnlimitedAccess }
 
+    /// Transcription minutes are no longer metered on their own: a voice note
+    /// counts as one of the free notes below.
     public static let freeMinutesLimit: Double = 0
-    public static let freeCaptureLimit: Int = 0
+    /// Free notes (voice, typed or shared, from the app) before a plan is
+    /// needed, for an install that never had paid access. The paid trial is
+    /// StoreKit's; this only lets someone save real notes before they see it.
+    /// `CaptureDeliveryUsageStore` is the authoritative count.
+    public static let freeCaptureLimit: Int = 3
     private static let usageSecondsKey = "totalTranscriptionSeconds"
     private static let usageReceiptBaselineKey = "transcriptionUsageReceiptBaselineV1"
     private static let usageReceiptsKey = "transcriptionUsageReceiptsV1"
@@ -134,14 +139,29 @@ public final class UsageTracker {
     public var minutesRemaining: Double { secondsRemaining / 60.0 }
     public var capturesRemaining: Int { max(0, Self.freeCaptureLimit - successfulCapturesUsed) }
 
-    /// Core transcription requires a verified purchase or subscription trial.
-    public var isAtLimit: Bool {
-        !hasUnlocked
+    /// The free notes are for installs that never had paid access. Once a
+    /// trial, subscription or purchase existed (even ended), the app is paid
+    /// or read-only, never back on free notes.
+    public var isEligibleForFreeNotes: Bool {
+        !hasUnlocked && !hasHadUnlimitedAccess
     }
 
-    /// Capture requires the same paid access as transcription.
+    /// Free notes this install can still save; 0 when it has (or had) paid access.
+    public var freeNotesRemaining: Int {
+        isEligibleForFreeNotes ? capturesRemaining : 0
+    }
+
+    public var hasFreeNotesRemaining: Bool { freeNotesRemaining > 0 }
+
+    /// Recording and transcribing in the app need paid access or a free note.
+    /// The keyboard and the Watch stay paid-only (`hasUnlocked`).
+    public var isAtLimit: Bool {
+        !hasUnlocked && !hasFreeNotesRemaining
+    }
+
+    /// Capture needs the same access as recording in the app.
     public var isCaptureAtLimit: Bool {
-        !hasUnlocked
+        !hasUnlocked && !hasFreeNotesRemaining
     }
 
     /// 0…1 fraction of free transcription consumed.
@@ -149,7 +169,7 @@ public final class UsageTracker {
         Self.freeMinutesLimit > 0 ? min(1.0, totalSecondsUsed / (Self.freeMinutesLimit * 60)) : 1
     }
 
-    /// 0…1 fraction of free Capture deliveries consumed.
+    /// 0…1 fraction of the free notes used.
     public var captureFractionUsed: Double {
         Self.freeCaptureLimit > 0 ? min(1.0, Double(successfulCapturesUsed) / Double(Self.freeCaptureLimit)) : 1
     }
@@ -361,6 +381,13 @@ public final class UsageTracker {
         if debugScreenshotUnlocked { return false }
         #endif
         return isAtLimit(defaults: AppConstants.sharedDefaults, readsBetaBuildMirror: isAppExtension)
+    }
+
+    /// Cheap check for `CaptureDeliveryUsageStore`: true while this install
+    /// never had paid access, so its captures (voice included) count against
+    /// the free notes. Ended trials and subscriptions get no free notes.
+    public static var staticIsEligibleForFreeNotes: Bool {
+        !(AppConstants.sharedDefaults?.bool(forKey: hasHadUnlimitedAccessKey) ?? false)
     }
 
     static func isAtLimit(defaults: UserDefaults?, readsBetaBuildMirror: Bool) -> Bool {

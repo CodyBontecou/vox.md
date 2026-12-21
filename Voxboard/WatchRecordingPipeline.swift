@@ -238,8 +238,8 @@ final class WatchRecordingPipeline {
         // copies, audio-only captures and delivery-only retries are new
         // Capture deliveries or queued retries too (docs/launch/hard-paywall).
         // Items stay queued with a "choose a plan" status and resume once
-        // access returns.
-        if usageTracker.isAtLimit {
+        // access returns. The Watch is paid-only: free notes are for the app.
+        if !usageTracker.hasUnlocked {
             incomingLease?.end(.noProcessableWork)
             markQueuedItemsWaitingForUnlock()
             return
@@ -469,7 +469,7 @@ final class WatchRecordingPipeline {
             let processableItems = items.filter {
                 $0.phase == .queued && (!recorderIsBusy || canRunWhileRecorderIsBusy($0))
             }
-            if usageTracker.isAtLimit {
+            if !usageTracker.hasUnlocked {
                 markQueuedItemsWaitingForUnlock()
                 return
             }
