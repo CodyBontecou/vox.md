@@ -93,6 +93,7 @@ struct QuickCaptureView: View {
     @Environment(StoreManager.self) private var storeManager
     @Environment(WatchRecordingPipeline.self) private var watchRecordingPipeline
     @Environment(\.defersCaptureInputFocusForReleaseNotes) private var defersCaptureInputFocusForReleaseNotes
+    @Environment(\.releaseNotesArePresented) private var releaseNotesArePresented
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.requestReview) private var requestReview
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -160,6 +161,11 @@ struct QuickCaptureView: View {
     @State private var firstNoteDocument: FirstNoteDocument?
     @AppStorage(CapturePreferenceKeys.firstNoteSaved, store: AppConstants.sharedDefaults)
     private var hasSavedFirstNote = false
+    /// The plans are offered once, right after the first free note is saved.
+    @AppStorage("vox.freeNotesOfferShown.v1", store: AppConstants.sharedDefaults)
+    private var hasOfferedPlansAfterFreeNote = false
+    /// Waiting to offer the plans until nothing else (What's New) covers the screen.
+    @State private var freeNoteOfferPending = false
     @State private var setupChoseFolder = false
     @State private var keyboardLaunchPhase: KeyboardLaunchPhase?
     @State private var keyboardReturnGuidance: KeyboardReturnGuidance?
@@ -1389,6 +1395,10 @@ struct QuickCaptureView: View {
                     }
                     usageTracker.reload()
                     Task { await presentSentToast(for: receipt) }
+                    offerPlansAfterFirstFreeNote()
+                }
+                .onChange(of: releaseNotesArePresented) { _, presented in
+                    if !presented { presentPendingFreeNoteOffer() }
                 }
                 .onChange(of: selectedPhotos) { _, items in
                     guard !items.isEmpty else { return }
@@ -2388,7 +2398,7 @@ struct QuickCaptureView: View {
                             Rectangle().fill(Geist.Palette.gray200).frame(height: 2)
                             Rectangle()
                                 .fill(usageTracker.isAtLimit ? Geist.error : Geist.text)
-                                .frame(width: geometry.size.width * usageTracker.fractionUsed, height: 2)
+                                .frame(width: geometry.size.width * usageTracker.captureFractionUsed, height: 2)
                         }
                     }
                     .frame(height: 2)
@@ -2535,7 +2545,10 @@ struct QuickCaptureView: View {
     }
 
     private var recordingUsageLabel: String {
-        usageTracker.isAtLimit
+        let left = usageTracker.freeNotesRemaining
+        if left == 1 { return String(localized: "1 free note left") }
+        if left > 1 { return String(localized: "\(left) free notes left") }
+        return usageTracker.isAtLimit
             ? String(localized: "Limit reached · Unlock")
             : String(localized: "Choose a plan")
     }
@@ -3144,7 +3157,7 @@ struct QuickCaptureView: View {
     }
 
     private func saveFirstNoteFolder(_ url: URL) async {
-        guard usageTracker.hasUnlocked, viewModel.selectedDestination == nil,
+        guard !usageTracker.isCaptureAtLimit, viewModel.selectedDestination == nil,
               !isSavingFirstNoteFolder else { return }
         isSavingFirstNoteFolder = true
         defer { isSavingFirstNoteFolder = false }
@@ -5198,6 +5211,31 @@ struct QuickCaptureView: View {
     private func presentPaywall(context: PaywallContext) {
         paywallContext = context
         showsPaywall = true
+    }
+
+    /// After the first free note lands, offer the plans once (closable): the
+    /// offer follows a note that already worked, as Health.md's first export
+    /// and Whereday's first place do. The last free note gates the app instead.
+    private func offerPlansAfterFirstFreeNote() {
+        guard usageTracker.isEligibleForFreeNotes, usageTracker.hasFreeNotesRemaining,
+              usageTracker.successfulCapturesUsed > 0, !hasOfferedPlansAfterFreeNote else { return }
+        freeNoteOfferPending = true
+        presentPendingFreeNoteOffer()
+    }
+
+    /// Shows the pending offer once What's New is gone. It counts as offered only
+    /// when it is presented: a note saved behind What's New still gets it.
+    private func presentPendingFreeNoteOffer() {
+        guard freeNoteOfferPending, !releaseNotesArePresented else { return }
+        Task { @MainActor in
+            // Let the "Sent" confirmation (or the What's New dismissal) finish first.
+            try? await Task.sleep(for: .seconds(1.2))
+            guard freeNoteOfferPending, !releaseNotesArePresented, !showsPaywall,
+                  !hasOfferedPlansAfterFreeNote else { return }
+            freeNoteOfferPending = false
+            hasOfferedPlansAfterFreeNote = true
+            presentPaywall(context: .onboarding)
+        }
     }
 
     private func handleCaptureNeedsUnlock(_ needsUnlock: Bool) {

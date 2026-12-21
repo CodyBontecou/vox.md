@@ -1,5 +1,6 @@
 import XCTest
 @testable import VoxboardShared
+import VoxboardCaptureCore
 
 final class TranscriptPropertyMappingTests: XCTestCase {
     private func transcript(_ text: String) -> Transcript {
@@ -90,7 +91,7 @@ final class TranscriptPropertyMappingTests: XCTestCase {
         preset.includeTranscriptInBody = false
         preset.staticFrontmatter = ["note": "static placeholder"]
         let text = "Task: \"review\"\nNext line"
-        _ = try await TranscriptCaptureDestinationExporter().export(transcript: transcript(text), flow: preset, destination: destination, destinationRootURL: root, stagingDirectoryURL: root.appendingPathComponent("staging"), audioSourceURL: nil, locationOutcome: nil)
+        _ = try await TranscriptCaptureDestinationExporter(pipeline: CapturePipeline()).export(transcript: transcript(text), flow: preset, destination: destination, destinationRootURL: root, stagingDirectoryURL: root.appendingPathComponent("staging"), audioSourceURL: nil, locationOutcome: nil)
         let result = try String(contentsOf: note, encoding: .utf8)
         XCTAssertTrue(result.contains("note: \(TranscriptPropertyMapping.yamlString(text))"))
         XCTAssertFalse(result.contains("old description"))
