@@ -15,6 +15,11 @@ the PNGs.
 
 File names sort in listing order.
 
+Every other Play listing language has its own set under `locales/<locale>/`
+(`feature-graphic-1024x500.png` and `screenshots/{phone,tablet-7,tablet-10}/`, same names and sizes).
+They are the same artboards with translated copy and translated app screens; the icon is shared with en-US.
+`../canvas-render/` holds the translation catalogs and scripts that produce them.
+
 The app icon is the black V-waveform (six white bars in a V with an orange
 dot). Its 1024px render is the canonical
 `Voxboard/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png`; every iOS,
@@ -36,7 +41,8 @@ GitHub Actions owns uploads; there is no local Play key. Both paths run
   It defaults to a dry run that lists which image sets differ; untick
   `dry_run` to commit.
 
-The sync compares each set (icon, feature graphic, phone, 7-inch, 10-inch) with
-what Play serves by SHA-256 and order, replaces only the sets that differ, and
+Both run with `PLAY_LISTING_LOCALE=all`: one edit covers en-US and every
+`locales/` folder. The sync compares each set (icon, feature graphic, phone,
+7-inch, 10-inch) per language with what Play serves by SHA-256 and order, replaces only the sets that differ, and
 commits nothing when everything matches. It refuses to commit while a submission
 is in review rather than cancel it; re-run the workflow once review finishes.

@@ -68,7 +68,8 @@ jobs:
 
       - name: Sync listing graphics
         env:
-          CONFIRM_PLAY_LISTING_GRAPHICS: md.vox.android:en-US
+          PLAY_LISTING_LOCALE: all
+          CONFIRM_PLAY_LISTING_GRAPHICS: md.vox.android:all
           PLAY_LISTING_DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
           PLAY_ACCESS_TOKEN: ${{ steps.play-auth.outputs.access_token }}
           PLAY_CONSOLE_KEY_PATH: ${{ env.PLAY_CONSOLE_KEY_PATH }}
