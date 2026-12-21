@@ -1980,6 +1980,14 @@ final class PersistentRecorder {
         return max(currentIndex - preRollSamples, earliestAvailableIndex)
     }
 
+    /// Recordings that free notes don't cover: anything not started in the app.
+    nonisolated static func requiresPaidAccess(origin: RecordingCommand.Origin?) -> Bool {
+        switch origin {
+        case .inAppDraft, .inAppImmediate, .quickRecord, .liveActivity: false
+        case .keyboardExtension, .watch, nil: true
+        }
+    }
+
     private func handleStartSegment(_ command: RecordingCommand, includesPreRoll: Bool = true) {
         guard isListening else {
             log.log("[PersistentRecorder] ❌ startSegment but not listening")
@@ -1994,8 +2002,10 @@ final class PersistentRecorder {
             )
             return
         }
-        // Paywall check — recording requires paid access.
-        if usageTracker.isAtLimit {
+        // Paywall check. Free notes are for recordings started in the app
+        // (Speak, widgets, Quick Record); keyboard dictation, the Watch and
+        // legacy commands without an origin need paid access.
+        if Self.requiresPaidAccess(origin: command.origin) ? !usageTracker.hasUnlocked : usageTracker.isAtLimit {
             log.log("[PersistentRecorder] 🔒 Free limit reached — blocking segment")
             writeErrorResponse(
                 requestId: command.requestId,
