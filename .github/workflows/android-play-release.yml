@@ -425,7 +425,7 @@ jobs:
     needs: [resolve, upload, upload-wear]
     if: ${{ !cancelled() && needs.upload.result == 'success' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 45  # a first sync of all 23 languages uploads ~300 images (~15 min)
     environment: google-play
     permissions:
       contents: read
