@@ -2,6 +2,7 @@ package md.vox.android
 
 import android.app.Activity
 import android.os.Bundle
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import java.nio.charset.StandardCharsets
@@ -53,9 +54,12 @@ class DebugCoreProbeActivity : Activity() {
 
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 96, 48, 48)
+            setPadding(48, 48, 48, 48)
         }
         lines.forEach { line -> column.addView(TextView(this).apply { text = line; textSize = 16f }) }
-        setContentView(column)
+        // Android 15 draws apps edge-to-edge; keep the lines clear of the status bar and taskbar.
+        val root = FrameLayout(this).apply { fitsSystemWindows = true }
+        root.addView(column)
+        setContentView(root)
     }
 }
