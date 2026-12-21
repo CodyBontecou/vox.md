@@ -23,6 +23,10 @@ Protected names include `Vox.md`, `Apple Intelligence`, `Apple Speech`,
 `Markdown`, `App Store`, `Apple Watch`, `iPhone`, `iPad`, `iOS`, `watchOS`,
 `macOS`, `Android`, `Google Play`, `Wear OS`, `M4A`, `WAV`, `TXT`, `JSON`, `YAML`, `SF Symbols`, and `ZenQuotes`.
 
+Per-language terminology (register, core terms, formatting conventions) is in
+`localization-terms/<lang>.md`. In December 2026 all 22 languages were reviewed string by string against those
+sheets and the machine drafts were rewritten where wrong; see `scripts/localization/review/README.md`.
+
 The runtime draft uses Meta M2M100 1.2B (`facebook/m2m100_1.2B`) under the
 MIT license. Machine translation is a completeness baseline. Evaluate it for
 source fidelity, terminology, locale conventions, token preservation, and UI
