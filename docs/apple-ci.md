@@ -62,7 +62,7 @@ owners' home folders, is the second line of defence if a run gets through.
 All Apple CI jobs ask for Xcode 27.3 and fall back to 27.2
 (`scripts/ci/select-xcode.sh 27.3 27.2`; the first installed version wins). The mini
 has 27.3 since it updated itself on 2026-12-15; the hosted `xcode-27` image may still
-have only 27.2. The script sets `DEVELOPER_DIR`, so no `sudo` is needed on the mini.
+have only 27.2, or 27.3 without its simulators (see below). The script sets `DEVELOPER_DIR`, so no `sudo` is needed on the mini.
 After an Xcode update the mini also needs `sudo xcodebuild -runFirstLaunch` once, or
 simulators can't be created.
 
@@ -77,6 +77,15 @@ availability is read from `simctl` JSON rather than from the first phone in its
 human-readable listing. The shared selector from PR #36 records the SDK, runtime
 version and device UDID, and fails rather than silently falling back to an older
 runtime or a newer beta. A missing runtime must be installed on the runner.
+On hosted runners `scripts/ci/ensure-sim-runtime.sh` does that before the
+simulator is picked: GitHub's images can ship an Xcode without its runtimes (on
+2026-12-20 `xcode-27` had Xcode 27.3 but only the 27.0–27.2 simulators, so every
+hosted run failed). It downloads the matching iOS or watchOS runtime with
+`xcodebuild -downloadPlatform`, adds a device if the runtime has none, and
+reports the download time as a notice on the run. On the mini it only checks and
+fails with a pointer, since installing a runtime there is an admin task.
+To exercise the hosted path from a same-repository branch, run the workflow
+manually with `runner: hosted`.
 See [the shared policy and diagnostic investigation](issue-22-ci-allocator-investigation.md).
 
 Run the selector and its portable regression tests with:

@@ -5,6 +5,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Where the mini-eligible macOS jobs run (auto = the mini when online)
+        type: choice
+        options: [auto, hosted]
+        default: auto
 
 permissions:
   contents: read
@@ -40,6 +46,7 @@ jobs:
           RUNNER_TOKEN: ${{ secrets.VOX_CI_RUNNER_TOKEN }}
           SAME_REPO: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
           ACTOR: ${{ github.actor }}
+          FORCE: ${{ inputs.runner || 'auto' }}
         run: |
           set -uo pipefail
           hosted='"xcode-27"'
@@ -50,6 +57,7 @@ jobs:
             echo "mini-eligible macOS jobs run on: $2 ($3)"
             exit 0
           }
+          [ "$FORCE" = hosted ] && pick "$hosted" hosted "hosted chosen in workflow_dispatch"
           [ "$SAME_REPO" = true ] || pick "$hosted" hosted "pull request from a fork"
           case "$ACTOR" in dependabot*) pick "$hosted" hosted "Dependabot run" ;; esac
           [ -n "$RUNNER_TOKEN" ] || pick "$hosted" hosted "no VOX_CI_RUNNER_TOKEN"
@@ -126,6 +134,9 @@ jobs:
             -onlyUsePackageVersionsFromResolvedFile
       - name: Guard capture view metadata boundaries
         run: ./scripts/test-capture-view-structure.sh
+      - name: Install the iOS simulator runtime if the image lacks it
+        if: ${{ runner.environment == 'github-hosted' }}
+        run: ./scripts/ci/ensure-sim-runtime.sh iOS
       - name: Select iOS simulator
         id: simulator
         shell: bash
@@ -311,6 +322,9 @@ jobs:
           fi
           echo "VOX_DERIVED_TESTS=$base/vox-watch-tests" >> "$GITHUB_ENV"
           echo "VOX_DERIVED_BUILD=$base/vox-watch-build" >> "$GITHUB_ENV"
+      - name: Install the watchOS simulator runtime if the image lacks it
+        if: ${{ runner.environment == 'github-hosted' }}
+        run: ./scripts/ci/ensure-sim-runtime.sh watchOS
       - name: Select Watch simulator
         id: watch-simulator
         shell: bash
@@ -430,6 +444,9 @@ jobs:
         run: |
           xcodebuild -version
           swift --version
+      - name: Install the iOS simulator runtime if the image lacks it
+        if: ${{ runner.environment == 'github-hosted' }}
+        run: ./scripts/ci/ensure-sim-runtime.sh iOS
       - name: Select StoreKit simulator
         id: simulator
         run: |
