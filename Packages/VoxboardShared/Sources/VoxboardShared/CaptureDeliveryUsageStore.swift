@@ -61,6 +61,7 @@ public actor CaptureDeliveryUsageStore: CaptureDeliveryAccounting {
     private let coordinator: any CaptureFileCoordinating
     private let fileManager: FileManager
     private let isUnlocked: @Sendable () -> Bool
+    private let isEligibleForFreeNotes: @Sendable () -> Bool
     private let mirrorSuccessfulCount: @Sendable (Int) -> Void
     private let encoder: JSONEncoder
     private let decoder: JSONDecoder
@@ -73,6 +74,9 @@ public actor CaptureDeliveryUsageStore: CaptureDeliveryAccounting {
         isUnlocked: @escaping @Sendable () -> Bool = {
             !UsageTracker.staticIsAtLimit
         },
+        isEligibleForFreeNotes: @escaping @Sendable () -> Bool = {
+            UsageTracker.staticIsEligibleForFreeNotes
+        },
         mirrorSuccessfulCount: @escaping @Sendable (Int) -> Void = { count in
             AppConstants.sharedDefaults?.set(count, forKey: AppConstants.captureUsageMirrorKey)
         }
@@ -82,6 +86,7 @@ public actor CaptureDeliveryUsageStore: CaptureDeliveryAccounting {
         self.coordinator = coordinator
         self.fileManager = fileManager
         self.isUnlocked = isUnlocked
+        self.isEligibleForFreeNotes = isEligibleForFreeNotes
         self.mirrorSuccessfulCount = mirrorSuccessfulCount
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -90,11 +95,19 @@ public actor CaptureDeliveryUsageStore: CaptureDeliveryAccounting {
     }
 
     public func reserve(for request: CaptureRequest) async throws -> CaptureDeliveryReservation {
-        // Voice transcripts already consume the independent transcription
-        // allowance. The lifetime purchase bypasses both free-tier meters.
-        guard request.deliveryKind != .meteredVoiceTranscript, !isUnlocked() else {
+        // Paid access bypasses the free notes. For an install that never had
+        // paid access, every capture (voice included) is one of its free notes.
+        // After paid access ended there are none: voice transcripts recorded
+        // while it lasted still deliver (they were paid for), anything else
+        // needs a plan.
+        guard !isUnlocked() else {
             return .bypassed(requestID: request.id)
         }
+        let eligible = isEligibleForFreeNotes()
+        if request.deliveryKind == .meteredVoiceTranscript && !eligible {
+            return .bypassed(requestID: request.id)
+        }
+        let freeCaptureLimit = eligible ? self.freeCaptureLimit : 0
         guard let ledgerURL else {
             throw CaptureDeliveryUsageStoreError.storageUnavailable
         }

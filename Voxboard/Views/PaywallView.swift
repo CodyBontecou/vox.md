@@ -74,7 +74,8 @@ struct PaywallView: View {
         Group {
             if includesOnboarding && isAccessGate && !introductionCompleted && !usageTracker.hasUnlocked {
                 ThoughtfulOnboarding(onFinish: { introductionCompleted = true },
-                                     onHistory: historyViewModel == nil ? nil : { showsHistory = true })
+                                     onHistory: historyViewModel == nil ? nil : { showsHistory = true },
+                                     freeNotes: usageTracker.freeNotesRemaining)
             } else {
                 plans
             }
@@ -192,6 +193,9 @@ struct PaywallView: View {
 
     private var benefitPage: some View {
         VStack(alignment: .leading, spacing: 20) {
+            if let freeNotesSaved {
+                freeNotesBanner(freeNotesSaved)
+            }
             Text(usageTracker.hasUnlocked ? String(localized: "A little more room.") : String(localized: "Speak it.\nIt lands in your vault."))
                 .font(.custom("Geist-SemiBold", size: 32, relativeTo: .largeTitle))
                 .tracking(-0.8)
@@ -212,6 +216,40 @@ struct PaywallView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Unlimited on-device transcription. Keyboard, Watch, Mac and widgets. Plain Markdown files you own.")
         }
+    }
+
+    /// "✓ Your first note is saved": shown while someone on free notes sees
+    /// the plans, so the offer follows something that already worked.
+    private var freeNotesSaved: (used: Int, left: Int)? {
+        guard usageTracker.isEligibleForFreeNotes, usageTracker.successfulCapturesUsed > 0 else { return nil }
+        return (usageTracker.successfulCapturesUsed, usageTracker.freeNotesRemaining)
+    }
+
+    private func freeNotesBanner(_ notes: (used: Int, left: Int)) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(Geist.accentText)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(notes.used == 1 ? String(localized: "Your first note is saved.")
+                     : String(localized: "Your \(notes.used) free notes are saved."))
+                    .font(.custom("Geist-Medium", size: 15, relativeTo: .body))
+                    .foregroundStyle(Geist.text)
+                Text(notes.left > 1
+                     ? String(localized: "\(notes.left) free notes left. Start the trial to keep capturing without a limit.")
+                     : notes.left == 1
+                     ? String(localized: "1 free note left. Start the trial to keep capturing without a limit.")
+                     : String(localized: "That was the last free note. Start the trial to keep capturing."))
+                    .font(Geist.caption())
+                    .foregroundStyle(Geist.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Geist.accentSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("paywall.freeNotesSaved")
     }
 
     private func benefitRow(_ number: Int, _ text: LocalizedStringKey) -> some View {

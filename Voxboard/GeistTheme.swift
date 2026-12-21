@@ -745,6 +745,9 @@ struct ThoughtfulOnboarding: View {
     var onFinish: () -> Void
     var onHistory: (() -> Void)? = nil
     var initialPage = 0
+    /// Free notes this install can save before choosing a plan; shown on the
+    /// welcome page when there are any.
+    var freeNotes = 0
     @State private var path: [Int] = []
     @State private var isInstallingRoutes = false
     /// Anonymous setup counts (docs/analytics/app-milestones.md).
@@ -856,6 +859,13 @@ struct ThoughtfulOnboarding: View {
             .disabled(isInstallingRoutes)
             .accessibilityIdentifier(currentPage == 0 ? "onboarding.continue" : "onboarding.plans")
             if currentPage == 0 {
+                if freeNotes > 0 {
+                    Text("Your first \(freeNotes) notes are free. No account needed.")
+                        .font(Geist.caption())
+                        .foregroundStyle(Thoughtful.secondary)
+                        .multilineTextAlignment(.center)
+                        .accessibilityIdentifier("onboarding.freeNotes")
+                }
                 AppMilestonesConsentRow(recorder: milestones, onAllow: { recordStep(0) })
                 Text(verbatim: "Open source · AGPL-3.0")
                     .font(Geist.caption())

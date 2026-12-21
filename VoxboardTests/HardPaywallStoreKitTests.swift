@@ -73,8 +73,8 @@ final class HardPaywallStoreKitTests: XCTestCase {
             XCTAssertEqual(product.isFamilyShareable, id.grantedAccessLevel == .family)
             XCTAssertEqual(store.offersFreeTrial(id), id.isSubscription)
         }
-        XCTAssertTrue(tracker.isAtLimit)
-        XCTAssertTrue(tracker.isCaptureAtLimit)
+        XCTAssertFalse(tracker.hasUnlocked)
+        XCTAssertEqual(tracker.freeNotesRemaining, UsageTracker.freeCaptureLimit)
     }
 
     func testCancelPendingAndOfflineRestoreKeepFreshUserLocked() async throws {
@@ -162,7 +162,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
         await store.prepareForPurchases()
         XCTAssertFalse(tracker.hasBetaBuildAccess)
         XCTAssertFalse(tracker.hasUnlocked)
-        XCTAssertTrue(tracker.isAtLimit)
+        XCTAssertFalse(tracker.hasUnlocked)
         await store.restorePurchases()
         XCTAssertEqual(store.restoreOutcome, .nothingFound)
         XCTAssertFalse(tracker.hasUnlocked)
@@ -252,8 +252,8 @@ final class HardPaywallStoreKitTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: root) }
         let url = try TranscriptFileExporter.export(transcript, format: .md, mode: .newFile, folderURL: root)
         XCTAssertTrue(try String(contentsOf: url, encoding: .utf8).contains(transcript.text))
-        XCTAssertTrue(tracker.isAtLimit)
-        XCTAssertTrue(tracker.isCaptureAtLimit)
+        XCTAssertFalse(tracker.hasUnlocked)
+        XCTAssertTrue(tracker.isEligibleForFreeNotes)
         let model = QuickCaptureViewModel(captureRootURL: root)
         let view = HistoryView(viewModel: model, isReadOnly: true)
         XCTAssertTrue(view.isReadOnly)
@@ -282,7 +282,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
         attachment.name = "unpaid-existing-history"
         attachment.lifetime = .keepAlways
         add(attachment)
-        XCTAssertTrue(tracker.isAtLimit)
+        XCTAssertFalse(tracker.hasUnlocked)
     }
 
     func testOnboardingPresentationLightDarkAndLargeType() async throws {
@@ -423,7 +423,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
         while Date() < deadline && FileManager.default.fileExists(atPath: "/tmp/vox-thoughtful-design-preview") {
             try await Task.sleep(for: .seconds(1))
         }
-        XCTAssertTrue(tracker.isAtLimit, "Preview must not buy anything")
+        XCTAssertFalse(tracker.hasUnlocked, "Preview must not buy anything")
         #else
         throw XCTSkip("Simulator-only preview")
         #endif

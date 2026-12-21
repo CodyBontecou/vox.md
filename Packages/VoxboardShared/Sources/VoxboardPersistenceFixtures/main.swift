@@ -2103,6 +2103,7 @@ struct VoxboardPersistenceFixtures {
                 freeCaptureLimit: 10,
                 coordinator: ProcessLocalCaptureFileCoordinator(),
                 isUnlocked: { false },
+                isEligibleForFreeNotes: { true },
                 mirrorSuccessfulCount: { _ in }
             )
             if let expectedVersion {
@@ -2765,6 +2766,7 @@ struct VoxboardPersistenceFixtures {
             freeCaptureLimit: 10,
             coordinator: ProcessLocalCaptureFileCoordinator(),
             isUnlocked: { false },
+            isEligibleForFreeNotes: { true },
             mirrorSuccessfulCount: { _ in }
         )
         let semaphore = DispatchSemaphore(value: 0)
@@ -2816,6 +2818,7 @@ struct VoxboardPersistenceFixtures {
                 freeCaptureLimit: 10,
                 coordinator: ProcessLocalCaptureFileCoordinator(),
                 isUnlocked: { false },
+                isEligibleForFreeNotes: { true },
                 mirrorSuccessfulCount: { _ in }
             )
             let snapshot = try waitForAsync { try await store.snapshot() }
@@ -3014,6 +3017,7 @@ struct VoxboardPersistenceFixtures {
             freeCaptureLimit: 10,
             coordinator: ProcessLocalCaptureFileCoordinator(),
             isUnlocked: { false },
+            isEligibleForFreeNotes: { true },
             mirrorSuccessfulCount: { _ in }
         )
         let semaphore = DispatchSemaphore(value: 0)
