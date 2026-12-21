@@ -335,6 +335,8 @@ struct VoxboardApp: App {
             \.defersCaptureInputFocusForReleaseNotes,
             defersCaptureInputFocusForReleaseNotes
         )
+        // Unlike the focus flag above, DEBUG screenshot arguments never force this one.
+        .environment(\.releaseNotesArePresented, defersCaptureInputFocusForReleaseNotes)
         .onAppear {
             #if DEBUG
             AdaptiveLayout.requestDebugLandscapeIfNeeded()
