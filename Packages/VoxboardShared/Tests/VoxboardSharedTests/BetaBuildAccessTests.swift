@@ -32,6 +32,7 @@ final class BetaBuildAccessTests: XCTestCase {
     }
 
     func testProductionBuildKeepsPaywallForNonPurchasers() {
+        defaults.set(UsageTracker.freeCaptureLimit, forKey: AppConstants.captureUsageMirrorKey)
         let tracker = UsageTracker(defaults: defaults)
         tracker.setBetaBuildAccess(false)
         XCTAssertFalse(tracker.hasUnlocked)
