@@ -5394,7 +5394,7 @@
     {
       "acceptance": [
         {
-          "assertion": "Verify Android/Wear preserves the inventoried outcome: Android retains 10 successful Capture deliveries; Apple platforms require paid access instead",
+          "assertion": "Verify Android/Wear preserves the inventoried outcome: Android retains 10 successful Capture deliveries; the Apple app gives 3 free notes, then requires paid access",
           "evidencePath": "Packages/contracts/validation/android-local-capability-evidence.json",
           "kind": "fixture",
           "mappingID": "cap.quota.capture.acceptance.1",
@@ -5412,7 +5412,7 @@
         },
         {
           "path": "README.md",
-          "symbol": "There is no resettable free-minute or Capture allowance in this source"
+          "symbol": "can save **3 free notes** (voice, typed or shared, made in the app) before choosing a plan"
         },
         {
           "path": "apps/android/capture-domain/src/main/kotlin/md/vox/android/capturedomain/CaptureDurability.kt",
@@ -5422,7 +5422,7 @@
       "id": "cap.quota.capture",
       "legacyParity": "product-adjusted",
       "milestone": "M3/M8",
-      "outcome": "Android retains 10 successful Capture deliveries; Apple platforms require paid access instead",
+      "outcome": "Android retains 10 successful Capture deliveries; the Apple app gives 3 free notes, then requires paid access",
       "platforms": [
         "android"
       ],
@@ -5502,7 +5502,7 @@
     {
       "acceptance": [
         {
-          "assertion": "Verify Android/Wear preserves the inventoried outcome: Android retains 15 free transcription minutes; Apple platforms require paid access instead",
+          "assertion": "Verify Android/Wear preserves the inventoried outcome: Android retains 15 free transcription minutes; the Apple app gives 3 free notes, then requires paid access",
           "evidencePath": "Packages/contracts/validation/android-local-capability-evidence.json",
           "kind": "fixture",
           "mappingID": "cap.quota.transcription.acceptance.1",
@@ -5520,7 +5520,7 @@
         },
         {
           "path": "README.md",
-          "symbol": "There is no resettable free-minute or Capture allowance in this source"
+          "symbol": "can save **3 free notes** (voice, typed or shared, made in the app) before choosing a plan"
         },
         {
           "path": "apps/android/platform-services/src/main/kotlin/md/vox/android/platformservices/TranscriptionQuota.kt",
@@ -5530,7 +5530,7 @@
       "id": "cap.quota.transcription",
       "legacyParity": "product-adjusted",
       "milestone": "M4/M8",
-      "outcome": "Android retains 15 free transcription minutes; Apple platforms require paid access instead",
+      "outcome": "Android retains 15 free transcription minutes; the Apple app gives 3 free notes, then requires paid access",
       "platforms": [
         "android"
       ],
@@ -5558,7 +5558,7 @@
         },
         {
           "path": "README.md",
-          "symbol": "There is no resettable free-minute or Capture allowance in this source"
+          "symbol": "can save **3 free notes** (voice, typed or shared, made in the app) before choosing a plan"
         },
         {
           "path": "apps/android/capture-domain/src/main/kotlin/md/vox/android/capturedomain/CaptureRepository.kt",
@@ -9236,6 +9236,6 @@
   "schemaVersion": 1,
   "source": {
     "path": "docs/architecture/android-wear-m0-capabilities.json",
-    "sha256": "a17bf76f31fa8b2ef49f399324b2d550bf04b419d58be381ffbd5ac4fbf987ae"
+    "sha256": "68d8c3123af67d00d8167fc805966670d2eb953037d80d9942140087c327cb12"
   }
 }

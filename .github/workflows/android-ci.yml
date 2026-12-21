@@ -154,6 +154,9 @@ jobs:
       - name: Verify generated localization inventory is committed
         shell: bash
         run: python3 apps/android/scripts/generate-runtime-localizations.py --check
+      - name: Validate the Play listing text in every language
+        shell: bash
+        run: ./apps/android/scripts/validate-play-listing.sh
       - name: Test, lint, and validate debug and optimized release artifacts
         shell: bash
         run: |
