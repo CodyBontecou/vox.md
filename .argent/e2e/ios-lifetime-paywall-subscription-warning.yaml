@@ -7,7 +7,8 @@
 # onboarding or earlier data is needed: the DEBUG-only launch arguments below replace the App Store
 # with an in-memory fixture (`-VoxDebugStoreFixture subscriber`: Yearly owned and renewing; prices
 # $2.99 / $29.99 / $49.99), open the paywall at launch (`-VoxDebugShowPaywall`), and skip What's New.
-# The test answers the microphone prompt of a fresh install by a coordinate tap and relaunches.
+# The test answers the microphone and notification prompts of a fresh install by coordinate taps
+# and relaunches.
 # Side effects: none. Nothing is bought.
 # Coordinate exception: the runner's native hierarchy does not see the paywall's ids for taps
 # (verified on replay: "no visible element matched selector"), while `await-ui-element` does, so
@@ -32,6 +33,11 @@ steps:
   - tap:
       x: 0.684
       y: 0.656
+  # A second system alert asks to send notifications; Allow sits higher on that one.
+  - wait: 2000
+  - tap:
+      x: 0.684
+      y: 0.593
   - launch:
       native: bontecou.Voxboard
       ios:

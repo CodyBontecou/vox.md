@@ -8,7 +8,8 @@
 # the DEBUG-only launch arguments replace the App Store with an in-memory fixture
 # (`-VoxDebugStoreFixture subscriber`), open the paywall at launch (`-VoxDebugShowPaywall`) and
 # skip What's New. The real StoreKit purchase path is covered by HardPaywallStoreKitTests.
-# The test answers the microphone prompt of a fresh install by a coordinate tap and relaunches.
+# The test answers the microphone and notification prompts of a fresh install by coordinate taps
+# and relaunches.
 # Side effects: the "purchase" is in memory and lasts until the app is relaunched.
 # Coordinate exception: the runner's native hierarchy does not see the paywall's ids for taps
 # (verified on replay: "no visible element matched selector"), while `await-ui-element` does, so
@@ -33,6 +34,11 @@ steps:
   - tap:
       x: 0.684
       y: 0.656
+  # A second system alert asks to send notifications; Allow sits higher on that one.
+  - wait: 2000
+  - tap:
+      x: 0.684
+      y: 0.593
   - launch:
       native: bontecou.Voxboard
       ios:

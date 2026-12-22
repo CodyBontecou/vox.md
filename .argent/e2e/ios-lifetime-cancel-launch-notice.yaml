@@ -9,7 +9,8 @@
 # the App Store with an in-memory fixture (`-VoxDebugStoreFixture lifetimeRenewing`: Lifetime owned
 # and Yearly renewing), skip What's New, and (first launch of each run only)
 # `-VoxDebugResetLifetimeCancelNotice` forgets an earlier dismissal, so reruns work on any install.
-# The test answers the microphone prompt of a fresh install by a coordinate tap and relaunches.
+# The test answers the microphone and notification prompts of a fresh install by coordinate taps
+# and relaunches.
 # Side effects: stores the notice's dismissal in the app's defaults.
 version: 2
 requires:
@@ -31,6 +32,11 @@ steps:
   - tap:
       x: 0.684
       y: 0.656
+  # A second system alert asks to send notifications; Allow sits higher on that one.
+  - wait: 2000
+  - tap:
+      x: 0.684
+      y: 0.593
   - echo: Launch 1 as a Lifetime owner with a renewing subscription. Expect the notice
   - launch:
       native: bontecou.Voxboard
