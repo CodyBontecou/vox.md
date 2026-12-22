@@ -85,14 +85,32 @@ public enum ModelEngine: String, Codable, Hashable, Sendable {
                 "Decoder.mlmodelc/metadata.json": 3_427,
                 "Decoder.mlmodelc/model.mil": 13_110,
                 "Decoder.mlmodelc/weights/weight.bin": 23_604_992,
-                // FluidAudio 0.18 loads v3 with the top-K joint, JointDecisionv3.
+                // The joint model is in `parakeetJointArtifactAlternatives`.
+                Self.parakeetVocabularyFile: 151_122,
+            ]
+        }
+    }
+
+    /// v3 needs one complete joint model: the top-K `JointDecisionv3` that
+    /// FluidAudio 0.18 downloads, or the `JointDecision` that earlier
+    /// downloads (FluidAudio 0.13.4) already installed. Either is a usable
+    /// install; an older one keeps counting as downloaded.
+    var parakeetJointArtifactAlternatives: [[String: Int64]] {
+        guard self == .parakeetV3 else { return [] }
+        return [
+            [
                 "JointDecisionv3.mlmodelc/coremldata.bin": 521,
                 "JointDecisionv3.mlmodelc/metadata.json": 3_453,
                 "JointDecisionv3.mlmodelc/model.mil": 11_775,
                 "JointDecisionv3.mlmodelc/weights/weight.bin": 12_642_764,
-                Self.parakeetVocabularyFile: 151_122,
-            ]
-        }
+            ],
+            [
+                "JointDecision.mlmodelc/coremldata.bin": 534,
+                "JointDecision.mlmodelc/metadata.json": 2_936,
+                "JointDecision.mlmodelc/model.mil": 9_723,
+                "JointDecision.mlmodelc/weights/weight.bin": 12_642_764,
+            ],
+        ]
     }
 }
 
@@ -174,12 +192,16 @@ public struct WhisperModelInfo: Identifiable, Codable, Hashable, Sendable {
     /// complete compiled repository expected by FluidAudio.
     public func isValidInstallation(at url: URL) -> Bool {
         if engine.isParakeet {
-            guard let expectedArtifacts = engine.parakeetExpectedArtifactSizes,
-                  expectedArtifacts.allSatisfy({ relativePath, expectedByteCount in
-                      Self.fileSize(at: url.appendingPathComponent(relativePath))
-                          == expectedByteCount
-                  }) else {
+            guard var expectedArtifacts = engine.parakeetExpectedArtifactSizes,
+                  Self.artifactsMatch(expectedArtifacts, at: url) else {
                 return false
+            }
+            let jointAlternatives = engine.parakeetJointArtifactAlternatives
+            if !jointAlternatives.isEmpty {
+                guard let joint = jointAlternatives.first(where: { Self.artifactsMatch($0, at: url) }) else {
+                    return false
+                }
+                expectedArtifacts.merge(joint) { current, _ in current }
             }
             let jsonArtifacts = expectedArtifacts.keys.filter {
                 URL(fileURLWithPath: $0).pathExtension.lowercased() == "json"
@@ -234,7 +256,10 @@ public struct WhisperModelInfo: Identifiable, Codable, Hashable, Sendable {
               let expectedArtifacts = engine.parakeetExpectedArtifactSizes else { return }
         let repoDirectory = modelsDirectory.appendingPathComponent(folder)
 
-        for (relativePath, expectedByteCount) in expectedArtifacts {
+        let jointArtifacts = engine.parakeetJointArtifactAlternatives.reduce(into: [String: Int64]()) {
+            $0.merge($1) { current, _ in current }
+        }
+        for (relativePath, expectedByteCount) in expectedArtifacts.merging(jointArtifacts, uniquingKeysWith: { current, _ in current }) {
             let artifactURL = repoDirectory.appendingPathComponent(relativePath)
             guard FileManager.default.fileExists(atPath: artifactURL.path) else { continue }
             let hasInvalidSize = Self.fileSize(at: artifactURL) != expectedByteCount
@@ -242,6 +267,12 @@ public struct WhisperModelInfo: Identifiable, Codable, Hashable, Sendable {
             let hasInvalidJSON = isJSON && !Self.hasValidParakeetJSON(at: artifactURL)
             guard hasInvalidSize || hasInvalidJSON else { continue }
             try FileManager.default.removeItem(at: artifactURL)
+        }
+    }
+
+    private static func artifactsMatch(_ artifacts: [String: Int64], at url: URL) -> Bool {
+        artifacts.allSatisfy { relativePath, expectedByteCount in
+            fileSize(at: url.appendingPathComponent(relativePath)) == expectedByteCount
         }
     }
 
