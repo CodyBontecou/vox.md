@@ -36,7 +36,7 @@ Casing: sentence case; ALL-CAPS labels stay all caps. Compounds written together
 | Widget | widget |
 | Shortcut (Apple app / action) | Opdrachten (app) / opdracht |
 | Keyboard shortcut | sneltoets |
-| Unlimited (access) | Unlimited (product name "Vox.md Unlimited"); "onbeperkte toegang" in prose |
+| Unlimited | Onbeperkt (tier name, translated): "Vox.md Onbeperkt", "Onbeperkt Gezin", "Onbeperkt Individueel", "Ontgrendel Onbeperkt"; compounds with hyphen: Onbeperkt-aankoop, Onbeperkt-toegang, Onbeperkt-abonnement; adjective = onbeperkt in prose |
 | Subscription | abonnement |
 | Lifetime | Levenslang (eenmalige aankoop) |
 | Free trial | gratis proefperiode |
@@ -72,7 +72,6 @@ Casing: sentence case; ALL-CAPS labels stay all caps. Compounds written together
 
 ## Decisions log
 - iOS strings: Apple-NL imperative buttons are fine where already used (Kies, Verstuur, Voeg toe aan concept); not churned. Android: infinitive.
-- Product tier name stays "Vox.md Unlimited" (Unlimited-aankoop, Unlimited-abonnement); adjective "onbeperkt" in prose.
 - Fallback = terugvaloptie; "falls back to" = valt terug op.
 - Chunk = fragment. Free remaining = "Nog X gratis".
 - Watch: "Watch" on iOS (Apple Watch), "horloge" on Wear OS/Android.
@@ -81,7 +80,7 @@ Casing: sentence case; ALL-CAPS labels stay all caps. Compounds written together
 - Queue = wachtrij; Queued = In wachtrij. Sync Queue (Watch button) = Synchroniseer wachtrij.
 - Token (template) = plaatshouder. Keybind = toetscombinatie. Hotkey/keyboard shortcut = sneltoets.
 - Undo = Herstel (Apple NL) / Ongedaan maken.
-- Family Sharing = Delen met gezin (Apple NL name); "Family Sharing group" = groep voor Delen met gezin. Product names "Family Unlimited" / "Individual Unlimited" kept.
+- Family Sharing = Delen met gezin (Apple NL name); "Family Sharing group" = groep voor Delen met gezin. Family Unlimited = Onbeperkt Gezin; Individual Unlimited = Onbeperkt Individueel.
 - Plan = abonnement (not "pakket"). Lifetime tier = Levenslang (Vox.md Levenslang, Levenslang-toegang); Weekly/Yearly = Wekelijks/Jaarlijks.
 - Durable (recording/draft/chunks) = blijvend. Checkpointed = tussentijds opgeslagen.
 - Speaker diarization / identification = sprekerherkenning.

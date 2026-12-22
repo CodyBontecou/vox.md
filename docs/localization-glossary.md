@@ -11,7 +11,7 @@ URL, Markdown, wikilink, and printf tokens are preserved exactly.
 | Notes | Plain Markdown notes/files |
 | Clipboard | The system pasteboard |
 | Keyboard Extension | The custom iOS keyboard extension |
-| Unlimited Access / Vox.md Unlimited | Paid access to recording, transcription and Capture, from a weekly or yearly subscription or a one-time lifetime purchase |
+| Unlimited Access / Vox.md Unlimited | Paid access to recording, transcription and Capture, from a weekly or yearly subscription or a one-time lifetime purchase. The tier name is translated in every app language (e.g. es "Ilimitado", de "Unbegrenzt", ja "無制限プラン"); each language's form is in `docs/localization-terms/<lang>.md` |
 | Subscription | An auto-renewing weekly or yearly plan billed by the App Store or Google Play |
 | Free trial | The seven-day introductory offer on eligible subscriptions; never a free usage allowance |
 | Lifetime | A one-time purchase that never renews and has no trial |

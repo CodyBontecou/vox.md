@@ -44,7 +44,7 @@ Tap = 點一下 / 輕觸 (instructions: 輕觸).
 | Live Activity | 即時動態 |
 | Lock Screen / Home Screen | 鎖定畫面 / 主畫面 |
 | Quick Settings tile | 快速設定資訊方塊 |
-| Unlimited | Unlimited（Vox.md Unlimited）; "Unlimited Access" 無限制存取 |
+| Unlimited | 無限版 (tier name, translated): "Vox.md 無限版", "家庭無限版" / "個人無限版", "解鎖無限版"; Unlimited access = 無限版存取權; adjective = 無限 |
 | Subscription | 訂閱 |
 | Lifetime | 終身 / 終身版 |
 | Free trial | 免費試用 |
@@ -81,7 +81,7 @@ Tap = 點一下 / 輕觸 (instructions: 輕觸).
 Decisions added during review:
 - Counter for captures/recordings: 則 (approved "47 則擷取"); files/attachments: 個; speakers: 位; images: 張.
 - Apple Watch in running text: 手錶 ("Watch app" = 手錶 App). Watch face = 錶面.
-- Family Sharing = 家人共享 (Apple TW). Unlimited kept as product name "Vox.md Unlimited"/"Unlimited"; adjective unlimited = 無限.
+- Family Sharing = 家人共享 (Apple TW). Unlimited (plan name) = 無限版 ("Vox.md 無限版"); adjective unlimited = 無限.
 - Folder access = 資料夾存取權 (approved). Grant = 授與.
 - Frontmatter = 前置資料. Metadata = 中繼資料 (not 後設資料).
 - 預設組 → 預設 (approved: 擷取預設).
@@ -93,6 +93,6 @@ Decisions added during review:
 - Android capture = 擷取 too (MT used 筆記/記錄); History = 歷史紀錄 (not "app 歷史").
 - Delivery = 傳送 / Delivered = 已送達 (not 交付). Endpoint = 端點. Token (template) = 變數; bearer token = 權杖.
 - Rolling note = 輪替筆記. Entry template = 項目範本. Prefix/Suffix = 前綴/後綴.
-- Plan tiers: 個人版 / 家庭版 / 終身版; "Family Unlimited" = 家庭 Unlimited.
+- Plan tiers: 個人版 / 家庭版 / 終身版; "Family Unlimited" = 家庭無限版.
 - Durable (queue/draft) = 可持久保存 / 持久佇列. Origin-time location = 擷取當下的位置.
 - Open (verb) = 開啟 preferred.

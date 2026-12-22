@@ -39,7 +39,7 @@ ALL-CAPS section labels stay all caps. Diacritics: old-style tone placement as i
 | Live Activity | Hoạt động trực tiếp |
 | Control Center | Trung tâm điều khiển |
 | Lock Screen | Màn hình khóa |
-| Unlimited (plan) | Vox.md Unlimited (name) / không giới hạn |
+| Unlimited | Không giới hạn (tier name, translated; in running text "gói Không giới hạn"): "Vox.md Không giới hạn", "Không giới hạn Gia đình" / "Không giới hạn Cá nhân", "Mở khóa gói Không giới hạn"; Unlimited access = quyền truy cập không giới hạn; adjective = không giới hạn |
 | Subscription | gói đăng ký |
 | Plan | gói |
 | Lifetime | Trọn đời |

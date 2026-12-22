@@ -38,7 +38,7 @@ Case: Thai has no case; ALL-CAPS labels just translate.
 | Widget | วิดเจ็ต |
 | Shortcut | ทางลัด (Apple app: Shortcuts คำสั่งลัด) |
 | Quick Settings tile | ไทล์การตั้งค่าด่วน |
-| Unlimited | Vox.md Unlimited (product name kept); adjective ไม่จำกัด |
+| Unlimited | แพ็กเกจไม่จำกัด (tier name, translated; short title form ไม่จำกัด): "Vox.md ไม่จำกัด" / "แพ็กเกจ Vox.md ไม่จำกัด" in sentences, "ไม่จำกัดแบบครอบครัว" / "ไม่จำกัดแบบรายบุคคล", "ปลดล็อกแพ็กเกจไม่จำกัด"; Unlimited access = สิทธิ์ใช้งานไม่จำกัด; adjective = ไม่จำกัด |
 | Subscription | การสมัครสมาชิก |
 | Lifetime | ตลอดชีพ |
 | Free trial | ช่วงทดลองใช้ฟรี |
@@ -83,7 +83,6 @@ Case: Thai has no case; ALL-CAPS labels just translate.
 | Add to Draft / Send Immediately / Send on stop | เพิ่มในฉบับร่าง / ส่งทันที / ส่งเมื่อหยุด |
 | Quick Actions / action (toolbar) | คำสั่งด่วน / คำสั่ง |
 | Family Sharing | การแชร์กันในครอบครัว (Apple term) |
-| Unlimited (product) | Unlimited kept in Latin: "ปลดล็อก Unlimited", "Vox.md Unlimited"; adjective ไม่จำกัด |
 | Lifetime access | สิทธิ์ตลอดชีพ |
 | Free limit reached | ใช้ครบโควตาฟรีแล้ว |
 | Keybind / hotkey | ปุ่มลัด |
@@ -121,7 +120,7 @@ Case: Thai has no case; ALL-CAPS labels just translate.
 | Properties (Obsidian) | พร็อพเพอร์ตี |
 | Raw transcript / Raw Markdown | ข้อความถอดเสียงดิบ / Markdown ดิบ; Raw view toggle = ต้นฉบับ |
 | Log (debug, route) | ล็อก; Debug = ดีบัก |
-| Individual Unlimited / Family Unlimited | kept Latin |
+| Individual Unlimited / Family Unlimited | ไม่จำกัดแบบรายบุคคล / ไม่จำกัดแบบครอบครัว |
 | Plans (purchase) | แพ็กเกจ (never แผน) |
 | OK | ตกลง |
 | Review (verb, user check) | ตรวจดู |

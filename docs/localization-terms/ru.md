@@ -33,7 +33,7 @@ Casing: sentence case for Title Case labels; ALL-CAPS labels stay all caps. Quot
 | Shortcut (iOS app) / Shortcuts | быстрая команда / «Команды» |
 | Keyboard shortcut | сочетание клавиш |
 | Android launcher shortcut | ярлык |
-| Unlimited | Vox.md Unlimited (product name kept) |
+| Unlimited | Безлимит (tier name, translated, masc., declined: Безлимита/Безлимиту/Безлимитом): "Vox.md Безлимит", "Семейный Безлимит", "Индивидуальный Безлимит", "Оформить Безлимит"; adjective = безлимитный ("безлимитный доступ") |
 | Subscription | подписка |
 | Lifetime | пожизненный доступ / «Навсегда» |
 | Free trial | бесплатный пробный период |

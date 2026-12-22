@@ -41,7 +41,7 @@ Gender-neutral 2nd person where past tense is needed is avoided (use impersonal 
 | Shortcut | skrót ; Shortcuts app = Skróty |
 | Live Activity | Aktywność na żywo |
 | Control Center | centrum sterowania |
-| Unlimited (plan) | Vox.md Unlimited / dostęp bez limitu ("Unlimited" name kept) |
+| Unlimited | Bez limitu (tier name, translated, indeclinable; use "plan Bez limitu" when case/agreement is needed): "Vox.md Bez limitu", "Bez limitu dla rodziny", "Bez limitu dla jednej osoby", "Odblokuj Bez limitu", "Plan Bez limitu jest aktywny"; prose = dostęp bez limitu |
 | Subscription | subskrypcja |
 | Lifetime | dożywotni (Lifetime purchase = zakup dożywotni) |
 | Free trial | bezpłatny okres próbny |

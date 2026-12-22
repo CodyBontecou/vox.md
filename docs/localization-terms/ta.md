@@ -42,7 +42,7 @@ ALL-CAPS English labels: Tamil has no case; plain text.
 | Share (verb) / Share sheet | பகிர் / பகிர்வுத் தாள் |
 | Widget | விட்ஜெட் |
 | Shortcut / Shortcuts app | ஷார்ட்கட் / Shortcuts ஆப் |
-| Unlimited | Vox.md Unlimited (product); adj. வரம்பற்ற |
+| Unlimited | வரம்பற்ற திட்டம் (tier name, translated): "Vox.md வரம்பற்ற திட்டம்", "குடும்ப வரம்பற்ற திட்டம்" / "தனிநபர் வரம்பற்ற திட்டம்", "வரம்பற்ற திட்டத்தை அன்லாக் செய்யுங்கள்"; Unlimited access = வரம்பற்ற அணுகல்; adjective = வரம்பற்ற |
 | Subscription | சந்தா |
 | Lifetime | வாழ்நாள் |
 | Free trial | இலவசச் சோதனைக் காலம் (short: சோதனைக் காலம்) |
@@ -106,7 +106,7 @@ ALL-CAPS English labels: Tamil has no case; plain text.
 | Keybind / Hotkey | கீ ஷார்ட்கட் / ஹாட்கீ |
 | Reveal (in Finder) | காட்டு |
 | System (audio source) / System Settings | சிஸ்டம் / சிஸ்டம் அமைப்புகள் |
-| Family plan / Family Unlimited / Individual Unlimited | குடும்பத் திட்டம் / குடும்ப Unlimited / தனிநபர் Unlimited (Vox.md Family = Vox.md குடும்பம்) |
+| Family plan / Family Unlimited / Individual Unlimited | குடும்பத் திட்டம் / குடும்ப வரம்பற்ற திட்டம் / தனிநபர் வரம்பற்ற திட்டம் (Vox.md Family = Vox.md குடும்பம்) |
 | Lowercase / Uppercase / Sentence case | சிறிய எழுத்துகள் / பெரிய எழுத்துகள் / வாக்கிய வடிவம் |
 | Dictation | குரல் தட்டச்சு |
 | Engine (transcription) | இன்ஜின் |

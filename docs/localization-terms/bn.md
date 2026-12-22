@@ -34,7 +34,7 @@ Punctuation: দাঁড়ি (।) ends Bengali sentences; keep "…" and "·
 | Share | শেয়ার করুন (not ভাগ করুন); share sheet = শেয়ার মেনু |
 | Widget | উইজেট |
 | Shortcut / Shortcuts app | শর্টকাট / Shortcuts অ্যাপ |
-| Vox.md Unlimited / Unlimited | Vox.md Unlimited (name kept) |
+| Unlimited | আনলিমিটেড (tier name, translated): "Vox.md আনলিমিটেড", "ফ্যামিলি আনলিমিটেড", "একক আনলিমিটেড"; case endings attach directly: আনলিমিটেডে, আনলিমিটেডের; adjective = আনলিমিটেড |
 | Subscription | সাবস্ক্রিপশন |
 | Lifetime | আজীবন |
 | Free trial | ফ্রি ট্রায়াল |
@@ -78,7 +78,7 @@ Punctuation: দাঁড়ি (।) ends Bengali sentences; keep "…" and "·
 | Discard | বাদ দিন (Wear OS delete dialogs keep মুছুন) |
 | Undo | আগের অবস্থায় ফেরান / ফিরিয়ে নিন |
 | Insert | বসান |
-| Individual (plan) | একক; product names "Individual Unlimited", "Family Unlimited", "Vox.md Unlimited" stay English |
+| Individual (plan) | একক; Individual Unlimited = একক আনলিমিটেড, Family Unlimited = ফ্যামিলি আনলিমিটেড |
 | Local | লোকাল |
 | Hold / long-press | চেপে ধরুন / চেপে ধরে রাখুন |
 | Files (iOS app) | Files (Files-এ, Files-এর) |

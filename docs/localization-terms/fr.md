@@ -34,7 +34,7 @@ Casing: sentence case for Title Case English labels; ALL-CAPS stays ALL-CAPS. Fr
 | Share Sheet / Share menu | menu Partager |
 | Widget | widget |
 | Shortcut | raccourci (Shortcuts app: Raccourcis) |
-| Unlimited | Unlimited (product name "Vox.md Unlimited"), adjective: illimité |
+| Unlimited | Illimité (tier name, translated, invariable as a name): "Vox.md Illimité", "Illimité Famille", "Illimité Individuel"; "Débloquer Illimité", "l’offre Illimité", "l’accès Illimité"; adjective = illimité(e)(s) |
 | Subscription | abonnement |
 | Lifetime | à vie |
 | Free trial | essai gratuit |

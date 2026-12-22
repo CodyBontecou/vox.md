@@ -37,7 +37,7 @@ ALL-CAPS labels just stay as normal Hindi. Sentence end: । (screenshots mix ".
 | Share | शेयर करें; Share Sheet = शेयर मेन्यू |
 | Widget | विजेट |
 | Shortcut | शॉर्टकट (Shortcuts app = Shortcuts ऐप) |
-| Unlimited | Vox.md Unlimited (name); adjective: असीमित |
+| Unlimited | अनलिमिटेड (tier name, translated): "Vox.md अनलिमिटेड", "फ़ैमिली अनलिमिटेड", "व्यक्तिगत अनलिमिटेड"; "अनलिमिटेड अनलॉक करें"; adjective "unlimited X" = असीमित |
 | Subscription | सब्सक्रिप्शन |
 | Lifetime | लाइफ़टाइम |
 | Free trial | फ़्री ट्रायल |
@@ -94,7 +94,6 @@ ALL-CAPS labels just stay as normal Hindi. Sentence end: । (screenshots mix ".
 | Fallback | फ़ॉलबैक |
 | Support (verb, tech) | सपोर्ट करना |
 | Saved | सेव हुआ / सेव है (not सहेजा) |
-| Unlimited (plan name / badge) | Unlimited (Latin); adjective "unlimited X" = असीमित |
 | Family (plan) / Individual | फ़ैमिली / अपने लिए (व्यक्तिगत in plan labels) |
 | Pause / Resume / Stop | पॉज़ करें / फिर से शुरू करें / रोकें (Stop Recording = रिकॉर्डिंग बंद करें) |
 | Undo | वापस लें / पहले जैसा करें |

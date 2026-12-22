@@ -58,7 +58,7 @@ and Title Case labels just become normal Korean. Particles after placeholders: �
 | Watch (short for Apple Watch) | Watch |
 | Watch face | 워치 페이스 |
 | Complication | 컴플리케이션 |
-| Unlimited (product) | Vox.md Unlimited / Unlimited |
+| Unlimited | 무제한 플랜 (tier name, translated; particles 을/이/은): "Vox.md 무제한 플랜", "가족 무제한 플랜", "개인 무제한 플랜", "무제한 플랜 잠금 해제"; adjective = 무제한 ("무제한 받아쓰기") |
 | unlimited (adj.) | 무제한 |
 | Subscription | 구독 |
 | Lifetime | 평생 이용권 |

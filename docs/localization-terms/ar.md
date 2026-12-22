@@ -46,7 +46,7 @@ if placeholder must be kept, so use "%lld تسجيل" / "تسجيلان (%lld)" 
 | Shortcut | اختصار; Shortcuts app: تطبيق «الاختصارات» |
 | Control Center | مركز التحكم |
 | Quick Settings tile | مربع الإعدادات السريعة |
-| Unlimited | Vox.md Unlimited (name); adjective: غير محدود |
+| Unlimited | بلا حدود (tier name, translated; invariant, no gender agreement): "Vox.md بلا حدود", "بلا حدود للعائلة", "بلا حدود للفرد"; in running text quote it: "فتح «بلا حدود»", "وصول «بلا حدود» نشط"; adjective = غير محدود |
 | Subscription | اشتراك |
 | Lifetime | مدى الحياة |
 | Free trial | فترة تجريبية مجانية |
@@ -80,8 +80,8 @@ if placeholder must be kept, so use "%lld تسجيل" / "تسجيلان (%lld)" 
 | Watch | الساعة |
 
 ## Added during review (chunks 9–18)
-- Family Sharing = «مشاركة العائلة» (Apple); Family Unlimited = Unlimited للعائلة
-- Unlock Unlimited = فتح Unlimited; Get Vox.md Unlimited = احصل على / الحصول على Vox.md Unlimited
+- Family Sharing = «مشاركة العائلة» (Apple); Family Unlimited = بلا حدود للعائلة
+- Unlock Unlimited = فتح «بلا حدود»; Get Vox.md Unlimited = احصل على Vox.md بلا حدود
 - Lifetime (plan name in prose) = «مدى الحياة»; Weekly/Yearly plan = الخطة الأسبوعية/السنوية
 - Rolling note = ملاحظة دورية; Prefix/Suffix = البادئة/اللاحقة
 - Tokens = الرموز, list with Arabic commas or و-chains; {YR} kept verbatim
