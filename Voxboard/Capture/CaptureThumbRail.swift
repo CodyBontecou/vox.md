@@ -59,6 +59,14 @@ struct CaptureThumbRail: View {
                     .padding(.bottom, bottomInset)
             }
         }
+        .overlay(alignment: .bottom) {
+            // The strip Speak covers: the selected route must rest above it,
+            // with or without a pinned corner control.
+            Color.clear
+                .frame(height: bottomInset)
+                .allowsHitTesting(false)
+                .captureThumbRailFrame(.speakClearance, "Speak")
+        }
         .frame(width: Self.width)
         .modifier(layoutProbe)
     }
@@ -92,13 +100,6 @@ struct CaptureThumbRail: View {
             .scrollBounceBehavior(.basedOnSize)
             .scrollClipDisabled()
             .captureThumbRailFrame(.routesViewport, "routes")
-            .overlay(alignment: .bottom) {
-                // The strip Speak covers: the selected route must rest above it.
-                Color.clear
-                    .frame(height: scrollBottomInset)
-                    .allowsHitTesting(false)
-                    .captureThumbRailFrame(.speakClearance, "Speak")
-            }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
             .onAppear { scroller.scrollTo(selectedID) }
             // Speak's top is measured after the first layout and moves with
