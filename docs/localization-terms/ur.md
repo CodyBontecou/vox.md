@@ -34,7 +34,7 @@ ALL-CAPS labels just translated. Urdu full stop "۔" in sentences; keep Latin pu
 | Share | شیئر کریں |
 | Widget | ویجٹ |
 | Shortcut | شارٹ کٹ |
-| Unlimited | Unlimited → "Vox.md Unlimited" kept as product name; adjective "لامحدود" |
+| Unlimited | لامحدود (tier name, translated; in running text لامحدود پلان): "Vox.md لامحدود", "فیملی لامحدود" / "انفرادی لامحدود", "لامحدود پلان ان لاک کریں", "لامحدود پلان فعال ہے"; Unlimited access = لامحدود رسائی; adjective = لامحدود |
 | Subscription | سبسکرپشن |
 | Lifetime | لائف ٹائم |
 | Free trial | مفت ٹرائل |
@@ -73,7 +73,7 @@ ALL-CAPS labels just translated. Urdu full stop "۔" in sentences; keep Latin pu
 
 ## Added during chunks 12–18
 - Action (UI) / Quick Actions → ایکشن / فوری ایکشنز (not کارروائی/اقدامات)
-- Family Unlimited / Individual Unlimited → فیملی Unlimited / انفرادی Unlimited (tier name stays Latin)
+- Family Unlimited / Individual Unlimited → فیملی لامحدود / انفرادی لامحدود
 - Export / Import → برآمد / درآمد (also برآمدی as adjective)
 - Widget → ویجٹ (not ویجیٹ)
 - Settings → ترتیبات (also in "Settings › X" paths)

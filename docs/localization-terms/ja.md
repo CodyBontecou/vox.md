@@ -36,7 +36,7 @@ ALL-CAPS English section labels: plain Japanese (no case).
 | Share | 共有 ; Share sheet = 共有シート (Android: 共有メニュー) |
 | Widget | ウィジェット |
 | Shortcut (Apple) | ショートカット (app: ショートカットApp) |
-| Unlimited / Vox.md Unlimited | Unlimited (kept) |
+| Unlimited | 無制限プラン (tier name, translated): "Vox.md 無制限プラン", "無制限プラン（ファミリー）", "無制限プラン（個人）", "無制限プランにアップグレード", "無制限プランは有効です"; adjective = 無制限 ("無制限の文字起こし") |
 | Subscription | サブスクリプション |
 | Lifetime | 買い切り |
 | Free trial | 無料トライアル |
@@ -88,7 +88,7 @@ ALL-CAPS English section labels: plain Japanese (no case).
 | Pause / Resume / Stop | 一時停止 / 再開 / 停止 |
 | Audio | 音声 (not オーディオ) |
 | Meeting | 会議 |
-| Unlock (paywall) | アップグレード / Unlimitedを購入 |
+| Unlock (paywall) | アップグレード / 無制限プランを購入 |
 | Speaker | 話者 (never スピーカー) |
 | Keybind | キー割り当て / ショートカットキー |
 | Keep Original / Clean Prose / Todo Checklist (modes, reviewed) | オリジナルを保持 / 文章を整える / タスクチェックリスト |
@@ -96,7 +96,7 @@ ALL-CAPS English section labels: plain Japanese (no case).
 | Notes folder | ノートフォルダ (approved) |
 
 ## Additions (chunks 15-18)
-- Android paywall: Lifetime → 買い切り (never 生涯/Lifetime); Unlimited stays in English; Cancel subscription → 解約; Google Play › お支払いと定期購入.
+- Android paywall: Lifetime → 買い切り (never 生涯/Lifetime); Unlimited → 無制限プラン; Cancel subscription → 解約; Google Play › お支払いと定期購入.
 - Weekly / Yearly plan → 週間プラン / 年間プラン; per week / per year → 週あたり / 年あたり.
 - Durable chunk → 保存済みチャンク; Recording Queue → 録音キュー; Speaker diarization/identification → 話者の識別.
 - Latitude / Longitude → 緯度 / 経度; Entry template → エントリテンプレート; Inbox → 受信箱 (not 受信トレイ).

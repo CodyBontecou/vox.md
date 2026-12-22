@@ -37,7 +37,7 @@ Units: "Min.", "Sek.", "Std."; "vor %d Min."
 | Share | Teilen / teilen; Share sheet = Teilen-Menü |
 | Widget | Widget |
 | Shortcut (iOS) | Kurzbefehl; Shortcuts app = Kurzbefehle-App; Android app shortcut = App-Verknüpfung |
-| Unlimited | Vox.md Unlimited / Unlimited (product name kept); adjective = unbegrenzt |
+| Unlimited | Unbegrenzt (tier name, translated, capitalized as a name): "Vox.md Unbegrenzt", "Unbegrenzt Familie", "Unbegrenzt Einzelperson"; "Unbegrenzt freischalten", "Zugriff auf Unbegrenzt", "Unbegrenzt-Abo"; adjective = unbegrenzt |
 | Subscription | Abo |
 | Lifetime | Lebenslang / lebenslanger Zugriff |
 | Free trial | kostenloser Testzeitraum |

@@ -40,7 +40,7 @@ iOS strings say "app"; Android strings say "aplikasi" (both acceptable; don't ch
 | Action button | Tombol Tindakan |
 | Control Center | Pusat Kontrol |
 | Lock Screen | Layar Terkunci |
-| Unlimited (plan) | Vox.md Unlimited / Unlimited; adjective: tanpa batas |
+| Unlimited | Tanpa Batas (tier name, translated): "Vox.md Tanpa Batas", "Keluarga Tanpa Batas", "Individu Tanpa Batas"; "Buka Tanpa Batas", "akses Tanpa Batas"; adjective = tanpa batas |
 | Subscription | langganan |
 | Lifetime | Seumur Hidup |
 | Free trial | uji coba gratis |
@@ -76,7 +76,7 @@ iOS strings say "app"; Android strings say "aplikasi" (both acceptable; don't ch
 - Android also uses tangkapan for Capture (M2M often wrote "catatan" = note); "catatan" kept only for Note.
 - Keyboard Listening = Mendengarkan via Papan Ketik (iOS).
 - Live Activity = Aktivitas Langsung; Voice Auto-Stop = Henti Otomatis Suara; Voice Pause Detection = Deteksi Jeda Suara.
-- Plan names: Vox.md Unlimited / Unlimited kept; Family Unlimited = Keluarga Unlimited; Lifetime = Seumur Hidup.
+- Plan names: Vox.md Tanpa Batas / Tanpa Batas; Family Unlimited = Keluarga Tanpa Batas; Lifetime = Seumur Hidup.
 - Endpoint = endpoint; header = header; credentials = kredensial; idempotency key = kunci idempotensi.
 - Durable (chunks/recording) = tersimpan aman; checkpointed = disimpan berkala.
 - Speech (as input) = ucapan (not pidato); Precise/approximate location = lokasi akurat/perkiraan.

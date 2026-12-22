@@ -34,7 +34,7 @@ Quotes «». Apostrophe ’. "застосунок" (not програма/дод
 | Share | Поділитися |
 | Widget | віджет |
 | Shortcut (Apple Shortcuts) | Швидка команда / Команди (app) ; keyboard shortcut = сполучення клавіш |
-| Unlimited | Unlimited (Vox.md Unlimited) / безлімітний доступ |
+| Unlimited | Безліміт (tier name, translated, declined: Безліміту, Безлімітом): "Vox.md Безліміт", "Сімейний Безліміт" / "Індивідуальний Безліміт", "Розблокуйте Безліміт", "Безліміт активний"; Unlimited access = безлімітний доступ; generic adjective = необмежений |
 | Subscription | підписка |
 | Lifetime | довічна покупка / Назавжди |
 | Free trial | безкоштовний пробний період |
@@ -64,7 +64,7 @@ Quotes «». Apostrophe ’. "застосунок" (not програма/дод
 Extra decisions:
 - System Settings app (iOS/Android) = «Параметри»; Vox.md's own Settings tab = «Налаштування».
 - Location = геопозиція. Keybind / keyboard shortcut = сполучення клавіш. Family Sharing = Сімейний доступ (Apple).
-- Lifetime access = довічний доступ. Unlimited stays "Unlimited" as plan name; generic "unlimited" = необмежений.
+- Lifetime access = довічний доступ. Unlimited (plan name) = Безліміт; generic "unlimited" = необмежений.
 - Watch (short for Apple Watch) stays "Watch"; Android/Wear OS watch = годинник.
 - Counts: prefer "Label: %lld" pattern to avoid plural agreement in non-plural strings.
 - Prompt (AI) = інструкція. Speaker = мовець. Stems = доріжки. Scan page captured = відскановано.
@@ -72,4 +72,4 @@ Extra decisions:
 - Discard = Відхилити; Dismiss = Закрити; Reveal (in Finder) = Показати; Paste = Вставити; Undo = Скасувати дію; Play = Відтворити; macOS System Settings = Системні параметри.
 - Plans = плани (approved «Усі плани»). Durable draft = надійна чернетка. Rolling note = поточна нотатка. Start/Stop actions = Почати/Зупинити.
 - Engine = рушій. Endpoint = кінцева точка. URL delivery = доставка на URL. Durable chunk = надійний фрагмент. Speaker diarization/identification = розпізнавання мовців. Entry template = шаблон запису. Watch (Wear OS strings) = годинник; Apple Watch strings keep "Watch".
-- Plan names in running text: Unlimited stays Latin; Lifetime = довічний доступ.
+- Plan names in running text: Безліміт (declined: Безліміту, Безлімітом); Lifetime = довічний доступ.

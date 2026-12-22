@@ -40,7 +40,7 @@ English; ALL CAPS stays caps. Typographic apostrophe ’ preferred where the cur
 | Lock Screen / Home Screen | schermata di blocco / schermata Home |
 | Live Activity | Attività in tempo reale |
 | Action button | tasto Azione |
-| Unlimited (plan) | Vox.md Unlimited (name kept); Unlimited Access = accesso illimitato |
+| Unlimited | Illimitato (tier name, translated, masc.): "Vox.md Illimitato", "Illimitato Famiglia", "Illimitato Individuale", "Sblocca Illimitato", "Illimitato è attivo"; adjective/prose = illimitato ("accesso illimitato") |
 | Subscription | abbonamento |
 | Weekly / Yearly | settimanale / annuale |
 | Lifetime | a vita (Accesso a vita) |
@@ -84,7 +84,6 @@ English; ALL CAPS stays caps. Typographic apostrophe ’ preferred where the cur
 | Raw (transcript) | grezzo / grezza |
 | Auto-stop / Voice Auto-Stop | interruzione automatica / Interruzione vocale automatica |
 | Keybind | scorciatoia |
-| Unlimited (plan name) | Unlimited (kept) |
 | Lifetime (plan) | A vita |
 | Entry template | modello di voce |
 | Header (HTTP) | intestazione |

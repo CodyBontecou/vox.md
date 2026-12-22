@@ -31,7 +31,7 @@ Apple terms: Ajustes (Settings), Central de Controle, Tela Bloqueada, Atividade 
 | Share | Compartilhar |
 | Widget | widget |
 | Shortcut | atalho (app: Atalhos) |
-| Unlimited | Unlimited (Vox.md Unlimited), "acesso ilimitado" in prose |
+| Unlimited | Ilimitado (tier name, translated, masc.: "o Ilimitado"): "Vox.md Ilimitado", "Ilimitado Família", "Ilimitado Individual", "Desbloquear Ilimitado"; adjective = ilimitado ("acesso ilimitado") |
 | Subscription | assinatura |
 | Lifetime | vitalício / compra vitalícia |
 | Free trial | teste gratuito |

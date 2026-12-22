@@ -37,7 +37,7 @@ Punctuation: Spanish ¿? ¡!; quotes «» acceptable (approved copy uses «## No
 | Widget | Widget |
 | Shortcut (Apple Shortcuts app) | Atajo / app Atajos |
 | Keyboard shortcut | Atajo de teclado |
-| Unlimited / Vox.md Unlimited | Unlimited (product name kept) |
+| Unlimited | Ilimitado (tier name, translated): "Vox.md Ilimitado", "Ilimitado Familiar", "Ilimitado Individual"; "Desbloquear Ilimitado", "acceso Ilimitado"; adjective = ilimitado |
 | Subscription | Suscripción |
 | Lifetime | De por vida / Vitalicio (plan) |
 | Free trial | Prueba gratuita |

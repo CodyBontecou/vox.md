@@ -43,7 +43,7 @@ Tap = 轻点. ALL-CAPS English labels: plain Chinese (no case).
 | Quick Settings tile | 快捷设置图块 |
 | Live Activity | 实时活动 |
 | Action button | 操作按钮 |
-| Unlimited (plan) | Vox.md Unlimited (product name kept); adjective 无限 |
+| Unlimited | 无限版 (tier name, translated): "Vox.md 无限版", "家庭无限版" / "个人无限版", "解锁无限版"; Unlimited access = 无限版使用权; adjective = 无限 |
 | Subscription | 订阅 |
 | Lifetime | 终身 (Lifetime access = 终身使用权) |
 | Free trial | 免费试用 |
