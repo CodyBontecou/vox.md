@@ -43,7 +43,7 @@ public enum ModelEngine: String, Codable, Hashable, Sendable {
         "weights/weight.bin",
     ]
 
-    /// Trusted sizes for the artifacts FluidAudio 0.13.4 loads. These turn
+    /// Trusted sizes for the artifacts FluidAudio loads. These turn
     /// structural checks into deterministic completeness checks and let retries
     /// remove invalid paths that FluidAudio would otherwise skip merely because
     /// they exist.
@@ -85,10 +85,11 @@ public enum ModelEngine: String, Codable, Hashable, Sendable {
                 "Decoder.mlmodelc/metadata.json": 3_427,
                 "Decoder.mlmodelc/model.mil": 13_110,
                 "Decoder.mlmodelc/weights/weight.bin": 23_604_992,
-                "JointDecision.mlmodelc/coremldata.bin": 534,
-                "JointDecision.mlmodelc/metadata.json": 2_936,
-                "JointDecision.mlmodelc/model.mil": 9_723,
-                "JointDecision.mlmodelc/weights/weight.bin": 12_642_764,
+                // FluidAudio 0.18 loads v3 with the top-K joint, JointDecisionv3.
+                "JointDecisionv3.mlmodelc/coremldata.bin": 521,
+                "JointDecisionv3.mlmodelc/metadata.json": 3_453,
+                "JointDecisionv3.mlmodelc/model.mil": 11_775,
+                "JointDecisionv3.mlmodelc/weights/weight.bin": 12_642_764,
                 Self.parakeetVocabularyFile: 151_122,
             ]
         }
@@ -225,7 +226,7 @@ public struct WhisperModelInfo: Identifiable, Codable, Hashable, Sendable {
         return InstalledModelAccess(url: appManagedURL, source: .appManaged)
     }
 
-    /// Existing invalid paths must be removed before invoking FluidAudio 0.13.4,
+    /// Existing invalid paths must be removed before invoking FluidAudio,
     /// whose downloader skips any path that already exists. Missing paths are
     /// left alone so FluidAudio downloads them normally.
     func removeInvalidExistingParakeetArtifacts(in modelsDirectory: URL) throws {

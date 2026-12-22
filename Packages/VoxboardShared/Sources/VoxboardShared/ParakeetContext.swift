@@ -123,8 +123,14 @@ public final class ParakeetContext: @unchecked Sendable {
             contentsOf: repositoryDirectory.appendingPathComponent("Decoder.mlmodelc"),
             configuration: defaultConfiguration
         )
+        // v3 downloads carry the top-K joint; a user-owned v3 folder from an
+        // older FluidAudio only has JointDecision.mlmodelc.
+        let v3Joint = repositoryDirectory.appendingPathComponent("JointDecisionv3.mlmodelc")
+        let jointURL = version == .v3 && FileManager.default.fileExists(atPath: v3Joint.path)
+            ? v3Joint
+            : repositoryDirectory.appendingPathComponent("JointDecision.mlmodelc")
         let joint = try MLModel(
-            contentsOf: repositoryDirectory.appendingPathComponent("JointDecision.mlmodelc"),
+            contentsOf: jointURL,
             configuration: defaultConfiguration
         )
 
