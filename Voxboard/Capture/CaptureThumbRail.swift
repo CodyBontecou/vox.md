@@ -43,7 +43,27 @@ struct CaptureThumbRail: View {
     @State private var speakProblems: [String]?
     #endif
 
+    /// The corner control is pinned under the scrolling routes, so the
+    /// scroll area itself only clears Speak when nothing is pinned.
+    private var scrollBottomInset: CGFloat { cornerControl == nil ? bottomInset : 0 }
+
     var body: some View {
+        VStack(spacing: Geist.Spacing.two) {
+            routesScroll
+            if let cornerControl {
+                // Outside the scroll view: with many routes, Hide keyboard
+                // must never scroll out of view.
+                cornerControl
+                    .fixedSize(horizontal: false, vertical: true)
+                    .captureThumbRailFrame(.control, "corner control")
+                    .padding(.bottom, bottomInset)
+            }
+        }
+        .frame(width: Self.width)
+        .modifier(layoutProbe)
+    }
+
+    private var routesScroll: some View {
         ScrollViewReader { scroller in
             ScrollView(.vertical) {
                 VStack(spacing: Geist.Spacing.two) {
@@ -59,18 +79,13 @@ struct CaptureThumbRail: View {
                         routeStack(showsName: showsRouteName)
                             .routeRailAccessibility(name: selectedName, enabled: routesEnabled)
                     }
-                    if let cornerControl {
-                        cornerControl
-                            .fixedSize(horizontal: false, vertical: true)
-                            .captureThumbRailFrame(.control, "corner control")
-                    }
                 }
                 .frame(maxWidth: .infinity)
                 // A short column rests at the bottom, just above Speak.
-                .frame(minHeight: max(0, viewportHeight - topInset - bottomInset), alignment: .bottom)
+                .frame(minHeight: max(0, viewportHeight - topInset - scrollBottomInset), alignment: .bottom)
             }
             .contentMargins(.top, topInset, for: .scrollContent)
-            .contentMargins(.bottom, bottomInset, for: .scrollContent)
+            .contentMargins(.bottom, scrollBottomInset, for: .scrollContent)
             .defaultScrollAnchor(.bottom)
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.never)
@@ -80,7 +95,7 @@ struct CaptureThumbRail: View {
             .overlay(alignment: .bottom) {
                 // The strip Speak covers: the selected route must rest above it.
                 Color.clear
-                    .frame(height: bottomInset)
+                    .frame(height: scrollBottomInset)
                     .allowsHitTesting(false)
                     .captureThumbRailFrame(.speakClearance, "Speak")
             }
@@ -96,8 +111,6 @@ struct CaptureThumbRail: View {
                 withAnimation(.snappy) { scroller.scrollTo(id) }
             }
         }
-        .frame(width: Self.width)
-        .modifier(layoutProbe)
     }
 
     #if DEBUG
