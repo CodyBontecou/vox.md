@@ -61,6 +61,7 @@ private fun CapturePresetEditorDraft.savedDraft(): Bundle = Bundle().apply {
     putBundle("urlDelivery", urlDelivery.savedCaptureURLDeliverySettings())
     putString("headingPosition", headingPosition.name)
     putString("audioFilenameTemplate", audioFilenameTemplate)
+    putString("recordingQuality", recordingQuality?.storageValue)
 }
 
 @Suppress("DEPRECATION")
@@ -115,6 +116,7 @@ private fun Bundle.restoreCapturePresetEditorDraft(): CapturePresetEditorDraft =
     urlDelivery = requireNotNull(getBundle("urlDelivery")).restoreCaptureURLDeliverySettings(),
     headingPosition = CaptureHeadingPosition.valueOf(requireNotNull(getString("headingPosition"))),
     audioFilenameTemplate = requireNotNull(getString("audioFilenameTemplate")),
+    recordingQuality = md.vox.android.capturedomain.RecordingQuality.fromStorageValue(getString("recordingQuality")),
 )
 
 private fun CaptureDestination.savedCaptureDestination(): Bundle = Bundle().apply {

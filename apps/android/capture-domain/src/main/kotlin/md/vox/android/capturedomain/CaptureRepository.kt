@@ -257,6 +257,8 @@ data class CapturePreset(
     val transcriptPropertyName: String = "",
     val includeTranscriptInBody: Boolean = true,
     val urlDelivery: CaptureURLDeliverySettings = CaptureURLDeliverySettings(),
+    /** Null follows Settings › Recording Quality ("App Default"). */
+    val recordingQuality: RecordingQuality? = null,
 )
 
 data class CaptureEntryTemplate(

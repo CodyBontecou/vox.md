@@ -51,6 +51,7 @@ object RecordingPresetSnapshotCodec {
         put("audioEmbedPlacement", preset.audioEmbedPlacement.name)
         put("audioSaveMode", preset.audioSaveMode.name)
         put("audioFilenameTemplate", preset.audioFilenameTemplate)
+        preset.recordingQuality?.let { put("recordingQuality", it.storageValue) }
         preset.destination?.let { destination -> put("captureDestination", buildJsonObject {
             put("id", destination.id); put("name", destination.displayName); put("tree", destination.treeUri)
         }) }
@@ -236,6 +237,7 @@ object RecordingPresetSnapshotCodec {
             },
             audioSaveMode = enumValue(root, "audioSaveMode"),
             audioFilenameTemplate = root.optionalString("audioFilenameTemplate").orEmpty().also { require(it.length <= 1_024) },
+            recordingQuality = md.vox.android.capturedomain.RecordingQuality.fromStorageValue(root.optionalString("recordingQuality")),
             embedAudioInMarkdown = root.boolean("embedAudioInMarkdown"),
             audioEmbedPlacement = enumValue(root, "audioEmbedPlacement"),
             watchOutputMode = enumValue(root, "watchOutputMode"),

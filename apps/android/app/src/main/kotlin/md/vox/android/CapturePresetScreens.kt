@@ -900,6 +900,7 @@ internal data class CapturePresetEditorDraft(
     val urlDelivery: CaptureURLDeliverySettings = CaptureURLDeliverySettings(),
     val headingPosition: CaptureHeadingPosition = CaptureHeadingPosition.TOP,
     val audioFilenameTemplate: String = "",
+    val recordingQuality: md.vox.android.capturedomain.RecordingQuality? = null,
 ) {
     fun toPreset(revision: Int, metadataFields: List<CaptureMetadataField>) = CapturePreset(
         id = id,
@@ -955,6 +956,7 @@ internal data class CapturePresetEditorDraft(
         urlDelivery = urlDelivery,
         headingPosition = headingPosition,
         audioFilenameTemplate = audioFilenameTemplate,
+        recordingQuality = recordingQuality,
     )
 
     companion object {
@@ -1060,6 +1062,7 @@ internal data class CapturePresetEditorDraft(
                 urlDelivery = preset.urlDelivery,
                 headingPosition = preset.headingPosition,
                 audioFilenameTemplate = preset.audioFilenameTemplate,
+                recordingQuality = preset.recordingQuality,
             )
         }
     }
@@ -1180,6 +1183,8 @@ internal fun CapturePresetEditorScreen(
                             speakerDiarizationEnabled = draft.speakerDiarizationEnabled,
                             watchOutputMode = draft.watchOutputMode,
                             audioSaveMode = draft.audioSaveMode,
+                            recordingQuality = draft.recordingQuality,
+                            setRecordingQuality = { draft = draft.copy(recordingQuality = it) },
                             embedAudio = draft.embedAudio,
                             audioEmbedPlacement = draft.audioEmbedPlacement,
                             setSpeakerDiarizationEnabled = { draft = draft.copy(speakerDiarizationEnabled = it) },
@@ -2041,12 +2046,15 @@ internal fun CapturePresetVoiceEditor(
     audioSaveMode: CaptureAudioSaveMode,
     embedAudio: Boolean,
     audioEmbedPlacement: CaptureAudioEmbedPlacement,
+    recordingQuality: md.vox.android.capturedomain.RecordingQuality? = null,
+    setRecordingQuality: (md.vox.android.capturedomain.RecordingQuality?) -> Unit = {},
     setSpeakerDiarizationEnabled: (Boolean) -> Unit,
     setWatchOutputMode: (CaptureWatchOutputMode) -> Unit,
     setAudioSaveMode: (CaptureAudioSaveMode) -> Unit,
     setEmbedAudio: (Boolean) -> Unit,
     setAudioEmbedPlacement: (CaptureAudioEmbedPlacement) -> Unit,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     SignalGroup(voxString("Voice and Audio")) {
         PresetSwitchRow(
             voxString("Speaker diarization"),
@@ -2068,6 +2076,17 @@ internal fun CapturePresetVoiceEditor(
             if (watchOutputMode == CaptureWatchOutputMode.RECORDING_ONLY) {
                 PresetHint(voxString("Recording Only writes verified WAV audio to this route's export folder using the new-file name template. It skips transcription and location."))
             }
+        }
+        SignalRowDivider()
+        PresetBlock {
+            val appDefault = remember { md.vox.android.platformservices.RecordingQualityStore.get(context) }
+            PresetChoiceRow(
+                title = voxString("Recording Quality"),
+                options = listOf("" to voxFormat("App Default (%@)", recordingQualityName(appDefault))) +
+                    md.vox.android.capturedomain.RecordingQuality.entries.map { it.storageValue to recordingQualityName(it) },
+                selected = recordingQuality?.storageValue ?: "",
+                onSelected = { setRecordingQuality(md.vox.android.capturedomain.RecordingQuality.fromStorageValue(it)) },
+            )
         }
         SignalRowDivider()
         PresetBlock {

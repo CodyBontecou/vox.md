@@ -907,6 +907,7 @@ internal fun ModelsScreen(navigateBack: () -> Unit) {
     val speakerModelState by speakerManager.state.collectAsStateWithLifecycle()
     val autoStopStore = remember(context) { VoiceAutoStopSettingsStore.get(context) }
     val autoStopSettings by autoStopStore.state.collectAsStateWithLifecycle()
+    var recordingQuality by remember { mutableStateOf(md.vox.android.platformservices.RecordingQualityStore.get(context)) }
     val pendingModelImport = rememberPendingDocumentRequest()
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val modelID = pendingModelImport.consume()
@@ -920,6 +921,11 @@ internal fun ModelsScreen(navigateBack: () -> Unit) {
         modelState = modelState,
         speakerModelState = speakerModelState,
         autoStopSettings = autoStopSettings,
+        recordingQuality = recordingQuality,
+        updateRecordingQuality = {
+            recordingQuality = it
+            md.vox.android.platformservices.RecordingQualityStore.set(context, it)
+        },
         navigateBack = navigateBack,
         refresh = {
             capability = OnDeviceSpeechProbe.inspect(context)
@@ -954,6 +960,8 @@ internal fun ModelsScreenContent(
     autoStopSettings: VoiceAutoStopSettings,
     navigateBack: () -> Unit,
     refresh: () -> Unit,
+    recordingQuality: md.vox.android.capturedomain.RecordingQuality = md.vox.android.capturedomain.RecordingQuality.DEFAULT,
+    updateRecordingQuality: (md.vox.android.capturedomain.RecordingQuality) -> Unit = {},
     updateAutoStop: (VoiceAutoStopSettings) -> Unit,
     installSpeaker: () -> Unit,
     cancelSpeaker: () -> Unit,
@@ -998,6 +1006,7 @@ internal fun ModelsScreenContent(
             )
             SpeechCapabilityCard(capability)
             VoiceAutoStopCard(autoStopSettings, updateAutoStop)
+            RecordingQualityCard(recordingQuality, updateRecordingQuality)
             SpeakerModelCard(
                 state = speakerModelState,
                 install = installSpeaker,
@@ -1258,6 +1267,44 @@ internal fun VoiceAutoStopCard(
             }
         }
     }
+}
+
+/** Settings › Transcription › Recording Quality: the audio Vox.md keeps; transcription always uses 16 kHz. */
+@Composable
+internal fun RecordingQualityCard(
+    selected: md.vox.android.capturedomain.RecordingQuality,
+    update: (md.vox.android.capturedomain.RecordingQuality) -> Unit,
+) {
+    val c = Signal.colors
+    SignalCard(modifier = Modifier.fillMaxWidth(), padding = PaddingValues(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(voxString("Recording Quality"), style = SignalType.rowTitle, color = c.text)
+            RecoverySegmentedControl(
+                options = md.vox.android.capturedomain.RecordingQuality.entries.map { recordingQualityName(it) to it },
+                selected = selected,
+                onSelect = update,
+            )
+            Text(
+                voxFormat("%@ · %@", recordingQualityDescription(selected), voxFormat("≈ %@ MB/min", selected.approximateMegabytesPerMinuteText())),
+                style = SignalType.caption,
+                color = c.muted,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun recordingQualityName(quality: md.vox.android.capturedomain.RecordingQuality): String = when (quality) {
+    md.vox.android.capturedomain.RecordingQuality.SPEECH -> voxString("Speech")
+    md.vox.android.capturedomain.RecordingQuality.HIGH -> voxString("High")
+    md.vox.android.capturedomain.RecordingQuality.LOSSLESS -> voxString("Lossless")
+}
+
+@Composable
+private fun recordingQualityDescription(quality: md.vox.android.capturedomain.RecordingQuality): String = when (quality) {
+    md.vox.android.capturedomain.RecordingQuality.SPEECH -> voxString("Smallest files, tuned for transcription. Default.")
+    md.vox.android.capturedomain.RecordingQuality.HIGH -> voxString("Clear playback for calls and meetings you keep.")
+    md.vox.android.capturedomain.RecordingQuality.LOSSLESS -> voxString("Every detail the microphone captures. Large files.")
 }
 
 private fun formatPauseDuration(durationMillis: Long): VoxUiText = when (durationMillis) {
