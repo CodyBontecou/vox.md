@@ -300,6 +300,14 @@ class MainActivity : AppCompatActivity() {
     private var forcedAppearance by mutableStateOf<String?>(null)
     /** Bumped when debug changelog overrides arrive, so the What's New check runs again. */
     private var changelogRefreshToken by mutableIntStateOf(0)
+    /** Bumped when a Route link arrives; the payload waits in [PortableRouteImportStore] until first run is over. */
+    private var routeLinkToken by mutableIntStateOf(0)
+
+    private fun acceptRouteLink(intent: Intent?) {
+        val payload = RouteLinks.payload(intent) ?: return
+        PortableRouteImportStore(this).setPendingPayload(payload)
+        routeLinkToken++
+    }
 
     private fun applyChangelogDebugOverrides(intent: Intent?) {
         val overrides = VoxReleaseNotes.debugOverrides(this, intent) ?: return
@@ -313,6 +321,7 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             AppMilestones.applyDebugIntent(this, intent)
             applyChangelogDebugOverrides(intent)
+            acceptRouteLink(intent)
             // Captures a process death interrupted resume on this launch, not after the
             // regular drain's retry backoff.
             CaptureDrainWorker.scheduleOnLaunch(this)
@@ -352,6 +361,7 @@ class MainActivity : AppCompatActivity() {
                             if (externalCaptureRequest?.correlationID == correlationID) externalCaptureRequest = null
                         },
                         changelogRefreshToken = changelogRefreshToken,
+                        routeLinkToken = routeLinkToken,
                     )
                 }
             }
@@ -373,6 +383,7 @@ class MainActivity : AppCompatActivity() {
         setIntent(intent)
         AppMilestones.applyDebugIntent(this, intent)
         applyChangelogDebugOverrides(intent)
+        acceptRouteLink(intent)
         ExternalCaptureRequestParser.parse(intent)?.let { externalCaptureRequest = it }
     }
 
@@ -411,6 +422,7 @@ internal fun VoxApp(
     externalCaptureRequest: ExternalCaptureRequest?,
     consumeExternalCaptureRequest: (String) -> Unit,
     changelogRefreshToken: Int = 0,
+    routeLinkToken: Int = 0,
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -717,6 +729,8 @@ internal fun VoxApp(
     }
     }
     changelogLaunch?.let { ChangelogLaunchSheet(it, changelogRefreshToken) }
+    // A Route link opened during first run waits until setup is finished.
+    RouteImportHost(model, ready = canShowChangelog, linkToken = routeLinkToken)
 }
 
 @Composable
