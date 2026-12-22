@@ -1,4 +1,7 @@
 import XCTest
+#if os(iOS) || os(macOS)
+import FluidAudio
+#endif
 @testable import VoxboardShared
 
 final class WhisperModelInfoTests: XCTestCase {
@@ -6,6 +9,11 @@ final class WhisperModelInfoTests: XCTestCase {
     func test_parakeetFolderNames_matchFluidAudioCacheLayout() {
         XCTAssertEqual(ModelEngine.parakeetV2.parakeetRepoFolderName, "parakeet-tdt-0.6b-v2")
         XCTAssertEqual(ModelEngine.parakeetV3.parakeetRepoFolderName, "parakeet-tdt-0.6b-v3")
+        #if os(iOS) || os(macOS)
+        // The folders ModelHub.download(.parakeetV2/.parakeetV3) writes to.
+        XCTAssertEqual(Repo.parakeetV2.folderName, ModelEngine.parakeetV2.parakeetRepoFolderName)
+        XCTAssertEqual(Repo.parakeetV3.folderName, ModelEngine.parakeetV3.parakeetRepoFolderName)
+        #endif
     }
 
     func test_parakeetModelFileNames_useLocalCacheFolders() throws {

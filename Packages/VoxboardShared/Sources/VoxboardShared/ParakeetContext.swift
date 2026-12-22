@@ -226,7 +226,7 @@ public final class ParakeetContext: @unchecked Sendable {
         }
 
         do {
-            var decoderState = try TdtDecoderState()
+            var decoderState = try TdtDecoderState(decoderLayers: await manager.decoderLayerCount)
             let result = try await manager.transcribe(audioURL, decoderState: &decoderState)
             await drainProgressObserver()
             let elapsed = CFAbsoluteTimeGetCurrent() - startTime
