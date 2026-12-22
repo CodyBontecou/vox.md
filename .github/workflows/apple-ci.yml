@@ -100,8 +100,9 @@ jobs:
   ios-tests:
     needs: pick-runner
     runs-on: ${{ fromJSON(needs.pick-runner.outputs.macos) }}
-    # On the mini the job may first wait (up to 45 min) for a simulator slot.
-    timeout-minutes: 120
+    # On the mini the job may first wait for a runner and (up to 45 min) for a simulator slot.
+    # The test step has its own timeout so real hangs are still caught.
+    timeout-minutes: 150
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -146,6 +147,7 @@ jobs:
           # It overrides the selection above on the mini.
           "$HOME/ci-hooks/sim-slot.sh" acquire "vox-${{ github.run_id }}-${{ github.run_attempt }}-ios-tests" 45
       - name: Run iOS app-hosted tests
+        timeout-minutes: 110
         run: |
           set -o pipefail
           mkdir -p build/logs build/test-results
@@ -412,7 +414,8 @@ jobs:
     needs: pick-runner
     runs-on: ${{ fromJSON(needs.pick-runner.outputs.macos) }}
     # On the mini the job may first wait (up to 45 min) for a simulator slot.
-    timeout-minutes: 90
+    # The steps below have their own timeouts so real hangs are still caught.
+    timeout-minutes: 150
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -445,6 +448,7 @@ jobs:
           # It overrides the selection above on the mini.
           "$HOME/ci-hooks/sim-slot.sh" acquire "vox-${{ github.run_id }}-${{ github.run_attempt }}-storekit-tests" 45
       - name: Activate local StoreKit fixture
+        timeout-minutes: 45
         run: |
           set -euo pipefail
           mkdir -p build/logs build/test-results
@@ -466,6 +470,7 @@ jobs:
             CODE_SIGNING_REQUIRED=YES \
             2>&1 | tee build/logs/storekit-activation.log
       - name: Run complete StoreKit and paywall test class
+        timeout-minutes: 80
         run: |
           set -euo pipefail
           xcodebuild test \
