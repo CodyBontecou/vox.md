@@ -229,7 +229,7 @@ class VoxInputMethodService : InputMethodService() {
             RecordingPhase.COMPLETED -> if (!transcriptionRequested) {
                 transcriptionRequested = true
                 updateVoiceState("Transcribing on device…", listening = true, mode = KeyboardVoiceMode.PROCESSING)
-                transcription.process(sessionID)
+                transcription.process(sessionID, forceTranscription = true)
             }
             RecordingPhase.FAILED, RecordingPhase.INTERRUPTED -> retainFailedVoiceRecording(sessionID)
             RecordingPhase.DISCARDED -> resetVoiceSession()

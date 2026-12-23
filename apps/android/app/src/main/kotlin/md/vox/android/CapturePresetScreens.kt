@@ -873,6 +873,7 @@ internal data class CapturePresetEditorDraft(
     val metadataScope: CaptureMetadataScope,
     val metadataText: String,
     val speakerDiarizationEnabled: Boolean,
+    val transcriptionEnabled: Boolean = true,
     val processingEnabled: Boolean,
     val processingMode: CaptureProcessingMode,
     val processingScope: CaptureProcessingScope,
@@ -926,6 +927,7 @@ internal data class CapturePresetEditorDraft(
         retryProtectionEnabled = retryProtectionEnabled,
         metadataScope = metadataScope,
         speakerDiarizationEnabled = speakerDiarizationEnabled,
+        transcriptionEnabled = transcriptionEnabled,
         processingEnabled = processingEnabled,
         processingMode = processingMode,
         processingScope = processingScope,
@@ -983,6 +985,7 @@ internal data class CapturePresetEditorDraft(
                 metadataScope = CaptureMetadataScope.DOCUMENT,
                 metadataText = "",
                 speakerDiarizationEnabled = false,
+                transcriptionEnabled = true,
                 processingEnabled = false,
                 processingMode = CaptureProcessingMode.CLEAN,
                 processingScope = CaptureProcessingScope.BOTH,
@@ -1033,6 +1036,7 @@ internal data class CapturePresetEditorDraft(
                 metadataScope = preset.metadataScope,
                 metadataText = preset.metadataFields.joinToString("\n") { "${it.name}=${it.value}" },
                 speakerDiarizationEnabled = preset.speakerDiarizationEnabled,
+                transcriptionEnabled = preset.transcriptionEnabled,
                 processingEnabled = preset.processingEnabled,
                 processingMode = preset.processingMode,
                 processingScope = preset.processingScope,
@@ -1177,6 +1181,8 @@ internal fun CapturePresetEditorScreen(
                 when (step) {
                     RouteEditorStep.CAPTURE -> {
                         CapturePresetVoiceEditor(
+                            transcriptionEnabled = draft.transcriptionEnabled,
+                            setTranscriptionEnabled = { draft = draft.copy(transcriptionEnabled = it) },
                             speakerDiarizationEnabled = draft.speakerDiarizationEnabled,
                             watchOutputMode = draft.watchOutputMode,
                             audioSaveMode = draft.audioSaveMode,
@@ -2036,6 +2042,8 @@ internal fun CapturePresetMetadataEditor(
 
 @Composable
 internal fun CapturePresetVoiceEditor(
+    transcriptionEnabled: Boolean = true,
+    setTranscriptionEnabled: (Boolean) -> Unit = {},
     speakerDiarizationEnabled: Boolean,
     watchOutputMode: CaptureWatchOutputMode,
     audioSaveMode: CaptureAudioSaveMode,
@@ -2048,6 +2056,13 @@ internal fun CapturePresetVoiceEditor(
     setAudioEmbedPlacement: (CaptureAudioEmbedPlacement) -> Unit,
 ) {
     SignalGroup(voxString("Voice and Audio")) {
+        PresetSwitchRow(
+            voxString("Transcribe Recordings"),
+            if (transcriptionEnabled) "" else voxString("Recordings keep only the audio, with no transcript. Keyboard dictation still transcribes."),
+            transcriptionEnabled,
+            setTranscriptionEnabled,
+        )
+        SignalRowDivider()
         PresetSwitchRow(
             voxString("Speaker diarization"),
             voxString("Label detected speakers when the installed transcription engine supports it."),

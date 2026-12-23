@@ -137,4 +137,21 @@ class RecordingPresetSnapshotTest {
             assertEquals(placement, restored?.audioEmbedPlacement)
         }
     }
+
+    @Test fun transcriptionSwitchRoundTripsAndDefaultsOnForOlderSnapshots() {
+        val preset = CapturePreset(
+            id = "11111111-1111-4111-8111-111111111111",
+            name = "Audio only",
+            symbol = "mic",
+            revision = 1,
+            logicalFolder = "Inbox",
+            noteNameTemplate = "{date}-{id}.md",
+            metadataFields = emptyList(),
+            transcriptionEnabled = false,
+        )
+        val encoded = RecordingPresetSnapshotCodec.encode(preset)
+        assertEquals(false, RecordingPresetSnapshotCodec.decode(encoded)?.transcriptionEnabled)
+        val legacy = encoded.replace(""","transcriptionEnabled":false""", "")
+        assertEquals(true, RecordingPresetSnapshotCodec.decode(legacy)?.transcriptionEnabled)
+    }
 }

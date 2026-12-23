@@ -529,6 +529,8 @@ private fun VoiceStory(watch: CaptureWatchOutputMode, audio: CaptureAudioSaveMod
         mutableStateOf(CapturePresetEditorDraft.from(null).copy(watchOutputMode = watch, audioSaveMode = audio, embedAudio = embed))
     }
     CapturePresetVoiceEditor(
+        transcriptionEnabled = draft.transcriptionEnabled,
+        setTranscriptionEnabled = { draft = draft.copy(transcriptionEnabled = it) },
         speakerDiarizationEnabled = draft.speakerDiarizationEnabled,
         watchOutputMode = draft.watchOutputMode,
         audioSaveMode = draft.audioSaveMode,

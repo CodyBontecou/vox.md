@@ -90,7 +90,7 @@ internal class WearTranscriptDelivery(
     private suspend fun completedTranscription(recordingID: String): RecordingTranscriptionState? {
         transcriptionClient.states.value[recordingID]?.takeIf { it.phase == RecordingTranscriptionPhase.COMPLETED }
             ?.let { return it }
-        transcriptionClient.process(recordingID)
+        transcriptionClient.process(recordingID, forceTranscription = true)
         val deadline = SystemClock.uptimeMillis() + TRANSCRIPTION_TIMEOUT_MILLIS
         while (SystemClock.uptimeMillis() < deadline) {
             val state = transcriptionClient.states.value[recordingID]
