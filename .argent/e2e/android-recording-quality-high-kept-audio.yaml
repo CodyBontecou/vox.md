@@ -1,0 +1,62 @@
+# Recording Quality = High keeps the 48 kHz audio (#584): a ~10 s voice capture on the starter
+# Inbox route, sent when it stops, is written as a note whose audio embed is the kept AAC file
+# (Recording-*.m4a), not the 16 kHz WAV.
+#
+# Contract:
+#  - Setup: Inbox route keeps audio in Attachments and embeds it, notes folder inside the app's
+#    container, Recording Quality = High, blank Inbox note.
+#  - Record about 10 s with "Send on stop"; the delivered note (opened from Files) embeds a .m4a.
+# The file's container, rate and duration are not readable from the UI; the delivered file was
+# pulled and inspected by hand (see the PR summary).
+#
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI; an emulator
+#   microphone (silence is fine: the transcript is not asserted). Setup uses the debug-only link
+#   md.vox.android://debug-e2e-seed?scenario=voice-quality&quality=high (DebugE2ESeedActivity);
+#   it finishes onboarding, uses a folder inside the app's container and empties it each run.
+#   The test grants the microphone and notification permissions itself (settings-permissions).
+# Side effects: the app's debug container gets one sample note and one recording.
+version: 2
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: Grant the microphone and notification permissions up front so no system dialog covers the app
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: md.vox.android
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: notifications
+      bundleId: md.vox.android
+  - echo: "Setup, not navigation: debug-only seed link (Android launch: cannot pass intent extras)"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=voice-quality&quality=high
+  - await: { text: { in: { id: live-note-path }, contains: "/ Inbox /" }, timeout: 90000 }
+  - echo: The composer reopens the last live note; start a blank Inbox note with New
+  - tap: { id: live-note-new }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 30000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-speak }
+  - echo: Deliver the capture with its audio when the recording stops (the audio only travels with a sent capture)
+  - tap: { text: Send on stop }
+  - await: { visible: { id: capture-recording-pause-toggle }, timeout: 20000 }
+  - wait: 10000
+  - tap: { id: capture-recording-stop }
+  - echo: Stopped with Send on stop; the capture is delivered with its audio. Open Files and the delivered note
+  - echo: Transcription of a fresh install loads the model first; the delivery follows it
+  - wait: 90000
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-files }
+  - tap: { text: Refresh }
+  - await: { visible: { text: ".md / today" }, timeout: 60000 }
+  - echo: Open the delivered note; expect its audio embed to be the kept .m4a file
+  - tap: { text: ".md / today" }
+  - await: { text: { in: { id: capture-editor }, contains: ".m4a" }, timeout: 30000 }

@@ -292,6 +292,8 @@ import md.vox.android.ui.VoxColors
 import md.vox.android.ui.VoxTheme
 import md.vox.android.platformservices.AudioCaptureClient
 import md.vox.android.platformservices.CurrentLocationResolver
+import md.vox.android.platformservices.KeptAudioFiles
+import md.vox.android.platformservices.KeptAudioRecorder
 import md.vox.android.platformservices.CurrentLocationResult
 import md.vox.android.platformservices.LocalTextRecognition
 import md.vox.android.platformservices.LiveSpeechPhase
@@ -1215,7 +1217,7 @@ internal fun CaptureScreen(
                 capturedURL,
                 originRecordingID = sessionID,
                 audioContentUri = audioUri,
-                audioDisplayName = "Recording-${sessionID.take(8)}.wav",
+                audioDisplayName = "Recording-${sessionID.take(8)}.${recordingAudioExtension(context, sessionID)}",
                 frozenPreset = preset,
             )
         }
@@ -2942,6 +2944,10 @@ internal fun formatRecordingElapsed(milliseconds: Long): String {
     return "%d:%02d".format(seconds / 60, seconds % 60)
 }
 
+/** "m4a" or "flac" when the recording kept High/Lossless audio, else "wav". Call after the audio was exported. */
+internal fun recordingAudioExtension(context: Context, sessionID: String): String =
+    KeptAudioFiles.find(context, sessionID)?.extension ?: "wav"
+
 internal suspend fun exportRecordingForCapture(
     context: Context,
     client: AudioCaptureClient,
@@ -2951,7 +2957,15 @@ internal suspend fun exportRecordingForCapture(
         return@withContext null
     }
     runCatching {
-        val file = createCaptureImportFile(context, "$sessionID-recording.wav") { output ->
+        // A High or Lossless recording keeps its 48 kHz file; the 16 kHz WAV is the fallback.
+        // Let the encoder finish writing the container before the file is read.
+        val finalized = KeptAudioRecorder.awaitFinalized(sessionID)
+        val kept = if (finalized) KeptAudioFiles.find(context, sessionID) else null
+        val file = if (kept != null) {
+            createCaptureImportFile(context, "$sessionID-recording.${kept.extension}") { output ->
+                kept.inputStream().use { it.copyTo(output) }
+            }
+        } else createCaptureImportFile(context, "$sessionID-recording.wav") { output ->
             check(client.exportWav(sessionID, output)) { "recordingExportFailed" }
         }
         captureImportUri(context, file).toString()
@@ -2969,7 +2983,7 @@ internal suspend fun configuredTranscriptAudioSource(
     val contentUri = exportRecordingForCapture(context, client, sessionID) ?: return null
     return ConfiguredTranscriptAudioSource(
         contentUri = contentUri,
-        displayName = "Recording-${sessionID.take(8)}.wav",
+        displayName = "Recording-${sessionID.take(8)}.${recordingAudioExtension(context, sessionID)}",
         saveMode = resolvedPreset.audioSaveMode,
         attachmentsFolder = resolvedPreset.attachmentsFolder,
         audioFilenameTemplate = resolvedPreset.audioFilenameTemplate,

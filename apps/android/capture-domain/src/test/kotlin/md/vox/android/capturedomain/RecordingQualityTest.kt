@@ -40,4 +40,15 @@ class RecordingQualityTest {
         assertEquals(RecordingQuality.LOSSLESS, g(RecordingQuality.LOSSLESS, null, 1))
         assertEquals(RecordingQuality.SPEECH, g(RecordingQuality.SPEECH, 0, 1))
     }
+
+    @Test fun channelLayoutNeedsStereoMicAndKeptQuality() {
+        val e = RecordingChannelLayout::effectiveChannelCount
+        assertEquals(2, e(RecordingQuality.HIGH, RecordingChannelLayout.STEREO, true))
+        assertEquals(2, e(RecordingQuality.LOSSLESS, RecordingChannelLayout.STEREO, true))
+        assertEquals(1, e(RecordingQuality.HIGH, RecordingChannelLayout.STEREO, false))
+        assertEquals(1, e(RecordingQuality.SPEECH, RecordingChannelLayout.STEREO, true))
+        assertEquals(1, e(RecordingQuality.HIGH, RecordingChannelLayout.MONO, true))
+        assertEquals(RecordingChannelLayout.STEREO, RecordingChannelLayout.fromStorageValue("stereo"))
+        assertEquals("6", RecordingQuality.LOSSLESS.approximateMegabytesPerMinuteText(Locale.US, 2))
+    }
 }

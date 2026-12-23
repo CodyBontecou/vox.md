@@ -1,0 +1,44 @@
+# Recording Quality settings and Route override (#584, parity with iOS): Settings › Transcription ›
+# Models shows a Recording Quality picker (Speech, High, Lossless) with the storage per minute of the
+# selection, and a Route's CAPTURE page shows the override row as "App Default (X)" where X is the
+# Settings choice. Mono/Stereo is offered only when the device reports two built-in microphones; the
+# emulator reports one, so the test checks that it is absent.
+#
+# Contract:
+#  - Setup (debug-only link, see below): Recording Quality = High, starter Inbox route, no override.
+#  - Models lists Speech, High and Lossless, the "≈ 0.5 MB/min" hint, and no Mono/Stereo control.
+#  - The Inbox route's CAPTURE page shows Recording Quality with "App Default (High)".
+#
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI; an emulator
+#   with a single microphone. Setup uses the debug-only link
+#   md.vox.android://debug-e2e-seed?scenario=voice-quality&quality=high (DebugE2ESeedActivity); it
+#   finishes onboarding and uses a folder inside the app's container.
+# Side effects: the app's debug container gets sample routes and a notes folder.
+version: 2
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: "Setup, not navigation: debug-only seed link (Android launch: cannot pass intent extras)"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=voice-quality&quality=high
+  - await: { text: { in: { id: live-note-path }, contains: "/ Inbox /" }, timeout: 90000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 15000 }
+  - tap: { id: capture-settings }
+  - tap: { text: Models }
+  - await: { visible: { text: Recording Quality }, timeout: 15000 }
+  - await: { visible: { text: Speech }, timeout: 5000 }
+  - await: { visible: { text: Lossless }, timeout: 5000 }
+  - await: { visible: { text: "≈ 0.5 MB/min" }, timeout: 5000 }
+  - await: { hidden: { text: Stereo }, timeout: 5000 }
+  - echo: Picker shows the three qualities and no stereo option. Open the Inbox route's CAPTURE page
+  - tap: { text: Back }
+  - tap: { text: "Default · Inbox" }
+  - tap: { text: Clean prose }
+  - tap: { id: route_step_1 }
+  - await: { visible: { text: Recording Quality }, timeout: 15000 }
+  - await: { visible: { text: "App Default (High)" }, timeout: 5000 }

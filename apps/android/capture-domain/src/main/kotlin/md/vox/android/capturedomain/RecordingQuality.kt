@@ -38,8 +38,11 @@ enum class RecordingQuality(val storageValue: String) {
     }
 
     /** "0.5" or "3": megabytes per minute for the "≈ … MB/min" hint. */
-    fun approximateMegabytesPerMinuteText(locale: java.util.Locale = java.util.Locale.getDefault()): String {
-        val megabytes = approximateBytesPerMinute() / 1_000_000.0
+    fun approximateMegabytesPerMinuteText(
+        locale: java.util.Locale = java.util.Locale.getDefault(),
+        channelCount: Int = 1,
+    ): String {
+        val megabytes = approximateBytesPerMinute(channelCount) / 1_000_000.0
         val digits = if (Math.round(megabytes * 10) / 10.0 >= 1.0) 0 else 1
         return String.format(locale, "%.${digits}f", megabytes)
     }
@@ -48,6 +51,25 @@ enum class RecordingQuality(val storageValue: String) {
         val DEFAULT = SPEECH
 
         fun fromStorageValue(value: String?): RecordingQuality? = entries.firstOrNull { it.storageValue == value }
+    }
+}
+
+/**
+ * Channels of the kept High/Lossless file. Transcription always uses the 16 kHz mono stream.
+ * Stereo is only offered, and only used, when the device reports a stereo microphone.
+ */
+enum class RecordingChannelLayout(val storageValue: String, val channelCount: Int) {
+    MONO("mono", 1),
+    STEREO("stereo", 2);
+
+    companion object {
+        val DEFAULT = MONO
+
+        fun fromStorageValue(value: String?): RecordingChannelLayout? = entries.firstOrNull { it.storageValue == value }
+
+        /** Channels actually recorded: Stereo needs a stereo microphone and a kept (non-Speech) quality. */
+        fun effectiveChannelCount(quality: RecordingQuality, layout: RecordingChannelLayout, hasStereoMic: Boolean): Int =
+            if (quality.recordsSeparateKeptAudio && layout == STEREO && hasStereoMic) 2 else 1
     }
 }
 

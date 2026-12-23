@@ -11,25 +11,23 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
-import md.vox.android.capturedomain.RecordingQuality
+import md.vox.android.capturedomain.RecordingChannelLayout
 import md.vox.android.capturedomain.RecordingQualityStorageGuard
 
 /**
  * Keeps a 48 kHz copy of a recording (High = AAC .m4a, Lossless = FLAC) beside the unchanged
  * 16 kHz mono stream that transcription reads. It follows [RecordingStatusRegistry], so the
  * foreground recorder itself is untouched: a failure here can never affect the transcript.
- * Files are `kept-NNN.<ext>` inside the recording's directory, one per record/pause segment.
+ * The file is `kept-000.<ext>` inside the recording's directory and spans pauses.
  */
 object KeptAudioRecorder {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var started = false
     private var active: Active? = null
+    private val finishing = HashMap<String, Thread>()
 
-    private class Active(val sessionID: String, val audio: AudioRecord, val encoder: KeptAudioEncoder, val thread: Thread) {
-        @Volatile var running = true
-    }
+    private class Active(val sessionID: String, val pump: KeptAudioPump, val thread: Thread)
 
     @Synchronized
     fun install(context: Context) {
@@ -38,10 +36,22 @@ object KeptAudioRecorder {
         val app = context.applicationContext
         scope.launch {
             RecordingStatusRegistry.status.collect { status ->
-                val recording = status.phase == RecordingPhase.RECORDING && status.sessionID != null
-                synchronized(this@KeptAudioRecorder) {
-                    if (!recording || active?.sessionID != status.sessionID) stop()
-                    if (recording && active == null) start(app, status.sessionID!!)
+                val id = status.sessionID
+                val recording = status.phase == RecordingPhase.RECORDING && id != null
+                // Never let a kept-audio problem escape into the recorder or end this collector.
+                runCatching {
+                    synchronized(this@KeptAudioRecorder) {
+                        val paused = status.phase == RecordingPhase.PAUSED && id != null && active?.sessionID == id
+                        when {
+                            // One kept file spans pauses: the mic stops, the encoder stays open.
+                            paused -> active?.pump?.pause()
+                            recording && active?.sessionID == id -> active?.pump?.resume()
+                            else -> {
+                                stop()
+                                if (recording && id != null) start(app, id)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -52,54 +62,73 @@ object KeptAudioRecorder {
         val directory = File(context.noBackupFilesDir, "recordings/$sessionID")
         if (!directory.isDirectory) return
         val presetID = runCatching { AudioCaptureClient(context).frozenPreset(sessionID)?.id }.getOrNull()
+        val stereoMic = StereoMicrophone.isAvailable(context)
+        val requested = RecordingQualityOverrides.resolve(context, presetID)
+        val layout = RecordingChannelLayoutStore.get(context)
+        val channels = RecordingChannelLayout.effectiveChannelCount(requested, layout, stereoMic)
         val quality = RecordingQualityStorageGuard.effectiveQuality(
-            RecordingQualityOverrides.resolve(context, presetID),
+            requested,
             runCatching { directory.usableSpace }.getOrNull(),
+            channels,
         )
         if (!quality.recordsSeparateKeptAudio) return
         val segment = directory.listFiles { file -> file.name.startsWith("kept-") }?.size ?: 0
         val file = File(directory, "kept-${segment.toString().padStart(3, '0')}.${quality.fileExtension}")
-        val rate = KeptAudioEncoder.SAMPLE_RATE
-        runCatching {
-            val minimum = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-            if (minimum <= 0) return
-            val audio = AudioRecord(
-                MediaRecorder.AudioSource.VOICE_RECOGNITION, rate,
-                AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minimum, 32_768),
-            )
-            if (audio.state != AudioRecord.STATE_INITIALIZED) { audio.release(); return }
-            val encoder = KeptAudioEncoder.create(quality, file)
-            if (encoder == null) { audio.release(); return }
-            lateinit var holder: Active
-            val thread = Thread({
-                val buffer = ByteArray(8_192)
-                try {
-                    audio.startRecording()
-                    while (holder.running) {
-                        val read = audio.read(buffer, 0, buffer.size, AudioRecord.READ_BLOCKING)
-                        if (read <= 0) break
-                        encoder.write(buffer, read)
-                    }
-                } catch (_: Throwable) {
-                    runCatching { encoder.abort() }
-                    holder.running = false
-                    return@Thread
-                } finally {
-                    runCatching { audio.stop() }
-                    audio.release()
-                }
-                runCatching { encoder.finish() }
-            }, "kept-audio")
-            holder = Active(sessionID, audio, encoder, thread)
-            active = holder
-            thread.start()
-        }
+        val setup = openKeptAudio(
+            channels,
+            openSource = { count -> AudioRecordSource.open(count) },
+            openSink = { count -> KeptAudioEncoder.create(quality, file, count) },
+        )
+        if (setup == null) { file.delete(); return }
+        val pump = KeptAudioPump(setup)
+        val thread = Thread({
+            // A failed or silent kept file is discarded; the 16 kHz recording and transcript are unaffected.
+            if (!pump.run()) file.delete()
+        }, "kept-audio")
+        active = Active(sessionID, pump, thread)
+        thread.start()
     }
 
     private fun stop() {
         val current = active ?: return
         active = null
-        current.running = false
+        finishing[current.sessionID] = current.thread
+        current.pump.stop()
         runCatching { current.thread.join(3_000) }
+    }
+
+    /**
+     * Ends this session's kept file and waits until the encoder has finalized it. Call before reading
+     * the file (export): a stopped recording's status can reach the app before the encoder has written
+     * its last frames and closed the container. Returns false only if it did not finish in time.
+     */
+    fun awaitFinalized(sessionID: String, timeoutMillis: Long = 10_000): Boolean {
+        synchronized(this) { if (active?.sessionID == sessionID) stop() }
+        val thread = synchronized(this) { finishing[sessionID] } ?: return true
+        runCatching { thread.join(timeoutMillis) }
+        return !thread.isAlive
+    }
+}
+
+/** A 48 kHz [AudioRecord] as a [KeptAudioSource]; null when the device cannot open it. */
+internal class AudioRecordSource private constructor(private val audio: AudioRecord) : KeptAudioSource {
+    override fun start() = audio.startRecording()
+    override fun read(buffer: ByteArray): Int = audio.read(buffer, 0, buffer.size, AudioRecord.READ_BLOCKING)
+    override fun stop() { audio.stop() }
+    override fun release() = audio.release()
+
+    companion object {
+        fun open(channelCount: Int): AudioRecordSource? {
+            val config = if (channelCount >= 2) AudioFormat.CHANNEL_IN_STEREO else AudioFormat.CHANNEL_IN_MONO
+            val rate = KeptAudioEncoder.SAMPLE_RATE
+            val minimum = AudioRecord.getMinBufferSize(rate, config, AudioFormat.ENCODING_PCM_16BIT)
+            if (minimum <= 0) return null
+            val audio = AudioRecord(
+                MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, config,
+                AudioFormat.ENCODING_PCM_16BIT, maxOf(minimum, 131_072 * channelCount),
+            )
+            if (audio.state != AudioRecord.STATE_INITIALIZED) { audio.release(); return null }
+            return AudioRecordSource(audio)
+        }
     }
 }
