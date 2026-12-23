@@ -50,6 +50,8 @@ steps:
       expectedText: Route Meeting Notes
       textMatch: equals
       timeoutMs: 10000
+  - await:
+      idle: true
   - tap:
       id: quick_capture_text
   - tool: await-ui-element
