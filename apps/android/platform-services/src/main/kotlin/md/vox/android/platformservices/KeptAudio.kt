@@ -7,11 +7,6 @@ import android.media.MediaFormat
 import android.media.MediaMuxer
 import java.io.File
 import java.io.FileOutputStream
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 import md.vox.android.capturedomain.RecordingQuality
 
 /** Settings › Recording Quality: the quality every Route without its own override keeps. */
@@ -30,38 +25,24 @@ object RecordingQualityStore {
     }
 }
 
-/** Lowpass + 3:1 decimation of 48 kHz mono PCM16 into the 16 kHz stream used for transcription. */
-internal class Decimate3 {
-    private val taps = 21
-    private val coefficients = FloatArray(taps) { i ->
-        val m = i - (taps - 1) / 2
-        val cutoff = 7_000f / 48_000f
-        val sinc = if (m == 0) 2 * cutoff else (sin(2 * PI * cutoff * m) / (PI * m)).toFloat()
-        sinc * (0.54f - 0.46f * cos(2 * PI * i / (taps - 1)).toFloat())
-    }
-    private var history = ShortArray(taps - 1)
+/** A Route's Recording Quality override ("App Default" = no entry), keyed by the Route's id. */
+object RecordingQualityOverrides {
+    private const val PREFERENCES = "recording-quality-route-overrides-v1"
 
-    /** Converts [inputBytes] of little-endian PCM16 in [input]; returns the number of bytes written to [output]. */
-    fun process(input: ByteArray, inputBytes: Int, output: ByteArray): Int {
-        val fresh = inputBytes / 2
-        val samples = ShortArray(history.size + fresh)
-        System.arraycopy(history, 0, samples, 0, history.size)
-        val view = ByteBuffer.wrap(input, 0, inputBytes).order(ByteOrder.LITTLE_ENDIAN)
-        for (i in 0 until fresh) samples[history.size + i] = view.getShort(i * 2)
-        val out = ByteBuffer.wrap(output).order(ByteOrder.LITTLE_ENDIAN)
-        var written = 0
-        var position = 0
-        while (position + taps <= samples.size && written + 2 <= output.size) {
-            var sum = 0f
-            for (k in 0 until taps) sum += samples[position + k] * coefficients[k]
-            out.putShort(written, sum.toInt().coerceIn(-32768, 32767).toShort())
-            written += 2
-            position += 3
-        }
-        // Keep what the next window still needs, aligned to the decimation phase.
-        history = samples.copyOfRange(position, samples.size)
-        return written
+    fun get(context: Context, presetID: String): RecordingQuality? =
+        RecordingQuality.fromStorageValue(
+            context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).getString(presetID, null),
+        )
+
+    fun set(context: Context, presetID: String, quality: RecordingQuality?) {
+        val editor = context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit()
+        if (quality == null) editor.remove(presetID) else editor.putString(presetID, quality.storageValue)
+        editor.apply()
     }
+
+    /** Route override, else the Settings default. */
+    fun resolve(context: Context, presetID: String?): RecordingQuality =
+        presetID?.let { get(context, it) } ?: RecordingQualityStore.get(context)
 }
 
 /**

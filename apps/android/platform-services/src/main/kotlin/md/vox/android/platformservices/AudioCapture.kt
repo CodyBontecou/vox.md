@@ -35,8 +35,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.abs
 import kotlin.math.max
-import md.vox.android.capturedomain.RecordingQuality
-import md.vox.android.capturedomain.RecordingQualityStorageGuard
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -308,11 +306,6 @@ class AudioCaptureService : Service() {
             stopSelf()
             return
         }
-        // Recording Quality: the Route's override, else Settings; stepped down when space is low.
-        val quality = RecordingQualityStorageGuard.effectiveQuality(
-            preset.recordingQuality ?: RecordingQualityStore.get(this),
-            runCatching { directory.usableSpace }.getOrNull(),
-        )
         val autoStopSettings = VoiceAutoStopSettingsStore.get(this).state.value
         if (!RecordingAutoStopSnapshot.write(directory, autoStopSettings)) {
             directory.deleteRecursively()
@@ -327,7 +320,6 @@ class AudioCaptureService : Service() {
             0L,
             0,
             liveSpeech = RecorderLiveSpeechProvider.create(this, id),
-            quality = quality,
             autoStopSettings = autoStopSettings,
             autoStop = autoStopSettings.takeIf(VoiceAutoStopSettings::enabled)?.let {
                 VoicePauseDetector(it.pauseDurationMillis)
@@ -379,69 +371,31 @@ class AudioCaptureService : Service() {
     private fun capture(current: Session) {
         var audio: AudioRecord? = null
         var sink: ChunkSink? = null
-        var kept: KeptAudioEncoder? = null
         var failure: String? = null
         var completionCode: String? = null
         try {
-            // High and Lossless capture at 48 kHz, keep that audio, and feed a 16 kHz copy to the
-            // unchanged transcription pipeline. If 48 kHz is unavailable, fall back to Speech.
-            var decimator: Decimate3? = null
-            if (current.quality.recordsSeparateKeptAudio) {
-                val minimum48 = AudioRecord.getMinBufferSize(KeptAudioEncoder.SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_ENCODING)
-                if (minimum48 > 0) {
-                    val candidate = AudioRecord(
-                        MediaRecorder.AudioSource.VOICE_RECOGNITION,
-                        KeptAudioEncoder.SAMPLE_RATE,
-                        CHANNEL_CONFIG,
-                        AUDIO_ENCODING,
-                        max(minimum48, READ_BUFFER_BYTES * 6),
-                    )
-                    val file = File(current.directory, "kept-${current.keptSegments.toString().padStart(3, '0')}.${current.quality.fileExtension}")
-                    val encoder = if (candidate.state == AudioRecord.STATE_INITIALIZED) KeptAudioEncoder.create(current.quality, file) else null
-                    if (encoder != null) {
-                        current.keptSegments += 1
-                        audio = candidate
-                        kept = encoder
-                        decimator = Decimate3()
-                    } else candidate.release()
-                }
-            }
-            if (audio == null) {
-                val minimum = AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_ENCODING)
-                if (minimum <= 0) throw IllegalStateException("unsupportedAudioFormat")
-                val bufferSize = max(minimum, READ_BUFFER_BYTES * 2)
-                audio = AudioRecord(
-                    MediaRecorder.AudioSource.VOICE_RECOGNITION,
-                    SAMPLE_RATE,
-                    CHANNEL_CONFIG,
-                    AUDIO_ENCODING,
-                    bufferSize,
-                )
-            }
+            val minimum = AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_ENCODING)
+            if (minimum <= 0) throw IllegalStateException("unsupportedAudioFormat")
+            val bufferSize = max(minimum, READ_BUFFER_BYTES * 2)
+            audio = AudioRecord(
+                MediaRecorder.AudioSource.VOICE_RECOGNITION,
+                SAMPLE_RATE,
+                CHANNEL_CONFIG,
+                AUDIO_ENCODING,
+                bufferSize,
+            )
             if (audio.state != AudioRecord.STATE_INITIALIZED) throw IllegalStateException("audioRecordInitialization")
             recorder = audio
             audio.startRecording()
             sink = ChunkSink(current.directory, current.chunkCount)
             val buffer = ByteArray(READ_BUFFER_BYTES)
-            val rawBuffer = if (decimator != null) ByteArray(READ_BUFFER_BYTES * 3) else buffer
             var lastManifestAt = SystemClock.elapsedRealtime()
             while (!destroyed && desiredPhase.get() == RecordingPhase.RECORDING) {
-                val rawRead = audio.read(rawBuffer, 0, rawBuffer.size, AudioRecord.READ_BLOCKING)
-                if (rawRead <= 0) {
+                val read = audio.read(buffer, 0, buffer.size, AudioRecord.READ_BLOCKING)
+                if (read <= 0) {
                     if (desiredPhase.get() == RecordingPhase.RECORDING) failure = "audioRead"
                     break
                 }
-                val read = if (decimator != null) {
-                    kept?.let { encoder ->
-                        // A kept-file failure must never interrupt the recording or its transcript.
-                        runCatching { encoder.write(rawBuffer, rawRead) }.onFailure {
-                            runCatching { encoder.abort() }
-                            kept = null
-                        }
-                    }
-                    decimator.process(rawBuffer, rawRead, buffer)
-                } else rawRead
-                if (read <= 0) continue
                 var offset = 0
                 while (offset < read) {
                     val activeSink = checkNotNull(sink)
@@ -500,7 +454,6 @@ class AudioCaptureService : Service() {
             runCatching { audio?.stop() }
             runCatching { audio?.release() }
             recorder = null
-            runCatching { kept?.finish() }
             runCatching {
                 if (sink != null && sink.length > 0) {
                     sink.finish()
@@ -636,8 +589,6 @@ class AudioCaptureService : Service() {
         var liveSpeech: RecorderLiveSpeechSession? = null,
         val autoStopSettings: VoiceAutoStopSettings = VoiceAutoStopSettings(),
         var autoStop: VoicePauseDetector? = null,
-        val quality: RecordingQuality = RecordingQuality.SPEECH,
-        var keptSegments: Int = 0,
     )
 
     private class ChunkSink(private val directory: File, index: Int) {

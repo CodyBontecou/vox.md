@@ -956,7 +956,6 @@ internal data class CapturePresetEditorDraft(
         urlDelivery = urlDelivery,
         headingPosition = headingPosition,
         audioFilenameTemplate = audioFilenameTemplate,
-        recordingQuality = recordingQuality,
     )
 
     companion object {
@@ -1062,7 +1061,6 @@ internal data class CapturePresetEditorDraft(
                 urlDelivery = preset.urlDelivery,
                 headingPosition = preset.headingPosition,
                 audioFilenameTemplate = preset.audioFilenameTemplate,
-                recordingQuality = preset.recordingQuality,
             )
         }
     }
@@ -1108,8 +1106,13 @@ internal fun CapturePresetEditorScreen(
     /** Opens directly on a sub-page; used by debug stories. */
     initialPage: RouteEditorPage? = null,
 ) {
+    val context = LocalContext.current
     var draft by rememberSaveable(preset?.id, stateSaver = CapturePresetEditorDraftSaver) {
-        mutableStateOf(CapturePresetEditorDraft.from(preset))
+        mutableStateOf(
+            CapturePresetEditorDraft.from(preset).copy(
+                recordingQuality = preset?.id?.let { md.vox.android.platformservices.RecordingQualityOverrides.get(context, it) },
+            ),
+        )
     }
     var pageName by rememberSaveable(preset?.id) { mutableStateOf(initialPage?.name) }
     val page = pageName?.let(RouteEditorPage::valueOf)
@@ -1158,7 +1161,12 @@ internal fun CapturePresetEditorScreen(
     }
     val revision = preset?.revision ?: 1
     val livePreset = draft.toPreset(revision, metadata.orEmpty())
-    val onDone = { save(draft.toPreset(revision, requireNotNull(metadata))) }
+    val onDone = {
+        val saved = draft.toPreset(revision, requireNotNull(metadata))
+        // The Route's Recording Quality override lives beside the Route, keyed by its id.
+        md.vox.android.platformservices.RecordingQualityOverrides.set(context, saved.id, draft.recordingQuality)
+        save(saved)
+    }
     val c = Signal.colors
 
     when (page) {

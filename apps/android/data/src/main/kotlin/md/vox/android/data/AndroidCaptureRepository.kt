@@ -1458,7 +1458,6 @@ class AndroidCaptureRepository(
         put("audioEmbedPlacement", preset.audioEmbedPlacement.name)
         put("audioSaveMode", preset.audioSaveMode.name)
         put("audioFilenameTemplate", preset.audioFilenameTemplate)
-        preset.recordingQuality?.let { put("recordingQuality", it.storageValue) }
         preset.destination?.let { destination ->
             put("captureDestination", buildJsonObject {
                 put("id", destination.id); put("name", destination.displayName); put("tree", destination.treeUri)
@@ -1623,7 +1622,6 @@ class AndroidCaptureRepository(
                     ),
                     audioSaveMode = preset.enumOr("audioSaveMode", CaptureAudioSaveMode.OFF),
                     audioFilenameTemplate = preset.stringOr("audioFilenameTemplate", ""),
-                    recordingQuality = md.vox.android.capturedomain.RecordingQuality.fromStorageValue(preset.stringOr("recordingQuality", "")),
                     embedAudioInMarkdown = preset.booleanOr("embedAudioInMarkdown", false),
                     audioEmbedPlacement = preset.enumOr("audioEmbedPlacement", CaptureAudioEmbedPlacement.AFTER_TEXT),
                     watchOutputMode = preset.enumOr("watchOutputMode", CaptureWatchOutputMode.TRANSCRIBE_AND_CAPTURE),
