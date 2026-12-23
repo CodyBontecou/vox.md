@@ -20,6 +20,14 @@ version: 2
 requires:
   platform: ios
 steps:
+  # A fresh install ignores a grant made before its first launch (the prompt still
+  # appears), so launch once, grant, then launch again with the real arguments.
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
   - tool: settings-permissions
     args:
       action: grant
