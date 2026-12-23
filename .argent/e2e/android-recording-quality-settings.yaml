@@ -24,6 +24,8 @@ steps:
     args:
       url: md.vox.android://debug-e2e-seed?scenario=voice-quality&quality=high
   - await: { text: { in: { id: live-note-path }, contains: "/ Inbox /" }, timeout: 90000 }
+  - await: { idle: true, timeout: 15000 }
+  - wait: 2000
   - when: { visible: { id: capture-hide-keyboard } }
     steps:
       - tap: { id: capture-hide-keyboard }
