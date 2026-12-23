@@ -5,14 +5,16 @@
 #
 # Prerequisites: iOS simulator (iPhone 18 Pro Max layout) with a DEBUG build
 #   of Vox.md (bontecou.Voxboard) installed, Autosave on, and microphone
-#   access already granted.
+#   and speech recognition access already granted (their prompts cover the app).
 #   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault and opens
 #   today's Meetings note.
 # Side effects: the seed points every route at the demo vault (never run it on
 #   a phone whose routes point at a real vault). Appends the seed entry and two
 #   notes to today's Meetings note. Ends on Automatic with Autosave on.
 #   Uninstall the app to reset.
-# Coordinate exceptions: none.
+# Coordinate exceptions: the tap at (0.3, 0.18) before typing. An id tap lands
+#   mid-editor, where a long quote (random, from the web) takes the tap and no
+#   keyboard opens. The top of the empty editor is always clear.
 version: 3
 requires:
   platform: ios
@@ -38,7 +40,9 @@ steps:
   - tap: { id: signal.back }
   - echo: Type a new note. Expect it still waiting after 7 s (automatic is 4 s here)
   - tap: { id: capture_new_note }
-  - type: { into: { id: quick_capture_text }, text: Move the herbs, submit: false }
+  - tap: { x: 0.3, y: 0.18 }
+  - tool: keyboard
+    args: { text: Move the herbs }
   - wait: 7000
   - assert: { visible: { id: live_note_save_now } }
   - echo: Leave the app and relaunch before the 30 s are over. Expect the
@@ -68,7 +72,9 @@ steps:
   - await: { visible: { text: 5 seconds without typing } }
   - tap: { id: signal.back }
   - tap: { id: capture_new_note }
-  - type: { into: { id: quick_capture_text }, text: Water the basil, submit: false }
+  - tap: { x: 0.3, y: 0.18 }
+  - tool: keyboard
+    args: { text: Water the basil }
   - await: { visible: { id: live_note_save_now } }
   - await: { hidden: { id: live_note_save_now }, timeout: 15000 }
   - await: { text: { in: { id: quick_capture_text }, contains: Project sync } }
