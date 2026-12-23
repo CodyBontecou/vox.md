@@ -24,7 +24,7 @@ jobs:
   listing:
     name: Sync Play listing graphics
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 45  # a first sync of all 23 languages uploads ~300 images (~15 min)
     environment: google-play
     permissions:
       contents: read
