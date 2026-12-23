@@ -4041,7 +4041,10 @@ extension QuickCaptureViewModel {
               session.binding.savedVersion == VaultNoteVersion(text: pendingTakesLeavingClosingNote().text) else {
             // Words still missing from the file, or another note took its
             // place: keep the editor's text, live words included.
-            if liveNote === session { session.textDidChange(draft.text) }
+            if liveNote === session {
+                session.textDidChange(draft.text)
+                session.showDismissedProblem()
+            }
             return
         }
         routePendingTakes(toClosingNote: session.binding)

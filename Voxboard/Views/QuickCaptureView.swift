@@ -960,7 +960,8 @@ struct QuickCaptureView: View {
     private var liveNoteBannerSection: CaptureViewSection {
         CaptureViewSection {
             let status = viewModel.liveNoteStatus
-            if viewModel.liveNotesEnabled, status.needsAttention,
+            if viewModel.liveNotesEnabled,
+               viewModel.liveNote?.showsProblem ?? status.needsAttention,
                status != .unreachable || vaultIsReachable {
                 LiveNoteBanner(
                     status: status,
@@ -970,7 +971,8 @@ struct QuickCaptureView: View {
                         dismissComposer()
                         showsVaultRegrantPicker = true
                     },
-                    recreate: { Task { await viewModel.liveNote?.recreateMissingFile() } }
+                    recreate: { Task { await viewModel.liveNote?.recreateMissingFile() } },
+                    dismiss: { viewModel.liveNote?.dismissProblem() }
                 )
                 .padding(.top, Geist.Spacing.two)
             }
@@ -2939,7 +2941,10 @@ struct QuickCaptureView: View {
                         .font(Geist.caption())
                         .foregroundStyle(Geist.faint)
                 }
+                // Taps on the quote reach the editor and open the keyboard.
+                .allowsHitTesting(false)
                 .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("inspiration_quote")
 
                 Link(
                     "ZenQuotes ↗",
