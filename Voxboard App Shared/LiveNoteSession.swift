@@ -11,6 +11,11 @@ struct LiveNoteBinding: Codable, Equatable, Sendable {
     /// highlight the new entry inside the whole file.
     var entryRequestID: UUID?
     var presetID: String?
+    /// The draft holding this file's text. Written before that draft, so an
+    /// app killed between the two never brings the whole file back as an
+    /// unsaved note, which would be added to the file again. Nil in bindings
+    /// saved by older versions.
+    var draftID: UUID?
 
     var fileName: String { (relativePath as NSString).lastPathComponent }
 
