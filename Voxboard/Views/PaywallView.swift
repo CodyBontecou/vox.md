@@ -711,18 +711,21 @@ struct PaywallView: View {
             }
             .font(Geist.caption(.caption))
             .foregroundStyle(Geist.muted)
-            Button {
-                showsOfferCodeRedemption = true
-            } label: {
-                Text("Redeem code")
-                    .font(Geist.label(.caption))
-                    .foregroundStyle(Geist.accentText)
-                    .frame(minWidth: 44, minHeight: 44)
+            // Offer codes can start a subscription, which a Lifetime owner never needs (#519).
+            if !storeManager.ownsLifetime {
+                Button {
+                    showsOfferCodeRedemption = true
+                } label: {
+                    Text("Redeem code")
+                        .font(Geist.label(.caption))
+                        .foregroundStyle(Geist.accentText)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .disabled(storeManager.isPurchasing || storeManager.isRestoring)
+                .accessibilityLabel(Text("Redeem Offer Code"))
+                .accessibilityIdentifier("paywall.redeemCode")
             }
-            .buttonStyle(.plain)
-            .disabled(storeManager.isPurchasing || storeManager.isRestoring)
-            .accessibilityLabel(Text("Redeem Offer Code"))
-            .accessibilityIdentifier("paywall.redeemCode")
             if historyViewModel != nil && isAccessGate && dynamicTypeSize.isAccessibilitySize {
                 // The pinned footer leaves history to the toolbar's Library
                 // button; in the scrolling checkout there is room for it.
