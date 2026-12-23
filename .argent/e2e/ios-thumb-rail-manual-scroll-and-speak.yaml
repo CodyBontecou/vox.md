@@ -19,6 +19,13 @@ requires:
   platform: ios
 steps:
   - echo: Launch with many Routes, select Meeting Notes, open the keyboard
+  # Grant the microphone first: on a fresh install the permission prompt
+  # would cover the rail and hide it from the accessibility tree.
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:
