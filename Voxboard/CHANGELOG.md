@@ -20,6 +20,20 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 - Translations go in `CHANGELOG.<lang>.md` next to this file (for example `CHANGELOG.de.md`);
   English is the fallback.
 
+## [3.0.8] - 2026-12-23
+
+### Added
+- You can now choose how long Autosave waits before it saves a new note: 5, 10 or 30 seconds, or Automatic. Find it in Settings, under Autosave.
+- With a delay chosen, the Save button counts down the seconds, and you can tap it to save right away.
+- New to Vox.md? Your first 3 notes on iPhone and iPad are free, before you pick a plan.
+
+### Changed
+- Leaving the app now saves a new note right away. Routes that add your location save it when you come back.
+- The app's text reads more naturally in all 22 translated languages.
+
+### Fixed
+- If the app closed at the wrong moment during a first save, opening it again could add the whole note to itself. That no longer happens.
+
 ## [3.0.7] - 2026-12-18
 
 ### Added
