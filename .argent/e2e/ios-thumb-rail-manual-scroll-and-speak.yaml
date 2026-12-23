@@ -34,6 +34,7 @@ steps:
           - Meeting Notes
           - -capture.routes.sideRail.v1
           - right
+  # The first launch on a fresh simulator can take well over 20 s to seed.
   - tool: await-ui-element
     args:
       condition: text
@@ -41,7 +42,7 @@ steps:
         identifier: capture_route_rail
       expectedText: Route Meeting Notes
       textMatch: equals
-      timeoutMs: 20000
+      timeoutMs: 60000
   - tool: await-ui-element
     args:
       condition: text
