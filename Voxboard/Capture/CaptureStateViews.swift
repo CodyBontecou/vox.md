@@ -702,10 +702,10 @@ private struct CaptureRecentPhotoButton: View {
 // MARK: - Route pills
 
 extension CapturePresetProfile {
-    /// Letter for the route's Signal tile: the name's first letter, or the
-    /// emoji for an icon-only route.
+    /// Text for the route's Signal tile: the route's emoji when it has one,
+    /// else the name's first letter.
     var routeTileLetter: String {
-        visibleName ?? CapturePresetEmoji.normalized(emoji) ?? "•"
+        CapturePresetEmoji.normalized(emoji) ?? visibleName ?? "•"
     }
 }
 

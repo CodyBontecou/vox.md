@@ -18,7 +18,6 @@ struct CaptureThumbRail: View {
     static let width: CGFloat = 52
     static let tileSize: CGFloat = 36
     static let tileHitHeight: CGFloat = 46
-    static let selectedNameHeight: CGFloat = 14
 
     let profiles: [CapturePresetProfile]
     let selectedID: String?
@@ -56,7 +55,7 @@ struct CaptureThumbRail: View {
                             .frame(width: 28, height: 1)
                             .accessibilityHidden(true)
                             .captureThumbRailFrame(.divider, "divider")
-                        routeStack(showsName: showsRouteName)
+                        routeStack
                             .routeRailAccessibility(name: selectedName, enabled: routesEnabled)
                     }
                     if let cornerControl {
@@ -108,10 +107,10 @@ struct CaptureThumbRail: View {
     private var layoutProbe: EmptyModifier { EmptyModifier() }
     #endif
 
-    private func routeStack(showsName: Bool) -> some View {
+    private var routeStack: some View {
         VStack(spacing: 0) {
             ForEach(Array(profiles.enumerated()).reversed(), id: \.element.id) { index, profile in
-                tile(profile, index: index, showsName: showsName)
+                tile(profile, index: index)
                     .id(profile.id)
                     .accessibilitySortPriority(Double(profiles.count - index))
             }
@@ -122,7 +121,7 @@ struct CaptureThumbRail: View {
         profiles.first { $0.id == selectedID }?.accessibilityName ?? ""
     }
 
-    private func tile(_ profile: CapturePresetProfile, index: Int, showsName: Bool) -> some View {
+    private func tile(_ profile: CapturePresetProfile, index: Int) -> some View {
         let isOn = profile.id == selectedID
         return Button {
             guard routesEnabled, !isOn else { return }
@@ -138,20 +137,8 @@ struct CaptureThumbRail: View {
                 .padding(3)
                 .background(Geist.bg, in: Circle())
                 .overlay(Circle().stroke(isOn ? Geist.text : Geist.border, lineWidth: isOn ? 2 : 1))
-                if isOn, showsName {
-                    Text(verbatim: profile.accessibilityName)
-                        .font(Geist.label(.caption2).weight(.semibold))
-                        .foregroundStyle(Geist.text)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .truncationMode(.tail)
-                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                        // Within the rail: it sits against the screen edge.
-                        .frame(width: Self.width, height: Self.selectedNameHeight)
-                        .accessibilityHidden(true)
-                }
             }
-            .frame(width: Self.width, height: Self.tileHitHeight + (isOn && showsName ? Self.selectedNameHeight : 0))
+            .frame(width: Self.width, height: Self.tileHitHeight)
             .contentShape(Rectangle())
             .captureThumbRailFrame(isOn ? .selectedTile : .tile, profile.accessibilityName)
         }

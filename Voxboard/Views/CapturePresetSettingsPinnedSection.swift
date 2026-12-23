@@ -145,7 +145,9 @@ struct CapturePresetSettingsRouteTile: View {
 
     var body: some View {
         let tone = SignalRouteTileTone.forRoute(id: preset.id)
-        if let name = preset.visibleName, !name.isEmpty {
+        if let emoji = CapturePresetEmoji.normalized(preset.emoji) {
+            SignalRouteTile(letter: emoji, size: size, tone: tone)
+        } else if let name = preset.visibleName, !name.isEmpty {
             // The tile picks the initial (skipping the Arabic article), so pass the full name.
             SignalRouteTile(letter: name, size: size, tone: tone)
         } else {
