@@ -77,6 +77,9 @@ enum AdaptiveDebugSeed {
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedUnconfiguredRoute") {
             seedUnconfiguredRoute(viewModel: viewModel)
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedEmojiRoutes") {
+            seedEmojiRoutes(viewModel: viewModel)
+        }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedManyRoutes") {
             seedManyRoutes(viewModel: viewModel)
         }
@@ -346,6 +349,29 @@ enum AdaptiveDebugSeed {
         let selected = arguments.firstIndex(of: "-VoxDebugSelectRoute")
             .flatMap { arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil } ?? "Catch-all"
         if let route = viewModel.voxProfiles.first(where: { $0.name == selected }) {
+            _ = viewModel.selectVox(route.id)
+        }
+    }
+
+    /// DEBUG only. `-VoxDebugSeedEmojiRoutes`: replaces the Routes with four
+    /// sample ones for the route-tile e2e tests (#521): "Meetings" 🎙 and
+    /// "Memos" 🎤 (same first letter, different emoji), "Plain" (no emoji) and
+    /// one with no name and no emoji. Selects Meetings. Combine with
+    /// `-VoxDebugSeedManyRoutes` (applied after) for a long, scrolling rail.
+    private static func seedEmojiRoutes(viewModel: QuickCaptureViewModel) {
+        let samples: [(name: String, emoji: String?)] = [
+            ("Meetings", "🎙"), ("Memos", "🎤"), ("Plain", nil), ("", nil),
+        ]
+        let routes = samples.map { sample -> CapturePreset in
+            var route = CapturePresetStore.makeCustomFlow()
+            route.name = sample.name
+            route.emoji = sample.emoji
+            route.captureDestinationID = nil
+            return route
+        }
+        CapturePresetStore.saveFlows(routes)
+        viewModel.refreshVoxProfiles()
+        if let route = viewModel.voxProfiles.first(where: { $0.name == "Meetings" }) {
             _ = viewModel.selectVox(route.id)
         }
     }

@@ -1,0 +1,139 @@
+# Issue #521: a Route with an emoji shows it on its tile instead of the first letter of
+# its name, on every surface: the Routes list, the side rail and the Route pills.
+# Two Routes that start with the same letter ("Meetings" 🎙, "Memos" 🎤) get different
+# tiles, and the selected pill still names its Route.
+#
+# Side effects: resets the app's data on every launch (`-VoxScreenshotReset`) and
+#   seeds four sample Routes (Meetings 🎙, Memos 🎤, Plain, one with no name and no
+#   emoji) with no destination folder; nothing leaves the simulator. The demo seed
+#   also appends its "Project sync" entry to the demo vault's Meetings note.
+# Prerequisites: iOS simulator (iPhone 17 size) with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed; no account, folder picker or onboarding is
+#   needed. `-VoxAdaptiveSeedDemo` creates the demo vault in the app's own
+#   container; `-VoxDebugSeedEmojiRoutes` (DEBUG only) replaces the Routes with
+#   the four samples and selects Meetings.
+# Selectors: the route tiles are hidden from accessibility, so each surface has a
+#   DEBUG probe (`routeTileGlyphProbe`) whose value lists `Name=glyph` for the
+#   glyph the tile really draws. Controls outside the probes are read through
+#   raw `tool: await-ui-element` steps, as in the other capture tests.
+version: 2
+requires:
+  platform: ios
+steps:
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - echo: "Thumb layout: the rail tiles show the emoji"
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedEmojiRoutes
+          - -capture.layout.thumbRail.v1
+          - YES
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_thumb_rail_glyphs
+      expectedText: "Route tile glyphs Meetings=🎙;Memos=🎤;Plain=P;Icon-only Route=•"
+      textMatch: contains
+      timeoutMs: 25000
+  - echo: "Classic layout, rail off: the Route pills show the emoji"
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedEmojiRoutes
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - -capture.routes.sideRail.v1
+          - off
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_pills_glyphs
+      expectedText: "Route tile glyphs Meetings=🎙;Memos=🎤;Plain=P;Icon-only Route=•"
+      textMatch: contains
+      timeoutMs: 25000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Meetings
+      timeoutMs: 15000
+  - echo: Open Settings, then Routes. The list tiles show the emoji too
+  # Coordinate taps (fallback): capture_settings and settings_routes frames on an
+  # iPhone 17; each is followed by an identity check.
+  - tap:
+      x: 0.895
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_routes
+      timeoutMs: 15000
+  - tap:
+      x: 0.5
+      y: 0.357
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: routes_list_glyphs
+      expectedText: "Route tile glyphs Meetings=🎙;Memos=🎤;Plain=P;Icon-only Route=icon"
+      textMatch: contains
+      timeoutMs: 15000
+  # The list's tiles are real text on screen: the emoji, not an M for either Route.
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: 🎙
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: 🎤
+      timeoutMs: 10000
+  - echo: "Classic layout, rail on the right: the side rail tiles show the emoji"
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedEmojiRoutes
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - -capture.routes.sideRail.v1
+          - right
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail_glyphs
+      expectedText: "Route tile glyphs Meetings=🎙;Memos=🎤;Plain=P;Icon-only Route=•"
+      textMatch: contains
+      timeoutMs: 25000

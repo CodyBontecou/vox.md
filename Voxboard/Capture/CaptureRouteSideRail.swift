@@ -56,6 +56,7 @@ struct CaptureRouteSideRail: View {
             .accessibilityLabel(Text("Route"))
             .accessibilityValue(Text(verbatim: selectedName))
             .accessibilityIdentifier("capture_route_rail")
+            .routeTileGlyphProbe("capture_route_rail_glyphs", entries: profiles.routeTileGlyphEntries)
         }
     }
 

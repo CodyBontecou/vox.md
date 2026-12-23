@@ -97,6 +97,7 @@ struct CaptureThumbRail: View {
         }
         .frame(width: Self.width)
         .modifier(layoutProbe)
+        .routeTileGlyphProbe("capture_thumb_rail_glyphs", entries: profiles.routeTileGlyphEntries)
     }
 
     #if DEBUG

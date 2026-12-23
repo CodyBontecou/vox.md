@@ -800,6 +800,7 @@ struct CaptureRoutePillsRow: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Route"))
         .accessibilityIdentifier("capture_route_pills")
+        .routeTileGlyphProbe("capture_route_pills_glyphs", entries: visibleRoutes.map(\.element).routeTileGlyphEntries)
     }
 
     /// Routes shown as pills, keeping each route's position for its tile tone.
