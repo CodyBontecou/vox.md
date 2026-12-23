@@ -1,8 +1,8 @@
 # #502: the rail still scrolls by hand and Speak still taps. Covers: with many
-# Routes and Meeting Notes (the Route nearest Speak) selected, dragging the
-# rail so its Routes move down passes Meeting Notes under Speak and the rail
-# leaves it there (the DEBUG probe capture_thumb_rail_speak_check reads
-# "Meeting Notes tile is under Speak": a manual scroll is not snapped back);
+# Routes and Meeting Notes (the Route nearest Speak) selected and the keyboard
+# up, dragging the rail so its Routes move down clips Meeting Notes at the
+# routes' window above the pinned Hide keyboard instead of drawing it under
+# Speak (the DEBUG probe capture_thumb_rail_speak_check stays "clear");
 # scrolling back to the end and hiding the keyboard from the rail's foot works.
 # ios-thumb-rail-speak-still-taps.yaml covers Speak's tap target.
 #
@@ -66,7 +66,7 @@ steps:
       expectedText: Rail Speak check clear
       textMatch: equals
       timeoutMs: 10000
-  - echo: Drag the rail so its Routes move down; Meeting Notes passes under Speak and stays
+  - echo: Drag the rail so its Routes move down; Meeting Notes is clipped above Hide keyboard, Speak stays clear
   # One slow, short drag (about 100 pt) from the rail's end: the Routes move
   # down into the strip Speak covers without flinging past it.
   - tool: gesture-swipe
@@ -76,7 +76,7 @@ steps:
       condition: text
       selector:
         identifier: capture_thumb_rail_speak_check
-      expectedText: Rail Speak check Meeting Notes tile is under Speak
+      expectedText: Rail Speak check clear
       textMatch: equals
       timeoutMs: 10000
   - await:
@@ -86,7 +86,7 @@ steps:
       condition: text
       selector:
         identifier: capture_thumb_rail_speak_check
-      expectedText: Rail Speak check Meeting Notes tile is under Speak
+      expectedText: Rail Speak check clear
       textMatch: equals
       timeoutMs: 3000
   - echo: Drag back to the end, hide the keyboard from the rail's foot

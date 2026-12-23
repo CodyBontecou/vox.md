@@ -1,9 +1,9 @@
 # Many Routes, keyboard up: Hide keyboard stays visible just above Speak while
 # the Routes scroll (it used to sit in the scrolling column and could scroll out
 # of view). Covers: with the keyboard up the Speak check reads "clear"; after
-# dragging the Routes down and back to the end Hide keyboard is still visible,
-# the Speak check is still "clear", the selected Route is unchanged, and Hide
-# keyboard still taps at the same spot (it dismisses the keyboard). The layout
+# dragging the Routes down Hide keyboard is still visible, the Speak check is
+# still "clear", and tapping Hide keyboard (no Route tile draws over it, the
+# routes' window clips) dismisses the keyboard. The layout
 # check is not asserted mid-scroll: a Route cut by the scroll window is
 # expected there. With the keyboard down it reads "none".
 #
@@ -60,7 +60,7 @@ steps:
       expectedText: Rail Speak check clear
       textMatch: equals
       timeoutMs: 10000
-  - echo: Drag the Routes down, then back to the end; Hide keyboard stays put
+  - echo: Drag the Routes down so the nearest Route moves toward Hide keyboard
   - tool: gesture-swipe
     args: { fromX: 0.925, fromY: 0.3, toX: 0.925, toY: 0.42, durationMs: 1200 }
   - tool: await-ui-element
@@ -69,12 +69,6 @@ steps:
       selector:
         identifier: capture_hide_keyboard
       timeoutMs: 5000
-  - tool: gesture-swipe
-    args: { fromX: 0.925, fromY: 0.55, toX: 0.925, toY: 0.25, durationMs: 300 }
-  - tool: gesture-swipe
-    args: { fromX: 0.925, fromY: 0.55, toX: 0.925, toY: 0.25, durationMs: 300 }
-  - tool: gesture-swipe
-    args: { fromX: 0.925, fromY: 0.55, toX: 0.925, toY: 0.25, durationMs: 300 }
   - tool: await-ui-element
     args:
       condition: text
@@ -83,16 +77,9 @@ steps:
       expectedText: Rail Speak check clear
       textMatch: equals
       timeoutMs: 10000
-  - tool: await-ui-element
-    args:
-      condition: text
-      selector:
-        identifier: capture_route_rail
-      expectedText: Route Meeting Notes
-      textMatch: equals
-      timeoutMs: 5000
-  # Hide keyboard (0.925,0.502): inside its frame on an iPhone 17 Pro Max and
-  # an iPhone SE simulator.
+  # A Route drawn (and hit-testable) over Hide keyboard would take this tap
+  # and leave the keyboard up. Hide keyboard (0.925,0.502): inside its frame on
+  # an iPhone 17 Pro Max and an iPhone SE simulator.
   - tap:
       x: 0.925
       y: 0.502
@@ -110,3 +97,11 @@ steps:
       expectedText: Rail Speak check clear
       textMatch: equals
       timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Meeting Notes
+      textMatch: equals
+      timeoutMs: 5000

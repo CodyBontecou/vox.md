@@ -98,7 +98,8 @@ struct CaptureThumbRail: View {
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.never)
             .scrollBounceBehavior(.basedOnSize)
-            .scrollClipDisabled()
+            // Pinned under a corner control, routes must not draw over it.
+            .scrollClipDisabled(cornerControl == nil)
             .captureThumbRailFrame(.routesViewport, "routes")
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
             .onAppear { scroller.scrollTo(selectedID) }
@@ -270,8 +271,12 @@ enum CaptureThumbRailLayoutCheck {
         let tolerance: CGFloat = 0.5
         guard let speak = frames.first(where: { $0.kind == .speakClearance })?.rect,
               speak.height > tolerance else { return [] }
+        // Only what the routes' window still draws counts: a tile scrolled out
+        // of it (clipped above Hide keyboard) is not under Speak.
+        let viewport = frames.first { $0.kind == .routesViewport }?.rect
         return frames.filter { $0.kind == .selectedTile }.compactMap { frame in
-            let under = frame.rect.intersection(speak)
+            let drawn = viewport.map { frame.rect.intersection($0) } ?? frame.rect
+            let under = drawn.intersection(speak)
             return !under.isNull && under.height > tolerance ? "\(frame.name) tile is under Speak" : nil
         }
     }
