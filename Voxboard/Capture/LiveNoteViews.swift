@@ -111,7 +111,10 @@ struct LiveNoteBanner: View {
     var resolve: (LiveNoteConflictChoice) -> Void
     var reconnect: () -> Void
     var recreate: () -> Void
+    var dismiss: () -> Void
 
+    /// Covers a first save that is blocked before the note has a session to
+    /// remember the dismissal (LiveNoteSession.dismissedProblem).
     @State private var dismissedStatus: LiveNoteStatus?
 
     var body: some View {
@@ -135,6 +138,7 @@ struct LiveNoteBanner: View {
                     Spacer(minLength: 0)
                     Button {
                         dismissedStatus = status
+                        dismiss()
                     } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 12, weight: .bold))
@@ -229,7 +233,7 @@ struct LiveNoteBannerButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Geist.label(.subheadline))
-            .foregroundStyle(isPrimary ? Color.white : Geist.text)
+            .foregroundStyle(isPrimary ? Geist.bg : Geist.text)
             .padding(.horizontal, 16)
             .frame(maxWidth: fillsWidth ? .infinity : nil)
             .frame(height: Geist.ControlHeight.medium)
