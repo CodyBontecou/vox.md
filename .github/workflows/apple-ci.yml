@@ -113,7 +113,10 @@ jobs:
 
   # The one test that creates a security-scoped bookmark. It needs a logged-in
   # (Aqua) session, which the mini's background runner lacks (tried in #425).
+  # Not on pull requests: GitHub often has no hosted Mac free, and the cancelled
+  # job blocked merges. A break in this test shows on main, after merging.
   swift-package-session-test:
+    if: ${{ github.event_name != 'pull_request' }}
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
@@ -132,19 +135,20 @@ jobs:
           # A filter that matches nothing also exits 0, so a rename must fail here.
           grep -q 'Executed 1 test, with 0 failures' session-test.log
 
-  # The required check. It passes only if both jobs above passed.
+  # The required check. It passes only if `swift-package-suite` passed; skipped
+  # or cancelled counts as failed.
   swift-package-tests:
-    needs: [swift-package-suite, swift-package-session-test]
+    needs: swift-package-suite
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Fail unless every package test job passed
+      - name: Fail unless the package tests passed
         env:
-          RESULTS: ${{ toJSON(needs) }}
+          RESULT: ${{ needs.swift-package-suite.result }}
         run: |
-          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
-          echo "$RESULTS" | jq -e 'length == 2 and all(.[]; .result == "success")' > /dev/null
+          echo "swift-package-suite: $RESULT"
+          [ "$RESULT" = success ]
 
   ios-tests:
     needs: pick-runner
