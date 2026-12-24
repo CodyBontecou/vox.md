@@ -360,12 +360,7 @@ public final class ModelManager {
                 state: ModelDownloadState(phase: .transferring)
             )
 
-            var request = URLRequest(url: model.downloadURL, timeoutInterval: 1_800)
-            request.cachePolicy = .reloadIgnoringLocalCacheData
-            let result = try await WhisperModelDownloadTransport.download(
-                request: request,
-                stagingURL: stagingURL
-            ) { [weak self] received, expected in
+            let reportProgress: @Sendable (Int64, Int64) -> Void = { [weak self] received, expected in
                 let fraction = expected > 0 ? Double(received) / Double(expected) : nil
                 Task { @MainActor [weak self] in
                     self?.updateDownloadState(
@@ -378,6 +373,13 @@ public final class ModelManager {
                     )
                 }
             }
+            let result = try await ModelMirrorDownloader.downloadPreferringHuggingFace(
+                from: model.downloadURL,
+                pinnedFile: ModelMirrorRepository.whisper.file(model.fileName),
+                in: .whisper,
+                to: stagingURL,
+                onProgress: reportProgress
+            )
 
             try Task.checkCancellation()
             updateDownloadState(
@@ -415,7 +417,7 @@ public final class ModelManager {
                 success: false,
                 errorMessage: Task.isCancelled
                     ? nil
-                    : "Could not download \(model.name). \(error.localizedDescription)"
+                    : ModelDownloadNetwork.failureMessage(modelName: model.name, error: error)
             )
         }
     }
@@ -443,7 +445,13 @@ public final class ModelManager {
             // FluidAudio skips paths based on existence alone. Remove
             // known-size mismatches first so a retry can actually repair them.
             try model.removeInvalidExistingParakeetArtifacts(in: modelsDirectory)
-            try await ModelHub.download(repo, to: modelsDirectory) { [weak self] progress in
+            try await downloadRepository(
+                repo,
+                mirror: model.engine == .parakeetV2 ? .parakeetV2 : .parakeetV3,
+                modelID: model.id,
+                operationID: operationID,
+                modelsDirectory: modelsDirectory
+            ) { [weak self] progress in
                 let state: ModelDownloadState
                 switch progress.phase {
                 case .listing:
@@ -509,7 +517,7 @@ public final class ModelManager {
                 success: false,
                 errorMessage: Task.isCancelled
                     ? nil
-                    : "Could not download \(model.name). \(error.localizedDescription)"
+                    : ModelDownloadNetwork.failureMessage(modelName: model.name, error: error)
             )
         }
         #else
@@ -539,7 +547,13 @@ public final class ModelManager {
         }
 
         do {
-            try await ModelHub.download(.vad, to: modelsDirectory) { [weak self] progress in
+            try await downloadRepository(
+                .vad,
+                mirror: .voiceActivity,
+                modelID: modelID,
+                operationID: operationID,
+                modelsDirectory: modelsDirectory
+            ) { [weak self] progress in
                 let state: ModelDownloadState
                 switch progress.phase {
                 case .listing:
@@ -594,11 +608,76 @@ public final class ModelManager {
                 success: false,
                 errorMessage: Task.isCancelled
                     ? nil
-                    : "Could not download voice pause detection. \(error.localizedDescription)"
+                    : ModelDownloadNetwork.failureMessage(
+                        modelName: String(localized: "Voice Pause Detection", bundle: .main),
+                        error: error
+                    )
             )
         }
         #endif
     }
+
+    #if os(iOS) || os(macOS)
+    /// Hugging Face through FluidAudio first, then our own copy if the host
+    /// can't be reached.
+    private func downloadRepository(
+        _ repo: Repo,
+        mirror: ModelMirrorRepository,
+        modelID: String,
+        operationID: UUID,
+        modelsDirectory: URL,
+        progressHandler: @escaping ProgressHandler
+    ) async throws {
+        if try await !ModelDownloadNetwork.isHuggingFaceUnreachable() {
+            do {
+                try await ModelHub.download(
+                    repo,
+                    to: modelsDirectory,
+                    config: DownloadConfig(
+                        timeout: ModelDownloadNetwork.idleTimeout,
+                        minStallBytes: 1,
+                        stallWindow: ModelDownloadNetwork.idleTimeout
+                    ),
+                    progressHandler: progressHandler
+                )
+                return
+            } catch {
+                try Task.checkCancellation()
+                guard Self.isHostUnreachable(error) else { throw error }
+            }
+        }
+
+        print("[ModelManager] Hugging Face unreachable, using our copy of \(repo.folderName)")
+        try await ModelMirrorDownloader.install(
+            mirror,
+            into: modelsDirectory.appendingPathComponent(repo.folderName, isDirectory: true),
+            stagingDirectory: modelsDirectory.appendingPathComponent(".downloads", isDirectory: true)
+        ) { [weak self] completed, total in
+            Task { @MainActor [weak self] in
+                self?.updateDownloadState(
+                    modelID: modelID,
+                    operationID: operationID,
+                    state: ModelDownloadState(
+                        phase: .transferring,
+                        completedFiles: completed,
+                        totalFiles: total
+                    )
+                )
+            }
+        }
+    }
+
+    private static func isHostUnreachable(_ error: Error) -> Bool {
+        switch error as? DownloadError {
+        case .stalled:
+            return true
+        case .downloadFailed(_, let underlying):
+            return isHostUnreachable(underlying)
+        default:
+            return ModelDownloadNetwork.isHostUnreachable(error)
+        }
+    }
+    #endif
 
     // MARK: - Helpers
 
