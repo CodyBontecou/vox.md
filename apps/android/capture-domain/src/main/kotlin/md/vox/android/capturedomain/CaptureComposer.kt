@@ -336,8 +336,29 @@ class CaptureComposerTextEditor {
     private fun graphemeSafe(text: String, selection: CaptureTextSelection): CaptureTextSelection {
         if (text.isEmpty()) return CaptureTextSelection(0, 0)
         val iterator = BreakIterator.getCharacterInstance(Locale.ROOT).apply { setText(text) }
-        fun lowerBoundary(offset: Int): Int = if (iterator.isBoundary(offset)) offset else iterator.preceding(offset).coerceAtLeast(0)
-        fun upperBoundary(offset: Int): Int = if (iterator.isBoundary(offset)) offset else iterator.following(offset).let { if (it == BreakIterator.DONE) text.length else it }
+        // BreakIterator on some JVMs splits emoji modifier and ZWJ sequences, so also
+        // refuse boundaries inside surrogate pairs, before joiners/modifiers/marks, or after a ZWJ.
+        fun isBoundary(offset: Int): Boolean {
+            if (offset <= 0 || offset >= text.length) return true
+            if (!iterator.isBoundary(offset)) return false
+            if (Character.isHighSurrogate(text[offset - 1]) && Character.isLowSurrogate(text[offset])) return false
+            if (text[offset - 1] == '\u200D') return false
+            val next = text.codePointAt(offset)
+            if (next == 0x200D || next in 0x1F3FB..0x1F3FF || next in 0xFE00..0xFE0F) return false
+            val type = Character.getType(next)
+            return type != Character.NON_SPACING_MARK.toInt() && type != Character.ENCLOSING_MARK.toInt() &&
+                type != Character.COMBINING_SPACING_MARK.toInt()
+        }
+        fun lowerBoundary(offset: Int): Int {
+            var position = offset
+            while (position > 0 && !isBoundary(position)) position -= 1
+            return position
+        }
+        fun upperBoundary(offset: Int): Int {
+            var position = offset
+            while (position < text.length && !isBoundary(position)) position += 1
+            return position
+        }
         return if (selection.length == 0) {
             val position = lowerBoundary(selection.minimum)
             CaptureTextSelection(position, position)
