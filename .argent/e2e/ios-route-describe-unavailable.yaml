@@ -33,6 +33,25 @@ steps:
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
           - -VoxDebugRouteGenerationUnavailable
+  - await: { idle: true }
+  - echo: A fresh install asks for the microphone a second after launch. Allow it
+      if the prompt is up (on an install that already answered, the tap only
+      focuses the composer), then relaunch so every run starts the same
+  - tap:
+      x: 0.684
+      y: 0.655
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugRouteGenerationUnavailable
   - tool: await-ui-element
     args:
       condition: visible
