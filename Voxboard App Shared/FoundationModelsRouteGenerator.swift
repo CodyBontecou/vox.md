@@ -20,6 +20,13 @@ enum RouteGeneration {
 
     /// Nil when the model can run; otherwise why it can't, for the UI.
     static var unavailableReason: String? {
+        #if DEBUG
+        // `-VoxDebugRouteGenerationUnavailable`: e2e tests check the unavailable
+        // state on simulators and Macs that do have the model.
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugRouteGenerationUnavailable") {
+            return String(localized: "Turn on Apple Intelligence in system settings to describe a Route.")
+        }
+        #endif
         guard #available(iOS 26, macOS 26, *) else {
             return String(localized: "Describing a Route requires Apple Intelligence on iOS 26 or macOS 26.")
         }

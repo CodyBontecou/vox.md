@@ -4,8 +4,9 @@
 # can't run and that Create Route stays disabled even with a description typed.
 #
 # Prerequisites: iOS 26+ simulator with a DEBUG build of Vox.md
-#   (bontecou.Voxboard) installed. Simulators have no Apple Intelligence model,
-#   which is the state under test. `-VoxAdaptiveSeedDemo` creates the local
+#   (bontecou.Voxboard) installed. `-VoxDebugRouteGenerationUnavailable` makes
+#   the app behave as on a device without Apple Intelligence, because some
+#   simulators report the model as available. `-VoxAdaptiveSeedDemo` creates the local
 #   "Vox Notes" demo vault and the starter routes.
 # Side effects: none; nothing is generated or saved. The demo seed appends its
 #   "Project sync" entry to today's Meetings note on launch.
@@ -31,6 +32,7 @@ steps:
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo
           - -VoxAdaptiveNoAutofocus
+          - -VoxDebugRouteGenerationUnavailable
   - tool: await-ui-element
     args:
       condition: visible
@@ -61,8 +63,11 @@ steps:
       timeoutMs: 10000
   - await: { idle: true }
   - echo: Open Describe a Route. Expect the sheet with the unavailable reason
+  # Coordinate tap: `capture_preset_describe` @(0.659,0.105) from `describe`; the id is
+  # not in the runner's native hierarchy.
   - tap:
-      id: capture_preset_describe
+      x: 0.659
+      y: 0.105
   - tool: await-ui-element
     args:
       condition: visible
@@ -76,13 +81,18 @@ steps:
         identifier: route_describe_error
       timeoutMs: 5000
   - echo: Type a description. Create Route must stay disabled and nothing runs
+  - await: { idle: true }
+  # Coordinate tap: `route_describe_text` @(0.5,0.323) from `describe`.
   - tap:
-      id: route_describe_text
+      x: 0.5
+      y: 0.323
   - tool: keyboard
     args:
       text: A meetings Route with lossless audio
+  # Coordinate tap: `route_describe_generate` @(0.5,0.518) from `describe`.
   - tap:
-      id: route_describe_generate
+      x: 0.5
+      y: 0.518
   - await: { idle: true }
   - tool: await-ui-element
     args:
@@ -97,8 +107,10 @@ steps:
         identifier: route_describe_error
       timeoutMs: 5000
   - echo: Cancel closes the sheet. Expect the route list again
+  # Coordinate tap: `route_describe_cancel` @(0.147,0.114) from `describe`.
   - tap:
-      id: route_describe_cancel
+      x: 0.147
+      y: 0.114
   - tool: await-ui-element
     args:
       condition: visible
