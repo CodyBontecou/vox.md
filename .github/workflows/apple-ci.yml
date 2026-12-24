@@ -9,14 +9,18 @@ on:
 permissions:
   contents: read
 
+env:
+  # Skipped by `swift-package-suite`, run by `swift-package-session-test`.
+  SESSION_TEST: WhisperModelInfoTests/test_useExistingModelPersistsSelectionAcrossManagers$
+
 concurrency:
   group: apple-ci-${{ github.workflow }}-${{ github.ref }}
   # Superseded PR pushes are cancelled; every push to main keeps its own run.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Run `ios-tests`, `macos-build`, `watch-build` and `storekit-tests` on the
-  # owner's Mac mini when its runner is online, and on GitHub's hosted
+  # Run `ios-tests`, `macos-build`, `watch-build`, `storekit-tests` and
+  # `swift-package-suite` on the owner's Mac mini when its runner is online, and on GitHub's hosted
   # `xcode-27` image otherwise (#309). Hosted macOS jobs queue for an hour or
   # more for lack of capacity. The mini has one runner, so its jobs run one
   # after another. As written, this workflow sends fork
@@ -72,11 +76,44 @@ jobs:
       - name: Validate portable project, migration, and Android/Wear M0 contracts
         run: ./scripts/test-project-contracts.sh
 
-  swift-package-tests:
-    # Hosted only: WhisperModelInfoTests.test_useExistingModelPersistsSelectionAcrossManagers
-    # creates a security-scoped bookmark, which needs a logged-in (Aqua)
-    # session; the mini's background runner lacks one and that test fails
-    # there (tried again in #425).
+  # Every shared package test except the one in `swift-package-session-test`.
+  swift-package-suite:
+    needs: pick-runner
+    runs-on: ${{ fromJSON(needs.pick-runner.outputs.macos) }}
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Select Xcode 27.3 (or 27.2)
+        run: ./scripts/ci/select-xcode.sh 27.3 27.2
+      - name: Attest toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: Choose the build folder
+        run: |
+          # The mini reuses one build folder for this job; hosted runs start clean.
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
+            echo "VOX_SWIFT_BUILD=$HOME/ci-derived/vox-swift-package" >> "$GITHUB_ENV"
+          else
+            echo "VOX_SWIFT_BUILD=$RUNNER_TEMP/vox-swift-package" >> "$GITHUB_ENV"
+          fi
+      - name: Resolve locked package dependencies
+        run: |
+          swift package --package-path Packages/VoxboardShared --scratch-path "$VOX_SWIFT_BUILD" resolve
+          git diff --exit-code -- Packages/VoxboardShared/Package.resolved
+      - name: Validate synthetic persistence fixtures
+        run: |
+          swift run --package-path Packages/VoxboardShared --scratch-path "$VOX_SWIFT_BUILD" \
+            VoxboardPersistenceFixtures --validate
+      - name: Run shared package tests
+        run: |
+          swift test --package-path Packages/VoxboardShared --scratch-path "$VOX_SWIFT_BUILD" \
+            --skip "$SESSION_TEST"
+
+  # The one test that creates a security-scoped bookmark. It needs a logged-in
+  # (Aqua) session, which the mini's background runner lacks (tried in #425).
+  swift-package-session-test:
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
@@ -88,14 +125,26 @@ jobs:
         run: |
           xcodebuild -version
           swift --version
-      - name: Resolve locked package dependencies
+      - name: Run the test that needs a login session
         run: |
-          swift package --package-path Packages/VoxboardShared resolve
-          git diff --exit-code -- Packages/VoxboardShared/Package.resolved
-      - name: Validate synthetic persistence fixtures
-        run: swift run --package-path Packages/VoxboardShared VoxboardPersistenceFixtures --validate
-      - name: Run shared package tests
-        run: swift test --package-path Packages/VoxboardShared
+          set -o pipefail
+          swift test --package-path Packages/VoxboardShared --filter "$SESSION_TEST" 2>&1 | tee session-test.log
+          # A filter that matches nothing also exits 0, so a rename must fail here.
+          grep -q 'Executed 1 test, with 0 failures' session-test.log
+
+  # The required check. It passes only if both jobs above passed.
+  swift-package-tests:
+    needs: [swift-package-suite, swift-package-session-test]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail unless every package test job passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e 'length == 2 and all(.[]; .result == "success")' > /dev/null
 
   ios-tests:
     needs: pick-runner
