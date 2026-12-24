@@ -33,6 +33,7 @@ struct VoxboardApp: App {
     /// A shared Route link waiting for confirmation (#300).
     @State private var routeImport: RouteImportRequest?
     @State private var routeImportError: String?
+    @State private var importedRoutePresetID: String?
 
     init() {
         RetiredAnalyticsCleanup.run()
@@ -223,8 +224,18 @@ struct VoxboardApp: App {
         .voxboardReleaseNotesSheet {
             defersCaptureInputFocusForReleaseNotes = false
         }
-        .sheet(item: $routeImport) { request in
+        .sheet(item: $routeImport, onDismiss: {
+            // The composer can reload its saved selection while the sheet is
+            // up, so select the imported Route again once the sheet is gone.
+            guard let presetID = importedRoutePresetID else { return }
+            importedRoutePresetID = nil
+            Task {
+                await quickCaptureViewModel.refreshLibrary()
+                quickCaptureViewModel.selectVox(presetID)
+            }
+        }) { request in
             RouteImportSheet(request: request) { presetID in
+                importedRoutePresetID = presetID
                 await quickCaptureViewModel.refreshLibrary()
                 quickCaptureViewModel.selectVox(presetID)
             }
