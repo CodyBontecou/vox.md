@@ -2,7 +2,7 @@
 # imported Route, even though another Route was selected before (#500).
 #
 # Contract:
-#  - The composer starts on the seeded "Inbox" Route (not "Shared Standup").
+#  - The composer starts on the seeded "Meeting Notes" Route (not "Shared Standup").
 #  - After Add Route, cancelling the folder picker and tapping Later (which closes
 #    the import sheet), the composer's selected Route pill reads "Shared Standup".
 #
@@ -42,7 +42,7 @@ steps:
       condition: text
       selector:
         identifier: capture_route_pill_selected
-      expectedText: Inbox
+      expectedText: Meeting Notes
       textMatch: equals
       timeoutMs: 10000
   - await: { idle: true }
