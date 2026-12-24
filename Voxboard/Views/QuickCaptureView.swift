@@ -960,7 +960,8 @@ struct QuickCaptureView: View {
     private var liveNoteBannerSection: CaptureViewSection {
         CaptureViewSection {
             let status = viewModel.liveNoteStatus
-            if viewModel.liveNotesEnabled, status.needsAttention,
+            if viewModel.liveNotesEnabled,
+               viewModel.liveNote?.showsProblem ?? status.needsAttention,
                status != .unreachable || vaultIsReachable {
                 LiveNoteBanner(
                     status: status,
@@ -970,7 +971,8 @@ struct QuickCaptureView: View {
                         dismissComposer()
                         showsVaultRegrantPicker = true
                     },
-                    recreate: { Task { await viewModel.liveNote?.recreateMissingFile() } }
+                    recreate: { Task { await viewModel.liveNote?.recreateMissingFile() } },
+                    dismiss: { viewModel.liveNote?.dismissProblem() }
                 )
                 .padding(.top, Geist.Spacing.two)
             }
@@ -1091,7 +1093,7 @@ struct QuickCaptureView: View {
                 if viewModel.liveNoteStatus == .idle, viewModel.canSaveNewLiveNoteNow {
                     // A new note with content, not written yet: Save writes it
                     // now rather than waiting for the autosave (#303).
-                    LiveNoteSaveNowButton {
+                    LiveNoteSaveNowButton(deadline: viewModel.newNoteSaveDeadline) {
                         Task { await viewModel.saveNewLiveNoteNow() }
                     }
                 } else if viewModel.liveNotesEnabled,
@@ -2939,7 +2941,10 @@ struct QuickCaptureView: View {
                         .font(Geist.caption())
                         .foregroundStyle(Geist.faint)
                 }
+                // Taps on the quote reach the editor and open the keyboard.
+                .allowsHitTesting(false)
                 .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("inspiration_quote")
 
                 Link(
                     "ZenQuotes ↗",
@@ -4042,15 +4047,21 @@ struct QuickCaptureView: View {
         guard phase == .background else { return }
         microphonePermissionTask?.cancel()
         locationRequestTask?.cancel()
-        let backgroundTask = UIApplication.shared.beginBackgroundTask(
-            withName: "Save Capture draft"
+        var backgroundTask = UIBackgroundTaskIdentifier.invalid
+        let endBackgroundTask = {
+            guard backgroundTask != .invalid else { return }
+            UIApplication.shared.endBackgroundTask(backgroundTask)
+            backgroundTask = .invalid
+        }
+        // A first save can outlast the time iOS allows (AI, slow iCloud).
+        // Without ending the task then, iOS kills the app; suspended, the
+        // save finishes when the app is opened again.
+        backgroundTask = UIApplication.shared.beginBackgroundTask(
+            withName: "Save Capture draft",
+            expirationHandler: endBackgroundTask
         )
         Task {
-            defer {
-                if backgroundTask != .invalid {
-                    UIApplication.shared.endBackgroundTask(backgroundTask)
-                }
-            }
+            defer { endBackgroundTask() }
             await viewModel.saveDraftNow()
             await viewModel.liveNoteSceneDidEnterBackground()
         }
