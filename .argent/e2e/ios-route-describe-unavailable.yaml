@@ -1,0 +1,107 @@
+# Issue #501: Describe a Route on a device without Apple Intelligence. Opens
+# the Routes list, checks the sparkles "Describe a Route" button is shown (it
+# is hidden below iOS 26), opens the sheet, and checks the sheet shows why it
+# can't run and that Create Route stays disabled even with a description typed.
+#
+# Prerequisites: iOS 26+ simulator with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed. Simulators have no Apple Intelligence model,
+#   which is the state under test. `-VoxAdaptiveSeedDemo` creates the local
+#   "Vox Notes" demo vault and the starter routes.
+# Side effects: none; nothing is generated or saved. The demo seed appends its
+#   "Project sync" entry to today's Meetings note on launch.
+# Selectors: identifiers `capture_settings`, `settings_routes`,
+#   `capture_preset_describe`, `route_describe_*`. The Settings and Routes taps
+#   are coordinate taps (same as ios-route-recording-quality.yaml), each followed
+#   by an identity check.
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`).
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the seeded demo vault. Expect the capture screen
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - await: { idle: true }
+  - echo: Open Settings. Expect the settings screen
+  - tap:
+      x: 0.895
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_routes
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Open Routes. Expect the route list with the Describe a Route button
+  - tap:
+      x: 0.5
+      y: 0.357
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_describe
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Open Describe a Route. Expect the sheet with the unavailable reason
+  - tap:
+      id: capture_preset_describe
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_describe_generate
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_describe_error
+      timeoutMs: 5000
+  - echo: Type a description. Create Route must stay disabled and nothing runs
+  - tap:
+      id: route_describe_text
+  - tool: keyboard
+    args:
+      text: A meetings Route with lossless audio
+  - tap:
+      id: route_describe_generate
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: Creating…
+      timeoutMs: 3000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_describe_error
+      timeoutMs: 5000
+  - echo: Cancel closes the sheet. Expect the route list again
+  - tap:
+      id: route_describe_cancel
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_describe
+      timeoutMs: 10000
