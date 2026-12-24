@@ -3075,12 +3075,16 @@ struct QuickCaptureView: View {
     }
 
     private var unconfiguredDestinationBanner: CaptureViewSection {
-        CaptureViewSection {
+        let stacked = dynamicTypeSize.isAccessibilitySize
+        let layout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Geist.Spacing.two))
+            : AnyLayout(HStackLayout(spacing: Geist.Spacing.three))
+        return CaptureViewSection {
             Button {
                 dismissComposer()
                 showsRoutePicker = true
             } label: {
-                HStack(spacing: Geist.Spacing.three) {
+                layout {
                     Circle()
                         .fill(Geist.warning)
                         .frame(width: 10, height: 10)
@@ -3091,8 +3095,9 @@ struct QuickCaptureView: View {
                         Text("Set up where this Route writes Markdown")
                             .font(Geist.caption())
                             .foregroundStyle(Geist.muted)
+                            .lineLimit(stacked ? 2 : nil)
                     }
-                    Spacer(minLength: Geist.Spacing.two)
+                    if !stacked { Spacer(minLength: Geist.Spacing.two) }
                     Text("Set Up")
                         .font(.custom("Geist-SemiBold", size: 13.5, relativeTo: .footnote))
                         .foregroundStyle(Geist.bg)
@@ -3112,6 +3117,7 @@ struct QuickCaptureView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .accessibilityIdentifier("capture_destination_banner")
         }
     }
