@@ -453,7 +453,7 @@ struct PaywallView: View {
 
             // An entitled owner (including a legacy lifetime unlock restored
             // from the App Store) sees their status above any upgrade offer.
-            if usageTracker.hasUnlocked && !usageTracker.hasFamilyAccess {
+            if usageTracker.showsUnlockedStatus {
                 Label("Vox.md Unlimited Is Unlocked", systemImage: "checkmark.seal.fill")
                     .font(Geist.label(.body))
                     .foregroundStyle(Geist.text)

@@ -122,6 +122,9 @@ public final class UsageTracker {
     /// for owners of the original paid app. Persisted, so it works offline.
     public var hasGrandfatheredAccess: Bool { permanentAccessLevel.hasUnlimitedAccess }
     public var hasFamilyAccess: Bool { accessLevel.includesFamilySharing }
+    /// Entitled to Unlimited without Family: the paywall shows an unlocked
+    /// status card (including for a restored or 2.x lifetime unlock).
+    public var showsUnlockedStatus: Bool { hasUnlocked && !hasFamilyAccess }
     public var isEligibleForFamilyUpgrade: Bool {
         accessLevel == .individual
             && (permanentAccessLevel == .individual || hasCurrentIndividualStoreEntitlement)

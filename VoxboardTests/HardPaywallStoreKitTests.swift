@@ -596,38 +596,4 @@ final class HardPaywallStoreKitTests: XCTestCase {
         throw XCTSkip("Simulator-only preview")
         #endif
     }
-
-    /// Holds the plans page on screen for a 2.x lifetime owner so an e2e test can
-    /// check the unlocked status card (#419). Simulator-only, like the preview above.
-    func testPaywallLegacyOwnerOnScreen() async throws {
-        #if targetEnvironment(simulator)
-        let hold = ProcessInfo.processInfo.environment["VOX_PAYWALL_PLANS_HOLD"].flatMap(Double.init)
-        try XCTSkipUnless(hold != nil, "Set TEST_RUNNER_VOX_PAYWALL_PLANS_HOLD to run")
-        let session = try await makeSession()
-        defer { withExtendedLifetime(session) {} }
-        try await session.buyProduct(identifier: VoxboardPurchaseProduct.individual.rawValue)
-        let suite = "HardPaywallStoreKitTests.\(UUID().uuidString)"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        addTeardownBlock { defaults.removePersistentDomain(forName: suite) }
-        defaults.set(true, forKey: "hasUnlocked") // the only key 2.x wrote
-        let tracker = UsageTracker(defaults: defaults)
-        let store = StoreManager(usageTracker: tracker)
-        await store.prepareForPurchases()
-        XCTAssertTrue(tracker.hasUnlocked)
-        let model = QuickCaptureViewModel(captureRootURL: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
-        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
-        let window = UIWindow(windowScene: scene)
-        window.frame = scene.coordinateSpace.bounds
-        window.rootViewController = UIHostingController(rootView: PaywallView(isAccessGate: true, historyViewModel: model, initialPage: 2)
-            .environment(tracker).environment(store).environment(TranscriptStore()))
-        window.windowLevel = .normal + 1
-        window.makeKeyAndVisible()
-        defer { window.isHidden = true }
-        try await Task.sleep(for: .milliseconds(600))
-        print("[PaywallPlans] READY")
-        try await Task.sleep(for: .seconds(hold ?? 0))
-        #else
-        throw XCTSkip("Simulator-only preview")
-        #endif
-    }
 }
