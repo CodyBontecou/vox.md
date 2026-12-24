@@ -230,14 +230,12 @@ struct VoxboardApp: App {
             guard let presetID = importedRoutePresetID else { return }
             importedRoutePresetID = nil
             Task {
-                await quickCaptureViewModel.refreshLibrary()
-                quickCaptureViewModel.selectVox(presetID)
+                await quickCaptureViewModel.selectImportedRoute(presetID)
             }
         }) { request in
             RouteImportSheet(request: request) { presetID in
                 importedRoutePresetID = presetID
-                await quickCaptureViewModel.refreshLibrary()
-                quickCaptureViewModel.selectVox(presetID)
+                await quickCaptureViewModel.selectImportedRoute(presetID)
             }
         }
         .alert("Route Link Can't Be Opened", isPresented: Binding(
