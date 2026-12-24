@@ -221,7 +221,6 @@ class RenderingTests(unittest.TestCase):
         home = (locales.ROOT/'website/da/index.html').read_text()
         self.assertIn('<html lang="da" dir="ltr"',home)
         self.assertIn('hreflang="da" href="https://vox.isolated.tech/da/"',home)
-        self.assertIn('https://vox.isolated.tech/da/',(locales.ROOT/'website/sitemap.xml').read_text())
 
     def test_finnish_is_offered_ltr(self):
         self.assertEqual(locales.LANGUAGES['fi'],'Suomi')
@@ -231,7 +230,6 @@ class RenderingTests(unittest.TestCase):
         home = (locales.ROOT/'website/fi/index.html').read_text()
         self.assertIn('<html lang="fi" dir="ltr"',home)
         self.assertIn('hreflang="fi" href="https://vox.isolated.tech/fi/"',home)
-        self.assertIn('https://vox.isolated.tech/fi/',(locales.ROOT/'website/sitemap.xml').read_text())
 
     def test_rtl_links_metadata_switchers_and_literal_samples(self):
         source = '<html lang="en"><head><title>Page</title><meta name="description" content="Description"><link rel="canonical" href="https://vox.isolated.tech/docs/"><meta property="og:url" content="https://vox.isolated.tech/docs/"><link rel="stylesheet" href="../geist.css"><script type="application/ld+json">{"@type":"WebPage","name":"Page","description":"Description","url":"https://vox.isolated.tech/docs/"}</script></head><body><nav><a href="../contact.html">Contact</a></nav><main><h1>Page</h1><img src="../screenshots/photo.png" alt="Photo"><pre><code>&lt;a href="../contact.html"&gt;literal&lt;/a&gt;</code></pre></main><footer>Footer</footer></body></html>'
@@ -334,11 +332,14 @@ class RenderingTests(unittest.TestCase):
                 self.assertIn(url,canonical_pages)
                 target,page = canonical_pages[url]
                 self.assertNotEqual(target.name,'404.html')
-                actual = [(a.get('hreflang'),a.get('href')) for a in entry.findall('{http://www.w3.org/1999/xhtml}link')]
-                self.assertEqual(sorted(actual),sorted(page.alternates))
-                self.assertIn(url,outputs[site/'llms.txt'])
-            self.assertEqual(len(submitted),1625)
-            self.assertEqual(set(submitted),{url for url,(target,_) in canonical_pages.items() if target.name != '404.html'})
+                self.assertEqual(page.languages,['en'])
+            # Translations are left out of the sitemap but stay discoverable in llms.txt.
+            indexable = {url: page for url,(target,page) in canonical_pages.items() if target.name != '404.html'}
+            self.assertEqual(len(indexable),1625)
+            for url in indexable:
+                self.assertIn(f']({url})',outputs[site/'llms.txt'])
+            self.assertEqual(len(submitted),65)
+            self.assertEqual(set(submitted),{url for url,page in indexable.items() if page.languages == ['en']})
             self.assertEqual(len(submitted),len(set(submitted)))
 
     def test_check_rejects_stale_generated_output_without_writes(self):

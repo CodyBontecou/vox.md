@@ -1,4 +1,7 @@
 import XCTest
+#if os(iOS) || os(macOS)
+import FluidAudio
+#endif
 @testable import VoxboardShared
 
 final class WhisperModelInfoTests: XCTestCase {
@@ -6,6 +9,11 @@ final class WhisperModelInfoTests: XCTestCase {
     func test_parakeetFolderNames_matchFluidAudioCacheLayout() {
         XCTAssertEqual(ModelEngine.parakeetV2.parakeetRepoFolderName, "parakeet-tdt-0.6b-v2")
         XCTAssertEqual(ModelEngine.parakeetV3.parakeetRepoFolderName, "parakeet-tdt-0.6b-v3")
+        #if os(iOS) || os(macOS)
+        // The folders ModelHub.download(.parakeetV2/.parakeetV3) writes to.
+        XCTAssertEqual(Repo.parakeetV2.folderName, ModelEngine.parakeetV2.parakeetRepoFolderName)
+        XCTAssertEqual(Repo.parakeetV3.folderName, ModelEngine.parakeetV3.parakeetRepoFolderName)
+        #endif
     }
 
     func test_parakeetModelFileNames_useLocalCacheFolders() throws {
@@ -46,7 +54,9 @@ final class WhisperModelInfoTests: XCTestCase {
         )
         let expectedArtifacts = try XCTUnwrap(model.engine.parakeetExpectedArtifactSizes)
 
-        for (relativePath, expectedByteCount) in expectedArtifacts {
+        let currentJoint = try XCTUnwrap(model.engine.parakeetJointArtifactAlternatives.first)
+
+        for (relativePath, expectedByteCount) in expectedArtifacts.merging(currentJoint, uniquingKeysWith: { current, _ in current }) {
             try createFixtureArtifact(
                 at: directory.appendingPathComponent(relativePath),
                 relativePath: relativePath,
@@ -58,6 +68,50 @@ final class WhisperModelInfoTests: XCTestCase {
         try FileManager.default.removeItem(
             at: directory.appendingPathComponent(ModelEngine.parakeetVocabularyFile)
         )
+        XCTAssertFalse(model.isValidInstallation(at: directory))
+    }
+
+    /// An install made with FluidAudio 0.13.4 has the legacy JointDecision and
+    /// must keep counting as downloaded; a missing joint model must not.
+    func test_parakeetV3AcceptsLegacyOrCurrentJointModel() throws {
+        let directory = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let model = try XCTUnwrap(
+            WhisperModelInfo.availableModels.first { $0.id == "parakeet-v3" }
+        )
+        let joints = model.engine.parakeetJointArtifactAlternatives
+        XCTAssertEqual(joints.count, 2)
+        for (relativePath, expectedByteCount) in try XCTUnwrap(model.engine.parakeetExpectedArtifactSizes) {
+            try createFixtureArtifact(
+                at: directory.appendingPathComponent(relativePath),
+                relativePath: relativePath,
+                byteCount: expectedByteCount
+            )
+        }
+        XCTAssertFalse(model.isValidInstallation(at: directory), "no joint model")
+
+        func install(_ joint: [String: Int64]) throws {
+            for (relativePath, byteCount) in joint {
+                try createFixtureArtifact(
+                    at: directory.appendingPathComponent(relativePath),
+                    relativePath: relativePath,
+                    byteCount: byteCount
+                )
+            }
+        }
+        func remove(_ joint: [String: Int64]) throws {
+            for relativePath in joint.keys {
+                try? FileManager.default.removeItem(at: directory.appendingPathComponent(relativePath))
+            }
+        }
+
+        try install(joints[1])
+        XCTAssertTrue(model.isValidInstallation(at: directory), "legacy JointDecision")
+        try remove(joints[1])
+        try install(joints[0])
+        XCTAssertTrue(model.isValidInstallation(at: directory), "JointDecisionv3")
+        // A truncated joint file is invalid.
+        try Data([0]).write(to: directory.appendingPathComponent("JointDecisionv3.mlmodelc/weights/weight.bin"))
         XCTAssertFalse(model.isValidInstallation(at: directory))
     }
 

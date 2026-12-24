@@ -437,19 +437,19 @@ public final class ModelManager {
             return
         }
 
-        let repo: Repo = (model.engine == .parakeetV2) ? .parakeetV2 : .parakeet
+        let repo: Repo = (model.engine == .parakeetV2) ? .parakeetV2 : .parakeetV3
 
         do {
-            // FluidAudio 0.13.4 skips paths based on existence alone. Remove
+            // FluidAudio skips paths based on existence alone. Remove
             // known-size mismatches first so a retry can actually repair them.
             try model.removeInvalidExistingParakeetArtifacts(in: modelsDirectory)
-            try await DownloadUtils.downloadRepo(repo, to: modelsDirectory) { [weak self] progress in
+            try await ModelHub.download(repo, to: modelsDirectory) { [weak self] progress in
                 let state: ModelDownloadState
                 switch progress.phase {
                 case .listing:
                     state = ModelDownloadState(phase: .listingFiles)
                 case .downloading(let completed, let total):
-                    // FluidAudio 0.13.4 cannot deliver live byte callbacks from
+                    // FluidAudio cannot deliver live byte callbacks from
                     // its async convenience download. File count is useful context
                     // but must never be presented as a byte percentage.
                     state = ModelDownloadState(
@@ -539,7 +539,7 @@ public final class ModelManager {
         }
 
         do {
-            try await DownloadUtils.downloadRepo(.vad, to: modelsDirectory) { [weak self] progress in
+            try await ModelHub.download(.vad, to: modelsDirectory) { [weak self] progress in
                 let state: ModelDownloadState
                 switch progress.phase {
                 case .listing:
