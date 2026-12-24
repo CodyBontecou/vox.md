@@ -522,14 +522,14 @@ struct VoxboardApp: App {
         guard !showsPurchaseGate, let payload = PortableRouteImportStore.pendingPayload() else { return }
         PortableRouteImportStore.setPendingPayload(nil)
         guard let route = try? PortableRouteCodec.decode(payload) else { return }
-        presentRouteImport(route)
+        presentRouteImport(route, notes: PortableRouteImportStore.takePendingNotes(forPayload: payload))
     }
 
     /// The composer's keyboard would otherwise stay up over the sheet and
     /// cover Add Route.
-    private func presentRouteImport(_ route: PortableRoute) {
+    private func presentRouteImport(_ route: PortableRoute, notes: [String] = []) {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        routeImport = RouteImportRequest(route: route)
+        routeImport = RouteImportRequest(route: route, notes: notes)
     }
 
     // MARK: - Capture Navigation

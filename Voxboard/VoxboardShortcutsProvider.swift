@@ -76,5 +76,14 @@ struct VoxboardShortcutsProvider: AppShortcutsProvider {
             shortTitle: "Capture File",
             systemImageName: "doc.badge.plus"
         )
+        AppShortcut(
+            intent: CreateRouteIntent(),
+            phrases: [
+                "Create a Route in \(.applicationName)",
+                "Describe a Route in \(.applicationName)"
+            ],
+            shortTitle: "Create Route",
+            systemImageName: "sparkles"
+        )
     }
 }

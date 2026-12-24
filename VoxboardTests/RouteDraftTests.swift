@@ -1,0 +1,260 @@
+import Foundation
+import VoxboardShared
+import XCTest
+
+/// Describe a Route (#501): what the on-device model returns is corrected or
+/// rejected by `RouteDraftBuilder`, and the result is a valid `PortableRoute`.
+final class RouteDraftTests: XCTestCase {
+    private func build(
+        _ delivery: RouteDraftDelivery,
+        _ processing: RouteDraftProcessing = RouteDraftProcessing(),
+        basedOn current: PortableRoute? = nil
+    ) throws -> RouteDraft {
+        try RouteDraftBuilder.build(delivery: delivery, processing: processing, basedOn: current)
+    }
+
+    func testMeetingsRouteBuildsAValidRoute() throws {
+        let draft = try build(
+            RouteDraftDelivery(name: "Meetings", emoji: "🗓️", noteKind: .newNote, notePath: "Meetings/{date} {title}.md"),
+            RouteDraftProcessing(
+                recordingQuality: .high,
+                audioSaveMode: .attachmentsFolder,
+                processingMode: .meetingNotes,
+                speakerDiarizationEnabled: true
+            )
+        )
+        let route = draft.route
+        XCTAssertEqual(route.route.name, "Meetings")
+        XCTAssertEqual(route.route.recordingQuality, .high)
+        XCTAssertEqual(route.route.postProcessingMode, .meetingNotes)
+        XCTAssertTrue(route.route.captureProcessingEnabled)
+        XCTAssertEqual(route.destination?.noteTarget, .newNote(pathTemplate: "Meetings/{date} {title}.md"))
+        XCTAssertEqual(route.folderHint, "", "The folder is never generated")
+        XCTAssertTrue(draft.corrections.isEmpty)
+        XCTAssertNoThrow(try PortableRouteCodec.validate(route))
+        XCTAssertEqual(try PortableRouteCodec.decode(draft.payload()), route)
+    }
+
+    func testEmptyYAMLPropertiesBecomeAllSix() throws {
+        let all = try build(RouteDraftDelivery(name: "A"), RouteDraftProcessing(yamlProperties: []))
+        XCTAssertEqual(Set(all.route.route.yamlProperties), Set(ExportYAMLProperty.allCases))
+        XCTAssertEqual(all.route.route.yamlProperties.count, 6)
+
+        let subset = try build(RouteDraftDelivery(name: "A"), RouteDraftProcessing(yamlProperties: [.date, .date, .text]))
+        XCTAssertEqual(Set(subset.route.route.yamlProperties), [.date, .text])
+        XCTAssertEqual(subset.route.route.makePreset(id: "x").exportSettings.yamlProperties, [.date, .text])
+    }
+
+    func testAttachmentsFolderIsTheSameInRouteAndDestination() throws {
+        let draft = try build(RouteDraftDelivery(name: "A", attachmentsFolderName: " Media/Audio "))
+        XCTAssertEqual(draft.route.route.attachmentsFolderName, "Media/Audio")
+        XCTAssertEqual(draft.route.destination?.attachmentsFolderName, "Media/Audio")
+
+        let invalid = try build(RouteDraftDelivery(name: "A", attachmentsFolderName: "../outside"))
+        XCTAssertEqual(invalid.route.route.attachmentsFolderName, "attachments")
+        XCTAssertEqual(invalid.route.destination?.attachmentsFolderName, "attachments")
+        XCTAssertFalse(invalid.corrections.isEmpty)
+
+        let empty = try build(RouteDraftDelivery(name: "A", attachmentsFolderName: ""))
+        XCTAssertEqual(empty.route.route.attachmentsFolderName, "attachments")
+    }
+
+    func testPeriodTokenIsOnlyValidInRollingNotePaths() throws {
+        let rolling = try build(RouteDraftDelivery(name: "A", noteKind: .rollingNote, notePath: "Journal/{period}.md", rollingPeriod: .weekly))
+        XCTAssertEqual(rolling.route.destination?.noteTarget, .rollingNote(pathTemplate: "Journal/{period}.md", period: .weekly))
+        XCTAssertTrue(rolling.corrections.isEmpty)
+
+        let new = try build(RouteDraftDelivery(name: "A", noteKind: .newNote, notePath: "Inbox/{period}.md"))
+        XCTAssertEqual(new.route.destination?.noteTarget, .newNote(pathTemplate: "Inbox/{date}.md"))
+        XCTAssertEqual(new.corrections.count, 1)
+
+        let missing = try build(RouteDraftDelivery(name: "A", noteKind: .rollingNote, notePath: "Journal/Log.md", rollingPeriod: .monthly))
+        XCTAssertEqual(missing.route.destination?.noteTarget, .rollingNote(pathTemplate: "Journal/Log {period}.md", period: .monthly))
+
+        let entry = try build(RouteDraftDelivery(name: "A", entryPrefix: "## {period} {time}\n"))
+        XCTAssertEqual(entry.route.destination?.entryPrefix, "##  {time}\n")
+        XCTAssertEqual(entry.corrections.count, 1)
+    }
+
+    func testSourceAndLocationAreOnlyValidInEntryText() throws {
+        let path = try build(RouteDraftDelivery(name: "A", notePath: "{source}/{date}.md"))
+        XCTAssertEqual(path.route.destination?.noteTarget, .newNote(pathTemplate: "{date}.md"))
+        XCTAssertEqual(path.corrections.count, 1)
+
+        let entry = try build(RouteDraftDelivery(name: "A", entryPrefix: "{source} at {location}\n", entrySuffix: "— {source}"))
+        XCTAssertEqual(entry.route.destination?.entryPrefix, "{source} at {location}\n")
+        XCTAssertEqual(entry.route.destination?.entrySuffix, "— {source}")
+        XCTAssertTrue(entry.corrections.isEmpty)
+    }
+
+    func testUnknownTokensAreRejectedWithAMessage() {
+        XCTAssertThrowsError(try build(RouteDraftDelivery(name: "A", notePath: "{project}/{date}.md"))) { error in
+            guard case RouteDraftError.invalid(let reason) = error else { return XCTFail("\(error)") }
+            XCTAssertTrue(reason.contains("{project}"))
+            XCTAssertNotNil(error.localizedDescription.range(of: "{project}"))
+        }
+        XCTAssertThrowsError(try build(RouteDraftDelivery(name: "A", entryPrefix: "{nope}")))
+        XCTAssertThrowsError(try build(RouteDraftDelivery(name: "A", noteKind: .existingNote, notePath: "Notes/{date}.md")))
+        XCTAssertThrowsError(try build(RouteDraftDelivery(name: "A", noteKind: .existingNote, notePath: "")))
+    }
+
+    func testUnsafePathsFailValidation() {
+        XCTAssertThrowsError(try build(RouteDraftDelivery(name: "A", notePath: "../../etc/{date}.md")))
+        XCTAssertThrowsError(try build(RouteDraftDelivery(name: "A", noteKind: .existingNote, notePath: "../Secret.md")))
+    }
+
+    func testExistingNoteAsksForTheFolderThatContainsIt() throws {
+        let draft = try build(RouteDraftDelivery(name: "Inbox", noteKind: .existingNote, notePath: "Inbox.md"))
+        XCTAssertEqual(draft.route.destination?.noteTarget, .existingNote(relativePath: "Inbox.md"))
+        XCTAssertEqual(draft.notes.count, 1)
+        XCTAssertTrue(draft.notes[0].contains("Inbox.md"))
+    }
+
+    func testProcessingIsMadeConsistent() throws {
+        let noTranscript = try build(
+            RouteDraftDelivery(name: "Audio"),
+            RouteDraftProcessing(
+                transcriptionEnabled: false,
+                audioSaveMode: .off,
+                processingMode: .meetingNotes,
+                speakerDiarizationEnabled: true
+            )
+        )
+        XCTAssertEqual(noTranscript.route.route.audioSaveMode, .alongsideTranscript)
+        XCTAssertFalse(noTranscript.route.route.captureProcessingEnabled)
+        XCTAssertFalse(noTranscript.route.route.speakerDiarizationEnabled)
+
+        let custom = try build(RouteDraftDelivery(name: "A"), RouteDraftProcessing(processingMode: .custom, customInstruction: "  "))
+        XCTAssertEqual(custom.route.route.postProcessingMode, .clean)
+        let customOK = try build(RouteDraftDelivery(name: "A"), RouteDraftProcessing(processingMode: .custom, customInstruction: "List the decisions."))
+        XCTAssertEqual(customOK.route.route.customPostProcessingInstruction, "List the decisions.")
+
+        let none = try build(RouteDraftDelivery(name: "A"), RouteDraftProcessing(processingMode: .none, customInstruction: "ignored"))
+        XCTAssertFalse(none.route.route.captureProcessingEnabled)
+        XCTAssertEqual(none.route.route.customPostProcessingInstruction, "")
+
+        let embed = try build(RouteDraftDelivery(name: "A"), RouteDraftProcessing(audioSaveMode: .off, embedAudioInMarkdown: true))
+        XCTAssertFalse(embed.route.route.embedAudioInMarkdown)
+    }
+
+    func testSharedNotesKeepFrontmatterInline() throws {
+        let draft = try build(
+            RouteDraftDelivery(name: "A", noteKind: .rollingNote, notePath: "Log/{period}.md"),
+            RouteDraftProcessing(metadataScope: .document, frontmatter: [RouteDraftProperty(key: "type", value: "log")])
+        )
+        XCTAssertEqual(draft.route.route.metadataScope, .entry)
+        XCTAssertEqual(draft.route.route.staticFrontmatter, ["type": "log"])
+
+        let single = try build(
+            RouteDraftDelivery(name: "A"),
+            RouteDraftProcessing(metadataScope: .document, frontmatter: [
+                RouteDraftProperty(key: "type", value: "meeting"),
+                RouteDraftProperty(key: "bad: key", value: "x"),
+                RouteDraftProperty(key: "Type", value: "dup"),
+            ])
+        )
+        XCTAssertEqual(single.route.route.metadataScope, .document)
+        XCTAssertEqual(single.route.route.staticFrontmatter, ["type": "meeting"])
+    }
+
+    func testHeadingPlacement() throws {
+        let draft = try build(RouteDraftDelivery(
+            name: "A",
+            placementKind: .beneathHeading,
+            headingTitle: "## Notes",
+            headingLevel: 2,
+            headingPosition: .top,
+            createMissingHeading: true
+        ))
+        XCTAssertEqual(
+            draft.route.destination?.placement,
+            .beneathHeading(CaptureHeadingSelector(title: "Notes", level: 2), missingHeadingBehavior: .create, headingPosition: .top)
+        )
+        let missing = try build(RouteDraftDelivery(name: "A", placementKind: .beneathHeading, headingTitle: " "))
+        XCTAssertEqual(missing.route.destination?.placement, .append)
+        XCTAssertEqual(missing.corrections.count, 1)
+    }
+
+    func testNameAndEmoji() throws {
+        let unnamed = try build(RouteDraftDelivery(name: "   ", emoji: "not an emoji"))
+        XCTAssertFalse(unnamed.route.route.name.isEmpty)
+        XCTAssertNil(unnamed.route.route.emoji)
+        XCTAssertEqual(unnamed.corrections.count, 2)
+
+        let ok = try build(RouteDraftDelivery(name: "Daily  Log", emoji: "📓"))
+        XCTAssertEqual(ok.route.route.name, "Daily Log")
+        XCTAssertEqual(ok.route.route.emoji, "📓")
+    }
+
+    func testEditKeepsIdentityAndUncoveredSettings() throws {
+        var preset = CapturePresetStore.makeCustomFlow()
+        preset.name = "Standup"
+        preset.recordingQuality = .high
+        preset.capturePrompt = "What happened?"
+        let destination = CaptureDestination(
+            name: "Standup",
+            rootBookmark: Data("secret".utf8),
+            rootName: "Team Notes",
+            noteTarget: .rollingNote(pathTemplate: "Standups/{period}.md", period: .daily),
+            retryProtectionEnabled: true
+        )
+        let current = PortableRoute(preset: preset, destination: destination)
+
+        // The edit prompt starts from the current delivery and processing.
+        var delivery = RouteDraftDelivery(route: current)
+        XCTAssertEqual(delivery.noteKind, .rollingNote)
+        XCTAssertEqual(delivery.notePath, "Standups/{period}.md")
+        var processing = RouteDraftProcessing(route: current)
+        XCTAssertEqual(processing.recordingQuality, .high)
+
+        processing.recordingQuality = .lossless
+        delivery.name = "Standup"
+        let edited = try build(delivery, processing, basedOn: current)
+        XCTAssertEqual(edited.route.originID, preset.id, "Replace Route finds the Route by its origin")
+        XCTAssertEqual(edited.route.folderHint, "Team Notes")
+        XCTAssertEqual(edited.route.route.recordingQuality, .lossless)
+        XCTAssertEqual(edited.route.route.capturePrompt, "What happened?")
+        XCTAssertEqual(edited.route.destination?.retryProtectionEnabled, true)
+        XCTAssertEqual(edited.route.destination?.noteTarget, .rollingNote(pathTemplate: "Standups/{period}.md", period: .daily))
+    }
+
+    func testEditedRouteReplacesTheExistingPreset() throws {
+        var preset = CapturePresetStore.makeCustomFlow()
+        preset.name = "Standup"
+        let current = PortableRoute(preset: preset, destination: nil)
+        let edited = try build(RouteDraftDelivery(name: "Standup"), RouteDraftProcessing(recordingQuality: .lossless), basedOn: current)
+        let defaults = UserDefaults(suiteName: "RouteDraftTests-\(UUID().uuidString)")!
+        XCTAssertEqual(
+            PortableRouteImportStore.existingPreset(for: edited.route, in: [preset], defaults: defaults)?.id,
+            preset.id
+        )
+        var changed = preset
+        edited.route.route.apply(to: &changed)
+        XCTAssertEqual(changed.recordingQuality, .lossless)
+        XCTAssertEqual(changed.id, preset.id)
+    }
+
+    func testNewRoutesGetFreshOrigins() throws {
+        let first = try build(RouteDraftDelivery(name: "A"))
+        let second = try build(RouteDraftDelivery(name: "A"))
+        XCTAssertNotEqual(first.route.originID, second.route.originID)
+    }
+
+    func testPendingNotesBelongToTheirPayload() {
+        let defaults = UserDefaults(suiteName: "RouteDraftTests-\(UUID().uuidString)")!
+        PortableRouteImportStore.setPendingNotes(["Pick the Notes folder."], forPayload: "abc", defaults: defaults)
+        XCTAssertEqual(PortableRouteImportStore.takePendingNotes(forPayload: "other", defaults: defaults), [])
+        XCTAssertEqual(PortableRouteImportStore.takePendingNotes(forPayload: "abc", defaults: defaults), [])
+
+        PortableRouteImportStore.setPendingNotes(["Pick the Notes folder."], forPayload: "abc", defaults: defaults)
+        XCTAssertEqual(PortableRouteImportStore.takePendingNotes(forPayload: "abc", defaults: defaults), ["Pick the Notes folder."])
+        XCTAssertEqual(PortableRouteImportStore.takePendingNotes(forPayload: "abc", defaults: defaults), [])
+    }
+
+    func testAudioSummary() throws {
+        let plain = try build(RouteDraftDelivery(name: "A"))
+        XCTAssertNil(plain.route.route.audioSummary)
+        let lossless = try build(RouteDraftDelivery(name: "A"), RouteDraftProcessing(recordingQuality: .lossless, audioSaveMode: .alongsideTranscript))
+        XCTAssertNotNil(lossless.route.route.audioSummary)
+    }
+}
