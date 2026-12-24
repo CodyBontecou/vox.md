@@ -61,7 +61,27 @@ final class LiveNoteSession {
     static let saveDebounce: Duration = .milliseconds(600)
 
     private(set) var binding: LiveNoteBinding
-    private(set) var status: LiveNoteStatus = .saved
+    private(set) var status: LiveNoteStatus = .saved {
+        didSet { if status == .saved { dismissedProblem = nil } }
+    }
+    /// The problem whose banner the person closed. Kept here, not in the
+    /// banner: every save attempt passes through `.saving`, which removes the
+    /// banner. Forgotten once the note saves, so a later problem shows again.
+    private(set) var dismissedProblem: LiveNoteStatus?
+
+    /// Whether the open problem still needs its banner.
+    var showsProblem: Bool { status.needsAttention && status != dismissedProblem }
+
+    func dismissProblem() {
+        guard status.needsAttention else { return }
+        dismissedProblem = status
+    }
+
+    /// The open problem just stopped something the person asked for, so its
+    /// banner explains why even after it was closed.
+    func showDismissedProblem() {
+        dismissedProblem = nil
+    }
     private(set) var lastSavedAt: Date?
 
     /// Called with disk text when another app changed the file and the

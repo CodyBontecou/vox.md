@@ -42,6 +42,19 @@ def local_page(root, url, origin):
     return target
 
 
+def artifact_urls(root, origin):
+    """Canonical URLs of every public page in the artifact, listed in the sitemap or not."""
+    urls = []
+    for page in root.rglob('*.html'):
+        if page.name == '404.html':
+            continue
+        path = page.relative_to(root).as_posix().removesuffix('.html')
+        if path == 'index' or path.endswith('/index'):
+            path = path.removesuffix('index')
+        urls.append(origin + '/' + path)
+    return urls
+
+
 # A fresh Pages deployment can answer 404 or 5xx for a few seconds while new files
 # propagate. Retry those briefly; every other check stays exact.
 RETRY_DELAYS = (2, 4, 8, 15, 30)
@@ -118,6 +131,8 @@ def verify(args):
     live_urls = [entry.text for entry in ET.fromstring(live_sitemap).findall('.//{*}loc')]
     if sorted(urls) != sorted(live_urls):
         raise ValueError('Live sitemap differs from the validated artifact')
+    # The sitemap lists only the English pages; translations are verified just the same.
+    pages = sorted(set(urls) | set(artifact_urls(args.site, canonical_origin)))
 
     def check(url):
         page = local_page(args.site, url, canonical_origin)
@@ -132,7 +147,7 @@ def verify(args):
         if canonical != [url]:
             raise ValueError('Unexpected canonical: ' + url)
     with ThreadPoolExecutor(max_workers=5) as pool:
-        list(pool.map(check, urls))
+        list(pool.map(check, pages))
     assets = [p for p in args.site.rglob('*') if p.is_file() and p.suffix in {'.mjs', '.js', '.css', '.svg', '.gpx', '.csv', '.geojson', '.kml', '.zip'} and p.name != '_worker.js']
     def asset(path):
         url = origin + '/' + path.relative_to(args.site).as_posix()
@@ -152,7 +167,7 @@ def verify(args):
                         raise ValueError('Missing private-file network boundary: ' + url)
                     if r.headers.get('Referrer-Policy') != 'no-referrer' or b'/assets/acquisition.js' in body:
                         raise ValueError('Private-file tool privacy drift: ' + url)
-    return f'Verified {len(urls)} canonical HTML pages, matching sitemap and {len(assets)} exact public assets over HTTPS.'
+    return f'Verified {len(pages)} canonical HTML pages, matching sitemap ({len(urls)} URLs) and {len(assets)} exact public assets over HTTPS.'
 
 
 if __name__ == '__main__':

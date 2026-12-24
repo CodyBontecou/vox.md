@@ -14,10 +14,10 @@
 #   iPhone 17 here); at AX5 its column is as tight as a small iPhone's default.
 # Side effects: rewrites Release plan.md in the demo vault (then deletes it).
 #   Uninstall the app to reset.
-# Selectors: raw `tool: await-ui-element` on ids and texts; the X tap is a
-#   coordinate from `describe` at AX5 (frame 0.842,0.350,0.070,0.032), followed
-#   by a hidden check.
-version: 2
+# Selectors: raw `tool: await-ui-element` on ids and texts; the X is tapped by id,
+#   so the test runs on any iPhone size. Keep `version: 3`: with version 2 the
+#   runner doesn't find the X by id.
+version: 3
 requires:
   platform: ios
 steps:
@@ -73,9 +73,7 @@ steps:
   - tool: screenshot
     args: {}
   - echo: The X is still tappable beside the wrapped text
-  - tap:
-      x: 0.877
-      y: 0.366
+  - tap: { id: live_note_banner_dismiss }
   - tool: await-ui-element
     args:
       condition: hidden
