@@ -270,12 +270,12 @@
               <tr><td>Trích xuất văn bản</td><td>Có Ghi trang nhật ký và Chọn ảnh nhật ký cho ghi tập trung OCR.</td></tr>
               <tr><td>9 Đời</td><td>Hoàn tác thao tác sửa cuối.</td></tr>
               <tr><td>Định dạng Markdown</td><td>Áp dụng Đậm, Nghiêng, Hashtag hoặc Tiêu đề 1 đến 6.</td></tr>
-              <tr><td>Markdown Link</td><td>Chèn <code>[link text](url)</code> và chọn phần sửa được.</td></tr>
+              <tr><td>Liên kết Markdown</td><td>Chèn <code>[link text](url)</code> và chọn phần sửa được.</td></tr>
               <tr><td>Liên kết nội bộ</td><td>Chèn dạng kiểu Obsidian <code>[[Target]]</code> liên kết wiki.</td></tr>
               <tr><td>2 Ngày định kỳ</td><td>Dùng Hôm nay, Ngày mai hoặc Cuối tuần này; thời gian tùy chọn; chỉnh ±15m, ±30m hoặc ±1h. Chèn <code>(@yyyy-MM-dd)</code> hoặc dạng có giờ.</td></tr>
               <tr><td>Danh sách kiểm</td><td>Áp dụng tiền tố tác vụ Markdown <code>- [ ]</code>.</td></tr>
               <tr><td>Danh sách Bullet</td><td>Áp tiền tố dấu dòng Markdown.</td></tr>
-              <tr><td>Paste</td><td>Dán chữ clipboard vào vùng chọn.</td></tr>
+              <tr><td>Dán</td><td>Dán chữ clipboard vào vùng chọn.</td></tr>
               <tr><td>Phác thảo</td><td>Mở ghi phác PencilKit sửa được.</td></tr>
               <tr><td>Vị trí hiện tại</td><td>Xin một vị trí, chèn liên kết Google Maps.</td></tr>
               <tr><td>Đặt timestamp</td><td>Chèn ngày giờ địa phương dưới dạng <code>h:mm a yyyy-MM-dd</code>.</td></tr>
@@ -292,7 +292,7 @@
           <li>Khi ghi, <strong>Tạm dừng</strong> xuất hiện cạnh nút giọng nói — chạm một lần để tạm dừng, lần nữa để tiếp tục. Ghi chú cuối vẫn là một bản ghi, không tính âm thanh và thời gian tạm dừng. Tạm dừng cũng ngưng xem trước bản chép lời trực tiếp và tự dừng giọng nói cho đến khi tiếp tục.</li>
           <li><strong>Thêm vào bản nháp</strong> nối bản chép hoàn chỉnh. <strong>Gửi ngay</strong> chạy lộ trình đã chọn và đích của nó.</li>
           <li><strong>Mặc định chọn Gửi ngay</strong> trong không gian ghi iOS và Mac. Mở tác vụ giọng nói iOS qua <code>voxboard://capture?action=voice</code> đổi bản ghi đó thành Thêm vào bản nháp.</li>
-          <li>Phần <strong>Audio</strong> giữ bản ghi nguồn như phần nháp khi yêu cầu.</li>
+          <li>Phần <strong>Âm thanh</strong> giữ bản ghi nguồn như phần nháp khi yêu cầu.</li>
           <li><strong>Audio nhập khẩu</strong> nhận tệp âm hoặc phim, dùng cùng quy trình chép cục bộ.</li>
           <li><strong>Xác định Speakers</strong> là bước xử lý giọng nói Lộ trình chủ động bật cho bản ghi và âm thanh nhập. Chuẩn bị mô hình người nói riêng lần đầu, gắn nhãn ẩn danh cục bộ theo khả năng, giữ bản chép thường với lý do hiển thị trong Thư viện khi không chạy được.</li>
           <li>Tự động có thể hiện chữ Apple Speech đã chốt và tạm thời ngay trong trình soạn sửa được khi ghi. Whisper và Parakeet chọn trực tiếp chép sau khi dừng.</li>
@@ -375,7 +375,7 @@
         <p>Mỗi lộ trình có một đích gốc ở kho Obsidian hoặc thư mục Files ghi được.</p>
         <div class="docs-feature-grid docs-feature-grid-three">
           <div><strong>Note mới</strong><p>Tạo Markdown riêng mỗi ghi nhanh bằng token như <code>{timestamp}</code>, <code>{date}</code>, <code>{time}</code>, <code>{year}</code>, <code>{YR}</code>, <code>{month}</code>, <code>{day}</code>, <code>{id8}</code>, và <code>{id}</code>.</p></div>
-          <div><strong>Rolling Note</strong><p>Nối vào ghi chú hằng ngày, hằng tuần, hằng tháng, hằng quý hoặc hằng năm. Đường dẫn còn hỗ trợ <code>{period}</code> và <code>{week}</code>. Mặc định đích mới là <code>Journal/{period}.md</code> với chu kỳ hằng ngày.</p></div>
+          <div><strong>Ghi chú theo kỳ</strong><p>Nối vào ghi chú hằng ngày, hằng tuần, hằng tháng, hằng quý hoặc hằng năm. Đường dẫn còn hỗ trợ <code>{period}</code> và <code>{week}</code>. Mặc định đích mới là <code>Journal/{period}.md</code> với chu kỳ hằng ngày.</p></div>
           <div><strong>Note hiện tại</strong><p>Chọn Markdown đã ở trong kho hay thư mục. Vox.md xác minh đích an toàn trong gốc đó.</p></div>
         </div>
 
@@ -385,7 +385,7 @@
 
         <h3 id="placement-templates">Vị trí chèn, tiêu đề và mẫu</h3>
         <ul>
-          <li><strong>dưới</strong> nối cuối; <strong>Top</strong> chèn đầu; <strong>hướng dẫn</strong> chèn dưới tiêu đề chọn cấp 1 đến 6.</li>
+          <li><strong>dưới</strong> nối cuối; <strong>Trên cùng</strong> chèn đầu; <strong>hướng dẫn</strong> chèn dưới tiêu đề chọn cấp 1 đến 6.</li>
           <li>Nếu thiếu tiêu đề, chọn <strong>Hiển thị lỗi</strong> hoặc <strong>Tạo tiêu đề</strong>.</li>
           <li>Dùng tệp mẫu Markdown trực tiếp từ kho, mẫu mục dùng lại hoặc tiền tố và hậu tố tùy chỉnh.</li>
           <li>Định dạng mục hỗ trợ <code>{date}</code>, <code>{time}</code>, <code>{hour}</code>, <code>{minute}</code>, <code>{second}</code>, <code>{timestamp}</code>, <code>{year}</code>, <code>{YR}</code>, <code>{month}</code>, <code>{day}</code>, <code>{week}</code>, <code>{source}</code>, <code>{id8}</code>, <code>{id}</code>, và <code>{location}</code>.</li>
@@ -663,13 +663,13 @@
           <table class="docs-table">
             <thead><tr><th>Mục</th><th>Điều khiển</th></tr></thead>
             <tbody>
-              <tr><td>Vox.md Unlimited</td><td>Trạng thái gói, tùy chọn mua và Khôi phục giao dịch mua.</td></tr>
+              <tr><td>Vox.md Không giới hạn</td><td>Trạng thái gói, tùy chọn mua và Khôi phục giao dịch mua.</td></tr>
               <tr><td>Tùy chỉnh</td><td>Mô hình; Lộ trình; hiển thị và thứ tự tác vụ Thanh ghi nhanh.</td></tr>
               <tr><td>Bàn phím</td><td>Phản hồi xúc giác.</td></tr>
               <tr><td>Màn hình khóa</td><td>Trình theo dõi hoạt động trực tiếp và nút ghi Màn hình khóa.</td></tr>
               <tr><td>Về</td><td>Chép mặc định, Whisper, Parakeet, xử lý trên máy, riêng tư, phiên bản và Apple Intelligence khả dụng.</td></tr>
               <tr><td>Phản hồi</td><td>Tham gia Discord Isolated Tech hoặc soạn thư phản hồi chẩn đoán.</td></tr>
-              <tr><td>Debug</td><td>Xem nhật ký gỡ lỗi cục bộ.</td></tr>
+              <tr><td>Gỡ lỗi</td><td>Xem nhật ký gỡ lỗi cục bộ.</td></tr>
             </tbody>
           </table>
         </div>
