@@ -34,6 +34,8 @@ enum MacDocumentScanProcessor {
                 let request = VNRecognizeTextRequest()
                 request.recognitionLevel = .accurate
                 request.usesLanguageCorrection = true
+                // Off, Vision reads only its default language (English).
+                request.automaticallyDetectsLanguage = true
                 try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
                 let lines = (request.results ?? []).compactMap { observation in
                     observation.topCandidates(1).first?.string
