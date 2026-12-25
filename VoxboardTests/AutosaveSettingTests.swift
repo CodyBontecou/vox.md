@@ -387,6 +387,31 @@ struct AutosaveSettingTests {
         #expect(model.draft.text.contains("Radiator Tuesday"), "the unsaved words survive")
     }
 
+    /// Switching Routes closes the open note: when the note can't save,
+    /// the switch is refused instead of dropping the unsaved words.
+    @Test func presetSwitchWithAConflictKeepsTheNote() async throws {
+        let fixture = try await makeFixture()
+        defer { fixture.tearDown() }
+        let model = fixture.model
+        await openEarlierNote(fixture)
+        await model.liveNote?.flush()
+        try "# Earlier note\nEdited in another app\n".write(
+            to: fixture.vault.appendingPathComponent("Inbox/Earlier.md"), atomically: true, encoding: .utf8
+        )
+        model.draft.text += "Radiator Tuesday\n"
+        model.liveNoteTextDidChange()
+        await model.liveNote?.flush()
+        await model.liveNote?.checkDisk()
+        let other = try #require(model.voxProfiles.first { $0.id != model.draft.voxID })
+        let draftID = model.draft.id
+
+        #expect(model.selectVox(other.id) == false)
+
+        #expect(model.liveNote != nil, "the note stays open")
+        #expect(model.draft.id == draftID, "the draft is not completed")
+        #expect(model.draft.text.contains("Radiator Tuesday"), "the unsaved words survive")
+    }
+
     /// Opening another file closes the open one first; when that save fails,
     /// the open note stays instead of being replaced.
     @Test func openingAnotherFileWithAnUnwritableVaultKeepsTheOpenNote() async throws {
