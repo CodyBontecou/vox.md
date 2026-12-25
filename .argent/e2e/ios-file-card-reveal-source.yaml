@@ -1,0 +1,101 @@
+# File card (#568): with the caret on the ![[Quarterly report.pdf]] line the card gives way to its Markdown; moving the caret off brings the card back. Nothing is typed, so the file is unchanged.
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
+#   `-VoxAdaptiveSeedDemo` creates the in-app "Vox Notes" demo vault;
+#   `-VoxDebugSeedNoteFileCard` writes and opens "File card.md" with a two-page
+#   Quarterly report.pdf, a missing PDF and a note transclusion embedded.
+# Side effects: rewrites File card.md and its PDF in the demo vault; moves the caret (types nothing).
+version: 2
+requires:
+  platform: ios
+steps:
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedNoteFileCard
+          - -VoxAdaptiveNoAutofocus
+  # The microphone prompt (raised by this launch) covers the note: grant,
+  # tap its Allow button and launch again so the seeded note opens clean.
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - tap:
+      x: 0.684
+      y: 0.655
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedNoteFileCard
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: markdown_file_embed_title
+      timeoutMs: 25000
+  # Tap into the note, go to the top, then down to the embed line:
+  # heading, blank, text, blank, embed.
+  # Empty space above the cards (the text view's centre would land on one),
+  # frame centre on an iPhone 17 simulator.
+  - tap:
+      x: 0.4
+      y: 0.2
+  - tool: keyboard
+    args:
+      key: arrow-up
+      repeat: 30
+  - tool: keyboard
+    args:
+      key: arrow-down
+  - tool: keyboard
+    args:
+      key: arrow-down
+  - tool: keyboard
+    args:
+      key: arrow-down
+  - tool: keyboard
+    args:
+      key: arrow-down
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: markdown_file_embed_title
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: "![[Quarterly report.pdf]]"
+      textMatch: contains
+      timeoutMs: 5000
+  # One line down: the caret leaves the embed and the card returns.
+  - tool: keyboard
+    args:
+      key: arrow-down
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: markdown_file_embed_title
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: "![[Quarterly report.pdf]]"
+      textMatch: contains
+      timeoutMs: 5000
