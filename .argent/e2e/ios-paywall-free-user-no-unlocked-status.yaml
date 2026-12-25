@@ -1,0 +1,69 @@
+# ios-paywall-free-user-no-unlocked-status: a free user (fresh state, no unlock) who reaches the
+# paywall plans page does NOT see the "Vox.md Unlimited Is Unlocked" card (paywall_unlocked_status),
+# and still sees the plans heading. Counterpart: ios-paywall-owner-unlocked-status.
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard) installed. The test
+#   answers the first-run notification and microphone prompts itself.
+#   -VoxDebugOpenPaywallPlans (DEBUG only) opens the paywall's plans page when Settings
+#   appears; -VoxScreenshotReset clears onboarding and usage state, -VoxAdaptiveSeedDemo seeds the local
+#   "Vox Notes" demo vault (no personal data).
+# Side effects: none beyond the demo vault seed; nothing is bought. Uninstall the app to reset.
+version: 3
+requires:
+  platform: ios
+steps:
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxScreenshotReset
+          - --disable-release-notes
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugOpenPaywallPlans
+  - when:
+      visible:
+        text: Would Like to Send You Notifications
+    steps:
+      - tap:
+          text: Allow
+  - when:
+      visible:
+        id: kTCCServiceMicrophone-alert
+    steps:
+      - tap:
+          id: kTCCServiceMicrophone-allow-button
+  # Fresh install: finish the first-run onboarding. A repeat run starts on Capture directly.
+  - when:
+      visible:
+        id: onboarding.continue
+    steps:
+      - tap:
+          id: onboarding.continue
+      - tap:
+          id: onboarding.starter.inbox
+      - tap:
+          id: onboarding.starter.meetingNotes
+      - tap:
+          id: onboarding.starter.tasks
+      - tap:
+          id: onboarding.plans
+  # Release notes can still open once after onboarding; close them if so.
+  - when:
+      visible:
+        id: changelog.continue
+    steps:
+      - tap:
+          id: changelog.continue
+  - await:
+      visible:
+        id: capture_settings
+      timeout: 10000
+  # -VoxDebugOpenPaywallPlans opens the paywall on its plans page as Settings appears.
+  - tap:
+      id: capture_settings
+  - await:
+      visible:
+        text: Unlock Vox.md
+      timeout: 10000
+  - assert: { hidden: { id: paywall_unlocked_status } }

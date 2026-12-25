@@ -80,6 +80,11 @@ struct MetaSettingsView: View {
                     if ProcessInfo.processInfo.arguments.contains("-VoxScrollSettingsToCaptureBar") {
                         proxy.scrollTo("settings-capture-bar", anchor: .center)
                     }
+                    // e2e: `-VoxDebugOpenPaywallPlans` opens the paywall on its
+                    // plans page, which Settings only offers to some plans.
+                    if ProcessInfo.processInfo.arguments.contains("-VoxDebugOpenPaywallPlans") {
+                        showPaywall = true
+                    }
                     switch RootDestination.localizationScreenshotStory {
                     case "06-privacy-local": proxy.scrollTo("settings-about", anchor: .center)
                     case "07-keyboard": proxy.scrollTo("settings-keyboard", anchor: .center)
@@ -101,7 +106,7 @@ struct MetaSettingsView: View {
         .onAppear(perform: consumeWatchSetupHandoff)
         .onChange(of: watchSetupHandoff.isPending) { _, _ in consumeWatchSetupHandoff() }
         .sheet(isPresented: $showPaywall) {
-            PaywallView(context: .settings)
+            PaywallView(context: .settings, initialPage: paywallInitialPage)
                 .environment(usageTracker)
                 .environment(storeManager)
         }
@@ -412,6 +417,14 @@ struct MetaSettingsView: View {
         let name = id.flatMap { id in routeFlows.first { $0.id == id }?.displayName }
             ?? String(localized: "Default route")
         return String(localized: "Action button → \(name)")
+    }
+
+    private var paywallInitialPage: Int {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-VoxDebugOpenPaywallPlans") ? 2 : 0
+        #else
+        0
+        #endif
     }
 
     // MARK: - Account
