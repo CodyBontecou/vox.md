@@ -34,6 +34,10 @@ enum AdaptiveDebugSeed {
     /// The seed itself, also used directly by hosted snapshot tests.
     static func apply(to viewModel: QuickCaptureViewModel, settleDelay: Duration = .seconds(2)) async {
         let defaults = UserDefaults.standard
+        // An earlier -VoxDebugSeedNoteUnwritable run left the folder read-only.
+        if let folder = try? demoVaultFolder() {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path)
+        }
         if !defaults.bool(forKey: seededKey) {
             do {
                 let documents = try FileManager.default.url(
@@ -101,6 +105,10 @@ enum AdaptiveDebugSeed {
         }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteDeleted") {
             await seedNoteWithDeletedFile(viewModel: viewModel)
+            return
+        }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteUnwritable") {
+            await seedNoteInUnwritableVault(viewModel: viewModel)
             return
         }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugStagePhoto") {
@@ -452,6 +460,40 @@ enum AdaptiveDebugSeed {
         }
     }
 
+    /// DEBUG only. `-VoxDebugSeedNoteUnwritable`: writes "Release plan.md" to
+    /// the demo vault, opens it as the live note, then makes the vault folder
+    /// read-only, so the next edit can't be saved (as with an unreachable
+    /// vault). `apply` makes the folder writable again on every launch.
+    static func seedNoteInUnwritableVault(viewModel: QuickCaptureViewModel) async {
+        guard let destination = viewModel.selectedDestination else { return }
+        if viewModel.liveNote != nil {
+            await viewModel.startNewNote()
+            viewModel.lastClosedNote = nil
+        }
+        do {
+            let folder = try demoVaultFolder()
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try "# Release plan\n\nPack the sample notes and send Sam the checklist.\n"
+                .write(to: folder.appendingPathComponent("Release plan.md"), atomically: true, encoding: .utf8)
+            await viewModel.openLiveNote(binding: LiveNoteBinding(
+                destinationID: destination.id,
+                relativePath: "Release plan.md",
+                savedVersion: VaultNoteVersion(sha256: ""),
+                entryRequestID: nil,
+                presetID: viewModel.draft.voxID
+            ))
+            try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder.path)
+        } catch {
+            print("[AdaptiveDebugSeed] unwritable note: \(error)")
+        }
+    }
+
+    private static func demoVaultFolder() throws -> URL {
+        try FileManager.default.url(
+            for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+        ).appendingPathComponent("Vox Notes", isDirectory: true)
+    }
+
     private static func writeTone(
         to url: URL, seconds: Double, isSilent: (Double) -> Bool = { _ in false }
     ) throws {
@@ -616,7 +658,10 @@ enum ScreenshotReset {
         UserDefaults(suiteName: AppConstants.appGroupIdentifier)?
             .removePersistentDomain(forName: AppConstants.appGroupIdentifier)
         if let documents = try? fileManager.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false) {
-            try? fileManager.removeItem(at: documents.appendingPathComponent("Vox Notes", isDirectory: true))
+            let vault = documents.appendingPathComponent("Vox Notes", isDirectory: true)
+            // -VoxDebugSeedNoteUnwritable leaves it read-only.
+            try? fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: vault.path)
+            try? fileManager.removeItem(at: vault)
         }
         for key in ["vox.debug.adaptiveSeedDemo.v1", "vox.debug.adaptiveSeedLibrary.v1"] {
             UserDefaults.standard.removeObject(forKey: key)
