@@ -47,6 +47,14 @@ class ImageAttachmentMarkdownTest {
     }
 
     @Test
+    fun `number-only image description stays a caption instead of a size`() {
+        assertEquals(
+            "![[Attachments/9f7bb55f-photo.jpg|\u2060300]]",
+            renderAttachmentMarkdown(attachment, preset, "300"),
+        )
+    }
+
+    @Test
     fun `missing local evidence preserves the original filename alias`() {
         assertEquals(
             "![[Attachments/9f7bb55f-photo.jpg|photo.jpg]]",
