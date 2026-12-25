@@ -103,10 +103,6 @@ enum AdaptiveDebugSeed {
             await seedNoteWithMaps(viewModel: viewModel)
             return
         }
-        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteFrontmatterMaps") {
-            await seedNoteWithMaps(viewModel: viewModel, frontmatter: true)
-            return
-        }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedSpokenNote") {
             await seedNoteWithRecording(viewModel: viewModel, spoken: true)
             return
@@ -437,12 +433,25 @@ enum AdaptiveDebugSeed {
     }
 
     /// DEBUG only. `-VoxDebugSeedNoteMaps` (#567): writes "Map memo.md" to the
-    /// demo vault with a map link line (as Insert Location writes it) right
-    /// under the title, so the card is on screen on a small phone, and opens
-    /// it. `-VoxDebugSeedNoteFrontmatterMaps` writes two places in the frontmatter
-    /// instead (a `coordinates` pair and a `latitude`/`longitude` pair). Add `-VoxDebugMapsOffline` to skip the map image, as with no network.
-    static func seedNoteWithMaps(viewModel: QuickCaptureViewModel, frontmatter: Bool = false) async {
-        guard let destination = viewModel.selectedDestination else { return }
+    /// demo vault with two places in its frontmatter (a `coordinates` pair and
+    /// a `latitude`/`longitude` pair) and a map link line (as Insert Location
+    /// writes it) under it, and opens it. Add `-VoxDebugMapsOffline` to skip
+    /// the map image, as with no network.
+    static func seedNoteWithMaps(viewModel: QuickCaptureViewModel) async {
+        // On a relaunch the routes can still be loading when the seed runs:
+        // wait for the Route and its destination instead of giving up.
+        for _ in 0..<20 where viewModel.selectedDestination == nil {
+            viewModel.refreshVoxProfiles()
+            await viewModel.refreshLibrary()
+            if let route = viewModel.voxProfiles.first(where: { $0.name == StarterRoute.meetingNotes.name }) {
+                _ = viewModel.selectVox(route.id)
+            }
+            if viewModel.selectedDestination == nil { try? await Task.sleep(for: .milliseconds(500)) }
+        }
+        guard let destination = viewModel.selectedDestination else {
+            print("[AdaptiveDebugSeed] note maps: no destination")
+            return
+        }
         if viewModel.liveNote != nil {
             await viewModel.startNewNote()
             viewModel.lastClosedNote = nil
@@ -453,10 +462,7 @@ enum AdaptiveDebugSeed {
             )
             let folder = documents.appendingPathComponent("Vox Notes", isDirectory: true)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            // The map line is the last line, with no newline after it, so the
-            // caret at the end of the note is on it.
-            let note = frontmatter
-                ? """
+            let note = """
                 ---
                 title: Map memo
                 locations:
@@ -469,9 +475,8 @@ enum AdaptiveDebugSeed {
                     city: Ferry Building
                 ---
 
-                Walked over after the meeting.
+                [Ferry Building](https://www.google.com/maps?q=37.7955,-122.3937)
                 """
-                : "# Map memo\n\n[Ferry Building](https://www.google.com/maps?q=37.7955,-122.3937)"
             try note.write(to: folder.appendingPathComponent("Map memo.md"), atomically: true, encoding: .utf8)
             await viewModel.openLiveNote(binding: LiveNoteBinding(
                 destinationID: destination.id,

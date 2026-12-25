@@ -1,11 +1,13 @@
 # Note view maps (#567), with no map image (`-VoxDebugMapsOffline`, as offline):
-# a line holding only a map link shows a map card named after its place, with a
-# pin placeholder. (Frontmatter places, revealing the source and tapping to open
-# Maps are covered by unit tests, not here.)
+# places in the frontmatter (a `coordinates` pair and a `latitude`/`longitude`
+# pair, one per `locations:` item) show as ONE map under Properties labelled
+# "Map, 2 places"; Properties still expands and collapses with the map staying
+# visible; and a line holding only a map link shows a map card named after its
+# place, with a pin placeholder. (Revealing the source under the caret and
+# tapping to open Maps are covered by unit tests, not here.)
 # Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
 #   `-VoxAdaptiveSeedDemo` creates the "Vox Notes" demo vault;
-#   `-VoxDebugSeedNoteMaps` writes and opens "Map memo.md" with a Ferry
-#   Building map link line under the title. Thumb rail off.
+#   `-VoxDebugSeedNoteMaps` writes and opens "Map memo.md". Thumb rail off.
 # The microphone permission is granted by the test.
 # Side effects: rewrites Map memo.md in the demo vault.
 version: 2
@@ -52,14 +54,60 @@ steps:
     args:
       condition: text
       selector:
+        identifier: markdown_frontmatter_map
+      expectedText: "Map, 2 places"
+      textMatch: equals
+      timeoutMs: 25000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
         identifier: markdown_map_embed
       expectedText: "Map, Ferry Building"
       textMatch: equals
-      timeoutMs: 25000
-  # No map image: the card keeps its pin placeholder and the place name.
+      timeoutMs: 5000
+  # No map image: the cards keep their pin placeholder and the place name.
   - tool: await-ui-element
     args:
       condition: exists
       selector:
         identifier: markdown_map_placeholder
+      timeoutMs: 5000
+  # The chevron sits in Properties' header: tapping it expands the panel.
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_properties
+      expectedText: Collapsed
+      timeoutMs: 5000
+  - tap:
+      id: chevron.right
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_properties
+      expectedText: Expanded
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: markdown_frontmatter_map
+      timeoutMs: 5000
+  - tap:
+      id: chevron.right
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_properties
+      expectedText: Collapsed
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: markdown_frontmatter_map
       timeoutMs: 5000
