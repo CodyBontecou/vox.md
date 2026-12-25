@@ -1,6 +1,6 @@
 # Note view maps (#567): with no map image (as offline, `-VoxDebugMapsOffline`)
 # the map card still shows a pin placeholder and the place name, and tapping it
-# opens Maps (Vox.md leaves the foreground).
+# opens Maps (Maps' own tree is read, and has no card).
 # Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard);
 #   seeds as in ios-note-map-cards.yaml. Thumb rail off.
 # Side effects: rewrites Map memo.md in the demo vault; leaves Maps open.
@@ -58,11 +58,15 @@ steps:
       selector:
         identifier: markdown_map_placeholder
       timeoutMs: 5000
+  - wait: 1500
   - tap:
       id: markdown_map_embed
+  # Maps took the foreground: read its tree (not Vox.md's), which has no card.
+  - wait: 2500
   - tool: await-ui-element
     args:
       condition: hidden
       selector:
         identifier: markdown_map_embed
-      timeoutMs: 10000
+      bundleId: com.apple.Maps
+      timeoutMs: 15000

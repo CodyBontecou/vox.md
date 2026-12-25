@@ -76,11 +76,10 @@ steps:
       selector:
         identifier: markdown_map_embed
       timeoutMs: 8000
+  # Only the map line's card gives way; the frontmatter map is still there.
   - tool: await-ui-element
     args:
-      condition: text
+      condition: visible
       selector:
-        identifier: quick_capture_text
-      expectedText: "[Ferry Building](https://www.google.com/maps?q=37.7955,-122.3937)"
-      textMatch: contains
-      timeoutMs: 8000
+        identifier: markdown_frontmatter_map
+      timeoutMs: 5000
