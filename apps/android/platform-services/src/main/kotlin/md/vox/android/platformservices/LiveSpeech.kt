@@ -1,6 +1,7 @@
 package md.vox.android.platformservices
 
 import android.content.Context
+import md.vox.android.capturedomain.CustomVocabularyReplacer
 import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.LinkedBlockingQueue
@@ -74,6 +75,7 @@ fun installLocalLiveSpeechProvider() {
 internal class LocalLiveSpeechSession private constructor(
     private val sessionID: String,
     private val modelDirectory: File,
+    private val vocabulary: CustomVocabularyReplacer?,
 ) : RecorderLiveSpeechSession {
     private val accepting = AtomicBoolean(true)
     private val discarded = AtomicBoolean(false)
@@ -148,7 +150,7 @@ internal class LocalLiveSpeechSession private constructor(
                     LiveSpeechState(
                         sessionID = sessionID,
                         phase = LiveSpeechPhase.COMPLETED,
-                        committedText = committed,
+                        committedText = corrected(committed),
                         droppedBufferCount = droppedBuffers.get(),
                     ),
                 )
@@ -161,13 +163,15 @@ internal class LocalLiveSpeechSession private constructor(
         }
     }
 
+    private fun corrected(text: String): String = vocabulary?.apply(text) ?: text
+
     private fun publish(committed: String, partial: String) {
         LiveSpeechRegistry.publish(
             LiveSpeechState(
                 sessionID = sessionID,
                 phase = if (paused.get()) LiveSpeechPhase.PAUSED else LiveSpeechPhase.LISTENING,
-                committedText = committed,
-                partialText = partial.take(MAX_PARTIAL_CHARACTERS),
+                committedText = corrected(committed),
+                partialText = corrected(partial).take(MAX_PARTIAL_CHARACTERS),
                 droppedBufferCount = droppedBuffers.get(),
             ),
         )
@@ -199,7 +203,7 @@ internal class LocalLiveSpeechSession private constructor(
                 )
                 return null
             }
-            return LocalLiveSpeechSession(sessionID, directory)
+            return LocalLiveSpeechSession(sessionID, directory, CustomVocabularyStore.load(context).replacer())
         }
 
         private const val SAMPLE_RATE = 16_000

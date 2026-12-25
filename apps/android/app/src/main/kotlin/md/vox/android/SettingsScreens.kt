@@ -286,6 +286,7 @@ import md.vox.android.platformservices.RecordingJobPolicyStore
 import md.vox.android.platformservices.RecordingProcessingPolicy
 import md.vox.android.platformservices.RecordingStatus
 import md.vox.android.platformservices.RecordingStatusRegistry
+import md.vox.android.platformservices.CustomVocabularyStore
 import md.vox.android.platformservices.RecordingTranscriptionClient
 import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.RecordingTranscriptionState
@@ -312,6 +313,7 @@ internal fun SettingsScreen(
     openCaptureBar: () -> Unit,
     openStats: () -> Unit,
     openModels: () -> Unit,
+    openVocabulary: () -> Unit = {},
     openRecordingQueue: () -> Unit,
     openAppLanguage: () -> Unit,
     openDebugLog: () -> Unit,
@@ -324,6 +326,8 @@ internal fun SettingsScreen(
     val context = LocalContext.current
     val speechModels by remember(context) { SpeechModelManager.get(context) }.state.collectAsStateWithLifecycle()
     val keyboardPreferences = remember(context) { context.getSharedPreferences("vox-settings", android.content.Context.MODE_PRIVATE) }
+    val vocabularyRevision by CustomVocabularyStore.revision.collectAsStateWithLifecycle()
+    val vocabularyCount = remember(context, vocabularyRevision) { CustomVocabularyStore.load(context).entries.size }
     var showsChangelog by rememberSaveable { mutableStateOf(false) }
     var keyboardHaptics by rememberSaveable {
         mutableStateOf(keyboardPreferences.getBoolean("keyboard-haptics", true))
@@ -381,6 +385,17 @@ internal fun SettingsScreen(
                     } ?: voxString("Transcription engines, model downloads, and language"),
                     subtitleMaxLines = 1,
                     onClick = openModels,
+                )
+                SignalRowDivider()
+                SettingsSignalNavRow(
+                    title = voxString("Vocabulary"),
+                    subtitle = when (vocabularyCount) {
+                        0 -> voxString("Fix words that come out wrong")
+                        1 -> voxString("1 word")
+                        else -> voxFormat("%lld words", vocabularyCount)
+                    },
+                    subtitleMaxLines = 1,
+                    onClick = openVocabulary,
                 )
             }
             SettingsSignalGroup(voxUiText("Everywhere")) {

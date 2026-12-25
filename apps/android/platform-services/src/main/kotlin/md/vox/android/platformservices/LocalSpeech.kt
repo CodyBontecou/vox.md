@@ -887,12 +887,15 @@ class RecordingTranscriptionClient private constructor(context: Context) {
                     diarizationRequested = diarizationRequested,
                     speakerModelDirectory = if (diarizationRequested) SpeakerModelManager.get(appContext).modelDirectory() else null,
                 )
-                val transcript = transcription.transcript
+                // Vocabulary corrections run on the final text before cleanup and enrichment.
+                val replacer = CustomVocabularyStore.load(appContext).replacer()
+                val transcript = replacer?.apply(transcription.transcript) ?: transcription.transcript
+                val plainTranscript = replacer?.apply(transcription.plainTranscript) ?: transcription.plainTranscript
                 val cleanedTranscript = recordingPreset(sessionID)
                     ?.let { preset -> LocalIntelligenceProcessor.get(appContext).process(transcript, preset, isVoiceCapture = true) }
                     ?.processedText
                     ?.takeIf { it.isNotBlank() && it != transcript }
-                val metadata = DeterministicTranscriptEnrichment.enrich(cleanedTranscript ?: transcription.plainTranscript)
+                val metadata = DeterministicTranscriptEnrichment.enrich(cleanedTranscript ?: plainTranscript)
                 val finalizing = base.copy(
                     phase = RecordingTranscriptionPhase.FINALIZING,
                     progress = 1f,

@@ -388,6 +388,7 @@ internal enum class Destination(val route: String) {
     Settings("settings"),
     Presets("presets"),
     CaptureBar("capture-bar"),
+    Vocabulary("vocabulary"),
     Stats("stats"),
     Models("models"),
     RecordingQueue("recording-queue"),
@@ -1210,6 +1211,10 @@ internal fun VoxNavigation(
                             if (expanded) adaptiveSettingsDestination = Destination.CaptureBar.route
                             else navController.navigate(Destination.CaptureBar.route)
                         },
+                        openVocabulary = {
+                            if (expanded) adaptiveSettingsDestination = Destination.Vocabulary.route
+                            else navController.navigate(Destination.Vocabulary.route)
+                        },
                         openStats = {
                             if (expanded) adaptiveSettingsDestination = Destination.Stats.route
                             else navController.navigate(Destination.Stats.route)
@@ -1309,6 +1314,9 @@ internal fun VoxNavigation(
                                     navigateBack = closeAdaptiveSettingsDetail,
                                 )
                                 adaptiveSettingsDestination == Destination.DebugLog.route -> DebugLogScreen(
+                                    navigateBack = closeAdaptiveSettingsDetail,
+                                )
+                                adaptiveSettingsDestination == Destination.Vocabulary.route -> VocabularySettingsScreen(
                                     navigateBack = closeAdaptiveSettingsDetail,
                                 )
                                 adaptiveSettingsDestination == Destination.CaptureBar.route -> CaptureBarSettingsScreen(
@@ -1436,6 +1444,9 @@ internal fun VoxNavigation(
             }
             composable(Destination.DebugLog.route) {
                 DebugLogScreen(navigateBack = { navController.popBackStack() })
+            }
+            composable(Destination.Vocabulary.route) {
+                VocabularySettingsScreen(navigateBack = { navController.popBackStack() })
             }
             composable(Destination.CaptureBar.route) {
                 CaptureBarSettingsScreen(
