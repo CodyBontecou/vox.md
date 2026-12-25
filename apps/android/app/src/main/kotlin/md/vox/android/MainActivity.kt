@@ -916,6 +916,11 @@ internal fun VoxNavigation(
                     routePresets = latestState.presetCollection?.presets?.filter { it.isEnabled }.orEmpty(),
                     onSelectPreset = model::selectPreset,
                     addDraftAttachment = model::addDraftAttachment,
+                    importDocumentScan = { pages ->
+                        val app = context.applicationContext
+                        model.importDocumentScan(app, pages, ScannerSettings.current(app), LocalTextRecognition(app)::recognize)
+                    },
+                    consumeScannedText = model::consumeScannedText,
                     removeDraftAttachment = model::removeDraftAttachment,
                     presentNotice = model::presentNotice,
                     persistLocationUnavailableBehavior = { preset, behavior ->

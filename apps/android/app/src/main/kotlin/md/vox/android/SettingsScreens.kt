@@ -881,6 +881,7 @@ private fun CaptureBarSwitchRow(
     checked: Boolean,
     enabled: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    switchTag: String? = null,
 ) {
     val c = Signal.colors
     Row(
@@ -896,7 +897,9 @@ private fun CaptureBarSwitchRow(
             checked = checked,
             onCheckedChange = onCheckedChange,
             enabled = enabled,
-            modifier = Modifier.semantics { contentDescription = title },
+            modifier = Modifier
+                .then(if (switchTag != null) Modifier.testTag(switchTag) else Modifier)
+                .semantics { contentDescription = title },
         )
     }
 }
@@ -1256,6 +1259,7 @@ internal fun ScannerSettingsScreen(navigateBack: () -> Unit) {
                         checked = options.recognizesText,
                         enabled = true,
                         onCheckedChange = { ScannerSettings.set(context, options.copy(recognizesText = it)) },
+                        switchTag = "scan-recognize-text",
                     )
                 }
             }

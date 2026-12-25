@@ -1,0 +1,68 @@
+# Settings > Capture > Scans (#586): a fresh install shows Letter, 90% and Recognize Text on, and
+# other choices are still there after the app process is killed and started again.
+#
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI. Nothing to
+#   finish by hand: the debug-only link md.vox.android://debug-e2e-seed?scenario=scanner-settings-unset
+#   marks onboarding finished, uses an empty notes folder inside the app's own container and forgets
+#   the scanner choices, as on a fresh install. The relaunch after it matters because the running
+#   app caches them.
+# Side effects: replaces the debug app's notes folder with that empty one; leaves the scanner on A4, 75%, Recognize Text off in the debug app.
+# Selectors: ids and fixed text. No coordinate taps.
+version: 3
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: "Setup, not navigation: finish onboarding and forget the scanner choices"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=scanner-settings-unset
+  - tool: await-ui-element
+    args: { condition: exists, selector: { identifier: capture-speak }, timeoutMs: 45000 }
+  - launch: md.vox.android
+  - tool: await-ui-element
+    args: { condition: exists, selector: { identifier: capture-speak }, timeoutMs: 45000 }
+  - await: { idle: true, timeout: 20000 }
+  # Capture opens with the keyboard up, which covers Speak and replaces the Settings button, so
+  # the waits above only need Speak to exist.
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
+  - tap: { id: capture-settings }
+  - await: { visible: { id: settings-unlimited }, timeout: 15000 }
+  - scroll-to: { target: { text: Scans } }
+  - tap: { text: Scans }
+  - echo: Defaults on a fresh install
+  - await: { visible: { id: scan-page-size-letter, checked: true }, timeout: 10000 }
+  - assert: { visible: { id: scan-page-size-a4, checked: false } }
+  - assert: { visible: { id: scan-page-size-exact, checked: false } }
+  - assert: { visible: { id: scan-quality-90, checked: true } }
+  - scroll-to: { target: { id: scan-recognize-text } }
+  - assert: { visible: { id: scan-recognize-text, checked: true } }
+  - echo: Choose A4, 75% and Recognize Text off
+  - tap: { id: scan-recognize-text }
+  - await: { visible: { id: scan-recognize-text, checked: false }, timeout: 5000 }
+  - tap: { id: scan-quality-75 }
+  - await: { visible: { id: scan-quality-75, checked: true }, timeout: 5000 }
+  - tap: { id: scan-page-size-a4 }
+  - await: { visible: { id: scan-page-size-a4, checked: true }, timeout: 5000 }
+  - echo: Kill and relaunch the app; the choices are kept
+  - launch: md.vox.android
+  - tool: await-ui-element
+    args: { condition: exists, selector: { identifier: capture-speak }, timeoutMs: 45000 }
+  - await: { idle: true, timeout: 20000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
+  - tap: { id: capture-settings }
+  - await: { visible: { id: settings-unlimited }, timeout: 15000 }
+  - scroll-to: { target: { text: Scans } }
+  - tap: { text: Scans }
+  - await: { visible: { id: scan-page-size-a4, checked: true }, timeout: 10000 }
+  - assert: { visible: { id: scan-page-size-letter, checked: false } }
+  - assert: { visible: { id: scan-quality-75, checked: true } }
+  - assert: { visible: { id: scan-quality-90, checked: false } }
+  - scroll-to: { target: { id: scan-recognize-text } }
+  - assert: { visible: { id: scan-recognize-text, checked: false } }

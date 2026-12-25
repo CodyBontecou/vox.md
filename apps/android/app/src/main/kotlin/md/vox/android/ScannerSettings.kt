@@ -4,15 +4,20 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.RectF
-import android.graphics.pdf.PdfDocument
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.OutputStream
+import java.util.Locale
+import java.util.UUID
+import kotlin.math.max
 import kotlin.math.min
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** PDF page format for scans (iOS `DocumentScanPageSize`, #352). */
 internal enum class ScanPageSize(val persistedName: String, val fixedPoints: Pair<Int, Int>?) {
@@ -80,7 +85,7 @@ internal fun shouldRecognizeScanText(options: DocumentScanOptions): Boolean = op
 
 /** Settings > Capture > Scanner, remembered on this phone. */
 internal object ScannerSettings {
-    private const val PREFERENCES = "vox_capture_composer"
+    internal const val PREFERENCES = "vox_capture_composer"
     internal const val PAGE_SIZE_KEY = "scan_page_size"
     internal const val JPEG_QUALITY_KEY = "scan_jpeg_quality_percent"
     internal const val RECOGNIZES_TEXT_KEY = "scan_recognizes_text"
@@ -115,68 +120,133 @@ internal object ScannerSettings {
     fun set(context: Context, value: DocumentScanOptions) {
         options = value
         loaded = true
+        // Not apply(): its deferred write is lost when the app is stopped right after the tap.
         preferences(context).edit()
             .putString(PAGE_SIZE_KEY, value.pageSize.persistedName)
             .putInt(JPEG_QUALITY_KEY, value.jpegQualityPercent)
             .putBoolean(RECOGNIZES_TEXT_KEY, value.recognizesText)
-            .apply()
+            .commit()
     }
 }
 
-/** Pages re-encoded at the chosen quality plus the PDF built from them. */
-internal data class ProcessedDocumentScan(
-    val pages: List<GeneratedCaptureAsset>,
-    val pdf: GeneratedCaptureAsset,
-)
+/**
+ * Drafts reject attachments over 100 MB, so each embedded page gets an equal share of this budget
+ * and the PDF always fits (20 pages at 100% can be larger than that).
+ */
+private const val SCAN_PDF_BUDGET_BYTES = 95L * 1024 * 1024
+
+/** One JPEG to embed in the PDF; [width] and [height] are the scan's own size for the layout. */
+private class ScanPdfImage(val file: File, val width: Int, val height: Int, val pixelWidth: Int, val pixelHeight: Int)
 
 /**
- * Re-encodes the scanner's JPEG pages at [DocumentScanOptions.jpegQualityPercent] and builds the PDF
- * with [PdfDocument]. One page is decoded at a time so a 20 page scan stays within memory.
+ * Re-encodes the scanner's JPEG pages at [DocumentScanOptions.jpegQualityPercent], hands each one to
+ * [onPage] as soon as it is ready, then returns the PDF built from the same JPEGs. Only one page is
+ * decoded at a time. A page that can't be re-encoded is handed over as the scanner's own file; then
+ * there is no complete PDF to make and the result is null.
  * Names match the scanner's own: "Scanned page NN.jpg" and "Scanned document.pdf".
  */
-internal fun processDocumentScan(
+internal suspend fun processDocumentScan(
     context: Context,
-    pageUris: List<String>,
+    pageUris: List<Uri>,
     options: DocumentScanOptions,
-): ProcessedDocumentScan {
-    val names = documentScanAssetSpecs(pageUris, null)
-    val sources = pageUris.map(String::trim).filter(String::isNotEmpty).distinct().take(names.size)
-    val token = java.util.UUID.randomUUID().toString().lowercase(java.util.Locale.ROOT)
-    val pdf = PdfDocument()
-    val pages = ArrayList<GeneratedCaptureAsset>()
-    try {
-        sources.forEachIndexed { index, source ->
-            val original = context.contentResolver.openInputStream(android.net.Uri.parse(source))?.use {
-                BitmapFactory.decodeStream(it)
-            } ?: error("scanPageDecode")
-            val jpeg = try {
-                ByteArrayOutputStream().also {
-                    check(original.compress(Bitmap.CompressFormat.JPEG, options.jpegQualityPercent, it)) { "scanPageEncode" }
-                }.toByteArray()
-            } finally {
-                original.recycle()
-            }
-            val file = createCaptureImportFile(context, "$token-scan-${index + 1}.jpg") { it.write(jpeg) }
-            pages += GeneratedCaptureAsset(captureImportUri(context, file), names[index].displayName, "image/jpeg")
-
-            val bitmap = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size) ?: error("scanPageDecode")
-            try {
-                val layout = scanPdfPageLayout(bitmap.width, bitmap.height, options.pageSize)
-                val page = pdf.startPage(PdfDocument.PageInfo.Builder(layout.pageWidth, layout.pageHeight, index + 1).create())
-                val r = layout.imageRect
-                page.canvas.drawBitmap(bitmap, null, RectF(r.left, r.top, r.right, r.bottom), null)
-                pdf.finishPage(page)
-            } finally {
-                bitmap.recycle()
-            }
+    onPage: suspend (GeneratedCaptureAsset) -> Unit,
+): GeneratedCaptureAsset? {
+    val specs = documentScanAssetSpecs(pageUris.map(Uri::toString), null)
+    if (specs.isEmpty()) return null
+    val token = UUID.randomUUID().toString().lowercase(Locale.ROOT)
+    val pageBudget = SCAN_PDF_BUDGET_BYTES / specs.size
+    val images = ArrayList<ScanPdfImage>()
+    specs.forEachIndexed { index, spec ->
+        val source = Uri.parse(spec.sourceUri)
+        val page = withContext(Dispatchers.IO) {
+            // Not a suspending block, so this can't swallow a cancellation. It covers running out of memory.
+            runCatching { encodeScanPage(context, source, "$token-scan-${index + 1}", options.jpegQualityPercent, pageBudget) }.getOrNull()
         }
-        check(pages.isNotEmpty()) { "scanNoPages" }
-        val pdfFile = createCaptureImportFile(context, "$token-scan.pdf") { pdf.writeTo(it) }
-        return ProcessedDocumentScan(
-            pages = pages,
-            pdf = GeneratedCaptureAsset(captureImportUri(context, pdfFile), "Scanned document.pdf", "application/pdf"),
-        )
-    } finally {
-        pdf.close()
+        page?.let { images += it.second }
+        val uri = page?.let { captureImportUri(context, it.first) } ?: source
+        onPage(GeneratedCaptureAsset(uri, spec.displayName, spec.mediaType, spec.includeInMarkdown))
     }
+    if (images.size != specs.size) return null
+    return withContext(Dispatchers.IO) {
+        runCatching {
+            val file = createCaptureImportFile(context, "$token-scan.pdf") { writeScanPdf(it, images, options.pageSize) }
+            GeneratedCaptureAsset(captureImportUri(context, file), "Scanned document.pdf", "application/pdf")
+        }.getOrNull()
+    }
+}
+
+/** The page's JPEG, and the image its PDF page embeds: the same file unless it is over [pdfBudget]. */
+private fun encodeScanPage(context: Context, source: Uri, name: String, quality: Int, pdfBudget: Long): Pair<File, ScanPdfImage> {
+    var bitmap = context.contentResolver.openInputStream(source)?.use(BitmapFactory::decodeStream) ?: error("scanPageDecode")
+    fun encode(fileName: String) = createCaptureImportFile(context, fileName) {
+        check(bitmap.compress(Bitmap.CompressFormat.JPEG, quality, it)) { "scanPageEncode" }
+    }
+    try {
+        val width = bitmap.width
+        val height = bitmap.height
+        val page = encode("$name.jpg")
+        var embedded = page
+        while (embedded.length() > pdfBudget) {
+            val smaller = Bitmap.createScaledBitmap(bitmap, max(1, bitmap.width * 3 / 4), max(1, bitmap.height * 3 / 4), true)
+            bitmap.recycle()
+            bitmap = smaller
+            embedded = encode("$name-pdf.jpg")
+        }
+        return page to ScanPdfImage(embedded, width, height, bitmap.width, bitmap.height)
+    } finally {
+        bitmap.recycle()
+    }
+}
+
+/**
+ * Writes a PDF with one JPEG per page, copied as is (DCTDecode). `PdfDocument` would keep every
+ * decoded page in memory until the end and store the pixels losslessly, ignoring the JPEG quality.
+ */
+private fun writeScanPdf(output: OutputStream, images: List<ScanPdfImage>, pageSize: ScanPageSize) {
+    var position = 0L
+    val offsets = ArrayList<Long>()
+    fun write(text: String) {
+        val bytes = text.toByteArray(Charsets.ISO_8859_1)
+        output.write(bytes)
+        position += bytes.size
+    }
+    fun beginObject() {
+        offsets += position
+        write("${offsets.size} 0 obj\n")
+    }
+    fun number(value: Float) = String.format(Locale.ROOT, "%.3f", value)
+
+    // Objects 1 and 2 are the catalog and page tree; each page then takes three.
+    fun pageObject(index: Int) = 3 + index * 3
+    write("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n")
+    beginObject()
+    write("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n")
+    beginObject()
+    write("<< /Type /Pages /Count ${images.size} /Kids [${images.indices.joinToString(" ") { "${pageObject(it)} 0 R" }}] >>\nendobj\n")
+    images.forEachIndexed { index, image ->
+        val layout = scanPdfPageLayout(image.width, image.height, pageSize)
+        val rect = layout.imageRect
+        val id = pageObject(index)
+        beginObject()
+        write(
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${layout.pageWidth} ${layout.pageHeight}] " +
+                "/Resources << /XObject << /Scan ${id + 2} 0 R >> >> /Contents ${id + 1} 0 R >>\nendobj\n",
+        )
+        // PDF coordinates start at the bottom left.
+        val content = "q ${number(rect.width())} 0 0 ${number(rect.bottom - rect.top)} " +
+            "${number(rect.left)} ${number(layout.pageHeight - rect.bottom)} cm /Scan Do Q"
+        beginObject()
+        write("<< /Length ${content.length} >>\nstream\n$content\nendstream\nendobj\n")
+        beginObject()
+        write(
+            "<< /Type /XObject /Subtype /Image /Width ${image.pixelWidth} /Height ${image.pixelHeight} " +
+                "/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.file.length()} >>\nstream\n",
+        )
+        position += image.file.inputStream().use { it.copyTo(output) }
+        write("\nendstream\nendobj\n")
+    }
+    val crossReference = position
+    write("xref\n0 ${offsets.size + 1}\n0000000000 65535 f \n")
+    offsets.forEach { write(String.format(Locale.ROOT, "%010d 00000 n \n", it)) }
+    write("trailer\n<< /Size ${offsets.size + 1} /Root 1 0 R >>\nstartxref\n$crossReference\n%%EOF\n")
 }
