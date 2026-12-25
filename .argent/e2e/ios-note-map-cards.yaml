@@ -1,66 +1,86 @@
-# Note view shows maps (#567): a line holding only a map link becomes a map
-# card with the place name, and a place in the frontmatter becomes one map
-# under Properties. The Markdown is not changed. Opening Maps is not tapped here
-# (it leaves the app); the cards' full-size button is what receives the tap.
-# Prerequisites: a DEBUG build of Vox.md (bontecou.Voxboard) on exactly one
-#   booted iOS simulator. `-VoxAdaptiveSeedDemo` creates the demo vault and
-#   opens today's Meetings note. Run without `argent link` (script steps).
-# Scripts: scripts/add-note-maps.mjs stands in for another device editing the
-#   note; scripts/foreground-vox.mjs brings the same process back so it reloads.
-# Pinned to the classic header + bottom-bar capture layout
-# (`-capture.layout.thumbRail.v1 NO`). Works offline: the cards keep a pin and
-# the place name when the map image can't load.
-# Side effects: adds a place and a map link to today's Meetings note in the demo
-#   vault. Uninstall the app to reset.
+# Note view maps (#567): a line holding only a map link shows a map card named
+# after its place, a place in the frontmatter shows one map under Properties,
+# and the caret on the line shows its Markdown source instead of the card.
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
+#   `-VoxAdaptiveSeedDemo` creates the "Vox Notes" demo vault;
+#   `-VoxDebugSeedNoteMaps` writes and opens "Map memo.md" (frontmatter place
+#   Civic Center, last line a Ferry Building map link). Thumb rail off.
+# The microphone permission is granted by the test.
+# Side effects: rewrites Map memo.md in the demo vault.
 version: 2
 requires:
   platform: ios
 steps:
-  - echo: Launch Vox.md (DEBUG) with the seeded demo vault. Expect today's Meetings
-      note open and Saved
   - launch:
       native: bontecou.Voxboard
       ios:
         app: bontecou.Voxboard
         args:
-          - -capture.layout.thumbRail.v1
-          - NO
           - --disable-release-notes
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedNoteMaps
           - -VoxAdaptiveNoAutofocus
-  - tool: await-ui-element
+          - -capture.layout.thumbRail.v1
+          - "NO"
+  # A fresh install raises the microphone prompt, which covers the note and is
+  # not dismissed by a grant: grant, tap its Allow button and launch again.
+  - tool: settings-permissions
     args:
-      condition: text
-      selector:
-        identifier: live_note_status
-      expectedText: Saved
-      textMatch: equals
-      timeoutMs: 20000
-  - echo: Another device adds a place and a map link line to the note on disk.
-      Background the app, then bring the same process back so it reloads the note
-  - script:
-      path: scripts/add-note-maps.mjs
-  - tool: button
-    args:
-      button: home
-  - script:
-      path: scripts/foreground-vox.mjs
-  - echo: Expect a map card for the link line, named after its place
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - tap:
+      x: 0.684
+      y: 0.655
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedNoteMaps
+          - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
   - tool: await-ui-element
     args:
       condition: text
       selector:
         identifier: markdown_map_embed
-      expectedText: Map, Ferry Building
+      expectedText: "Map, Ferry Building"
       textMatch: equals
-      timeoutMs: 15000
-  - echo: Expect one map under Properties for the frontmatter place
+      timeoutMs: 25000
   - tool: await-ui-element
     args:
       condition: text
       selector:
         identifier: markdown_frontmatter_map
-      expectedText: Map, Civic Center
+      expectedText: "Map, Civic Center"
       textMatch: equals
       timeoutMs: 5000
+  # Caret in the text above the map line (a tap on text, not on a card),
+  # then down to the map line, the last line (extra presses stay there): its source shows.
+  - tap:
+      x: 0.3
+      y: 0.5
+  - tool: keyboard
+    args:
+      key: arrow-down
+      repeat: 4
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: markdown_map_embed
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: "[Ferry Building](https://www.google.com/maps?q=37.7955,-122.3937)"
+      textMatch: contains
+      timeoutMs: 8000

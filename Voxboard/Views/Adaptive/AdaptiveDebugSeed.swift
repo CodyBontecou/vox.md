@@ -99,6 +99,10 @@ enum AdaptiveDebugSeed {
             await seedNoteWithRecording(viewModel: viewModel)
             return
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteMaps") {
+            await seedNoteWithMaps(viewModel: viewModel)
+            return
+        }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedSpokenNote") {
             await seedNoteWithRecording(viewModel: viewModel, spoken: true)
             return
@@ -425,6 +429,50 @@ enum AdaptiveDebugSeed {
             ))
         } catch {
             print("[AdaptiveDebugSeed] note recording: \(error)")
+        }
+    }
+
+    /// DEBUG only. `-VoxDebugSeedNoteMaps` (#567): writes "Map memo.md" to the
+    /// demo vault with a place in the frontmatter (as location presets write
+    /// it) and a map link line (as Insert Location writes it) as its last
+    /// line, and opens it. Add `-VoxDebugMapsOffline` to skip the map image,
+    /// as with no network.
+    static func seedNoteWithMaps(viewModel: QuickCaptureViewModel) async {
+        guard let destination = viewModel.selectedDestination else { return }
+        if viewModel.liveNote != nil {
+            await viewModel.startNewNote()
+            viewModel.lastClosedNote = nil
+        }
+        do {
+            let documents = try FileManager.default.url(
+                for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+            )
+            let folder = documents.appendingPathComponent("Vox Notes", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            // No trailing newline: the caret at the end of the note is on the map line.
+            let note = """
+            ---
+            title: Map memo
+            locations:
+              - id: "e2e00000-0000-4000-8000-000000000001"
+                place: Civic Center
+                coordinates: "37.779300, -122.419200"
+            ---
+
+            Walked over after the meeting:
+
+            [Ferry Building](https://www.google.com/maps?q=37.7955,-122.3937)
+            """
+            try note.write(to: folder.appendingPathComponent("Map memo.md"), atomically: true, encoding: .utf8)
+            await viewModel.openLiveNote(binding: LiveNoteBinding(
+                destinationID: destination.id,
+                relativePath: "Map memo.md",
+                savedVersion: VaultNoteVersion(sha256: ""),
+                entryRequestID: nil,
+                presetID: viewModel.draft.voxID
+            ))
+        } catch {
+            print("[AdaptiveDebugSeed] note maps: \(error)")
         }
     }
 

@@ -676,6 +676,9 @@ final class MarkdownMapEmbedView: MarkdownRichCardView {
         mapImage.backgroundColor = UIColor(Geist.well)
         placeholder.tintColor = UIColor(Geist.accent)
         placeholder.contentMode = .center
+        placeholder.isAccessibilityElement = true
+        placeholder.accessibilityLabel = String(localized: "No map image")
+        placeholder.accessibilityIdentifier = "markdown_map_placeholder"
         placeholder.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 30, weight: .regular)
         caption.lineBreakMode = .byTruncatingTail
         coordinatesLabel.textAlignment = .right
@@ -744,6 +747,10 @@ final class MarkdownMapEmbedView: MarkdownRichCardView {
 
     private func renderSnapshot(size: CGSize) {
         guard size.width > 1, size.height > 1, let region else { return }
+        #if DEBUG
+        // `-VoxDebugMapsOffline`: no map image, as with no network.
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugMapsOffline") { return }
+        #endif
         let style = traitCollection.userInterfaceStyle
         let key = "\(locations)|\(Int(size.width))x\(Int(size.height))|\(style.rawValue)"
         guard key != snapshotKey else { return }
