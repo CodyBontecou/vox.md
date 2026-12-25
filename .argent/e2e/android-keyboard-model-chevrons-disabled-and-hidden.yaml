@@ -1,0 +1,66 @@
+# The keyboard's model chevrons (#572) are inert while recording, hidden with fewer than two
+# installed models, and with no model the keyboard keeps its "Install and select a local model"
+# state.
+#
+# Contract:
+#  - Two models installed, recording: the chevrons are disabled, so tapping › changes nothing:
+#    the Models screen still shows English (US) as selected (dimming is not assertable here).
+#  - One model installed: neither chevron is in the screen.
+#  - No model installed: the chevrons are hidden and tapping the voice button shows
+#    "Install and select a local model in Vox.md".
+#
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI. Nothing to
+#   finish by hand. The keyboard is the debug-only story keyboard-live-models (and
+#   keyboard-live-models-recording, drawn in its recording state): the production
+#   VoxKeyboardPanel wired to the real SpeechModelManager through the helpers
+#   VoxInputMethodService uses. Setup uses md.vox.android://debug-e2e-seed?scenario=keyboard-models-N
+#   (N = 2, 1, 0), which marks onboarding finished and makes exactly N stub sample models ready.
+# Side effects: replaces the app's installed speech-model directories with the stubs (the bundled
+#   and any downloaded models are removed from the debug container).
+# Selectors: content descriptions, ids and fixed text. No coordinate taps.
+version: 2
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: "Setup, not navigation: two models installed, English (US) selected, keyboard in its recording state"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=keyboard-models-2
+  - await: { visible: { id: capture-editor }, timeout: 45000 }
+  - tool: open-url
+    args:
+      url: md.vox.android://story?name=keyboard-live-models-recording&dark=false
+  - await: { visible: { text: Recording… }, timeout: 20000 }
+  - echo: Tapping Next while recording changes nothing
+  - tap: { text: Next model }
+  - tap: { text: Previous model }
+  - assert: { visible: { text: Recording… } }
+  - tool: open-url
+    args:
+      url: md.vox.android://story?name=04-models&dark=false
+  - await: { text: { in: { id: speech-model-use-vosk-small-en-us-0.15 }, contains: Selected }, timeout: 20000 }
+  - await: { text: { in: { id: speech-model-use-vosk-small-de-0.15 }, contains: Use Model }, timeout: 5000 }
+  - echo: "Setup, not navigation: one model installed; expect no chevrons"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=keyboard-models-1
+  - await: { visible: { id: capture-editor }, timeout: 45000 }
+  - tool: open-url
+    args:
+      url: md.vox.android://story?name=keyboard-live-models&dark=false
+  - await: { visible: { text: English (US) }, timeout: 20000 }
+  - assert: { hidden: { text: Previous model } }
+  - assert: { hidden: { text: Next model } }
+  - echo: "Setup, not navigation: no model installed; expect no chevrons and the install message"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=keyboard-models-0
+  - await: { visible: { id: capture-editor }, timeout: 45000 }
+  - tool: open-url
+    args:
+      url: md.vox.android://story?name=keyboard-live-models&dark=false
+  - await: { visible: { text: On-device voice }, timeout: 20000 }
+  - assert: { hidden: { text: Next model } }
+  - tap: { text: Start voice typing }
+  - await: { visible: { text: Install and select a local model in Vox.md }, timeout: 5000 }
