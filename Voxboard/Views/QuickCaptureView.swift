@@ -2836,14 +2836,16 @@ struct QuickCaptureView: View {
         return problems
     }
 
-    @ViewBuilder private var bannerLayoutProbe: some View {
-        if let problems = bannerLayoutProblems {
-            Color.clear
-                .frame(width: 1, height: 1)
-                .accessibilityElement()
-                .accessibilityLabel(Text(verbatim: "Banner layout check"))
-                .accessibilityValue(Text(verbatim: (problems.isEmpty ? "ok" : problems.joined(separator: "; ")) + ((debugBannerHeight ?? 0) < 90 ? "; single row" : "; stacked")))
-                .accessibilityIdentifier("capture_banner_layout_check")
+    private var bannerLayoutProbe: CaptureViewSection {
+        CaptureViewSection {
+            if let problems = bannerLayoutProblems {
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(verbatim: "Banner layout check"))
+                    .accessibilityValue(Text(verbatim: (problems.isEmpty ? "ok" : problems.joined(separator: "; ")) + ((debugBannerHeight ?? 0) < 90 ? "; single row" : "; stacked")))
+                    .accessibilityIdentifier("capture_banner_layout_check")
+            }
         }
     }
     #endif
