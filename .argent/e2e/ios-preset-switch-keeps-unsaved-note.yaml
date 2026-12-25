@@ -26,9 +26,9 @@ steps:
       permission: microphone
       bundleId: bontecou.Voxboard
   - echo: Launch with the demo vault and a live note in a read-only folder
-  # A fresh install raises a notification prompt on its first launch that
-  # covers the screen and that no permission grant can dismiss: launch, tap its
-  # Allow button (on a launched app already past it this lands on empty space),
+  # A fresh install raises a notification prompt and a microphone prompt on its
+  # first launch that cover the screen and that no permission grant dismisses:
+  # launch, tap their Allow buttons (on a launched app already past it this lands on empty space),
   # then launch again so the seed opens clean.
   - launch:
       native: bontecou.Voxboard
@@ -47,6 +47,10 @@ steps:
   - tap:
       x: 0.684
       y: 0.593
+  - wait: 1500
+  - tap:
+      x: 0.684
+      y: 0.655
   - launch:
       native: bontecou.Voxboard
       ios:
