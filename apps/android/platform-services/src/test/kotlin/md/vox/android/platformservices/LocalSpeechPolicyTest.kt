@@ -221,6 +221,27 @@ class LocalSpeechPolicyTest {
     }
 
     @Test
+    fun automaticRouteModelFollowsTheDeviceLanguageAndAppSelectionIsOnlyAFallback() {
+        fun state(id: String, language: String, rank: Int) = SpeechModelInstallState(
+            SpeechModelDescriptor(id, id, language, "$id-archive", 1_000_000, automaticRank = rank),
+            SpeechModelInstallPhase.READY,
+        )
+        val english = state("english-large", "en-US", 500)
+        val french = state("french-small", "fr-FR", 100)
+        val models = listOf(english, french)
+
+        fun resolve(tag: String, routeID: String?) =
+            resolveRecordingSpeechModel(models, english, routeID, tag)?.descriptor?.id
+
+        assertEquals("french-small", resolve("fr-FR", AUTOMATIC_TRANSCRIPTION_MODEL_ID))
+        assertEquals("english-large", resolve("en-US", AUTOMATIC_TRANSCRIPTION_MODEL_ID))
+        // A Route on App Default ignores the device language and uses the app-wide selection.
+        assertEquals("english-large", resolve("fr-FR", null))
+        // A Route on a specific model wins over both.
+        assertEquals("french-small", resolve("en-US", "french-small"))
+    }
+
+    @Test
     fun highMemoryModelsAreRejectedBeforeDownloadOnUndersizedDevices() {
         val medium = requireNotNull(SpeechModelCatalog.find("ggml-medium"))
         val turbo = requireNotNull(SpeechModelCatalog.find("ggml-large-v3-turbo"))
