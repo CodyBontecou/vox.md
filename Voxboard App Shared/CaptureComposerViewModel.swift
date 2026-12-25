@@ -778,15 +778,28 @@ final class QuickCaptureViewModel {
         return true
     }
 
-    /// After a Route import: reloads the library so the new Route is listed,
-    /// then selects it. Run it when the import saves and again when the import
-    /// sheet closes, because the composer may have moved off the Route in
-    /// between. A blocked selection (a recording or send in progress) leaves
-    /// the Route alone and `selectVox` shows the "busy" message.
+    /// The Route the last import sheet saved, until the sheet closes.
+    private(set) var pendingImportedRouteID: String?
+
+    /// Called when the import sheet saves a Route: reloads the library so the
+    /// Route is listed, selects it, and remembers it for `handleImportSheetDismissed`.
+    /// A blocked selection (a recording or send in progress) leaves the Route
+    /// alone and `selectVox` shows the "busy" message.
     @discardableResult
     func selectImportedRoute(_ id: String) async -> Bool {
+        pendingImportedRouteID = id
         await refreshLibrary()
         return selectVox(id)
+    }
+
+    /// Called when the import sheet closes. The composer may have moved off the
+    /// imported Route while the sheet was up, so select it again. Runs once per
+    /// import; a cancelled import has nothing pending and changes nothing.
+    func handleImportSheetDismissed() async {
+        guard let id = pendingImportedRouteID else { return }
+        pendingImportedRouteID = nil
+        await refreshLibrary()
+        selectVox(id)
     }
 
     func selectDestination(_ id: UUID) {

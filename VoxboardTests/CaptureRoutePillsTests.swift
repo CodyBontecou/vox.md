@@ -47,19 +47,33 @@ final class CaptureRoutePillsTests: XCTestCase {
         XCTAssertNil(f.vm.beginCaptureRouteOperation())
     }
 
-    func testImportedRouteIsSelectedAfterRefreshAndAgainAfterBeingMovedOff() async throws {
+    func testImportedRouteIsSelectedAfterRefresh() async throws {
         let f = try await QuickCapturePresetFixture.make(in: self)
         XCTAssertEqual(f.vm.draft.voxID, "journal")
         let selected = await f.vm.selectImportedRoute("inbox")
         XCTAssertTrue(selected)
         XCTAssertEqual(f.vm.draft.voxID, "inbox")
+    }
+
+    func testSheetDismissSelectsImportedRouteAgainOnce() async throws {
+        let f = try await QuickCapturePresetFixture.make(in: self)
+        _ = await f.vm.selectImportedRoute("inbox")
         // Something puts the draft back on the earlier Route while the sheet is up.
         f.vm.draft.selectVox("journal")
-        XCTAssertEqual(f.vm.draft.voxID, "journal")
-        // The sheet's onDismiss selects the imported Route again.
-        let reselected = await f.vm.selectImportedRoute("inbox")
-        XCTAssertTrue(reselected)
+        await f.vm.handleImportSheetDismissed()
         XCTAssertEqual(f.vm.draft.voxID, "inbox")
+        // The pending id is cleared, so a second dismissal changes nothing.
+        f.vm.draft.selectVox("journal")
+        await f.vm.handleImportSheetDismissed()
+        XCTAssertEqual(f.vm.draft.voxID, "journal")
+    }
+
+    func testSheetDismissWithoutImportChangesNothing() async throws {
+        let f = try await QuickCapturePresetFixture.make(in: self)
+        let before = f.vm.draft
+        await f.vm.handleImportSheetDismissed()
+        XCTAssertEqual(f.vm.draft, before)
+        XCTAssertNil(f.vm.errorMessage)
     }
 
     func testImportedRouteSelectionWhileBusyKeepsRouteAndShowsMessage() async throws {
