@@ -13,3 +13,7 @@ Names say where a flow runs:
 Simulator runs (CI or agents) must skip every `*-device.yaml`, e.g.
 `ls .argent/e2e/*.yaml | grep -v -- '-device\.yaml$'`.
 Start a device-only file with a comment saying which hardware it needs.
+
+Nothing in CI reads this directory: no workflow, test plan or Fastlane lane
+globs `.argent/e2e`, so the suffix is a convention for whoever runs the flows
+(`argent e2e run <name>`), not something a path filter enforces.
