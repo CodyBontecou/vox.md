@@ -131,6 +131,33 @@ encoding=pcm16le
         }
     }
 
+    @Test
+    fun modelCycleWrapsAndPersistsSelectionThroughSpeechModelManager() {
+        assertEquals("b", KeyboardModelCycle.next(listOf("a", "b"), "a", 1))
+        assertEquals("a", KeyboardModelCycle.next(listOf("a", "b"), "b", 1))
+        assertEquals("b", KeyboardModelCycle.next(listOf("a", "b"), "a", -1))
+        assertEquals(null, KeyboardModelCycle.next(emptyList(), null, 1))
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val manager = md.vox.android.platformservices.SpeechModelManager.get(context)
+        manager.refresh()
+        val ready = manager.state.value.models
+            .filter { it.phase == md.vox.android.platformservices.SpeechModelInstallPhase.READY }
+            .map { it.descriptor.id }
+        org.junit.Assume.assumeTrue("needs two installed models", ready.size >= 2)
+        val original = manager.state.value
+        try {
+            assertTrue(manager.select(ready[0]))
+            val next = KeyboardModelCycle.next(ready, manager.selectedModelID(), 1)!!
+            assertTrue(manager.select(next))
+            manager.refresh()
+            assertEquals(next, manager.selectedModelID())
+            assertNotEquals(ready[0], next)
+        } finally {
+            if (original.selectionMode == md.vox.android.platformservices.SpeechModelSelectionMode.AUTOMATIC) manager.selectAutomatic()
+            else original.selectedModelID?.let(manager::select)
+        }
+    }
+
     private fun clickNode(description: String) {
         val node = awaitNode(description)
         assertTrue("$description key was not clickable", node.performAction(AccessibilityNodeInfo.ACTION_CLICK))
