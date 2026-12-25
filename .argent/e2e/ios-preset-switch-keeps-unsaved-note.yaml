@@ -1,0 +1,90 @@
+# Switching Routes closes the open live note. When the note has words that are
+# not in its file (here: the vault folder is read-only, as with an unreachable
+# vault), the switch is refused: the same note stays open with its text and the
+# "open note couldn't be saved yet" message shows. The Route does not change.
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed. `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault;
+#   `-VoxDebugSeedNoteUnwritable` writes the sample "Release plan.md" there,
+#   opens it as the live note and makes the folder read-only. No folder picker
+#   or onboarding is involved. `-VoxScreenshotReset` wipes the app's earlier
+#   drafts, routes and demo vault first, so every run starts clean.
+# Side effects: rewrites Release plan.md in the demo vault and types a "Q" into
+#   the open note (never saved: the folder is read-only). The next launch with
+#   the seed makes the folder writable again. Uninstall the app to reset.
+# Selectors: raw `tool: await-ui-element` on ids (quick_capture_text,
+#   capture_route_pill_selected / _other) and the banner text; the editor tap
+#   is a coordinate from `describe`, followed by a check.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Grant the microphone first (a fresh install would cover the screen with its prompt), then launch
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - echo: Launch with the demo vault and a live note in a read-only folder
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedNoteUnwritable
+          - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: "Pack the sample notes"
+      textMatch: contains
+      timeoutMs: 30000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_route_pill_other
+      timeoutMs: 10000
+  - echo: Type a character. The folder is read-only, so it can't be saved
+  - tap:
+      x: 0.5
+      y: 0.6
+  - tool: keyboard
+    args:
+      text: Q
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: "checklist.\nQ"
+      textMatch: contains
+      timeoutMs: 5000
+  - wait: 4000
+  - echo: Tap another Route. Expect the message, the same Route selected and the text still there
+  - tap:
+      id: capture_route_pill_other
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: The open note couldn’t be saved yet, so it stays open. Try again once it saves.
+      timeoutMs: 8000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: quick_capture_text
+      expectedText: "checklist.\nQ"
+      textMatch: contains
+      timeoutMs: 5000
+  - tool: screenshot
+    args: {}

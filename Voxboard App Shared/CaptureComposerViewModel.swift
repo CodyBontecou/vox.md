@@ -759,9 +759,11 @@ final class QuickCaptureViewModel {
             errorMessage = QuickCaptureViewModelError.captureRouteBusy.localizedDescription
             return false
         }
-        // A note that can't save (vault unreachable, conflict, file missing,
-        // failed) keeps its unsaved words: the switch waits, like New note.
-        if let session = liveNote, session.status.needsAttention, session.hasUnsavedChanges {
+        // Closing the note below can't wait for its save, so a switch with
+        // words not yet in the file (still saving, or a save that can't go
+        // through: vault unreachable, conflict, file missing) waits, like
+        // New note. Nothing is lost: the note stays open with its words.
+        if let session = liveNote, session.hasUnsavedChanges {
             session.showDismissedProblem()
             errorMessage = QuickCaptureViewModelError.openNoteNotSaved.localizedDescription
             return false
