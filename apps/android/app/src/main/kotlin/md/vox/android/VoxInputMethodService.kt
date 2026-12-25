@@ -39,6 +39,7 @@ import md.vox.android.platformservices.RecordingStatus
 import md.vox.android.platformservices.RecordingStatusRegistry
 import md.vox.android.platformservices.RecordingTranscriptionClient
 import md.vox.android.platformservices.RecordingTranscriptionPhase
+import md.vox.android.platformservices.SpeechModelInstallPhase
 import md.vox.android.platformservices.SpeechModelManager
 
 /** A local-first text keyboard with an on-device voice segment toolbar. */
@@ -105,6 +106,7 @@ class VoxInputMethodService : InputMethodService() {
                 currentInputConnection?.deleteSurroundingTextInCodePoints(1, 0)
                 performKeyboardHaptic(view)
             },
+            onModelStep = { step -> stepModel(step) },
             onVoice = {
                 when {
                     isListening -> stopVoice()
@@ -127,7 +129,16 @@ class VoxInputMethodService : InputMethodService() {
         shifted = shouldStartShifted(info)
         symbols = false
         panel?.rebuildKeyRows(shifted, symbols)
+        SpeechModelManager.get(this).refresh()
         updateIdleVoiceState()
+    }
+
+    private fun stepModel(step: Int) {
+        if (isListening || waitingForSession) return
+        if (stepKeyboardModel(this, step)) {
+            performKeyboardHaptic(panel?.root)
+            updateIdleVoiceState()
+        }
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -288,7 +299,8 @@ class VoxInputMethodService : InputMethodService() {
             pendingText != null -> panel?.showRecoveredText()
             else -> {
                 panel?.setVoiceEnabled(true)
-                updateVoiceState("On-device voice", listening = false)
+                val (status, localizeStatus) = showKeyboardModelState(this, panel)
+                updateVoiceState(status, listening = false, localizeStatus = localizeStatus)
             }
         }
     }
@@ -345,6 +357,33 @@ class VoxInputMethodService : InputMethodService() {
     }
 }
 
+/** Steps the selected model, persisting through the setting the Models screen uses. True when it changed. */
+internal fun stepKeyboardModel(context: Context, step: Int): Boolean {
+    val manager = SpeechModelManager.get(context)
+    val ready = manager.state.value.models.filter { it.phase == SpeechModelInstallPhase.READY }.map { it.descriptor.id }
+    val next = KeyboardModelCycle.next(ready, manager.selectedModelID(), step) ?: return false
+    return manager.select(next)
+}
+
+/** Updates the chevrons for the installed models; returns the idle status text and whether to localize it. */
+internal fun showKeyboardModelState(context: Context, panel: VoxKeyboardPanel?): Pair<String, Boolean> {
+    val manager = SpeechModelManager.get(context)
+    val ready = manager.state.value.models.filter { it.phase == SpeechModelInstallPhase.READY }
+    panel?.setModelNavigation(ready.size > 1)
+    val name = ready.firstOrNull { it.descriptor.id == manager.selectedModelID() }?.descriptor?.displayName
+    return if (name != null) name to false else "On-device voice" to true
+}
+
+internal object KeyboardModelCycle {
+    /** Circular previous/next over [ids]; null when nothing to switch to. */
+    fun next(ids: List<String>, current: String?, step: Int): String? {
+        if (ids.isEmpty()) return null
+        val index = ids.indexOf(current)
+        if (index < 0) return if (step >= 0) ids.first() else ids.last()
+        return ids[Math.floorMod(index + step, ids.size)]
+    }
+}
+
 /** Visual state of the keyboard voice control. Presentation only; behaviour lives in [VoxInputMethodService]. */
 internal enum class KeyboardVoiceMode { IDLE, LISTENING, PROCESSING, ERROR, UNAVAILABLE, RECOVERED }
 
@@ -361,6 +400,7 @@ internal class VoxKeyboardPanel(
     private val onKey: (String) -> Unit,
     private val onDeleteLongPress: (View) -> Unit,
     onVoice: () -> Unit,
+    private val onModelStep: (Int) -> Unit = {},
 ) {
     private val density = context.resources.displayMetrics.density
     private val sans: Typeface? = font(R.font.geist_regular)
@@ -396,13 +436,49 @@ internal class VoxKeyboardPanel(
         setOnClickListener { onVoice() }
     }
 
+    private fun chevron(glyph: String, description: String, step: Int) = Button(context).apply {
+        text = glyph
+        contentDescription = localize(description)
+        setTextColor(color(R.color.signal_muted))
+        background = null
+        minWidth = 0
+        minimumWidth = 0
+        setPadding(dp(8), 0, dp(8), 0)
+        stateListAnimator = null
+        isEnabled = false
+        alpha = 0.4f
+        setOnClickListener { onModelStep(step) }
+    }
+    private val previousModelView = chevron("‹", "Previous model", -1)
+    private val nextModelView = chevron("›", "Next model", 1)
+    private var modelNavigationAvailable = false
+    private var voiceBusy = false
+
+    /** Chevrons need at least two installed models and are disabled while recording. */
+    fun setModelNavigation(available: Boolean) {
+        modelNavigationAvailable = available
+        refreshChevrons()
+    }
+
+    private fun refreshChevrons() {
+        val enabled = modelNavigationAvailable && !voiceBusy
+        for (view in listOf(previousModelView, nextModelView)) {
+            view.isEnabled = enabled
+            view.alpha = if (enabled) 1f else 0.4f
+            view.visibility = if (modelNavigationAvailable) View.VISIBLE else View.GONE
+        }
+    }
+
     init {
         val toolbar = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(8), 0, dp(2), dp(6))
         }
+        toolbar.addView(previousModelView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
         toolbar.addView(statusView, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+        toolbar.addView(nextModelView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        refreshChevrons()
         toolbar.addView(voiceView, LinearLayout.LayoutParams(dp(88), dp(48)).apply { marginStart = dp(10) })
         root.addView(toolbar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56)))
         applyVoiceMode(KeyboardVoiceMode.IDLE)
@@ -412,6 +488,8 @@ internal class VoxKeyboardPanel(
     fun showVoiceState(status: String, listening: Boolean, mode: KeyboardVoiceMode) {
         statusView.text = status
         voiceView.contentDescription = localize(if (listening) "Stop voice typing" else "Start voice typing")
+        voiceBusy = mode == KeyboardVoiceMode.LISTENING || mode == KeyboardVoiceMode.PROCESSING
+        refreshChevrons()
         applyVoiceMode(mode)
     }
 

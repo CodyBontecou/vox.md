@@ -32,6 +32,11 @@ class DebugE2ESeedActivity : Activity() {
             OnboardingPreferences.markCompleted(this)
             VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
         }
+        if (scenario != null && scenario.startsWith(KEYBOARD_MODELS_PREFIX)) {
+            seedKeyboardModels(scenario.removePrefix(KEYBOARD_MODELS_PREFIX).toIntOrNull() ?: 0)
+            OnboardingPreferences.markCompleted(this)
+            VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
+        }
         startActivity(
             Intent(this, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
@@ -63,7 +68,31 @@ class DebugE2ESeedActivity : Activity() {
         repository.addDraftAttachment(photo.toString(), FIXTURE_NAME, "image/jpeg", true)
     }
 
+    /**
+     * `keyboard-models-N`: exactly N sample Vosk models count as installed (N = 0, 1 or 2) and the
+     * first is selected. Each is a stub directory with the files the installer checks for, so it is
+     * ready for selection without a download. Every other installed model directory, the bundled
+     * Whisper included, is removed so the count is exact.
+     */
+    private fun seedKeyboardModels(count: Int) {
+        val root = File(noBackupFilesDir, "speech-models-v1").apply { mkdirs() }
+        val sample = listOf("vosk-small-en-us-0.15", "vosk-small-de-0.15")
+        root.listFiles()?.filter { it.isDirectory }?.forEach { it.deleteRecursively() }
+        sample.take(count).forEach { id ->
+            File(root, "$id/conf").mkdirs()
+            File(root, "$id/am").mkdirs()
+            File(root, "$id/conf/model.conf").writeText("--sample\n")
+            File(root, "$id/am/final.mdl").writeText("sample")
+            File(root, "$id/vox-model.properties").writeText("id=$id\n")
+        }
+        val manager = md.vox.android.platformservices.SpeechModelManager.get(this)
+        manager.refresh()
+        if (count > 0) manager.select(sample.first()) else manager.selectAutomatic()
+    }
+
     private companion object {
+        const val KEYBOARD_MODELS_PREFIX = "keyboard-models-"
+
         const val IMAGE_ONLY_CAPTURE = "image-only-capture"
         const val VAULT = "vault"
         const val FIXTURE_FOLDER = "fixtures"
