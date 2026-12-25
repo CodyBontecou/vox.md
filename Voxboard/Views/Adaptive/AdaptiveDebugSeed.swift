@@ -34,6 +34,10 @@ enum AdaptiveDebugSeed {
     /// The seed itself, also used directly by hosted snapshot tests.
     static func apply(to viewModel: QuickCaptureViewModel, settleDelay: Duration = .seconds(2)) async {
         let defaults = UserDefaults.standard
+        // An earlier -VoxDebugSeedNoteUnwritable run left the folder read-only.
+        if let folder = try? demoVaultFolder() {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path)
+        }
         if !defaults.bool(forKey: seededKey) {
             do {
                 let documents = try FileManager.default.url(
@@ -95,12 +99,20 @@ enum AdaptiveDebugSeed {
             await seedNoteWithRecording(viewModel: viewModel)
             return
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteMaps") {
+            await seedNoteWithMaps(viewModel: viewModel)
+            return
+        }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedSpokenNote") {
             await seedNoteWithRecording(viewModel: viewModel, spoken: true)
             return
         }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteDeleted") {
             await seedNoteWithDeletedFile(viewModel: viewModel)
+            return
+        }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteUnwritable") {
+            await seedNoteInUnwritableVault(viewModel: viewModel)
             return
         }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugStagePhoto") {
@@ -420,6 +432,64 @@ enum AdaptiveDebugSeed {
         }
     }
 
+    /// DEBUG only. `-VoxDebugSeedNoteMaps` (#567): writes "Map memo.md" to the
+    /// demo vault with two places in its frontmatter (a `coordinates` pair and
+    /// a `latitude`/`longitude` pair) and a map link line (as Insert Location
+    /// writes it) under it, and opens it. Add `-VoxDebugMapsOffline` to skip
+    /// the map image, as with no network.
+    static func seedNoteWithMaps(viewModel: QuickCaptureViewModel) async {
+        // On a relaunch the routes can still be loading when the seed runs:
+        // wait for the Route and its destination instead of giving up.
+        for _ in 0..<20 where viewModel.selectedDestination == nil {
+            viewModel.refreshVoxProfiles()
+            await viewModel.refreshLibrary()
+            if let route = viewModel.voxProfiles.first(where: { $0.name == StarterRoute.meetingNotes.name }) {
+                _ = viewModel.selectVox(route.id)
+            }
+            if viewModel.selectedDestination == nil { try? await Task.sleep(for: .milliseconds(500)) }
+        }
+        guard let destination = viewModel.selectedDestination else {
+            print("[AdaptiveDebugSeed] note maps: no destination")
+            return
+        }
+        if viewModel.liveNote != nil {
+            await viewModel.startNewNote()
+            viewModel.lastClosedNote = nil
+        }
+        do {
+            let documents = try FileManager.default.url(
+                for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+            )
+            let folder = documents.appendingPathComponent("Vox Notes", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let note = """
+                ---
+                title: Map memo
+                locations:
+                  - id: "e2e00000-0000-4000-8000-000000000001"
+                    place: Civic Center
+                    coordinates: "37.779300, -122.419200"
+                  - id: "e2e00000-0000-4000-8000-000000000002"
+                    latitude: 37.7955
+                    longitude: -122.3937
+                    city: Ferry Building
+                ---
+
+                [Ferry Building](https://www.google.com/maps?q=37.7955,-122.3937)
+                """
+            try note.write(to: folder.appendingPathComponent("Map memo.md"), atomically: true, encoding: .utf8)
+            await viewModel.openLiveNote(binding: LiveNoteBinding(
+                destinationID: destination.id,
+                relativePath: "Map memo.md",
+                savedVersion: VaultNoteVersion(sha256: ""),
+                entryRequestID: nil,
+                presetID: viewModel.draft.voxID
+            ))
+        } catch {
+            print("[AdaptiveDebugSeed] note maps: \(error)")
+        }
+    }
+
     /// DEBUG only. `-VoxDebugSeedNoteDeleted`: writes "Release plan.md" to the
     /// demo vault, opens it as the live note, then deletes the file and checks
     /// the disk so the "This file was moved or deleted" banner is showing.
@@ -450,6 +520,40 @@ enum AdaptiveDebugSeed {
         } catch {
             print("[AdaptiveDebugSeed] deleted note: \(error)")
         }
+    }
+
+    /// DEBUG only. `-VoxDebugSeedNoteUnwritable`: writes "Release plan.md" to
+    /// the demo vault, opens it as the live note, then makes the vault folder
+    /// read-only, so the next edit can't be saved (as with an unreachable
+    /// vault). `apply` makes the folder writable again on every launch.
+    static func seedNoteInUnwritableVault(viewModel: QuickCaptureViewModel) async {
+        guard let destination = viewModel.selectedDestination else { return }
+        if viewModel.liveNote != nil {
+            await viewModel.startNewNote()
+            viewModel.lastClosedNote = nil
+        }
+        do {
+            let folder = try demoVaultFolder()
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try "# Release plan\n\nPack the sample notes and send Sam the checklist.\n"
+                .write(to: folder.appendingPathComponent("Release plan.md"), atomically: true, encoding: .utf8)
+            await viewModel.openLiveNote(binding: LiveNoteBinding(
+                destinationID: destination.id,
+                relativePath: "Release plan.md",
+                savedVersion: VaultNoteVersion(sha256: ""),
+                entryRequestID: nil,
+                presetID: viewModel.draft.voxID
+            ))
+            try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder.path)
+        } catch {
+            print("[AdaptiveDebugSeed] unwritable note: \(error)")
+        }
+    }
+
+    private static func demoVaultFolder() throws -> URL {
+        try FileManager.default.url(
+            for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+        ).appendingPathComponent("Vox Notes", isDirectory: true)
     }
 
     private static func writeTone(
@@ -616,7 +720,10 @@ enum ScreenshotReset {
         UserDefaults(suiteName: AppConstants.appGroupIdentifier)?
             .removePersistentDomain(forName: AppConstants.appGroupIdentifier)
         if let documents = try? fileManager.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false) {
-            try? fileManager.removeItem(at: documents.appendingPathComponent("Vox Notes", isDirectory: true))
+            let vault = documents.appendingPathComponent("Vox Notes", isDirectory: true)
+            // -VoxDebugSeedNoteUnwritable leaves it read-only.
+            try? fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: vault.path)
+            try? fileManager.removeItem(at: vault)
         }
         for key in ["vox.debug.adaptiveSeedDemo.v1", "vox.debug.adaptiveSeedLibrary.v1"] {
             UserDefaults.standard.removeObject(forKey: key)
