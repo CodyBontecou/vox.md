@@ -2242,8 +2242,6 @@ internal fun captureRoutePolicyFor(preset: CapturePreset): JsonObject = buildJso
     put("noteNameTemplate", routeName)
 }
 
-private val SIZE_ALIAS = Regex("""\d+(x\d+)?""")
-
 internal fun renderAttachmentMarkdown(
     attachment: CaptureAttachment,
     preset: CapturePreset,
@@ -2254,8 +2252,6 @@ internal fun renderAttachmentMarkdown(
     val path = listOfNotNull(folder, attachment.vaultFileName).joinToString("/").replace("]", "\\]")
     val alias = (imageAltText?.takeIf { attachment.isImage && it.isNotBlank() } ?: attachment.displayName)
         .replace("|", "\\|").replace("]", "\\]").replace('\n', ' ').take(240)
-        // Obsidian reads an all-number alias (`300`, `300x200`) as an image size; a word joiner keeps it a caption.
-        .let { if (SIZE_ALIAS.matches(it)) "\u2060$it" else it }
     return if (attachment.mediaType.startsWith("image/") || attachment.mediaType.startsWith("audio/") ||
         attachment.mediaType.startsWith("video/")
     ) "![[$path|$alias]]" else "[[$path|$alias]]"
