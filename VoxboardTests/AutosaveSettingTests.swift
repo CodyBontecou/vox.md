@@ -24,7 +24,7 @@ struct AutosaveSettingTests {
         }
     }
 
-    private func makeFixture() async throws -> Fixture {
+    private func makeFixture(twoPresets: Bool = false) async throws -> Fixture {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let vault = root.appendingPathComponent("vault")
         try FileManager.default.createDirectory(
@@ -41,6 +41,17 @@ struct AutosaveSettingTests {
             .save(CaptureLibraryEnvelope(destinations: [destination], defaultDestinationID: destination.id))
         let suite = "AutosaveSetting-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
+        if twoPresets {
+            var first = CapturePresetStore.makeCustomFlow()
+            first.id = "first"
+            first.name = "First"
+            var second = CapturePresetStore.makeCustomFlow()
+            second.id = "second"
+            second.name = "Second"
+            defaults.set(try JSONEncoder().encode([first, second]), forKey: CapturePresetProfileStore.profilesKey)
+            defaults.set(1, forKey: CapturePresetProfileStore.ownedRouteMigrationVersionKey)
+            defaults.set("first", forKey: CapturePresetProfileStore.selectedCaptureProfileIDKey)
+        }
         let model = QuickCaptureViewModel(captureRootURL: root, defaults: defaults, pipeline: CapturePipeline())
         model.liveNotesEnabled = true
         await model.load()
@@ -390,7 +401,7 @@ struct AutosaveSettingTests {
     /// Switching Routes closes the open note: when the note can't save,
     /// the switch is refused instead of dropping the unsaved words.
     @Test func presetSwitchWithAConflictKeepsTheNote() async throws {
-        let fixture = try await makeFixture()
+        let fixture = try await makeFixture(twoPresets: true)
         defer { fixture.tearDown() }
         let model = fixture.model
         await openEarlierNote(fixture)
