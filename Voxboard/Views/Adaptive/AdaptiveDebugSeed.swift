@@ -99,6 +99,10 @@ enum AdaptiveDebugSeed {
             await seedNoteWithRecording(viewModel: viewModel)
             return
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteFileCard") {
+            await seedNoteWithFileCard(viewModel: viewModel)
+            return
+        }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedSpokenNote") {
             await seedNoteWithRecording(viewModel: viewModel, spoken: true)
             return
@@ -425,6 +429,47 @@ enum AdaptiveDebugSeed {
             ))
         } catch {
             print("[AdaptiveDebugSeed] note recording: \(error)")
+        }
+    }
+
+    /// DEBUG only. `-VoxDebugSeedNoteFileCard` (#568): writes "File card.md"
+    /// to the demo vault with a two-page "Quarterly report.pdf" embedded
+    /// (`![[Quarterly report.pdf]]`), and opens it.
+    static func seedNoteWithFileCard(viewModel: QuickCaptureViewModel) async {
+        guard let destination = viewModel.selectedDestination else { return }
+        if viewModel.liveNote != nil {
+            await viewModel.startNewNote()
+            viewModel.lastClosedNote = nil
+        }
+        do {
+            let documents = try FileManager.default.url(
+                for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+            )
+            let folder = documents.appendingPathComponent("Vox Notes", isDirectory: true)
+            let attachments = folder.appendingPathComponent("attachments", isDirectory: true)
+            try FileManager.default.createDirectory(at: attachments, withIntermediateDirectories: true)
+            let page = CGRect(x: 0, y: 0, width: 612, height: 792)
+            let data = UIGraphicsPDFRenderer(bounds: page).pdfData { context in
+                for number in 1...2 {
+                    context.beginPage()
+                    ("Quarterly report, page \(number)" as NSString).draw(
+                        at: CGPoint(x: 72, y: 72),
+                        withAttributes: [.font: UIFont.systemFont(ofSize: 28)]
+                    )
+                }
+            }
+            try data.write(to: attachments.appendingPathComponent("Quarterly report.pdf"))
+            try "# File card\n\nThe numbers are attached.\n\n![[Quarterly report.pdf]]\n"
+                .write(to: folder.appendingPathComponent("File card.md"), atomically: true, encoding: .utf8)
+            await viewModel.openLiveNote(binding: LiveNoteBinding(
+                destinationID: destination.id,
+                relativePath: "File card.md",
+                savedVersion: VaultNoteVersion(sha256: ""),
+                entryRequestID: nil,
+                presetID: viewModel.draft.voxID
+            ))
+        } catch {
+            print("[AdaptiveDebugSeed] file card note: \(error)")
         }
     }
 

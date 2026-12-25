@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 @testable import Voxboard
 
 final class MarkdownRichBlocksTests: XCTestCase {
@@ -33,6 +34,33 @@ final class MarkdownRichBlocksTests: XCTestCase {
         XCTAssertEqual(embeds.map(\.target), ["standup-clip.wav", "whiteboard.png", "attachments/My Photo.jpg", "demo.mp4"])
         XCTAssertEqual(embeds.map(\.kind), [.audio, .image, .image, .video])
         XCTAssertEqual((note as NSString).substring(with: embeds[0].range), "![[standup-clip.wav]]")
+    }
+
+    func testDocumentEmbedsGetFileCardsAndNoteTransclusionsDoNot() {
+        let note = """
+        ![[report.pdf]]
+        ![[Budget.XLSX|400]]
+        ![Backup](files/backup.zip)
+        ![[Meeting notes]]
+        ![[notes.md]]
+        Inline ![[skip.pdf]] stays text
+        """
+        let embeds = MarkdownRichBlocks.embeds(in: note as NSString)
+        XCTAssertEqual(embeds.map(\.target), ["report.pdf", "Budget.XLSX", "files/backup.zip"])
+        XCTAssertEqual(embeds.map(\.kind), [.file, .file, .file])
+        XCTAssertTrue(NoteRecordingPlayer.recordingTargets(in: note).isEmpty)
+    }
+
+    func testFileCardSummaryNamesKindPagesAndSize() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).pdf")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let data = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 100, height: 100)).pdfData { context in
+            context.beginPage()
+            context.beginPage()
+        }
+        try data.write(to: url)
+        let summary = MarkdownFileEmbedView.summary(of: url)
+        XCTAssertTrue(summary.hasPrefix("PDF · 2 pages · "), summary)
     }
 
     func testAudioCardFormatsTimes() {

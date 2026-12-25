@@ -1,12 +1,16 @@
 import AVFoundation
 import ImageIO
+import PDFKit
+import QuickLook
+import QuickLookThumbnailing
 import SwiftUI
 import UIKit
 
 /// Obsidian-style live preview for the formatted editor: YAML frontmatter
 /// shows as a Properties panel and image, video and audio embed lines
 /// (`![](photo.jpg)`, `![[clip.mov]]`, `![[clip.m4a]]`) as a viewer or
-/// player; recordings get a compact audio card (#385). The Markdown itself is never changed; a block shows its source
+/// player; recordings get a compact audio card (#385), and PDF, document,
+/// spreadsheet and archive embeds a file card that opens in Quick Look (#568). The Markdown itself is never changed; a block shows its source
 /// again while the caret is inside it.
 enum MarkdownRichBlocks {
     struct Property: Equatable {
@@ -23,13 +27,16 @@ enum MarkdownRichBlocks {
     }
 
     enum EmbedKind: Equatable {
-        case audio, image, video
+        case audio, image, video, file
 
         init?(path: String) {
             switch (path as NSString).pathExtension.lowercased() {
             case "wav", "m4a", "mp3", "aac", "caf", "aif", "aiff", "flac", "ogg": self = .audio
             case "png", "jpg", "jpeg", "gif", "heic", "heif", "webp", "tif", "tiff", "bmp": self = .image
             case "mov", "mp4", "m4v", "webm": self = .video
+            case "pdf", "doc", "docx", "rtf", "pages", "odt", "xls", "xlsx", "csv", "numbers", "ods",
+                 "ppt", "pptx", "key", "odp", "zip", "7z", "rar", "tar", "gz":
+                self = .file
             default: return nil
             }
         }
@@ -308,6 +315,121 @@ final class MarkdownVideoEmbedView: MarkdownRichCardView {
     override func removeFromSuperview() {
         player?.pause()
         super.removeFromSuperview()
+    }
+}
+
+/// `![[report.pdf]]` as a file card: Quick Look thumbnail, name, and kind,
+/// pages and size. A full-size button over the card opens Quick Look.
+final class MarkdownFileEmbedView: MarkdownRichCardView, QLPreviewControllerDataSource {
+    static let height: CGFloat = 84
+    private let thumbnail = UIImageView()
+    private let title = MarkdownRichCardView.label(12.5, weight: .semibold)
+    private let detail = MarkdownRichCardView.label(11, mono: true, color: Geist.muted)
+    private let button = UIButton(type: .custom)
+    private var url: URL?
+    private var name = ""
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        thumbnail.contentMode = .scaleAspectFit
+        thumbnail.backgroundColor = UIColor(Geist.well)
+        thumbnail.layer.cornerRadius = 6
+        thumbnail.clipsToBounds = true
+        title.lineBreakMode = .byTruncatingMiddle
+        detail.lineBreakMode = .byTruncatingTail
+        button.addTarget(self, action: #selector(open), for: .touchUpInside)
+        button.accessibilityIdentifier = "markdown_file_embed_open"
+        [thumbnail, title, detail, button].forEach(addSubview)
+    }
+
+    func configure(target: String, url: URL?) {
+        let name = (target as NSString).lastPathComponent
+        self.name = name
+        button.isEnabled = url != nil
+        button.accessibilityLabel = url == nil
+            ? String(localized: "\(name) not found")
+            : String(localized: "Open \(name)")
+        guard url != self.url else { return }
+        self.url = url
+        thumbnail.image = nil
+        title.text = url == nil ? String(localized: "\(name) not found") : name
+        detail.text = url == nil ? nil : Self.kindName(for: target)
+        guard let url else { return }
+        let scale = UIScreen.main.scale
+        let side = Self.height - 20
+        Task.detached(priority: .utility) {
+            let summary = Self.summary(of: url)
+            await MainActor.run { [weak self] in
+                guard let self, self.url == url else { return }
+                self.detail.text = summary
+            }
+            let request = QLThumbnailGenerator.Request(
+                fileAt: url, size: CGSize(width: side, height: side), scale: scale, representationTypes: .all
+            )
+            let image = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request).uiImage
+            await MainActor.run { [weak self] in
+                guard let self, self.url == url else { return }
+                self.thumbnail.image = image
+            }
+        }
+    }
+
+    nonisolated static func kindName(for path: String) -> String {
+        let ext = (path as NSString).pathExtension
+        switch ext.lowercased() {
+        case "pdf": return "PDF"
+        case "zip", "7z", "rar", "tar", "gz": return String(localized: "\(ext.uppercased()) archive")
+        default: return ext.uppercased()
+        }
+    }
+
+    /// "PDF · 3 pages · 120 KB".
+    nonisolated static func summary(of url: URL) -> String {
+        var parts = [kindName(for: url.path)]
+        if url.pathExtension.lowercased() == "pdf", let count = PDFDocument(url: url)?.pageCount, count > 0 {
+            parts.append(String(localized: "\(count) pages"))
+        }
+        if let bytes = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize {
+            parts.append(ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file))
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let side = bounds.height - 20
+        thumbnail.frame = CGRect(x: 10, y: 10, width: side, height: side)
+        let textX = side + 22
+        let width = max(0, bounds.width - textX - 12)
+        title.frame = CGRect(x: textX, y: bounds.midY - 18, width: width, height: 18)
+        detail.frame = CGRect(x: textX, y: bounds.midY + 2, width: width, height: 16)
+        button.frame = bounds
+    }
+
+    @objc private func open() {
+        guard url != nil, let presenter = Self.presenter(from: self) else { return }
+        let controller = QLPreviewController()
+        controller.dataSource = self
+        presenter.present(controller, animated: true)
+    }
+
+    private static func presenter(from view: UIView) -> UIViewController? {
+        var responder: UIResponder? = view
+        while let next = responder?.next {
+            if let controller = next as? UIViewController {
+                var top = controller
+                while let presented = top.presentedViewController { top = presented }
+                return top
+            }
+            responder = next
+        }
+        return nil
+    }
+
+    func numberOfPreviewItems(in controller: QLPreviewController) -> Int { url == nil ? 0 : 1 }
+
+    func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> any QLPreviewItem {
+        (url ?? URL(fileURLWithPath: "/")) as NSURL
     }
 }
 

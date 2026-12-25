@@ -1,0 +1,43 @@
+# File card (#568): a PDF embed shows as a card with name, kind, pages and size; tapping it opens Quick Look; the note's Markdown is not changed.
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
+#   `-VoxAdaptiveSeedDemo` creates the in-app "Vox Notes" demo vault;
+#   `-VoxDebugSeedNoteFileCard` writes and opens "File card.md" with a
+#   two-page Quarterly report.pdf embedded.
+# Side effects: rewrites File card.md and its PDF in the demo vault.
+version: 2
+requires:
+  platform: ios
+steps:
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedNoteFileCard
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: markdown_file_embed_open
+      expectedText: Open Quarterly report.pdf
+      timeoutMs: 25000
+  - tap: { id: markdown_file_embed_open }
+  # Quick Look shows the file's name in its navigation bar and a Done button.
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Done
+      timeoutMs: 10000
+  - tap: { text: Done }
+  # Back in the note the card is still there and the source stays hidden.
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: markdown_file_embed_open
+      timeoutMs: 8000
