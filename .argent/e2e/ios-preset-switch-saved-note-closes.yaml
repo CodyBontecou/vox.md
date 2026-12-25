@@ -19,6 +19,26 @@ steps:
       action: grant
       permission: microphone
       bundleId: bontecou.Voxboard
+  # A fresh install raises a notification prompt on its first launch that
+  # covers the screen and that no permission grant can dismiss: launch, tap its
+  # Allow button (on a launched app already past it this lands on empty space),
+  # then launch again so the seed opens clean.
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
+  - wait: 3000
+  - tap:
+      x: 0.684
+      y: 0.593
   - launch:
       native: bontecou.Voxboard
       ios:
