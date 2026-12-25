@@ -1,0 +1,86 @@
+# At AccessibilityXXXL (AX5) the "Destination Not Configured" banner stacks and
+# takes well under half the screen height, the note editor keeps a usable
+# (>= 100 pt) height, and "Set Up" is tappable and opens the route picker. The
+# DEBUG probe `capture_banner_layout_check` reports the banner share and editor
+# height, since accessibility frames can't be asserted here.
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   whose App Group works. `-VoxScreenshotReset` wipes app data,
+#   `-VoxAdaptiveSeedDemo` installs the demo vault, `-VoxDebugSeedUnconfiguredRoute`
+#   adds and selects a Route without a destination so the banner shows.
+# Side effects: resets the app's data on every run. Nothing is sent.
+version: 3
+requires:
+  platform: ios
+steps:
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedUnconfiguredRoute
+          - -capture.routes.sideRail.v1
+          - right
+          - -UIPreferredContentSizeCategoryName
+          - UICTContentSizeCategoryAccessibilityXXXL
+          - -AppleLanguages
+          - (en)
+          - -AppleLocale
+          - en_US
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Unconfigured
+      textMatch: equals
+      timeoutMs: 30000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_destination_banner
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Destination Not Configured
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Set up where this Route writes Markdown
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Set Up
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_banner_layout_check
+      expectedText: Banner layout check ok; stacked
+      textMatch: equals
+      timeoutMs: 10000
+  - tap: { text: Set Up }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Capture destination
+      timeoutMs: 10000
