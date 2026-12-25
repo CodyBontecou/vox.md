@@ -19,6 +19,11 @@ steps:
       action: grant
       permission: microphone
       bundleId: bontecou.Voxboard
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: notifications
+      bundleId: bontecou.Voxboard
   - launch:
       native: bontecou.Voxboard
       ios:
