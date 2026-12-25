@@ -423,6 +423,48 @@ struct AutosaveSettingTests {
         #expect(model.draft.text.contains("Radiator Tuesday"), "the unsaved words survive")
     }
 
+    /// Typing and switching Routes before the save ran, in an unwritable
+    /// vault: the switch is refused, so the words can't be dropped.
+    @Test func presetSwitchWithPendingTextAndAnUnwritableVaultKeepsTheNote() async throws {
+        let fixture = try await makeFixture(twoPresets: true)
+        defer { fixture.tearDown() }
+        let model = fixture.model
+        await openEarlierNote(fixture)
+        await model.liveNote?.flush()
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0o555], ofItemAtPath: fixture.vault.appendingPathComponent("Inbox").path
+        )
+        model.draft.text += "Radiator Tuesday\n"
+        model.liveNoteTextDidChange()
+        let other = try #require(model.voxProfiles.first { $0.id != model.draft.voxID })
+        let draftID = model.draft.id
+
+        #expect(model.selectVox(other.id) == false)
+        await model.liveNote?.flush()
+
+        #expect(model.liveNote != nil, "the note stays open")
+        #expect(model.draft.id == draftID, "the draft is not completed")
+        #expect(model.draft.text.contains("Radiator Tuesday"), "the unsaved words survive")
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0o755], ofItemAtPath: fixture.vault.appendingPathComponent("Inbox").path
+        )
+    }
+
+    /// A saved note closes as before when the Route changes.
+    @Test func presetSwitchWithASavedNoteStillWorks() async throws {
+        let fixture = try await makeFixture(twoPresets: true)
+        defer { fixture.tearDown() }
+        let model = fixture.model
+        await openEarlierNote(fixture)
+        model.draft.text += "Radiator Tuesday\n"
+        model.liveNoteTextDidChange()
+        await model.liveNote?.flush()
+        let other = try #require(model.voxProfiles.first { $0.id != model.draft.voxID })
+
+        #expect(model.selectVox(other.id))
+        #expect(model.liveNote == nil)
+    }
+
     /// Opening another file closes the open one first; when that save fails,
     /// the open note stays instead of being replaced.
     @Test func openingAnotherFileWithAnUnwritableVaultKeepsTheOpenNote() async throws {
