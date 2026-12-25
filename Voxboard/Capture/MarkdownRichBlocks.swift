@@ -354,7 +354,7 @@ final class MarkdownFileEmbedView: MarkdownRichCardView, QLPreviewControllerData
         button.isEnabled = url != nil
         button.accessibilityLabel = url == nil
             ? String(localized: "\(name) not found")
-            : String(localized: "Open \(name)")
+            : name
         guard !isConfigured || url != self.url else { return }
         isConfigured = true
         self.url = url
@@ -383,12 +383,7 @@ final class MarkdownFileEmbedView: MarkdownRichCardView, QLPreviewControllerData
     }
 
     nonisolated static func kindName(for path: String) -> String {
-        let ext = (path as NSString).pathExtension
-        switch ext.lowercased() {
-        case "pdf": return "PDF"
-        case "zip", "7z", "rar", "tar", "gz": return String(localized: "\(ext.uppercased()) archive")
-        default: return ext.uppercased()
-        }
+        (path as NSString).pathExtension.uppercased()
     }
 
     /// "PDF · 3 pages · 120 KB".
