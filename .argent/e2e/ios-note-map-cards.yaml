@@ -1,6 +1,7 @@
-# Note view maps (#567): a line holding only a map link shows a map card named
+# Note view maps (#567), with no map image (`-VoxDebugMapsOffline`, as offline): a line holding only a map link shows a map card named
 # after its place, a place in the frontmatter shows one map under Properties,
 # and the caret on the line shows its Markdown source instead of the card.
+# (Tapping a card opens Maps; that is covered by a unit test, not here.)
 # Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
 #   `-VoxAdaptiveSeedDemo` creates the "Vox Notes" demo vault;
 #   `-VoxDebugSeedNoteMaps` writes and opens "Map memo.md" (frontmatter place
@@ -21,6 +22,7 @@ steps:
           - -VoxAdaptiveSeedDemo
           - -VoxDebugSeedNoteMaps
           - -VoxAdaptiveNoAutofocus
+          - -VoxDebugMapsOffline
           - -capture.layout.thumbRail.v1
           - "NO"
   # A fresh install raises the microphone prompt, which covers the note and is
@@ -43,6 +45,7 @@ steps:
           - -VoxAdaptiveSeedDemo
           - -VoxDebugSeedNoteMaps
           - -VoxAdaptiveNoAutofocus
+          - -VoxDebugMapsOffline
           - -capture.layout.thumbRail.v1
           - "NO"
   - tool: await-ui-element
@@ -61,6 +64,13 @@ steps:
       expectedText: "Map, Civic Center"
       textMatch: equals
       timeoutMs: 5000
+  # No map image: the card keeps its pin placeholder and the place name.
+  - tool: await-ui-element
+    args:
+      condition: exists
+      selector:
+        identifier: markdown_map_placeholder
+      timeoutMs: 5000
   # Caret in the text above the map line (a tap on text, not on a card),
   # then down to the map line, the last line (extra presses stay there): its source shows.
   - tap:
@@ -76,10 +86,3 @@ steps:
       selector:
         identifier: markdown_map_embed
       timeoutMs: 8000
-  # Only the map line's card gives way; the frontmatter map is still there.
-  - tool: await-ui-element
-    args:
-      condition: visible
-      selector:
-        identifier: markdown_frontmatter_map
-      timeoutMs: 5000

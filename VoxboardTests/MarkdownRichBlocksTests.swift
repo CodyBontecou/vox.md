@@ -1,3 +1,4 @@
+import MapKit
 import XCTest
 @testable import Voxboard
 
@@ -93,6 +94,18 @@ final class MarkdownRichBlocksTests: XCTestCase {
         let none = "---\ntitle: Plain\nscore: 3.5, 4.5\nblock: 3.5, 4.5\n---\n" as NSString
         XCTAssertEqual(MarkdownRichBlocks.locations(inFrontmatter: none, try XCTUnwrap(MarkdownRichBlocks.frontmatter(in: none))), [],
                        "a decimal pair under an unrelated key is not a place")
+    }
+
+    func testMapCardOpensMapsWithEveryPlace() {
+        let items = MarkdownMapEmbedView.mapItems(for: [
+            .init(latitude: 37.7955, longitude: -122.3937, label: "Ferry Building"),
+            .init(latitude: 37.7793, longitude: -122.4192, label: nil),
+        ])
+        XCTAssertEqual(items.count, 2)
+        XCTAssertEqual(items[0].name, "Ferry Building")
+        XCTAssertEqual(items[0].placemark.coordinate.latitude, 37.7955, accuracy: 1e-6)
+        XCTAssertEqual(items[1].placemark.coordinate.longitude, -122.4192, accuracy: 1e-6)
+        XCTAssertTrue(MarkdownMapEmbedView.mapItems(for: []).isEmpty)
     }
 
     func testAudioCardFormatsTimes() {

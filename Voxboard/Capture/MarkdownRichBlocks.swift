@@ -792,12 +792,17 @@ final class MarkdownMapEmbedView: MarkdownRichCardView {
         if previous?.userInterfaceStyle != traitCollection.userInterfaceStyle { setNeedsLayout() }
     }
 
-    @objc private func open() {
-        let items = locations.map { location in
+    /// What Maps is asked to show: one item per place, named by its label.
+    static func mapItems(for locations: [MarkdownRichBlocks.Location]) -> [MKMapItem] {
+        locations.map { location in
             let item = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: location.latitude, longitude: location.longitude)))
             item.name = location.label
             return item
         }
+    }
+
+    @objc private func open() {
+        let items = Self.mapItems(for: locations)
         guard !items.isEmpty else { return }
         var options: [String: Any] = [:]
         if let region {
