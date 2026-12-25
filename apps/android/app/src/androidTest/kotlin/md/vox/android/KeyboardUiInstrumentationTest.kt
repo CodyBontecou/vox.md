@@ -26,6 +26,9 @@ import java.io.File
 import java.io.FileInputStream
 import md.vox.android.platformservices.AudioCaptureClient
 import md.vox.android.platformservices.RecordingTranscriptionClient
+import md.vox.android.platformservices.SpeechModelInstallPhase
+import md.vox.android.platformservices.SpeechModelManager
+import md.vox.android.platformservices.SpeechModelSelectionMode
 import md.vox.android.ui.VoxTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -137,24 +140,57 @@ encoding=pcm16le
         assertEquals("a", KeyboardModelCycle.next(listOf("a", "b"), "b", 1))
         assertEquals("b", KeyboardModelCycle.next(listOf("a", "b"), "a", -1))
         assertEquals(null, KeyboardModelCycle.next(emptyList(), null, 1))
+
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val manager = md.vox.android.platformservices.SpeechModelManager.get(context)
+        val manager = SpeechModelManager.get(context)
+        val root = File(context.noBackupFilesDir, "speech-models-v1").apply { mkdirs() }
+        // Two stub Vosk models, the files the installer checks for, so two models are always
+        // installed. Only the ones missing before the test are created and removed afterwards.
+        val stubs = listOf("vosk-small-en-us-0.15", "vosk-small-de-0.15")
+        val created = stubs.filter { !File(root, it).exists() }
+        created.forEach { id ->
+            File(root, "$id/conf").mkdirs()
+            File(root, "$id/am").mkdirs()
+            File(root, "$id/conf/model.conf").writeText("--sample\n")
+            File(root, "$id/am/final.mdl").writeText("sample")
+            File(root, "$id/vox-model.properties").writeText("id=$id\n")
+        }
         manager.refresh()
-        val ready = manager.state.value.models
-            .filter { it.phase == md.vox.android.platformservices.SpeechModelInstallPhase.READY }
-            .map { it.descriptor.id }
-        org.junit.Assume.assumeTrue("needs two installed models", ready.size >= 2)
         val original = manager.state.value
         try {
-            assertTrue(manager.select(ready[0]))
-            val next = KeyboardModelCycle.next(ready, manager.selectedModelID(), 1)!!
-            assertTrue(manager.select(next))
-            manager.refresh()
-            assertEquals(next, manager.selectedModelID())
-            assertNotEquals(ready[0], next)
+            fun ready() = manager.state.value.models
+                .filter { it.phase == SpeechModelInstallPhase.READY }.map { it.descriptor.id }
+            assertTrue(ready().containsAll(stubs))
+            assertTrue(manager.select(stubs[0]))
+
+            fun expected(step: Int): String {
+                val ids = ready()
+                return ids[Math.floorMod(ids.indexOf(manager.selectedModelID()) + step, ids.size)]
+            }
+            // Forward through every installed model returns to the start (circular), each step
+            // changes the selection, and it is the persisted one the Models screen reads.
+            repeat(ready().size) {
+                val next = expected(1)
+                assertTrue(stepKeyboardModel(context, 1))
+                manager.refresh()
+                assertEquals(next, manager.selectedModelID())
+                assertEquals(SpeechModelSelectionMode.MANUAL, manager.state.value.selectionMode)
+            }
+            assertEquals(stubs[0], manager.selectedModelID())
+            // Previous wraps backwards from the first model.
+            val previous = expected(-1)
+            assertTrue(stepKeyboardModel(context, -1))
+            assertEquals(previous, manager.selectedModelID())
+            assertNotEquals(stubs[0], previous)
         } finally {
-            if (original.selectionMode == md.vox.android.platformservices.SpeechModelSelectionMode.AUTOMATIC) manager.selectAutomatic()
-            else original.selectedModelID?.let(manager::select)
+            created.forEach { File(root, it).deleteRecursively() }
+            manager.refresh()
+            val restorable = original.selectedModelID?.takeIf { it !in created }
+            if (original.selectionMode == SpeechModelSelectionMode.MANUAL && restorable != null) {
+                manager.select(restorable)
+            } else {
+                manager.selectAutomatic()
+            }
         }
     }
 
