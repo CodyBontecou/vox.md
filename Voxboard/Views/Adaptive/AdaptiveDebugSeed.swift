@@ -434,7 +434,8 @@ enum AdaptiveDebugSeed {
 
     /// DEBUG only. `-VoxDebugSeedNoteFileCard` (#568): writes "File card.md"
     /// to the demo vault with a two-page "Quarterly report.pdf" embedded
-    /// (`![[Quarterly report.pdf]]`), and opens it.
+    /// (`![[Quarterly report.pdf]]`), then an embed of a PDF that doesn't
+    /// exist and a note transclusion, and opens it.
     static func seedNoteWithFileCard(viewModel: QuickCaptureViewModel) async {
         guard let destination = viewModel.selectedDestination else { return }
         if viewModel.liveNote != nil {
@@ -459,7 +460,7 @@ enum AdaptiveDebugSeed {
                 }
             }
             try data.write(to: attachments.appendingPathComponent("Quarterly report.pdf"))
-            try "# File card\n\nThe numbers are attached.\n\n![[Quarterly report.pdf]]\n"
+            try "# File card\n\nThe numbers are attached.\n\n![[Quarterly report.pdf]]\n\n![[Missing contract.pdf]]\n\n![[Meeting notes]]\n"
                 .write(to: folder.appendingPathComponent("File card.md"), atomically: true, encoding: .utf8)
             await viewModel.openLiveNote(binding: LiveNoteBinding(
                 destinationID: destination.id,

@@ -1,13 +1,33 @@
-# File card (#568): a PDF embed shows as a card with name, kind, pages and size; tapping it opens Quick Look; the note's Markdown is not changed.
+# File card (#568): tapping a PDF card opens Quick Look; Done returns to the note with the card still showing.
 # Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
 #   `-VoxAdaptiveSeedDemo` creates the in-app "Vox Notes" demo vault;
-#   `-VoxDebugSeedNoteFileCard` writes and opens "File card.md" with a
-#   two-page Quarterly report.pdf embedded.
+#   `-VoxDebugSeedNoteFileCard` writes and opens "File card.md" with a two-page
+#   Quarterly report.pdf, a missing PDF and a note transclusion embedded.
 # Side effects: rewrites File card.md and its PDF in the demo vault.
 version: 2
 requires:
   platform: ios
 steps:
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedNoteFileCard
+          - -VoxAdaptiveNoAutofocus
+  # The microphone prompt (raised by this launch) covers the note: grant,
+  # tap its Allow button and launch again so the seeded note opens clean.
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - tap:
+      x: 0.684
+      y: 0.655
   - launch:
       native: bontecou.Voxboard
       ios:
@@ -26,15 +46,13 @@ steps:
       expectedText: Open Quarterly report.pdf
       timeoutMs: 25000
   - tap: { id: markdown_file_embed_open }
-  # Quick Look shows the file's name in its navigation bar and a Done button.
   - tool: await-ui-element
     args:
       condition: visible
       selector:
-        text: Done
+        identifier: QLOverlayDoneButtonAccessibilityIdentifier
       timeoutMs: 10000
-  - tap: { text: Done }
-  # Back in the note the card is still there and the source stays hidden.
+  - tap: { id: QLOverlayDoneButtonAccessibilityIdentifier }
   - tool: await-ui-element
     args:
       condition: visible

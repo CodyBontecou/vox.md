@@ -328,6 +328,8 @@ final class MarkdownFileEmbedView: MarkdownRichCardView, QLPreviewControllerData
     private let button = UIButton(type: .custom)
     private var url: URL?
     private var name = ""
+    /// A missing file leaves `url` nil, the same as before the first call.
+    private var isConfigured = false
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -339,6 +341,9 @@ final class MarkdownFileEmbedView: MarkdownRichCardView, QLPreviewControllerData
         detail.lineBreakMode = .byTruncatingTail
         button.addTarget(self, action: #selector(open), for: .touchUpInside)
         button.accessibilityIdentifier = "markdown_file_embed_open"
+        title.isAccessibilityElement = true
+        detail.isAccessibilityElement = true
+        detail.accessibilityIdentifier = "markdown_file_embed_detail"
         [thumbnail, title, detail, button].forEach(addSubview)
     }
 
@@ -349,10 +354,12 @@ final class MarkdownFileEmbedView: MarkdownRichCardView, QLPreviewControllerData
         button.accessibilityLabel = url == nil
             ? String(localized: "\(name) not found")
             : String(localized: "Open \(name)")
-        guard url != self.url else { return }
+        guard !isConfigured || url != self.url else { return }
+        isConfigured = true
         self.url = url
         thumbnail.image = nil
         title.text = url == nil ? String(localized: "\(name) not found") : name
+        title.accessibilityIdentifier = url == nil ? "markdown_file_embed_title_missing" : "markdown_file_embed_title"
         detail.text = url == nil ? nil : Self.kindName(for: target)
         guard let url else { return }
         let scale = UIScreen.main.scale
