@@ -111,7 +111,7 @@ enum MarkdownRichBlocks {
         return value
     }
 
-    private static let wikiEmbed = try! NSRegularExpression(pattern: #"^\s*!\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]\s*$"#)
+    private static let wikiEmbed = try! NSRegularExpression(pattern: #"^\s*!\[\[((?:\\.|[^\]|#\\])+)(?:[|#](?:\\.|[^\]\\])*)?\]\]\s*$"#)
     private static let markdownEmbed = try! NSRegularExpression(pattern: #"^\s*!\[[^\]]*\]\(<?([^)>]+?)>?\)\s*$"#)
 
     /// Embed lines (an embed alone on its line) for audio, images and video.
@@ -127,8 +127,9 @@ enum MarkdownRichBlocks {
             for pattern in [wikiEmbed, markdownEmbed] {
                 guard let match = pattern.firstMatch(in: text, range: local),
                       let targetRange = Range(match.range(at: 1), in: text) else { continue }
-                let target = String(text[targetRange]).trimmingCharacters(in: .whitespaces)
-                    .removingPercentEncoding ?? String(text[targetRange])
+                let rawTarget = String(text[targetRange]).replacingOccurrences(of: "\\]", with: "]")
+                let target = rawTarget.trimmingCharacters(in: .whitespaces)
+                    .removingPercentEncoding ?? rawTarget
                 if let kind = EmbedKind(path: target) {
                     result.append(Embed(range: content, target: target, kind: kind))
                 }
