@@ -70,8 +70,10 @@ steps:
       timeoutMs: 5000
   - wait: 4000
   - echo: Tap another Route. Expect the message, the same Route selected and the text still there
+  # The Inbox pill (all pills share an id), from `describe` on an iPhone 17.
   - tap:
-      id: capture_route_pill_other
+      x: 0.512
+      y: 0.105
   - tool: await-ui-element
     args:
       condition: visible
@@ -85,6 +87,14 @@ steps:
         identifier: quick_capture_text
       expectedText: "checklist.\nQ"
       textMatch: contains
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_pill_selected
+      expectedText: Meeting Notes
+      textMatch: equals
       timeoutMs: 5000
   - tool: screenshot
     args: {}
