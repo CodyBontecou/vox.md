@@ -1,13 +1,16 @@
 import AVFoundation
 import ImageIO
+import MapKit
 import SwiftUI
 import UIKit
 
 /// Obsidian-style live preview for the formatted editor: YAML frontmatter
 /// shows as a Properties panel and image, video and audio embed lines
 /// (`![](photo.jpg)`, `![[clip.mov]]`, `![[clip.m4a]]`) as a viewer or
-/// player; recordings get a compact audio card (#385). The Markdown itself is never changed; a block shows its source
-/// again while the caret is inside it.
+/// player; recordings get a compact audio card (#385). A line holding only a map
+/// link (or frontmatter coordinates) shows a map that opens in Maps. The Markdown
+/// itself is never changed; a block shows its source again while the caret is
+/// inside it.
 enum MarkdownRichBlocks {
     struct Property: Equatable {
         var key: String
@@ -23,7 +26,8 @@ enum MarkdownRichBlocks {
     }
 
     enum EmbedKind: Equatable {
-        case audio, image, video
+        /// `map` is a location link line, not a file.
+        case audio, image, video, map
 
         init?(path: String) {
             switch (path as NSString).pathExtension.lowercased() {
@@ -35,11 +39,21 @@ enum MarkdownRichBlocks {
         }
     }
 
+    /// A place a note points at: a map link line or frontmatter coordinates.
+    struct Location: Equatable {
+        var latitude: Double
+        var longitude: Double
+        var label: String?
+    }
+
     struct Embed: Equatable {
         /// The whole line holding only the embed (no newline).
         var range: NSRange
+        /// The file path, or for `.map` the link's URL.
         var target: String
         var kind: EmbedKind
+        /// The pin of a `.map` block.
+        var locations: [Location] = []
     }
 
     static func frontmatter(in string: NSString) -> Frontmatter? {
@@ -104,10 +118,11 @@ enum MarkdownRichBlocks {
         return value
     }
 
-    private static let wikiEmbed = try! NSRegularExpression(pattern: #"^\s*!\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]\s*$"#)
+    private static let wikiEmbed = try! NSRegularExpression(pattern: #"^\s*!\[\[((?:\\.|[^\]|#\\])+)(?:[|#](?:\\.|[^\]\\])*)?\]\]\s*$"#)
     private static let markdownEmbed = try! NSRegularExpression(pattern: #"^\s*!\[[^\]]*\]\(<?([^)>]+?)>?\)\s*$"#)
 
-    /// Embed lines (an embed alone on its line) for audio, images and video.
+    /// Embed lines (an embed alone on its line) for audio, images and video,
+    /// plus lines holding only a map link.
     static func embeds(in string: NSString) -> [Embed] {
         var result: [Embed] = []
         var location = 0
@@ -120,16 +135,166 @@ enum MarkdownRichBlocks {
             for pattern in [wikiEmbed, markdownEmbed] {
                 guard let match = pattern.firstMatch(in: text, range: local),
                       let targetRange = Range(match.range(at: 1), in: text) else { continue }
-                let target = String(text[targetRange]).trimmingCharacters(in: .whitespaces)
-                    .removingPercentEncoding ?? String(text[targetRange])
+                let rawTarget = String(text[targetRange]).replacingOccurrences(of: "\\]", with: "]")
+                let target = rawTarget.trimmingCharacters(in: .whitespaces)
+                    .removingPercentEncoding ?? rawTarget
                 if let kind = EmbedKind(path: target) {
                     result.append(Embed(range: content, target: target, kind: kind))
                 }
                 break
             }
+            if result.last?.range != content, let map = mapLink(in: text) {
+                result.append(Embed(range: content, target: map.url, kind: .map, locations: [map.location]))
+            }
             location = NSMaxRange(line)
         }
         return result
+    }
+
+    // MARK: Locations
+
+    private static let linkLine = try! NSRegularExpression(pattern: #"^\s*(?:[-*+]\s+)?\[((?:\\.|[^\]\\])*)\]\(<?([^)>\s]+)>?\)\s*$"#)
+    private static let bareLinkLine = try! NSRegularExpression(pattern: #"^\s*(?:[-*+]\s+)?<?((?:https?://|geo:)[^\s>]+)>?\s*$"#)
+    private static let coordinatePair = try! NSRegularExpression(pattern: #"^\s*["']?(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)["']?\s*$"#)
+
+    /// A line holding only a link to a place (`[Café](https://www.google.com/maps?q=…)`,
+    /// as Insert Location writes it, or a bare Apple Maps, Google Maps,
+    /// OpenStreetMap or `geo:` link).
+    static func mapLink(in line: String) -> (url: String, location: Location)? {
+        let lower = line.lowercased()
+        guard lower.contains("map") || lower.contains("geo:") else { return nil }
+        let ns = line as NSString
+        let range = NSRange(location: 0, length: ns.length)
+        var label: String?
+        var urlText: String?
+        if let match = linkLine.firstMatch(in: line, range: range) {
+            // Insert Location backslash-escapes `[`, `]` and `\` in the label.
+            label = ns.substring(with: match.range(at: 1))
+                .replacingOccurrences(of: #"\\([\[\]\\])"#, with: "$1", options: .regularExpression)
+            urlText = ns.substring(with: match.range(at: 2))
+        } else if let match = bareLinkLine.firstMatch(in: line, range: range) {
+            urlText = ns.substring(with: match.range(at: 1))
+        }
+        guard let urlText, var location = coordinates(fromMapURL: urlText) else { return nil }
+        let trimmed = label?.trimmingCharacters(in: .whitespaces) ?? ""
+        if !trimmed.isEmpty { location.label = trimmed }
+        return (urlText, location)
+    }
+
+    /// Coordinates from the map links Vox.md writes (and the common forms
+    /// people paste): Google `?q=`/`query=`/`/@lat,lon`, Apple `?ll=`/`?q=`,
+    /// OpenStreetMap `?mlat=&mlon=`, and `geo:lat,lon`.
+    static func coordinates(fromMapURL text: String) -> Location? {
+        let lower = text.lowercased()
+        if lower.hasPrefix("geo:") {
+            let body = text.dropFirst(4).split(whereSeparator: { $0 == ";" || $0 == "?" }).first.map(String.init) ?? ""
+            return location(fromPair: body, label: nil)
+        }
+        guard let components = URLComponents(string: text), let host = components.host?.lowercased() else { return nil }
+        let items = components.queryItems ?? []
+        func value(_ name: String) -> String? { items.first { $0.name == name }?.value }
+        if host.hasSuffix("maps.apple.com") || host.hasSuffix("maps.apple") {
+            let label = value("q").flatMap { location(fromPair: $0, label: nil) == nil ? $0 : nil }
+            if let ll = value("ll") ?? value("sll") ?? value("coordinate"), let found = location(fromPair: ll, label: label) { return found }
+            return value("q").flatMap { location(fromPair: $0, label: nil) }
+        }
+        if host.contains("google.") && (host.hasPrefix("maps.") || components.path.hasPrefix("/maps")) {
+            for name in ["q", "query", "ll", "center", "destination"] {
+                if let found = value(name).flatMap({ location(fromPair: $0, label: nil) }) { return found }
+            }
+            if let at = components.path.range(of: "/@") {
+                let pair = components.path[at.upperBound...].split(separator: ",").prefix(2).joined(separator: ",")
+                return location(fromPair: pair, label: nil)
+            }
+            return nil
+        }
+        if host.hasSuffix("openstreetmap.org") {
+            if let lat = value("mlat"), let lon = value("mlon") { return location(fromPair: "\(lat),\(lon)", label: nil) }
+            if let fragment = components.fragment, fragment.hasPrefix("map=") {
+                let parts = fragment.dropFirst(4).split(separator: "/")
+                if parts.count >= 3 { return location(fromPair: "\(parts[1]),\(parts[2])", label: nil) }
+            }
+        }
+        return nil
+    }
+
+    static func location(fromPair pair: String, label: String?) -> Location? {
+        let range = NSRange(location: 0, length: (pair as NSString).length)
+        guard let match = coordinatePair.firstMatch(in: pair, range: range),
+              let latitude = Double((pair as NSString).substring(with: match.range(at: 1))),
+              let longitude = Double((pair as NSString).substring(with: match.range(at: 2))),
+              (-90...90).contains(latitude), (-180...180).contains(longitude),
+              !(latitude == 0 && longitude == 0) else { return nil }
+        return Location(latitude: latitude, longitude: longitude, label: label)
+    }
+
+    /// Keys whose bare `lat, lon` value is a place. Anything else
+    /// (`score: 3.5, 4.5`) stays a plain property.
+    private static let placeKeys: Set<String> = [
+        "coordinates", "coordinate", "coords", "coord", "location", "gps", "geo", "geolocation",
+        "position", "latlon", "latlng", "lat_lon", "lat_lng", "ll",
+    ]
+    /// Keys that belong to one place's entry in the frontmatter.
+    private static let placeEntryKeys: Set<String> = [
+        "latitude", "lat", "longitude", "lon", "lng", "place", "name", "label", "city", "id",
+    ]
+
+    /// Places in the frontmatter, as location presets write them (a
+    /// `coordinates: "lat, lon"` pair, `latitude`/`longitude` keys, or a map
+    /// link), one per list item, so a daily note shows every stop.
+    static func locations(inFrontmatter string: NSString, _ frontmatter: Frontmatter) -> [Location] {
+        let lines = string.substring(with: frontmatter.range).components(separatedBy: "\n").dropFirst()
+        var result: [Location] = []
+        var latitude: Double?
+        var longitude: Double?
+        var label: String?
+        var fromLink: Location?
+        func flush() {
+            if let latitude, let longitude,
+               let found = location(fromPair: "\(latitude),\(longitude)", label: label) {
+                result.append(found)
+            } else if var fromLink {
+                fromLink.label = fromLink.label ?? label
+                result.append(fromLink)
+            }
+            latitude = nil; longitude = nil; label = nil; fromLink = nil
+        }
+        for line in lines {
+            var trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed == "---" { break }
+            let isItem = trimmed.hasPrefix("- ")
+            if isItem {
+                flush()
+                trimmed = String(trimmed.dropFirst(2))
+            }
+            if isItem, let found = coordinates(fromMapURL: unquote(trimmed)) {
+                fromLink = found
+                continue
+            }
+            guard let colon = trimmed.firstIndex(of: ":") else { continue }
+            let key = trimmed[..<colon].trimmingCharacters(in: .whitespaces).lowercased()
+            // A new top-level key that isn't part of a place ends the previous one.
+            if !isItem, !line.hasPrefix(" "), !line.hasPrefix("\t"),
+               !placeEntryKeys.contains(key), !placeKeys.contains(key) { flush() }
+            let value = unquote(trimmed[trimmed.index(after: colon)...].trimmingCharacters(in: .whitespaces))
+            guard !value.isEmpty else { continue }
+            switch key {
+            case "latitude", "lat": latitude = Double(value)
+            case "longitude", "lon", "lng": longitude = Double(value)
+            case "place", "name", "label": label = value
+            case "city": label = label ?? value
+            default:
+                guard fromLink == nil else { break }
+                if placeKeys.contains(key), let pair = location(fromPair: value, label: nil) {
+                    fromLink = pair
+                } else if value.lowercased().contains("map") || value.lowercased().hasPrefix("geo:") {
+                    fromLink = coordinates(fromMapURL: value)
+                }
+            }
+        }
+        flush()
+        var seen = Set<String>()
+        return result.filter { seen.insert(String(format: "%.5f,%.5f", $0.latitude, $0.longitude)).inserted }
     }
 
     /// Obsidian keeps a block as source while the caret is on it.
@@ -482,6 +647,174 @@ final class MarkdownAudioEmbedView: MarkdownRichCardView {
         otherAudioObserver = nil
         teardownPlayer()
         url = nil
+        super.removeFromSuperview()
+    }
+}
+
+/// A place as a map: a location link line, or the frontmatter's coordinates
+/// under the Properties panel (every place pinned). Tap to open it in Maps.
+/// The tap target is a full-size button over the card, because a tap gesture
+/// loses to UITextView's own gestures. Without a map image (offline) the card
+/// keeps a pin on a plain background and the place name.
+final class MarkdownMapEmbedView: MarkdownRichCardView {
+    static let height: CGFloat = 168
+    static let captionHeight: CGFloat = 36
+    private let mapImage = UIImageView()
+    private let placeholder = UIImageView(image: UIImage(systemName: "mappin.circle.fill"))
+    private let caption = MarkdownRichCardView.label(12.5, weight: .semibold)
+    private let coordinatesLabel = MarkdownRichCardView.label(11, mono: true, color: Geist.muted)
+    private let openIcon = UIImageView(image: UIImage(systemName: "arrow.up.right"))
+    private let overlay = UIButton(type: .custom)
+    private var locations: [MarkdownRichBlocks.Location] = []
+    private var snapshotKey: String?
+    private var snapshotter: MKMapSnapshotter?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        mapImage.contentMode = .scaleAspectFill
+        mapImage.clipsToBounds = true
+        mapImage.backgroundColor = UIColor(Geist.well)
+        placeholder.tintColor = UIColor(Geist.accent)
+        placeholder.contentMode = .center
+        placeholder.isAccessibilityElement = true
+        placeholder.accessibilityLabel = String(localized: "No map image")
+        placeholder.accessibilityIdentifier = "markdown_map_placeholder"
+        placeholder.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 30, weight: .regular)
+        caption.lineBreakMode = .byTruncatingTail
+        coordinatesLabel.textAlignment = .right
+        openIcon.tintColor = UIColor(Geist.muted)
+        openIcon.contentMode = .center
+        openIcon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold)
+        [mapImage, placeholder, caption, coordinatesLabel, openIcon, overlay].forEach(addSubview)
+        overlay.addTarget(self, action: #selector(open), for: .touchUpInside)
+        overlay.isAccessibilityElement = true
+        overlay.accessibilityTraits = .button
+        overlay.accessibilityHint = String(localized: "Opens in Maps")
+        overlay.accessibilityIdentifier = "markdown_map_embed"
+    }
+
+    /// The id of the card's tap target (the line card and the frontmatter map differ).
+    var buttonIdentifier: String {
+        get { overlay.accessibilityIdentifier ?? "" }
+        set { overlay.accessibilityIdentifier = newValue }
+    }
+
+    func configure(_ locations: [MarkdownRichBlocks.Location]) {
+        self.locations = locations
+        let named = locations.compactMap(\.label)
+        if locations.count > 1 {
+            caption.text = String(localized: "\(locations.count) places")
+            coordinatesLabel.text = named.prefix(2).joined(separator: ", ")
+        } else if let only = locations.first {
+            caption.text = only.label ?? String(localized: "Location")
+            coordinatesLabel.text = String(format: "%.4f, %.4f", only.latitude, only.longitude)
+        }
+        overlay.accessibilityLabel = String(localized: "Map") + ", " + (caption.text ?? "")
+        setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let mapHeight = max(0, bounds.height - Self.captionHeight)
+        mapImage.frame = CGRect(x: 0, y: 0, width: bounds.width, height: mapHeight)
+        placeholder.frame = mapImage.frame
+        placeholder.isHidden = mapImage.image != nil
+        let right = bounds.width - 32
+        let coordinatesWidth = min(150, bounds.width * 0.42)
+        caption.frame = CGRect(x: 14, y: mapHeight + 9, width: max(0, right - 14 - coordinatesWidth - 6), height: 18)
+        coordinatesLabel.frame = CGRect(x: right - coordinatesWidth, y: mapHeight + 10, width: coordinatesWidth, height: 16)
+        openIcon.frame = CGRect(x: bounds.width - 30, y: mapHeight + 6, width: 24, height: 24)
+        overlay.frame = bounds
+        bringSubviewToFront(overlay)
+        renderSnapshot(size: mapImage.bounds.size)
+    }
+
+    private var region: MKCoordinateRegion? {
+        guard !locations.isEmpty else { return nil }
+        if locations.count == 1, let only = locations.first {
+            return MKCoordinateRegion(
+                center: CLLocationCoordinate2D(latitude: only.latitude, longitude: only.longitude),
+                latitudinalMeters: 900, longitudinalMeters: 900
+            )
+        }
+        let lats = locations.map(\.latitude), lons = locations.map(\.longitude)
+        let center = CLLocationCoordinate2D(latitude: (lats.min()! + lats.max()!) / 2, longitude: (lons.min()! + lons.max()!) / 2)
+        let span = MKCoordinateSpan(
+            latitudeDelta: min(180, max(0.01, (lats.max()! - lats.min()!) * 1.5)),
+            longitudeDelta: min(360, max(0.01, (lons.max()! - lons.min()!) * 1.5))
+        )
+        return MKCoordinateRegion(center: center, span: span)
+    }
+
+    private func renderSnapshot(size: CGSize) {
+        guard size.width > 1, size.height > 1, let region else { return }
+        #if DEBUG
+        // `-VoxDebugMapsOffline`: no map image, as with no network.
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugMapsOffline") { return }
+        #endif
+        let style = traitCollection.userInterfaceStyle
+        let key = "\(locations)|\(Int(size.width))x\(Int(size.height))|\(style.rawValue)"
+        guard key != snapshotKey else { return }
+        snapshotKey = key
+        snapshotter?.cancel()
+        let options = MKMapSnapshotter.Options()
+        options.region = region
+        options.size = size
+        options.traitCollection = traitCollection
+        options.pointOfInterestFilter = .includingAll
+        let snapshotter = MKMapSnapshotter(options: options)
+        self.snapshotter = snapshotter
+        let pins = locations
+        let accent = UIColor(Geist.accent)
+        // A failed snapshot (no network) leaves the placeholder and place name.
+        snapshotter.start { [weak self] snapshot, _ in
+            guard let snapshot else { return }
+            let image = UIGraphicsImageRenderer(size: snapshot.image.size).image { _ in
+                snapshot.image.draw(at: .zero)
+                for pin in pins {
+                    let point = snapshot.point(for: CLLocationCoordinate2D(latitude: pin.latitude, longitude: pin.longitude))
+                    let dot = CGRect(x: point.x - 8, y: point.y - 8, width: 16, height: 16)
+                    UIColor.white.setFill()
+                    UIBezierPath(ovalIn: dot.insetBy(dx: -2.5, dy: -2.5)).fill()
+                    accent.setFill()
+                    UIBezierPath(ovalIn: dot).fill()
+                }
+            }
+            DispatchQueue.main.async {
+                guard let self, self.snapshotKey == key else { return }
+                self.mapImage.image = image
+                self.placeholder.isHidden = true
+            }
+        }
+    }
+
+    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
+        super.traitCollectionDidChange(previous)
+        if previous?.userInterfaceStyle != traitCollection.userInterfaceStyle { setNeedsLayout() }
+    }
+
+    /// What Maps is asked to show: one item per place, named by its label.
+    static func mapItems(for locations: [MarkdownRichBlocks.Location]) -> [MKMapItem] {
+        locations.map { location in
+            let item = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: location.latitude, longitude: location.longitude)))
+            item.name = location.label
+            return item
+        }
+    }
+
+    @objc private func open() {
+        let items = Self.mapItems(for: locations)
+        guard !items.isEmpty else { return }
+        var options: [String: Any] = [:]
+        if let region {
+            options[MKLaunchOptionsMapCenterKey] = NSValue(mkCoordinate: region.center)
+            options[MKLaunchOptionsMapSpanKey] = NSValue(mkCoordinateSpan: region.span)
+        }
+        MKMapItem.openMaps(with: items, launchOptions: options)
+    }
+
+    override func removeFromSuperview() {
+        snapshotter?.cancel()
         super.removeFromSuperview()
     }
 }

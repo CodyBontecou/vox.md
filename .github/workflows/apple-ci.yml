@@ -76,7 +76,8 @@ jobs:
       - name: Validate portable project, migration, and Android/Wear M0 contracts
         run: ./scripts/test-project-contracts.sh
 
-  # Every shared package test except the one in `swift-package-session-test`.
+  # Every shared package test except the one in `swift-package-session-test`,
+  # then the two Rust core checks that need a Mac.
   swift-package-suite:
     needs: pick-runner
     runs-on: ${{ fromJSON(needs.pick-runner.outputs.macos) }}
@@ -84,6 +85,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          # The Swift-against-Rust check reads the commit its saved cases came from.
+          fetch-depth: 0
       - name: Select Xcode 27.3 (or 27.2)
         run: ./scripts/ci/select-xcode.sh 27.3 27.2
       - name: Attest toolchain
@@ -95,8 +99,10 @@ jobs:
           # The mini reuses one build folder for this job; hosted runs start clean.
           if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
             echo "VOX_SWIFT_BUILD=$HOME/ci-derived/vox-swift-package" >> "$GITHUB_ENV"
+            echo "CARGO_TARGET_DIR=$HOME/ci-derived/vox-rust-core" >> "$GITHUB_ENV"
           else
             echo "VOX_SWIFT_BUILD=$RUNNER_TEMP/vox-swift-package" >> "$GITHUB_ENV"
+            echo "CARGO_TARGET_DIR=$RUNNER_TEMP/vox-rust-core" >> "$GITHUB_ENV"
           fi
       - name: Resolve locked package dependencies
         run: |
@@ -110,6 +116,16 @@ jobs:
         run: |
           swift test --package-path Packages/VoxboardShared --scratch-path "$VOX_SWIFT_BUILD" \
             --skip "$SESSION_TEST"
+      # Rust is tested against saved output of the Swift renderer. Re-run Swift
+      # here, so a Swift-only change cannot drift from Rust unnoticed.
+      - name: Compare live Swift output with the cases Rust is tested against
+        run: Packages/vox-core-rust/scripts/generate-oracle-fixtures.sh
+      - name: Install the pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master 2026-08-05 (no version tags)
+        with:
+          toolchain: 1.97.1
+      - name: Check the Rust core's speed and memory limits
+        run: Packages/vox-core-rust/scripts/check-materialization-limits.py
 
   # The one test that creates a security-scoped bookmark. It needs a logged-in
   # (Aqua) session, which the mini's background runner lacks (tried in #425).

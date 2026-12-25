@@ -23,6 +23,14 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
   (`play-console/listing/en-US/release-notes/en-US/default.txt`) of each tagged release
   (`android/v*`).
 
+## [3.0.10] - 2026-12-25
+
+### Changed
+- Counts like "1 of 5" now read more naturally in Hindi.
+
+### Fixed
+- The "Just added" label now shows in your own language instead of English.
+
 ## [3.0.9] - 2026-12-24
 
 ### Fixed
