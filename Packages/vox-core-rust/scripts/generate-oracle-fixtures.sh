@@ -71,8 +71,10 @@ for path in "${consumers[@]}"; do
   key="VOX_M2_CONSUMER_SHA256_$(printf '%s' "$path" | sed 's/[^A-Za-z0-9]/_/g')"
   env_args+=("$key=$(sha "$path")")
 done
+# CI passes VOX_SWIFT_BUILD to reuse the package tests' build folder.
+scratch="${VOX_SWIFT_BUILD:-$repo/Packages/VoxboardShared/.build}"
 env "${env_args[@]}" \
-  swift run --package-path "$repo/Packages/VoxboardShared" --disable-sandbox VoxboardM2Oracle > "$tmp"
+  swift run --package-path "$repo/Packages/VoxboardShared" --scratch-path "$scratch" --disable-sandbox VoxboardM2Oracle > "$tmp"
 
 if [[ "$mode" == check ]]; then
   # Compare the oracle's actual outputs. Producer provenance (revision, source

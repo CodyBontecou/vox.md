@@ -33,6 +33,13 @@ On the mini:
 The shared package tests are split in two:
 
 - `swift-package-suite` runs every test but one, on the mini when it is online.
+  It then runs two Rust core checks that need a Mac:
+  - `generate-oracle-fixtures.sh` compares live Swift note output with the saved
+    cases the Rust core is tested against.
+  - `check-materialization-limits.py` applies the speed, memory and chunk limits
+    in `performance-gates.json` through the Swift binding. The mini is often
+    busy, so it judges processor time and memory footprint, which other work
+    does not inflate, rather than elapsed time and resident size.
 - `swift-package-session-test` runs
   `WhisperModelInfoTests.test_useExistingModelPersistsSelectionAcrossManagers`,
   always hosted on `xcode-27`, on pushes to main and manual runs only. It creates a security-scoped bookmark, which needs
@@ -53,7 +60,8 @@ Release, App Store, Play and website workflows stay on hosted runners.
 Mac (its provenance check requires `runner_environment: github-hosted`), and
 GitHub often had none free. The M2 milestone stays closed on its recorded run
 (`docs/architecture/android-wear-m2-entry-foundation-audit.md`). The scripts,
-schemas and validator remain, but no workflow runs them. See
+schemas and validator remain, but no workflow produces that evidence; the two
+checks above keep its most useful coverage. See
 `docs/validation/android-wear-validation-program.md` for what that means for
 later milestones.
 
