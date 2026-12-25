@@ -759,6 +759,15 @@ final class QuickCaptureViewModel {
             errorMessage = QuickCaptureViewModelError.captureRouteBusy.localizedDescription
             return false
         }
+        // Closing the note below can't wait for its save, so a switch with
+        // words not yet in the file (still saving, or a save that can't go
+        // through: vault unreachable, conflict, file missing) waits, like
+        // New note. Nothing is lost: the note stays open with its words.
+        if let session = liveNote, session.hasUnsavedChanges {
+            session.showDismissedProblem()
+            errorMessage = QuickCaptureViewModelError.openNoteNotSaved.localizedDescription
+            return false
+        }
         voxProfiles = profiles
         // The open Live Note belongs to the previous preset: close it and
         // start a blank note in the new one.

@@ -24,7 +24,7 @@ struct AutosaveSettingTests {
         }
     }
 
-    private func makeFixture() async throws -> Fixture {
+    private func makeFixture(twoPresets: Bool = false) async throws -> Fixture {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let vault = root.appendingPathComponent("vault")
         try FileManager.default.createDirectory(
@@ -41,6 +41,17 @@ struct AutosaveSettingTests {
             .save(CaptureLibraryEnvelope(destinations: [destination], defaultDestinationID: destination.id))
         let suite = "AutosaveSetting-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
+        if twoPresets {
+            var first = CapturePresetStore.makeCustomFlow()
+            first.id = "first"
+            first.name = "First"
+            var second = CapturePresetStore.makeCustomFlow()
+            second.id = "second"
+            second.name = "Second"
+            defaults.set(try JSONEncoder().encode([first, second]), forKey: CapturePresetProfileStore.profilesKey)
+            defaults.set(1, forKey: CapturePresetProfileStore.ownedRouteMigrationVersionKey)
+            defaults.set("first", forKey: CapturePresetProfileStore.selectedCaptureProfileIDKey)
+        }
         let model = QuickCaptureViewModel(captureRootURL: root, defaults: defaults, pipeline: CapturePipeline())
         model.liveNotesEnabled = true
         await model.load()
@@ -385,6 +396,73 @@ struct AutosaveSettingTests {
         }
         #expect(model.lastClosedNote == nil)
         #expect(model.draft.text.contains("Radiator Tuesday"), "the unsaved words survive")
+    }
+
+    /// Switching Routes closes the open note: when the note can't save,
+    /// the switch is refused instead of dropping the unsaved words.
+    @Test func presetSwitchWithAConflictKeepsTheNote() async throws {
+        let fixture = try await makeFixture(twoPresets: true)
+        defer { fixture.tearDown() }
+        let model = fixture.model
+        await openEarlierNote(fixture)
+        await model.liveNote?.flush()
+        try "# Earlier note\nEdited in another app\n".write(
+            to: fixture.vault.appendingPathComponent("Inbox/Earlier.md"), atomically: true, encoding: .utf8
+        )
+        model.draft.text += "Radiator Tuesday\n"
+        model.liveNoteTextDidChange()
+        await model.liveNote?.flush()
+        await model.liveNote?.checkDisk()
+        let other = try #require(model.voxProfiles.first { $0.id != model.draft.voxID })
+        let draftID = model.draft.id
+
+        #expect(model.selectVox(other.id) == false)
+
+        #expect(model.liveNote != nil, "the note stays open")
+        #expect(model.draft.id == draftID, "the draft is not completed")
+        #expect(model.draft.text.contains("Radiator Tuesday"), "the unsaved words survive")
+    }
+
+    /// Typing and switching Routes before the save ran, in an unwritable
+    /// vault: the switch is refused, so the words can't be dropped.
+    @Test func presetSwitchWithPendingTextAndAnUnwritableVaultKeepsTheNote() async throws {
+        let fixture = try await makeFixture(twoPresets: true)
+        defer { fixture.tearDown() }
+        let model = fixture.model
+        await openEarlierNote(fixture)
+        await model.liveNote?.flush()
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0o555], ofItemAtPath: fixture.vault.appendingPathComponent("Inbox").path
+        )
+        model.draft.text += "Radiator Tuesday\n"
+        model.liveNoteTextDidChange()
+        let other = try #require(model.voxProfiles.first { $0.id != model.draft.voxID })
+        let draftID = model.draft.id
+
+        #expect(model.selectVox(other.id) == false)
+        await model.liveNote?.flush()
+
+        #expect(model.liveNote != nil, "the note stays open")
+        #expect(model.draft.id == draftID, "the draft is not completed")
+        #expect(model.draft.text.contains("Radiator Tuesday"), "the unsaved words survive")
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0o755], ofItemAtPath: fixture.vault.appendingPathComponent("Inbox").path
+        )
+    }
+
+    /// A saved note closes as before when the Route changes.
+    @Test func presetSwitchWithASavedNoteStillWorks() async throws {
+        let fixture = try await makeFixture(twoPresets: true)
+        defer { fixture.tearDown() }
+        let model = fixture.model
+        await openEarlierNote(fixture)
+        model.draft.text += "Radiator Tuesday\n"
+        model.liveNoteTextDidChange()
+        await model.liveNote?.flush()
+        let other = try #require(model.voxProfiles.first { $0.id != model.draft.voxID })
+
+        #expect(model.selectVox(other.id))
+        #expect(model.liveNote == nil)
     }
 
     /// Opening another file closes the open one first; when that save fails,

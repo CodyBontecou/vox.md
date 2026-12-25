@@ -124,6 +124,10 @@ struct QuickCaptureView: View {
     /// Raw/formatted Markdown in the editor, remembered across launches.
     @AppStorage("capture.editor.showsRawMarkdown") private var showsRawMarkdown = false
     @State private var showsRoutePicker = false
+    #if DEBUG
+    @State private var debugBannerHeight: CGFloat?
+    @State private var debugComposerHeight: CGFloat?
+    #endif
     @State private var showsDueDate = false
     @State private var showsQuickActionsEditor = false
     @State private var showsInternalLinks = false
@@ -2818,6 +2822,34 @@ struct QuickCaptureView: View {
     private var spokenWordVisibilityProbe: ((Bool) -> Void)? { nil }
     #endif
 
+    #if DEBUG
+    /// DEBUG only: publishes the unconfigured-destination banner's share of the
+    /// screen height and whether the editor keeps a usable height, because
+    /// accessibility frames can't be asserted from an e2e test. Value:
+    /// "ok" or the problems found; "pending" until the banner is laid out.
+    private var bannerLayoutProblems: [String]? {
+        guard let banner = debugBannerHeight, let editor = debugComposerHeight else { return nil }
+        let share = banner / UIScreen.main.bounds.height
+        var problems: [String] = []
+        if share >= 0.5 { problems.append("banner takes \(Int(share * 100))% of the screen") }
+        if editor < 100 { problems.append("editor is \(Int(editor)) pt tall") }
+        return problems
+    }
+
+    private var bannerLayoutProbe: CaptureViewSection {
+        CaptureViewSection {
+            if let problems = bannerLayoutProblems {
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(verbatim: "Banner layout check"))
+                    .accessibilityValue(Text(verbatim: (problems.isEmpty ? "ok" : problems.joined(separator: "; ")) + ((debugBannerHeight ?? 0) < 90 ? "; single row" : "; stacked")))
+                    .accessibilityIdentifier("capture_banner_layout_check")
+            }
+        }
+    }
+    #endif
+
     private var composer: CaptureViewSection {
         CaptureViewSection {
             MarkdownComposerTextView(
@@ -2850,6 +2882,11 @@ struct QuickCaptureView: View {
             .background(Geist.bg)
             #if DEBUG
             .overlay(alignment: .bottomTrailing) { spokenWordProbe }
+            .background(GeometryReader { proxy in
+                Color.clear.onAppear { debugComposerHeight = proxy.size.height }
+                    .onChange(of: proxy.size.height) { _, height in debugComposerHeight = height }
+            })
+            .overlay(alignment: .topTrailing) { bannerLayoutProbe }
             #endif
             .overlay(alignment: .topLeading) {
                 // An explicit leading ZStack: the overlay's implicit stack
@@ -3075,12 +3112,16 @@ struct QuickCaptureView: View {
     }
 
     private var unconfiguredDestinationBanner: CaptureViewSection {
-        CaptureViewSection {
+        let stacked = dynamicTypeSize.isAccessibilitySize
+        let layout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Geist.Spacing.two))
+            : AnyLayout(HStackLayout(spacing: Geist.Spacing.three))
+        return CaptureViewSection {
             Button {
                 dismissComposer()
                 showsRoutePicker = true
             } label: {
-                HStack(spacing: Geist.Spacing.three) {
+                layout {
                     Circle()
                         .fill(Geist.warning)
                         .frame(width: 10, height: 10)
@@ -3091,8 +3132,9 @@ struct QuickCaptureView: View {
                         Text("Set up where this Route writes Markdown")
                             .font(Geist.caption())
                             .foregroundStyle(Geist.muted)
+                            .lineLimit(stacked ? 2 : nil)
                     }
-                    Spacer(minLength: Geist.Spacing.two)
+                    if !stacked { Spacer(minLength: Geist.Spacing.two) }
                     Text("Set Up")
                         .font(.custom("Geist-SemiBold", size: 13.5, relativeTo: .footnote))
                         .foregroundStyle(Geist.bg)
@@ -3112,6 +3154,13 @@ struct QuickCaptureView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            #if DEBUG
+            .background(GeometryReader { proxy in
+                Color.clear.onAppear { debugBannerHeight = proxy.size.height }
+                    .onChange(of: proxy.size.height) { _, height in debugBannerHeight = height }
+            })
+            #endif
             .accessibilityIdentifier("capture_destination_banner")
         }
     }
