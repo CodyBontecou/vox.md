@@ -41,7 +41,7 @@ final class NoteRecordingPlayer {
     /// track, as Spatial Audio takes do).
     static func recordingTargets(in text: String) -> [MarkdownRichBlocks.Embed] {
         guard !text.isEmpty, text.contains("!["), text.utf16.count <= 60_000 else { return [] }
-        return MarkdownRichBlocks.embeds(in: text as NSString).filter { $0.kind != .image && $0.kind != .file }
+        return MarkdownRichBlocks.embeds(in: text as NSString).filter { $0.kind == .audio || $0.kind == .video }
     }
 
     /// Does the note have a recording to play? `isRecording` answers for
@@ -75,7 +75,7 @@ final class NoteRecordingPlayer {
         switch embed.kind {
         case .audio: return true
         case .video: return isAudioOnly(url)
-        case .image, .file: return false
+        case .image, .file, .map: return false
         }
     }
 
@@ -106,7 +106,7 @@ final class NoteRecordingPlayer {
             switch embed.kind {
             case .audio: return (url, embed.range)
             case .video: return isAudioOnly(url) ? (url, embed.range) : nil
-            case .image, .file: return nil
+            case .image, .file, .map: return nil
             }
         }
     }
