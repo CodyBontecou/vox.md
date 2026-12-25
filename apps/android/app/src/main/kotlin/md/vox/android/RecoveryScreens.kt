@@ -1380,6 +1380,7 @@ private fun SpeechModelCard(
                 SignalButton(
                     text = voxString(if (selected) "Selected" else "Use Model"),
                     onClick = select,
+                    modifier = Modifier.testTag("speech-model-use-${state.descriptor.id}"),
                     enabled = !selected,
                     variant = SignalButtonVariant.SECONDARY,
                     size = SignalButtonSize.MEDIUM,
