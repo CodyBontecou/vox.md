@@ -81,6 +81,31 @@ private func residentMemory() -> ResidentMemory {
     )
 }
 
+private struct MemoryFootprint {
+    let currentBytes: UInt64
+    let lifetimePeakBytes: UInt64
+}
+
+/// Memory this process is charged for. Unlike resident size, it ignores clean
+/// file pages (the mapped input) and still counts compressed or swapped pages,
+/// so memory pressure from other processes cannot move it.
+private func memoryFootprint() -> MemoryFootprint {
+    var info = task_vm_info_data_t()
+    var count = mach_msg_type_number_t(
+        MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size
+    )
+    let result = withUnsafeMutablePointer(to: &info) { pointer in
+        pointer.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+            task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+        }
+    }
+    precondition(result == KERN_SUCCESS, "footprint sampling failed")
+    return MemoryFootprint(
+        currentBytes: UInt64(info.phys_footprint),
+        lifetimePeakBytes: UInt64(max(0, info.ledger_phys_footprint_peak))
+    )
+}
+
 /// Exercise the kernel's peak accounting with memory that disappears before the
 /// final observation. This runs in its own process, outside measured sessions.
 private func verifyResidentMemoryPeak() throws {
@@ -230,7 +255,9 @@ private func main() throws {
     // peak cannot miss a transient allocation when a hosted runner deschedules
     // us. Setup allocations are included, making this conservative for the
     // measured session rather than relying on a wall-clock sampling deadline.
+    let baselineFootprint = memoryFootprint().currentBytes
     let baseline = residentMemory().currentBytes
+    let startCPU = clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)
     let start = DispatchTime.now().uptimeNanoseconds
     failureStage = "startSession"
     let session = try coreStartMaterialization(controlJson: materializationData)
@@ -266,6 +293,8 @@ private func main() throws {
     _ = try session.finalize(drainedHashesJson: drained)
     let memory = residentMemory()
     let duration = max(1, DispatchTime.now().uptimeNanoseconds - start)
+    let cpuDuration = max(1, clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID) - startCPU)
+    let peakFootprint = memoryFootprint().lifetimePeakBytes
     let samples: [[String: Any]] = [
         ["elapsedNanoseconds": UInt64(0), "residentBytes": baseline],
         ["elapsedNanoseconds": duration, "residentBytes": memory.currentBytes],
@@ -274,6 +303,11 @@ private func main() throws {
     try output.write(to: outputURL, options: .atomic)
     let peak = memory.lifetimePeakBytes
     let report: [String: Any] = [
+        // For check-materialization-limits.py; the governed receipts do not use these.
+        "loadIndependent": [
+            "additionalFootprintBytes": peakFootprint > baselineFootprint ? peakFootprint - baselineFootprint : 0,
+            "cpuNanoseconds": cpuDuration,
+        ],
         "drainChunks": drain,
         "durationNanoseconds": duration,
         "ingressChunks": ingress,
