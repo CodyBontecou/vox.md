@@ -189,7 +189,6 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.RESULT_FORMAT_JPEG
-import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.RESULT_FORMAT_PDF
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.SCANNER_MODE_FULL
 import md.vox.android.capturedomain.CaptureRouteOverride
 import md.vox.android.capturedomain.CaptureURLDeliverySettings
@@ -520,18 +519,27 @@ internal fun CaptureScreen(
         if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
         val scan = GmsDocumentScanningResult.fromActivityResultIntent(result.data)
         val pageUris = scan?.pages.orEmpty().map { it.imageUri }
-        val assets = documentScanAssetSpecs(
-            pageUris = pageUris.map(Uri::toString),
-            pdfUri = scan?.pdf?.uri?.toString(),
-        )
-        if (assets.isEmpty()) {
+        val scanOptions = ScannerSettings.current(context)
+        if (pageUris.isEmpty()) {
             presentNotice(voxUiText("The scanner did not return any pages or a PDF."))
             return@rememberLauncherForActivityResult
         }
-        assets.forEach { asset ->
-            attach(asset.sourceUri, asset.displayName, asset.mediaType, asset.includeInMarkdown)
-        }
-        if (pageUris.isNotEmpty()) coroutineScope.launch {
+        coroutineScope.launch {
+            // Re-encode at the chosen quality and build the PDF in the chosen page size. If that
+            // fails, keep the scanner's own pages so the scan is never lost.
+            val processed = runCatching {
+                withContext(Dispatchers.IO) { processDocumentScan(context, pageUris.map(Uri::toString), scanOptions) }
+            }.getOrNull()
+            if (processed != null) {
+                (processed.pages + processed.pdf).forEach { asset ->
+                    attach(asset.uri.toString(), asset.displayName, asset.mediaType, asset.includeInMarkdown)
+                }
+            } else {
+                documentScanAssetSpecs(pageUris.map(Uri::toString), null).forEach { asset ->
+                    attach(asset.sourceUri, asset.displayName, asset.mediaType, asset.includeInMarkdown)
+                }
+            }
+            if (!shouldRecognizeScanText(scanOptions)) return@launch
             val recognized = runCatching { textRecognition.recognize(pageUris) }.getOrDefault("")
             val ocrAsset = runCatching { createScanOcrAsset(context, recognized) }.getOrNull()
             if (ocrAsset == null) {
@@ -851,7 +859,7 @@ internal fun CaptureScreen(
         val options = GmsDocumentScannerOptions.Builder()
             .setGalleryImportAllowed(true)
             .setPageLimit(20)
-            .setResultFormats(RESULT_FORMAT_JPEG, RESULT_FORMAT_PDF)
+            .setResultFormats(RESULT_FORMAT_JPEG)
             .setScannerMode(SCANNER_MODE_FULL)
             .build()
         val unavailable = voxUiText("The on-device document scanner is unavailable. You can still attach a PDF from Files.")
