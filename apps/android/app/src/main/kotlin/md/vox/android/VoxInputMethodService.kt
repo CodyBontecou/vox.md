@@ -133,13 +133,9 @@ class VoxInputMethodService : InputMethodService() {
         updateIdleVoiceState()
     }
 
-    /** Cycles the selected transcription model, persisting through the same setting as the Models screen. */
     private fun stepModel(step: Int) {
         if (isListening || waitingForSession) return
-        val manager = SpeechModelManager.get(this)
-        val ready = manager.state.value.models.filter { it.phase == SpeechModelInstallPhase.READY }.map { it.descriptor.id }
-        val next = KeyboardModelCycle.next(ready, manager.selectedModelID(), step) ?: return
-        if (manager.select(next)) {
+        if (stepKeyboardModel(this, step)) {
             performKeyboardHaptic(panel?.root)
             updateIdleVoiceState()
         }
@@ -303,12 +299,8 @@ class VoxInputMethodService : InputMethodService() {
             pendingText != null -> panel?.showRecoveredText()
             else -> {
                 panel?.setVoiceEnabled(true)
-                val manager = SpeechModelManager.get(this)
-                val ready = manager.state.value.models.filter { it.phase == SpeechModelInstallPhase.READY }
-                panel?.setModelNavigation(ready.size > 1)
-                val name = ready.firstOrNull { it.descriptor.id == manager.selectedModelID() }?.descriptor?.displayName
-                if (name != null) updateVoiceState(name, listening = false, localizeStatus = false)
-                else updateVoiceState("On-device voice", listening = false)
+                val (status, localizeStatus) = showKeyboardModelState(this, panel)
+                updateVoiceState(status, listening = false, localizeStatus = localizeStatus)
             }
         }
     }
@@ -365,7 +357,23 @@ class VoxInputMethodService : InputMethodService() {
     }
 }
 
-/** Visual state of the keyboard voice control. Presentation only; behaviour lives in [VoxInputMethodService]. */
+/** Steps the selected model, persisting through the setting the Models screen uses. True when it changed. */
+internal fun stepKeyboardModel(context: Context, step: Int): Boolean {
+    val manager = SpeechModelManager.get(context)
+    val ready = manager.state.value.models.filter { it.phase == SpeechModelInstallPhase.READY }.map { it.descriptor.id }
+    val next = KeyboardModelCycle.next(ready, manager.selectedModelID(), step) ?: return false
+    return manager.select(next)
+}
+
+/** Updates the chevrons for the installed models; returns the idle status text and whether to localize it. */
+internal fun showKeyboardModelState(context: Context, panel: VoxKeyboardPanel?): Pair<String, Boolean> {
+    val manager = SpeechModelManager.get(context)
+    val ready = manager.state.value.models.filter { it.phase == SpeechModelInstallPhase.READY }
+    panel?.setModelNavigation(ready.size > 1)
+    val name = ready.firstOrNull { it.descriptor.id == manager.selectedModelID() }?.descriptor?.displayName
+    return if (name != null) name to false else "On-device voice" to true
+}
+
 internal object KeyboardModelCycle {
     /** Circular previous/next over [ids]; null when nothing to switch to. */
     fun next(ids: List<String>, current: String?, step: Int): String? {
@@ -376,6 +384,7 @@ internal object KeyboardModelCycle {
     }
 }
 
+/** Visual state of the keyboard voice control. Presentation only; behaviour lives in [VoxInputMethodService]. */
 internal enum class KeyboardVoiceMode { IDLE, LISTENING, PROCESSING, ERROR, UNAVAILABLE, RECOVERED }
 
 /**
