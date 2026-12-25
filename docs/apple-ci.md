@@ -2,8 +2,8 @@
 
 ## Where the macOS jobs run (#309)
 
-`ios-tests`, `macos-build`, `watch-build` and `storekit-tests` run on the
-owner's Mac mini when its self-hosted runner (labels `self-hosted`, `macOS`,
+`ios-tests`, `macos-build`, `watch-build`, `storekit-tests` and
+`swift-package-suite` run on the owner's Mac mini when its self-hosted runner (labels `self-hosted`, `macOS`,
 `ARM64`, `vox-mini`) is
 online, and on GitHub's hosted `xcode-27` image otherwise. Hosted macOS jobs
 queue for an hour or more, so same-repository pushes and pull requests use the
@@ -22,19 +22,30 @@ On the mini:
   their simulator so it starts as clean as a hosted one. Each job shuts its
   simulator down and removes `build/` when it finishes.
 - Each job reuses one DerivedData folder under `~/ci-derived/` (`vox-ios-tests`,
-  `vox-macos-build`, `vox-watch-tests`, `vox-watch-build`, `vox-storekit-tests`).
+  `vox-macos-build`, `vox-watch-tests`, `vox-watch-build`, `vox-storekit-tests`);
+  `swift-package-suite` keeps its Swift build in `vox-swift-package`.
   Hosted runs build in `$RUNNER_TEMP` and start clean.
 - `watch-build` needs the watchOS simulator runtime matching Xcode's watchOS SDK
   and an Apple Watch simulator for it in the `ci-runner` account.
 - Large artifact uploads (the iOS result bundle, StoreKit diagnostics) may stall
   on the home uplink (#310). A stalled upload there is a warning, not a failure.
 
-`swift-package-tests` always runs hosted on `xcode-27`.
-`WhisperModelInfoTests.test_useExistingModelPersistsSelectionAcrossManagers`
-creates a security-scoped bookmark, which needs a logged-in (Aqua) session, and
-the mini's runner is a background LaunchDaemon with no login session. Tried on
-the mini again in #425: that test failed there and every other package test
-passed.
+The shared package tests are split in two:
+
+- `swift-package-suite` runs every test but one, on the mini when it is online.
+- `swift-package-session-test` runs
+  `WhisperModelInfoTests.test_useExistingModelPersistsSelectionAcrossManagers`,
+  always hosted on `xcode-27`, on pushes to main and manual runs only. It creates a security-scoped bookmark, which needs
+  a logged-in (Aqua) session, and the mini's runner is a background LaunchDaemon
+  with no login session (tried in #425).
+
+`swift-package-tests` is the required check. It passes only if
+`swift-package-suite` passed; skipped or cancelled counts as failed. The session
+test is not part of it, because GitHub often has no hosted Mac free and cancels
+the job after 15 minutes ("not acquired by Runner of type hosted"). The cost: a
+break in that one test shows on main after merging, not on the pull request.
+`test_existingModelSelectionSurvivesRelaunchWithoutSecurityScope` covers the same
+save and reload on pull requests with an ordinary bookmark.
 
 Release, App Store, Play and website workflows stay on hosted runners. So does
 `m2-evidence` in `core-rust-ci.yml`: its provenance check requires a
