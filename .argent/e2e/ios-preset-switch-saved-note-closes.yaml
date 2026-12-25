@@ -14,11 +14,6 @@ version: 2
 requires:
   platform: ios
 steps:
-  - tool: settings-permissions
-    args:
-      action: grant
-      permission: microphone
-      bundleId: bontecou.Voxboard
   # A fresh install raises a notification prompt and a microphone prompt on its
   # first launch that cover the screen and that no permission grant dismisses:
   # launch, tap their Allow buttons (on a launched app already past it this lands on empty space),

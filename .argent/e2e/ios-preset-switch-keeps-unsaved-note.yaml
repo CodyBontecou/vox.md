@@ -19,12 +19,6 @@ version: 2
 requires:
   platform: ios
 steps:
-  - echo: Grant the microphone first (a fresh install would cover the screen with its prompt), then launch
-  - tool: settings-permissions
-    args:
-      action: grant
-      permission: microphone
-      bundleId: bontecou.Voxboard
   - echo: Launch with the demo vault and a live note in a read-only folder
   # A fresh install raises a notification prompt and a microphone prompt on its
   # first launch that cover the screen and that no permission grant dismisses:
