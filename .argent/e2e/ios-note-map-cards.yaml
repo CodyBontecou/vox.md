@@ -1,11 +1,11 @@
-# Note view maps (#567), with no map image (`-VoxDebugMapsOffline`, as offline): a line holding only a map link shows a map card named
-# after its place, a place in the frontmatter shows one map under Properties,
-# and the caret on the line shows its Markdown source instead of the card.
-# (Tapping a card opens Maps; that is covered by a unit test, not here.)
+# Note view maps (#567), with no map image (`-VoxDebugMapsOffline`, as offline):
+# a line holding only a map link shows a map card named after its place, with a
+# pin placeholder. (Frontmatter places, revealing the source and tapping to open
+# Maps are covered by unit tests, not here.)
 # Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
 #   `-VoxAdaptiveSeedDemo` creates the "Vox Notes" demo vault;
-#   `-VoxDebugSeedNoteMaps` writes and opens "Map memo.md" (frontmatter place
-#   Civic Center, last line a Ferry Building map link). Thumb rail off.
+#   `-VoxDebugSeedNoteMaps` writes and opens "Map memo.md" with a Ferry
+#   Building map link line under the title. Thumb rail off.
 # The microphone permission is granted by the test.
 # Side effects: rewrites Map memo.md in the demo vault.
 version: 2
@@ -56,14 +56,6 @@ steps:
       expectedText: "Map, Ferry Building"
       textMatch: equals
       timeoutMs: 25000
-  - tool: await-ui-element
-    args:
-      condition: text
-      selector:
-        identifier: markdown_frontmatter_map
-      expectedText: "Map, Civic Center"
-      textMatch: equals
-      timeoutMs: 5000
   # No map image: the card keeps its pin placeholder and the place name.
   - tool: await-ui-element
     args:
@@ -71,18 +63,3 @@ steps:
       selector:
         identifier: markdown_map_placeholder
       timeoutMs: 5000
-  # Caret in the text above the map line (a tap on text, not on a card),
-  # then down to the map line, the last line (extra presses stay there): its source shows.
-  - tap:
-      x: 0.3
-      y: 0.5
-  - tool: keyboard
-    args:
-      key: arrow-down
-      repeat: 4
-  - tool: await-ui-element
-    args:
-      condition: hidden
-      selector:
-        identifier: markdown_map_embed
-      timeoutMs: 8000

@@ -433,10 +433,9 @@ enum AdaptiveDebugSeed {
     }
 
     /// DEBUG only. `-VoxDebugSeedNoteMaps` (#567): writes "Map memo.md" to the
-    /// demo vault with a place in the frontmatter (as location presets write
-    /// it) and a map link line (as Insert Location writes it) as its last
-    /// line, and opens it. Add `-VoxDebugMapsOffline` to skip the map image,
-    /// as with no network.
+    /// demo vault with a map link line (as Insert Location writes it) right
+    /// under the title, so the card is on screen on a small phone, and opens
+    /// it. Add `-VoxDebugMapsOffline` to skip the map image, as with no network.
     static func seedNoteWithMaps(viewModel: QuickCaptureViewModel) async {
         guard let destination = viewModel.selectedDestination else { return }
         if viewModel.liveNote != nil {
@@ -449,20 +448,7 @@ enum AdaptiveDebugSeed {
             )
             let folder = documents.appendingPathComponent("Vox Notes", isDirectory: true)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            // No trailing newline: the caret at the end of the note is on the map line.
-            let note = """
-            ---
-            title: Map memo
-            locations:
-              - id: "e2e00000-0000-4000-8000-000000000001"
-                place: Civic Center
-                coordinates: "37.779300, -122.419200"
-            ---
-
-            Walked over after the meeting:
-
-            [Ferry Building](https://www.google.com/maps?q=37.7955,-122.3937)
-            """
+            let note = "# Map memo\n\n[Ferry Building](https://www.google.com/maps?q=37.7955,-122.3937)\n\nWalked over after the meeting.\n"
             try note.write(to: folder.appendingPathComponent("Map memo.md"), atomically: true, encoding: .utf8)
             await viewModel.openLiveNote(binding: LiveNoteBinding(
                 destinationID: destination.id,

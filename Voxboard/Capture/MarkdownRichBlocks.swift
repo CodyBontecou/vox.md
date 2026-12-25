@@ -687,6 +687,7 @@ final class MarkdownMapEmbedView: MarkdownRichCardView {
         openIcon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold)
         [mapImage, placeholder, caption, coordinatesLabel, openIcon, overlay].forEach(addSubview)
         overlay.addTarget(self, action: #selector(open), for: .touchUpInside)
+        overlay.isAccessibilityElement = true
         overlay.accessibilityTraits = .button
         overlay.accessibilityHint = String(localized: "Opens in Maps")
         overlay.accessibilityIdentifier = "markdown_map_embed"
