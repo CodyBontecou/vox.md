@@ -20,6 +20,17 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 - Translations go in `CHANGELOG.<lang>.md` next to this file (for example `CHANGELOG.de.md`);
   English is the fallback.
 
+## [3.0.9] - 2026-12-25
+
+### Changed
+- The "Destination Not Configured" banner is now easier to read at the largest text sizes.
+
+### Fixed
+- Switching Routes no longer risks losing words that haven't been saved yet: your note stays open and Vox.md lets you know.
+- Image captions that are just a number, like 300, now show up as captions in Obsidian instead of resizing the image.
+- Images with a square bracket in their caption are now recognized properly in your notes.
+- Vault setup now keeps showing your folder's details when its saved link is out of date but the folder still opens.
+
 ## [3.0.8] - 2026-12-23
 
 ### Added
