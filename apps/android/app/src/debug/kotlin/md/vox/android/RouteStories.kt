@@ -530,6 +530,10 @@ private fun VoiceStory(watch: CaptureWatchOutputMode, audio: CaptureAudioSaveMod
     }
     CapturePresetVoiceEditor(
         speakerDiarizationEnabled = draft.speakerDiarizationEnabled,
+        transcriptionModelID = draft.transcriptionModelID,
+        appDefaultModelName = "Small English",
+        installedModels = listOf("small-en" to "Small English", "base-en" to "Base English"),
+        setTranscriptionModelID = { draft = draft.copy(transcriptionModelID = it) },
         watchOutputMode = draft.watchOutputMode,
         audioSaveMode = draft.audioSaveMode,
         embedAudio = draft.embedAudio,

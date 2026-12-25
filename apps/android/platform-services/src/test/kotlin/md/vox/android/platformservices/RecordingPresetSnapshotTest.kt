@@ -30,6 +30,7 @@ class RecordingPresetSnapshotTest {
             noteNameTemplate = "{date}-{id}.md",
             metadataFields = listOf(CaptureMetadataField("kind", "meeting")),
             entryTemplateID = "22222222-2222-4222-8222-222222222222",
+            transcriptionModelID = "ggml-small",
             processingEnabled = true,
             processingMode = CaptureProcessingMode.MEETING_NOTES,
             locationPolicy = CapturePresetLocationPolicy(

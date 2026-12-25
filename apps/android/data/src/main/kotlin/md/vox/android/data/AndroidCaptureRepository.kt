@@ -1541,6 +1541,7 @@ class AndroidCaptureRepository(
         put("revision", preset.revision)
         put("rollingPeriod", preset.rollingPeriod.name)
         put("speakerDiarizationEnabled", preset.speakerDiarizationEnabled)
+        put("transcriptionModelID", preset.transcriptionModelID?.let(::JsonPrimitive) ?: JsonNull)
         put("symbol", preset.symbol)
         put("watchOutputMode", preset.watchOutputMode.name)
     }
@@ -1593,6 +1594,7 @@ class AndroidCaptureRepository(
                     retryProtectionEnabled = preset.booleanOr("retryProtectionEnabled", false),
                     metadataScope = preset.enumOr("metadataScope", CaptureMetadataScope.DOCUMENT),
                     speakerDiarizationEnabled = preset.booleanOr("speakerDiarizationEnabled", false),
+                    transcriptionModelID = preset.nullableString("transcriptionModelID"),
                     processingEnabled = preset.booleanOr("processingEnabled", false),
                     processingMode = preset.enumOr("processingMode", CaptureProcessingMode.CLEAN),
                     processingScope = preset.enumOr("processingScope", CaptureProcessingScope.BOTH),
