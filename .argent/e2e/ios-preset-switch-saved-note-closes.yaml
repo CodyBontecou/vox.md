@@ -1,0 +1,58 @@
+# Switching Routes with a saved live note still works: the open note closes and
+# the tapped Route becomes the selected one (the counterpart of
+# ios-preset-switch-keeps-unsaved-note.yaml, where the note has unsaved words).
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed. `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault
+#   and opens today's Meetings note (saved). `-VoxScreenshotReset` wipes the
+#   app's earlier drafts, routes and demo vault first, so every run starts clean.
+# Side effects: appends the seed's "Project sync" entry to today's Meetings
+#   note in the demo vault. Uninstall the app to reset.
+# Selectors: raw `tool: await-ui-element` on ids (live_note_status,
+#   capture_route_pill_other).
+version: 2
+requires:
+  platform: ios
+steps:
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 30000
+  - echo: Tap another Route. Expect the note closed (no Saved pill) and no refusal message
+  - tap:
+      id: capture_route_pill_other
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: live_note_status
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: The open note couldn’t be saved yet, so it stays open. Try again once it saves.
+      timeoutMs: 3000
+  - tool: screenshot
+    args: {}
