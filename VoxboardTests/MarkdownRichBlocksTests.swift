@@ -76,4 +76,10 @@ final class MarkdownRichBlocksTests: XCTestCase {
         XCTAssertEqual(encoded.first.flatMap { resolve($0.target) }, "attachments/My Photo.jpg")
         XCTAssertNil(resolve("../outside.wav"))
     }
+
+    func testEscapedBracketInEmbedAliasStillDetected() {
+        let embeds = MarkdownRichBlocks.embeds(in: "![[a.png|x\\]y]]" as NSString)
+        XCTAssertEqual(embeds.count, 1)
+        XCTAssertEqual(embeds.first?.target, "a.png")
+    }
 }
