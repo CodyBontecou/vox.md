@@ -340,4 +340,68 @@ final class RouteDraftTests: XCTestCase {
         let all = refine("a quick log", RouteDraftDelivery(name: "A"), RouteDraftProcessing(yamlProperties: [.id]))
         XCTAssertEqual(all.processing.yamlProperties, [])
     }
+
+    func testNamedMarkdownFilesAreNotAlwaysExistingNotes() {
+        for words in [
+            "save each meeting as Meeting Notes.md",
+            "one new note per call, like Call.md",
+            "make a note per idea, for example Idea.md",
+            "write it as Summary.md every time",
+        ] {
+            let r = refine(words, RouteDraftDelivery(name: "A", noteKind: .newNote, notePath: "Calls/{date}.md"))
+            XCTAssertEqual(r.delivery.noteKind, .newNote, words)
+            XCTAssertEqual(r.delivery.notePath, "Calls/{date}.md", words)
+        }
+        let quoted = refine("add it to \"Meeting Notes.md\"", RouteDraftDelivery(name: "A"))
+        XCTAssertEqual(quoted.delivery.noteKind, .existingNote)
+        XCTAssertEqual(quoted.delivery.notePath, "Meeting Notes.md")
+    }
+
+    // MARK: Editing keeps what the instruction doesn't mention
+
+    private func existingRoute() throws -> PortableRoute {
+        try build(
+            RouteDraftDelivery(
+                name: "Log", noteKind: .newNote, notePath: "Meetings/{year}/{month}/{date} {time} {title}.md",
+                placementKind: .beneathHeading, headingTitle: "Notes", headingPosition: .top,
+                entryPrefix: "### {time}\n"
+            ),
+            RouteDraftProcessing(yamlProperties: [.date, .duration])
+        ).route
+    }
+
+    func testEditWithAnUnrelatedInstructionKeepsPlacementPathAndProperties() throws {
+        let current = try existingRoute()
+        let delivery = RouteDraftDelivery(route: current)
+        let processing = RouteDraftProcessing(route: current)
+        var changed = processing
+        changed.recordingQuality = .lossless
+        let edited = try RouteDraftBuilder.build(
+            delivery: delivery, processing: changed, basedOn: current, description: "Keep the audio lossless"
+        )
+        let destination = try XCTUnwrap(edited.route.destination)
+        XCTAssertEqual(destination.noteTarget, current.destination?.noteTarget)
+        XCTAssertEqual(destination.placement, current.destination?.placement)
+        XCTAssertEqual(destination.entryPrefix, "### {time}\n")
+        XCTAssertEqual(Set(edited.route.route.yamlProperties), [.date, .duration])
+        XCTAssertEqual(edited.route.route.recordingQuality, .lossless)
+    }
+
+    func testEditCanStillAskForAPlacementChange() throws {
+        let current = try existingRoute()
+        let r = RouteDraftIntent.refine(
+            description: "put entries at the bottom of the note",
+            delivery: RouteDraftDelivery(route: current),
+            processing: RouteDraftProcessing(route: current),
+            current: true
+        )
+        XCTAssertEqual(r.delivery.placementKind, .append)
+        let props = RouteDraftIntent.refine(
+            description: "only keep the id property",
+            delivery: RouteDraftDelivery(route: current),
+            processing: RouteDraftProcessing(route: current),
+            current: true
+        )
+        XCTAssertEqual(props.processing.yamlProperties, [.id])
+    }
 }

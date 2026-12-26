@@ -1,0 +1,115 @@
+# Issue #501: editing a Route by describing the change keeps every setting the
+# instruction doesn't mention. A seeded Route ("Notes Log": new note
+# Meetings/{year}/{month}/{date}.md, entries beneath the "Notes" heading, only the
+# date and duration properties) is changed with "Keep the audio lossless". The import
+# sheet must say "You already have this Route", show the audio change (Lossless) and
+# still show the heading placement and path; after Replace Route the Route is updated.
+#
+# Prerequisites: iOS 26+ simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
+#   `-VoxScreenshotReset` wipes app data on the first launch, `-VoxDebugRouteImportFolder`
+#   attaches a folder inside the app's own container instead of the Files picker, and
+#   `-VoxDebugRouteGenerationStub` makes Describe a Route answer an edit with the Route's
+#   own settings plus lossless audio instead of running Apple Intelligence (the
+#   simulator may not have the model). The description pass and validation are the real ones.
+# Side effects: resets the app's data; adds the "Notes Log" Route with an empty folder
+#   inside the app's container. Nothing leaves the simulator.
+version: 2
+requires:
+  platform: ios
+steps:
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - echo: Launch with a reset and import the seeded Route link; add it
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - --localization-screenshot
+          - 01-quick-capture
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugRouteImportFolder
+          - -VoxDebugRouteGenerationStub
+          - -VoxScreenshotReset
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugOpenURL
+          - voxboard://route-import?d=eyJzY2hlbWFWZXJzaW9uIjoxLCJvcmlnaW5JRCI6ImN1c3RvbS1lMmUtZGVzY3JpYmUtZWRpdCIsImZvbGRlckhpbnQiOiJSb3V0ZSBJbXBvcnQgUUEiLCJyb3V0ZSI6eyJuYW1lIjoiTm90ZXMgTG9nIiwic3ltYm9sTmFtZSI6InRyYXkiLCJzdGF0aWNGcm9udG1hdHRlciI6e30sInRyYW5zY3JpcHRQcm9wZXJ0eU5hbWUiOiIiLCJpbmNsdWRlVHJhbnNjcmlwdEluQm9keSI6dHJ1ZSwibWV0YWRhdGFTY29wZSI6ImVudHJ5IiwicG9zdFByb2Nlc3NpbmdNb2RlIjoiY2xlYW4iLCJjdXN0b21Qb3N0UHJvY2Vzc2luZ0luc3RydWN0aW9uIjoiIiwic3BlYWtlckRpYXJpemF0aW9uRW5hYmxlZCI6ZmFsc2UsImNhcHR1cmVQcm9jZXNzaW5nRW5hYmxlZCI6ZmFsc2UsImdlbmVyYXRlSW1hZ2VBbHRUZXh0IjpmYWxzZSwiY2FwdHVyZVByb2Nlc3NpbmdTY29wZSI6ImJvdGgiLCJjYXB0dXJlUHJvbXB0IjoiIiwiYXVkaW9TYXZlTW9kZSI6Im9mZiIsImF1ZGlvRmlsZW5hbWVUZW1wbGF0ZSI6IiIsImF0dGFjaG1lbnRzRm9sZGVyTmFtZSI6ImF0dGFjaG1lbnRzIiwidHJhbnNjcmlwdGlvbkVuYWJsZWQiOnRydWUsInlhbWxQcm9wZXJ0aWVzIjpbImRhdGUiLCJkdXJhdGlvbiJdLCJlbWJlZEF1ZGlvSW5NYXJrZG93biI6ZmFsc2UsImF1ZGlvRW1iZWRQbGFjZW1lbnQiOiJib3R0b20ifSwiZGVzdGluYXRpb24iOnsibm90ZVRhcmdldCI6eyJraW5kIjoibmV3Tm90ZSIsInBhdGhUZW1wbGF0ZSI6Ik1lZXRpbmdzL3t5ZWFyfS97bW9udGh9L3tkYXRlfS5tZCJ9LCJwbGFjZW1lbnQiOnsia2luZCI6ImJlbmVhdGhIZWFkaW5nIiwic2VsZWN0b3IiOnsidGl0bGUiOiJOb3RlcyIsImxldmVsIjoyfSwibWlzc2luZ0hlYWRpbmdCZWhhdmlvciI6ImNyZWF0ZSIsImhlYWRpbmdQb3NpdGlvbiI6InRvcCJ9LCJlbnRyeVByZWZpeCI6IiMjIyB7dGltZX1cbiIsImVudHJ5U3VmZml4IjoiIiwiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJyZXRyeVByb3RlY3Rpb25FbmFibGVkIjpmYWxzZX19
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_import_add
+      timeoutMs: 15000
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.5655
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_import_done
+      timeoutMs: 15000
+  - await: { idle: true }
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.357
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Settings > Routes > Describe a Route
+  - tool: gesture-tap
+    args:
+      x: 0.8955
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_routes
+      timeoutMs: 10000
+  - await: { idle: true }
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.3575
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_describe
+      timeoutMs: 10000
+  - await: { idle: true }
+  - tool: gesture-tap
+    args:
+      x: 0.659
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_describe_picker
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Pick Notes Log
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.2
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Notes Log
+      timeoutMs: 5000

@@ -25,48 +25,56 @@ public enum RouteDraftIntent {
         var d = delivery
         var p = processing
 
-        refineNote(description: description, text: text, delivery: &d, current: current)
-        refinePeriod(text: text, delivery: &d)
-        refinePlacement(description: description, text: text, delivery: &d, current: current)
-        refinePath(text: text, delivery: &d)
-        // Entry text only when asked for. Editing keeps the model's answer, which
-        // starts from the Route's own text.
-        if !hasEntryTextCue(text), !current {
-            d.entryPrefix = ""
-            d.entrySuffix = ""
+        // Describing a new Route: the words decide the note, path and entry text.
+        // Editing: the Route's own settings stay unless the words clearly ask
+        // for a change (a heading, top or bottom, only some properties).
+        if !current {
+            refineNote(description: description, text: text, delivery: &d)
+            refinePeriod(text: text, delivery: &d)
+            refinePath(text: text, delivery: &d)
+            if !hasEntryTextCue(text) {
+                d.entryPrefix = ""
+                d.entrySuffix = ""
+            }
         }
-        refineProperties(text: text, processing: &p)
+        refinePlacement(description: description, text: text, delivery: &d, current: current)
+        refineProperties(text: text, processing: &p, current: current)
         return Result(delivery: d, processing: p)
     }
 
     // MARK: Note
 
-    /// "Todo.md" named with no word for new notes means an existing note.
-    private static func refineNote(description: String, text: String, delivery d: inout RouteDraftDelivery, current: Bool) {
-        let wantsNew = containsAny(text, ["new note", "each note", "own note", "separate note", "one note per", "a note per", "note for each", "notes under", "new notes", "new file"])
-        let rolling = containsAny(text, ["per day", "each day", "every day", "daily", "per week", "each week", "weekly", "monthly", "per month", "each month", "one note a", "quarterly", "yearly"])
-        let existing = containsAny(text, ["existing note", "my note", "into the note", "to the note", "in the note"])
+    /// A note named after a preposition ("to Inbox.md", "in Todo.md") or called
+    /// an existing note, with nothing that says each capture is its own note.
+    private static func refineNote(description: String, text: String, delivery d: inout RouteDraftDelivery) {
         guard let named = namedNote(in: description) else { return }
-        if (existing || !wantsNew && !rolling), d.noteKind != .existingNote {
-            d.noteKind = .existingNote
-            d.notePath = named
-        } else if d.noteKind == .existingNote, wantsNew {
-            d.noteKind = .newNote
+        if !containsAny(text, ["existing note", "existing file"]),
+           containsAny(text, newNoteWords) || containsAny(text, periodWords) || containsAny(text, ["e.g.", "for example", "such as", "like "]) {
+            return
         }
+        d.noteKind = .existingNote
+        d.notePath = named
     }
 
-    /// A `Something.md` file name in the words.
+    private static let newNoteWords = ["new note", "own note", "separate note", "one note per", "a note per", "note for each", "notes under", "new file", "as a note", " as ", "each ", "every ", " per "]
+    private static let periodWords = ["daily", "weekly", "monthly", "quarterly", "yearly"]
+
+    /// A `Something.md` name in the words that follows "to", "into", "in",
+    /// "inside" or "existing note", or is quoted. Names with spaces need quotes.
     static func namedNote(in description: String) -> String? {
-        guard let regex = try? NSRegularExpression(pattern: #"(?:[\w\-./]+/)?[\w\- ]*[\w\-]\.md\b"#) else { return nil }
-        let range = NSRange(description.startIndex..., in: description)
-        guard let match = regex.firstMatch(in: description, range: range),
-              let r = Range(match.range, in: description) else { return nil }
-        var name = String(description[r]).trimmingCharacters(in: .whitespaces)
-        // Drop leading words that belong to the sentence, not the file name.
-        if name.contains(" "), !description.contains("\"" + name), !description.contains("“" + name) {
-            name = name.split(separator: " ").last.map(String.init) ?? name
+        let patterns = [
+            #"[\"“']([^\"”'\n]+\.md)[\"”']"#,
+            #"(?:existing\s+(?:note|file)|\bto|\binto|\bin|\binside|\bwithin|\bat)\s+(?:my\s+|the\s+)?(?:note\s+|file\s+)?([\w\-./]+\.md)\b"#,
+        ]
+        for pattern in patterns {
+            guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { continue }
+            let range = NSRange(description.startIndex..., in: description)
+            if let match = regex.firstMatch(in: description, range: range),
+               let r = Range(match.range(at: 1), in: description) {
+                return String(description[r])
+            }
         }
-        return name
+        return nil
     }
 
     /// "one note per day", "weekly notes" mean a rolling note.
@@ -102,7 +110,7 @@ public enum RouteDraftIntent {
         } else if bottom || !current {
             d.placementKind = .append
         }
-        if d.placementKind != .beneathHeading { d.headingTitle = "" }
+        if !current, d.placementKind != .beneathHeading { d.headingTitle = "" }
     }
 
     /// "under the heading Tasks", "beneath the Ideas heading", `under "Notes"`.
@@ -192,14 +200,14 @@ public enum RouteDraftIntent {
         ("modelused", .modelUsed), ("model", .modelUsed), ("language", .language),
     ]
 
-    private static func refineProperties(text: String, processing p: inout RouteDraftProcessing) {
+    private static func refineProperties(text: String, processing p: inout RouteDraftProcessing, current: Bool) {
         let words = Set(text.split { !($0.isLetter || $0.isNumber) }.map(String.init))
         let mentioned = propertyWords.filter { words.contains($0.word) }.map(\.property)
         let restrictive = words.contains("only") || words.contains("just")
         let aboutProperties = words.contains("property") || words.contains("properties") || words.contains("fields") || words.contains("frontmatter") || words.contains("metadata")
         if restrictive, aboutProperties, !mentioned.isEmpty {
             p.yamlProperties = Array(Set(mentioned))
-        } else if mentioned.isEmpty || !aboutProperties {
+        } else if !current, mentioned.isEmpty || !aboutProperties {
             // Nobody listed properties: an empty list means all six.
             p.yamlProperties = []
         }

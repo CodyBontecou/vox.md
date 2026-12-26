@@ -27,6 +27,7 @@ enum RouteGeneration {
             return String(localized: "Turn on Apple Intelligence in system settings to describe a Route.")
         }
         #endif
+        if usesDebugStub { return nil }
         guard #available(iOS 26, macOS 26, *) else {
             return String(localized: "Describing a Route requires Apple Intelligence on iOS 26 or macOS 26.")
         }
@@ -43,6 +44,17 @@ enum RouteGeneration {
         }
     }
 
+    /// DEBUG only. `-VoxDebugRouteGenerationStub`: e2e tests edit a Route without
+    /// running the model; the stub answers an edit with the Route's own settings
+    /// and lossless audio, then the normal validation and description pass run.
+    static var usesDebugStub: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("-VoxDebugRouteGenerationStub")
+        #else
+        return false
+        #endif
+    }
+
     /// Creates a Route from `description`, or changes `current` as `description` asks.
     static func draft(description: String, current: PortableRoute? = nil) async throws -> RouteDraft {
         let text = description.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -50,6 +62,16 @@ enum RouteGeneration {
         guard text.count <= maximumDescriptionLength else {
             throw RouteGenerationError.descriptionTooLong(maximumDescriptionLength)
         }
+        #if DEBUG
+        if usesDebugStub, let current {
+            var processing = RouteDraftProcessing(route: current)
+            processing.recordingQuality = .lossless
+            return try RouteDraftBuilder.build(
+                delivery: RouteDraftDelivery(route: current), processing: processing,
+                basedOn: current, description: text
+            )
+        }
+        #endif
         guard #available(iOS 26, macOS 26, *) else { throw RouteGenerationError.unavailable }
         do {
             let delivery = try await FoundationModelsRouteGenerator.delivery(description: text, current: current)
