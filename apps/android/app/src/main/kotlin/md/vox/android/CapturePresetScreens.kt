@@ -259,6 +259,7 @@ import md.vox.android.capturedomain.CaptureLocationLabelOutcome
 import md.vox.android.capturedomain.CaptureLocationSnapshot
 import md.vox.android.capturedomain.CURRENT_LOCATION_LABEL_CONSENT_VERSION
 import md.vox.android.capturedomain.CaptureAudioSaveMode
+import md.vox.android.capturedomain.AUTOMATIC_TRANSCRIPTION_MODEL_ID
 import md.vox.android.capturedomain.CaptureAudioEmbedPlacement
 import md.vox.android.capturedomain.CaptureExportFileFormat
 import md.vox.android.capturedomain.CaptureExportFileMode
@@ -280,6 +281,8 @@ import md.vox.android.ui.CaptureViewModel
 import md.vox.android.ui.VoxColors
 import md.vox.android.ui.VoxTheme
 import md.vox.android.platformservices.AudioCaptureClient
+import md.vox.android.platformservices.SpeechModelInstallPhase
+import md.vox.android.platformservices.SpeechModelManager
 import md.vox.android.platformservices.CurrentLocationResolver
 import md.vox.android.platformservices.CurrentLocationResult
 import md.vox.android.platformservices.LocalTextRecognition
@@ -294,7 +297,6 @@ import md.vox.android.platformservices.RecordingStatusRegistry
 import md.vox.android.platformservices.RecordingTranscriptionClient
 import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.RecordingTranscriptionState
-import md.vox.android.platformservices.SpeechModelManager
 import md.vox.android.platformservices.SpeechModelSelectionMode
 import md.vox.android.platformservices.TranscriptionUsageState
 import md.vox.android.platformservices.shouldDeleteRecordingAudio
@@ -873,6 +875,8 @@ internal data class CapturePresetEditorDraft(
     val metadataScope: CaptureMetadataScope,
     val metadataText: String,
     val speakerDiarizationEnabled: Boolean,
+    val transcriptionEnabled: Boolean = true,
+    val transcriptionModelID: String?,
     val processingEnabled: Boolean,
     val processingMode: CaptureProcessingMode,
     val processingScope: CaptureProcessingScope,
@@ -926,6 +930,8 @@ internal data class CapturePresetEditorDraft(
         retryProtectionEnabled = retryProtectionEnabled,
         metadataScope = metadataScope,
         speakerDiarizationEnabled = speakerDiarizationEnabled,
+        transcriptionEnabled = transcriptionEnabled,
+        transcriptionModelID = transcriptionModelID,
         processingEnabled = processingEnabled,
         processingMode = processingMode,
         processingScope = processingScope,
@@ -983,6 +989,8 @@ internal data class CapturePresetEditorDraft(
                 metadataScope = CaptureMetadataScope.DOCUMENT,
                 metadataText = "",
                 speakerDiarizationEnabled = false,
+                transcriptionEnabled = true,
+                transcriptionModelID = null,
                 processingEnabled = false,
                 processingMode = CaptureProcessingMode.CLEAN,
                 processingScope = CaptureProcessingScope.BOTH,
@@ -1033,6 +1041,8 @@ internal data class CapturePresetEditorDraft(
                 metadataScope = preset.metadataScope,
                 metadataText = preset.metadataFields.joinToString("\n") { "${it.name}=${it.value}" },
                 speakerDiarizationEnabled = preset.speakerDiarizationEnabled,
+                transcriptionEnabled = preset.transcriptionEnabled,
+                transcriptionModelID = preset.transcriptionModelID,
                 processingEnabled = preset.processingEnabled,
                 processingMode = preset.processingMode,
                 processingScope = preset.processingScope,
@@ -1109,6 +1119,7 @@ internal fun CapturePresetEditorScreen(
         mutableStateOf(CapturePresetEditorDraft.from(preset))
     }
     var pageName by rememberSaveable(preset?.id) { mutableStateOf(initialPage?.name) }
+    val speechModelState by SpeechModelManager.get(LocalContext.current).state.collectAsStateWithLifecycle()
     val page = pageName?.let(RouteEditorPage::valueOf)
     BackHandler(enabled = page != null) { pageName = null }
 
@@ -1177,7 +1188,15 @@ internal fun CapturePresetEditorScreen(
                 when (step) {
                     RouteEditorStep.CAPTURE -> {
                         CapturePresetVoiceEditor(
+                            transcriptionEnabled = draft.transcriptionEnabled,
+                            setTranscriptionEnabled = { draft = draft.copy(transcriptionEnabled = it) },
                             speakerDiarizationEnabled = draft.speakerDiarizationEnabled,
+                            transcriptionModelID = draft.transcriptionModelID,
+                            appDefaultModelName = speechModelState.selectedReadyModel?.descriptor?.displayName,
+                            installedModels = speechModelState.models
+                                .filter { it.phase == SpeechModelInstallPhase.READY }
+                                .map { it.descriptor.id to it.descriptor.displayName },
+                            setTranscriptionModelID = { draft = draft.copy(transcriptionModelID = it) },
                             watchOutputMode = draft.watchOutputMode,
                             audioSaveMode = draft.audioSaveMode,
                             embedAudio = draft.embedAudio,
@@ -2036,7 +2055,13 @@ internal fun CapturePresetMetadataEditor(
 
 @Composable
 internal fun CapturePresetVoiceEditor(
+    transcriptionEnabled: Boolean = true,
+    setTranscriptionEnabled: (Boolean) -> Unit = {},
     speakerDiarizationEnabled: Boolean,
+    transcriptionModelID: String?,
+    appDefaultModelName: String?,
+    installedModels: List<Pair<String, String>>,
+    setTranscriptionModelID: (String?) -> Unit,
     watchOutputMode: CaptureWatchOutputMode,
     audioSaveMode: CaptureAudioSaveMode,
     embedAudio: Boolean,
@@ -2048,6 +2073,33 @@ internal fun CapturePresetVoiceEditor(
     setAudioEmbedPlacement: (CaptureAudioEmbedPlacement) -> Unit,
 ) {
     SignalGroup(voxString("Voice and Audio")) {
+        if (watchOutputMode != CaptureWatchOutputMode.RECORDING_ONLY) {
+            PresetBlock {
+                val appDefaultValue = ""
+                val missingID = transcriptionModelID?.takeIf { id ->
+                    id != AUTOMATIC_TRANSCRIPTION_MODEL_ID && installedModels.none { it.first == id }
+                }
+                PresetChoiceRow(
+                    title = voxString("Transcription Model"),
+                    options = buildList {
+                        add(appDefaultValue to voxFormat("App Default (%@)", appDefaultModelName ?: voxString("Automatic")))
+                        add(AUTOMATIC_TRANSCRIPTION_MODEL_ID to voxString("Automatic"))
+                        installedModels.forEach { add(it) }
+                        if (missingID != null) add(missingID to voxString("Not Installed — Uses App Default"))
+                    },
+                    selected = transcriptionModelID ?: appDefaultValue,
+                    onSelected = { setTranscriptionModelID(it.ifEmpty { null }) },
+                )
+            }
+            SignalRowDivider()
+        }
+        PresetSwitchRow(
+            voxString("Transcribe Recordings"),
+            if (transcriptionEnabled) "" else voxString("Recordings keep only the audio, with no transcript. Keyboard dictation still transcribes."),
+            transcriptionEnabled,
+            setTranscriptionEnabled,
+        )
+        SignalRowDivider()
         PresetSwitchRow(
             voxString("Speaker diarization"),
             voxString("Label detected speakers when the installed transcription engine supports it."),

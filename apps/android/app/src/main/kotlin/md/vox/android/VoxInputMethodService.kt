@@ -40,7 +40,7 @@ import md.vox.android.platformservices.LiveSpeechRegistry
 import md.vox.android.platformservices.RecordingPhase
 import md.vox.android.platformservices.RecordingStatus
 import md.vox.android.platformservices.RecordingStatusRegistry
-import md.vox.android.platformservices.RecordingTranscriptionClient
+import md.vox.android.platformservices.VocabularyTranscriptionClient
 import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.SpeechModelInstallPhase
 import md.vox.android.platformservices.SpeechModelManager
@@ -49,7 +49,7 @@ import md.vox.android.platformservices.SpeechModelManager
 class VoxInputMethodService : InputMethodService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var audioCapture: AudioCaptureClient
-    private lateinit var transcription: RecordingTranscriptionClient
+    private lateinit var transcription: VocabularyTranscriptionClient
     private var panel: VoxKeyboardPanel? = null
     private val voiceButton: View? get() = panel?.voiceView
     private var isListening = false
@@ -73,7 +73,7 @@ class VoxInputMethodService : InputMethodService() {
     override fun onCreate() {
         super.onCreate()
         audioCapture = AudioCaptureClient(this)
-        transcription = RecordingTranscriptionClient.get(this)
+        transcription = VocabularyTranscriptionClient.get(this)
         destinations = KeyboardDestinationController(
             context = this,
             scope = serviceScope,
@@ -299,7 +299,8 @@ class VoxInputMethodService : InputMethodService() {
                 transcriptionRequested = true
                 updateVoiceState("Transcribing on device…", listening = true, mode = KeyboardVoiceMode.PROCESSING)
                 val routeName = activeRouteName
-                if (routeName == null) transcription.process(sessionID) else deliverToRoute(sessionID, routeName)
+                if (routeName == null) transcription.process(sessionID, forceTranscription = true)
+                else deliverToRoute(sessionID, routeName)
             }
             RecordingPhase.FAILED, RecordingPhase.INTERRUPTED -> {
                 KeyboardRouteClaims.get(this).release(sessionID)
@@ -848,7 +849,7 @@ internal object KeyboardVoiceCommitPolicy {
     fun commitOrPreserve(
         context: Context,
         audioCapture: AudioCaptureClient,
-        transcription: RecordingTranscriptionClient,
+        transcription: VocabularyTranscriptionClient,
         sessionID: String,
         text: String,
         commit: (String) -> Boolean,
