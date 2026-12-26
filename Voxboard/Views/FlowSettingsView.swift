@@ -16,6 +16,10 @@ struct CapturePresetSettingsView: View {
     @State private var pendingDeletion: CapturePreset?
     @State private var destinations: [UUID: CaptureDestination] = [:]
     @State private var surfacePinRevision = 0
+    /// Describe a Route (#501): the sheet, then the import sheet for its result.
+    @State private var isDescribingRoute = false
+    @State private var describedRoute: RouteImportRequest?
+    @State private var routeImport: RouteImportRequest?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
 
@@ -37,6 +41,18 @@ struct CapturePresetSettingsView: View {
         .background(Geist.bg.ignoresSafeArea())
         .task { await migrateRoutesAndReload() }
         .onAppear { pins.reload() }
+        .sheet(isPresented: $isDescribingRoute, onDismiss: {
+            // Present the import sheet only after the describe sheet is gone.
+            routeImport = describedRoute
+            describedRoute = nil
+        }) {
+            RouteDescribeSheet { describedRoute = $0 }
+        }
+        .sheet(item: $routeImport) { request in
+            RouteImportSheet(request: request) { _ in
+                await migrateRoutesAndReload()
+            }
+        }
         .confirmationDialog(
             "Delete Route",
             isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } }),
@@ -66,6 +82,12 @@ struct CapturePresetSettingsView: View {
                 .buttonStyle(SignalCircleButtonStyle())
                 .accessibilityLabel("Back")
             Spacer()
+            if #available(iOS 26, *) {
+                Button { isDescribingRoute = true } label: { Image(systemName: "sparkles") }
+                    .buttonStyle(SignalCircleButtonStyle())
+                    .accessibilityLabel("Describe a Route")
+                    .accessibilityIdentifier("capture_preset_describe")
+            }
             Button {
                 persistedFlows.wrappedValue.append(CapturePresetStore.makeCustomFlow())
             } label: {

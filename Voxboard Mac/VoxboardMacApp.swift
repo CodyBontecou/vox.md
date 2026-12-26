@@ -542,11 +542,14 @@ struct VoxboardMacApp: App {
     /// an alert and changes nothing.
     private func handleRouteLink(_ url: URL) {
         let route: PortableRoute
+        var notes: [String] = []
         do {
             guard let payload = PortableRouteLink.payload(from: url) else {
                 throw PortableRouteError.malformed
             }
             route = try PortableRouteCodec.decode(payload)
+            // A Route described to Siri or Shortcuts (#501) leaves its notes here.
+            notes = PortableRouteImportStore.takePendingNotes(forPayload: payload)
         } catch {
             NSApp.activate(ignoringOtherApps: true)
             let alert = NSAlert()
@@ -556,7 +559,7 @@ struct VoxboardMacApp: App {
             return
         }
         let quickCaptureViewModel = quickCaptureViewModel
-        MacRouteImportWindowController.shared.present(route) { presetID in
+        MacRouteImportWindowController.shared.present(route, notes: notes) { presetID in
             await quickCaptureViewModel.refreshLibrary()
             _ = quickCaptureViewModel.selectVox(presetID)
         }

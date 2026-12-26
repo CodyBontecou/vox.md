@@ -76,6 +76,15 @@ struct VoxboardMacShortcutsProvider: AppShortcutsProvider {
             shortTitle: "Latest Transcript",
             systemImageName: "text.quote"
         )
+        AppShortcut(
+            intent: CreateRouteIntent(),
+            phrases: [
+                "Create a Route in \(.applicationName)",
+                "Describe a Route in \(.applicationName)"
+            ],
+            shortTitle: "Create Route",
+            systemImageName: "sparkles"
+        )
     }
 }
 #endif

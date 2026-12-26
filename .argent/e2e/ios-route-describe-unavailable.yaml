@@ -1,0 +1,138 @@
+# Issue #501: Describe a Route on a device without Apple Intelligence. Opens
+# the Routes list, checks the sparkles "Describe a Route" button is shown (it
+# is hidden below iOS 26), opens the sheet, and checks the sheet shows why it
+# can't run and that Create Route stays disabled even with a description typed.
+#
+# Prerequisites: iOS 26+ simulator with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed. `-VoxDebugRouteGenerationUnavailable` makes
+#   the app behave as on a device without Apple Intelligence, because some
+#   simulators report the model as available. `-VoxAdaptiveSeedDemo` creates the local
+#   "Vox Notes" demo vault and the starter routes.
+# Side effects: none; nothing is generated or saved. The demo seed appends its
+#   "Project sync" entry to today's Meetings note on launch.
+# Selectors: identifiers `capture_settings`, `settings_routes`,
+#   `capture_preset_describe`, `route_describe_*`. The Settings and Routes taps
+#   are coordinate taps (same as ios-route-recording-quality.yaml), each followed
+#   by an identity check.
+# Pinned to the classic header + bottom-bar capture layout
+# (`-capture.layout.thumbRail.v1 NO`).
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch Vox.md (DEBUG) with the seeded demo vault. Expect the capture screen
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugRouteGenerationUnavailable
+  - await: { idle: true }
+  - echo: A fresh install asks for the microphone a second after launch. Allow it
+      if the prompt is up (on an install that already answered, the tap only
+      focuses the composer), then relaunch so every run starts the same
+  - tap:
+      x: 0.684
+      y: 0.655
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugRouteGenerationUnavailable
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  - await: { idle: true }
+  - echo: Open Settings. Expect the settings screen
+  - tap:
+      x: 0.895
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_routes
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Open Routes. Expect the route list with the Describe a Route button
+  - tap:
+      x: 0.5
+      y: 0.357
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_describe
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Open Describe a Route. Expect the sheet with the unavailable reason
+  # Coordinate tap: `capture_preset_describe` @(0.659,0.105) from `describe`; the id is
+  # not in the runner's native hierarchy.
+  - tap:
+      x: 0.659
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_describe_generate
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_describe_error
+      timeoutMs: 5000
+  - echo: Type a description. Create Route must stay disabled and nothing runs
+  - await: { idle: true }
+  # Coordinate tap: `route_describe_text` @(0.5,0.323) from `describe`.
+  - tap:
+      x: 0.5
+      y: 0.323
+  - tool: keyboard
+    args:
+      text: A meetings Route with lossless audio
+  # Coordinate tap: `route_describe_generate` @(0.5,0.518) from `describe`.
+  - tap:
+      x: 0.5
+      y: 0.518
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: Creating…
+      timeoutMs: 3000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_describe_error
+      timeoutMs: 5000
+  - echo: Cancel closes the sheet. Expect the route list again
+  # Coordinate tap: `route_describe_cancel` @(0.147,0.114) from `describe`.
+  - tap:
+      x: 0.147
+      y: 0.114
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_describe
+      timeoutMs: 10000

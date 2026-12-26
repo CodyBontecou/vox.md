@@ -328,6 +328,12 @@ final class MacAgentController {
                 throw MacAgentError.invalidRequest("text is required.")
             }
             return try await openCapture(text: text, route: request["route"] as? String)
+        case "create_route":
+            guard let description = request["description"] as? String,
+                  !description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                throw MacAgentError.invalidRequest("description is required.")
+            }
+            return try await createRoute(description: description)
         default:
             throw MacAgentError.invalidRequest("Unknown operation “\(op)”.")
         }
@@ -483,6 +489,47 @@ final class MacAgentController {
         await quickCaptureViewModel.handleDeepLink(action)
         windowCoordinator.showMain(.navigate(.capture))
         return ["opened": true, "note": "The text is in the Capture composer on the Mac for the person to review and send."]
+    }
+
+    /// Sets a Route up from a description and opens the import window. The
+    /// person confirms and picks the folder there; nothing is saved before.
+    func createRoute(description: String) async throws -> [String: Any] {
+        guard let quickCaptureViewModel else {
+            throw MacAgentError.failed("Vox.md is still starting. Try again in a moment.")
+        }
+        let draft: RouteDraft
+        do {
+            draft = try await RouteGeneration.draft(description: description)
+        } catch {
+            throw MacAgentError.failed(error.localizedDescription)
+        }
+        let notes = draft.corrections + draft.notes
+        MacRouteImportWindowController.shared.present(draft.route, notes: notes) { presetID in
+            await quickCaptureViewModel.refreshLibrary()
+            _ = quickCaptureViewModel.selectVox(presetID)
+        }
+        let policy = draft.route.route
+        var summary: [String: Any] = [
+            "name": policy.name,
+            "audio_quality": (policy.recordingQuality ?? .speech).rawValue,
+            "transcription": policy.transcriptionEnabled,
+            "audio_kept": policy.audioSaveMode.rawValue,
+            "processing": policy.captureProcessingEnabled ? policy.postProcessingMode.rawValue : "none",
+        ]
+        if let destination = draft.route.destination {
+            switch destination.noteTarget {
+            case .newNote(let template): summary["note"] = ["kind": "new_note", "path": template]
+            case .rollingNote(let template, let period): summary["note"] = ["kind": "rolling_note", "path": template, "period": period.rawValue]
+            case .existingNote(let path): summary["note"] = ["kind": "existing_note", "path": path]
+            }
+        }
+        return [
+            "status": "awaiting_review",
+            "route": summary,
+            "corrections": draft.corrections,
+            "notes": draft.notes,
+            "note": "The Route is open in Vox.md for the person to review and to pick its folder. Nothing is saved until they confirm.",
+        ]
     }
 
     // MARK: Helpers

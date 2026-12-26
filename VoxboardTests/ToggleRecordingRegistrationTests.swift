@@ -211,7 +211,7 @@ final class ToggleRecordingRegistrationTests: XCTestCase {
 
     func testCurrentOSProvidesOneConfigurableRecordingShortcutAndAllCaptureShortcuts() {
         let shortcuts = VoxboardShortcutsProvider.appShortcuts
-        XCTAssertEqual(shortcuts.count, 8, "Record Audio handles both deliveries and retains all seven capture shortcuts")
+        XCTAssertEqual(shortcuts.count, 9, "Record Audio handles both deliveries and retains all seven capture shortcuts, plus Create Route")
     }
 
     func testAppAndWidgetDoNotExportSeparateDraftRecordingActions() throws {

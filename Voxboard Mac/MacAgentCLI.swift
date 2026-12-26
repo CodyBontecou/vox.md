@@ -20,7 +20,7 @@ enum VoxMacEntryPoint {
 enum MacAgentCLI {
     static let commands: Set<String> = [
         "mcp", "status", "start", "stop", "routes", "apps",
-        "transcripts", "search", "show", "capture", "help", "--help",
+        "transcripts", "search", "show", "capture", "create-route", "help", "--help",
     ]
 
     static let usage = """
@@ -39,6 +39,8 @@ enum MacAgentCLI {
       search QUERY [--limit N]                 Search transcripts
       show ID                                  Full transcript with speaker turns
       capture TEXT [--route ROUTE]             Put text in the Capture composer
+      create-route DESCRIPTION                 Set up a Route from a description; Vox.md
+                                               shows it for you to review before saving
       mcp                                      Run as an MCP server on stdio
 
     Claude Code: \(MacAgentAccess.claudeCodeCommand)
@@ -94,6 +96,8 @@ enum MacAgentCLI {
                 var args: [String: Any] = ["text": options.positional.joined(separator: " ")]
                 if let route = options.value("--route") { args["route"] = route }
                 output = try MacAgentTools.call("open_capture", args)
+            case "create-route":
+                output = try MacAgentTools.call("create_route", ["description": options.positional.joined(separator: " ")])
             default:
                 print(usage)
                 return 64
@@ -161,6 +165,10 @@ nonisolated enum MacAgentTools {
                 "route": ["type": "string", "description": "Route id or name."],
              ],
              required: ["text"]),
+        tool("create_route",
+             "Set up a new Vox.md Route from a description in words, for example \"a meetings route with high-quality audio, one new note per meeting in Meetings/, and the transcript turned into meeting notes\". The on-device model fills in the settings and Vox.md shows them in its import window for the person to review and to pick the notes folder. Nothing is saved until they confirm, so report that the Route is waiting for their review, not that it exists. Needs Apple Intelligence on the Mac.",
+             ["description": ["type": "string", "description": "What the Route should do: audio quality, where notes go, how the transcript is processed."]],
+             required: ["description"]),
         tool("list_transcripts",
              "Recent Vox.md transcripts, newest first, with id, date, title, duration, tags and a preview.",
              [
@@ -208,10 +216,10 @@ nonisolated enum MacAgentTools {
             return MacAgentTranscripts.search(query, limit: limit())
         case "get_transcript":
             return try MacAgentTranscripts.get(arguments["id"] as? String ?? "")
-        case "status", "start_recording", "stop_recording", "list_routes", "list_meeting_apps", "open_capture":
+        case "status", "start_recording", "stop_recording", "list_routes", "list_meeting_apps", "open_capture", "create_route":
             var request = arguments
             request["op"] = name
-            let response = try MacAgentSocketClient.send(request, timeout: name == "start_recording" ? 90 : 30)
+            let response = try MacAgentSocketClient.send(request, timeout: name == "start_recording" ? 90 : name == "create_route" ? 180 : 30)
             guard response["ok"] as? Bool == true else {
                 throw MacAgentError.failed(response["error"] as? String ?? "Vox.md returned an error.")
             }
