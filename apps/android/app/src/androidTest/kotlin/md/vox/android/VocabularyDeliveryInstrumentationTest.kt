@@ -128,7 +128,7 @@ class VocabularyDeliveryInstrumentationTest {
     /** Stands in for speech recognition: every session completes with [text]. */
     private class RecognizedText(private val text: String) : TranscriptionSource {
         override val states = MutableStateFlow(emptyMap<String, RecordingTranscriptionState>())
-        override fun process(sessionID: String) {
+        override fun process(sessionID: String, forceTranscription: Boolean) {
             states.value += sessionID to RecordingTranscriptionState(sessionID, RecordingTranscriptionPhase.COMPLETED, transcript = text)
         }
         override fun cancel(sessionID: String) = Unit

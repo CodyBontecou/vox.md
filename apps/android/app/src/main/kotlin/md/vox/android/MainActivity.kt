@@ -244,6 +244,7 @@ import md.vox.android.capturedomain.CaptureLocationLabelOutcome
 import md.vox.android.capturedomain.CaptureLocationSnapshot
 import md.vox.android.capturedomain.CURRENT_LOCATION_LABEL_CONSENT_VERSION
 import md.vox.android.capturedomain.CaptureAudioSaveMode
+import md.vox.android.capturedomain.forAudioOnlyDelivery
 import md.vox.android.capturedomain.CaptureAudioEmbedPlacement
 import md.vox.android.capturedomain.CaptureExportFileFormat
 import md.vox.android.capturedomain.CaptureExportFileMode
@@ -516,7 +517,12 @@ internal fun VoxApp(
             processingPolicy,
             appIsIdle = processingPolicy == RecordingProcessingPolicy.WHEN_IDLE && !RecordingStatusRegistry.status.value.isActive,
         )
-        if (canStartForPolicy && shouldStartAutomaticTranscription(recordingStatus, phase, modelManagerState.selectedReadyModel != null)) {
+        if (canStartForPolicy && shouldStartAutomaticTranscription(
+                recordingStatus,
+                phase,
+                modelManagerState.selectedReadyModel != null,
+                transcribes = recordingClient.frozenPreset(sessionID)?.transcriptionEnabled != false,
+            )) {
             transcriptionClient.process(sessionID)
         }
     }
@@ -543,6 +549,7 @@ internal fun VoxApp(
         val now = System.currentTimeMillis()
         transcriptionStates.values.forEach { transcription ->
             val frozenPreset = recordingClient.frozenPreset(transcription.sessionID)
+                ?.let { if (transcription.audioOnly) it.forAudioOnlyDelivery() else it }
             val exportSettings = frozenPreset?.exportSettings
             val configuredExportIsReady = transcription.phase == RecordingTranscriptionPhase.COMPLETED &&
                 exportSettings?.usesCustomExportSettings == true && exportSettings.exportEnabled

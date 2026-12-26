@@ -299,7 +299,8 @@ class VoxInputMethodService : InputMethodService() {
                 transcriptionRequested = true
                 updateVoiceState("Transcribing on device…", listening = true, mode = KeyboardVoiceMode.PROCESSING)
                 val routeName = activeRouteName
-                if (routeName == null) transcription.process(sessionID) else deliverToRoute(sessionID, routeName)
+                if (routeName == null) transcription.process(sessionID, forceTranscription = true)
+                else deliverToRoute(sessionID, routeName)
             }
             RecordingPhase.FAILED, RecordingPhase.INTERRUPTED -> {
                 KeyboardRouteClaims.get(this).release(sessionID)

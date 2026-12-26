@@ -9,6 +9,7 @@ import md.vox.android.capturedomain.CustomVocabularyEntry
 import md.vox.android.capturedomain.CapturePreset
 import md.vox.android.capturedomain.CaptureProcessingMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -127,6 +128,26 @@ class VocabularyTranscriptionClientTest {
         assertEquals(RecordingTranscriptionPhase.COMPLETED, client.states.value.getValue(id).phase)
     }
 
+    @Test fun passesForcedTranscriptionToTheRecognizer() {
+        val client = client()
+        client.process(id)
+        assertFalse(source.forced)
+        client.process(id, forceTranscription = true)
+        assertTrue(source.forced)
+    }
+
+    @Test fun anAudioOnlyRecordingCompletesWithoutATranscript() {
+        val client = client()
+        client.process(id)
+        source.completeAudioOnly(id)
+        val state = client.states.value.getValue(id)
+        assertEquals(RecordingTranscriptionPhase.COMPLETED, state.phase)
+        assertTrue(state.audioOnly)
+        assertNull(state.transcript)
+        assertEquals(0, source.saves)
+        assertTrue(pending.ids.isEmpty())
+    }
+
     @Test fun clearingDuringACorrectionDropsIt() {
         val gate = CompletableDeferred<String?>()
         cleanup = { gate.await() }
@@ -166,7 +187,11 @@ class VocabularyTranscriptionClientTest {
                 cleanedTranscript = cleaned, title = transcript, speakerCount = speakers),
         )
         private fun put(state: RecordingTranscriptionState) { states.value += state.sessionID to state }
-        override fun process(sessionID: String) {
+        var forced = false
+        fun completeAudioOnly(id: String) =
+            put(RecordingTranscriptionState(id, RecordingTranscriptionPhase.COMPLETED, audioOnly = true))
+        override fun process(sessionID: String, forceTranscription: Boolean) {
+            forced = forceTranscription
             if (states.value[sessionID]?.phase?.isTerminal != true) put(RecordingTranscriptionState(sessionID))
         }
         override fun cancel(sessionID: String) = Unit

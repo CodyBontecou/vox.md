@@ -1,0 +1,61 @@
+# The Route editor's "Transcribe Recordings" switch (Android parity for iOS #163): on for a
+# Route that existed before the setting, turning it off explains that recordings keep only the
+# audio, and the choice survives saving and relaunching the app.
+#
+# Contract:
+#  - Setup (debug-only link, see below): the starter Default Route transcribes.
+#  - In the Default Route's Capture step the switch is on and shows no explanation.
+#  - Turned off, the note "Recordings keep only the audio, with no transcript. Keyboard dictation
+#    still transcribes." appears.
+#  - After Done and a relaunch the Route still has it off (the note is shown); turning it on
+#    again hides the note.
+#
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI. Nothing to
+#   finish by hand: no onboarding, no folder picker, no model download.
+#   `launch:` cannot pass Android intent extras, so setup uses the debug-only link
+#   md.vox.android://debug-e2e-seed?scenario=audio-only-route
+#   (app/src/debug/AndroidManifest.xml, DebugE2ESeedActivity). It marks onboarding finished,
+#   points the notes folder at a directory inside the app's container, makes every Route except
+#   "Audio Only" transcribe again, and selects "Audio Only". It is setup, not navigation.
+# Side effects: the app's own debug container gets sample Routes; the run ends with the Default
+#   Route transcribing again.
+# Selectors: ids or fixed text. No coordinate taps.
+version: 2
+requires:
+  platform: android
+steps:
+  - echo: Restart Vox.md; a fresh install shows first-run onboarding, which the seed link replaces
+  - launch: md.vox.android
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=audio-only-route
+  - await: { visible: { id: capture-editor }, timeout: 45000 }
+  - echo: Open Settings, then Routes, then the Default Route's Capture step
+  - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-settings }
+  - tap: { text: Routes }
+  - tap: { id: "capture_preset_route_33333333-3333-4333-8333-333333333333" }
+  - tap: { id: route_step_1 }
+  - await: { visible: { text: Transcribe Recordings }, timeout: 10000 }
+  - echo: A Route that predates the setting transcribes; no explanation is shown
+  - assert: { hidden: { text: "Recordings keep only the audio, with no transcript. Keyboard dictation still transcribes." } }
+  - echo: Turn it off; expect the audio-only explanation
+  - tap: { text: Transcribe Recordings }
+  - await: { visible: { text: "Recordings keep only the audio, with no transcript. Keyboard dictation still transcribes." }, timeout: 5000 }
+  - echo: Back out and save with Done
+  - tap: { text: Back }
+  - tap: { id: capture_preset_editor_done }
+  - echo: Relaunch; the choice must have been saved
+  - launch: md.vox.android
+  - await: { visible: { id: capture-editor }, timeout: 45000 }
+  - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-settings }
+  - tap: { text: Routes }
+  - tap: { id: "capture_preset_route_33333333-3333-4333-8333-333333333333" }
+  - tap: { id: route_step_1 }
+  - await: { visible: { text: "Recordings keep only the audio, with no transcript. Keyboard dictation still transcribes." }, timeout: 10000 }
+  - echo: Turn it back on; the explanation goes away
+  - tap: { text: Transcribe Recordings }
+  - await: { hidden: { text: "Recordings keep only the audio, with no transcript. Keyboard dictation still transcribes." }, timeout: 5000 }
+  - tap: { text: Back }
+  - tap: { id: capture_preset_editor_done }
