@@ -50,7 +50,31 @@ class KeptAudioPumpTest {
     @Test fun recorderThatFailsToStartMeansNoKeptAudioAndIsReleased() {
         val source = FakeSource(failStart = true)
         assertNull(openKeptAudio(1, openSource = { source }, openSink = { FakeSink() }))
-        assertEquals(listOf("start", "release"), source.events)
+        // Tried twice; the source is released after each failed start.
+        assertEquals(listOf("start", "release", "start", "release"), source.events)
+    }
+
+    @Test fun aMicrophoneThatFailsToStartOnceIsRetried() {
+        val failing = FakeSource(failStart = true)
+        val working = FakeSource(mutableListOf(100))
+        val sources = ArrayDeque(listOf<KeptAudioSource>(failing, working))
+        var waits = 0
+        val result = openKeptAudio(1, openSource = { sources.removeFirst() }, openSink = { FakeSink() }, waitBeforeRetry = { waits++ })
+        assertEquals(1, waits)
+        assertEquals(listOf("start", "release"), failing.events)
+        assertEquals(working, result?.source)
+    }
+
+    @Test fun stereoThatFailsToStartFallsBackToMonoWithoutWaiting() {
+        var waits = 0
+        val result = openKeptAudio(
+            2,
+            openSource = { channels -> FakeSource(failStart = channels == 2) },
+            openSink = { FakeSink() },
+            waitBeforeRetry = { waits++ },
+        )
+        assertEquals(1, result?.channelCount)
+        assertEquals(0, waits)
     }
 
     @Test fun microphoneStartsBeforeTheEncoderIsCreated() {

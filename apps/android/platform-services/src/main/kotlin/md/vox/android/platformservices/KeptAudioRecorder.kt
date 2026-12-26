@@ -112,7 +112,11 @@ object KeptAudioRecorder {
 
 /** A 48 kHz [AudioRecord] as a [KeptAudioSource]; null when the device cannot open it. */
 internal class AudioRecordSource private constructor(private val audio: AudioRecord) : KeptAudioSource {
-    override fun start() = audio.startRecording()
+    /** `startRecording` reports a failed start only through the recording state; without this check it looks like a silent microphone. */
+    override fun start() {
+        audio.startRecording()
+        check(audio.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "The 48 kHz microphone did not start" }
+    }
     override fun read(buffer: ByteArray): Int = audio.read(buffer, 0, buffer.size, AudioRecord.READ_BLOCKING)
     override fun stop() { audio.stop() }
     override fun release() = audio.release()

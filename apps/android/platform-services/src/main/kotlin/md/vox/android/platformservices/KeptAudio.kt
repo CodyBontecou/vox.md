@@ -238,9 +238,12 @@ fun openKeptAudio(
     channelCount: Int,
     openSource: (channels: Int) -> KeptAudioSource?,
     openSink: (channels: Int) -> KeptAudioSink?,
+    waitBeforeRetry: () -> Unit = { Thread.sleep(200) },
 ): KeptAudioSetup? {
-    val candidates = if (channelCount >= 2) listOf(2, 1) else listOf(1)
-    for (channels in candidates) {
+    // Opening a second microphone client can fail for a moment while the first one starts, so mono is tried twice.
+    val candidates = if (channelCount >= 2) listOf(2, 1, 1) else listOf(1, 1)
+    for ((attempt, channels) in candidates.withIndex()) {
+        if (attempt > 0 && candidates[attempt - 1] == channels) waitBeforeRetry()
         val source = runCatching { openSource(channels) }.getOrNull() ?: continue
         if (runCatching { source.start() }.isFailure) {
             runCatching { source.release() }
