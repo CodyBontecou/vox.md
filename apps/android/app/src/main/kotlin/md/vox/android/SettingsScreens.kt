@@ -372,7 +372,7 @@ internal fun SettingsScreen(
                 SignalRowDivider()
                 SettingsNavigationRow(
                     title = voxUiText("Scans"),
-                    subtitle = voxUiText("Scans and journal pages are read on device and saved as Markdown, with the original image alongside."),
+                    subtitle = voxUiText("PDF page size, JPEG quality and text recognition"),
                     onClick = openScanner,
                 )
             }
