@@ -45,10 +45,11 @@ steps:
       selector:
         identifier: route_import_add
       timeoutMs: 15000
+  - await: { idle: true }
   - tool: gesture-tap
     args:
       x: 0.5
-      y: 0.5655
+      y: 0.59
   - tool: await-ui-element
     args:
       condition: visible
@@ -101,15 +102,183 @@ steps:
         identifier: route_describe_picker
       timeoutMs: 10000
   - await: { idle: true }
-  - echo: Pick Notes Log
+  - echo: Pick Notes Log from the Route menu
+  # Picker (id route_describe_picker), then its "Notes Log" item.
   - tool: gesture-tap
     args:
-      x: 0.5
-      y: 0.2
-  - await: { idle: true }
+      x: 0.203
+      y: 0.194
   - tool: await-ui-element
     args:
       condition: visible
       selector:
         text: Notes Log
+      timeoutMs: 5000
+  - tool: gesture-tap
+    args:
+      x: 0.378
+      y: 0.45
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_describe_picker
+      expectedText: "Route, Notes Log"
+      textMatch: equals
+      timeoutMs: 5000
+  - await: { idle: true }
+  - echo: Type the instruction and tap Change Route
+  # Text editor (id route_describe_text).
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.381
+  - tool: keyboard
+    args:
+      text: Keep the audio lossless
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_describe_generate
+      timeoutMs: 5000
+  # Change Route (id route_describe_generate).
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.518
+  - echo: The import sheet says the Route exists and shows the audio change
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_import_replace_note
+      timeoutMs: 15000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Lossless
+      timeoutMs: 5000
+  - echo: Placement and path are unchanged
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: "New note, under “## Notes” · Meetings / {year} / {month} / {date}.md · prepend"
+      timeoutMs: 5000
+  - echo: Replace Route; expect the Route updated
+  - await: { idle: true }
+  # Replace Route (id route_import_add).
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.711
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_import_done_message
+      expectedText: Route updated.
+      timeoutMs: 15000
+  - await: { idle: true }
+  # Done (id route_import_done).
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_import_done
+      timeoutMs: 5000
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.357
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_describe
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Done returns to the Routes list. Describe the saved Route again; the sheet reads the saved settings
+  - tool: gesture-tap
+    args:
+      x: 0.659
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_describe_picker
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Pick Notes Log from the Route menu
+  # Picker (id route_describe_picker), then its "Notes Log" item.
+  - tool: gesture-tap
+    args:
+      x: 0.203
+      y: 0.194
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Notes Log
+      timeoutMs: 5000
+  - tool: gesture-tap
+    args:
+      x: 0.378
+      y: 0.45
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_describe_picker
+      expectedText: "Route, Notes Log"
+      textMatch: equals
+      timeoutMs: 5000
+  - await: { idle: true }
+  - echo: Type the instruction and tap Change Route
+  # Text editor (id route_describe_text).
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.381
+  - tool: keyboard
+    args:
+      text: Keep the audio lossless
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_describe_generate
+      timeoutMs: 5000
+  # Change Route (id route_describe_generate).
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.518
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.518
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_import_replace_note
+      timeoutMs: 15000
+  - echo: After Replace the saved Route still has its placement, path and Lossless audio
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: "New note, under “## Notes” · Meetings / {year} / {month} / {date}.md · prepend"
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Lossless
       timeoutMs: 5000
