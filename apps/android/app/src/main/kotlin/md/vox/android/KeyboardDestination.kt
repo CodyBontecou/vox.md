@@ -5,6 +5,8 @@ import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import md.vox.android.capturedomain.CapturePreset
 import md.vox.android.capturedomain.CapturePresetCollection
@@ -30,6 +32,14 @@ internal object KeyboardDestinationStore {
 
     private fun preferences(context: Context) =
         context.getSharedPreferences(VoxInputMethodService.SETTINGS_FILE, Context.MODE_PRIVATE)
+}
+
+/**
+ * Routes picked in the keyboard. An already open Capture screen follows them; otherwise it would
+ * keep showing the Route it loaded while saving to the new one.
+ */
+internal object KeyboardRouteSelections {
+    val changes = MutableSharedFlow<String>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 }
 
 /** One Route in the keyboard's picker row. */
@@ -98,7 +108,9 @@ internal class KeyboardDestinationController(
         collection = collection?.let { if (it.presets.any { preset -> preset.id == id }) it.copy(activePresetID = id) else it }
         render()
         // Fails only when the Route was deleted or disabled meanwhile; the reread shows that.
-        selectionJob = scope.launch { guarded { repository.selectCapturePreset(id) } }
+        selectionJob = scope.launch {
+            if (guarded { repository.selectCapturePreset(id) } != null) KeyboardRouteSelections.changes.emit(id)
+        }
         reload()
     }
 

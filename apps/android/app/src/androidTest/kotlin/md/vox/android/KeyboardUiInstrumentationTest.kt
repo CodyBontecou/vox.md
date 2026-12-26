@@ -40,6 +40,7 @@ import md.vox.android.platformservices.RecordingTranscriptionClient
 import md.vox.android.platformservices.SpeechModelInstallPhase
 import md.vox.android.platformservices.SpeechModelManager
 import md.vox.android.platformservices.SpeechModelSelectionMode
+import md.vox.android.ui.CaptureViewModel
 import md.vox.android.ui.VoxTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -118,6 +119,11 @@ class KeyboardUiInstrumentationTest {
     @Test
     fun routePickerChangesTheRouteAndDeleteLastPhraseStopsAtTheSentence() {
         withRoutes { repository, _, work ->
+            // Capture already open with the old Route, as when the keyboard is used in another app.
+            val capture = compose.runOnUiThread {
+                CaptureViewModel.factory(repository).create(CaptureViewModel::class.java)
+            }
+            compose.waitUntil(10_000) { capture.state.value.presetCollection != null }
             withVoxKeyboard(initialText = "First one. Second one") { field ->
                 clickNode("Send to Inbox")
                 awaitNode("Send to Inbox") { it.isSelected }
@@ -131,6 +137,7 @@ class KeyboardUiInstrumentationTest {
                     assertTrue("the picked Route was not selected", SystemClock.uptimeMillis() < deadline)
                     SystemClock.sleep(50)
                 }
+                compose.waitUntil(5_000) { capture.state.value.presetCollection?.activePresetID == work.id }
 
                 clickNode("Delete last phrase")
                 awaitField(field, "First one.")
