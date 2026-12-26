@@ -22,14 +22,26 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 
 ## [3.0.9] - 2026-12-25
 
+### Added
+- On iPhone, map links and places saved in a note's properties now appear as maps right in the note.
+- On iPhone, PDFs and documents embedded in a note now show as file cards you can tap to preview.
+- On iPhone, tap an image in a note to open it full screen.
+- On Android, the voice keyboard can now send your dictation straight to a Route instead of typing it into the field.
+- On Android, a new Delete last phrase key on the voice keyboard removes text back to the previous sentence.
+- On Android, you can now switch transcription models right from the voice keyboard.
+- On Android, Custom Vocabulary lets you teach Vox.md the right spelling of names and words that transcription gets wrong.
+- On Android, you can now choose the page size and image quality of document scans, and turn text recognition on or off.
+
 ### Changed
 - The "Destination Not Configured" banner is now easier to read at the largest text sizes.
+- On iPhone, Vox.md now double-checks that a Route you just imported is selected when the import screen closes.
 
 ### Fixed
 - Switching Routes no longer risks losing words that haven't been saved yet: your note stays open and Vox.md lets you know.
 - Image captions that are just a number, like 300, now show up as captions in Obsidian instead of resizing the image.
 - Images with a square bracket in their caption are now recognized properly in your notes.
 - Vault setup now keeps showing your folder's details when its saved link is out of date but the folder still opens.
+- On iPhone, the Hide Keyboard button now stays in view while you scroll through your Routes.
 
 ## [3.0.8] - 2026-12-23
 
