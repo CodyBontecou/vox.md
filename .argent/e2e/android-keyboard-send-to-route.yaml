@@ -1,0 +1,65 @@
+# The Android voice keyboard can send a dictation to a Route (#580): a "Type here" /
+# "Send to <Route>" switch, a second tap on the Route segment opens the Route picker, and
+# Settings › Everywhere › Keyboard lists the pinned Routes.
+#
+# Contract (Inbox and Meeting Notes pinned, Journal enabled but not pinned, Inbox current):
+#  - The keyboard starts on "Type here" and offers "Send to Inbox".
+#  - The first tap on the Route segment selects it and opens nothing.
+#  - The second tap lists the pinned Routes only (no Journal).
+#  - Picking Meeting Notes closes the picker, and the segment reads "Send to Meeting Notes".
+#  - Reopening the keyboard keeps that Route and destination: one tap opens the picker.
+#  - Settings › Everywhere › Keyboard reads "Inbox · Meeting Notes".
+#
+# Recording and delivery are covered with the real input method in KeyboardUiInstrumentationTest
+# (an e2e test cannot enable a system input method, and the emulator's microphone is silent).
+#
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI. Nothing to
+#   finish by hand. The debug-only story keyboard-live-destination hosts the production
+#   VoxKeyboardPanel and KeyboardDestinationController on the app's own Routes.
+#   Setup uses the debug-only link md.vox.android://debug-e2e-seed?scenario=keyboard-routes.
+# Side effects: replaces the app's Routes and its folder with sample ones in the debug container.
+# Selectors: content descriptions, ids and fixed text. No coordinate taps.
+version: 2
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: "Setup, not navigation: seed the sample Routes"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=keyboard-routes
+  - await: { visible: { id: capture-editor }, timeout: 45000 }
+  - echo: "Setup, not navigation: show the live keyboard story"
+  - tool: open-url
+    args:
+      url: md.vox.android://story?name=keyboard-live-destination&dark=false
+  - await: { visible: { text: Send to Inbox }, timeout: 20000 }
+  - assert: { visible: { text: Type here } }
+  - assert: { visible: { text: Delete last phrase } }
+  - echo: The first tap selects the Route, the second opens the picker
+  - tap: { text: Send to Inbox }
+  - assert: { hidden: { text: Meeting Notes } }
+  - tap: { text: Send to Inbox }
+  - await: { visible: { text: Meeting Notes }, timeout: 5000 }
+  - assert: { hidden: { text: Journal } }
+  - echo: Picking a Route closes the picker and renames the segment
+  - tap: { text: Meeting Notes }
+  - await: { visible: { text: Send to Meeting Notes }, timeout: 5000 }
+  - await: { hidden: { text: Inbox }, timeout: 5000 }
+  - echo: The choice survives reopening the keyboard
+  - launch: md.vox.android
+  - tool: open-url
+    args:
+      url: md.vox.android://story?name=keyboard-live-destination&dark=false
+  - await: { visible: { text: Send to Meeting Notes }, timeout: 20000 }
+  - tap: { text: Send to Meeting Notes }
+  - await: { visible: { text: Inbox }, timeout: 5000 }
+  - echo: Settings › Everywhere › Keyboard lists the pinned Routes
+  - launch: md.vox.android
+  - await: { visible: { id: capture-editor }, timeout: 45000 }
+  - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 5000 }
+  - tap: { id: capture-settings }
+  - await: { visible: { id: settings-unlimited }, timeout: 10000 }
+  - scroll-to: { target: { id: settings_keyboard_routes } }
+  - await: { text: { in: { id: settings_keyboard_routes }, contains: Inbox · Meeting Notes }, timeout: 5000 }
