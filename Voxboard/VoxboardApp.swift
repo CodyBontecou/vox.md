@@ -226,10 +226,11 @@ struct VoxboardApp: App {
         .voxboardReleaseNotesSheet {
             defersCaptureInputFocusForReleaseNotes = false
         }
-        .sheet(item: $routeImport) { request in
+        .sheet(item: $routeImport, onDismiss: {
+            Task { await quickCaptureViewModel.handleImportSheetDismissed() }
+        }) { request in
             RouteImportSheet(request: request) { presetID in
-                await quickCaptureViewModel.refreshLibrary()
-                quickCaptureViewModel.selectVox(presetID)
+                await quickCaptureViewModel.selectImportedRoute(presetID)
             }
         }
         .alert("Route Link Can't Be Opened", isPresented: Binding(
