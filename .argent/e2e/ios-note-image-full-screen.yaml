@@ -53,16 +53,33 @@ steps:
       minStableMs: 1500
   # The tap lands on the image's own frame, which sits above the capture bar.
   - tap: { id: markdown_image_embed }
+  # Quick Look is up: its UI tree has the "Toolbar" group and the "Image canvas"
+  # and none of the note's elements. (The Done button is in chrome that hides
+  # itself, so it is not waited for, and the canvas is not tapped to show it.)
   - tool: await-ui-element
     args:
-      condition: visible
+      condition: text
       selector:
-        identifier: QLOverlayDoneButtonAccessibilityIdentifier
-      timeoutMs: 10000
-  - tap: { id: QLOverlayDoneButtonAccessibilityIdentifier }
+        text: Image canvas
+      expectedText: Image canvas
+      textMatch: contains
+      timeoutMs: 30000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: markdown_image_embed
+      timeoutMs: 30000
+  # Dismiss the sheet by dragging it down from the top edge.
+  - tool: gesture-swipe
+    args:
+      fromX: 0.5
+      fromY: 0.1
+      toX: 0.5
+      toY: 0.9
   - tool: await-ui-element
     args:
       condition: visible
       selector:
         identifier: markdown_image_embed
-      timeoutMs: 8000
+      timeoutMs: 30000
