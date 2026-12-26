@@ -99,6 +99,14 @@ enum AdaptiveDebugSeed {
             await seedNoteWithRecording(viewModel: viewModel)
             return
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteImage") {
+            await seedNoteWithImage(viewModel: viewModel)
+            return
+        }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteMaps") {
+            await seedNoteWithMaps(viewModel: viewModel)
+            return
+        }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedSpokenNote") {
             await seedNoteWithRecording(viewModel: viewModel, spoken: true)
             return
@@ -425,6 +433,115 @@ enum AdaptiveDebugSeed {
             ))
         } catch {
             print("[AdaptiveDebugSeed] note recording: \(error)")
+        }
+    }
+
+    /// DEBUG only. `-VoxDebugSeedNoteImage` (#569): writes "Image memo.md" to
+    /// the demo vault with a picture embedded right under its title (so it sits
+    /// above the capture bar), and opens it.
+    static func seedNoteWithImage(viewModel: QuickCaptureViewModel) async {
+        // On a relaunch the routes can still be loading when the seed runs:
+        // wait for the Route and its destination instead of giving up.
+        for _ in 0..<20 where viewModel.selectedDestination == nil {
+            viewModel.refreshVoxProfiles()
+            await viewModel.refreshLibrary()
+            if let route = viewModel.voxProfiles.first(where: { $0.name == StarterRoute.meetingNotes.name }) {
+                _ = viewModel.selectVox(route.id)
+            }
+            if viewModel.selectedDestination == nil { try? await Task.sleep(for: .milliseconds(500)) }
+        }
+        guard let destination = viewModel.selectedDestination else {
+            print("[AdaptiveDebugSeed] note image: no destination")
+            return
+        }
+        if viewModel.liveNote != nil {
+            await viewModel.startNewNote()
+            viewModel.lastClosedNote = nil
+        }
+        do {
+            let documents = try FileManager.default.url(
+                for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+            )
+            let folder = documents.appendingPathComponent("Vox Notes", isDirectory: true)
+            let attachments = folder.appendingPathComponent("attachments", isDirectory: true)
+            try FileManager.default.createDirectory(at: attachments, withIntermediateDirectories: true)
+            let size = CGSize(width: 800, height: 500)
+            let png = UIGraphicsImageRenderer(size: size).pngData { context in
+                UIColor.systemTeal.setFill()
+                context.fill(CGRect(origin: .zero, size: size))
+                UIColor.white.setFill()
+                context.fill(CGRect(x: 100, y: 100, width: 600, height: 300))
+            }
+            try png.write(to: attachments.appendingPathComponent("Image memo.png"))
+            try "# Image memo\n\n![[Image memo.png]]\n\nA picture to open full screen.\n"
+                .write(to: folder.appendingPathComponent("Image memo.md"), atomically: true, encoding: .utf8)
+            await viewModel.openLiveNote(binding: LiveNoteBinding(
+                destinationID: destination.id,
+                relativePath: "Image memo.md",
+                savedVersion: VaultNoteVersion(sha256: ""),
+                entryRequestID: nil,
+                presetID: viewModel.draft.voxID
+            ))
+        } catch {
+            print("[AdaptiveDebugSeed] note image: \(error)")
+        }
+    }
+
+    /// DEBUG only. `-VoxDebugSeedNoteMaps` (#567): writes "Map memo.md" to the
+    /// demo vault with two places in its frontmatter (a `coordinates` pair and
+    /// a `latitude`/`longitude` pair) and a map link line (as Insert Location
+    /// writes it) under it, and opens it. Add `-VoxDebugMapsOffline` to skip
+    /// the map image, as with no network.
+    static func seedNoteWithMaps(viewModel: QuickCaptureViewModel) async {
+        // On a relaunch the routes can still be loading when the seed runs:
+        // wait for the Route and its destination instead of giving up.
+        for _ in 0..<20 where viewModel.selectedDestination == nil {
+            viewModel.refreshVoxProfiles()
+            await viewModel.refreshLibrary()
+            if let route = viewModel.voxProfiles.first(where: { $0.name == StarterRoute.meetingNotes.name }) {
+                _ = viewModel.selectVox(route.id)
+            }
+            if viewModel.selectedDestination == nil { try? await Task.sleep(for: .milliseconds(500)) }
+        }
+        guard let destination = viewModel.selectedDestination else {
+            print("[AdaptiveDebugSeed] note maps: no destination")
+            return
+        }
+        if viewModel.liveNote != nil {
+            await viewModel.startNewNote()
+            viewModel.lastClosedNote = nil
+        }
+        do {
+            let documents = try FileManager.default.url(
+                for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+            )
+            let folder = documents.appendingPathComponent("Vox Notes", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let note = """
+                ---
+                title: Map memo
+                locations:
+                  - id: "e2e00000-0000-4000-8000-000000000001"
+                    place: Civic Center
+                    coordinates: "37.779300, -122.419200"
+                  - id: "e2e00000-0000-4000-8000-000000000002"
+                    latitude: 37.7955
+                    longitude: -122.3937
+                    city: Ferry Building
+                ---
+
+                [Ferry Building](https://www.google.com/maps?q=37.7955,-122.3937)
+                """
+            try note.write(to: folder.appendingPathComponent("Map memo.md"), atomically: true, encoding: .utf8)
+            await viewModel.openLiveNote(binding: LiveNoteBinding(
+                destinationID: destination.id,
+                relativePath: "Map memo.md",
+                savedVersion: VaultNoteVersion(sha256: ""),
+                entryRequestID: nil,
+                presetID: viewModel.draft.voxID
+            ))
+        } catch {
+            print("[AdaptiveDebugSeed] note maps: \(error)")
         }
     }
 
