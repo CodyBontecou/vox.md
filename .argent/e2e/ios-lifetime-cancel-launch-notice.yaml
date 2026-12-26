@@ -108,20 +108,15 @@ steps:
         text: Your subscription is still renewing
       timeoutMs: 20000
   - tap: { text: Cancel subscription }
-  # Apple's manage-subscriptions sheet is system UI that covers the app, or closes at once on a
-  # simulator without an account. Give it time, tap where its close button
-  # (`right_bar_button_item`) sits, twice (harmless when the sheet is already gone), then the
-  # app's sticky `lifetimeCancel.sheetRequested` marker proves the app asked for it.
-  - wait: 4000
-  - tap: { x: 0.905, y: 0.114 }
-  - wait: 2000
-  - tap: { x: 0.905, y: 0.114 }
+  # The fixture has no Apple Account, so the app does not present Apple's sheet in this run
+  # (it would hide the app from the test); the sticky `lifetimeCancel.sheetRequested` marker
+  # proves the app asked for it. The real sheet needs a device with a subscription.
   - tool: await-ui-element
     args:
       condition: visible
       selector:
         identifier: lifetimeCancel.sheetRequested
-      timeoutMs: 10000
+      timeoutMs: 30000
   - echo: Launch 4. Expect no notice
   - launch:
       native: bontecou.Voxboard

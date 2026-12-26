@@ -10,6 +10,16 @@ private struct LifetimeCancelPrompt: ViewModifier {
     @State private var showsCancelSheet = false
     @State private var cancelSheetWasRequested = false
 
+    private func presentCancelSheet() {
+        cancelSheetWasRequested = true
+        #if DEBUG
+        // e2e: the store fixture has no Apple Account, so Apple's sheet would stay up (or close
+        // at once) and hide the app from the test. The marker above records the request instead.
+        if storeManager.usesDebugFixture { return }
+        #endif
+        showsCancelSheet = true
+    }
+
     func body(content: Content) -> some View {
         content
             .manageSubscriptionsSheet(isPresented: $showsCancelSheet)
@@ -27,7 +37,7 @@ private struct LifetimeCancelPrompt: ViewModifier {
             .onChange(of: storeManager.requestsSubscriptionCancelFlow) { _, requested in
                 guard requested else { return }
                 storeManager.requestsSubscriptionCancelFlow = false
-                showsCancelSheet = true
+                presentCancelSheet()
             }
             .onChange(of: showsCancelSheet) { _, isPresented in
                 if isPresented { cancelSheetWasRequested = true }
@@ -42,7 +52,7 @@ private struct LifetimeCancelPrompt: ViewModifier {
             ) {
                 Button("Cancel subscription") {
                     storeManager.dismissLifetimeCancelNotice()
-                    showsCancelSheet = true
+                    presentCancelSheet()
                 }
                 Button("Not now", role: .cancel) { storeManager.dismissLifetimeCancelNotice() }
             } message: {

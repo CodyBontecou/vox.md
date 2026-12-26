@@ -49,6 +49,10 @@ final class StoreManager {
     var requestsSubscriptionCancelFlow = false
     /// Sticky for the session: the cancel flow was requested. DEBUG e2e markers read it.
     private(set) var cancelFlowWasRequested = false
+    #if DEBUG
+    /// The DEBUG e2e fixture replaces the App Store, so there is no account for Apple's sheet.
+    var usesDebugFixture: Bool { Self.debugFixture != nil }
+    #endif
     /// The one-time launch notice for a Lifetime owner with a renewing subscription.
     var showsLifetimeCancelNotice = false
     @ObservationIgnored var lifetimeCancelNoticeStore = LifetimeCancelNoticeStore()
