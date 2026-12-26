@@ -7,6 +7,11 @@
 #   the scanner choices, as on a fresh install. The relaunch after it matters because the running
 #   app caches them.
 # Side effects: replaces the debug app's notes folder with that empty one; leaves the scanner on A4, 75%, Recognize Text off in the debug app.
+# Gboard: on an emulator it can cover Capture with its own "Try out your stylus" sheet at any of
+#   the launches. The sheet belongs to the keyboard's window, which when:/await: ignore, so its text
+#   can't be the guard. Capture always shows either Hide keyboard or Settings; when the screen has
+#   settled and neither is there, the sheet is up and its Cancel button closes it. The text field
+#   each launch waits for is the composer's or the sheet's own.
 # Selectors: ids and fixed text. No coordinate taps.
 version: 3
 requires:
@@ -18,11 +23,26 @@ steps:
     args:
       url: md.vox.android://debug-e2e-seed?scenario=scanner-settings-unset
   - tool: await-ui-element
+    args: { condition: exists, selector: { role: TextField }, timeoutMs: 45000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+  - tool: await-ui-element
     args: { condition: exists, selector: { identifier: capture-speak }, timeoutMs: 45000 }
   - launch: md.vox.android
   - tool: await-ui-element
+    args: { condition: exists, selector: { role: TextField }, timeoutMs: 45000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+  - tool: await-ui-element
     args: { condition: exists, selector: { identifier: capture-speak }, timeoutMs: 45000 }
-  - await: { idle: true, timeout: 20000 }
   # Capture opens with the keyboard up, which covers Speak and replaces the Settings button, so
   # the waits above only need Speak to exist.
   - when: { visible: { id: capture-hide-keyboard } }
@@ -50,8 +70,15 @@ steps:
   - echo: Kill and relaunch the app; the choices are kept
   - launch: md.vox.android
   - tool: await-ui-element
+    args: { condition: exists, selector: { role: TextField }, timeoutMs: 45000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+  - tool: await-ui-element
     args: { condition: exists, selector: { identifier: capture-speak }, timeoutMs: 45000 }
-  - await: { idle: true, timeout: 20000 }
   - when: { visible: { id: capture-hide-keyboard } }
     steps:
       - tap: { id: capture-hide-keyboard }
