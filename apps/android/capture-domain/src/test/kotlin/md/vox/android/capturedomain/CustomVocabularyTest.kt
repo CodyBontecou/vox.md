@@ -121,4 +121,12 @@ class CustomVocabularyTest {
             parsed.map { it.variants },
         )
     }
+
+    @Test fun importDecodesUtf8AndFallsBackToLatin1() {
+        val text = "Café,caffay\nMüller,miller"
+        for (charset in listOf(Charsets.UTF_8, Charsets.ISO_8859_1)) {
+            val parsed = CustomVocabulary.parse(CustomVocabulary.decode(text.toByteArray(charset)))
+            assertEquals(charset.name(), listOf("Café", "Müller"), parsed.map { it.term })
+        }
+    }
 }

@@ -1,5 +1,7 @@
 package md.vox.android.capturedomain
 
+import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
 import java.util.Locale
 import java.util.UUID
 import java.util.regex.Pattern
@@ -125,6 +127,13 @@ data class CustomVocabulary(val entries: List<CustomVocabularyEntry> = emptyList
         // Swift `CharacterSet.whitespaces`: spaces and tabs, not newlines.
         private fun isInlineSpace(c: Char): Boolean = c == '\t' || Character.getType(c) == Character.SPACE_SEPARATOR.toInt()
         private fun String.trimInline(): String = trim(::isInlineSpace)
+
+        /** Text of an imported file: UTF-8, or Latin-1 when the bytes are not valid UTF-8, as on iOS. */
+        fun decode(bytes: ByteArray): String = try {
+            Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
+        } catch (_: CharacterCodingException) {
+            bytes.toString(Charsets.ISO_8859_1)
+        }
 
         /**
          * Parses an exported CSV or a hand-written plain text list. Each line is

@@ -7,7 +7,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -27,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -52,9 +50,10 @@ internal fun VocabularySettingsScreen(navigateBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val c = Signal.colors
     var vocabulary by remember { mutableStateOf(CustomVocabularyStore.load(context)) }
-    var editing by remember { mutableStateOf<CustomVocabularyEntry?>(null) }
+    // The ID, not the entry, so a recreated activity restores the word being edited.
+    var editingID by rememberSaveable { mutableStateOf<String?>(null) }
     var showsEditor by rememberSaveable { mutableStateOf(false) }
-    var message by remember { mutableStateOf<VoxUiText?>(null) }
+    var message by rememberSaveable { mutableStateOf<VoxUiText?>(null) }
 
     fun update(next: CustomVocabulary) {
         vocabulary = next
@@ -86,7 +85,7 @@ internal fun VocabularySettingsScreen(navigateBack: () -> Unit) {
                     context.contentResolver.openOutputStream(uri, "w")?.use { it.write(csv.toByteArray(Charsets.UTF_8)) } != null
                 }.getOrDefault(false)
             }
-            message = if (written) voxUiText("Vocabulary exported") else voxUiText("That file could not be read.")
+            message = if (written) voxUiText("Vocabulary exported") else voxUiText("The export could not be written.")
         }
     }
 
@@ -112,7 +111,7 @@ internal fun VocabularySettingsScreen(navigateBack: () -> Unit) {
                 )
             }
             SettingsActionRow(voxUiText("Add Word"), Modifier.testTag("vocabulary_add")) {
-                editing = null
+                editingID = null
                 showsEditor = true
             }
             SignalRowDivider()
@@ -130,7 +129,7 @@ internal fun VocabularySettingsScreen(navigateBack: () -> Unit) {
                         .fillMaxWidth()
                         .heightIn(min = 56.dp)
                         .clickable {
-                            editing = entry
+                            editingID = entry.id
                             showsEditor = true
                         }
                         .padding(horizontal = 4.dp, vertical = 10.dp),
@@ -156,21 +155,16 @@ internal fun VocabularySettingsScreen(navigateBack: () -> Unit) {
     }
 
     if (showsEditor) {
+        val editing = vocabulary.entries.firstOrNull { it.id == editingID }
         VocabularyEntryDialog(
             entry = editing,
             onDismiss = { showsEditor = false },
-            onSave = { term, variants ->
+            onSave = { saved ->
                 showsEditor = false
-                val trimmed = term.trim()
-                if (trimmed.isEmpty()) return@VocabularyEntryDialog
-                val current = editing
-                val parsedVariants = variants.split(',', '\n')
-                if (current == null) {
-                    update(vocabulary.merge(listOf(CustomVocabularyEntry(term = trimmed, variants = parsedVariants))).vocabulary)
-                } else {
-                    val replaced = current.copy(term = trimmed, variants = CustomVocabularyEntry(term = trimmed, variants = parsedVariants).normalizedVariants)
-                    update(CustomVocabulary(vocabulary.entries.map { if (it.id == current.id) replaced else it }))
-                }
+                update(
+                    if (editing == null) vocabulary.merge(listOf(saved)).vocabulary
+                    else CustomVocabulary(vocabulary.entries.map { if (it.id == saved.id) saved else it }),
+                )
             },
             onDelete = editing?.let { current ->
                 {
@@ -193,17 +187,18 @@ internal fun VocabularySettingsScreen(navigateBack: () -> Unit) {
 private fun VocabularyEntryDialog(
     entry: CustomVocabularyEntry?,
     onDismiss: () -> Unit,
-    onSave: (term: String, variants: String) -> Unit,
+    onSave: (CustomVocabularyEntry) -> Unit,
     onDelete: (() -> Unit)?,
 ) {
     var term by rememberSaveable(entry?.id) { mutableStateOf(entry?.term.orEmpty()) }
     var variants by rememberSaveable(entry?.id) { mutableStateOf(entry?.normalizedVariants?.joinToString(", ").orEmpty()) }
+    val usableVariants = CustomVocabularyEntry(term = term, variants = variants.split(',', '\n')).normalizedVariants
     AlertDialog(
         modifier = Modifier.semantics { testTagsAsResourceId = true },
         onDismissRequest = onDismiss,
         title = { Text(voxString(if (entry == null) "Add Word" else "Edit Word")) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = term,
                     onValueChange = { term = it },
@@ -220,22 +215,30 @@ private fun VocabularyEntryDialog(
                     supportingText = { Text(voxString("Separate spellings with commas. Matching ignores capitalization and only replaces whole words.")) },
                     modifier = Modifier.fillMaxWidth().testTag("vocabulary_variants"),
                 )
-                if (onDelete != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = onDelete) { Text(voxString("Delete Word"), color = MaterialTheme.colorScheme.error) }
-                    }
-                }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(term, variants) }, enabled = term.isNotBlank()) { Text(voxString("Save")) }
+            // As on iOS, a word needs at least one spelling that can be replaced.
+            TextButton(
+                onClick = {
+                    val saved = entry ?: CustomVocabularyEntry(term = "", variants = emptyList())
+                    onSave(saved.copy(term = term.trim(), variants = usableVariants))
+                },
+                enabled = term.isNotBlank() && usableVariants.isNotEmpty(),
+            ) { Text(voxString("Save")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(voxString("Cancel")) } },
+        dismissButton = {
+            // With the buttons, not the fields, so a short landscape dialog still shows it.
+            if (onDelete != null) {
+                TextButton(onClick = onDelete) { Text(voxString("Delete Word"), color = MaterialTheme.colorScheme.error) }
+            }
+            TextButton(onClick = onDismiss) { Text(voxString("Cancel")) }
+        },
     )
 }
 
 private fun readVocabularyText(context: Context, uri: Uri): String? = runCatching {
-    context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+    context.contentResolver.openInputStream(uri)?.use { CustomVocabulary.decode(it.readBytes()) }
 }.getOrNull()
 
 private fun importSummary(summary: md.vox.android.capturedomain.CustomVocabularyMergeSummary): VoxUiText {
