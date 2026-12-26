@@ -142,7 +142,12 @@ public enum RouteDraftIntent {
         let stem = (file as NSString).deletingPathExtension
         let mentionsTitle = containsAny(text, ["title"])
         let found = distinctTokens(in: stem)
-        let literal = strip(stem)
+        var literal = strip(stem)
+        if d.noteKind == .rollingNote {
+            // "daily" or "weekly" in the name repeats what {period} already does.
+            let periodWords: Set<String> = ["daily", "weekly", "monthly", "quarterly", "yearly", "period", "day", "week", "month", "quarter", "year"]
+            literal = literal.split(separator: " ").filter { !periodWords.contains($0.lowercased()) }.joined(separator: " ")
+        }
         let prefix = folder.isEmpty ? "" : folder + "/"
         switch d.noteKind {
         case .rollingNote:

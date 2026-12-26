@@ -310,6 +310,11 @@ final class RouteDraftTests: XCTestCase {
             RouteDraftDelivery(name: "J", noteKind: .rollingNote, notePath: "Journal/{date} {period}.md")
         )
         XCTAssertEqual(r.delivery.notePath, "Journal/{period}.md")
+        let named = refine(
+            "one note per day in Journal",
+            RouteDraftDelivery(name: "J", noteKind: .rollingNote, notePath: "Journal/daily {period}.md")
+        )
+        XCTAssertEqual(named.delivery.notePath, "Journal/{period}.md")
         let weekly = refine(
             "weekly notes in Journal",
             RouteDraftDelivery(name: "J", noteKind: .rollingNote, notePath: "Journal/{weekly}.md", rollingPeriod: .weekly)
