@@ -88,7 +88,20 @@ final class QuickCaptureViewModel {
     /// Describes photos and sketches embedded into the open note, one batch
     /// after another, after the embed has already autosaved.
     @ObservationIgnored private(set) var liveNoteImageDescriptionTask: Task<Void, Never>?
-    @ObservationIgnored private var autoFirstSaveTask: Task<Void, Never>?
+    @ObservationIgnored private var autoFirstSaveTask: Task<Void, Never>? {
+        didSet {
+            if autoFirstSaveTask == nil, newNoteSaveDeadline != nil { newNoteSaveDeadline = nil }
+        }
+    }
+    /// The pause the writer chose before a new note's first save (#605); nil
+    /// lets the app pick it. Read each time the save is scheduled.
+    @ObservationIgnored var chosenNewNoteSaveDelay: @MainActor () -> Duration? = {
+        NewNoteSaveDelay.load().duration
+    }
+    /// When the waiting new note saves by itself, for the countdown in the
+    /// Save button. Only set for a chosen delay: the automatic pause is too
+    /// short to read.
+    private(set) var newNoteSaveDeadline: Date?
     /// Live preview embeds: the open note's vault, kept in security scope
     /// while the note is open, and resolved embed files by target.
     @ObservationIgnored private var embedScopedRoot: (destinationID: UUID, url: URL)?
@@ -524,6 +537,7 @@ final class QuickCaptureViewModel {
             draft.preserveCaptureStart(from: persistedDraft)
             historyRecords = (try? await historyStore?.list()) ?? []
             errorMessage = nil
+            dropBindingWithoutItsDraft()
             if liveNotesEnabled {
                 await restoreLiveNoteIfNeeded()
             } else if liveNotesSupported {
@@ -745,6 +759,15 @@ final class QuickCaptureViewModel {
             errorMessage = QuickCaptureViewModelError.captureRouteBusy.localizedDescription
             return false
         }
+        // Closing the note below can't wait for its save, so a switch with
+        // words not yet in the file (still saving, or a save that can't go
+        // through: vault unreachable, conflict, file missing) waits, like
+        // New note. Nothing is lost: the note stays open with its words.
+        if let session = liveNote, session.hasUnsavedChanges {
+            session.showDismissedProblem()
+            errorMessage = QuickCaptureViewModelError.openNoteNotSaved.localizedDescription
+            return false
+        }
         voxProfiles = profiles
         // The open Live Note belongs to the previous preset: close it and
         // start a blank note in the new one.
@@ -753,6 +776,30 @@ final class QuickCaptureViewModel {
         CapturePresetProfileStore.selectCaptureProfile(id: id, defaults: defaults)
         scheduleDraftSave()
         return true
+    }
+
+    /// The Route the last import sheet saved, until the sheet closes.
+    private(set) var pendingImportedRouteID: String?
+
+    /// Called when the import sheet saves a Route: reloads the library so the
+    /// Route is listed, selects it, and remembers it for `handleImportSheetDismissed`.
+    /// A blocked selection (a recording or send in progress) leaves the Route
+    /// alone and `selectVox` shows the "busy" message.
+    @discardableResult
+    func selectImportedRoute(_ id: String) async -> Bool {
+        pendingImportedRouteID = id
+        await refreshLibrary()
+        return selectVox(id)
+    }
+
+    /// Called when the import sheet closes. The composer may have moved off the
+    /// imported Route while the sheet was up, so select it again. Runs once per
+    /// import; a cancelled import has nothing pending and changes nothing.
+    func handleImportSheetDismissed() async {
+        guard let id = pendingImportedRouteID else { return }
+        pendingImportedRouteID = nil
+        await refreshLibrary()
+        selectVox(id)
     }
 
     func selectDestination(_ id: UUID) {
@@ -3526,7 +3573,7 @@ extension QuickCaptureViewModel {
             // recording removes them again on the next save.
             liveNote.textDidChange(draft.text)
         } else {
-            scheduleAutoFirstSave()
+            scheduleAutoFirstSave(countdown: chosenNewNoteSaveDelay())
         }
     }
 
@@ -3557,7 +3604,8 @@ extension QuickCaptureViewModel {
     func scheduleAttachmentFirstSave() {
         guard liveNote == nil else { return }
         scheduleAutoFirstSave(
-            after: Self.attachmentFirstSaveDelay(processesWithAI: selectedRouteProcessesWithAI)
+            after: Self.attachmentFirstSaveDelay(processesWithAI: selectedRouteProcessesWithAI),
+            countdown: chosenNewNoteSaveDelay()
         )
     }
 
@@ -3577,7 +3625,11 @@ extension QuickCaptureViewModel {
         await performAutoFirstSave()
     }
 
-    func scheduleAutoFirstSave(after explicitDelay: Duration? = nil) {
+    /// - Parameters:
+    ///   - explicitDelay: replaces the automatic pause.
+    ///   - countdown: the writer's chosen delay; wins over both and shows its
+    ///     remaining seconds in the Save button.
+    func scheduleAutoFirstSave(after explicitDelay: Duration? = nil, countdown: Duration? = nil) {
         autoFirstSaveTask?.cancel()
         autoFirstSaveTask = nil
         // A Remote-only Route has no note to keep editing; it sends only on
@@ -3587,7 +3639,8 @@ extension QuickCaptureViewModel {
             liveNoteFirstSaveBlocked = false
             return
         }
-        let delay = explicitDelay ?? firstSaveDelay
+        let delay = countdown ?? explicitDelay ?? firstSaveDelay
+        newNoteSaveDeadline = countdown.map { Date(timeIntervalSinceNow: $0 / .seconds(1)) }
         autoFirstSaveTask = Task { [weak self] in
             try? await Task.sleep(for: delay)
             guard !Task.isCancelled, let self else { return }
@@ -3715,6 +3768,16 @@ extension QuickCaptureViewModel {
             recordedTranscriptCaretOffset = runningPreview?.caretOffset ?? insertion
         }
         next.text = editorText
+        let binding = LiveNoteBinding(
+            destinationID: destinationID,
+            relativePath: relativePath,
+            savedVersion: snapshot?.version ?? VaultNoteVersion(text: fileText),
+            entryRequestID: receipt.requestID,
+            presetID: presetID,
+            draftID: next.id
+        )
+        // Before the draft reaches the disk (see `draftID`).
+        liveNoteBindingStore?.save(binding)
         draft = next
         // The successor is in place; waiting saves now write it.
         finishDraftReplacement()
@@ -3735,16 +3798,7 @@ extension QuickCaptureViewModel {
             return true
         }()
         liveNoteHighlightedEntry = appendsIntoSharedFile && !entry.isEmpty && whole.count > entry.count + 8 ? entry : nil
-        attachLiveNote(
-            binding: LiveNoteBinding(
-                destinationID: destinationID,
-                relativePath: relativePath,
-                savedVersion: snapshot?.version ?? VaultNoteVersion(text: fileText),
-                entryRequestID: receipt.requestID,
-                presetID: presetID
-            ),
-            text: editorText
-        )
+        attachLiveNote(binding: binding, text: editorText)
     }
 
     /// What the writer added while the first save ran, from the draft as
@@ -3836,6 +3890,8 @@ extension QuickCaptureViewModel {
     }
 
     private func attachLiveNote(binding: LiveNoteBinding, text: String) {
+        var binding = binding
+        binding.draftID = draft.id
         let session = LiveNoteSession(binding: binding, text: text) { [weak self] destinationID in
             self?.vaultRootURL(destinationID: destinationID)
         }
@@ -3853,6 +3909,16 @@ extension QuickCaptureViewModel {
         liveNoteFirstSaveBlocked = false
         liveNote = session
         session.saveIfNeeded()
+    }
+
+    /// The binding belongs to a draft that never reached the disk: the app
+    /// was killed while the first save swapped the draft for the whole file.
+    /// The note is safely in the vault; attaching its file to the blank draft
+    /// found instead would empty it.
+    private func dropBindingWithoutItsDraft() {
+        guard liveNote == nil, let binding = liveNoteBindingStore?.load(),
+              let draftID = binding.draftID, draftID != draft.id else { return }
+        liveNoteBindingStore?.save(nil)
     }
 
     /// Reattaches the file the composer was editing before a relaunch.
@@ -4008,7 +4074,10 @@ extension QuickCaptureViewModel {
               session.binding.savedVersion == VaultNoteVersion(text: pendingTakesLeavingClosingNote().text) else {
             // Words still missing from the file, or another note took its
             // place: keep the editor's text, live words included.
-            if liveNote === session { session.textDidChange(draft.text) }
+            if liveNote === session {
+                session.textDidChange(draft.text)
+                session.showDismissedProblem()
+            }
             return
         }
         routePendingTakes(toClosingNote: session.binding)
@@ -4307,18 +4376,42 @@ extension QuickCaptureViewModel {
         }
         var next = CaptureDraft(voxID: binding.presetID ?? draft.voxID, destinationSelectionMode: .inherited)
         next.text = snapshot.text
+        // Before the draft reaches the disk (see `draftID`).
+        opened.draftID = next.id
+        liveNoteBindingStore?.save(opened)
         draft = next
         try? await persistDurableDraft()
         attachLiveNote(binding: opened, text: snapshot.text)
     }
 
     func liveNoteSceneDidEnterBackground() async {
-        await liveNote?.flush()
+        // A first save already writing finishes before iOS suspends the app.
+        while isSubmitting, isAutoFirstSaveInFlight, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        if let liveNote {
+            await liveNote.flush()
+            return
+        }
+        // Leaving the app saves a waiting new note now, whatever its delay
+        // (#605): the timer would stop with the app.
+        guard autoFirstSaveTask != nil else { return }
+        autoFirstSaveTask?.cancel()
+        autoFirstSaveTask = nil
+        // A Route that adds location can't look it up from the background: it
+        // would lose the location or leave a question behind. The words stay
+        // in the durable draft and save when the app is active again.
+        if selectedVoxProfile?.locationPolicy.isEnabled == true, draft.locationOutcome == nil { return }
+        await performAutoFirstSave()
     }
 
     func liveNoteSceneDidBecomeActive() async {
         if let liveNote {
             await liveNote.checkDisk()
+        } else if autoFirstSaveTask != nil {
+            // Control Center or a permission prompt came and went: the first
+            // save is still counting down.
+            return
         } else if liveNoteFirstSaveBlocked || draft.hasCaptureContent {
             scheduleAutoFirstSave()
         }

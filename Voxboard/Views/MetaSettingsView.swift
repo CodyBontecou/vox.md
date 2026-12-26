@@ -40,6 +40,7 @@ struct MetaSettingsView: View {
     @State private var vocabularyRevision = 0
     @State private var showsWatchSetup = false
     @AppStorage(CapturePreferenceKeys.autosave) private var autosaveEnabled = true
+    @AppStorage(CapturePreferenceKeys.newNoteSaveDelay) private var newNoteSaveDelay = NewNoteSaveDelay.automatic
     @ObservedObject private var milestones = AppMilestoneRecorder.shared
     private let watchSetupHandoff = WatchSetupHandoffRouter.shared
 
@@ -236,6 +237,16 @@ struct MetaSettingsView: View {
                 isOn: $autosaveEnabled,
                 identifier: "settings_autosave"
             )
+            if autosaveEnabled {
+                rowDivider
+                summaryRow(
+                    String(localized: "Save new notes after"),
+                    subtitle: newNoteSaveDelay.settingsSummary,
+                    identifier: "settings_new_note_save_delay"
+                ) {
+                    NewNoteSaveDelaySettingsView()
+                }
+            }
         }
     }
 

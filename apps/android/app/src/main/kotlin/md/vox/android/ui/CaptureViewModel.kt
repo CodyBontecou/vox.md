@@ -135,6 +135,7 @@ internal class CaptureViewModel private constructor(
     init {
         refresh(reconcile = true)
         viewModelScope.launch { restoreLiveNote() }
+        viewModelScope.launch { md.vox.android.KeyboardRouteSelections.changes.collect(::selectPreset) }
     }
 
     fun saveDestination(treeUri: String, displayName: String, retryRequestID: String? = null) {
