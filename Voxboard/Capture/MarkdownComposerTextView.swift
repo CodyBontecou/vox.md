@@ -793,6 +793,7 @@ final class MarkdownComposerUITextView: UITextView {
         switch embed.kind {
         case .audio: return MarkdownAudioEmbedView.height
         case .video: return MarkdownVideoEmbedView.height
+        case .file: return MarkdownFileEmbedView.height
         case .map: return MarkdownMapEmbedView.height
         case .image:
             let width = max(0, bounds.width - textContainerInset.left - textContainerInset.right)
@@ -991,6 +992,7 @@ final class MarkdownComposerUITextView: UITextView {
                 switch embed.kind {
                 case .audio: view = MarkdownAudioEmbedView()
                 case .video: view = MarkdownVideoEmbedView()
+                case .file: view = MarkdownFileEmbedView()
                 case .map: view = MarkdownMapEmbedView()
                 case .image:
                     let image = MarkdownImageEmbedView()
@@ -1011,6 +1013,7 @@ final class MarkdownComposerUITextView: UITextView {
                 audio.onReveal = { [weak self] in self?.revealBlock(at: location) }
                 audio.configure(target: embed.target, url: url)
             case let video as MarkdownVideoEmbedView: video.configure(target: embed.target, url: url)
+            case let file as MarkdownFileEmbedView: file.configure(target: embed.target, url: url)
             case let map as MarkdownMapEmbedView: map.configure(embed.locations)
             case let image as MarkdownImageEmbedView: image.configure(target: embed.target, url: url)
             default: break

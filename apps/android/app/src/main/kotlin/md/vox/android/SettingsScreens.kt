@@ -311,6 +311,7 @@ internal fun SettingsScreen(
     chooseFolder: () -> Unit,
     openPresets: () -> Unit,
     openCaptureBar: () -> Unit,
+    openScanner: () -> Unit = {},
     openStats: () -> Unit,
     openModels: () -> Unit,
     openVocabulary: () -> Unit = {},
@@ -371,6 +372,12 @@ internal fun SettingsScreen(
                     title = voxUiText("Capture Bar"),
                     subtitle = voxUiText("Choose, reorder, and hide quick actions"),
                     onClick = openCaptureBar,
+                )
+                SignalRowDivider()
+                SettingsNavigationRow(
+                    title = voxUiText("Scans"),
+                    subtitle = voxUiText("PDF page size, JPEG quality and text recognition"),
+                    onClick = openScanner,
                 )
             }
             SettingsSignalGroup(voxUiText("Transcription")) {
@@ -898,6 +905,7 @@ private fun CaptureBarSwitchRow(
     checked: Boolean,
     enabled: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    switchTag: String? = null,
 ) {
     val c = Signal.colors
     Row(
@@ -913,7 +921,9 @@ private fun CaptureBarSwitchRow(
             checked = checked,
             onCheckedChange = onCheckedChange,
             enabled = enabled,
-            modifier = Modifier.semantics { contentDescription = title },
+            modifier = Modifier
+                .then(if (switchTag != null) Modifier.testTag(switchTag) else Modifier)
+                .semantics { contentDescription = title },
         )
     }
 }
@@ -1215,4 +1225,69 @@ internal fun VoxTopBar(
         backDescription = voxString("Back"),
         actions = actions,
     )
+}
+
+/** Settings > Capture > Scanner (iOS scan settings, #352): PDF page size, JPEG quality and OCR. */
+@Composable
+internal fun ScannerSettingsScreen(navigateBack: () -> Unit) {
+    val c = Signal.colors
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val options = ScannerSettings.options()
+    Scaffold(
+        containerColor = c.bg,
+        topBar = { VoxTopBar(voxUiText("Scans"), navigateBack) },
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(start = SignalMetrics.PageGutter, end = SignalMetrics.PageGutter, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item {
+                SettingsSignalGroup(voxUiText("Page Size")) {
+                    ScanPageSize.entries.forEachIndexed { index, size ->
+                        if (index > 0) SignalRowDivider()
+                        CaptureBarRadioRow(
+                            title = when (size) {
+                                ScanPageSize.LETTER -> voxString("Letter")
+                                ScanPageSize.A4 -> "A4"
+                                ScanPageSize.EXACT -> voxString("Exact Size")
+                            },
+                            description = null,
+                            selected = options.pageSize == size,
+                            enabled = true,
+                            radioTag = "scan-page-size-${size.persistedName}",
+                            onSelect = { ScannerSettings.set(context, options.copy(pageSize = size)) },
+                        )
+                    }
+                }
+            }
+            item {
+                SettingsSignalGroup(voxUiText("JPEG Quality")) {
+                    DocumentScanOptions.JPEG_QUALITY_CHOICES.forEachIndexed { index, percent ->
+                        if (index > 0) SignalRowDivider()
+                        CaptureBarRadioRow(
+                            title = "$percent%",
+                            description = null,
+                            selected = options.jpegQualityPercent == percent,
+                            enabled = true,
+                            radioTag = "scan-quality-$percent",
+                            onSelect = { ScannerSettings.set(context, options.copy(jpegQualityPercent = percent)) },
+                        )
+                    }
+                }
+            }
+            item {
+                SettingsSignalGroup(voxUiText("Text")) {
+                    CaptureBarSwitchRow(
+                        title = voxString("Recognize Text"),
+                        description = voxString("Exact Size makes each PDF page match the scanned document with no border; Letter and A4 center it on a page with a margin. Turn off Recognize Text to keep recognized text out of the note."),
+                        checked = options.recognizesText,
+                        enabled = true,
+                        onCheckedChange = { ScannerSettings.set(context, options.copy(recognizesText = it)) },
+                        switchTag = "scan-recognize-text",
+                    )
+                }
+            }
+        }
+    }
 }
