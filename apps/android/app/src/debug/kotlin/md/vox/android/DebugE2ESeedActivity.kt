@@ -37,6 +37,16 @@ class DebugE2ESeedActivity : Activity() {
             OnboardingPreferences.markCompleted(this)
             VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
         }
+        if (scenario == SCANNER_SETTINGS_UNSET) {
+            runBlocking { seedVault((application as VoxApplication).compositionRoot.captureRepository) }
+            getSharedPreferences(ScannerSettings.PREFERENCES, MODE_PRIVATE).edit()
+                .remove(ScannerSettings.PAGE_SIZE_KEY)
+                .remove(ScannerSettings.JPEG_QUALITY_KEY)
+                .remove(ScannerSettings.RECOGNIZES_TEXT_KEY)
+                .commit()
+            OnboardingPreferences.markCompleted(this)
+            VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
+        }
         if (scenario == KEYBOARD_ROUTES) {
             runBlocking { seedKeyboardRoutes() }
             OnboardingPreferences.markCompleted(this)
@@ -49,18 +59,23 @@ class DebugE2ESeedActivity : Activity() {
         finish()
     }
 
-    private suspend fun seedImageOnlyCapture() {
-        val repository: CaptureRepository = (application as VoxApplication).compositionRoot.captureRepository
-
+    /** An empty notes folder inside the app's own container; returns the folder that holds it. */
+    private suspend fun seedVault(repository: CaptureRepository): File {
         val documents = File(filesDir, "vox-test-documents")
         File(documents, VAULT).deleteRecursively()
         File(documents, VAULT).mkdirs()
+        val tree = DocumentsContract.buildTreeDocumentUri(TestDocumentsProvider.AUTHORITY, VAULT)
+        repository.saveDestination(tree.toString(), "Vox QA Notes")
+        return documents
+    }
+
+    private suspend fun seedImageOnlyCapture() {
+        val repository: CaptureRepository = (application as VoxApplication).compositionRoot.captureRepository
+
+        val documents = seedVault(repository)
         val fixture = File(documents, "$FIXTURE_FOLDER/$FIXTURE_NAME")
         fixture.parentFile?.mkdirs()
         assets.open(FIXTURE_NAME).use { input -> fixture.outputStream().use(input::copyTo) }
-
-        val tree = DocumentsContract.buildTreeDocumentUri(TestDocumentsProvider.AUTHORITY, VAULT)
-        repository.saveDestination(tree.toString(), "Vox QA Notes")
 
         val inbox = repository.capturePresets().presets.firstOrNull { it.name == "Inbox" }
             ?: StarterRoute.INBOX.preset("Inbox").also { repository.saveCapturePreset(it) }
@@ -123,6 +138,9 @@ class DebugE2ESeedActivity : Activity() {
 
     private companion object {
         const val KEYBOARD_MODELS_PREFIX = "keyboard-models-"
+
+        /** Forgets the scanner choices, as on a fresh install. Relaunch the app: it caches them. */
+        const val SCANNER_SETTINGS_UNSET = "scanner-settings-unset"
 
         const val KEYBOARD_ROUTES = "keyboard-routes"
         const val IMAGE_ONLY_CAPTURE = "image-only-capture"
