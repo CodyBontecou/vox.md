@@ -26,6 +26,10 @@ struct CapturePresetSettingsView: View {
             routeToolsSection
         }
         .listStyle(.grouped)
+        .routeTileGlyphProbe("routes_list_glyphs", entries: flows.map {
+            ($0.accessibilityName,
+             CapturePresetSettingsRouteTile.tileLetter(for: $0).map(SignalRouteTile.glyph(for:)) ?? "icon")
+        })
         .navigationTitle("Routes")
         // Signal header (Routes board): a 44pt circular Back and the "New"
         // pill replace the system bar, as on Library and Activity.

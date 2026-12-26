@@ -143,11 +143,19 @@ struct CapturePresetSettingsRouteTile: View {
     let preset: CapturePreset
     var size: CGFloat = 40
 
+    /// The emoji when the route has one, else its name; nil for an icon-only
+    /// route, which draws its chosen icon instead.
+    static func tileLetter(for preset: CapturePreset) -> String? {
+        if let emoji = CapturePresetEmoji.normalized(preset.emoji) { return emoji }
+        if let name = preset.visibleName, !name.isEmpty { return name }
+        return nil
+    }
+
     var body: some View {
         let tone = SignalRouteTileTone.forRoute(id: preset.id)
-        if let name = preset.visibleName, !name.isEmpty {
+        if let letter = Self.tileLetter(for: preset) {
             // The tile picks the initial (skipping the Arabic article), so pass the full name.
-            SignalRouteTile(letter: name, size: size, tone: tone)
+            SignalRouteTile(letter: letter, size: size, tone: tone)
         } else {
             CapturePresetIconView(symbolName: preset.symbolName, emoji: preset.emoji)
                 .foregroundStyle(SignalRouteTile.letterColor(tone))
