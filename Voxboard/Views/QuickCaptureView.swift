@@ -93,6 +93,7 @@ struct QuickCaptureView: View {
     @Environment(StoreManager.self) private var storeManager
     @Environment(WatchRecordingPipeline.self) private var watchRecordingPipeline
     @Environment(\.defersCaptureInputFocusForReleaseNotes) private var defersCaptureInputFocusForReleaseNotes
+    @Environment(\.releaseNotesArePresented) private var releaseNotesArePresented
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.requestReview) private var requestReview
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -123,6 +124,10 @@ struct QuickCaptureView: View {
     /// Raw/formatted Markdown in the editor, remembered across launches.
     @AppStorage("capture.editor.showsRawMarkdown") private var showsRawMarkdown = false
     @State private var showsRoutePicker = false
+    #if DEBUG
+    @State private var debugBannerHeight: CGFloat?
+    @State private var debugComposerHeight: CGFloat?
+    #endif
     @State private var showsDueDate = false
     @State private var showsQuickActionsEditor = false
     @State private var showsInternalLinks = false
@@ -160,6 +165,11 @@ struct QuickCaptureView: View {
     @State private var firstNoteDocument: FirstNoteDocument?
     @AppStorage(CapturePreferenceKeys.firstNoteSaved, store: AppConstants.sharedDefaults)
     private var hasSavedFirstNote = false
+    /// The plans are offered once, right after the first free note is saved.
+    @AppStorage("vox.freeNotesOfferShown.v1", store: AppConstants.sharedDefaults)
+    private var hasOfferedPlansAfterFreeNote = false
+    /// Waiting to offer the plans until nothing else (What's New) covers the screen.
+    @State private var freeNoteOfferPending = false
     @State private var setupChoseFolder = false
     @State private var keyboardLaunchPhase: KeyboardLaunchPhase?
     @State private var keyboardReturnGuidance: KeyboardReturnGuidance?
@@ -954,7 +964,8 @@ struct QuickCaptureView: View {
     private var liveNoteBannerSection: CaptureViewSection {
         CaptureViewSection {
             let status = viewModel.liveNoteStatus
-            if viewModel.liveNotesEnabled, status.needsAttention,
+            if viewModel.liveNotesEnabled,
+               viewModel.liveNote?.showsProblem ?? status.needsAttention,
                status != .unreachable || vaultIsReachable {
                 LiveNoteBanner(
                     status: status,
@@ -964,7 +975,8 @@ struct QuickCaptureView: View {
                         dismissComposer()
                         showsVaultRegrantPicker = true
                     },
-                    recreate: { Task { await viewModel.liveNote?.recreateMissingFile() } }
+                    recreate: { Task { await viewModel.liveNote?.recreateMissingFile() } },
+                    dismiss: { viewModel.liveNote?.dismissProblem() }
                 )
                 .padding(.top, Geist.Spacing.two)
             }
@@ -1085,7 +1097,7 @@ struct QuickCaptureView: View {
                 if viewModel.liveNoteStatus == .idle, viewModel.canSaveNewLiveNoteNow {
                     // A new note with content, not written yet: Save writes it
                     // now rather than waiting for the autosave (#303).
-                    LiveNoteSaveNowButton {
+                    LiveNoteSaveNowButton(deadline: viewModel.newNoteSaveDeadline) {
                         Task { await viewModel.saveNewLiveNoteNow() }
                     }
                 } else if viewModel.liveNotesEnabled,
@@ -1389,6 +1401,10 @@ struct QuickCaptureView: View {
                     }
                     usageTracker.reload()
                     Task { await presentSentToast(for: receipt) }
+                    offerPlansAfterFirstFreeNote()
+                }
+                .onChange(of: releaseNotesArePresented) { _, presented in
+                    if !presented { presentPendingFreeNoteOffer() }
                 }
                 .onChange(of: selectedPhotos) { _, items in
                     guard !items.isEmpty else { return }
@@ -2388,7 +2404,7 @@ struct QuickCaptureView: View {
                             Rectangle().fill(Geist.Palette.gray200).frame(height: 2)
                             Rectangle()
                                 .fill(usageTracker.isAtLimit ? Geist.error : Geist.text)
-                                .frame(width: geometry.size.width * usageTracker.fractionUsed, height: 2)
+                                .frame(width: geometry.size.width * usageTracker.captureFractionUsed, height: 2)
                         }
                     }
                     .frame(height: 2)
@@ -2535,7 +2551,10 @@ struct QuickCaptureView: View {
     }
 
     private var recordingUsageLabel: String {
-        usageTracker.isAtLimit
+        let left = usageTracker.freeNotesRemaining
+        if left == 1 { return String(localized: "1 free note left") }
+        if left > 1 { return String(localized: "\(left) free notes left") }
+        return usageTracker.isAtLimit
             ? String(localized: "Limit reached · Unlock")
             : String(localized: "Choose a plan")
     }
@@ -2803,6 +2822,34 @@ struct QuickCaptureView: View {
     private var spokenWordVisibilityProbe: ((Bool) -> Void)? { nil }
     #endif
 
+    #if DEBUG
+    /// DEBUG only: publishes the unconfigured-destination banner's share of the
+    /// screen height and whether the editor keeps a usable height, because
+    /// accessibility frames can't be asserted from an e2e test. Value:
+    /// "ok" or the problems found; "pending" until the banner is laid out.
+    private var bannerLayoutProblems: [String]? {
+        guard let banner = debugBannerHeight, let editor = debugComposerHeight else { return nil }
+        let share = banner / UIScreen.main.bounds.height
+        var problems: [String] = []
+        if share >= 0.5 { problems.append("banner takes \(Int(share * 100))% of the screen") }
+        if editor < 100 { problems.append("editor is \(Int(editor)) pt tall") }
+        return problems
+    }
+
+    private var bannerLayoutProbe: CaptureViewSection {
+        CaptureViewSection {
+            if let problems = bannerLayoutProblems {
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(verbatim: "Banner layout check"))
+                    .accessibilityValue(Text(verbatim: (problems.isEmpty ? "ok" : problems.joined(separator: "; ")) + ((debugBannerHeight ?? 0) < 90 ? "; single row" : "; stacked")))
+                    .accessibilityIdentifier("capture_banner_layout_check")
+            }
+        }
+    }
+    #endif
+
     private var composer: CaptureViewSection {
         CaptureViewSection {
             MarkdownComposerTextView(
@@ -2835,6 +2882,11 @@ struct QuickCaptureView: View {
             .background(Geist.bg)
             #if DEBUG
             .overlay(alignment: .bottomTrailing) { spokenWordProbe }
+            .background(GeometryReader { proxy in
+                Color.clear.onAppear { debugComposerHeight = proxy.size.height }
+                    .onChange(of: proxy.size.height) { _, height in debugComposerHeight = height }
+            })
+            .overlay(alignment: .topTrailing) { bannerLayoutProbe }
             #endif
             .overlay(alignment: .topLeading) {
                 // An explicit leading ZStack: the overlay's implicit stack
@@ -2926,7 +2978,10 @@ struct QuickCaptureView: View {
                         .font(Geist.caption())
                         .foregroundStyle(Geist.faint)
                 }
+                // Taps on the quote reach the editor and open the keyboard.
+                .allowsHitTesting(false)
                 .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("inspiration_quote")
 
                 Link(
                     "ZenQuotes ↗",
@@ -3057,12 +3112,16 @@ struct QuickCaptureView: View {
     }
 
     private var unconfiguredDestinationBanner: CaptureViewSection {
-        CaptureViewSection {
+        let stacked = dynamicTypeSize.isAccessibilitySize
+        let layout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Geist.Spacing.two))
+            : AnyLayout(HStackLayout(spacing: Geist.Spacing.three))
+        return CaptureViewSection {
             Button {
                 dismissComposer()
                 showsRoutePicker = true
             } label: {
-                HStack(spacing: Geist.Spacing.three) {
+                layout {
                     Circle()
                         .fill(Geist.warning)
                         .frame(width: 10, height: 10)
@@ -3073,8 +3132,9 @@ struct QuickCaptureView: View {
                         Text("Set up where this Route writes Markdown")
                             .font(Geist.caption())
                             .foregroundStyle(Geist.muted)
+                            .lineLimit(stacked ? 2 : nil)
                     }
-                    Spacer(minLength: Geist.Spacing.two)
+                    if !stacked { Spacer(minLength: Geist.Spacing.two) }
                     Text("Set Up")
                         .font(.custom("Geist-SemiBold", size: 13.5, relativeTo: .footnote))
                         .foregroundStyle(Geist.bg)
@@ -3094,6 +3154,13 @@ struct QuickCaptureView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            #if DEBUG
+            .background(GeometryReader { proxy in
+                Color.clear.onAppear { debugBannerHeight = proxy.size.height }
+                    .onChange(of: proxy.size.height) { _, height in debugBannerHeight = height }
+            })
+            #endif
             .accessibilityIdentifier("capture_destination_banner")
         }
     }
@@ -3144,7 +3211,7 @@ struct QuickCaptureView: View {
     }
 
     private func saveFirstNoteFolder(_ url: URL) async {
-        guard usageTracker.hasUnlocked, viewModel.selectedDestination == nil,
+        guard !usageTracker.isCaptureAtLimit, viewModel.selectedDestination == nil,
               !isSavingFirstNoteFolder else { return }
         isSavingFirstNoteFolder = true
         defer { isSavingFirstNoteFolder = false }
@@ -4029,15 +4096,21 @@ struct QuickCaptureView: View {
         guard phase == .background else { return }
         microphonePermissionTask?.cancel()
         locationRequestTask?.cancel()
-        let backgroundTask = UIApplication.shared.beginBackgroundTask(
-            withName: "Save Capture draft"
+        var backgroundTask = UIBackgroundTaskIdentifier.invalid
+        let endBackgroundTask = {
+            guard backgroundTask != .invalid else { return }
+            UIApplication.shared.endBackgroundTask(backgroundTask)
+            backgroundTask = .invalid
+        }
+        // A first save can outlast the time iOS allows (AI, slow iCloud).
+        // Without ending the task then, iOS kills the app; suspended, the
+        // save finishes when the app is opened again.
+        backgroundTask = UIApplication.shared.beginBackgroundTask(
+            withName: "Save Capture draft",
+            expirationHandler: endBackgroundTask
         )
         Task {
-            defer {
-                if backgroundTask != .invalid {
-                    UIApplication.shared.endBackgroundTask(backgroundTask)
-                }
-            }
+            defer { endBackgroundTask() }
             await viewModel.saveDraftNow()
             await viewModel.liveNoteSceneDidEnterBackground()
         }
@@ -5198,6 +5271,31 @@ struct QuickCaptureView: View {
     private func presentPaywall(context: PaywallContext) {
         paywallContext = context
         showsPaywall = true
+    }
+
+    /// After the first free note lands, offer the plans once (closable): the
+    /// offer follows a note that already worked, as Health.md's first export
+    /// and Whereday's first place do. The last free note gates the app instead.
+    private func offerPlansAfterFirstFreeNote() {
+        guard usageTracker.isEligibleForFreeNotes, usageTracker.hasFreeNotesRemaining,
+              usageTracker.successfulCapturesUsed > 0, !hasOfferedPlansAfterFreeNote else { return }
+        freeNoteOfferPending = true
+        presentPendingFreeNoteOffer()
+    }
+
+    /// Shows the pending offer once What's New is gone. It counts as offered only
+    /// when it is presented: a note saved behind What's New still gets it.
+    private func presentPendingFreeNoteOffer() {
+        guard freeNoteOfferPending, !releaseNotesArePresented else { return }
+        Task { @MainActor in
+            // Let the "Sent" confirmation (or the What's New dismissal) finish first.
+            try? await Task.sleep(for: .seconds(1.2))
+            guard freeNoteOfferPending, !releaseNotesArePresented, !showsPaywall,
+                  !hasOfferedPlansAfterFreeNote else { return }
+            freeNoteOfferPending = false
+            hasOfferedPlansAfterFreeNote = true
+            presentPaywall(context: .onboarding)
+        }
     }
 
     private func handleCaptureNeedsUnlock(_ needsUnlock: Bool) {

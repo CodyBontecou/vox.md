@@ -73,8 +73,8 @@ final class HardPaywallStoreKitTests: XCTestCase {
             XCTAssertEqual(product.isFamilyShareable, id.grantedAccessLevel == .family)
             XCTAssertEqual(store.offersFreeTrial(id), id.isSubscription)
         }
-        XCTAssertTrue(tracker.isAtLimit)
-        XCTAssertTrue(tracker.isCaptureAtLimit)
+        XCTAssertFalse(tracker.hasUnlocked)
+        XCTAssertEqual(tracker.freeNotesRemaining, UsageTracker.freeCaptureLimit)
     }
 
     func testCancelPendingAndOfflineRestoreKeepFreshUserLocked() async throws {
@@ -162,7 +162,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
         await store.prepareForPurchases()
         XCTAssertFalse(tracker.hasBetaBuildAccess)
         XCTAssertFalse(tracker.hasUnlocked)
-        XCTAssertTrue(tracker.isAtLimit)
+        XCTAssertFalse(tracker.hasUnlocked)
         await store.restorePurchases()
         XCTAssertEqual(store.restoreOutcome, .nothingFound)
         XCTAssertFalse(tracker.hasUnlocked)
@@ -252,8 +252,8 @@ final class HardPaywallStoreKitTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: root) }
         let url = try TranscriptFileExporter.export(transcript, format: .md, mode: .newFile, folderURL: root)
         XCTAssertTrue(try String(contentsOf: url, encoding: .utf8).contains(transcript.text))
-        XCTAssertTrue(tracker.isAtLimit)
-        XCTAssertTrue(tracker.isCaptureAtLimit)
+        XCTAssertFalse(tracker.hasUnlocked)
+        XCTAssertTrue(tracker.isEligibleForFreeNotes)
         let model = QuickCaptureViewModel(captureRootURL: root)
         let view = HistoryView(viewModel: model, isReadOnly: true)
         XCTAssertTrue(view.isReadOnly)
@@ -282,7 +282,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
         attachment.name = "unpaid-existing-history"
         attachment.lifetime = .keepAlways
         add(attachment)
-        XCTAssertTrue(tracker.isAtLimit)
+        XCTAssertFalse(tracker.hasUnlocked)
     }
 
     func testOnboardingPresentationLightDarkAndLargeType() async throws {
@@ -423,7 +423,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
         while Date() < deadline && FileManager.default.fileExists(atPath: "/tmp/vox-thoughtful-design-preview") {
             try await Task.sleep(for: .seconds(1))
         }
-        XCTAssertTrue(tracker.isAtLimit, "Preview must not buy anything")
+        XCTAssertFalse(tracker.hasUnlocked, "Preview must not buy anything")
         #else
         throw XCTSkip("Simulator-only preview")
         #endif
@@ -509,9 +509,15 @@ final class HardPaywallStoreKitTests: XCTestCase {
         let session = try await makeSession()
         let tracker = makeTracker()
         let store = StoreManager(usageTracker: tracker)
-        try await session.buyProduct(identifier: VoxboardPurchaseProduct.individualWeekly.rawValue)
-        await store.syncCurrentEntitlements()
-        XCTAssertTrue(tracker.hasUnlocked)
+        await store.prepareForPurchases()
+        // Buy the way people do. Product.purchase() starts its own StoreKit
+        // refresh once the transaction exists. SKTestSession.buyProduct only
+        // sends a signal, and StoreKit drops it when a refresh (here, the one
+        // for the expiry below) is already running: the purchase then never
+        // reaches currentEntitlements, however long the test waits.
+        await store.purchase(.individualWeekly)
+        XCTAssertNil(store.errorMessage)
+        XCTAssertTrue(tracker.hasUnlocked, "A subscription must unlock as soon as its purchase returns")
         XCTAssertFalse(tracker.isEligibleForFamilyUpgrade)
 
         for transaction in session.allTransactions() {
@@ -535,16 +541,17 @@ final class HardPaywallStoreKitTests: XCTestCase {
         XCTAssertFalse(tracker.hasUnlocked)
         XCTAssertTrue(tracker.isCaptureAtLimit)
 
-        try await session.buyProduct(identifier: VoxboardPurchaseProduct.individual.rawValue)
-        // StoreKit also publishes a new lifetime entitlement asynchronously.
-        // Wait for that delivery, just as above for subscription expiration.
-        for _ in 0..<50 {
-            await store.syncCurrentEntitlements()
-            if tracker.hasUnlocked && tracker.isEligibleForFamilyUpgrade { break }
-            try await Task.sleep(for: .milliseconds(100))
-        }
+        await store.purchase(.individual)
+        XCTAssertNil(store.errorMessage)
         XCTAssertTrue(tracker.hasUnlocked)
         XCTAssertTrue(tracker.isEligibleForFamilyUpgrade)
+
+        // The purchase grants lifetime access itself. A new tracker knows only
+        // what StoreKit reports, so this proves the entitlement is really there.
+        let relaunchedTracker = makeTracker()
+        await StoreManager(usageTracker: relaunchedTracker).syncCurrentEntitlements()
+        XCTAssertTrue(relaunchedTracker.hasUnlocked)
+        XCTAssertTrue(relaunchedTracker.isEligibleForFamilyUpgrade)
     }
 
     func testPaywallPlanRowsOnScreen() async throws {

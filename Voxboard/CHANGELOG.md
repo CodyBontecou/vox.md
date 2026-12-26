@@ -20,6 +20,31 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 - Translations go in `CHANGELOG.<lang>.md` next to this file (for example `CHANGELOG.de.md`);
   English is the fallback.
 
+## [3.0.9] - 2026-12-25
+
+### Changed
+- The "Destination Not Configured" banner is now easier to read at the largest text sizes.
+
+### Fixed
+- Switching Routes no longer risks losing words that haven't been saved yet: your note stays open and Vox.md lets you know.
+- Image captions that are just a number, like 300, now show up as captions in Obsidian instead of resizing the image.
+- Images with a square bracket in their caption are now recognized properly in your notes.
+- Vault setup now keeps showing your folder's details when its saved link is out of date but the folder still opens.
+
+## [3.0.8] - 2026-12-23
+
+### Added
+- You can now choose how long Autosave waits before it saves a new note: 5, 10 or 30 seconds, or Automatic. Find it in Settings, under Autosave.
+- With a delay chosen, the Save button counts down the seconds, and you can tap it to save right away.
+- New to Vox.md? Your first 3 notes on iPhone and iPad are free, before you pick a plan.
+
+### Changed
+- Leaving the app now saves a new note right away. Routes that add your location save it when you come back.
+- The app's text reads more naturally in all 22 translated languages.
+
+### Fixed
+- If the app closed at the wrong moment during a first save, opening it again could add the whole note to itself. That no longer happens.
+
 ## [3.0.7] - 2026-12-18
 
 ### Added

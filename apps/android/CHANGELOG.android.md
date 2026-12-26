@@ -23,6 +23,28 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
   (`play-console/listing/en-US/release-notes/en-US/default.txt`) of each tagged release
   (`android/v*`).
 
+## [3.0.10] - 2026-12-25
+
+### Changed
+- Counts like "1 of 5" now read more naturally in Hindi.
+
+### Fixed
+- The "Just added" label now shows in your own language instead of English.
+
+## [3.0.9] - 2026-12-24
+
+### Fixed
+- Selecting text next to emoji like 👩🏽‍💻 no longer cuts the emoji in half.
+
+## [3.0.8] - 2026-12-22
+
+### Changed
+- Fixed thousands of wrong or nonsensical translations across all 22 app languages, like "Undo", "Due date", "Bold" and "Heading".
+- The Unlimited plan name is now translated into every app language instead of staying in English.
+- Purchase and paywall messages now read naturally in every language, including the "nothing was charged" message.
+- The Google Play page now has a proper title, description and screenshots in all 22 app languages.
+- The Google Play page now shows the latest English description.
+
 ## [3.0.7] - 2026-12-20
 
 ### Added

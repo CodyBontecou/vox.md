@@ -125,7 +125,9 @@ The Mac drains the same durable retry inbox as iOS and can reroute failed captur
 
 ## Pricing
 
-The subscription-enabled source requires paid access for new Capture deliveries and transcription. Choose Individual or Apple Family Sharing, with weekly, yearly, or Lifetime options. Eligible subscriptions include a 7-day free trial, then renew automatically at Apple's displayed price and interval. Lifetime is a one-time purchase with no trial. There is no resettable free-minute or Capture allowance in this source.
+The subscription-enabled source requires paid access for new Capture deliveries and transcription. Choose Individual or Apple Family Sharing, with weekly, yearly, or Lifetime options. Eligible subscriptions include a 7-day free trial, then renew automatically at Apple's displayed price and interval. Lifetime is a one-time purchase with no trial.
+
+On iPhone and iPad, an install that never had paid access can save **3 free notes** (voice, typed or shared, made in the app) before choosing a plan. The plans are offered once after the first note is saved, and become required when the free notes are used. The keyboard, the Watch and the Mac app need paid access from the start, and an ended trial or subscription gets no free notes. The count lives in the app's local data, so deleting the app starts a fresh allowance.
 
 Existing lifetime/Family purchases and qualifying original paid-app ownership remain valid. Without active access, you can read, search, copy, export, and delete existing history. New Capture, transcription, editing, and queued retries require access. Family Sharing shares app access, not private notes or destinations.
 
@@ -269,6 +271,10 @@ The app registers the `voxboard://` URL scheme:
 Contributions are welcome — bug reports, feature ideas, docs fixes, accessibility improvements, and pull requests. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup notes and development guidelines.
 
 If you want to chat about the project, design decisions, or what to build next, join the [Isolated Tech Discord](https://discord.gg/RaQYS4t6gn) or open a thread in [GitHub Discussions](https://github.com/CodyBontecou/Voxboard/discussions).
+
+## Support Vox.md
+
+Vox.md is open source. If it's useful to you, you can support its development through [GitHub Sponsors](https://github.com/sponsors/CodyBontecou) or [Ko-fi](https://ko-fi.com/codybontecou).
 
 ## License
 

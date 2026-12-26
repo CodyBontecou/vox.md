@@ -295,9 +295,10 @@ final class WatchRecordingController: NSObject {
         if !AppConstants.lockScreenQuickRecordEnabled {
             message = String(localized: "Quick Record is disabled in Vox.md Settings.")
         } else if usageAppliesToCurrentWork
-                    && (usageTracker?.isAtLimit == true || recorder?.needsUnlock == true) {
+                    && (usageTracker?.hasUnlocked == false || recorder?.needsUnlock == true) {
             message = String(localized: "Free transcription time used. Get Vox.md Unlimited on iPhone.")
-        } else if usageTracker?.isAtLimit == true {
+        } else if usageTracker?.hasUnlocked == false {
+            // The Watch is a paid feature (free notes are for the iPhone app).
             // Recording-only Files delivery needs paid access too; say so on
             // the Watch instead of queueing work the iPhone will hold.
             message = WatchRecordingStatusMessage.transcriptionLimitReached

@@ -117,6 +117,49 @@ final class LiveNoteSessionTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: fileURL, encoding: .utf8), "# Note\n")
     }
 
+    func testDismissedMissingFileBannerStaysClosedWhileTyping() async throws {
+        let (session, fileURL) = try makeSession()
+        try FileManager.default.removeItem(at: fileURL)
+        await session.checkDisk()
+        XCTAssertTrue(session.showsProblem)
+
+        session.dismissProblem()
+        XCTAssertFalse(session.showsProblem)
+        session.textDidChange("# Note\nQ")
+        await session.flush()
+        // The rejected save reconciles asynchronously.
+        for _ in 0..<50 where session.status == .saving { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertEqual(session.status, .missing)
+        XCTAssertFalse(session.showsProblem, "the same problem must not reopen its banner")
+    }
+
+    func testAProblemAfterASaveShowsItsBannerAgain() async throws {
+        let (session, fileURL) = try makeSession()
+        try FileManager.default.removeItem(at: fileURL)
+        await session.checkDisk()
+        session.dismissProblem()
+        await session.recreateMissingFile()
+        XCTAssertEqual(session.status, .saved)
+
+        try FileManager.default.removeItem(at: fileURL)
+        await session.checkDisk()
+        XCTAssertTrue(session.showsProblem)
+    }
+
+    func testADifferentProblemShowsAfterADismissal() async throws {
+        let (session, fileURL) = try makeSession()
+        try FileManager.default.removeItem(at: fileURL)
+        await session.checkDisk()
+        session.dismissProblem()
+
+        try "# Note\ntheirs\n".write(to: fileURL, atomically: true, encoding: .utf8)
+        session.textDidChange("# Note\nmine\n")
+        await session.flush()
+        for _ in 0..<50 where session.status == .saving { try await Task.sleep(for: .milliseconds(20)) }
+        guard case .conflict = session.status else { return XCTFail("expected a conflict, got \(session.status)") }
+        XCTAssertTrue(session.showsProblem)
+    }
+
     func testPreviewLineSkipsFrontmatterAndMarkdownMarks() {
         XCTAssertEqual(
             QuickCaptureViewModel.previewLine(from: "---\ntags: [a]\n---\n\n# Project sync\n- [ ] Review"),
@@ -130,6 +173,49 @@ final class LiveNoteSessionTests: XCTestCase {
 /// The composer's Live Notes wiring: open a vault file, speak into it, cancel.
 @MainActor
 final class LiveNoteComposerTests: XCTestCase {
+    func testNewNoteRefusedByAMissingFileReopensTheDismissedBanner() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let vault = root.appendingPathComponent("vault")
+        try FileManager.default.createDirectory(at: vault.appendingPathComponent("Daily"), withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let note = vault.appendingPathComponent("Daily/2026-11-13.md")
+        try "## Log\n".write(to: note, atomically: true, encoding: .utf8)
+        let destination = CaptureDestination(
+            name: "Daily", rootBookmark: try vault.bookmarkData(), rootName: "Vault",
+            noteTarget: .rollingNote(pathTemplate: "Daily/{date}.md", period: .daily)
+        )
+        try await CaptureLibraryStore(fileURL: root.appendingPathComponent(AppConstants.captureLibraryFilename))
+            .save(CaptureLibraryEnvelope(destinations: [destination], defaultDestinationID: destination.id))
+        let suite = "LiveNoteQA." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = QuickCaptureViewModel(captureRootURL: root, defaults: defaults, pipeline: CapturePipeline())
+        model.liveNotesEnabled = true
+        await model.load()
+
+        await model.openLiveNote(binding: LiveNoteBinding(
+            destinationID: destination.id,
+            relativePath: "Daily/2026-11-13.md",
+            savedVersion: VaultNoteVersion(sha256: ""),
+            entryRequestID: nil,
+            presetID: nil
+        ))
+        let session = try XCTUnwrap(model.liveNote)
+        try FileManager.default.removeItem(at: note)
+        await session.checkDisk()
+        session.dismissProblem()
+        XCTAssertFalse(session.showsProblem)
+        model.draft.text = "## Log\nQ"
+
+        await model.startNewNote()
+
+        // The words are in no file yet, so the note stays open and says why.
+        XCTAssertTrue(model.liveNote === session)
+        XCTAssertEqual(model.draft.text, "## Log\nQ")
+        for _ in 0..<100 where session.status == .saving { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertTrue(session.showsProblem)
+    }
+
     func testSpokenWordsReachTheOpenFileAndLeaveItOnCancel() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let vault = root.appendingPathComponent("vault")
