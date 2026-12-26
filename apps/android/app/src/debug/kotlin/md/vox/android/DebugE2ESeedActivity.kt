@@ -11,7 +11,10 @@ import kotlinx.coroutines.runBlocking
 import md.vox.android.capturedomain.CaptureAudioSaveMode
 import md.vox.android.capturedomain.CapturePreset
 import md.vox.android.capturedomain.CaptureRepository
+import md.vox.android.capturedomain.RecordingQuality
 import md.vox.android.platformservices.RecordingPresetSnapshotCodec
+import md.vox.android.platformservices.RecordingQualityOverrides
+import md.vox.android.platformservices.RecordingQualityStore
 
 /**
  * Debug-only e2e setup: `<applicationId>://debug-e2e-seed?scenario=image-only-capture`.
@@ -25,12 +28,23 @@ import md.vox.android.platformservices.RecordingPresetSnapshotCodec
  *    active route;
  *  - the draft holds only the bundled sunflower photo (a copy of the googlesamples/mlkit sample,
  *    Apache-2.0) and no text or link.
+ *
+ * `scenario=voice-quality&quality=speech|high|lossless` is the same setup for Recording Quality: an
+ * empty draft, the Inbox route keeping its audio in the notes folder's Attachments and embedding it
+ * in the note, no per-Route quality override, and Settings › Recording Quality set to `quality`.
  * Then it restarts [MainActivity] so it loads that state. It is not in release builds.
  */
 class DebugE2ESeedActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val scenario = intent?.data?.getQueryParameter("scenario")
+        if (scenario == VOICE_QUALITY) {
+            val quality = RecordingQuality.fromStorageValue(intent?.data?.getQueryParameter("quality")) ?: RecordingQuality.DEFAULT
+            runBlocking { seedVoiceQuality() }
+            RecordingQualityStore.set(this, quality)
+            OnboardingPreferences.markCompleted(this)
+            VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
+        }
         if (scenario == IMAGE_ONLY_CAPTURE || scenario == AUDIO_ONLY_ROUTE || scenario == AUDIO_ONLY_RECORDING) {
             runBlocking {
                 when (scenario) {
@@ -67,6 +81,20 @@ class DebugE2ESeedActivity : Activity() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
         )
         finish()
+    }
+
+    private suspend fun seedVoiceQuality() {
+        val repository: CaptureRepository = (application as VoxApplication).compositionRoot.captureRepository
+        seedVault(repository)
+
+        val starter = repository.capturePresets().presets.firstOrNull { it.name == "Inbox" }
+            ?: StarterRoute.INBOX.preset("Inbox")
+        val inbox = starter.copy(audioSaveMode = CaptureAudioSaveMode.ATTACHMENTS_FOLDER, embedAudioInMarkdown = true)
+        repository.saveCapturePreset(inbox)
+        RecordingQualityOverrides.set(this, inbox.id, null)
+        repository.selectCapturePreset(inbox.id)
+        repository.currentDraft().attachments.forEach { repository.removeDraftAttachment(it.id) }
+        repository.saveDraft("", null)
     }
 
     /**
@@ -211,6 +239,7 @@ encoding=pcm16le
 
         const val KEYBOARD_ROUTES = "keyboard-routes"
         const val IMAGE_ONLY_CAPTURE = "image-only-capture"
+        const val VOICE_QUALITY = "voice-quality"
         const val AUDIO_ONLY_ROUTE = "audio-only-route"
         const val AUDIO_ONLY_RECORDING = "audio-only-recording"
         const val AUDIO_ONLY_NAME = "Audio Only"

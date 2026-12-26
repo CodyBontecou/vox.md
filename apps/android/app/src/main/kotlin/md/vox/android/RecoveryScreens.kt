@@ -910,6 +910,9 @@ internal fun ModelsScreen(navigateBack: () -> Unit) {
     val speakerModelState by speakerManager.state.collectAsStateWithLifecycle()
     val autoStopStore = remember(context) { VoiceAutoStopSettingsStore.get(context) }
     val autoStopSettings by autoStopStore.state.collectAsStateWithLifecycle()
+    var recordingQuality by remember { mutableStateOf(md.vox.android.platformservices.RecordingQualityStore.get(context)) }
+    var channelLayout by remember { mutableStateOf(md.vox.android.platformservices.RecordingChannelLayoutStore.get(context)) }
+    val hasStereoMic = remember { md.vox.android.platformservices.StereoMicrophone.isAvailable(context) }
     val pendingModelImport = rememberPendingDocumentRequest()
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val modelID = pendingModelImport.consume()
@@ -923,6 +926,17 @@ internal fun ModelsScreen(navigateBack: () -> Unit) {
         modelState = modelState,
         speakerModelState = speakerModelState,
         autoStopSettings = autoStopSettings,
+        recordingQuality = recordingQuality,
+        updateRecordingQuality = {
+            recordingQuality = it
+            md.vox.android.platformservices.RecordingQualityStore.set(context, it)
+        },
+        channelLayout = channelLayout,
+        hasStereoMic = hasStereoMic,
+        updateChannelLayout = {
+            channelLayout = it
+            md.vox.android.platformservices.RecordingChannelLayoutStore.set(context, it)
+        },
         navigateBack = navigateBack,
         refresh = {
             capability = OnDeviceSpeechProbe.inspect(context)
@@ -957,6 +971,11 @@ internal fun ModelsScreenContent(
     autoStopSettings: VoiceAutoStopSettings,
     navigateBack: () -> Unit,
     refresh: () -> Unit,
+    recordingQuality: md.vox.android.capturedomain.RecordingQuality = md.vox.android.capturedomain.RecordingQuality.DEFAULT,
+    updateRecordingQuality: (md.vox.android.capturedomain.RecordingQuality) -> Unit = {},
+    channelLayout: md.vox.android.capturedomain.RecordingChannelLayout = md.vox.android.capturedomain.RecordingChannelLayout.DEFAULT,
+    hasStereoMic: Boolean = false,
+    updateChannelLayout: (md.vox.android.capturedomain.RecordingChannelLayout) -> Unit = {},
     updateAutoStop: (VoiceAutoStopSettings) -> Unit,
     installSpeaker: () -> Unit,
     cancelSpeaker: () -> Unit,
@@ -1001,6 +1020,7 @@ internal fun ModelsScreenContent(
             )
             SpeechCapabilityCard(capability)
             VoiceAutoStopCard(autoStopSettings, updateAutoStop)
+            RecordingQualityCard(recordingQuality, updateRecordingQuality, channelLayout, hasStereoMic, updateChannelLayout)
             SpeakerModelCard(
                 state = speakerModelState,
                 install = installSpeaker,
@@ -1261,6 +1281,58 @@ internal fun VoiceAutoStopCard(
             }
         }
     }
+}
+
+/** Settings › Transcription › Recording Quality: the audio Vox.md keeps; transcription always uses 16 kHz. */
+@Composable
+internal fun RecordingQualityCard(
+    selected: md.vox.android.capturedomain.RecordingQuality,
+    update: (md.vox.android.capturedomain.RecordingQuality) -> Unit,
+    channelLayout: md.vox.android.capturedomain.RecordingChannelLayout = md.vox.android.capturedomain.RecordingChannelLayout.DEFAULT,
+    hasStereoMic: Boolean = false,
+    updateChannelLayout: (md.vox.android.capturedomain.RecordingChannelLayout) -> Unit = {},
+) {
+    val c = Signal.colors
+    val channels = md.vox.android.capturedomain.RecordingChannelLayout.effectiveChannelCount(selected, channelLayout, hasStereoMic)
+    SignalCard(modifier = Modifier.fillMaxWidth(), padding = PaddingValues(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(voxString("Recording Quality"), style = SignalType.rowTitle, color = c.text)
+            RecoverySegmentedControl(
+                options = md.vox.android.capturedomain.RecordingQuality.entries.map { recordingQualityName(it) to it },
+                selected = selected,
+                onSelect = update,
+            )
+            if (hasStereoMic && selected.recordsSeparateKeptAudio) {
+                RecoverySegmentedControl(
+                    options = listOf(
+                        voxString("Mono") to md.vox.android.capturedomain.RecordingChannelLayout.MONO,
+                        voxString("Stereo") to md.vox.android.capturedomain.RecordingChannelLayout.STEREO,
+                    ),
+                    selected = channelLayout,
+                    onSelect = updateChannelLayout,
+                )
+            }
+            Text(
+                voxFormat("%@ · %@", recordingQualityDescription(selected), voxFormat("≈ %@ MB/min", selected.approximateMegabytesPerMinuteText(channelCount = channels))),
+                style = SignalType.caption,
+                color = c.muted,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun recordingQualityName(quality: md.vox.android.capturedomain.RecordingQuality): String = when (quality) {
+    md.vox.android.capturedomain.RecordingQuality.SPEECH -> voxString("Speech")
+    md.vox.android.capturedomain.RecordingQuality.HIGH -> voxString("High")
+    md.vox.android.capturedomain.RecordingQuality.LOSSLESS -> voxString("Lossless")
+}
+
+@Composable
+private fun recordingQualityDescription(quality: md.vox.android.capturedomain.RecordingQuality): String = when (quality) {
+    md.vox.android.capturedomain.RecordingQuality.SPEECH -> voxString("Smallest files, tuned for transcription. Default.")
+    md.vox.android.capturedomain.RecordingQuality.HIGH -> voxString("Clear playback for calls and meetings you keep.")
+    md.vox.android.capturedomain.RecordingQuality.LOSSLESS -> voxString("Every detail the microphone captures. Large files.")
 }
 
 private fun formatPauseDuration(durationMillis: Long): VoxUiText = when (durationMillis) {

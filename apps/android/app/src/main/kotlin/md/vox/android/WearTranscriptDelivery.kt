@@ -79,7 +79,7 @@ internal class WearTranscriptDelivery(
             url = null,
             originRecordingID = recordingID,
             audioContentUri = audioUri,
-            audioDisplayName = "Recording-${recordingID.take(8)}.wav",
+            audioDisplayName = "Recording-${recordingID.take(8)}.${recordingAudioExtension(appContext, recordingID)}",
             frozenPreset = preset,
             captureSource = "wear",
         )
