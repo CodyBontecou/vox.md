@@ -239,6 +239,8 @@ data class CapturePreset(
     val retryProtectionEnabled: Boolean = false,
     val metadataScope: CaptureMetadataScope = CaptureMetadataScope.DOCUMENT,
     val speakerDiarizationEnabled: Boolean = false,
+    /** False keeps only the audio of phone recordings: no model, no quota, empty transcript. */
+    val transcriptionEnabled: Boolean = true,
     val processingEnabled: Boolean = false,
     val processingMode: CaptureProcessingMode = CaptureProcessingMode.CLEAN,
     val processingScope: CaptureProcessingScope = CaptureProcessingScope.BOTH,
@@ -258,6 +260,15 @@ data class CapturePreset(
     val includeTranscriptInBody: Boolean = true,
     val urlDelivery: CaptureURLDeliverySettings = CaptureURLDeliverySettings(),
 )
+
+/**
+ * The Route as an audio-only recording is delivered. With "Transcribe Recordings" off the audio is
+ * the only thing the take can produce, so it is kept and embedded even when the Route's audio
+ * save mode is OFF (iOS delivers its audio-only result the same way).
+ */
+fun CapturePreset.forAudioOnlyDelivery(): CapturePreset =
+    if (audioSaveMode != CaptureAudioSaveMode.OFF) this
+    else copy(audioSaveMode = CaptureAudioSaveMode.ALONGSIDE_NOTE, embedAudioInMarkdown = true)
 
 data class CaptureEntryTemplate(
     val id: String,

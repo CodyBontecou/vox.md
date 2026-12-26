@@ -821,6 +821,8 @@ data class RecordingTranscriptionState(
     val category: String? = null,
     val speakerCount: Int = 0,
     val diarizationSkipReason: String? = null,
+    /** A Route with "Transcribe Recordings" off: only the audio is kept, with no transcript or usage. */
+    val audioOnly: Boolean = false,
 ) {
     val preferredTranscript: String?
         get() = cleanedTranscript?.takeIf(String::isNotBlank) ?: transcript
@@ -839,15 +841,43 @@ class RecordingTranscriptionClient private constructor(context: Context) {
 
     init {
         mutableStates.value.values
-            .filter { it.phase == RecordingTranscriptionPhase.COMPLETED }
+            .filter { it.phase == RecordingTranscriptionPhase.COMPLETED && !it.audioOnly }
             .forEach { state ->
                 recordingDurationMillis(state.sessionID)?.let { quotaLedger.backfill(state.sessionID, it) }
             }
     }
 
-    fun process(sessionID: String) {
+    /**
+     * Delivers a recording without speech-to-text: no model loads, no quota is reserved, and the
+     * result is an empty transcript like iOS's audio-only result. Keyboard dictation passes
+     * [forceTranscription] because it would produce nothing without a transcript.
+     */
+    private fun completeAudioOnly(sessionID: String) {
+        if (recordingDirectory(sessionID) == null) {
+            persist(RecordingTranscriptionState(sessionID, RecordingTranscriptionPhase.FAILED, failureCode = "audioUnavailable"))
+            return
+        }
+        val durationMillis = recordingDurationMillis(sessionID) ?: 0L
+        persist(
+            RecordingTranscriptionState(
+                sessionID = sessionID,
+                phase = RecordingTranscriptionPhase.COMPLETED,
+                progress = 1f,
+                durationMillis = durationMillis,
+                recordedAtEpochMillis = recordingCreatedAtEpochMillis(appContext, sessionID),
+                completedAtEpochMillis = System.currentTimeMillis(),
+                audioOnly = true,
+            ),
+        )
+    }
+
+    fun process(sessionID: String, forceTranscription: Boolean = false) {
         if (!UUID_PATTERN.matches(sessionID) || jobs[sessionID]?.isActive == true) return
         if (mutableStates.value[sessionID]?.phase?.isTerminal == true) return
+        if (recordingPreset(sessionID)?.transcriptionEnabled == false && !forceTranscription) {
+            completeAudioOnly(sessionID)
+            return
+        }
         val modelID = modelManager.selectedModelID()
         val modelDirectory = modelManager.selectedModelDirectory()
         val descriptor = modelManager.state.value.selectedReadyModel?.descriptor
@@ -1261,6 +1291,7 @@ class RecordingTranscriptionClient private constructor(context: Context) {
             append("categoryBase64=").append(encodeProperty(state.category.orEmpty())).append('\n')
             append("speakerCount=").append(state.speakerCount.coerceIn(0, 32)).append('\n')
             append("diarizationSkipReasonBase64=").append(encodeProperty(state.diarizationSkipReason.orEmpty())).append('\n')
+            append("audioOnly=").append(state.audioOnly).append('\n')
         }
         AtomicFile(file).writeText(encoded)
     }
@@ -1335,6 +1366,7 @@ class RecordingTranscriptionClient private constructor(context: Context) {
                 category = values["categoryBase64"]?.let(::decodeProperty)?.takeIf(String::isNotBlank),
                 speakerCount = values["speakerCount"]?.toIntOrNull()?.coerceIn(0, 32) ?: 0,
                 diarizationSkipReason = values["diarizationSkipReasonBase64"]?.let(::decodeProperty)?.takeIf(String::isNotBlank),
+                audioOnly = values["audioOnly"]?.toBooleanStrictOrNull() ?: false,
             ).let { it.sessionID to it }
         }
         .toMap()

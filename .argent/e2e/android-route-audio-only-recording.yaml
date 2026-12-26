@@ -1,0 +1,57 @@
+# A Route with "Transcribe Recordings" off keeps only the audio (Android parity for iOS #163):
+# a phone recording made on it is delivered without speech-to-text: no model loads, no
+# transcription quota is used, the note body is empty and holds just the audio embed, and the
+# audio file is kept beside the note even though the Route's audio save mode is OFF.
+#
+# Contract:
+#  - Setup (debug-only link, see below): the "Audio Only" Route (Transcribe Recordings off, audio
+#    save mode OFF) is active and a finished 5 s recording made on it is waiting to be delivered.
+#  - On launch the app delivers it by itself into Inbox/audio-only-take.md (two files: the note and the WAV).
+#  - Opened from Files, the note's Markdown is only `![[Inbox/<id>-Recording-<id>.wav|Recording-<id>.wav]]`
+#    (the recording's WAV beside the note, the embed iOS writes for audio) with no transcript text.
+#
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI. No model is
+#   installed or needed. Nothing to finish by hand: no onboarding, no folder picker, no microphone
+#   permission. Emulators have no usable microphone input, so setup stages the finished
+#   recording (5 s of silence, plus the Route snapshot the recorder freezes at Start) exactly
+#   as the recorder leaves it; the delivery under test runs through the app.
+#   `launch:` cannot pass Android intent extras, so setup uses the debug-only link
+#   md.vox.android://debug-e2e-seed?scenario=audio-only-recording
+#   (app/src/debug/AndroidManifest.xml, DebugE2ESeedActivity). It marks onboarding finished,
+#   points the notes folder at a directory inside the app's container (emptied on every run),
+#   installs the starter Inbox route and an "Audio Only" copy with Transcribe Recordings off,
+#   selects it, empties the draft and replaces the recordings folder with the staged take.
+# Side effects: the app's own debug container gets one note and one WAV; the recordings folder
+#   and draft are replaced; the run ends on a blank note.
+# Selectors: ids or fixed text. No coordinate taps.
+version: 2
+requires:
+  platform: android
+steps:
+  - echo: Restart Vox.md; a fresh install shows first-run onboarding, which the seed link replaces
+  - launch: md.vox.android
+  - echo: "Setup, not navigation: the debug-only seed link readies the Audio Only Route and the
+      finished 5 s recording (Android launch: cannot pass intent extras). Expect the composer"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=audio-only-recording
+  - await: { visible: { id: capture-editor }, timeout: 45000 }
+  - echo: The app delivers the audio-only take by itself. Hide the keyboard, open Files; expect the
+      Inbox folder with two items (the note and the WAV kept beside it) and the note
+  - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-files }
+  - await: { visible: { id: "files-file-Inbox/audio-only-take.md" }, timeout: 45000 }
+  - await: { text: { in: { id: files-folder-Inbox }, contains: "/ 2" } }
+  - echo: Open the note; expect only the audio embed, no transcript text
+  - tap: { id: "files-file-Inbox/audio-only-take.md" }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture-editor
+      expectedText: "Recording-"
+      timeoutMs: 15000
+  - echo: Back to Files, then to Capture; close the note with New so the next run starts blank
+  - tap: { id: live-note-back }
+  - tap: { id: back-to-capture }
+  - await: { visible: { id: capture-editor }, timeout: 10000 }

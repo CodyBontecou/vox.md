@@ -319,7 +319,8 @@ class AudioCaptureService : Service() {
             System.currentTimeMillis(),
             0L,
             0,
-            liveSpeech = RecorderLiveSpeechProvider.create(this, id),
+            liveSpeech = RecorderLiveSpeechProvider.create(this, id).takeIf { preset.transcriptionEnabled },
+            transcribes = preset.transcriptionEnabled,
             autoStopSettings = autoStopSettings,
             autoStop = autoStopSettings.takeIf(VoiceAutoStopSettings::enabled)?.let {
                 VoicePauseDetector(it.pauseDurationMillis)
@@ -337,7 +338,7 @@ class AudioCaptureService : Service() {
         val current = session ?: return
         if (desiredPhase.get() !in setOf(RecordingPhase.PAUSED, RecordingPhase.INTERRUPTED) || loopRunning.get()) return
         desiredPhase.set(RecordingPhase.RECORDING)
-        current.liveSpeech = current.liveSpeech ?: RecorderLiveSpeechProvider.create(this, current.id)
+        if (current.transcribes) current.liveSpeech = current.liveSpeech ?: RecorderLiveSpeechProvider.create(this, current.id)
         current.liveSpeech?.resume()
         current.autoStop?.reset()
         current.segmentStartedAtRealtime = SystemClock.elapsedRealtime()
@@ -587,6 +588,7 @@ class AudioCaptureService : Service() {
         var chunkCount: Int,
         var segmentStartedAtRealtime: Long = SystemClock.elapsedRealtime(),
         var liveSpeech: RecorderLiveSpeechSession? = null,
+        val transcribes: Boolean = true,
         val autoStopSettings: VoiceAutoStopSettings = VoiceAutoStopSettings(),
         var autoStop: VoicePauseDetector? = null,
     )
