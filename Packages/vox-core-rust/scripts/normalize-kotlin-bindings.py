@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 CHECKSUM_PATTERN = re.compile(
-    r"if \(lib\.(uniffi_[A-Za-z0-9_]+_checksum_[A-Za-z0-9_]+)\(\) != ([0-9]+)\) \{"
+    r"if \((?:\()?lib\.(uniffi_[A-Za-z0-9_]+_checksum_[A-Za-z0-9_]+)\(\)(?: and 0x[fF]{4}\))? != ([0-9]+)\) \{"
 )
 
 # Kotlin declaration shapes that UniFFI emits now or may emit for records, enums, errors,
@@ -43,7 +43,7 @@ def main() -> None:
         if not checksum_count:
             raise SystemExit(f"no UniFFI checksum calls found in {path}")
 
-        # UniFFI 0.32 has no Kotlin visibility option. Prefix every generated column-zero
+        # UniFFI 0.33 has no Kotlin visibility option. Prefix every generated column-zero
         # declaration and every indented top-level `core*` function with `internal`. Members are
         # indented and therefore retain their generated visibility.
         visibility_count = 0

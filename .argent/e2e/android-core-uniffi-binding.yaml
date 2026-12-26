@@ -1,0 +1,35 @@
+# android-core-uniffi-binding: the Android app loads the regenerated Kotlin UniFFI bindings (UniFFI
+# 0.33) with the rebuilt native library. Loading runs the contract-version and API-checksum checks
+# in the generated Kotlin, so every call below passing proves they succeeded; any mismatch
+# turns the lines into NATIVE_UNAVAILABLE failures.
+#
+# Contract (one line per call, shown by the debug-only probe screen):
+#  - core_build_info returns: api version 1, core version 0.1.0-alpha.1.
+#  - readiness on the governed sample versions document returns "incompatible" (its toolchain digest
+#    is the synthetic zero value, which a live core must reject).
+#  - prepare on the governed sample text-link request returns the canonical control document.
+#  - prepare on a request with an unknown field fails with the typed core error UNKNOWN_FIELD (the
+#    generated VoxCoreException mapped by the bridge), not a crash and not NATIVE_UNAVAILABLE.
+#
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; nothing to finish by hand.
+#   `launch:` cannot pass intent extras, so the probe is opened with the debug-only link
+#   md.vox.android://debug-core-probe (app/src/debug/AndroidManifest.xml, DebugCoreProbeActivity).
+#   It reads only the repository's synthetic contract fixtures (bundled into debug assets).
+# Side effects: none; the probe writes nothing and touches no user data.
+# Selectors: fixed text. No coordinate taps.
+version: 2
+requires:
+  platform: android
+steps:
+  - echo: Start Vox.md (debug); a fresh install needs no setup because the probe screen is independent of onboarding
+  - launch: md.vox.android
+  - await: { idle: true, timeout: 20000 }
+  - echo: "Setup, not navigation: the debug-only probe link runs the generated core binding once and
+      lists each call's outcome"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-core-probe
+  - await: { visible: { text: "CORE buildInfo: ok api=1 version=0.1.0-alpha.1" }, timeout: 30000 }
+  - await: { visible: { text: "CORE readiness: incompatible" }, timeout: 10000 }
+  - await: { visible: { text: "CORE prepare: ok" }, timeout: 10000 }
+  - await: { visible: { text: "CORE error: failure UNKNOWN_FIELD" }, timeout: 10000 }

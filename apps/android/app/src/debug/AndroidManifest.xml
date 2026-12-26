@@ -30,6 +30,18 @@
                 <data android:scheme="${applicationId}" android:host="debug-e2e-seed" />
             </intent-filter>
         </activity>
+        <!-- Core binding QA (debug only): <applicationId>://debug-core-probe
+             Shell-only (DUMP) like the seed link. Runs the generated UniFFI core once and shows the results. -->
+        <activity
+            android:name="md.vox.android.DebugCoreProbeActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="${applicationId}" android:host="debug-core-probe" />
+            </intent-filter>
+        </activity>
         <activity android:name="md.vox.android.PhysicalQualificationActivity"
             android:exported="true" android:launchMode="singleTop" android:permission="android.permission.DUMP" />
         <activity

@@ -212,7 +212,7 @@ explicitly separated from shipped iOS/Mac/Watch features. Planning baseline: `b5
 
 ### F-AP-22 Vox-owned toolchain pinning (ADR-0016)
 - Surface: Builds, CI
-- Summary: Exact pins committed in `toolchains/android-wear-shared-core.json` (schema v2): Rust 1.97.1 / MSRV 1.87.0 / edition 2024 / UniFFI 0.32.0 / cargo-ndk 4.1.2 / NDK 27.1.12297006 / API 28 / Xcode 26.6 / Swift 6.3.3 / iOS 17.6; Android app: Gradle 9.3.1 (sha256-pinned distribution), AGP 9.1.1, Kotlin, JDK Temurin 17.0.20+8, Compose BOM 2026.08.00, Room 2.8.4, WorkManager 2.11.2, JNA 5.17.0, Hilt 2.60.1, plus lockfiles and dependency-verification metadata. No dynamic/latest inheritance; validator fails closed on drift.
+- Summary: Exact pins committed in `toolchains/android-wear-shared-core.json` (schema v2): Rust 1.97.1 / MSRV 1.87.0 / edition 2024 / UniFFI 0.33.0 / cargo-ndk 4.1.2 / NDK 27.1.12297006 / API 28 / Xcode 26.6 / Swift 6.3.3 / iOS 17.6; Android app: Gradle 9.3.1 (sha256-pinned distribution), AGP 9.1.1, Kotlin, JDK Temurin 17.0.20+8, Compose BOM 2026.08.00, Room 2.8.4, WorkManager 2.11.2, JNA 5.17.0, Hilt 2.60.1, plus lockfiles and dependency-verification metadata. No dynamic/latest inheritance; validator fails closed on drift.
 - Evidence: ADR-0016; `toolchains/android-wear-shared-core.json`; `docs/architecture/android-wear-toolchain-baseline.md`
 - Details: contract behavior is fully described in Summary; see the cited ADR/contract for the normative statement.
 - Constraints: Android/Wear platform only; contract/substrate stage — not shipped to users.

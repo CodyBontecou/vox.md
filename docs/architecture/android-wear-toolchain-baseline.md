@@ -4,7 +4,7 @@ Status: **M3 Android application toolchain entry and M2 native packaging governe
 
 The machine authority is `toolchains/android-wear-shared-core.json`, validated by the
 stdlib-only `Packages/contracts/scripts/validate_toolchain.py`. Native M2 pins remain Rust
-1.97.1, MSRV 1.87.0, edition 2024/resolver 3, UniFFI 0.32.0, cargo-ndk 4.1.2,
+1.97.1, MSRV 1.87.0, edition 2024/resolver 3, UniFFI 0.33.0, cargo-ndk 4.1.2,
 NDK 27.1.12297006/API 28, and Xcode 26.6 (`17F113`)/Swift 6.3.3/iOS 17.6. Schema version 2
 adds the reviewed Android application entry pins and carries SHA-256 for every governed
 binding/native script plus the Android wrapper/configuration inputs. The validator admits
@@ -14,7 +14,7 @@ its canonical SHA-256; deleting an inventory row or weakening any schema rule fa
 ## Generated bindings
 
 `Packages/vox-core-rust/scripts/generate-swift-bindings.sh` and
-`generate-kotlin-bindings.sh` run the locked UniFFI 0.32.0 library-mode bindgen through
+`generate-kotlin-bindings.sh` run the locked UniFFI 0.33.0 library-mode bindgen through
 the governed `xtask`. Committed outputs are under `Packages/vox-core-rust/generated`.
 `check-bindings.sh` regenerates both into a temporary directory and requires byte identity,
 including the committed SwiftPM `VoxCoreGenerated` copy. `VoxCoreRust` is the handwritten
