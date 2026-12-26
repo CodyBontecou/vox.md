@@ -451,6 +451,22 @@ struct PaywallView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
 
+            // An entitled owner (including a legacy lifetime unlock restored
+            // from the App Store) sees their status above any upgrade offer.
+            if usageTracker.showsUnlockedStatus {
+                Label("Vox.md Unlimited Is Unlocked", systemImage: "checkmark.seal.fill")
+                    .font(Geist.label(.body))
+                    .foregroundStyle(Geist.text)
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Geist.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .stroke(Geist.border, lineWidth: 1)
+                    }
+                    .accessibilityIdentifier("paywall_unlocked_status")
+            }
+
             if usageTracker.hasFamilyAccess {
                 Label("Family Unlimited Is Unlocked", systemImage: "person.3.fill")
                     .font(Geist.label(.body))
