@@ -23,6 +23,36 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
   (`play-console/listing/en-US/release-notes/en-US/default.txt`) of each tagged release
   (`android/v*`).
 
+## [3.0.11] - 2026-12-26
+
+### Added
+- The Android voice keyboard can now send your dictation to a Route instead of typing it into the field.
+- Switch between "Type here" and "Send to Route" on the voice panel, and Vox.md remembers your choice.
+- Tap the selected Route again to pick from your pinned Routes right in the keyboard.
+- A new Delete last phrase key on the keyboard removes your text back to the previous sentence.
+- Settings now has a Keyboard section under Everywhere that shows your pinned Routes.
+
+### Changed
+- While a keyboard recording is going to a Route, an open Capture screen shows that a recording is running and doesn't add the words to your note.
+- If sending to a Route fails, your recording is kept and the keyboard tells you why.
+
+### Fixed
+- If the app closed in the middle of a keyboard recording for a Route, it now finishes the next time you open Vox.md.
+- After importing a Route, the composer is now more reliably switched to it.
+
+## [3.0.10] - 2026-12-25
+
+### Changed
+- Counts like "1 of 5" now read more naturally in Hindi.
+
+### Fixed
+- The "Just added" label now shows in your own language instead of English.
+
+## [3.0.9] - 2026-12-24
+
+### Fixed
+- Selecting text next to emoji like 👩🏽‍💻 no longer cuts the emoji in half.
+
 ## [3.0.8] - 2026-12-22
 
 ### Changed

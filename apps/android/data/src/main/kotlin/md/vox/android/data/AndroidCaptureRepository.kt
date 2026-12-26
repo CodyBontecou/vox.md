@@ -641,7 +641,8 @@ class AndroidCaptureRepository(
         } else selectedPreset
         val captureSource = draft.captureSource
         val processingResult = draft.originRecordingID?.let { previouslyProcessedRecording(it, normalizedText, preset) }
-            ?: processCaptureText(normalizedText, preset, draft.originRecordingID != null)
+            ?: normalizedText.takeUnless { it.isBlank() && draft.originRecordingID != null }
+                ?.let { processCaptureText(it, preset, draft.originRecordingID != null) }
         if (processingResult != null && !processingAuditStore.save(
                 requestID = requestID,
                 createdAtEpochMillis = clock(),
@@ -1541,7 +1542,9 @@ class AndroidCaptureRepository(
         put("revision", preset.revision)
         put("rollingPeriod", preset.rollingPeriod.name)
         put("speakerDiarizationEnabled", preset.speakerDiarizationEnabled)
+        put("transcriptionModelID", preset.transcriptionModelID?.let(::JsonPrimitive) ?: JsonNull)
         put("symbol", preset.symbol)
+        put("transcriptionEnabled", preset.transcriptionEnabled)
         put("watchOutputMode", preset.watchOutputMode.name)
     }
 
@@ -1593,6 +1596,8 @@ class AndroidCaptureRepository(
                     retryProtectionEnabled = preset.booleanOr("retryProtectionEnabled", false),
                     metadataScope = preset.enumOr("metadataScope", CaptureMetadataScope.DOCUMENT),
                     speakerDiarizationEnabled = preset.booleanOr("speakerDiarizationEnabled", false),
+                    transcriptionEnabled = preset.booleanOr("transcriptionEnabled", true),
+                    transcriptionModelID = preset.nullableString("transcriptionModelID"),
                     processingEnabled = preset.booleanOr("processingEnabled", false),
                     processingMode = preset.enumOr("processingMode", CaptureProcessingMode.CLEAN),
                     processingScope = preset.enumOr("processingScope", CaptureProcessingScope.BOTH),

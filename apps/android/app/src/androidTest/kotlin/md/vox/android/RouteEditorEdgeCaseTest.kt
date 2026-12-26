@@ -69,7 +69,7 @@ class RouteEditorEdgeCaseTest {
             entryPrefix = "\n- {time} ", entrySuffix = "\n---", entryTemplateID = "linked", attachmentsFolder = "Media",
             retryProtectionEnabled = true, metadataScope = CaptureMetadataScope.ENTRY, metadataText = "incomplete metadata=\nraw",
             processingEnabled = true, processingMode = CaptureProcessingMode.CUSTOM, processingScope = CaptureProcessingScope.TEXT_ONLY,
-            customInstruction = "Keep 🧪", capturePrompt = "Context", generateImageAltText = true, speakerDiarizationEnabled = true,
+            customInstruction = "Keep 🧪", capturePrompt = "Context", generateImageAltText = true, speakerDiarizationEnabled = true, transcriptionModelID = "ggml-small",
             locationEnabled = true, locationPrecision = CaptureLocationPrecision.CITY,
             locationUnavailableBehavior = CaptureLocationUnavailableBehavior.CANCEL, locationMetadataEnabled = true,
             locationOutputMode = CaptureLocationOutputMode.ADVANCED_YAML,

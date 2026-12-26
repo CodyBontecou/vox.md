@@ -30,6 +30,7 @@ class RecordingPresetSnapshotTest {
             noteNameTemplate = "{date}-{id}.md",
             metadataFields = listOf(CaptureMetadataField("kind", "meeting")),
             entryTemplateID = "22222222-2222-4222-8222-222222222222",
+            transcriptionModelID = "ggml-small",
             processingEnabled = true,
             processingMode = CaptureProcessingMode.MEETING_NOTES,
             locationPolicy = CapturePresetLocationPolicy(
@@ -60,6 +61,28 @@ class RecordingPresetSnapshotTest {
             ),
         )
         assertEquals(preset, RecordingPresetSnapshotCodec.decode(RecordingPresetSnapshotCodec.encode(preset)))
+    }
+
+    @Test fun transcriptionModelChoiceIsFrozenInTheSnapshotForPhoneAndWearRecordings() {
+        fun route(modelID: String?) = CapturePreset(
+            id = "11111111-1111-4111-8111-111111111111",
+            name = "Model freeze",
+            symbol = "mic",
+            revision = 1,
+            logicalFolder = "Inbox",
+            noteNameTemplate = "capture-{id}.md",
+            metadataFields = emptyList(),
+            transcriptionModelID = modelID,
+        )
+        listOf("ggml-small", "automatic", null).forEach { modelID ->
+            val frozen = RecordingPresetSnapshotCodec.encode(route(modelID))
+            assertEquals(modelID, RecordingPresetSnapshotCodec.decode(frozen)?.transcriptionModelID)
+        }
+        // A snapshot written before this setting existed decodes as App Default.
+        val legacy = RecordingPresetSnapshotCodec.encode(route(null))
+        assertEquals(false, legacy.contains("transcriptionModelID"))
+        assertNull(RecordingPresetSnapshotCodec.decode(legacy)?.transcriptionModelID)
+        assertNull(RecordingPresetSnapshotCodec.decode(RecordingPresetSnapshotCodec.encode(route("x".repeat(129)))))
     }
 
     @Test fun malformedOrOversizedSnapshotsFailClosed() {
@@ -136,5 +159,22 @@ class RecordingPresetSnapshotTest {
 
             assertEquals(placement, restored?.audioEmbedPlacement)
         }
+    }
+
+    @Test fun transcriptionSwitchRoundTripsAndDefaultsOnForOlderSnapshots() {
+        val preset = CapturePreset(
+            id = "11111111-1111-4111-8111-111111111111",
+            name = "Audio only",
+            symbol = "mic",
+            revision = 1,
+            logicalFolder = "Inbox",
+            noteNameTemplate = "{date}-{id}.md",
+            metadataFields = emptyList(),
+            transcriptionEnabled = false,
+        )
+        val encoded = RecordingPresetSnapshotCodec.encode(preset)
+        assertEquals(false, RecordingPresetSnapshotCodec.decode(encoded)?.transcriptionEnabled)
+        val legacy = encoded.replace(""","transcriptionEnabled":false""", "")
+        assertEquals(true, RecordingPresetSnapshotCodec.decode(legacy)?.transcriptionEnabled)
     }
 }

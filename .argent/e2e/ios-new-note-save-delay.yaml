@@ -1,0 +1,87 @@
+# Settings > Vault > Autosave > Save new notes after (#605).
+# Checks: with 30 seconds chosen a new note is still waiting (Save button)
+# long after the automatic pause; leaving the app writes it to the vault at
+# once; with 5 seconds chosen a new note then saves by itself.
+#
+# Prerequisites: iOS simulator (iPhone 18 Pro Max layout) with a DEBUG build
+#   of Vox.md (bontecou.Voxboard) installed, Autosave on, and microphone
+#   and speech recognition access already granted (their prompts cover the app).
+#   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault and opens
+#   today's Meetings note.
+# Side effects: the seed points every route at the demo vault (never run it on
+#   a phone whose routes point at a real vault). Appends the seed entry and two
+#   notes to today's Meetings note. Ends on Automatic with Autosave on.
+#   Uninstall the app to reset.
+# Coordinate exceptions: the tap at (0.3, 0.18) before typing. An id tap lands
+#   mid-editor, where a long quote (random, from the web) takes the tap and no
+#   keyboard opens. The top of the empty editor is always clear.
+version: 3
+requires:
+  platform: ios
+steps:
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - await: { visible: { id: capture_settings }, timeout: 20000 }
+  - await: { hidden: { id: live_note_save_now }, timeout: 20000 }
+  - echo: Choose 30 seconds. Expect the Settings row to say so
+  - tap: { id: capture_settings }
+  - await: { visible: { id: settings_new_note_save_delay } }
+  - tap: { id: settings_new_note_save_delay }
+  - tap: { id: new_note_save_delay_30 }
+  - tap: { id: BackButton }
+  - await: { visible: { text: 30 seconds without typing } }
+  - tap: { id: signal.back }
+  - echo: Type a new note. Expect it still waiting after 7 s (automatic is 4 s here)
+  - tap: { id: capture_new_note }
+  - tap: { x: 0.3, y: 0.18 }
+  - tool: keyboard
+    args: { text: Move the herbs }
+  - wait: 7000
+  - assert: { visible: { id: live_note_save_now } }
+  - echo: Leave the app and relaunch before the 30 s are over. Expect the
+      whole saved file open, not a waiting draft
+  - tool: button
+    args: { button: home }
+  - wait: 10000
+  # Relaunched without the seed: a simulator may end the suspended app, and
+  # an unsaved draft would come back alone, with the Save button, for 4 s.
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveNoAutofocus
+  - await: { visible: { id: quick_capture_text } }
+  - assert: { text: { in: { id: quick_capture_text }, contains: Project sync } }
+  - assert: { text: { in: { id: quick_capture_text }, contains: Move the herbs } }
+  - assert: { hidden: { id: live_note_save_now } }
+  - echo: Choose 5 seconds. Expect a new note to wait, then save by itself
+  - tap: { id: capture_settings }
+  - tap: { id: settings_new_note_save_delay }
+  - tap: { id: new_note_save_delay_5 }
+  - tap: { id: BackButton }
+  - await: { visible: { text: 5 seconds without typing } }
+  - tap: { id: signal.back }
+  - tap: { id: capture_new_note }
+  - tap: { x: 0.3, y: 0.18 }
+  - tool: keyboard
+    args: { text: Water the basil }
+  - await: { visible: { id: live_note_save_now } }
+  - await: { hidden: { id: live_note_save_now }, timeout: 15000 }
+  - await: { text: { in: { id: quick_capture_text }, contains: Project sync } }
+  - echo: Back to Automatic. Expect the Settings row to say so
+  - tap: { id: capture_hide_keyboard }
+  - tap: { id: capture_settings }
+  - tap: { id: settings_new_note_save_delay }
+  - tap: { id: new_note_save_delay_0 }
+  - tap: { id: BackButton }
+  - await: { visible: { text: Automatic · after a short pause } }

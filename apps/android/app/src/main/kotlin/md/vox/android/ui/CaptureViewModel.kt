@@ -1,5 +1,7 @@
 package md.vox.android.ui
 
+import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -50,13 +52,22 @@ import md.vox.android.capturedomain.CaptureSubmitResult
 import md.vox.android.capturedomain.ActivityStats
 import md.vox.android.capturedomain.CompletedRecordingActivity
 import md.vox.android.capturedomain.CaptureLocationOutcome
+import md.vox.android.DocumentScanOptions
+import md.vox.android.GeneratedCaptureAsset
 import md.vox.android.VoxUiText
+import md.vox.android.createScanOcrAsset
+import md.vox.android.processDocumentScan
+import md.vox.android.shouldRecognizeScanText
 import md.vox.android.mergeExternalDraft
 import md.vox.android.recoveryRejectionNotice
 
 internal data class CaptureUiState(
     val isLoading: Boolean = true,
     val isSending: Boolean = false,
+    /** A document scan is being attached: Send and New wait so the capture can't leave without it. */
+    val isProcessingScan: Boolean = false,
+    /** Text recognized in the scan, for the composer to insert at the cursor. */
+    val scannedText: String? = null,
     val isSavingConfiguration: Boolean = false,
     val destination: CaptureDestination? = null,
     val draft: CaptureDraft = CaptureDraft("", null, 0L),
@@ -127,6 +138,7 @@ internal class CaptureViewModel private constructor(
     private var liveSaveJob: Job? = null
     private var livePersistJob: Job? = null
     private var liveWriteJob: Job? = null
+    private var scanJob: Job? = null
     // Unique across process restarts: the screen applies an update only once per revision.
     private val liveSaveMutex = kotlinx.coroutines.sync.Mutex()
     private var livePendingSince: Long? = null
@@ -135,6 +147,7 @@ internal class CaptureViewModel private constructor(
     init {
         refresh(reconcile = true)
         viewModelScope.launch { restoreLiveNote() }
+        viewModelScope.launch { md.vox.android.KeyboardRouteSelections.changes.collect(::selectPreset) }
     }
 
     fun saveDestination(treeUri: String, displayName: String, retryRequestID: String? = null) {
@@ -159,7 +172,7 @@ internal class CaptureViewModel private constructor(
         url: String?,
         locationOutcome: CaptureLocationOutcome = CaptureLocationOutcome.NotRequested,
     ) {
-        if (mutableState.value.isSending) return
+        if (mutableState.value.isSending || mutableState.value.isProcessingScan) return
         viewModelScope.launch {
             mutableState.update { it.copy(isSending = true, notice = null, acceptedRequestID = null) }
             draftSaveJob?.join()
@@ -215,7 +228,7 @@ internal class CaptureViewModel private constructor(
         frozenPreset: CapturePreset?,
         locationOutcome: CaptureLocationOutcome = CaptureLocationOutcome.NotRequested,
     ) {
-        if (mutableState.value.isSending) return
+        if (mutableState.value.isSending || mutableState.value.isProcessingScan) return
         viewModelScope.launch {
             mutableState.update { it.copy(isSending = true, notice = null, acceptedRequestID = null) }
             draftSaveJob?.join()
@@ -245,19 +258,93 @@ internal class CaptureViewModel private constructor(
         includeInMarkdown: Boolean = true,
     ) {
         viewModelScope.launch {
-            val draft = runCatching { repository.addDraftAttachment(contentUri, displayName, mediaType, includeInMarkdown) }
-                .getOrElse { error ->
-                    val notice = voxNotice(when (error.message) {
-                        "attachmentTooLarge" -> "Attachments must be 100 MB or smaller."
-                        "attachmentLimit" -> "A capture can contain up to 32 attachments."
-                        else -> "That attachment could not be copied into the local draft."
-                    })
-                    mutableState.update { it.copy(notice = notice) }
-                    return@launch
-                }
-            mutableState.update { it.copy(draft = draft, notice = null) }
-            if (mutableState.value.liveNote.isBound) attachToBoundNote()
+            val failure = attachToDraft(contentUri, displayName, mediaType, includeInMarkdown) ?: return@launch
+            mutableState.update { it.copy(notice = failure) }
         }
+    }
+
+    /** Copies one attachment into the draft; returns the notice to show when that fails. */
+    private suspend fun attachToDraft(
+        contentUri: String,
+        displayName: String?,
+        mediaType: String?,
+        includeInMarkdown: Boolean,
+    ): VoxUiText? {
+        val draft = try {
+            repository.addDraftAttachment(contentUri, displayName, mediaType, includeInMarkdown)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Throwable) {
+            return voxNotice(when (error.message) {
+                "attachmentTooLarge" -> "Attachments must be 100 MB or smaller."
+                "attachmentLimit" -> "A capture can contain up to 32 attachments."
+                else -> "That attachment could not be copied into the local draft."
+            })
+        }
+        mutableState.update { it.copy(draft = draft, notice = null) }
+        if (mutableState.value.liveNote.isBound) attachToBoundNote()
+        return null
+    }
+
+    /**
+     * Attaches a document scan: each page as soon as it is re-encoded, then the PDF, then the
+     * recognized text. It runs here so rotating or leaving Capture doesn't interrupt it.
+     */
+    fun importDocumentScan(
+        context: Context,
+        pageUris: List<Uri>,
+        options: DocumentScanOptions,
+        recognizeText: suspend (List<Uri>) -> String,
+    ) {
+        val previous = scanJob
+        mutableState.update { it.copy(isProcessingScan = true) }
+        scanJob = viewModelScope.launch {
+            previous?.join()
+            mutableState.update { it.copy(isProcessingScan = true) }
+            var notice: VoxUiText? = null
+            var text: String? = null
+            suspend fun attach(asset: GeneratedCaptureAsset) {
+                val failure = attachToDraft(asset.uri.toString(), asset.displayName, asset.mediaType, asset.includeInMarkdown)
+                notice = notice ?: failure
+            }
+            try {
+                val pdf = processDocumentScan(context, pageUris, options, ::attach)
+                if (pdf != null) attach(pdf)
+                else notice = notice ?: voxNotice("The scanned pages are attached, but the PDF could not be created.")
+                if (shouldRecognizeScanText(options)) {
+                    val recognized = recognizeText(pageUris)
+                    val asset = createScanOcrAsset(context, recognized)
+                    if (asset == null) {
+                        notice = notice ?: voxNotice("The scan sources are attached, but no readable text was found.")
+                    } else {
+                        attach(asset)
+                        text = recognized
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // The pages and PDF are attached before recognition starts; only the text is missing.
+                notice = notice ?: voxNotice("The scan sources are attached, but no readable text was found.")
+            } finally {
+                // With text to insert, stay busy until the composer has it (consumeScannedText).
+                mutableState.update { it.copy(isProcessingScan = text != null, scannedText = text, notice = notice ?: it.notice) }
+            }
+        }
+    }
+
+    fun consumeScannedText() {
+        mutableState.update { it.copy(isProcessingScan = scanJob?.isActive == true, scannedText = null) }
+    }
+
+    /** True when [action] was put off until the scan is attached, so the scan stays with its own note. */
+    private fun deferredUntilScanAttached(action: () -> Unit): Boolean {
+        val job = scanJob?.takeIf { it.isActive } ?: return false
+        viewModelScope.launch {
+            job.join()
+            action()
+        }
+        return true
     }
 
     fun removeDraftAttachment(attachmentID: String) {
@@ -279,6 +366,7 @@ internal class CaptureViewModel private constructor(
         captureSource: String,
         attachmentUris: List<String>,
     ) {
+        if (deferredUntilScanAttached { acceptExternalCapture(text, url, presetID, correlationID, sourceLabel, captureSource, attachmentUris) }) return
         draftSaveJob?.cancel()
         draftSaveJob = viewModelScope.launch {
             // Shared text starts its own note; the bound file must never be overwritten by it.
@@ -361,6 +449,7 @@ internal class CaptureViewModel private constructor(
     }
 
     fun selectPreset(presetID: String) {
+        if (deferredUntilScanAttached { selectPreset(presetID) }) return
         if (mutableState.value.isSavingConfiguration) return
         viewModelScope.launch {
             // The bound file's path is fixed; another preset means another note.
@@ -673,7 +762,7 @@ internal class CaptureViewModel private constructor(
      */
     fun startLiveNote(text: String, url: String?, locationOutcome: CaptureLocationOutcome = CaptureLocationOutcome.NotRequested) {
         val current = mutableState.value
-        if (current.liveNote.isStarted || current.isSending || liveWriteJob?.isActive == true) return
+        if (current.liveNote.isStarted || current.isSending || current.isProcessingScan || liveWriteJob?.isActive == true) return
         if (text.isBlank() && url == null && current.draft.attachments.isEmpty()) return
         val preset = current.draft.frozenPreset ?: current.presetCollection?.activePreset
         val route = current.draft.routeOverride
@@ -917,6 +1006,9 @@ internal class CaptureViewModel private constructor(
 
     /** New note: write what is pending, release the binding and open a blank composer. */
     fun newLiveNote() {
+        if (deferredUntilScanAttached(::newLiveNote)) return
+        // Recognized text the composer never took belongs to the note being closed; its file is attached.
+        consumeScannedText()
         val state = mutableState.value
         if (!state.liveNote.isStarted && !state.liveNote.isWriting &&
             (state.draft.text.isNotBlank() || state.draft.url != null || state.draft.attachments.isNotEmpty())) {
@@ -928,6 +1020,7 @@ internal class CaptureViewModel private constructor(
 
     /** Files tab back affordance: release the opened file without a toast. */
     fun closeOpenedFile() {
+        if (deferredUntilScanAttached(::closeOpenedFile)) return
         viewModelScope.launch { releaseLiveNote(showToast = false) }
     }
 
@@ -940,6 +1033,8 @@ internal class CaptureViewModel private constructor(
         runCatching { repository.saveDraft("", null) }
         mutableState.update { state ->
             state.copy(
+                isProcessingScan = false,
+                scannedText = null,
                 liveNote = release.next,
                 draft = CaptureDraft("", null, System.currentTimeMillis()),
                 liveNoteEditor = nextEditor("", null),
@@ -1018,6 +1113,7 @@ internal class CaptureViewModel private constructor(
 
     /** Opens a vault file in the composer (Files tab, Reopen). The current note is saved first. */
     fun openFile(location: LiveNoteLocation, presetID: String? = null, presetName: String? = null, fromFiles: Boolean = true) {
+        if (deferredUntilScanAttached { openFile(location, presetID, presetName, fromFiles) }) return
         viewModelScope.launch {
             val current = mutableState.value.liveNote
             if (current.binding?.location == location) {
@@ -1039,6 +1135,8 @@ internal class CaptureViewModel private constructor(
                     )
                     mutableState.update { state ->
                         state.copy(
+                            isProcessingScan = false,
+                            scannedText = null,
                             liveNote = LiveNoteSession(binding = binding, localText = read.file.text, parked = state.liveNote.parked),
                             liveNoteEditor = nextEditor(read.file.text, null, caret = read.file.text.length),
                             liveNoteOpenedFromFiles = fromFiles,
