@@ -75,7 +75,7 @@ final class NoteRecordingPlayer {
         switch embed.kind {
         case .audio: return true
         case .video: return isAudioOnly(url)
-        case .image: return false
+        case .image, .map: return false
         }
     }
 
@@ -106,7 +106,7 @@ final class NoteRecordingPlayer {
             switch embed.kind {
             case .audio: return (url, embed.range)
             case .video: return isAudioOnly(url) ? (url, embed.range) : nil
-            case .image: return nil
+            case .image, .map: return nil
             }
         }
     }

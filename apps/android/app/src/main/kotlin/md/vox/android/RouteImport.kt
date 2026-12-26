@@ -79,10 +79,14 @@ internal class PortableRouteImportStore(context: Context) {
 }
 
 internal object RouteLinks {
-    /** The payload of a Route link opened as [intent] (App Link or `voxboard://route-import`). */
+    /**
+     * The payload of a Route link opened as [intent] (App Link or `voxboard://route-import`).
+     * Empty for a Route link without one, which then reports a damaged link like iOS.
+     */
     fun payload(intent: Intent?): String? {
         if (intent?.action != Intent.ACTION_VIEW) return null
-        return intent.dataString?.let(PortableRouteLink::payload)
+        val url = intent.dataString?.takeIf(PortableRouteLink::isRouteLink) ?: return null
+        return PortableRouteLink.payload(url).orEmpty()
     }
 
     /** A share chooser for the Route's link; the subject is "Vox.md Route: <name>". */
@@ -109,7 +113,8 @@ internal fun RouteImportHost(model: CaptureViewModel, ready: Boolean, linkToken:
     val context = LocalContext.current
     val store = remember(context) { PortableRouteImportStore(context) }
     var request by remember { mutableStateOf<RouteImportRequest?>(null) }
-    LaunchedEffect(linkToken, ready) {
+    // Also keyed on the open sheet: a link that arrives while one is up is shown when it closes.
+    LaunchedEffect(linkToken, ready, request == null) {
         if (!ready || request != null) return@LaunchedEffect
         val payload = store.takePendingPayload() ?: return@LaunchedEffect
         val failure = runCatching {

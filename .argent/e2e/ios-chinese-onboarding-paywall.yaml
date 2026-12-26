@@ -1,0 +1,86 @@
+# Onboarding and the paywall read in Simplified Chinese.
+#
+# Contract (zh-Hans, zh_CN): the free-notes line on onboarding, the paywall offer after the first
+# saved note, the trial timeline page and the plans link show their Chinese text, not English.
+#
+# Prerequisites: a fresh install of a normally signed Debug build (with CODE_SIGNING_ALLOWED=NO the app
+#   group is missing and the offer never appears), e.g.:
+#     xcrun simctl uninstall <udid> bontecou.Voxboard && xcrun simctl install <udid> Voxboard.app
+#   Notification and microphone prompts are answered by optional steps if they appear.
+# Side effects: uses one of the install's 3 free notes and marks the offer as shown. Nothing is bought.
+#   Reinstall before running again.
+version: 3
+requires:
+  platform: ios
+steps:
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -AppleLanguages
+          - (zh-Hans)
+          - -AppleLocale
+          - zh_CN
+          - -VoxScreenshotReset
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - when:
+      visible:
+        text: Would Like to Send You Notifications
+    steps:
+      - tap:
+          text: Allow
+  - when:
+      visible:
+        id: kTCCServiceMicrophone-alert
+    steps:
+      - tap:
+          id: kTCCServiceMicrophone-allow-button
+  - await:
+      text:
+        in:
+          id: onboarding.freeNotes
+        equals: 前 3 条笔记免费。无需账户。
+      timeout: 15000
+  - tap:
+      id: onboarding.continue
+  - tap:
+      id: onboarding.starter.inbox
+  - tap:
+      id: onboarding.starter.meetingNotes
+  - tap:
+      id: onboarding.starter.tasks
+  - tap:
+      id: onboarding.plans
+  - await:
+      visible:
+        id: changelog.continue
+      timeout: 15000
+  - tap:
+      id: changelog.continue
+  - await:
+      visible:
+        text: 还剩 2 条免费笔记
+        id: paywall.freeNotesSaved
+      timeout: 10000
+  - assert:
+      visible:
+        text: 键盘、手表、Mac 和小组件
+  - assert:
+      visible:
+        text: 查看所有方案
+  - echo: Page 2, the trial timeline. Expect Chinese steps
+  # Page swipe right-to-left across the page content (the TabView has no per-page control).
+  - swipe:
+      from: { x: 0.85, y: 0.35 }
+      to: { x: 0.15, y: 0.35 }
+  - await:
+      visible:
+        text: 我们会提醒你
+  - assert:
+      visible:
+        text: 全部解锁
+  - assert:
+      visible:
+        text: 试用结束
