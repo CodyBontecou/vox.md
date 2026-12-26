@@ -405,6 +405,15 @@ internal fun SettingsScreen(
                     onClick = { openInputMethodSettings(context) },
                 )
                 SignalRowDivider()
+                SettingsSignalNavRow(
+                    title = voxString("Keyboard"),
+                    subtitle = presets.filter { it.isEnabled && it.isPinned }.joinToString(" · ") { it.name }
+                        .ifBlank { voxString("No routes pinned") },
+                    subtitleMaxLines = 1,
+                    modifier = Modifier.testTag("settings_keyboard_routes"),
+                    onClick = openPresets,
+                )
+                SignalRowDivider()
                 SignalToggleRow(
                     title = voxString("Haptic Feedback"),
                     description = voxString("Vibrate on key press"),
@@ -1001,10 +1010,11 @@ private fun SettingsSignalNavRow(
     iconTone: SettingsIconTone = SettingsIconTone.NEUTRAL,
     monoSubtitle: Boolean = false,
     subtitleMaxLines: Int = Int.MAX_VALUE,
+    modifier: Modifier = Modifier,
 ) {
     val c = Signal.colors
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 60.dp)
             .clickable(onClick = onClick)

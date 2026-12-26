@@ -31,7 +31,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The Wear route and the voice keyboard deliver what [VocabularyTranscriptionClient] shows them. */
+/** The Wear route, the voice keyboard and its Routes deliver what [VocabularyTranscriptionClient] shows them. */
 @RunWith(AndroidJUnit4::class)
 class VocabularyDeliveryInstrumentationTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
@@ -65,7 +65,20 @@ class VocabularyDeliveryInstrumentationTest {
         assertEquals("open vox.md", PendingVoiceTextStore.read(context))
     }
 
-    private fun deliverFromWear(vocabulary: CustomVocabulary): String? {
+    @Test
+    fun keyboardRouteDeliverySubmitsTheCorrectedTranscript() {
+        val submitted = submittedText { repository ->
+            KeyboardRouteDelivery(context, repository, audio, client(VOCABULARY)).deliver(SESSION_ID)
+        }
+        assertEquals("open vox.md", submitted)
+    }
+
+    private fun deliverFromWear(vocabulary: CustomVocabulary) = submittedText { repository ->
+        WearTranscriptDelivery(context, repository, audio, client(vocabulary)).deliver(SESSION_ID, 1)
+    }
+
+    /** What [deliver] hands to the capture pipeline for a finished one-chunk recording. */
+    private fun submittedText(deliver: suspend (CaptureRepository) -> Unit): String? {
         val chunks = File(context.cacheDir, "vocabulary-wear").apply { deleteRecursively(); mkdirs() }
         File(chunks, "chunk-000000.pcm").writeBytes(ByteArray(3_200))
         assertTrue(
@@ -79,11 +92,12 @@ class VocabularyDeliveryInstrumentationTest {
         val repository = Proxy.newProxyInstance(
             CaptureRepository::class.java.classLoader, arrayOf(CaptureRepository::class.java),
         ) { _, method, arguments ->
+            if (method.name == "entryTemplates") return@newProxyInstance emptyList<Any>()
             check(method.name == "submitRecording") { method.name }
             submitted = arguments[0] as String
             CaptureSubmitResult.SavedForRetry(SESSION_ID, "test")
         } as CaptureRepository
-        runBlocking { WearTranscriptDelivery(context, repository, audio, client(vocabulary)).deliver(SESSION_ID, 1) }
+        runBlocking { deliver(repository) }
         return submitted
     }
 

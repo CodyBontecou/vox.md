@@ -176,6 +176,7 @@ internal fun RecordingQueueScreen(
     val scope = rememberCoroutineScope()
     val transcriptionClient = remember(context) { VocabularyTranscriptionClient.get(context) }
     val transcriptionStates by transcriptionClient.states.collectAsStateWithLifecycle()
+    val routeTakes by KeyboardRouteClaims.get(context).sessionIDs.collectAsStateWithLifecycle()
     val modelManager = remember(context) { SpeechModelManager.get(context) }
     val modelState by modelManager.state.collectAsStateWithLifecycle()
     val policyStore = remember(context) { RecordingJobPolicyStore.get(context) }
@@ -296,6 +297,7 @@ internal fun RecordingQueueScreen(
             delete = { pendingDelete = recording },
             process = { transcriptionClient.process(sessionID) },
             cancelProcessing = { transcriptionClient.cancel(sessionID) },
+            canAddToDraft = sessionID !in routeTakes,
             addToDraft = { transcript ->
                 transcriptionClient.markAddedToDraft(sessionID)
                 addToDraft(sessionID, transcript)
@@ -597,6 +599,7 @@ internal fun RecordingQueueCard(
     reassignPresets: List<CapturePreset>,
     reassign: (CapturePreset) -> Unit,
     updatePolicy: (RecordingJobPolicy) -> Unit,
+    canAddToDraft: Boolean = true,
 ) {
     val c = Signal.colors
     val hasAudio = recording.chunkCount > 0
@@ -685,7 +688,7 @@ internal fun RecordingQueueCard(
                         SignalButton(
                             text = voxString(if (transcription.addedToDraft) "Added" else "Add to Draft"),
                             onClick = { addToDraft(transcript) },
-                            enabled = transcript.isNotBlank() && !transcription.addedToDraft,
+                            enabled = canAddToDraft && transcript.isNotBlank() && !transcription.addedToDraft,
                             size = SignalButtonSize.MEDIUM,
                             icon = if (transcription.addedToDraft) Icons.Outlined.Check else Icons.AutoMirrored.Outlined.Send,
                             fillWidth = false,

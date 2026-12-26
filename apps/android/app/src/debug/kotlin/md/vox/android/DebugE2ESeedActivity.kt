@@ -37,6 +37,11 @@ class DebugE2ESeedActivity : Activity() {
             OnboardingPreferences.markCompleted(this)
             VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
         }
+        if (scenario == KEYBOARD_ROUTES) {
+            runBlocking { seedKeyboardRoutes() }
+            OnboardingPreferences.markCompleted(this)
+            VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
+        }
         startActivity(
             Intent(this, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
@@ -69,6 +74,32 @@ class DebugE2ESeedActivity : Activity() {
     }
 
     /**
+     * `keyboard-routes`: Inbox (active) and Meeting Notes are pinned, Journal is enabled but not
+     * pinned, and the keyboard is back on "Type here". Every other Route is removed, except the
+     * undeletable default one, which is disabled.
+     */
+    private suspend fun seedKeyboardRoutes() {
+        val repository: CaptureRepository = (application as VoxApplication).compositionRoot.captureRepository
+        val documents = File(filesDir, "vox-test-documents")
+        File(documents, VAULT).deleteRecursively()
+        File(documents, VAULT).mkdirs()
+        val tree = DocumentsContract.buildTreeDocumentUri(TestDocumentsProvider.AUTHORITY, VAULT)
+        repository.saveDestination(tree.toString(), "Vox QA Notes")
+
+        val previous = repository.capturePresets().presets
+        val inbox = StarterRoute.INBOX.preset("Inbox").copy(isPinned = true)
+        repository.saveCapturePreset(inbox)
+        repository.saveCapturePreset(StarterRoute.MEETING_NOTES.preset("Meeting Notes").copy(isPinned = true))
+        repository.saveCapturePreset(StarterRoute.JOURNAL.preset("Journal"))
+        repository.selectCapturePreset(inbox.id)
+        previous.forEach { route ->
+            runCatching { repository.deleteCapturePreset(route.id) }
+                .onFailure { repository.saveCapturePreset(route.copy(isEnabled = false, isPinned = false)) }
+        }
+        KeyboardDestinationStore.write(this, KeyboardDestination.TYPE_HERE)
+    }
+
+    /**
      * `keyboard-models-N`: exactly N sample Vosk models count as installed (N = 0, 1 or 2) and the
      * first is selected. Each is a stub directory with the files the installer checks for, so it is
      * ready for selection without a download. Every other installed model directory, the bundled
@@ -93,6 +124,7 @@ class DebugE2ESeedActivity : Activity() {
     private companion object {
         const val KEYBOARD_MODELS_PREFIX = "keyboard-models-"
 
+        const val KEYBOARD_ROUTES = "keyboard-routes"
         const val IMAGE_ONLY_CAPTURE = "image-only-capture"
         const val VAULT = "vault"
         const val FIXTURE_FOLDER = "fixtures"
