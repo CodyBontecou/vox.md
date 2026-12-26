@@ -1,0 +1,64 @@
+# android-custom-vocabulary: Settings > Transcription > Vocabulary (#581). Adds "vox.md" heard as
+# "Fox MD", edits it, adds a second word, checks the Settings subtitle at 0, 1 and 2 words, then
+# deletes both words again. iPhone counterpart: ios-custom-vocabulary.
+#
+# Prerequisites: a debug build of md.vox.android with an empty vocabulary; English UI. On a fresh
+#   emulator Gboard covers the first text field with its stylus tutorial; turn that off once with
+#   `adb shell settings put secure stylus_handwriting_enabled 0`.
+#   Setup uses the debug-only link md.vox.android://debug-e2e-seed?scenario=image-only-capture,
+#   which finishes onboarding with a sample notes folder inside the app's container.
+# Side effects: replaces the draft and notes folder of the debug app with the sample ones. The
+#   vocabulary ends empty; a run stopped midway leaves its words in the list.
+# Not covered: Import and Export open the system file picker; CustomVocabularyTest pins both formats.
+# Selectors: test tags as resource ids and fixed text. No coordinate taps.
+version: 3
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: "Setup, not navigation: finish onboarding with a sample notes folder"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=image-only-capture
+  - await: { visible: { id: capture-editor }, timeout: 45000 }
+  - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-settings }
+  - echo: With no words, the Vocabulary row explains itself
+  - scroll-to: { target: { text: Fix words that come out wrong } }
+  - tap: { text: Fix words that come out wrong }
+  - await: { visible: { text: No words yet }, timeout: 10000 }
+  - echo: Add vox.md heard as Fox MD
+  - tap: { id: vocabulary_add }
+  - type: { into: { id: vocabulary_term }, text: vox.md, submit: false }
+  - type: { into: { id: vocabulary_variants }, text: Fox MD, submit: false }
+  - tap: { text: Save }
+  - await: { visible: { text: Heard as Fox MD }, timeout: 10000 }
+  - echo: Settings counts one word
+  - tap: { text: Back }
+  - await: { visible: { text: 1 word }, timeout: 10000 }
+  - tap: { text: 1 word }
+  - echo: Edit the word. The new spellings replace the old one
+  - tap: { text: Heard as Fox MD }
+  - await: { visible: { text: Edit Word }, timeout: 10000 }
+  - type: { into: { id: vocabulary_variants }, text: "Fox MD, box dot", clear: true, submit: false }
+  - tap: { text: Save }
+  - await: { visible: { text: Heard as Fox MD · box dot }, timeout: 10000 }
+  - echo: Add a second word. Settings counts two
+  - tap: { id: vocabulary_add }
+  - type: { into: { id: vocabulary_term }, text: Parakeet, submit: false }
+  - type: { into: { id: vocabulary_variants }, text: parrot kit, submit: false }
+  - tap: { text: Save }
+  - await: { visible: { text: Heard as parrot kit }, timeout: 10000 }
+  - tap: { text: Back }
+  - await: { visible: { text: 2 words }, timeout: 10000 }
+  - tap: { text: 2 words }
+  - echo: Delete both words. The list and the Settings subtitle go back to empty
+  - tap: { text: Heard as parrot kit }
+  - tap: { text: Delete Word }
+  - await: { hidden: { text: Heard as parrot kit }, timeout: 10000 }
+  - tap: { text: Heard as Fox MD · box dot }
+  - tap: { text: Delete Word }
+  - await: { visible: { text: No words yet }, timeout: 10000 }
+  - assert: { hidden: { text: Heard as Fox MD · box dot } }
+  - tap: { text: Back }
+  - await: { visible: { text: Fix words that come out wrong }, timeout: 10000 }

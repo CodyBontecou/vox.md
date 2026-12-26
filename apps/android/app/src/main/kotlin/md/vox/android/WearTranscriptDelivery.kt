@@ -18,6 +18,7 @@ import md.vox.android.platformservices.AudioCaptureClient
 import md.vox.android.platformservices.RecordingTranscriptionClient
 import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.RecordingTranscriptionState
+import md.vox.android.platformservices.VocabularyTranscriptionClient
 
 internal sealed interface WearTranscriptDeliveryResult {
     data class Delivered(val requestID: String, val transcript: String) : WearTranscriptDeliveryResult
@@ -34,8 +35,16 @@ internal class WearTranscriptDelivery(
     context: Context,
     private val repository: CaptureRepository,
     private val audioClient: AudioCaptureClient = AudioCaptureClient(context),
-    private val transcriptionClient: RecordingTranscriptionClient = RecordingTranscriptionClient.get(context),
+    private val transcriptionClient: VocabularyTranscriptionClient = VocabularyTranscriptionClient.get(context),
 ) {
+    /** For callers holding the unwrapped client: deliveries still go through the vocabulary. */
+    constructor(
+        context: Context,
+        repository: CaptureRepository,
+        audioClient: AudioCaptureClient,
+        @Suppress("UNUSED_PARAMETER") transcriptionClient: RecordingTranscriptionClient,
+    ) : this(context, repository, audioClient, VocabularyTranscriptionClient.get(context))
+
     private val appContext = context.applicationContext
 
     suspend fun deliver(recordingID: String, frontier: Int): WearTranscriptDeliveryResult {
@@ -53,7 +62,7 @@ internal class WearTranscriptDelivery(
             return WearTranscriptDeliveryResult.Failed("outputMode")
         }
 
-        val transcription = completedTranscription(recordingID)
+        val transcription = transcriptionClient.awaitCompleted(recordingID, forceTranscription = true)
             ?: return when (val state = transcriptionClient.states.value[recordingID]) {
                 null -> WearTranscriptDeliveryResult.Retryable("transcriptionUnavailable")
                 else -> if (state.failureCode == "modelNotInstalled") {
@@ -86,29 +95,33 @@ internal class WearTranscriptDelivery(
             is CaptureSubmitResult.InvalidInput -> WearTranscriptDeliveryResult.Failed("invalidCapture")
         }
     }
-
-    private suspend fun completedTranscription(recordingID: String): RecordingTranscriptionState? {
-        transcriptionClient.states.value[recordingID]?.takeIf { it.phase == RecordingTranscriptionPhase.COMPLETED }
-            ?.let { return it }
-        transcriptionClient.process(recordingID)
-        val deadline = SystemClock.uptimeMillis() + TRANSCRIPTION_TIMEOUT_MILLIS
-        while (SystemClock.uptimeMillis() < deadline) {
-            val state = transcriptionClient.states.value[recordingID]
-            when (state?.phase) {
-                RecordingTranscriptionPhase.COMPLETED -> return state
-                RecordingTranscriptionPhase.FAILED,
-                RecordingTranscriptionPhase.DISCARDED,
-                -> return null
-                else -> delay(100)
-            }
-        }
-        return null
-    }
-
-    private companion object {
-        const val TRANSCRIPTION_TIMEOUT_MILLIS = 5L * 60L * 1_000L
-    }
 }
+
+/**
+ * Transcribes the recording if needed and waits for the result; null when it failed or timed out.
+ * [forceTranscription] transcribes even when the recording's Route keeps only the audio.
+ */
+internal suspend fun VocabularyTranscriptionClient.awaitCompleted(
+    recordingID: String,
+    forceTranscription: Boolean = false,
+): RecordingTranscriptionState? {
+    states.value[recordingID]?.takeIf { it.phase == RecordingTranscriptionPhase.COMPLETED }?.let { return it }
+    process(recordingID, forceTranscription)
+    val deadline = SystemClock.uptimeMillis() + TRANSCRIPTION_TIMEOUT_MILLIS
+    while (SystemClock.uptimeMillis() < deadline) {
+        val state = states.value[recordingID]
+        when (state?.phase) {
+            RecordingTranscriptionPhase.COMPLETED -> return state
+            RecordingTranscriptionPhase.FAILED,
+            RecordingTranscriptionPhase.DISCARDED,
+            -> return null
+            else -> delay(100)
+        }
+    }
+    return null
+}
+
+private const val TRANSCRIPTION_TIMEOUT_MILLIS = 5L * 60L * 1_000L
 
 class WearTranscriptDeliveryWorker(
     appContext: Context,

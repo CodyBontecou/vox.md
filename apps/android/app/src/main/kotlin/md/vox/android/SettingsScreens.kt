@@ -286,6 +286,7 @@ import md.vox.android.platformservices.RecordingJobPolicyStore
 import md.vox.android.platformservices.RecordingProcessingPolicy
 import md.vox.android.platformservices.RecordingStatus
 import md.vox.android.platformservices.RecordingStatusRegistry
+import md.vox.android.platformservices.CustomVocabularyStore
 import md.vox.android.platformservices.RecordingTranscriptionClient
 import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.RecordingTranscriptionState
@@ -310,8 +311,10 @@ internal fun SettingsScreen(
     chooseFolder: () -> Unit,
     openPresets: () -> Unit,
     openCaptureBar: () -> Unit,
+    openScanner: () -> Unit = {},
     openStats: () -> Unit,
     openModels: () -> Unit,
+    openVocabulary: () -> Unit = {},
     openRecordingQueue: () -> Unit,
     openAppLanguage: () -> Unit,
     openDebugLog: () -> Unit,
@@ -324,6 +327,8 @@ internal fun SettingsScreen(
     val context = LocalContext.current
     val speechModels by remember(context) { SpeechModelManager.get(context) }.state.collectAsStateWithLifecycle()
     val keyboardPreferences = remember(context) { context.getSharedPreferences("vox-settings", android.content.Context.MODE_PRIVATE) }
+    val vocabularyRevision by CustomVocabularyStore.revision.collectAsStateWithLifecycle()
+    val vocabularyCount = remember(context, vocabularyRevision) { CustomVocabularyStore.load(context).entries.size }
     var showsChangelog by rememberSaveable { mutableStateOf(false) }
     var keyboardHaptics by rememberSaveable {
         mutableStateOf(keyboardPreferences.getBoolean("keyboard-haptics", true))
@@ -368,6 +373,12 @@ internal fun SettingsScreen(
                     subtitle = voxUiText("Choose, reorder, and hide quick actions"),
                     onClick = openCaptureBar,
                 )
+                SignalRowDivider()
+                SettingsNavigationRow(
+                    title = voxUiText("Scans"),
+                    subtitle = voxUiText("PDF page size, JPEG quality and text recognition"),
+                    onClick = openScanner,
+                )
             }
             SettingsSignalGroup(voxUiText("Transcription")) {
                 SettingsSignalNavRow(
@@ -382,12 +393,32 @@ internal fun SettingsScreen(
                     subtitleMaxLines = 1,
                     onClick = openModels,
                 )
+                SignalRowDivider()
+                SettingsSignalNavRow(
+                    title = voxString("Vocabulary"),
+                    subtitle = when (vocabularyCount) {
+                        0 -> voxString("Fix words that come out wrong")
+                        1 -> voxString("1 word")
+                        else -> voxFormat("%lld words", vocabularyCount)
+                    },
+                    subtitleMaxLines = 1,
+                    onClick = openVocabulary,
+                )
             }
             SettingsSignalGroup(voxUiText("Everywhere")) {
                 SettingsSignalNavRow(
                     title = voxString("Vox.md Keyboard"),
                     subtitle = voxString("Set Up Vox.md Keyboard"),
                     onClick = { openInputMethodSettings(context) },
+                )
+                SignalRowDivider()
+                SettingsSignalNavRow(
+                    title = voxString("Keyboard"),
+                    subtitle = presets.filter { it.isEnabled && it.isPinned }.joinToString(" · ") { it.name }
+                        .ifBlank { voxString("No routes pinned") },
+                    subtitleMaxLines = 1,
+                    modifier = Modifier.testTag("settings_keyboard_routes"),
+                    onClick = openPresets,
                 )
                 SignalRowDivider()
                 SignalToggleRow(
@@ -874,6 +905,7 @@ private fun CaptureBarSwitchRow(
     checked: Boolean,
     enabled: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    switchTag: String? = null,
 ) {
     val c = Signal.colors
     Row(
@@ -889,7 +921,9 @@ private fun CaptureBarSwitchRow(
             checked = checked,
             onCheckedChange = onCheckedChange,
             enabled = enabled,
-            modifier = Modifier.semantics { contentDescription = title },
+            modifier = Modifier
+                .then(if (switchTag != null) Modifier.testTag(switchTag) else Modifier)
+                .semantics { contentDescription = title },
         )
     }
 }
@@ -986,10 +1020,11 @@ private fun SettingsSignalNavRow(
     iconTone: SettingsIconTone = SettingsIconTone.NEUTRAL,
     monoSubtitle: Boolean = false,
     subtitleMaxLines: Int = Int.MAX_VALUE,
+    modifier: Modifier = Modifier,
 ) {
     val c = Signal.colors
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 60.dp)
             .clickable(onClick = onClick)
@@ -1190,4 +1225,69 @@ internal fun VoxTopBar(
         backDescription = voxString("Back"),
         actions = actions,
     )
+}
+
+/** Settings > Capture > Scanner (iOS scan settings, #352): PDF page size, JPEG quality and OCR. */
+@Composable
+internal fun ScannerSettingsScreen(navigateBack: () -> Unit) {
+    val c = Signal.colors
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val options = ScannerSettings.options()
+    Scaffold(
+        containerColor = c.bg,
+        topBar = { VoxTopBar(voxUiText("Scans"), navigateBack) },
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(start = SignalMetrics.PageGutter, end = SignalMetrics.PageGutter, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item {
+                SettingsSignalGroup(voxUiText("Page Size")) {
+                    ScanPageSize.entries.forEachIndexed { index, size ->
+                        if (index > 0) SignalRowDivider()
+                        CaptureBarRadioRow(
+                            title = when (size) {
+                                ScanPageSize.LETTER -> voxString("Letter")
+                                ScanPageSize.A4 -> "A4"
+                                ScanPageSize.EXACT -> voxString("Exact Size")
+                            },
+                            description = null,
+                            selected = options.pageSize == size,
+                            enabled = true,
+                            radioTag = "scan-page-size-${size.persistedName}",
+                            onSelect = { ScannerSettings.set(context, options.copy(pageSize = size)) },
+                        )
+                    }
+                }
+            }
+            item {
+                SettingsSignalGroup(voxUiText("JPEG Quality")) {
+                    DocumentScanOptions.JPEG_QUALITY_CHOICES.forEachIndexed { index, percent ->
+                        if (index > 0) SignalRowDivider()
+                        CaptureBarRadioRow(
+                            title = "$percent%",
+                            description = null,
+                            selected = options.jpegQualityPercent == percent,
+                            enabled = true,
+                            radioTag = "scan-quality-$percent",
+                            onSelect = { ScannerSettings.set(context, options.copy(jpegQualityPercent = percent)) },
+                        )
+                    }
+                }
+            }
+            item {
+                SettingsSignalGroup(voxUiText("Text")) {
+                    CaptureBarSwitchRow(
+                        title = voxString("Recognize Text"),
+                        description = voxString("Exact Size makes each PDF page match the scanned document with no border; Letter and A4 center it on a page with a margin. Turn off Recognize Text to keep recognized text out of the note."),
+                        checked = options.recognizesText,
+                        enabled = true,
+                        onCheckedChange = { ScannerSettings.set(context, options.copy(recognizesText = it)) },
+                        switchTag = "scan-recognize-text",
+                    )
+                }
+            }
+        }
+    }
 }
