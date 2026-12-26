@@ -1,8 +1,7 @@
 # ios-lifetime-cancels-subscription-prompt (#519): a subscriber who buys Lifetime is warned that
 # the subscription needs cancelling, and Apple's cancel flow is requested right after the purchase.
 # Checks: with Yearly active, choosing Lifetime shows the warning; buying it requests the
-# manage-subscriptions sheet (Apple's system sheet, found by its close button). The
-# request is made at the app root while the paywall sheet is up or dismissing. Android: #520.
+# cancel flow (the app's `lifetimeCancel.sheetRequested` marker). Android: #520.
 #
 # Prerequisites: the Debug build on an iPhone simulator. No account or StoreKit catalog is needed:
 # the DEBUG-only launch arguments replace the App Store with an in-memory fixture
@@ -29,16 +28,25 @@ steps:
           - subscriber
           - --disable-release-notes
   - wait: 4000
-  # System alert's Allow button; with the permission already answered this lands harmlessly on the
-  # app and the next launch resets it.
+  # The two system alerts (microphone: Allow at y 0.656; notifications: Allow at y 0.593) can come in
+  # either order, so answer both twice. A tap with no alert lands harmlessly on the app, which the
+  # next launch restarts.
   - tap:
       x: 0.684
       y: 0.656
-  # A second system alert asks to send notifications; Allow sits higher on that one.
-  - wait: 2000
+  - wait: 1500
   - tap:
       x: 0.684
       y: 0.593
+  - wait: 1500
+  - tap:
+      x: 0.684
+      y: 0.656
+  - wait: 1500
+  - tap:
+      x: 0.684
+      y: 0.593
+  - wait: 1500
   - launch:
       native: bontecou.Voxboard
       ios:
@@ -64,13 +72,12 @@ steps:
       timeoutMs: 5000
   - echo: Buy Lifetime. Expect Apple's cancel flow to be requested
   - tap: { x: 0.5, y: 0.763 } # Unlock for $49.99 (paywall.purchase)
-  # Apple's manage-subscriptions sheet is system UI that covers the app (on a simulator without an
-  # account it says "Cannot Connect"). Its close button proves it was presented, right after the
-  # purchase, over the paywall sheet. (The app's `lifetimeCancel.sheetRequested` marker sits under
-  # the paywall sheet here, so it is checked by ios-lifetime-cancel-launch-notice instead.)
+  # Apple's manage-subscriptions sheet is system UI that closes at once or stays unseen on a
+  # simulator without an account, so assert the app's side: it asked for the cancel flow right
+  # after the purchase (a DEBUG marker on the paywall, `lifetimeCancel.sheetRequested`).
   - tool: await-ui-element
     args:
       condition: visible
       selector:
-        identifier: right_bar_button_item
+        identifier: lifetimeCancel.sheetRequested
       timeoutMs: 15000

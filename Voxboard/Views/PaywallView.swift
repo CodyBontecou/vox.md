@@ -81,6 +81,18 @@ struct PaywallView: View {
             }
         }
         .manageSubscriptionsSheet(isPresented: $showsManageSubscriptions)
+        #if DEBUG
+        // e2e: Apple's cancel sheet is system UI the runner can't rely on, and the root's marker
+        // sits under this sheet, so show that the app asked for it here too.
+        .overlay(alignment: .topLeading) {
+            if storeManager.cancelFlowWasRequested {
+                Color.clear.frame(width: 1, height: 1)
+                    .accessibilityElement()
+                    .accessibilityLabel("Cancel subscription requested")
+                    .accessibilityIdentifier("lifetimeCancel.sheetRequested")
+            }
+        }
+        #endif
         .offerCodeRedemption(isPresented: $showsOfferCodeRedemption) { _ in
             Task { await storeManager.syncCurrentEntitlements() }
         }

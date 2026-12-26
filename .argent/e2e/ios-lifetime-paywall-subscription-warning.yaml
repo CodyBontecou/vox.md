@@ -28,16 +28,25 @@ steps:
           - subscriber
           - --disable-release-notes
   - wait: 4000
-  # System alert's Allow button; with the permission already answered this lands harmlessly on the
-  # app and the next launch resets it.
+  # The two system alerts (microphone: Allow at y 0.656; notifications: Allow at y 0.593) can come in
+  # either order, so answer both twice. A tap with no alert lands harmlessly on the app, which the
+  # next launch restarts.
   - tap:
       x: 0.684
       y: 0.656
-  # A second system alert asks to send notifications; Allow sits higher on that one.
-  - wait: 2000
+  - wait: 1500
   - tap:
       x: 0.684
       y: 0.593
+  - wait: 1500
+  - tap:
+      x: 0.684
+      y: 0.656
+  - wait: 1500
+  - tap:
+      x: 0.684
+      y: 0.593
+  - wait: 1500
   - launch:
       native: bontecou.Voxboard
       ios:

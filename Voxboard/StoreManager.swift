@@ -47,6 +47,8 @@ final class StoreManager {
     /// Set after a Lifetime purchase or Restore with a subscription still
     /// renewing: the view opens Apple's cancel flow, then clears it.
     var requestsSubscriptionCancelFlow = false
+    /// Sticky for the session: the cancel flow was requested. DEBUG e2e markers read it.
+    private(set) var cancelFlowWasRequested = false
     /// The one-time launch notice for a Lifetime owner with a renewing subscription.
     var showsLifetimeCancelNotice = false
     @ObservationIgnored var lifetimeCancelNoticeStore = LifetimeCancelNoticeStore()
@@ -60,6 +62,7 @@ final class StoreManager {
     private func offerCancelFlowIfNeeded() {
         if LifetimeSubscriptionCancellation.offersCancelFlow(ownsLifetime: ownsLifetime, renewing: renewingSubscription) {
             requestsSubscriptionCancelFlow = true
+            cancelFlowWasRequested = true
         }
     }
 
