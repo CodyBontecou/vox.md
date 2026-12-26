@@ -68,6 +68,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.Edit
@@ -1293,6 +1294,21 @@ internal fun CapturePresetEditorScreen(
                 ) {
                     SignalCircleButton(Icons.AutoMirrored.Outlined.ArrowBack, voxString("Back"), navigateBack, contentColor = c.text)
                     Spacer(Modifier.weight(1f))
+                    // Share Route: a link with the route's settings, never its folder or endpoints.
+                    val shareContext = LocalContext.current
+                    if (draft.name.isNotBlank()) {
+                        SignalCircleButton(
+                            Icons.Outlined.Share,
+                            voxString("Share Route"),
+                            {
+                                RouteLinks.shareIntent(shareContext, livePreset, entryTemplates, defaultDestinationName)
+                                    ?.let { runCatching { shareContext.startActivity(it) } }
+                            },
+                            contentColor = c.text,
+                            modifier = Modifier.testTag("route_share"),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                    }
                     SignalButton(
                         text = voxString("Done"),
                         onClick = onDone,
