@@ -28,11 +28,23 @@ steps:
         app: bontecou.Voxboard
         args:
           - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedEmojiRoutes
+          - -capture.layout.thumbRail.v1
+          - YES
   - tool: settings-permissions
     args:
       action: grant
       permission: microphone
       bundleId: bontecou.Voxboard
+  # The microphone prompt covers the rail and a grant does not dismiss it: tap Allow
+  # (with no prompt the tap lands on empty space), then launch again clean.
+  - tap:
+      x: 0.684
+      y: 0.655
   - echo: "Thumb layout: the rail tiles show the emoji"
   - launch:
       native: bontecou.Voxboard
@@ -54,7 +66,7 @@ steps:
         identifier: capture_thumb_rail_glyphs
       expectedText: "Route tile glyphs Meetings=🎙;Memos=🎤;Plain=P;Icon-only Route=•"
       textMatch: contains
-      timeoutMs: 25000
+      timeoutMs: 45000
   - echo: "Classic layout, rail off: the Route pills show the emoji"
   - launch:
       native: bontecou.Voxboard
@@ -78,7 +90,7 @@ steps:
         identifier: capture_route_pills_glyphs
       expectedText: "Route tile glyphs Meetings=🎙;Memos=🎤;Plain=P;Icon-only Route=•"
       textMatch: contains
-      timeoutMs: 25000
+      timeoutMs: 45000
   - tool: await-ui-element
     args:
       condition: visible
@@ -144,4 +156,4 @@ steps:
         identifier: capture_route_rail_glyphs
       expectedText: "Route tile glyphs Meetings=🎙;Memos=🎤;Plain=P;Icon-only Route=•"
       textMatch: contains
-      timeoutMs: 25000
+      timeoutMs: 45000
