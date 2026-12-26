@@ -54,7 +54,7 @@ enum RouteGeneration {
         do {
             let delivery = try await FoundationModelsRouteGenerator.delivery(description: text, current: current)
             let processing = try await FoundationModelsRouteGenerator.processing(description: text, current: current)
-            return try RouteDraftBuilder.build(delivery: delivery, processing: processing, basedOn: current)
+            return try RouteDraftBuilder.build(delivery: delivery, processing: processing, basedOn: current, description: text)
         } catch let failure as LLMBackendFailure {
             throw RouteGenerationError(failure)
         }
@@ -164,7 +164,17 @@ enum FoundationModelsRouteGenerator {
             schema: GeneratedRouteDelivery.generationSchema,
             outputTokens: 700
         )
-        return generated.draft
+        var draft = generated.draft
+        // Settings the model isn't asked about keep the Route's own values.
+        if let current {
+            let existing = RouteDraftDelivery(route: current)
+            draft.headingLevel = existing.headingLevel
+            draft.headingPosition = existing.headingPosition
+            draft.createMissingHeading = existing.createMissingHeading
+            draft.entrySuffix = existing.entrySuffix
+            draft.attachmentsFolderName = existing.attachmentsFolderName
+        }
+        return draft
     }
 
     static func processing(description: String, current: PortableRoute?) async throws -> RouteDraftProcessing {
@@ -246,7 +256,7 @@ struct GeneratedRouteDelivery: Sendable {
     @Guide(description: "How captures become notes", .anyOf(["newNote", "rollingNote", "existingNote"]))
     var noteKind: String
 
-    @Guide(description: "Path template relative to the notes folder, ending in .md. {period} only in rollingNote; never {source} or {location}")
+    @Guide(description: "Path relative to the notes folder, ending in .md: the folder the person names plus a short file name. Use at most {date} and {time}; {period} only for rollingNote")
     var notePath: String
 
     @Guide(description: "For rollingNote only", .anyOf(["daily", "weekly", "monthly", "quarterly", "yearly"]))
@@ -255,26 +265,11 @@ struct GeneratedRouteDelivery: Sendable {
     @Guide(description: "Where entries go in the note", .anyOf(["append", "prepend", "beneathHeading"]))
     var placement: String
 
-    @Guide(description: "Heading text without # characters, for beneathHeading only; otherwise empty")
+    @Guide(description: "Only when the person names a heading to write under: its text; otherwise empty")
     var headingTitle: String
 
-    @Guide(description: "Heading level 1-6, or 0 for any level", .range(0...6))
-    var headingLevel: Int
-
-    @Guide(description: "Whether entries go at the top or bottom of the heading's section", .anyOf(["top", "bottom"]))
-    var headingPosition: String
-
-    @Guide(description: "Create the heading when the note doesn't have it")
-    var createMissingHeading: Bool
-
-    @Guide(description: "Markdown written before each entry; may use {date} {time} {title} {source} {location}; usually empty")
+    @Guide(description: "Empty unless the person asks for text before each entry")
     var entryPrefix: String
-
-    @Guide(description: "Markdown written after each entry; usually empty")
-    var entrySuffix: String
-
-    @Guide(description: "Folder for saved audio and images, relative to the notes folder; \"attachments\" unless asked otherwise")
-    var attachmentsFolderName: String
 
     var draft: RouteDraftDelivery {
         RouteDraftDelivery(
@@ -285,12 +280,7 @@ struct GeneratedRouteDelivery: Sendable {
             rollingPeriod: CaptureRollingPeriod(rawValue: rollingPeriod) ?? .daily,
             placementKind: RouteDraftPlacementKind(rawValue: placement) ?? .append,
             headingTitle: headingTitle,
-            headingLevel: headingLevel,
-            headingPosition: CaptureHeadingPosition(rawValue: headingPosition) ?? .bottom,
-            createMissingHeading: createMissingHeading,
-            entryPrefix: entryPrefix,
-            entrySuffix: entrySuffix,
-            attachmentsFolderName: attachmentsFolderName
+            entryPrefix: entryPrefix
         )
     }
 }

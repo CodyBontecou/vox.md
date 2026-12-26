@@ -257,4 +257,82 @@ final class RouteDraftTests: XCTestCase {
         let lossless = try build(RouteDraftDelivery(name: "A"), RouteDraftProcessing(recordingQuality: .lossless, audioSaveMode: .alongsideTranscript))
         XCTAssertNotNil(lossless.route.route.audioSummary)
     }
+
+    // MARK: Words decide the small things
+
+    private func refine(
+        _ words: String,
+        _ delivery: RouteDraftDelivery,
+        _ processing: RouteDraftProcessing = RouteDraftProcessing()
+    ) -> RouteDraftIntent.Result {
+        RouteDraftIntent.refine(description: words, delivery: delivery, processing: processing, current: false)
+    }
+
+    func testNewestAtTheTopOfAnExistingNoteIsPrepend() {
+        let r = refine(
+            "Add quick ideas to my existing note Inbox.md, newest at the top",
+            RouteDraftDelivery(name: "Ideas", noteKind: .newNote, notePath: "Inbox.md", placementKind: .append)
+        )
+        XCTAssertEqual(r.delivery.noteKind, .existingNote)
+        XCTAssertEqual(r.delivery.notePath, "Inbox.md")
+        XCTAssertEqual(r.delivery.placementKind, .prepend)
+    }
+
+    func testHeadingInANamedNote() {
+        let r = refine(
+            "a checklist under the heading Tasks in Todo.md",
+            RouteDraftDelivery(name: "Tasks", noteKind: .newNote, notePath: "Todo.md", placementKind: .append, entryPrefix: "### {time}\n")
+        )
+        XCTAssertEqual(r.delivery.noteKind, .existingNote)
+        XCTAssertEqual(r.delivery.placementKind, .beneathHeading)
+        XCTAssertEqual(r.delivery.headingTitle, "Tasks")
+        XCTAssertEqual(r.delivery.entryPrefix, "")
+    }
+
+    func testNewNotesInAFolderKeepFewTokens() throws {
+        for words in ["save it to the Recordings folder", "in new notes under Voice"] {
+            let folder = words.contains("Recordings") ? "Recordings" : "Voice"
+            let r = refine(words, RouteDraftDelivery(
+                name: "A",
+                notePath: "\(folder)/{date} {time} {timestamp} {year} {month} {day} {title}.md"
+            ))
+            XCTAssertEqual(r.delivery.noteKind, .newNote, words)
+            XCTAssertEqual(r.delivery.placementKind, .append, words)
+            XCTAssertTrue(r.delivery.notePath.hasPrefix(folder + "/"), words)
+            XCTAssertLessThanOrEqual(r.delivery.notePath.filter { $0 == "{" }.count, 2, words)
+            _ = try build(r.delivery, r.processing)
+        }
+    }
+
+    func testRollingPathKeepsOnlyThePeriod() throws {
+        let r = refine(
+            "one note per day in Journal",
+            RouteDraftDelivery(name: "J", noteKind: .rollingNote, notePath: "Journal/{date} {period}.md")
+        )
+        XCTAssertEqual(r.delivery.notePath, "Journal/{period}.md")
+        let weekly = refine(
+            "weekly notes in Journal",
+            RouteDraftDelivery(name: "J", noteKind: .rollingNote, notePath: "Journal/{weekly}.md", rollingPeriod: .weekly)
+        )
+        XCTAssertEqual(weekly.delivery.notePath, "Journal/{period}.md")
+        _ = try build(r.delivery, r.processing)
+    }
+
+    func testEntryTextOnlyWhenAskedFor() {
+        let none = refine("capture ideas", RouteDraftDelivery(name: "A", entryPrefix: "### {time}\n"))
+        XCTAssertEqual(none.delivery.entryPrefix, "")
+        let asked = refine("capture ideas with a timestamp prefix", RouteDraftDelivery(name: "A", entryPrefix: "### {time}\n"))
+        XCTAssertEqual(asked.delivery.entryPrefix, "### {time}\n")
+    }
+
+    func testOnlyTheNamedPropertiesAreKept() {
+        let r = refine(
+            "Only save the date and duration properties",
+            RouteDraftDelivery(name: "A"),
+            RouteDraftProcessing(yamlProperties: [])
+        )
+        XCTAssertEqual(Set(r.processing.yamlProperties), [.date, .duration])
+        let all = refine("a quick log", RouteDraftDelivery(name: "A"), RouteDraftProcessing(yamlProperties: [.id]))
+        XCTAssertEqual(all.processing.yamlProperties, [])
+    }
 }

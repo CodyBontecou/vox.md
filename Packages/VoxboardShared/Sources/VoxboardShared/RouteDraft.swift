@@ -252,8 +252,18 @@ public enum RouteDraftBuilder {
     public static func build(
         delivery: RouteDraftDelivery,
         processing: RouteDraftProcessing,
-        basedOn current: PortableRoute? = nil
+        basedOn current: PortableRoute? = nil,
+        description: String? = nil
     ) throws -> RouteDraft {
+        var delivery = delivery
+        var processing = processing
+        if let description {
+            let refined = RouteDraftIntent.refine(
+                description: description, delivery: delivery, processing: processing, current: current != nil
+            )
+            delivery = refined.delivery
+            processing = refined.processing
+        }
         var corrections: [String] = []
         var notes: [String] = []
 
