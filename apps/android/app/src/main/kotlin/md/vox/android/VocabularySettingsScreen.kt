@@ -31,6 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -197,6 +199,7 @@ private fun VocabularyEntryDialog(
     var term by rememberSaveable(entry?.id) { mutableStateOf(entry?.term.orEmpty()) }
     var variants by rememberSaveable(entry?.id) { mutableStateOf(entry?.normalizedVariants?.joinToString(", ").orEmpty()) }
     AlertDialog(
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         onDismissRequest = onDismiss,
         title = { Text(voxString(if (entry == null) "Add Word" else "Edit Word")) },
         text = {

@@ -37,7 +37,7 @@ import md.vox.android.platformservices.LiveSpeechRegistry
 import md.vox.android.platformservices.RecordingPhase
 import md.vox.android.platformservices.RecordingStatus
 import md.vox.android.platformservices.RecordingStatusRegistry
-import md.vox.android.platformservices.RecordingTranscriptionClient
+import md.vox.android.platformservices.VocabularyTranscriptionClient
 import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.SpeechModelInstallPhase
 import md.vox.android.platformservices.SpeechModelManager
@@ -46,7 +46,7 @@ import md.vox.android.platformservices.SpeechModelManager
 class VoxInputMethodService : InputMethodService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var audioCapture: AudioCaptureClient
-    private lateinit var transcription: RecordingTranscriptionClient
+    private lateinit var transcription: VocabularyTranscriptionClient
     private var panel: VoxKeyboardPanel? = null
     private val voiceButton: View? get() = panel?.voiceView
     private var isListening = false
@@ -64,7 +64,7 @@ class VoxInputMethodService : InputMethodService() {
     override fun onCreate() {
         super.onCreate()
         audioCapture = AudioCaptureClient(this)
-        transcription = RecordingTranscriptionClient.get(this)
+        transcription = VocabularyTranscriptionClient.get(this)
         serviceScope.launch { RecordingStatusRegistry.status.collectLatest(::handleRecordingStatus) }
         serviceScope.launch { LiveSpeechRegistry.state.collectLatest { state ->
             if (state.sessionID != activeSessionID || !isListening) return@collectLatest
@@ -638,7 +638,7 @@ internal object KeyboardVoiceCommitPolicy {
     fun commitOrPreserve(
         context: Context,
         audioCapture: AudioCaptureClient,
-        transcription: RecordingTranscriptionClient,
+        transcription: VocabularyTranscriptionClient,
         sessionID: String,
         text: String,
         commit: (String) -> Boolean,

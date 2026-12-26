@@ -13,6 +13,7 @@ import org.json.JSONObject
 object CustomVocabularyStore {
     private const val PREFERENCES = "custom_vocabulary"
     private const val KEY = "customVocabulary.v1"
+    private const val PENDING_KEY = "pendingSessions"
 
     private val mutableRevision = MutableStateFlow(0)
 
@@ -28,6 +29,12 @@ object CustomVocabularyStore {
         if (vocabulary.entries.isEmpty()) editor.remove(KEY) else editor.putString(KEY, encode(vocabulary))
         editor.apply()
         mutableRevision.value += 1
+    }
+
+    internal fun pendingSessions(context: Context): PendingVocabularyStore = object : PendingVocabularyStore {
+        private val preferences = context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+        override fun load(): Set<String> = preferences.getStringSet(PENDING_KEY, null).orEmpty().toSet()
+        override fun save(sessionIDs: Set<String>) = preferences.edit().putStringSet(PENDING_KEY, sessionIDs).apply()
     }
 
     internal fun encode(vocabulary: CustomVocabulary): String = JSONObject().put(

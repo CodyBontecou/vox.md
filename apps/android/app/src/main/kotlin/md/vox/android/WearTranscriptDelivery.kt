@@ -18,6 +18,7 @@ import md.vox.android.platformservices.AudioCaptureClient
 import md.vox.android.platformservices.RecordingTranscriptionClient
 import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.RecordingTranscriptionState
+import md.vox.android.platformservices.VocabularyTranscriptionClient
 
 internal sealed interface WearTranscriptDeliveryResult {
     data class Delivered(val requestID: String, val transcript: String) : WearTranscriptDeliveryResult
@@ -34,8 +35,16 @@ internal class WearTranscriptDelivery(
     context: Context,
     private val repository: CaptureRepository,
     private val audioClient: AudioCaptureClient = AudioCaptureClient(context),
-    private val transcriptionClient: RecordingTranscriptionClient = RecordingTranscriptionClient.get(context),
+    private val transcriptionClient: VocabularyTranscriptionClient = VocabularyTranscriptionClient.get(context),
 ) {
+    /** For callers holding the unwrapped client: deliveries still go through the vocabulary. */
+    constructor(
+        context: Context,
+        repository: CaptureRepository,
+        audioClient: AudioCaptureClient,
+        @Suppress("UNUSED_PARAMETER") transcriptionClient: RecordingTranscriptionClient,
+    ) : this(context, repository, audioClient, VocabularyTranscriptionClient.get(context))
+
     private val appContext = context.applicationContext
 
     suspend fun deliver(recordingID: String, frontier: Int): WearTranscriptDeliveryResult {

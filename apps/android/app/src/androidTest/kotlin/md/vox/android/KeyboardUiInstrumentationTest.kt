@@ -25,7 +25,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
 import md.vox.android.platformservices.AudioCaptureClient
-import md.vox.android.platformservices.RecordingTranscriptionClient
+import md.vox.android.platformservices.VocabularyTranscriptionClient
 import md.vox.android.platformservices.SpeechModelInstallPhase
 import md.vox.android.platformservices.SpeechModelManager
 import md.vox.android.platformservices.SpeechModelSelectionMode
@@ -91,7 +91,7 @@ class KeyboardUiInstrumentationTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val directory = File(context.noBackupFilesDir, "recordings/$RECOVERY_SESSION_ID")
         val audioCapture = AudioCaptureClient(context)
-        val transcription = RecordingTranscriptionClient.get(context)
+        val transcription = VocabularyTranscriptionClient.get(context)
         try {
             assertTrue(directory.mkdirs())
             File(directory, "session.properties").writeText(

@@ -37,6 +37,11 @@ object LiveSpeechRegistry {
     }
 }
 
+/** Applies the vocabulary to freshly recognized preview text, never to text already published. */
+internal fun LiveSpeechState.corrected(vocabulary: CustomVocabularyReplacer?): LiveSpeechState =
+    if (vocabulary == null) this
+    else copy(committedText = vocabulary.apply(committedText), partialText = vocabulary.apply(partialText))
+
 internal fun mergeLiveSpeechText(committed: String, partial: String): String =
     listOf(committed.trim(), partial.trim()).filter(String::isNotEmpty).joinToString(" ")
 
@@ -150,9 +155,9 @@ internal class LocalLiveSpeechSession private constructor(
                     LiveSpeechState(
                         sessionID = sessionID,
                         phase = LiveSpeechPhase.COMPLETED,
-                        committedText = corrected(committed),
+                        committedText = committed,
                         droppedBufferCount = droppedBuffers.get(),
-                    ),
+                    ).corrected(vocabulary),
                 )
             }
         } catch (_: InterruptedException) {
@@ -163,17 +168,15 @@ internal class LocalLiveSpeechSession private constructor(
         }
     }
 
-    private fun corrected(text: String): String = vocabulary?.apply(text) ?: text
-
     private fun publish(committed: String, partial: String) {
         LiveSpeechRegistry.publish(
             LiveSpeechState(
                 sessionID = sessionID,
                 phase = if (paused.get()) LiveSpeechPhase.PAUSED else LiveSpeechPhase.LISTENING,
-                committedText = corrected(committed),
-                partialText = corrected(partial).take(MAX_PARTIAL_CHARACTERS),
+                committedText = committed,
+                partialText = partial.take(MAX_PARTIAL_CHARACTERS),
                 droppedBufferCount = droppedBuffers.get(),
-            ),
+            ).corrected(vocabulary),
         )
     }
 
