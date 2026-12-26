@@ -13,6 +13,12 @@ id="${2:?job id required}"
 udid="${3:?simulator udid required}"
 timeout="${4:-45}"
 [ "$cmd" = request ] || { echo "unknown command: $cmd" >&2; exit 2; }
+# Only the mini has a device gate. Other Macs (the MacBook's runners) set
+# CI_DEVICE_GATE=off and cap simulators with their job-slot limit alone.
+if [ "${CI_DEVICE_GATE:-}" = off ]; then
+  echo "No device gate on this Mac (CI_DEVICE_GATE=off); the job-slot limit caps simulators."
+  exit 0
+fi
 if [ ! -d "$gate/requests" ]; then
   echo "::error::Device gate not found at $gate; is the mini's ci-device-gate agent running?"
   exit 1

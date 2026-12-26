@@ -1,5 +1,8 @@
 import AVFoundation
 import ImageIO
+import PDFKit
+import QuickLook
+import QuickLookThumbnailing
 import MapKit
 import SwiftUI
 import UIKit
@@ -8,9 +11,10 @@ import UIKit
 /// shows as a Properties panel and image, video and audio embed lines
 /// (`![](photo.jpg)`, `![[clip.mov]]`, `![[clip.m4a]]`) as a viewer or
 /// player; recordings get a compact audio card (#385). A line holding only a map
-/// link (or frontmatter coordinates) shows a map that opens in Maps. The Markdown
-/// itself is never changed; a block shows its source again while the caret is
-/// inside it.
+/// link (or frontmatter coordinates) shows a map that opens in Maps, and PDF,
+/// document, spreadsheet and archive embeds a file card that opens in Quick Look
+/// (#568). The Markdown itself is never changed; a block shows its source again
+/// while the caret is inside it.
 enum MarkdownRichBlocks {
     struct Property: Equatable {
         var key: String
@@ -27,13 +31,16 @@ enum MarkdownRichBlocks {
 
     enum EmbedKind: Equatable {
         /// `map` is a location link line, not a file.
-        case audio, image, video, map
+        case audio, image, video, file, map
 
         init?(path: String) {
             switch (path as NSString).pathExtension.lowercased() {
             case "wav", "m4a", "mp3", "aac", "caf", "aif", "aiff", "flac", "ogg": self = .audio
             case "png", "jpg", "jpeg", "gif", "heic", "heif", "webp", "tif", "tiff", "bmp": self = .image
             case "mov", "mp4", "m4v", "webm": self = .video
+            case "pdf", "doc", "docx", "rtf", "pages", "odt", "xls", "xlsx", "csv", "numbers", "ods",
+                 "ppt", "pptx", "key", "odp", "zip", "7z", "rar", "tar", "gz":
+                self = .file
             default: return nil
             }
         }
@@ -348,20 +355,36 @@ final class MarkdownImageEmbedView: MarkdownRichCardView {
     private(set) var url: URL?
     var aspectRatio: CGFloat?
     var onAspectRatioChange: ((CGFloat) -> Void)?
+    /// Called on a tap, with the image file, to open it full screen.
+    var onOpen: ((URL) -> Void)?
+    /// A full-size button over the card: a tap gesture would lose to the text
+    /// view's own gestures (as with the map card).
+    private let overlay = UIButton(type: .custom)
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         imageView.contentMode = .scaleAspectFit
         imageView.backgroundColor = UIColor(Geist.well)
-        imageView.isAccessibilityElement = true
         missing.textAlignment = .center
         missing.numberOfLines = 2
         addSubview(imageView)
         addSubview(missing)
+        addSubview(overlay)
+        overlay.addTarget(self, action: #selector(open), for: .touchUpInside)
+        overlay.isAccessibilityElement = true
+        overlay.accessibilityTraits = .button
+        overlay.accessibilityHint = String(localized: "Opens full screen")
+        overlay.accessibilityIdentifier = "markdown_image_embed"
+    }
+
+    @objc private func open() {
+        guard let url else { return }
+        onOpen?(url)
     }
 
     func configure(target: String, url: URL?) {
-        imageView.accessibilityLabel = (target as NSString).lastPathComponent
+        overlay.accessibilityLabel = (target as NSString).lastPathComponent
+        overlay.isHidden = url == nil
         guard url != self.url else { return }
         self.url = url
         imageView.image = nil
@@ -386,6 +409,8 @@ final class MarkdownImageEmbedView: MarkdownRichCardView {
         super.layoutSubviews()
         imageView.frame = bounds
         missing.frame = bounds.insetBy(dx: 12, dy: 8)
+        overlay.frame = bounds
+        bringSubviewToFront(overlay)
     }
 
     nonisolated static func downsample(_ url: URL, maxPixel: CGFloat) -> UIImage? {
@@ -473,6 +498,123 @@ final class MarkdownVideoEmbedView: MarkdownRichCardView {
     override func removeFromSuperview() {
         player?.pause()
         super.removeFromSuperview()
+    }
+}
+
+/// `![[report.pdf]]` as a file card: Quick Look thumbnail, name, and kind,
+/// pages and size. A full-size button over the card opens Quick Look.
+final class MarkdownFileEmbedView: MarkdownRichCardView, QLPreviewControllerDataSource {
+    static let height: CGFloat = 84
+    private let thumbnail = UIImageView()
+    private let title = MarkdownRichCardView.label(12.5, weight: .semibold)
+    private let detail = MarkdownRichCardView.label(11, mono: true, color: Geist.muted)
+    private let button = UIButton(type: .custom)
+    private var url: URL?
+    private var name = ""
+    /// A missing file leaves `url` nil, the same as before the first call.
+    private var isConfigured = false
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        thumbnail.contentMode = .scaleAspectFit
+        thumbnail.backgroundColor = UIColor(Geist.well)
+        thumbnail.layer.cornerRadius = 6
+        thumbnail.clipsToBounds = true
+        title.lineBreakMode = .byTruncatingMiddle
+        detail.lineBreakMode = .byTruncatingTail
+        button.addTarget(self, action: #selector(open), for: .touchUpInside)
+        button.accessibilityIdentifier = "markdown_file_embed_open"
+        title.isAccessibilityElement = true
+        detail.isAccessibilityElement = true
+        detail.accessibilityIdentifier = "markdown_file_embed_detail"
+        [thumbnail, title, detail, button].forEach(addSubview)
+    }
+
+    func configure(target: String, url: URL?) {
+        let name = (target as NSString).lastPathComponent
+        self.name = name
+        button.isEnabled = url != nil
+        button.accessibilityLabel = url == nil
+            ? String(localized: "\(name) not found")
+            : name
+        guard !isConfigured || url != self.url else { return }
+        isConfigured = true
+        self.url = url
+        thumbnail.image = nil
+        title.text = url == nil ? String(localized: "\(name) not found") : name
+        title.accessibilityIdentifier = url == nil ? "markdown_file_embed_title_missing" : "markdown_file_embed_title"
+        detail.text = url == nil ? nil : Self.kindName(for: target)
+        guard let url else { return }
+        let scale = UIScreen.main.scale
+        let side = Self.height - 20
+        Task.detached(priority: .utility) {
+            let summary = Self.summary(of: url)
+            await MainActor.run { [weak self] in
+                guard let self, self.url == url else { return }
+                self.detail.text = summary
+            }
+            let request = QLThumbnailGenerator.Request(
+                fileAt: url, size: CGSize(width: side, height: side), scale: scale, representationTypes: .all
+            )
+            let image = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request).uiImage
+            await MainActor.run { [weak self] in
+                guard let self, self.url == url else { return }
+                self.thumbnail.image = image
+            }
+        }
+    }
+
+    nonisolated static func kindName(for path: String) -> String {
+        (path as NSString).pathExtension.uppercased()
+    }
+
+    /// "PDF · 3 pages · 120 KB".
+    nonisolated static func summary(of url: URL) -> String {
+        var parts = [kindName(for: url.path)]
+        if url.pathExtension.lowercased() == "pdf", let count = PDFDocument(url: url)?.pageCount, count > 0 {
+            parts.append(String(localized: "\(count) pages"))
+        }
+        if let bytes = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize {
+            parts.append(ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file))
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let side = bounds.height - 20
+        thumbnail.frame = CGRect(x: 10, y: 10, width: side, height: side)
+        let textX = side + 22
+        let width = max(0, bounds.width - textX - 12)
+        title.frame = CGRect(x: textX, y: bounds.midY - 18, width: width, height: 18)
+        detail.frame = CGRect(x: textX, y: bounds.midY + 2, width: width, height: 16)
+        button.frame = bounds
+    }
+
+    @objc private func open() {
+        guard url != nil, let presenter = Self.presenter(from: self) else { return }
+        let controller = QLPreviewController()
+        controller.dataSource = self
+        presenter.present(controller, animated: true)
+    }
+
+    private static func presenter(from view: UIView) -> UIViewController? {
+        var responder: UIResponder? = view
+        while let next = responder?.next {
+            if let controller = next as? UIViewController {
+                var top = controller
+                while let presented = top.presentedViewController { top = presented }
+                return top
+            }
+            responder = next
+        }
+        return nil
+    }
+
+    func numberOfPreviewItems(in controller: QLPreviewController) -> Int { url == nil ? 0 : 1 }
+
+    func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> any QLPreviewItem {
+        (url ?? URL(fileURLWithPath: "/")) as NSURL
     }
 }
 
