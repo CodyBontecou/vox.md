@@ -135,7 +135,7 @@ enum FoundationModelsRouteGenerator {
     You configure how one Vox.md Route records and processes voice captures.
     - recordingQuality: speech (small files, enough for transcription), high (better quality), \
     lossless (Apple Lossless, large). Use speech unless the person asks for better or lossless audio.
-    - transcriptionEnabled: false only if the person wants audio without a transcript.
+    - transcription: transcribe turns speech into text; use it for almost every Route. audioOnly only when the person says they want no transcript.
     - audioSaveMode: off does not keep audio; alongsideTranscript saves it next to the note; \
     attachmentsFolder saves it in the attachments folder. Keep audio only if the person wants it.
     - embedAudioInMarkdown and audioEmbedPlacement: put a player for the kept audio at the top or bottom of the note.
@@ -148,7 +148,7 @@ enum FoundationModelsRouteGenerator {
     - frontmatter: fixed properties written on every capture, as key and value pairs (for example type: meeting).
     - yamlProperties: which built-in properties to write. Leave the list EMPTY to write all six \
     (id, text, date, duration, modelUsed, language). Do not leave it empty to mean "none".
-    - includeTranscriptInBody: true writes the transcript in the note body.
+    - transcriptLocation: noteBody writes the transcript in the note; propertyOnly only when the person asks for that.
     """
 
     // MARK: Stages
@@ -310,8 +310,8 @@ struct GeneratedRouteProcessing: Sendable {
     @Guide(description: "Audio recording quality", .anyOf(["speech", "high", "lossless"]))
     var recordingQuality: String
 
-    @Guide(description: "Whether the audio is transcribed")
-    var transcriptionEnabled: Bool
+    @Guide(description: "transcribe unless the person asks for audio only", .anyOf(["transcribe", "audioOnly"]))
+    var transcription: String
 
     @Guide(description: "Whether and where the audio is kept", .anyOf(["off", "alongsideTranscript", "attachmentsFolder"]))
     var audioSaveMode: String
@@ -340,8 +340,8 @@ struct GeneratedRouteProcessing: Sendable {
     @Guide(description: "Built-in properties to write, from id, text, date, duration, modelUsed, language. EMPTY means all six", .maximumCount(6))
     var yamlProperties: [String]
 
-    @Guide(description: "Write the transcript in the note body")
-    var includeTranscriptInBody: Bool
+    @Guide(description: "Where the transcript text goes: noteBody unless the person asks for it only in a property", .anyOf(["noteBody", "propertyOnly"]))
+    var transcriptLocation: String
 
     @Guide(description: "Frontmatter property that holds the transcript, usually empty")
     var transcriptPropertyName: String
@@ -349,7 +349,7 @@ struct GeneratedRouteProcessing: Sendable {
     var draft: RouteDraftProcessing {
         RouteDraftProcessing(
             recordingQuality: RecordingQuality(rawValue: recordingQuality) ?? .speech,
-            transcriptionEnabled: transcriptionEnabled,
+            transcriptionEnabled: transcription != "audioOnly",
             audioSaveMode: CapturePresetAudioSaveMode(rawValue: audioSaveMode) ?? .off,
             embedAudioInMarkdown: embedAudioInMarkdown,
             audioEmbedPlacement: CapturePresetAudioEmbedPlacement(rawValue: audioEmbedPlacement) ?? .bottom,
@@ -359,7 +359,7 @@ struct GeneratedRouteProcessing: Sendable {
             metadataScope: CapturePresetMetadataScope(rawValue: metadataScope) ?? .document,
             frontmatter: frontmatter.map { RouteDraftProperty(key: $0.key, value: $0.value) },
             yamlProperties: yamlProperties.compactMap(ExportYAMLProperty.init(rawValue:)),
-            includeTranscriptInBody: includeTranscriptInBody,
+            includeTranscriptInBody: transcriptLocation != "propertyOnly",
             transcriptPropertyName: transcriptPropertyName
         )
     }
