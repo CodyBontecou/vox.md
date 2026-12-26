@@ -14,6 +14,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.inputmethodservice.InputMethodService
 import android.widget.Button
+import android.widget.HorizontalScrollView
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -24,7 +25,9 @@ import androidx.core.content.res.ResourcesCompat
 import java.util.Locale
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
@@ -60,11 +63,23 @@ class VoxInputMethodService : InputMethodService() {
     private var transcriptionRequested = false
     private var sensitiveInput = false
     private var pendingText: String? = null
+    private lateinit var destinations: KeyboardDestinationController
+    /** The Route this take was started with; null while a take types into the field. */
+    private var activeRouteName: String? = null
+    private var routeStartJob: Job? = null
+    private var confirmationJob: Job? = null
+    private var lastInsertedPhrase = ""
 
     override fun onCreate() {
         super.onCreate()
         audioCapture = AudioCaptureClient(this)
         transcription = RecordingTranscriptionClient.get(this)
+        destinations = KeyboardDestinationController(
+            context = this,
+            scope = serviceScope,
+            repository = (application as VoxApplication).compositionRoot.captureRepository,
+            panel = { panel },
+        )
         serviceScope.launch { RecordingStatusRegistry.status.collectLatest(::handleRecordingStatus) }
         serviceScope.launch { LiveSpeechRegistry.state.collectLatest { state ->
             if (state.sessionID != activeSessionID || !isListening) return@collectLatest
@@ -86,12 +101,13 @@ class VoxInputMethodService : InputMethodService() {
                     RecordingTranscriptionPhase.PROCESSING,
                     RecordingTranscriptionPhase.FINALIZING ->
                         updateVoiceState("Transcribing on device…", listening = true, mode = KeyboardVoiceMode.PROCESSING)
-                    RecordingTranscriptionPhase.COMPLETED -> completeVoiceResult(
-                        sessionID,
-                        state.preferredTranscript.orEmpty(),
-                    )
-                    RecordingTranscriptionPhase.FAILED -> retainFailedVoiceRecording(sessionID)
-                    RecordingTranscriptionPhase.DISCARDED -> resetVoiceSession()
+                    // KeyboardRouteDeliveryWorker finishes a take that goes to a Route.
+                    RecordingTranscriptionPhase.COMPLETED -> if (activeRouteName == null) {
+                        completeVoiceResult(sessionID, state.preferredTranscript.orEmpty())
+                    }
+                    RecordingTranscriptionPhase.FAILED ->
+                        if (activeRouteName == null) retainFailedVoiceRecording()
+                    RecordingTranscriptionPhase.DISCARDED -> if (activeRouteName == null) resetVoiceSession()
                 }
             }
         } }
@@ -107,6 +123,19 @@ class VoxInputMethodService : InputMethodService() {
                 performKeyboardHaptic(view)
             },
             onModelStep = { step -> stepModel(step) },
+            onTypeHere = {
+                performKeyboardHaptic(root)
+                destinations.selectTypeHere()
+            },
+            onRoute = {
+                performKeyboardHaptic(root)
+                destinations.tapRoute()
+            },
+            onPickRoute = { id ->
+                performKeyboardHaptic(root)
+                destinations.pickRoute(id)
+            },
+            onDeletePhrase = ::deleteLastPhrase,
             onVoice = {
                 when {
                     isListening -> stopVoice()
@@ -128,7 +157,9 @@ class VoxInputMethodService : InputMethodService() {
         pendingText = PendingVoiceTextStore.read(this)
         shifted = shouldStartShifted(info)
         symbols = false
+        lastInsertedPhrase = ""
         panel?.rebuildKeyRows(shifted, symbols)
+        destinations.refresh()
         SpeechModelManager.get(this).refresh()
         updateIdleVoiceState()
     }
@@ -149,6 +180,8 @@ class VoxInputMethodService : InputMethodService() {
 
     override fun onDestroy() {
         if (isListening) audioCapture.stop()
+        // The keyboard is closing, but a take meant for a Route still has to reach it.
+        activeSessionID?.takeIf { activeRouteName != null }?.let { KeyboardRouteDeliveryWorker.enqueue(this, it) }
         serviceScope.cancel()
         super.onDestroy()
     }
@@ -206,13 +239,36 @@ class VoxInputMethodService : InputMethodService() {
         waitingForSession = true
         transcriptionRequested = false
         isListening = true
+        activeRouteName = null
+        lastInsertedPhrase = ""
+        confirmationJob?.cancel()
         updateVoiceState("Starting on-device voice…", listening = true)
-        audioCapture.start(keyboardPreset())
         performKeyboardHaptic(voiceButton)
+        when (destinations.destination) {
+            KeyboardDestination.TYPE_HERE -> audioCapture.start(keyboardPreset())
+            KeyboardDestination.ROUTE -> routeStartJob = serviceScope.launch { startRouteVoice() }
+        }
+    }
+
+    /** Freezes the Route now, so changing the switch mid-recording doesn't redirect this take. */
+    private suspend fun startRouteVoice() {
+        when (val route = destinations.snapshot()) {
+            is KeyboardRouteSnapshot.Ready -> {
+                activeRouteName = route.preset.name
+                audioCapture.start(route.preset)
+            }
+            KeyboardRouteSnapshot.NeedsFolder -> endVoiceSession("Choose a Markdown folder before sending.")
+            KeyboardRouteSnapshot.Unavailable -> endVoiceSession("Shared Capture storage is unavailable.")
+        }
     }
 
     private fun stopVoice() {
         if (!isListening) return
+        if (routeStartJob?.isActive == true) {
+            // Stopped before the recorder was asked to start: there is nothing to save.
+            routeStartJob?.cancel()
+            return resetVoiceSession()
+        }
         audioCapture.stop()
         updateVoiceState("Saving voice recording…", listening = true, mode = KeyboardVoiceMode.PROCESSING)
         panel?.setVoiceEnabled(false)
@@ -240,16 +296,17 @@ class VoxInputMethodService : InputMethodService() {
             RecordingPhase.COMPLETED -> if (!transcriptionRequested) {
                 transcriptionRequested = true
                 updateVoiceState("Transcribing on device…", listening = true, mode = KeyboardVoiceMode.PROCESSING)
-                transcription.process(sessionID)
+                val routeName = activeRouteName
+                if (routeName == null) transcription.process(sessionID) else deliverToRoute(sessionID, routeName)
             }
-            RecordingPhase.FAILED, RecordingPhase.INTERRUPTED -> retainFailedVoiceRecording(sessionID)
+            RecordingPhase.FAILED, RecordingPhase.INTERRUPTED -> retainFailedVoiceRecording()
             RecordingPhase.DISCARDED -> resetVoiceSession()
             RecordingPhase.IDLE -> Unit
         }
     }
 
     private fun completeVoiceResult(sessionID: String, text: String) {
-        if (text.isBlank()) return retainFailedVoiceRecording(sessionID)
+        if (text.isBlank()) return retainFailedVoiceRecording()
         val generation = activeVoiceGeneration
         val inserted = KeyboardVoiceCommitPolicy.commitOrPreserve(
             context = this,
@@ -261,24 +318,54 @@ class VoxInputMethodService : InputMethodService() {
             generation == editorGeneration && currentInputConnection?.commitText(it, 1) == true
         }
         pendingText = if (inserted) null else text
+        if (inserted) lastInsertedPhrase = text
         resetVoiceSession()
     }
 
-    private fun retainFailedVoiceRecording(sessionID: String) {
+    private fun deliverToRoute(sessionID: String, routeName: String) {
+        KeyboardRouteDeliveryWorker.enqueue(this, sessionID)
+        serviceScope.launch {
+            val outcome = KeyboardRouteDeliveryWorker.awaitOutcome(this@VoxInputMethodService, sessionID)
+            if (activeSessionID != sessionID) return@launch
+            if (outcome != KeyboardRouteOutcome.DELIVERED) {
+                // Capture must not offer a take that is already queued for its Route.
+                if (outcome.wasQueued) audioCapture.dismissResult()
+                return@launch endVoiceSession(keyboardRouteProblem(outcome))
+            }
+            resetVoiceSession()
+            confirmationJob = serviceScope.launch {
+                val locale = resources.configuration.locales[0] ?: Locale.ENGLISH
+                updateVoiceState(
+                    RuntimeLocalization.format(this@VoxInputMethodService, locale, "Sent to %@", routeName),
+                    listening = false,
+                    localizeStatus = false,
+                )
+                delay(CONFIRMATION_MILLIS)
+                if (!isListening) updateIdleVoiceState()
+            }
+        }
+    }
+
+    private fun retainFailedVoiceRecording() = endVoiceSession("Voice recording saved in Vox.md")
+
+    /** Ends the take with a problem on the status line; the voice control works again. */
+    private fun endVoiceSession(problem: String) {
+        clearVoiceSession()
+        if (!sensitiveInput) panel?.setVoiceEnabled(true)
+        updateVoiceState(problem, listening = false, mode = KeyboardVoiceMode.ERROR)
+    }
+
+    private fun clearVoiceSession() {
         isListening = false
         waitingForSession = false
         transcriptionRequested = false
         activeVoiceGeneration = null
         activeSessionID = null
-        updateVoiceState("Voice recording saved in Vox.md", listening = false, mode = KeyboardVoiceMode.ERROR)
+        activeRouteName = null
     }
 
     private fun resetVoiceSession() {
-        isListening = false
-        waitingForSession = false
-        transcriptionRequested = false
-        activeVoiceGeneration = null
-        activeSessionID = null
+        clearVoiceSession()
         audioCapture.dismissResult()
         updateIdleVoiceState()
     }
@@ -289,8 +376,20 @@ class VoxInputMethodService : InputMethodService() {
         if (currentInputConnection?.commitText(text, 1) == true) {
             PendingVoiceTextStore.clear(this)
             pendingText = null
+            lastInsertedPhrase = text
             updateIdleVoiceState()
         }
+    }
+
+    /** Removes the last dictated phrase while it is still before the cursor, else back to the previous sentence. */
+    private fun deleteLastPhrase() {
+        performKeyboardHaptic(root)
+        val connection = currentInputConnection ?: return
+        val before = connection.getTextBeforeCursor(maxOf(PHRASE_CONTEXT, lastInsertedPhrase.length), 0)?.toString().orEmpty()
+        val length = KeyboardPhrase.deletionLength(before, lastInsertedPhrase)
+        lastInsertedPhrase = ""
+        if (length > 0) connection.deleteSurroundingText(length, 0)
+        else connection.deleteSurroundingTextInCodePoints(1, 0)
     }
 
     private fun updateIdleVoiceState() {
@@ -334,6 +433,8 @@ class VoxInputMethodService : InputMethodService() {
         const val SETTINGS_FILE = "vox-settings"
         const val HAPTICS_KEY = "keyboard-haptics"
         const val KEYBOARD_PRESET_ID = "6b65ab02-e77a-4a0c-bef7-b48813e95fbb"
+        private const val CONFIRMATION_MILLIS = 2_500L
+        private const val PHRASE_CONTEXT = 4_096
         const val KEYBOARD_ROOT_TAG = "vox-keyboard"
         const val SHIFT = "{shift}"
         const val DELETE = "{delete}"
@@ -401,6 +502,10 @@ internal class VoxKeyboardPanel(
     private val onDeleteLongPress: (View) -> Unit,
     onVoice: () -> Unit,
     private val onModelStep: (Int) -> Unit = {},
+    onTypeHere: () -> Unit = {},
+    onRoute: () -> Unit = {},
+    private val onPickRoute: (String) -> Unit = {},
+    onDeletePhrase: () -> Unit = {},
 ) {
     private val density = context.resources.displayMetrics.density
     private val sans: Typeface? = font(R.font.geist_regular)
@@ -469,7 +574,100 @@ internal class VoxKeyboardPanel(
         }
     }
 
+    private fun destinationSegment(onTap: () -> Unit) = plainButton().apply { setOnClickListener { onTap() } }
+    private val typeHereView = destinationSegment(onTypeHere).apply {
+        text = localize("Type here")
+    }
+    private val routeView = destinationSegment(onRoute).apply {
+        // Replaced by "Send to <Route>" once the Routes are read.
+        text = localize("Route")
+    }
+    private val routePicker = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+    private val routePickerRow = HorizontalScrollView(context).apply {
+        isHorizontalScrollBarEnabled = false
+        contentDescription = localize("Route")
+        visibility = View.GONE
+        addView(routePicker)
+    }
+    private val keyRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+
+    /** The "Type here" / "Send to <Route>" switch; [routes] is non-empty while the picker is open. */
+    fun showDestination(destination: KeyboardDestination, routeTitle: String, routes: List<KeyboardRouteChoice>) {
+        val sendsToRoute = destination == KeyboardDestination.ROUTE
+        styleSelection(typeHereView, !sendsToRoute, idleBackground = null)
+        styleSelection(routeView, sendsToRoute, idleBackground = null)
+        routeView.text = when {
+            !sendsToRoute -> routeTitle
+            routes.isEmpty() -> "$routeTitle ▾"
+            else -> "$routeTitle ▴"
+        }
+        routeView.contentDescription = routeTitle
+        routePicker.removeAllViews()
+        routes.forEach { route ->
+            val chip = plainButton().apply {
+                text = route.title
+                maxWidth = dp(220)
+                setPadding(dp(14), 0, dp(14), 0)
+                setOnClickListener { onPickRoute(route.id) }
+            }
+            styleSelection(chip, route.isSelected, idleBackground = R.drawable.keyboard_key_background)
+            routePicker.addView(
+                chip,
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40)).apply { marginEnd = dp(6) },
+            )
+        }
+        routePickerRow.visibility = if (routes.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun styleSelection(view: Button, selected: Boolean, @DrawableRes idleBackground: Int?) {
+        view.isSelected = selected
+        view.typeface = if (selected) sansMedium else sans
+        view.setTextColor(color(if (selected) R.color.signal_on_ink else R.color.signal_muted))
+        view.background = (if (selected) R.drawable.keyboard_destination_selected else idleBackground)?.let(::drawable)
+        // Setting a background can replace the padding with the drawable's own.
+        val inset = dp(if (idleBackground == null) 8 else 14)
+        view.setPadding(inset, 0, inset, 0)
+    }
+
+    private fun plainButton() = Button(context).apply {
+        textSize = 13f
+        isAllCaps = false
+        maxLines = 1
+        ellipsize = android.text.TextUtils.TruncateAt.END
+        stateListAnimator = null
+        minWidth = 0
+        minHeight = 0
+        minimumWidth = 0
+        minimumHeight = 0
+    }
+
     init {
+        val track = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = drawable(R.drawable.keyboard_destination_track)
+            setPadding(dp(3), dp(3), dp(3), dp(3))
+        }
+        for (segment in listOf(typeHereView, routeView)) {
+            track.addView(segment, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+        }
+        val deletePhrase = ImageButton(context).apply {
+            contentDescription = localize("Delete last phrase")
+            scaleType = android.widget.ImageView.ScaleType.CENTER
+            background = drawable(R.drawable.keyboard_key_modifier_background)
+            setImageDrawable(drawable(R.drawable.keyboard_ic_delete_phrase)?.mutate()?.apply { setTint(color(R.color.signal_text)) })
+            stateListAnimator = null
+            setOnClickListener { onDeletePhrase() }
+        }
+        val destinationRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(3), dp(2), dp(3), dp(4))
+        }
+        destinationRow.addView(track, LinearLayout.LayoutParams(0, dp(44), 1f))
+        destinationRow.addView(deletePhrase, LinearLayout.LayoutParams(dp(52), dp(44)).apply { marginStart = dp(8) })
+        root.addView(destinationRow, matchWidth())
+        root.addView(routePickerRow, matchWidth().apply { setMargins(dp(3), 0, dp(3), dp(4)) })
+        showDestination(KeyboardDestination.TYPE_HERE, localize("Route"), emptyList())
+
         val toolbar = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -481,8 +679,12 @@ internal class VoxKeyboardPanel(
         refreshChevrons()
         toolbar.addView(voiceView, LinearLayout.LayoutParams(dp(88), dp(48)).apply { marginStart = dp(10) })
         root.addView(toolbar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56)))
+        root.addView(keyRows, matchWidth())
         applyVoiceMode(KeyboardVoiceMode.IDLE)
     }
+
+    private fun matchWidth() =
+        LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
 
     /** Status line plus the start/stop voice control. */
     fun showVoiceState(status: String, listening: Boolean, mode: KeyboardVoiceMode) {
@@ -542,7 +744,7 @@ internal class VoxKeyboardPanel(
 
     fun rebuildKeyRows(shifted: Boolean, symbols: Boolean) {
         this.symbols = symbols
-        while (root.childCount > 1) root.removeViewAt(root.childCount - 1)
+        keyRows.removeAllViews()
         val rows = if (symbols) VoxInputMethodService.SYMBOL_ROWS else VoxInputMethodService.LETTER_ROWS
         rows.forEach { row ->
             val rowView = LinearLayout(context).apply {
@@ -584,7 +786,7 @@ internal class VoxKeyboardPanel(
                     },
                 )
             }
-            root.addView(rowView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)))
+            keyRows.addView(rowView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)))
         }
     }
 
