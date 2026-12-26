@@ -287,6 +287,8 @@ class VoxInputMethodService : InputMethodService() {
         if (waitingForSession && status.phase == RecordingPhase.RECORDING && status.sessionID != null) {
             activeSessionID = status.sessionID
             waitingForSession = false
+            // Before the take can finish, so an open Capture screen never uses it as its own.
+            if (activeRouteName != null) status.sessionID?.let(KeyboardRouteClaims.get(this)::claim)
         }
         val sessionID = activeSessionID ?: return
         if (status.sessionID != sessionID) return
@@ -299,8 +301,14 @@ class VoxInputMethodService : InputMethodService() {
                 val routeName = activeRouteName
                 if (routeName == null) transcription.process(sessionID) else deliverToRoute(sessionID, routeName)
             }
-            RecordingPhase.FAILED, RecordingPhase.INTERRUPTED -> retainFailedVoiceRecording()
-            RecordingPhase.DISCARDED -> resetVoiceSession()
+            RecordingPhase.FAILED, RecordingPhase.INTERRUPTED -> {
+                KeyboardRouteClaims.get(this).release(sessionID)
+                retainFailedVoiceRecording()
+            }
+            RecordingPhase.DISCARDED -> {
+                KeyboardRouteClaims.get(this).release(sessionID)
+                resetVoiceSession()
+            }
             RecordingPhase.IDLE -> Unit
         }
     }

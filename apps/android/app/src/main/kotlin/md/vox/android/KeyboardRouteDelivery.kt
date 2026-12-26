@@ -155,6 +155,8 @@ class KeyboardRouteDeliveryWorker(
         val recordingID = inputData.getString(KEY_RECORDING_ID) ?: return Result.failure()
         val outcome = KeyboardRouteDelivery(applicationContext, repository).deliver(recordingID)
             ?: if (runAttemptCount + 1 < MAX_ATTEMPTS) return Result.retry() else KeyboardRouteOutcome.NOT_SENT
+        // Nothing was queued, so Capture may offer the take. Otherwise it stays claimed.
+        if (!outcome.wasQueued) KeyboardRouteClaims.get(applicationContext).release(recordingID)
         if (outcome == KeyboardRouteOutcome.SAVED_FOR_RETRY) CaptureDrainWorker.schedule(applicationContext)
         return Result.success(Data.Builder().putString(KEY_OUTCOME, outcome.name).build())
     }

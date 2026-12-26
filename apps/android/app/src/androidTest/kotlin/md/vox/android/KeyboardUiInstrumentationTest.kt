@@ -6,11 +6,13 @@ import android.content.Context
 import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
@@ -33,6 +35,7 @@ import md.vox.android.capturedomain.CapturePreset
 import md.vox.android.capturedomain.CaptureRepository
 import md.vox.android.capturedomain.CaptureState
 import md.vox.android.capturedomain.CaptureSubmitResult
+import md.vox.android.capturedomain.VoiceRecordingResult
 import md.vox.android.platformservices.AudioCaptureClient
 import md.vox.android.platformservices.RecordingPhase
 import md.vox.android.platformservices.RecordingStatusRegistry
@@ -110,6 +113,130 @@ class KeyboardUiInstrumentationTest {
                         AudioCaptureClient(targetContext).deleteRecording(sessionID)
                     }
                 }
+            }
+        }
+    }
+
+    @Test
+    fun openCaptureScreenThatAddsToTheDraftLeavesARouteTakeAlone() =
+        routeTakeIsWrittenOnceWhileCaptureIsOpen(VoiceRecordingResult.ADD_TO_DRAFT)
+
+    @Test
+    fun openCaptureScreenThatSendsImmediatelyLeavesARouteTakeAlone() =
+        routeTakeIsWrittenOnceWhileCaptureIsOpen(VoiceRecordingResult.SEND_IMMEDIATELY)
+
+    /** The whole app is composed below the field, wired to the same recorder and transcripts as the keyboard. */
+    private fun routeTakeIsWrittenOnceWhileCaptureIsOpen(result: VoiceRecordingResult) {
+        withRoutes { repository, _, _ ->
+            val previousBar = runBlocking { repository.captureBarConfiguration() }
+            runBlocking {
+                repository.saveCaptureBarConfiguration(
+                    previousBar.copy(voiceRecordingResult = result, confirmsVoiceNotesBeforeAdding = false),
+                )
+            }
+            // First run and What's New would cover the keyboard.
+            OnboardingPreferences.markCompleted(targetContext)
+            VoxReleaseNotes.markSeen(targetContext, VoxReleaseNotes.currentVersion(targetContext))
+            val root = (targetContext.applicationContext as VoxApplication).compositionRoot
+            val capture = compose.runOnUiThread {
+                CaptureViewModel.factory(repository, root.liveNoteStore, root.liveNoteStore, root.liveNoteStore)
+                    .create(CaptureViewModel::class.java)
+            }
+            try {
+                compose.waitUntil(10_000) { !capture.state.value.isLoading }
+                assertEquals(result, capture.state.value.captureBar.voiceRecordingResult)
+                val draftBefore = capture.state.value.draft.text
+                withStubSpeechModel {
+                    withVoxKeyboard(below = { VoxApp(capture, root.billingManager, null, {}) }) { field ->
+                        compose.onNodeWithTag("capture-editor").assertExists()
+                        compose.onNodeWithTag("keyboard-test-field").performClick()
+                        clickNode("Send to Inbox")
+                        awaitNode("Send to Inbox") { it.isSelected }
+                        clickNode("Start voice typing")
+                        val sessionID = awaitRecordingID()
+                        val transcription = RecordingTranscriptionClient.get(targetContext)
+                        try {
+                            // Plain waiting: Capture's frames only run while the Compose clock does, and it
+                            // closes the keyboard, which ends the take, as soon as it sees the recording.
+                            val claims = KeyboardRouteClaims.get(targetContext).sessionIDs
+                            val deadline = SystemClock.uptimeMillis() + 5_000
+                            while (sessionID !in claims.value) {
+                                assertTrue("the take was not claimed", SystemClock.uptimeMillis() < deadline)
+                                SystemClock.sleep(20)
+                            }
+                            writeTranscript(sessionID, "Buy oat milk on the way home.")
+                            transcription.reload()
+                            // Capture now runs with the finished transcript before the worker has had it.
+                            runCaptureFor(1_000)
+                            AudioCaptureClient(targetContext).stop()
+                            compose.waitUntil(30_000) {
+                                runBlocking { repository.history() }.any { it.requestID == sessionID && it.state == CaptureState.COMPLETED }
+                            }
+                            // Longer than Capture's own insert, send and Live Note autosave take.
+                            runCaptureFor(3_000)
+
+                            compose.onNodeWithTag("capture-editor").assertExists()
+                            assertEquals(listOf("Inbox/keyboard-$sessionID.md"), vaultFiles())
+                            assertEquals(draftBefore, capture.state.value.draft.text)
+                            assertEquals(draftBefore, runBlocking { repository.currentDraft() }.text)
+                            assertFalse(capture.state.value.liveNote.isStarted)
+                            compose.runOnIdle { assertEquals("", field.value.text) }
+                        } finally {
+                            transcription.clear(sessionID)
+                            AudioCaptureClient(targetContext).deleteRecording(sessionID)
+                            KeyboardRouteClaims.get(targetContext).release(sessionID)
+                        }
+                    }
+                }
+            } finally {
+                runBlocking { repository.saveCaptureBarConfiguration(previousBar) }
+            }
+        }
+    }
+
+    private fun runCaptureFor(millis: Long) {
+        val end = SystemClock.uptimeMillis() + millis
+        compose.waitUntil(millis + 5_000) { SystemClock.uptimeMillis() >= end }
+    }
+
+    /** A take whose keyboard died is still finished, and Capture gets it back only when nothing was queued. */
+    @Test
+    fun claimIsResumedAfterTheKeyboardDiesAndReleasedWhenNothingWasQueued() {
+        val claims = KeyboardRouteClaims.get(targetContext)
+        val transcription = RecordingTranscriptionClient.get(targetContext)
+        val audio = AudioCaptureClient(targetContext)
+        val directory = File(targetContext.noBackupFilesDir, "recordings/$RECOVERY_SESSION_ID")
+        fun awaitUnclaimed() = compose.waitUntil(15_000) { RECOVERY_SESSION_ID !in claims.sessionIDs.value }
+        withRoutes { _, inbox, _ ->
+            try {
+                writeCompletedRecording(directory)
+                assertTrue(audio.reassignPreset(RECOVERY_SESSION_ID, inbox))
+                writeTranscript(RECOVERY_SESSION_ID, "", phase = "FAILED")
+                transcription.reload()
+                claims.claim(RECOVERY_SESSION_ID)
+                claims.resume()
+                awaitUnclaimed()
+                assertEquals(emptyList<String>(), vaultFiles())
+
+                writeTranscript(RECOVERY_SESSION_ID, "Still arrives")
+                transcription.reload()
+                claims.claim(RECOVERY_SESSION_ID)
+                claims.resume()
+                compose.waitUntil(15_000) { transcription.states.value.getValue(RECOVERY_SESSION_ID).addedToDraft }
+                // The worker saves that state to disk after publishing it; deleting the take first would bring it back.
+                assertEquals(
+                    KeyboardRouteOutcome.DELIVERED,
+                    runBlocking { KeyboardRouteDeliveryWorker.awaitOutcome(targetContext, RECOVERY_SESSION_ID) },
+                )
+                assertEquals(listOf("Inbox/keyboard-$RECOVERY_SESSION_ID.md"), vaultFiles())
+                assertTrue(RECOVERY_SESSION_ID in claims.sessionIDs.value)
+                // Settled: the next launch forgets it.
+                claims.resume()
+                awaitUnclaimed()
+            } finally {
+                claims.release(RECOVERY_SESSION_ID)
+                transcription.clear(RECOVERY_SESSION_ID)
+                audio.deleteRecording(RECOVERY_SESSION_ID)
             }
         }
     }
@@ -302,7 +429,7 @@ class KeyboardUiInstrumentationTest {
         vault.walkTopDown().filter(File::isFile).map { it.relativeTo(vault).path }.toList()
 
     /** Shows the installed Vox.md keyboard for one focused field and restores the previous keyboard. */
-    private fun withVoxKeyboard(initialText: String = "", block: (field: MutableState<TextFieldValue>) -> Unit) {
+    private fun withVoxKeyboard(initialText: String = "", below: (@Composable () -> Unit)? = null, block: (field: MutableState<TextFieldValue>) -> Unit) {
         val context = targetContext
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
         val previousIme = shell("settings get secure default_input_method").trim()
@@ -316,12 +443,15 @@ class KeyboardUiInstrumentationTest {
         try {
             compose.setContent {
                 VoxTheme {
-                    Surface(Modifier.padding(24.dp)) {
-                        BasicTextField(
-                            value = field.value,
-                            onValueChange = { field.value = it },
-                            modifier = Modifier.fillMaxWidth().height(80.dp).testTag("keyboard-test-field"),
-                        )
+                    Column {
+                        Surface(Modifier.padding(24.dp)) {
+                            BasicTextField(
+                                value = field.value,
+                                onValueChange = { field.value = it },
+                                modifier = Modifier.fillMaxWidth().height(80.dp).testTag("keyboard-test-field"),
+                            )
+                        }
+                        below?.invoke()
                     }
                 }
             }

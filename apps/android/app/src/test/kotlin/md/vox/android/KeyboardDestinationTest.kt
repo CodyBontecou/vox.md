@@ -7,6 +7,12 @@ import md.vox.android.capturedomain.CapturePreset
 import md.vox.android.capturedomain.CapturePresetCollection
 import md.vox.android.capturedomain.CapturePresetLocationPolicy
 import md.vox.android.capturedomain.CaptureSubmitResult
+import md.vox.android.platformservices.LiveSpeechPhase
+import md.vox.android.platformservices.LiveSpeechState
+import md.vox.android.platformservices.RecordingPhase
+import md.vox.android.platformservices.RecordingStatus
+import md.vox.android.platformservices.RecordingTranscriptionPhase
+import md.vox.android.platformservices.RecordingTranscriptionState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -93,6 +99,27 @@ class KeyboardDestinationTest {
         val outcome = keyboardLocationOutcome(located, 7)
         assertTrue(outcome is CaptureLocationOutcome.Unavailable)
         assertEquals(CaptureLocationUnavailableReason.UNAVAILABLE, (outcome as CaptureLocationOutcome.Unavailable).reason)
+    }
+
+    @Test
+    fun captureScreenSeesOnlyThatAClaimedTakeIsRecording() {
+        val recording = RecordingStatus(sessionID = "s", phase = RecordingPhase.RECORDING)
+        val completed = recording.copy(phase = RecordingPhase.COMPLETED)
+        val transcript = RecordingTranscriptionState("s", RecordingTranscriptionPhase.COMPLETED, transcript = "words")
+        val speech = LiveSpeechState("s", LiveSpeechPhase.LISTENING, partialText = "words")
+        assertEquals(
+            CaptureScreenRecording(recording, null, null),
+            captureScreenRecording(recording, null, speech, setOf("s")),
+        )
+        assertEquals(
+            CaptureScreenRecording(RecordingStatus(), null, null),
+            captureScreenRecording(completed, transcript, speech, setOf("s")),
+        )
+        // Released, or another recording's claim: Capture works as usual.
+        assertEquals(
+            CaptureScreenRecording(completed, transcript, speech),
+            captureScreenRecording(completed, transcript, speech, setOf("other")),
+        )
     }
 
     private fun preset(id: String, pinned: Boolean = false, enabled: Boolean = true) = CapturePreset(
