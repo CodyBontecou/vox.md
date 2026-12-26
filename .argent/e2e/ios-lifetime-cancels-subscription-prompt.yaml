@@ -75,12 +75,6 @@ steps:
   # The fixture has no Apple Account, so the app does not present Apple's sheet in this run (it
   # would hide the app from the test). Assert the app's side: it asked for the cancel flow right
   # after the purchase (a DEBUG marker on the paywall, `lifetimeCancel.sheetRequested`).
-  # Apple's sheet can be left up (it covers the app) or gone; swipe down to close it. If it is
-  # already gone this closes the debug paywall sheet instead, and the root marker shows.
-  - wait: 4000
-  - tool: gesture-swipe
-    args: { fromX: 0.5, fromY: 0.2, toX: 0.5, toY: 0.9, durationMs: 250 }
-  - wait: 1500
   - tool: await-ui-element
     args:
       condition: visible
