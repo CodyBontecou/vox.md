@@ -355,20 +355,36 @@ final class MarkdownImageEmbedView: MarkdownRichCardView {
     private(set) var url: URL?
     var aspectRatio: CGFloat?
     var onAspectRatioChange: ((CGFloat) -> Void)?
+    /// Called on a tap, with the image file, to open it full screen.
+    var onOpen: ((URL) -> Void)?
+    /// A full-size button over the card: a tap gesture would lose to the text
+    /// view's own gestures (as with the map card).
+    private let overlay = UIButton(type: .custom)
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         imageView.contentMode = .scaleAspectFit
         imageView.backgroundColor = UIColor(Geist.well)
-        imageView.isAccessibilityElement = true
         missing.textAlignment = .center
         missing.numberOfLines = 2
         addSubview(imageView)
         addSubview(missing)
+        addSubview(overlay)
+        overlay.addTarget(self, action: #selector(open), for: .touchUpInside)
+        overlay.isAccessibilityElement = true
+        overlay.accessibilityTraits = .button
+        overlay.accessibilityHint = String(localized: "Opens full screen")
+        overlay.accessibilityIdentifier = "markdown_image_embed"
+    }
+
+    @objc private func open() {
+        guard let url else { return }
+        onOpen?(url)
     }
 
     func configure(target: String, url: URL?) {
-        imageView.accessibilityLabel = (target as NSString).lastPathComponent
+        overlay.accessibilityLabel = (target as NSString).lastPathComponent
+        overlay.isHidden = url == nil
         guard url != self.url else { return }
         self.url = url
         imageView.image = nil
@@ -393,6 +409,8 @@ final class MarkdownImageEmbedView: MarkdownRichCardView {
         super.layoutSubviews()
         imageView.frame = bounds
         missing.frame = bounds.insetBy(dx: 12, dy: 8)
+        overlay.frame = bounds
+        bringSubviewToFront(overlay)
     }
 
     nonisolated static func downsample(_ url: URL, maxPixel: CGFloat) -> UIImage? {

@@ -136,6 +136,29 @@ final class MarkdownRichBlocksTests: XCTestCase {
         XCTAssertTrue(MarkdownMapEmbedView.mapItems(for: []).isEmpty)
     }
 
+    @MainActor
+    func testImageCardOpensItsFileOnTapAndNotWhenMissing() throws {
+        let card = MarkdownImageEmbedView(frame: CGRect(x: 0, y: 0, width: 300, height: 200))
+        var opened: [URL] = []
+        card.onOpen = { opened.append($0) }
+        let button = try XCTUnwrap(card.subviews.compactMap { $0 as? UIButton }.first)
+        XCTAssertEqual(button.accessibilityIdentifier, "markdown_image_embed")
+
+        card.configure(target: "attachments/Image memo.png", url: nil)
+        XCTAssertTrue(button.isHidden, "a missing image has nothing to open")
+        button.sendActions(for: .touchUpInside)
+        XCTAssertTrue(opened.isEmpty)
+
+        let url = URL(fileURLWithPath: "/tmp/Image memo.png")
+        card.configure(target: "attachments/Image memo.png", url: url)
+        card.layoutIfNeeded()
+        XCTAssertFalse(button.isHidden)
+        XCTAssertEqual(button.accessibilityLabel, "Image memo.png")
+        XCTAssertEqual(button.frame, card.bounds, "the button covers the whole card")
+        button.sendActions(for: .touchUpInside)
+        XCTAssertEqual(opened, [url])
+    }
+
     func testAudioCardFormatsTimes() {
         XCTAssertEqual(MarkdownAudioEmbedView.format(0), "0:00")
         XCTAssertEqual(MarkdownAudioEmbedView.format(65.9), "1:05")

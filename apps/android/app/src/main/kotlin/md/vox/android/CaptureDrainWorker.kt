@@ -94,6 +94,8 @@ class VoxWorkerFactory(
         TrialReminderWorker::class.java.name -> TrialReminderWorker(appContext, workerParameters)
         WearTranscriptDeliveryWorker::class.java.name ->
             WearTranscriptDeliveryWorker(appContext, workerParameters, repository())
+        KeyboardRouteDeliveryWorker::class.java.name ->
+            KeyboardRouteDeliveryWorker(appContext, workerParameters, repository())
         else -> null
     }
 }
