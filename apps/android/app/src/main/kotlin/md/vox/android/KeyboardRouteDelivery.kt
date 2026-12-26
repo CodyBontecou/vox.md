@@ -23,7 +23,7 @@ import md.vox.android.capturedomain.forAudioOnlyDelivery
 import md.vox.android.capturedomain.resolvingEntryTemplate
 import md.vox.android.platformservices.AudioCaptureClient
 import md.vox.android.platformservices.RecordingPhase
-import md.vox.android.platformservices.RecordingTranscriptionClient
+import md.vox.android.platformservices.VocabularyTranscriptionClient
 
 /** How a "Send to <Route>" take ended. The recording stays in Vox.md in every case. */
 internal enum class KeyboardRouteOutcome {
@@ -52,7 +52,7 @@ internal class KeyboardRouteDelivery(
     context: Context,
     private val repository: CaptureRepository,
     private val audioClient: AudioCaptureClient = AudioCaptureClient(context),
-    private val transcriptionClient: RecordingTranscriptionClient = RecordingTranscriptionClient.get(context),
+    private val transcriptionClient: VocabularyTranscriptionClient = VocabularyTranscriptionClient.get(context),
 ) {
     private val appContext = context.applicationContext
 

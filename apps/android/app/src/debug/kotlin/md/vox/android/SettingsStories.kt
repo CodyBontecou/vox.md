@@ -25,6 +25,9 @@ internal fun SettingsStories(story: String): Boolean {
         "settings-unlimited" -> SettingsStateStory(BillingUiState(BillingConnectionPhase.READY, VoxEntitlement.UNLIMITED, "$9.99", true))
         "settings-price-loading" -> SettingsStateStory(BillingUiState(BillingConnectionPhase.CONNECTING, VoxEntitlement.FREE, null, false))
 
+        // Scanner
+        "settings-scan-output" -> ScanOutputStory()
+
         // Stats
         "settings-stats-empty" -> StatsScreen(stats = ActivityStats.Empty, navigateBack = {})
         "settings-stats-populated" -> StatsScreen(stats = settingsStoryStats, navigateBack = {})

@@ -29,6 +29,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.util.UUID
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import md.vox.android.capturedomain.CaptureLocationOutcome
 import md.vox.android.capturedomain.CapturePreset
@@ -40,9 +41,11 @@ import md.vox.android.platformservices.AudioCaptureClient
 import md.vox.android.platformservices.RecordingPhase
 import md.vox.android.platformservices.RecordingStatusRegistry
 import md.vox.android.platformservices.RecordingTranscriptionClient
+import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.SpeechModelInstallPhase
 import md.vox.android.platformservices.SpeechModelManager
 import md.vox.android.platformservices.SpeechModelSelectionMode
+import md.vox.android.platformservices.VocabularyTranscriptionClient
 import md.vox.android.ui.CaptureViewModel
 import md.vox.android.ui.VoxTheme
 import org.junit.Assert.assertEquals
@@ -296,9 +299,10 @@ class KeyboardUiInstrumentationTest {
         try {
             writeCompletedRecording(directory)
             assertTrue(audio.reassignPreset(RECOVERY_SESSION_ID, route("Inbox")))
+            val vocabulary = VocabularyTranscriptionClient.get(context)
             writeTranscript(RECOVERY_SESSION_ID, "Keep me")
             transcription.reload()
-            val delivery = KeyboardRouteDelivery(context, repository, audio, transcription)
+            val delivery = KeyboardRouteDelivery(context, repository, audio, vocabulary)
             fun added() = transcription.states.value.getValue(RECOVERY_SESSION_ID).addedToDraft
 
             assertEquals(KeyboardRouteOutcome.DESTINATION_REQUIRED, delivery.deliver(RECOVERY_SESSION_ID))
@@ -318,6 +322,7 @@ class KeyboardUiInstrumentationTest {
             // A failed transcription never reaches the repository.
             writeTranscript(RECOVERY_SESSION_ID, "", phase = "FAILED")
             transcription.reload()
+            vocabulary.states.first { it[RECOVERY_SESSION_ID]?.phase == RecordingTranscriptionPhase.FAILED }
             assertEquals(KeyboardRouteOutcome.NOT_SENT, delivery.deliver(RECOVERY_SESSION_ID))
             assertEquals(4, submittedNames.size)
         } finally {
@@ -331,7 +336,7 @@ class KeyboardUiInstrumentationTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val directory = File(context.noBackupFilesDir, "recordings/$RECOVERY_SESSION_ID")
         val audioCapture = AudioCaptureClient(context)
-        val transcription = RecordingTranscriptionClient.get(context)
+        val transcription = VocabularyTranscriptionClient.get(context)
         try {
             writeCompletedRecording(directory)
             val before = ByteArrayOutputStream()
