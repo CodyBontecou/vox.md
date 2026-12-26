@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,6 +69,9 @@ internal fun KeyboardStories(story: String): Boolean {
             showIdleModelState(panel)
             panel.showVoiceState("Recording…", true, KeyboardVoiceMode.LISTENING)
         }
+        // Live destination switch (e2e): the production controller on the app's own Routes and the
+        // keyboard's stored choice. Seed the Routes with the debug seed link first.
+        "keyboard-live-destination" -> KeyboardStory(live = true, destinations = true) { panel, _ -> showIdleModelState(panel) }
         "keyboard-sensitive-field" -> KeyboardStory(fieldText = "••••••••") { panel, _ -> panel.showSensitiveField() }
         "keyboard-recovered-text" -> KeyboardStory { panel, _ -> panel.showRecoveredText() }
         else -> return false
@@ -81,9 +85,11 @@ private fun KeyboardStory(
     shifted: Boolean = false,
     symbols: Boolean = false,
     live: Boolean = false,
+    destinations: Boolean = false,
     configure: (panel: VoxKeyboardPanel, localize: (String) -> String) -> Unit,
 ) {
     val colors = LocalSignalColors.current
+    val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().background(colors.bg)) {
         // Host app: one focused text field above the docked keyboard.
         Box(
@@ -110,12 +116,23 @@ private fun KeyboardStory(
                 val locale = themed.resources.configuration.locales[0] ?: Locale.ENGLISH
                 val localize: (String) -> String = { RuntimeLocalization.translate(themed, locale, it) }
                 var panel: VoxKeyboardPanel? = null
+                val controller = if (destinations) {
+                    KeyboardDestinationController(
+                        context = themed,
+                        scope = scope,
+                        repository = (context.applicationContext as VoxApplication).compositionRoot.captureRepository,
+                        panel = { panel },
+                    )
+                } else null
                 VoxKeyboardPanel(
                     context = themed,
                     localize = localize,
                     onKey = {},
                     onDeleteLongPress = {},
                     onModelStep = { step -> if (stepKeyboardModel(themed, step)) panel?.let { showIdleModelState(it) } },
+                    onTypeHere = { controller?.selectTypeHere() },
+                    onRoute = { controller?.tapRoute() },
+                    onPickRoute = { controller?.pickRoute(it) },
                     onVoice = {
                         // The service's no-model message, for the live stories' voice button.
                         if (live && SpeechModelManager.get(themed).selectedModelDirectory() == null) {
@@ -126,6 +143,7 @@ private fun KeyboardStory(
                     panel = this
                     rebuildKeyRows(shifted, symbols)
                     configure(this, localize)
+                    controller?.refresh()
                 }.root
             },
         )

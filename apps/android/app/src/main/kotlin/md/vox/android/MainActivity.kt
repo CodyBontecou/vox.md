@@ -494,6 +494,7 @@ internal fun VoxApp(
         }
     }
     LaunchedEffect(recordingStatus.sessionID, recordingStatus.phase) {
+        KeyboardRouteClaims.get(context).resume()
         PrivacySafeDebugLog.record(
             context,
             PrivacySafeDebugLog.Event.RECORDING_PHASE_CHANGED,
@@ -903,6 +904,10 @@ internal fun VoxNavigation(
     ) {
         NavHost(navController = navController, startDestination = Destination.Capture.route) {
             composable(Destination.Capture.route) {
+                val routeTakes by KeyboardRouteClaims.get(context).sessionIDs.collectAsStateWithLifecycle()
+                val recording = captureScreenRecording(
+                    recordingStatus, transcriptionStates[recordingStatus.sessionID], liveSpeechState, routeTakes,
+                )
                 if (billingState.hasSubscriptionAccessEnded && !recordingStatus.isActive) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         SignalInvertedCard(
@@ -918,9 +923,9 @@ internal fun VoxNavigation(
                     }
                 } else CaptureScreen(
                     state = latestState,
-                    recordingStatus = recordingStatus,
-                    recordingTranscription = transcriptionStates[recordingStatus.sessionID],
-                    liveSpeech = liveSpeechState.takeIf { it.sessionID == recordingStatus.sessionID },
+                    recordingStatus = recording.status,
+                    recordingTranscription = recording.transcription,
+                    liveSpeech = recording.liveSpeech,
                     onSubmit = model::submit,
                     onSubmitRecording = model::submitRecording,
                     onDraftChanged = model::updateDraft,
