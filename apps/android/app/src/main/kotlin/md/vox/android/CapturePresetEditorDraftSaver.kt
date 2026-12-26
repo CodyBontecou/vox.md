@@ -35,6 +35,7 @@ private fun CapturePresetEditorDraft.savedDraft(): Bundle = Bundle().apply {
     putString("metadataText", metadataText)
     putBoolean("speakerDiarizationEnabled", speakerDiarizationEnabled)
     putBoolean("transcriptionEnabled", transcriptionEnabled)
+    putString("transcriptionModelID", transcriptionModelID)
     putBoolean("processingEnabled", processingEnabled)
     putString("processingMode", processingMode.name)
     putString("processingScope", processingScope.name)
@@ -90,6 +91,7 @@ private fun Bundle.restoreCapturePresetEditorDraft(): CapturePresetEditorDraft =
     metadataText = requireNotNull(getString("metadataText")),
     speakerDiarizationEnabled = getBoolean("speakerDiarizationEnabled"),
     transcriptionEnabled = getBoolean("transcriptionEnabled", true),
+    transcriptionModelID = getString("transcriptionModelID"),
     processingEnabled = getBoolean("processingEnabled"),
     processingMode = CaptureProcessingMode.valueOf(requireNotNull(getString("processingMode"))),
     processingScope = CaptureProcessingScope.valueOf(requireNotNull(getString("processingScope"))),

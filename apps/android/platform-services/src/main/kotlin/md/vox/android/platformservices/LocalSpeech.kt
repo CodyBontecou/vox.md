@@ -33,6 +33,7 @@ import com.k2fsa.sherpa.onnx.OfflineRecognizer
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
 import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig
 import com.k2fsa.sherpa.onnx.OfflineWhisperModelConfig
+import md.vox.android.capturedomain.AUTOMATIC_TRANSCRIPTION_MODEL_ID
 import md.vox.android.capturedomain.LocalCaptureTextProcessor
 import org.json.JSONObject
 import org.vosk.Model
@@ -140,6 +141,25 @@ internal fun automaticSpeechModelID(
             .maxByOrNull { it.descriptor.automaticRank }
             ?.descriptor?.id
         ?: ready.maxByOrNull { it.descriptor.automaticRank }?.descriptor?.id
+}
+
+/**
+ * The ready model a recording transcribes with. A Route's own choice wins: [AUTOMATIC_TRANSCRIPTION_MODEL_ID]
+ * picks the best installed model for [preferredLanguageTag], and a specific ID uses that model when it is
+ * installed. A null or no-longer-installed ID falls back to the app-wide selection ([appSelected]).
+ */
+internal fun resolveRecordingSpeechModel(
+    models: List<SpeechModelInstallState>,
+    appSelected: SpeechModelInstallState?,
+    routeModelID: String?,
+    preferredLanguageTag: String,
+): SpeechModelInstallState? {
+    val routeChoice = when (routeModelID) {
+        null -> null
+        AUTOMATIC_TRANSCRIPTION_MODEL_ID -> automaticSpeechModelID(models, preferredLanguageTag)
+        else -> routeModelID
+    }?.let { id -> models.firstOrNull { it.descriptor.id == id && it.phase == SpeechModelInstallPhase.READY } }
+    return routeChoice ?: appSelected
 }
 
 class SpeechModelManager private constructor(context: Context) {
@@ -254,6 +274,9 @@ class SpeechModelManager private constructor(context: Context) {
     fun selectedModelDirectory(): File? = state.value.selectedReadyModel?.descriptor?.id?.let(::installedDirectory)
 
     fun selectedModelID(): String? = state.value.selectedReadyModel?.descriptor?.id
+
+    /** Directory of an installed model, or null when it isn't installed. */
+    fun modelDirectory(descriptorID: String): File? = installedDirectory(descriptorID)
 
     /**
      * Install-time AI packs are exposed through AssetManager, while Sherpa requires ordinary
@@ -874,13 +897,21 @@ class RecordingTranscriptionClient private constructor(context: Context) {
     fun process(sessionID: String, forceTranscription: Boolean = false) {
         if (!UUID_PATTERN.matches(sessionID) || jobs[sessionID]?.isActive == true) return
         if (mutableStates.value[sessionID]?.phase?.isTerminal == true) return
-        if (recordingPreset(sessionID)?.transcriptionEnabled == false && !forceTranscription) {
+        val routePreset = recordingPreset(sessionID)
+        if (routePreset?.transcriptionEnabled == false && !forceTranscription) {
             completeAudioOnly(sessionID)
             return
         }
-        val modelID = modelManager.selectedModelID()
-        val modelDirectory = modelManager.selectedModelDirectory()
-        val descriptor = modelManager.state.value.selectedReadyModel?.descriptor
+        val managerState = modelManager.state.value
+        val resolved = resolveRecordingSpeechModel(
+            models = managerState.models,
+            appSelected = managerState.selectedReadyModel,
+            routeModelID = routePreset?.transcriptionModelID,
+            preferredLanguageTag = Locale.getDefault().toLanguageTag(),
+        )
+        val descriptor = resolved?.descriptor
+        val modelID = descriptor?.id
+        val modelDirectory = modelID?.let(modelManager::modelDirectory)
         if (modelID == null || modelDirectory == null || descriptor == null) {
             persist(RecordingTranscriptionState(sessionID, RecordingTranscriptionPhase.FAILED, failureCode = "modelNotInstalled"))
             return
@@ -908,7 +939,7 @@ class RecordingTranscriptionClient private constructor(context: Context) {
             )
             persist(base)
             try {
-                val diarizationRequested = recordingPreset(sessionID)?.speakerDiarizationEnabled == true
+                val diarizationRequested = routePreset?.speakerDiarizationEnabled == true
                 val transcription = transcribe(
                     base = base,
                     descriptor = descriptor,

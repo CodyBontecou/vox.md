@@ -211,6 +211,9 @@ val DEFAULT_CAPTURE_LOCATION_FIELDS = listOf(
     CaptureLocationStructuredField(CaptureLocationField.ID),
 )
 
+/** Stored in [CapturePreset.transcriptionModelID] for the Route's "Automatic" model choice. */
+const val AUTOMATIC_TRANSCRIPTION_MODEL_ID = "automatic"
+
 data class CapturePreset(
     val id: String,
     val name: String,
@@ -241,6 +244,8 @@ data class CapturePreset(
     val speakerDiarizationEnabled: Boolean = false,
     /** False keeps only the audio of phone recordings: no model, no quota, empty transcript. */
     val transcriptionEnabled: Boolean = true,
+    /** Null uses the app-wide model; [AUTOMATIC_TRANSCRIPTION_MODEL_ID] picks the best installed one. */
+    val transcriptionModelID: String? = null,
     val processingEnabled: Boolean = false,
     val processingMode: CaptureProcessingMode = CaptureProcessingMode.CLEAN,
     val processingScope: CaptureProcessingScope = CaptureProcessingScope.BOTH,
