@@ -3,27 +3,37 @@
 ## Where the macOS jobs run (#309)
 
 `ios-tests`, `macos-build`, `watch-build`, `storekit-tests` and
-`swift-package-suite` run on the owner's Mac mini when its self-hosted runner (labels `self-hosted`, `macOS`,
-`ARM64`, `vox-mini`) is
-online, and on GitHub's hosted `xcode-27` image otherwise. Hosted macOS jobs
-queue for an hour or more, so same-repository pushes and pull requests use the
-mini. The mini has one runner for this repository, so these jobs run there one
-after another. The `pick-runner` job decides, using the `VOX_CI_RUNNER_TOKEN`
-secret (a fine-grained token for this repository with Administration: read) to
-ask GitHub whether the runner is online. Runs from forks and Dependabot don't
-receive that secret, and `pick-runner` also checks the PR's head repository and
-the actor, so this workflow sends them to hosted machines.
+`swift-package-suite` run on our own Macs: any self-hosted runner labelled
+`vox-mac` (the Mac mini today; more runners on the mini and the MacBook carry
+the same label). The `pick-runner` job decides:
 
-On the mini:
+- Runs from forks and Dependabot go to GitHub's hosted `xcode-27` image, so
+  outside code never runs on our Macs. `pick-runner` checks the PR's head
+  repository and the actor; forks and Dependabot don't receive the token secret
+  either.
+- Everything else (pushes, same-repository pull requests, schedules, manual
+  runs) goes to our Macs while at least one `vox-mac` runner is online.
+- When none is online, hosted `xcode-27` is the last resort. To see the runners
+  `pick-runner` needs the `CI_RUNNER_TOKEN` secret (a fine-grained token with
+  Administration: read on the repositories that have runners);
+  `VOX_CI_RUNNER_TOKEN` still works as a fallback. With neither, or if listing
+  the runners fails, it picks our Macs and the jobs wait for a runner.
+
+All CI jobs on one Mac share that Mac's machine-wide CI job slots, so a job may
+wait for another repository's job first.
+
+On our Macs:
 
 - `ios-tests`, `watch-build` and `storekit-tests` ask the mini's device gate for
   a simulator slot first (`scripts/ci/device-slot.sh`, which queues through
   `devicepool` in the owner's account). `ios-tests` and `storekit-tests` erase
   their simulator so it starts as clean as a hosted one. Each job shuts its
   simulator down and removes `build/` when it finishes.
-- Each job reuses one DerivedData folder under `~/ci-derived/` (`vox-ios-tests`,
-  `vox-macos-build`, `vox-watch-tests`, `vox-watch-build`, `vox-storekit-tests`);
-  `swift-package-suite` keeps its Swift build in `vox-swift-package`.
+- Each job reuses one DerivedData folder per runner under
+  `~/ci-derived/<runner name>/` (`vox-ios-tests`, `vox-macos-build`,
+  `vox-watch-tests`, `vox-watch-build`, `vox-storekit-tests`), so two runners of
+  this repository never build into the same folder; `swift-package-suite`
+  keeps its Swift build in `vox-swift-package`.
   Hosted runs build in `$RUNNER_TEMP` and start clean.
 - `watch-build` needs the watchOS simulator runtime matching Xcode's watchOS SDK
   and an Apple Watch simulator for it in the `ci-runner` account.
@@ -69,7 +79,7 @@ later milestones.
 
 vox.md is a public repository, and a `pull_request` run from a fork uses the
 fork's own copy of `apple-ci.yml`. A fork can therefore set
-`runs-on: [self-hosted, vox-mini]` and skip `pick-runner` entirely, so the
+`runs-on: [self-hosted, vox-mac]` and skip `pick-runner` entirely, so the
 checks above do not keep outside code off the mini. What does:
 
 - The repository setting **Require approval for all outside collaborators**

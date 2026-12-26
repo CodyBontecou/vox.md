@@ -1,4 +1,5 @@
 import SwiftUI
+import QuickLook
 import UIKit
 import UniformTypeIdentifiers
 import VoxboardShared
@@ -752,6 +753,20 @@ final class MarkdownComposerUITextView: UITextView {
     // MARK: Live preview blocks (properties, maps, audio, images, video)
 
     var resolveEmbedURL: ((String) -> URL?)?
+    private var quickLookSource: ImageQuickLookSource?
+
+    /// Opens an image in Quick Look (zoom, share, markup) over the note.
+    fileprivate func presentQuickLook(for url: URL) {
+        var responder: UIResponder? = self
+        while let next = responder?.next, !(next is UIViewController) { responder = next }
+        guard var presenter = responder?.next as? UIViewController ?? window?.rootViewController else { return }
+        while let top = presenter.presentedViewController { presenter = top }
+        let source = ImageQuickLookSource(url: url)
+        quickLookSource = source
+        let controller = QLPreviewController()
+        controller.dataSource = source
+        presenter.present(controller, animated: true)
+    }
     private var frontmatterBlock: MarkdownRichBlocks.Frontmatter?
     private var embedBlocks: [MarkdownRichBlocks.Embed] = []
     private var propertiesView: MarkdownPropertiesView?
@@ -984,6 +999,7 @@ final class MarkdownComposerUITextView: UITextView {
                         self?.imageAspectRatios[target] = ratio
                         self?.restyleMarkdown()
                     }
+                    image.onOpen = { [weak self] url in self?.presentQuickLook(for: url) }
                     view = image
                 }
                 addSubview(view)
@@ -1554,4 +1570,12 @@ final class MarkdownComposerDroppedQuoteCardView: UIView {
         let sourceHeight = sourceLabel.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
         sourceLabel.frame = CGRect(x: inset, y: sourceLabelOriginY, width: width, height: sourceHeight)
     }
+}
+
+/// One image for a Quick Look preview.
+private final class ImageQuickLookSource: NSObject, QLPreviewControllerDataSource {
+    private let url: URL
+    init(url: URL) { self.url = url }
+    func numberOfPreviewItems(in controller: QLPreviewController) -> Int { 1 }
+    func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> any QLPreviewItem { url as NSURL }
 }
