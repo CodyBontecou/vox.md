@@ -1,0 +1,136 @@
+# Many Routes, keyboard up: Hide keyboard stays visible just above Speak while
+# the Routes scroll (it used to sit in the scrolling column and could scroll out
+# of view). Covers: with the keyboard up the Speak check reads "clear"; after
+# dragging the Routes down Hide keyboard is still visible, the Speak check is
+# still "clear", and tapping Hide keyboard (no Route tile draws over it, the
+# routes' window clips) dismisses the keyboard. The layout
+# check is not asserted mid-scroll: a Route cut by the scroll window is
+# expected there. With the keyboard down it reads "none".
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   whose App Group works, so `-VoxAdaptiveSeedDemo` can create the demo vault;
+#   `-VoxDebugSeedManyRoutes` adds six Routes so the rail scrolls.
+# Starts clean: `-VoxScreenshotReset` wipes the app's data before the seed.
+# Side effects: none beyond the app's own data. Uninstall the app to reset.
+# Selectors: raw `await-ui-element` steps on ids; swipes and the Hide keyboard
+#   tap are coordinates that hold on an iPhone 17 Pro Max and an iPhone SE
+#   simulator (as in ios-thumb-rail-manual-scroll-and-speak.yaml).
+version: 2
+requires:
+  platform: ios
+steps:
+  # The microphone prompt (raised by this launch, or left on screen by an
+  # earlier run on the simulator) covers the rail and a grant does not dismiss
+  # it: launch, grant, tap its Allow button (with no prompt the tap lands on
+  # empty space) and launch again so the rail opens clean.
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedManyRoutes
+          - -VoxDebugSelectRoute
+          - Meeting Notes
+          - -capture.routes.sideRail.v1
+          - right
+  # The first launch on a fresh simulator can take well over 20 s to seed.
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - tap:
+      x: 0.684
+      y: 0.655
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedManyRoutes
+          - -VoxDebugSelectRoute
+          - Meeting Notes
+          - -capture.routes.sideRail.v1
+          - right
+  # The first launch on a fresh simulator can take well over 20 s to seed.
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Meeting Notes
+      textMatch: equals
+      timeoutMs: 60000
+  - await:
+      idle: true
+  - tap:
+      id: quick_capture_text
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_hide_keyboard
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_thumb_rail_speak_check
+      expectedText: Rail Speak check clear
+      textMatch: equals
+      timeoutMs: 10000
+  - echo: Drag the Routes down so the nearest Route moves toward Hide keyboard
+  - tool: gesture-swipe
+    args: { fromX: 0.925, fromY: 0.3, toX: 0.925, toY: 0.42, durationMs: 1200 }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_hide_keyboard
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_thumb_rail_speak_check
+      expectedText: Rail Speak check clear
+      textMatch: equals
+      timeoutMs: 10000
+  # A Route drawn (and hit-testable) over Hide keyboard would take this tap
+  # and leave the keyboard up. Hide keyboard (0.925,0.502): inside its frame on
+  # an iPhone 17 Pro Max and an iPhone SE simulator.
+  - tap:
+      x: 0.925
+      y: 0.502
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: capture_hide_keyboard
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_thumb_rail_speak_check
+      expectedText: Rail Speak check clear
+      textMatch: equals
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_rail
+      expectedText: Route Meeting Notes
+      textMatch: equals
+      timeoutMs: 5000
