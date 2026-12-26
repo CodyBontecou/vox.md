@@ -62,7 +62,7 @@ internal class WearTranscriptDelivery(
             return WearTranscriptDeliveryResult.Failed("outputMode")
         }
 
-        val transcription = transcriptionClient.awaitCompleted(recordingID)
+        val transcription = transcriptionClient.awaitCompleted(recordingID, forceTranscription = true)
             ?: return when (val state = transcriptionClient.states.value[recordingID]) {
                 null -> WearTranscriptDeliveryResult.Retryable("transcriptionUnavailable")
                 else -> if (state.failureCode == "modelNotInstalled") {
@@ -97,10 +97,16 @@ internal class WearTranscriptDelivery(
     }
 }
 
-/** Transcribes the recording if needed and waits for the result; null when it failed or timed out. */
-internal suspend fun VocabularyTranscriptionClient.awaitCompleted(recordingID: String): RecordingTranscriptionState? {
+/**
+ * Transcribes the recording if needed and waits for the result; null when it failed or timed out.
+ * [forceTranscription] transcribes even when the recording's Route keeps only the audio.
+ */
+internal suspend fun VocabularyTranscriptionClient.awaitCompleted(
+    recordingID: String,
+    forceTranscription: Boolean = false,
+): RecordingTranscriptionState? {
     states.value[recordingID]?.takeIf { it.phase == RecordingTranscriptionPhase.COMPLETED }?.let { return it }
-    process(recordingID)
+    process(recordingID, forceTranscription)
     val deadline = SystemClock.uptimeMillis() + TRANSCRIPTION_TIMEOUT_MILLIS
     while (SystemClock.uptimeMillis() < deadline) {
         val state = states.value[recordingID]

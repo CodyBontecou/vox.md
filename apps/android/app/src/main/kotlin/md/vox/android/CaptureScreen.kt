@@ -191,6 +191,7 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.RESULT_FORMAT_JPEG
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.SCANNER_MODE_FULL
 import md.vox.android.capturedomain.CaptureRouteOverride
+import md.vox.android.capturedomain.forAudioOnlyDelivery
 import md.vox.android.capturedomain.CaptureURLDeliverySettings
 import md.vox.android.capturedomain.normalizedTranscriptProperty
 import md.vox.android.capturedomain.CaptureHeadingPosition
@@ -1191,8 +1192,8 @@ internal fun CaptureScreen(
                 presentNotice(voxUiText("The recording is no longer available."))
                 return@launch
             }
-            val preset = frozenRecordingPreset(sessionID)
-                ?: state.presetCollection?.activePreset
+            val preset = (frozenRecordingPreset(sessionID) ?: state.presetCollection?.activePreset)
+                ?.let { if (recordingTranscription?.audioOnly == true) it.forAudioOnlyDelivery() else it }
             val retainsAudio = preset?.audioSaveMode != null && preset.audioSaveMode != CaptureAudioSaveMode.OFF
             val audioUri = if (retainsAudio) exportRecordingAudio(sessionID) else null
             if (retainsAudio && audioUri == null) {
@@ -2325,6 +2326,7 @@ internal fun RecordingTranscriptCompletionEffect(
     markRecordingAdded: () -> Unit = {},
 ) {
     val preferredTranscript = transcription?.preferredTranscript.orEmpty()
+    val audioOnly = transcription?.audioOnly == true
     LaunchedEffect(
         transcription?.sessionID,
         transcription?.phase,
@@ -2332,14 +2334,15 @@ internal fun RecordingTranscriptCompletionEffect(
         voiceRecordingResult,
         confirmsVoiceNotesBeforeAdding,
         preferredTranscript,
+        audioOnly,
     ) {
         if (
             transcription?.phase == RecordingTranscriptionPhase.COMPLETED &&
             !transcription.addedToDraft &&
-            !confirmsVoiceNotesBeforeAdding &&
-            preferredTranscript.isNotBlank()
+            (audioOnly || (!confirmsVoiceNotesBeforeAdding && preferredTranscript.isNotBlank()))
         ) {
-            when (voiceRecordingResult) {
+            // An audio-only take has nothing to review or add to a draft: it goes straight to its Route.
+            when (if (audioOnly) VoiceRecordingResult.SEND_IMMEDIATELY else voiceRecordingResult) {
                 VoiceRecordingResult.ADD_TO_DRAFT -> addToDraft(preferredTranscript)
                 VoiceRecordingResult.SEND_IMMEDIATELY -> {
                     // Mark consumed up front so the effect cannot re-fire (and
@@ -2858,9 +2861,10 @@ internal fun shouldStartAutomaticTranscription(
     recording: RecordingStatus,
     transcriptionPhase: RecordingTranscriptionPhase?,
     hasSelectedModel: Boolean,
+    transcribes: Boolean = true,
 ): Boolean = recording.sessionID != null &&
     recording.phase == RecordingPhase.COMPLETED &&
-    hasSelectedModel &&
+    (hasSelectedModel || !transcribes) &&
     transcriptionPhase == null
 
 internal fun remotePhaseForTranscription(

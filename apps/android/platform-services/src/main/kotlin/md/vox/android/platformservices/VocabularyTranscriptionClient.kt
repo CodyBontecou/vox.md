@@ -19,7 +19,7 @@ import md.vox.android.capturedomain.CustomVocabulary
 /** The parts of [RecordingTranscriptionClient] that vocabulary correction builds on. */
 interface TranscriptionSource {
     val states: StateFlow<Map<String, RecordingTranscriptionState>>
-    fun process(sessionID: String)
+    fun process(sessionID: String, forceTranscription: Boolean)
     fun cancel(sessionID: String)
     fun clear(sessionID: String)
     fun markAddedToDraft(sessionID: String)
@@ -71,15 +71,16 @@ class VocabularyTranscriptionClient(
         }
     }
 
-    fun process(sessionID: String) {
+    /** [forceTranscription] transcribes even when the recording's Route keeps only the audio. */
+    fun process(sessionID: String, forceTranscription: Boolean = false) {
         synchronized(lock) {
             if (source.states.value[sessionID]?.phase?.isTerminal != true) setPending(sessionID, true)
         }
-        source.process(sessionID)
+        source.process(sessionID, forceTranscription)
         publish()
     }
 
-    fun retryAll(sessionIDs: Collection<String>) = sessionIDs.forEach(::process)
+    fun retryAll(sessionIDs: Collection<String>) = sessionIDs.forEach { process(it) }
 
     /** Stops recognition. A correction that already started still finishes. */
     fun cancel(sessionID: String) = source.cancel(sessionID)
@@ -191,7 +192,7 @@ class VocabularyTranscriptionClient(
 
 private class RecordingTranscriptionSource(private val client: RecordingTranscriptionClient) : TranscriptionSource {
     override val states get() = client.states
-    override fun process(sessionID: String) = client.process(sessionID)
+    override fun process(sessionID: String, forceTranscription: Boolean) = client.process(sessionID, forceTranscription)
     override fun cancel(sessionID: String) = client.cancel(sessionID)
     override fun clear(sessionID: String) = client.clear(sessionID)
     override fun markAddedToDraft(sessionID: String) = client.markAddedToDraft(sessionID)
