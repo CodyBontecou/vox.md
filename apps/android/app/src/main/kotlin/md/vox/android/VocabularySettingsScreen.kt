@@ -208,7 +208,7 @@ private fun VocabularyEntryDialog(
                     value = term,
                     onValueChange = { term = it },
                     label = { Text(voxString("Correct spelling")) },
-                    placeholder = { Text("vox.md") },
+                    placeholder = { Text(voxString("vox.md")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("vocabulary_term"),
                 )
@@ -216,7 +216,7 @@ private fun VocabularyEntryDialog(
                     value = variants,
                     onValueChange = { variants = it },
                     label = { Text(voxString("Heard as")) },
-                    placeholder = { Text("Fox MD, box dot") },
+                    placeholder = { Text(voxString("Fox MD, box dot")) },
                     supportingText = { Text(voxString("Separate spellings with commas. Matching ignores capitalization and only replaces whole words.")) },
                     modifier = Modifier.fillMaxWidth().testTag("vocabulary_variants"),
                 )

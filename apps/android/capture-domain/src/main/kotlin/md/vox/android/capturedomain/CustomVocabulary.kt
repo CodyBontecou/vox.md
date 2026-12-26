@@ -136,7 +136,7 @@ data class CustomVocabulary(val entries: List<CustomVocabularyEntry> = emptyList
             val lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n").filter { it.isNotEmpty() }
             lines.forEachIndexed { index, rawLine ->
                 var line = rawLine
-                if (index == 0 && line.startsWith("﻿")) line = line.substring(1)
+                if (index == 0 && line.startsWith("\uFEFF")) line = line.substring(1)
                 val trimmed = line.trimInline()
                 if (trimmed.isEmpty() || trimmed.startsWith("#")) return@forEachIndexed
 
