@@ -28,17 +28,17 @@ class AppLanguageInstrumentationTest {
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("ar"))
             // A configured install opens Capture; preserve its data instead of assuming first run.
             compose.waitUntil(timeoutMillis = 10_000) {
-                compose.onAllNodes(hasText("يُنسخ صوتيًا على هذا الجهاز"))
+                compose.onAllNodes(hasText("يُحوَّل إلى نص على هذا الجهاز"))
                     .fetchSemanticsNodes().isNotEmpty() ||
-                    compose.onAllNodes(hasContentDescription("تسجيل النص"))
+                    compose.onAllNodes(hasContentDescription("التقاط نص"))
                         .fetchSemanticsNodes().isNotEmpty()
             }
-            if (compose.onAllNodes(hasText("يُنسخ صوتيًا على هذا الجهاز")).fetchSemanticsNodes().isNotEmpty()) {
-                compose.onNodeWithText("يُنسخ صوتيًا على هذا الجهاز").performScrollTo().assertIsDisplayed()
+            if (compose.onAllNodes(hasText("يُحوَّل إلى نص على هذا الجهاز")).fetchSemanticsNodes().isNotEmpty()) {
+                compose.onNodeWithText("يُحوَّل إلى نص على هذا الجهاز").performScrollTo().assertIsDisplayed()
                 compose.onNode(hasText("ابدأ") and hasClickAction()).performScrollTo().assertIsDisplayed()
             } else {
                 compose.onNodeWithTag("capture-editor").assertIsDisplayed()
-                    .assertContentDescriptionEquals("تسجيل النص")
+                    .assertContentDescriptionEquals("التقاط نص")
             }
         } finally {
             AppCompatDelegate.setApplicationLocales(previous)
