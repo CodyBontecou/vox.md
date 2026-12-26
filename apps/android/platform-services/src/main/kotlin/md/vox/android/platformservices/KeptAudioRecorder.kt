@@ -123,10 +123,15 @@ internal class AudioRecordSource private constructor(private val audio: AudioRec
             val rate = KeptAudioEncoder.SAMPLE_RATE
             val minimum = AudioRecord.getMinBufferSize(rate, config, AudioFormat.ENCODING_PCM_16BIT)
             if (minimum <= 0) return null
-            val audio = AudioRecord(
-                MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, config,
-                AudioFormat.ENCODING_PCM_16BIT, maxOf(minimum, 131_072 * channelCount),
-            )
+            // The service checks the microphone permission before a session starts, but it can be revoked since.
+            val audio = try {
+                AudioRecord(
+                    MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, config,
+                    AudioFormat.ENCODING_PCM_16BIT, maxOf(minimum, 131_072 * channelCount),
+                )
+            } catch (_: SecurityException) {
+                return null
+            }
             if (audio.state != AudioRecord.STATE_INITIALIZED) { audio.release(); return null }
             return AudioRecordSource(audio)
         }

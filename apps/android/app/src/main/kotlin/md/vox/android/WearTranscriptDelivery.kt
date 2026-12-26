@@ -53,7 +53,7 @@ internal class WearTranscriptDelivery(
             return WearTranscriptDeliveryResult.Failed("outputMode")
         }
 
-        val transcription = completedTranscription(recordingID)
+        val transcription = transcriptionClient.awaitCompleted(recordingID)
             ?: return when (val state = transcriptionClient.states.value[recordingID]) {
                 null -> WearTranscriptDeliveryResult.Retryable("transcriptionUnavailable")
                 else -> if (state.failureCode == "modelNotInstalled") {
@@ -86,29 +86,27 @@ internal class WearTranscriptDelivery(
             is CaptureSubmitResult.InvalidInput -> WearTranscriptDeliveryResult.Failed("invalidCapture")
         }
     }
-
-    private suspend fun completedTranscription(recordingID: String): RecordingTranscriptionState? {
-        transcriptionClient.states.value[recordingID]?.takeIf { it.phase == RecordingTranscriptionPhase.COMPLETED }
-            ?.let { return it }
-        transcriptionClient.process(recordingID)
-        val deadline = SystemClock.uptimeMillis() + TRANSCRIPTION_TIMEOUT_MILLIS
-        while (SystemClock.uptimeMillis() < deadline) {
-            val state = transcriptionClient.states.value[recordingID]
-            when (state?.phase) {
-                RecordingTranscriptionPhase.COMPLETED -> return state
-                RecordingTranscriptionPhase.FAILED,
-                RecordingTranscriptionPhase.DISCARDED,
-                -> return null
-                else -> delay(100)
-            }
-        }
-        return null
-    }
-
-    private companion object {
-        const val TRANSCRIPTION_TIMEOUT_MILLIS = 5L * 60L * 1_000L
-    }
 }
+
+/** Transcribes the recording if needed and waits for the result; null when it failed or timed out. */
+internal suspend fun RecordingTranscriptionClient.awaitCompleted(recordingID: String): RecordingTranscriptionState? {
+    states.value[recordingID]?.takeIf { it.phase == RecordingTranscriptionPhase.COMPLETED }?.let { return it }
+    process(recordingID)
+    val deadline = SystemClock.uptimeMillis() + TRANSCRIPTION_TIMEOUT_MILLIS
+    while (SystemClock.uptimeMillis() < deadline) {
+        val state = states.value[recordingID]
+        when (state?.phase) {
+            RecordingTranscriptionPhase.COMPLETED -> return state
+            RecordingTranscriptionPhase.FAILED,
+            RecordingTranscriptionPhase.DISCARDED,
+            -> return null
+            else -> delay(100)
+        }
+    }
+    return null
+}
+
+private const val TRANSCRIPTION_TIMEOUT_MILLIS = 5L * 60L * 1_000L
 
 class WearTranscriptDeliveryWorker(
     appContext: Context,
