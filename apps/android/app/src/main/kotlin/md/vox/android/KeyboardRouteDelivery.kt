@@ -62,7 +62,7 @@ internal class KeyboardRouteDelivery(
         val frozen = audioClient.frozenPreset(recordingID) ?: return KeyboardRouteOutcome.NOT_SENT
         // A Route that keeps only the audio gets the recording without a transcript, as on iOS.
         val transcription = transcriptionClient.awaitCompleted(recordingID) ?: return KeyboardRouteOutcome.NOT_SENT
-        val transcript = transcription.preferredTranscript
+        val transcript = transcription.preferredTranscript.orEmpty()
         if (transcript.isBlank() && !transcription.audioOnly) return KeyboardRouteOutcome.NOT_SENT
         val preset = if (transcription.audioOnly) frozen.forAudioOnlyDelivery() else frozen
         val audioUri = if (preset.audioSaveMode == CaptureAudioSaveMode.OFF) null
