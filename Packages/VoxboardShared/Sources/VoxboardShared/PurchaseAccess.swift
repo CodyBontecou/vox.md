@@ -77,6 +77,18 @@ public enum VoxboardPurchaseProduct: String, CaseIterable, Sendable {
         }
     }
 
+    /// The Lifetime a current subscriber can switch to: Lifetime for an
+    /// individual plan, Family Lifetime for a Family plan. Lifetime is a
+    /// one-time purchase, so Apple's subscription screen never lists it.
+    /// Nil when the person already owns a one-time product or has no subscription.
+    public static func lifetimeSwitchOffer(for entitlements: some Sequence<Self>) -> Self? {
+        let products = Array(entitlements)
+        guard !products.contains(where: { !$0.isSubscription }) else { return nil }
+        let subscriptions = products.filter(\.isSubscription)
+        guard !subscriptions.isEmpty else { return nil }
+        return subscriptions.contains { $0.grantedAccessLevel == .family } ? .family : .individual
+    }
+
     public static func strongest(in products: some Sequence<Self>) -> Self? {
         products.max { productPriority($0) < productPriority($1) }
     }
@@ -222,5 +234,24 @@ public enum PurchaseRestoreOutcome: Equatable, Sendable {
         case .restored, .betaBuild: true
         case .nothingFound, .unverified, .failed: false
         }
+    }
+}
+
+/// Whether a subscription's date reads "Ends" (auto-renew turned off) or
+/// "Renews". Unknown renewal status keeps the "Renews" wording.
+public enum SubscriptionDateKind: Equatable, Sendable {
+    case renews, ends
+
+    public init(willAutoRenew: Bool?) {
+        self = willAutoRenew == false ? .ends : .renews
+    }
+}
+
+/// After a Lifetime purchase, whether to ask the person to cancel the
+/// subscription that still bills them. Only when one still renews; unknown
+/// renewal status counts as renewing so nobody keeps paying unseen.
+public enum LifetimeCancelPrompt {
+    public static func shouldPrompt(hadSubscription: Bool, willAutoRenew: Bool?) -> Bool {
+        hadSubscription && willAutoRenew != false
     }
 }
