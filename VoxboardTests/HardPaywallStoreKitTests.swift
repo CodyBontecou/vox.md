@@ -606,6 +606,23 @@ final class HardPaywallStoreKitTests: XCTestCase {
 
     // MARK: - Switch to Lifetime (#523)
 
+    /// StoreKit publishes a new entitlement asynchronously, and more slowly on
+    /// a busy CI runner: sync until the store reports `expected` (up to 15 s).
+    private func syncUntilEntitled(
+        _ store: StoreManager,
+        to expected: VoxboardPurchaseProduct,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) async throws {
+        for _ in 0..<150 {
+            await store.syncCurrentEntitlements()
+            if store.currentEntitlementProducts.contains(expected),
+               !expected.isSubscription || store.subscriptionWillAutoRenew != nil { return }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        XCTFail("\(expected.rawValue) never became an entitlement", file: file, line: line)
+    }
+
     /// A real StoreKit session: a Yearly subscriber is offered Lifetime, and the
     /// renewal state read from `RenewalInfo.willAutoRenew` drives the "Ends"
     /// wording and the post-purchase cancel prompt.
@@ -615,7 +632,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
         let store = StoreManager(usageTracker: tracker)
         await store.prepareForPurchases()
         try await session.buyProduct(identifier: VoxboardPurchaseProduct.individualYearly.rawValue)
-        await store.syncCurrentEntitlements()
+        try await syncUntilEntitled(store, to: .individualYearly)
         XCTAssertEqual(store.currentEntitlementProducts, [.individualYearly])
         XCTAssertEqual(store.subscriptionWillAutoRenew, true)
         XCTAssertEqual(SubscriptionDateKind(willAutoRenew: store.subscriptionWillAutoRenew), .renews)
@@ -665,7 +682,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
         let store = StoreManager(usageTracker: tracker)
         await store.prepareForPurchases()
         try await session.buyProduct(identifier: VoxboardPurchaseProduct.familyYearly.rawValue)
-        await store.syncCurrentEntitlements()
+        try await syncUntilEntitled(store, to: .familyYearly)
         XCTAssertEqual(VoxboardPurchaseProduct.lifetimeSwitchOffer(for: store.currentEntitlementProducts), .family)
         await store.purchase(.family, context: .settings)
         XCTAssertNil(store.errorMessage)
@@ -696,7 +713,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
         let store = StoreManager(usageTracker: tracker)
         await store.prepareForPurchases()
         try await session.buyProduct(identifier: VoxboardPurchaseProduct.individualYearly.rawValue)
-        await store.syncCurrentEntitlements()
+        try await syncUntilEntitled(store, to: .individualYearly)
         XCTAssertEqual(VoxboardPurchaseProduct.lifetimeSwitchOffer(for: store.currentEntitlementProducts), .individual)
         XCTAssertNotNil(store.displayPrice(for: .individual))
         guard hold > 0 else { return }
