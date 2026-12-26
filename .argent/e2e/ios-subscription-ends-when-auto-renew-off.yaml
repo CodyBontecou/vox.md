@@ -45,9 +45,17 @@ steps:
       selector:
         identifier: capture_voice_recording
       timeoutMs: 45000
+  # Let the first launch settle: a tap sent while it was still loading was dropped on a slow runner.
+  - wait: 1500
   - tap:
       x: 0.895
       y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_vocabulary
+      timeoutMs: 15000
   - echo: "Auto-renew off: Ends, not Renews"
   - tool: await-ui-element
     args:
@@ -88,9 +96,17 @@ steps:
       selector:
         identifier: capture_voice_recording
       timeoutMs: 45000
+  # Let the first launch settle: a tap sent while it was still loading was dropped on a slow runner.
+  - wait: 1500
   - tap:
       x: 0.895
       y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_vocabulary
+      timeoutMs: 15000
   - tool: await-ui-element
     args:
       condition: text
