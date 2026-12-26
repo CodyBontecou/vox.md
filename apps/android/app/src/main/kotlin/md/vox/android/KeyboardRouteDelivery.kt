@@ -13,11 +13,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
 import md.vox.android.capturedomain.CaptureAudioSaveMode
+import md.vox.android.capturedomain.CaptureEntryTemplate
 import md.vox.android.capturedomain.CaptureLocationOutcome
 import md.vox.android.capturedomain.CaptureLocationUnavailableReason
 import md.vox.android.capturedomain.CapturePreset
 import md.vox.android.capturedomain.CaptureRepository
 import md.vox.android.capturedomain.CaptureSubmitResult
+import md.vox.android.capturedomain.resolvingEntryTemplate
 import md.vox.android.platformservices.AudioCaptureClient
 import md.vox.android.platformservices.RecordingPhase
 import md.vox.android.platformservices.RecordingTranscriptionClient
@@ -67,8 +69,9 @@ internal class KeyboardRouteDelivery(
             originRecordingID = recordingID,
             audioContentUri = audioUri,
             audioDisplayName = "Recording-${recordingID.take(8)}.wav",
-            frozenPreset = preset,
-            captureSource = "keyboard",
+            frozenPreset = keyboardSourcePreset(preset, repository.entryTemplates()),
+            // submitRecording takes no "keyboard" source, so History counts the take as App.
+            captureSource = "app",
             locationOutcome = keyboardLocationOutcome(preset, System.currentTimeMillis()),
         )
         val outcome = keyboardRouteOutcome(result)
@@ -94,6 +97,22 @@ internal class KeyboardRouteDelivery(
     private companion object {
         const val RECORDING_TIMEOUT_MILLIS = 10_000L
     }
+}
+
+/**
+ * Writes `{source}` as `keyboard`, the value iOS gives a keyboard take, in the fields whose tokens
+ * end up in the vault: the note name and the entry format. The Route's entry template is resolved
+ * here because it carries the token too.
+ */
+internal fun keyboardSourcePreset(preset: CapturePreset, templates: List<CaptureEntryTemplate>): CapturePreset {
+    fun String.withSource() = replace("{source}", "keyboard")
+    val resolved = preset.resolvingEntryTemplate(templates)
+    return resolved.copy(
+        noteNameTemplate = resolved.noteNameTemplate.withSource(),
+        entryPrefix = resolved.entryPrefix.withSource(),
+        entrySuffix = resolved.entrySuffix.withSource(),
+        entryTemplateID = null,
+    )
 }
 
 /** A keyboard can't ask for the location, so a Route that wants one records it as unavailable (as on iOS). */

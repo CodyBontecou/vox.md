@@ -556,7 +556,7 @@ class AndroidCaptureRepository(
         captureSource: String,
         locationOutcome: CaptureLocationOutcome,
     ): CaptureSubmitResult = withContext(Dispatchers.IO) {
-        if (!UUID_PATTERN.matches(originRecordingID) || captureSource !in setOf("app", "keyboard", "watch", "wear")) {
+        if (!UUID_PATTERN.matches(originRecordingID) || captureSource !in setOf("app", "watch", "wear")) {
             return@withContext CaptureSubmitResult.InvalidInput("The recording identity or source is invalid.")
         }
         if (store.loadJournal(originRecordingID) != null) return@withContext retryOnWorker(originRecordingID)

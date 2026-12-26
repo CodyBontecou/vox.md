@@ -81,7 +81,6 @@ class KeyboardUiInstrumentationTest {
     fun dictationSentToInboxWritesANoteThereAndNothingIntoTheField() {
         withRoutes { repository, inbox, _ ->
             withStubSpeechModel {
-                val sentBefore = keyboardCaptures(repository)
                 withVoxKeyboard { field ->
                     clickNode("Send to Inbox")
                     awaitNode("Send to Inbox") { it.isSelected }
@@ -104,7 +103,6 @@ class KeyboardUiInstrumentationTest {
                         compose.runOnIdle { assertEquals("", field.value.text) }
                         assertNull(PendingVoiceTextStore.read(targetContext))
                         assertEquals(CaptureState.COMPLETED, runBlocking { repository.history() }.single { it.requestID == sessionID }.state)
-                        assertEquals(sentBefore + 1, keyboardCaptures(repository))
                         assertTrue(transcription.states.value.getValue(sessionID).addedToDraft)
                         assertEquals(KeyboardDestination.TYPE_HERE, KeyboardDestinationStore.read(targetContext))
                     } finally {
@@ -155,7 +153,7 @@ class KeyboardUiInstrumentationTest {
         val production = (context.applicationContext as VoxApplication).compositionRoot.captureRepository
         val directory = File(context.noBackupFilesDir, "recordings/$RECOVERY_SESSION_ID")
         var result: CaptureSubmitResult = CaptureSubmitResult.DestinationRequired
-        val sources = mutableListOf<String>()
+        val submittedNames = mutableListOf<String>()
         val repository = object : CaptureRepository by production {
             override suspend fun submitRecording(
                 text: String,
@@ -166,7 +164,7 @@ class KeyboardUiInstrumentationTest {
                 frozenPreset: CapturePreset,
                 captureSource: String,
                 locationOutcome: CaptureLocationOutcome,
-            ): CaptureSubmitResult = result.also { sources += captureSource }
+            ): CaptureSubmitResult = result.also { submittedNames += frozenPreset.noteNameTemplate }
         }
         try {
             writeCompletedRecording(directory)
@@ -188,13 +186,13 @@ class KeyboardUiInstrumentationTest {
             result = CaptureSubmitResult.LimitReached(RECOVERY_SESSION_ID)
             assertEquals(KeyboardRouteOutcome.LIMIT_REACHED, delivery.deliver(RECOVERY_SESSION_ID))
             assertTrue(added())
-            assertEquals(List(4) { "keyboard" }, sources)
+            assertEquals(List(4) { "keyboard-{id}.md" }, submittedNames)
 
             // A failed transcription never reaches the repository.
             writeTranscript(RECOVERY_SESSION_ID, "", phase = "FAILED")
             transcription.reload()
             assertEquals(KeyboardRouteOutcome.NOT_SENT, delivery.deliver(RECOVERY_SESSION_ID))
-            assertEquals(4, sources.size)
+            assertEquals(4, submittedNames.size)
         } finally {
             transcription.clear(RECOVERY_SESSION_ID)
             audio.deleteRecording(RECOVERY_SESSION_ID)
@@ -300,9 +298,6 @@ class KeyboardUiInstrumentationTest {
         compose.runOnIdle { assertEquals("field: ${field.value}", expected, field.value.text) }
     }
 
-    private fun keyboardCaptures(repository: CaptureRepository): Int =
-        runBlocking { repository.activityStats() }.captureSources["keyboard"] ?: 0
-
     private fun vaultFiles(): List<String> =
         vault.walkTopDown().filter(File::isFile).map { it.relativeTo(vault).path }.toList()
 
@@ -372,7 +367,7 @@ class KeyboardUiInstrumentationTest {
         symbol = "description",
         revision = 1,
         logicalFolder = name,
-        noteNameTemplate = "keyboard-{id}.md",
+        noteNameTemplate = "{source}-{id}.md",
         metadataFields = emptyList(),
         isPinned = true,
     )

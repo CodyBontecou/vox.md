@@ -1,5 +1,6 @@
 package md.vox.android
 
+import md.vox.android.capturedomain.CaptureEntryTemplate
 import md.vox.android.capturedomain.CaptureLocationOutcome
 import md.vox.android.capturedomain.CaptureLocationUnavailableReason
 import md.vox.android.capturedomain.CapturePreset
@@ -71,6 +72,18 @@ class KeyboardDestinationTest {
             ),
             KeyboardRouteOutcome.entries.filter { it.wasQueued }.toSet(),
         )
+    }
+
+    @Test
+    fun sourceTokenReadsKeyboardInTheNoteNameAndEntryFormat() {
+        val route = preset("a").copy(noteNameTemplate = "{date}-{source}.md", entryPrefix = "old", entryTemplateID = "t")
+        val template = CaptureEntryTemplate("t", "Template", entryPrefix = "via {source}: ", entrySuffix = " ({source})")
+        val sent = keyboardSourcePreset(route, listOf(template))
+        assertEquals("{date}-keyboard.md", sent.noteNameTemplate)
+        assertEquals("via keyboard: ", sent.entryPrefix)
+        assertEquals(" (keyboard)", sent.entrySuffix)
+        // Resolved already; resolving it again would bring the token back.
+        assertNull(sent.entryTemplateID)
     }
 
     @Test
