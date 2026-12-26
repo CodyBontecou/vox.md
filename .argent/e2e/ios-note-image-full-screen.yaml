@@ -70,13 +70,28 @@ steps:
       selector:
         identifier: markdown_image_embed
       timeoutMs: 30000
-  # Dismiss the sheet by dragging it down from the top edge.
-  - tool: gesture-swipe
+  # Quick Look hides its toolbar (Done included) a moment after opening, and
+  # a tap on the image toggles it. Wait until it is hidden, so that the one tap
+  # below always shows it, then dismiss with Done.
+  - tool: await-ui-element
     args:
-      fromX: 0.5
-      fromY: 0.1
-      toX: 0.5
-      toY: 0.9
+      condition: hidden
+      selector:
+        identifier: QLOverlayDoneButtonAccessibilityIdentifier
+      timeoutMs: 30000
+  - tool: await-screen-idle
+    args:
+      minStableMs: 1500
+  - tap:
+      x: 0.5
+      y: 0.5
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: QLOverlayDoneButtonAccessibilityIdentifier
+      timeoutMs: 30000
+  - tap: { id: QLOverlayDoneButtonAccessibilityIdentifier }
   - tool: await-ui-element
     args:
       condition: visible
