@@ -19,18 +19,15 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Run `ios-tests`, `macos-build`, `watch-build`, `storekit-tests` and
-  # `swift-package-suite` on the owner's Mac mini when its runner is online, and on GitHub's hosted
-  # `xcode-27` image otherwise (#309). Hosted macOS jobs queue for an hour or
-  # more for lack of capacity. The mini has one runner, so its jobs run one
-  # after another. As written, this workflow sends fork
-  # and Dependabot runs to hosted machines. That is not a security boundary:
-  # a fork's pull_request run uses the fork's copy of this file, which can name
-  # the mini's labels directly. What keeps fork code off the mini is the
-  # repository setting "Require approval for all outside collaborators"
-  # (Settings > Actions > General > Fork pull request workflows); the separate
-  # `ci-runner` user and its deny rules are the second line of defence. See
-  # docs/apple-ci.md.
+  # Run `ios-tests`, `macos-build`, `watch-build`, `storekit-tests` and `swift-package-suite` on
+  # our Macs (any runner labelled vox-mac: the mini, later the MacBook). GitHub's hosted `xcode-27`
+  # image runs them only for fork PRs and Dependabot runs (outside code never runs on our Macs) and
+  # as a last resort when none of our runners is online. Without a runner token it can't see the
+  # runners and picks our Macs. The fork check here is not a security boundary: a fork's
+  # pull_request run uses the fork's copy of this file, which can name our labels directly. What
+  # keeps fork code off our Macs is the repository setting "Require approval for all external
+  # contributors" (Settings > Actions > General > Fork pull request workflows); the separate
+  # `ci-runner` user and its deny rules are the second line of defence. See docs/apple-ci.md.
   pick-runner:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -38,32 +35,34 @@ jobs:
       macos: ${{ steps.pick.outputs.macos }}
       where: ${{ steps.pick.outputs.where }}
     steps:
-      - name: Choose the Mac mini or hosted macOS
+      - name: Choose our Macs or hosted macOS
         id: pick
         env:
-          RUNNER_TOKEN: ${{ secrets.VOX_CI_RUNNER_TOKEN }}
+          RUNNER_TOKEN: ${{ secrets.CI_RUNNER_TOKEN || secrets.VOX_CI_RUNNER_TOKEN }}
           SAME_REPO: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
           ACTOR: ${{ github.actor }}
         run: |
           set -uo pipefail
+          label=vox-mac
           hosted='"xcode-27"'
-          mini='["self-hosted","macOS","ARM64","vox-mini"]'
+          mac="[\"self-hosted\",\"macOS\",\"$label\"]"
           pick() {
             echo "macos=$1" >> "$GITHUB_OUTPUT"
             echo "where=$2" >> "$GITHUB_OUTPUT"
-            echo "mini-eligible macOS jobs run on: $2 ($3)"
+            echo "macOS jobs run on: $2 ($3)"
             exit 0
           }
           [ "$SAME_REPO" = true ] || pick "$hosted" hosted "pull request from a fork"
           case "$ACTOR" in dependabot*) pick "$hosted" hosted "Dependabot run" ;; esac
-          [ -n "$RUNNER_TOKEN" ] || pick "$hosted" hosted "no VOX_CI_RUNNER_TOKEN"
+          [ -n "$RUNNER_TOKEN" ] || pick "$mac" mac "no CI_RUNNER_TOKEN, so our Macs by default"
           online=$(curl -fsS --max-time 20 \
             -H "Authorization: Bearer $RUNNER_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runners?per_page=100" |
-            jq '[.runners[] | select(.status == "online") | select(any(.labels[]; .name == "vox-mini"))] | length') || online=0
-          [ "${online:-0}" -gt 0 ] && pick "$mini" mini "runner online"
-          pick "$hosted" hosted "mini runner offline"
+            jq --arg l "$label" '[.runners[] | select(.status == "online") | select(any(.labels[]; .name == $l))] | length') \
+            || pick "$mac" mac "could not list runners, so our Macs by default"
+          [ "${online:-0}" -gt 0 ] && pick "$mac" mac "$online runner(s) online"
+          pick "$hosted" hosted "no runner online"
 
   repository-contracts:
     runs-on: ubuntu-latest
@@ -76,7 +75,8 @@ jobs:
       - name: Validate portable project, migration, and Android/Wear M0 contracts
         run: ./scripts/test-project-contracts.sh
 
-  # Every shared package test except the one in `swift-package-session-test`.
+  # Every shared package test except the one in `swift-package-session-test`,
+  # then the two Rust core checks that need a Mac.
   swift-package-suite:
     needs: pick-runner
     runs-on: ${{ fromJSON(needs.pick-runner.outputs.macos) }}
@@ -84,6 +84,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          # The Swift-against-Rust check reads the commit its saved cases came from.
+          fetch-depth: 0
       - name: Select Xcode 27.3 (or 27.2)
         run: ./scripts/ci/select-xcode.sh 27.3 27.2
       - name: Attest toolchain
@@ -92,11 +95,13 @@ jobs:
           swift --version
       - name: Choose the build folder
         run: |
-          # The mini reuses one build folder for this job; hosted runs start clean.
+          # Our Macs reuse one build folder per runner for this job; hosted runs start clean.
           if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
-            echo "VOX_SWIFT_BUILD=$HOME/ci-derived/vox-swift-package" >> "$GITHUB_ENV"
+            echo "VOX_SWIFT_BUILD=$HOME/ci-derived/$RUNNER_NAME/vox-swift-package" >> "$GITHUB_ENV"
+            echo "CARGO_TARGET_DIR=$HOME/ci-derived/$RUNNER_NAME/vox-rust-core" >> "$GITHUB_ENV"
           else
             echo "VOX_SWIFT_BUILD=$RUNNER_TEMP/vox-swift-package" >> "$GITHUB_ENV"
+            echo "CARGO_TARGET_DIR=$RUNNER_TEMP/vox-rust-core" >> "$GITHUB_ENV"
           fi
       - name: Resolve locked package dependencies
         run: |
@@ -110,6 +115,16 @@ jobs:
         run: |
           swift test --package-path Packages/VoxboardShared --scratch-path "$VOX_SWIFT_BUILD" \
             --skip "$SESSION_TEST"
+      # Rust is tested against saved output of the Swift renderer. Re-run Swift
+      # here, so a Swift-only change cannot drift from Rust unnoticed.
+      - name: Compare live Swift output with the cases Rust is tested against
+        run: Packages/vox-core-rust/scripts/generate-oracle-fixtures.sh
+      - name: Install the pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master 2026-08-05 (no version tags)
+        with:
+          toolchain: 1.97.1
+      - name: Check the Rust core's speed and memory limits
+        run: Packages/vox-core-rust/scripts/check-materialization-limits.py
 
   # The one test that creates a security-scoped bookmark. It needs a logged-in
   # (Aqua) session, which the mini's background runner lacks (tried in #425).
@@ -163,9 +178,9 @@ jobs:
         run: ./scripts/ci/select-xcode.sh 27.3 27.2
       - name: Choose the build folder
         run: |
-          # The mini reuses one DerivedData folder for this job; hosted runs start clean.
+          # Our Macs reuse one DerivedData folder per runner for this job; hosted runs start clean.
           if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
-            echo "VOX_DERIVED=$HOME/ci-derived/vox-ios-tests" >> "$GITHUB_ENV"
+            echo "VOX_DERIVED=$HOME/ci-derived/$RUNNER_NAME/vox-ios-tests" >> "$GITHUB_ENV"
           else
             echo "VOX_DERIVED=$RUNNER_TEMP/Voxboard-iOS-Tests" >> "$GITHUB_ENV"
           fi
@@ -311,9 +326,9 @@ jobs:
         run: ./scripts/ci/select-xcode.sh 27.3 27.2
       - name: Choose the build folder
         run: |
-          # The mini reuses one DerivedData folder for this job; hosted runs start clean.
+          # Our Macs reuse one DerivedData folder per runner for this job; hosted runs start clean.
           if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
-            echo "VOX_DERIVED=$HOME/ci-derived/vox-macos-build" >> "$GITHUB_ENV"
+            echo "VOX_DERIVED=$HOME/ci-derived/$RUNNER_NAME/vox-macos-build" >> "$GITHUB_ENV"
           else
             echo "VOX_DERIVED=$RUNNER_TEMP/Voxboard-macOS" >> "$GITHUB_ENV"
           fi
@@ -358,9 +373,9 @@ jobs:
         run: ./scripts/ci/select-xcode.sh 27.3 27.2
       - name: Choose the build folders
         run: |
-          # The mini reuses one DerivedData folder per build; hosted runs start clean.
+          # Our Macs reuse one DerivedData folder per runner and build; hosted runs start clean.
           if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
-            base="$HOME/ci-derived"
+            base="$HOME/ci-derived/$RUNNER_NAME"
           else
             base="$RUNNER_TEMP"
           fi
@@ -476,9 +491,9 @@ jobs:
         run: ./scripts/ci/select-xcode.sh 27.3 27.2
       - name: Choose the build folder
         run: |
-          # The mini reuses one DerivedData folder for this job; hosted runs start clean.
+          # Our Macs reuse one DerivedData folder per runner for this job; hosted runs start clean.
           if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
-            echo "VOX_DERIVED=$HOME/ci-derived/vox-storekit-tests" >> "$GITHUB_ENV"
+            echo "VOX_DERIVED=$HOME/ci-derived/$RUNNER_NAME/vox-storekit-tests" >> "$GITHUB_ENV"
           else
             echo "VOX_DERIVED=$RUNNER_TEMP/Voxboard-StoreKit-Tests" >> "$GITHUB_ENV"
           fi

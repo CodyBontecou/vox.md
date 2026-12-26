@@ -10,6 +10,8 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import md.vox.android.capturedomain.CapturePreset
+import md.vox.android.capturedomain.CustomVocabularyReplacer
 import org.json.JSONObject
 import org.vosk.Model
 import org.vosk.Recognizer
@@ -36,6 +38,11 @@ object LiveSpeechRegistry {
     }
 }
 
+/** Applies the vocabulary to freshly recognized preview text, never to text already published. */
+internal fun LiveSpeechState.corrected(vocabulary: CustomVocabularyReplacer?): LiveSpeechState =
+    if (vocabulary == null) this
+    else copy(committedText = vocabulary.apply(committedText), partialText = vocabulary.apply(partialText))
+
 internal fun mergeLiveSpeechText(committed: String, partial: String): String =
     listOf(committed.trim(), partial.trim()).filter(String::isNotEmpty).joinToString(" ")
 
@@ -57,9 +64,14 @@ internal object RecorderLiveSpeechProvider {
         factory = value
     }
 
-    fun create(context: Context, sessionID: String): RecorderLiveSpeechSession? =
-        factory?.create(context, sessionID)
+    /** Null when the recording's Route keeps only the audio: the recorder saves the Route before it calls this. */
+    fun create(context: Context, sessionID: String): RecorderLiveSpeechSession? = factory?.let { factory ->
+        if (allowsLiveSpeech(AudioCaptureClient(context).frozenPreset(sessionID))) factory.create(context, sessionID) else null
+    }
 }
+
+/** A Route with "Transcribe Recordings" off gets no live transcript either. */
+internal fun allowsLiveSpeech(route: CapturePreset?): Boolean = route?.transcriptionEnabled != false
 
 /** Phone-only opt-in. Wear never references this function, so R8 removes the Vosk implementation. */
 fun installLocalLiveSpeechProvider() {
@@ -74,6 +86,7 @@ fun installLocalLiveSpeechProvider() {
 internal class LocalLiveSpeechSession private constructor(
     private val sessionID: String,
     private val modelDirectory: File,
+    private val vocabulary: CustomVocabularyReplacer?,
 ) : RecorderLiveSpeechSession {
     private val accepting = AtomicBoolean(true)
     private val discarded = AtomicBoolean(false)
@@ -150,7 +163,7 @@ internal class LocalLiveSpeechSession private constructor(
                         phase = LiveSpeechPhase.COMPLETED,
                         committedText = committed,
                         droppedBufferCount = droppedBuffers.get(),
-                    ),
+                    ).corrected(vocabulary),
                 )
             }
         } catch (_: InterruptedException) {
@@ -169,7 +182,7 @@ internal class LocalLiveSpeechSession private constructor(
                 committedText = committed,
                 partialText = partial.take(MAX_PARTIAL_CHARACTERS),
                 droppedBufferCount = droppedBuffers.get(),
-            ),
+            ).corrected(vocabulary),
         )
     }
 
@@ -199,7 +212,7 @@ internal class LocalLiveSpeechSession private constructor(
                 )
                 return null
             }
-            return LocalLiveSpeechSession(sessionID, directory)
+            return LocalLiveSpeechSession(sessionID, directory, CustomVocabularyStore.load(context).replacer())
         }
 
         private const val SAMPLE_RATE = 16_000

@@ -23,9 +23,9 @@
     }
   ],
   "androidCatalog": "apps/android/localization/android-strings.json",
-  "androidCatalogBackedSourceCount": 639,
+  "androidCatalogBackedSourceCount": 641,
   "catalog": "Voxboard/Localizable.xcstrings",
-  "catalogBackedSourceCount": 551,
+  "catalogBackedSourceCount": 592,
   "dynamicRuntimeCallSiteCount": 0,
   "dynamicRuntimeCalls": [],
   "dynamicRuntimeExpressionCount": 0,
@@ -33,11 +33,11 @@
   "formatArgumentContractStatus": "validated",
   "incompleteCatalogSourceCount": 0,
   "incompleteCatalogSources": [],
-  "integerFormatSourceCount": 17,
+  "integerFormatSourceCount": 21,
   "integerFormatSources": [
     {
       "locations": [
-        "apps/android/app/src/main/kotlin/md/vox/android/ui/CaptureViewModel.kt:328"
+        "apps/android/app/src/main/kotlin/md/vox/android/ui/CaptureViewModel.kt:416"
       ],
       "source": "%1$@ is ready, but %2$lld shared files could not be copied."
     },
@@ -63,26 +63,26 @@
     {
       "locations": [
         "apps/android/app/src/main/kotlin/md/vox/android/CaptureStateViews.kt:154",
-        "apps/android/app/src/main/kotlin/md/vox/android/SettingsScreens.kt:546",
-        "apps/android/app/src/main/kotlin/md/vox/android/SettingsScreens.kt:566"
+        "apps/android/app/src/main/kotlin/md/vox/android/SettingsScreens.kt:577",
+        "apps/android/app/src/main/kotlin/md/vox/android/SettingsScreens.kt:597"
       ],
       "source": "%lld captures"
     },
     {
       "locations": [
-        "apps/android/app/src/main/kotlin/md/vox/android/ui/CaptureViewModel.kt:650"
+        "apps/android/app/src/main/kotlin/md/vox/android/ui/CaptureViewModel.kt:739"
       ],
       "source": "%lld captures removed from History."
     },
     {
       "locations": [
-        "apps/android/app/src/main/kotlin/md/vox/android/RecoveryScreens.kt:646"
+        "apps/android/app/src/main/kotlin/md/vox/android/RecoveryScreens.kt:649"
       ],
       "source": "%lld durable chunks · %@"
     },
     {
       "locations": [
-        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:506"
+        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:509"
       ],
       "source": "%lld non-screenshot images were skipped."
     },
@@ -100,10 +100,16 @@
     },
     {
       "locations": [
-        "apps/android/app/src/main/kotlin/md/vox/android/SettingsScreens.kt:546",
-        "apps/android/app/src/main/kotlin/md/vox/android/SettingsScreens.kt:566"
+        "apps/android/app/src/main/kotlin/md/vox/android/SettingsScreens.kt:577",
+        "apps/android/app/src/main/kotlin/md/vox/android/SettingsScreens.kt:597"
       ],
       "source": "%lld recordings"
+    },
+    {
+      "locations": [
+        "apps/android/app/src/main/kotlin/md/vox/android/VocabularySettingsScreen.kt:250"
+      ],
+      "source": "%lld skipped: the list is full (%lld words)"
     },
     {
       "locations": [
@@ -114,11 +120,17 @@
     },
     {
       "locations": [
-        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:2418",
-        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:2716",
-        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:2822",
+        "apps/android/app/src/main/kotlin/md/vox/android/SettingsScreens.kt:402"
+      ],
+      "source": "%lld words"
+    },
+    {
+      "locations": [
+        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:2419",
+        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:2717",
+        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:2823",
         "apps/android/app/src/main/kotlin/md/vox/android/CaptureStateViews.kt:314",
-        "apps/android/app/src/main/kotlin/md/vox/android/RecoveryScreens.kt:662"
+        "apps/android/app/src/main/kotlin/md/vox/android/RecoveryScreens.kt:665"
       ],
       "source": "%lld%%"
     },
@@ -130,21 +142,33 @@
     },
     {
       "locations": [
+        "apps/android/app/src/main/kotlin/md/vox/android/VocabularySettingsScreen.kt:247"
+      ],
+      "source": "Added %lld new words"
+    },
+    {
+      "locations": [
         "apps/android/app/src/main/kotlin/md/vox/android/CaptureParityControls.kt:281"
       ],
       "source": "HTTP %lld"
     },
     {
       "locations": [
-        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:3111"
+        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:3113"
       ],
       "source": "Heading %lld"
     },
     {
       "locations": [
-        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:2932"
+        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:2934"
       ],
       "source": "Saved locally in %lld durable chunks."
+    },
+    {
+      "locations": [
+        "apps/android/app/src/main/kotlin/md/vox/android/VocabularySettingsScreen.kt:248"
+      ],
+      "source": "Updated %lld words"
     }
   ],
   "limitations": [
@@ -152,14 +176,14 @@
     "Dynamic-source call sites are inventoried; the current finite-domain trace has no unresolved dynamic expressions.",
     "Missing sources fall back to English; Android machine translations require human linguistic review."
   ],
-  "literalRuntimeSourceCount": 1195,
+  "literalRuntimeSourceCount": 1238,
   "missingCatalogSourceCount": 0,
   "missingCatalogSources": [],
   "pluralImplementationStatus": "cldr-aware",
   "pluralReviewStatus": "requires-human-review",
   "pluralSourceCount": 12,
   "reviewStatus": "requires-human-review",
-  "runtimeSourceLiteralCount": 3524,
+  "runtimeSourceLiteralCount": 3630,
   "runtimeSourceScanRoots": [
     "apps/android/app/src/main/kotlin",
     "apps/android/capture-domain/src/main/kotlin",

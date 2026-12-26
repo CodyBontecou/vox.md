@@ -120,6 +120,79 @@ class LiveNoteComposerInstrumentationTest {
         assertEquals(0, store.conflicts)
     }
 
+    @Test fun newAndTheFirstWriteWaitUntilTheScanIsAttached() {
+        val repository = FakeRepository(store, daily)
+        val model = model(repository)
+        compose.setContent { VoxTheme { Composer(model, RecordingStatus(), null, null) {} } }
+        compose.waitUntil(5_000) { !model.state.value.isLoading }
+        val recognized = kotlinx.coroutines.CompletableDeferred<String>()
+        importScan(model, listOf(scanPage("one"), scanPage("two"))) { recognized.await() }
+        compose.onNodeWithTag("capture-editor").performTextInput("Receipt ")
+        compose.waitUntil(20_000) { repository.attached.size == 3 }
+        assertEquals(listOf("Scanned page 01.jpg", "Scanned page 02.jpg", "Scanned document.pdf"), repository.attached.toList())
+
+        // Still reading the text: neither New nor the autosave may take the note away.
+        compose.onNodeWithTag("live-note-new").assertIsNotEnabled()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { model.newLiveNote() }
+        compose.mainClock.advanceTimeBy(3_000)
+        Thread.sleep(1_500) // past the save debounce in real time
+        compose.waitForIdle()
+        assertEquals(emptyMap<String, String>(), store.files.toMap())
+
+        // New was asked for during the scan, so it runs afterwards, on a note that has everything.
+        recognized.complete("TOTAL 9.99")
+        compose.waitUntil(10_000) { store.files[daily.relativePath] != null && !model.state.value.isProcessingScan }
+        assertEquals("Scanned document OCR.txt", repository.attached.last())
+        assertTrue(store.files.getValue(daily.relativePath).contains("Receipt"))
+    }
+
+    @Test fun recognizedTextLandsInTheNoteAndFreesNew() {
+        val repository = FakeRepository(store, daily)
+        val model = model(repository)
+        compose.setContent { VoxTheme { Composer(model, RecordingStatus(), null, null) {} } }
+        compose.waitUntil(5_000) { !model.state.value.isLoading }
+        importScan(model, listOf(scanPage("one"))) { "TOTAL 9.99" }
+        compose.waitUntil(20_000) { store.files[daily.relativePath] == "- TOTAL 9.99\n" }
+        assertEquals(false, model.state.value.isProcessingScan)
+        assertEquals(listOf("Scanned page 01.jpg", "Scanned document.pdf", "Scanned document OCR.txt"), repository.attached.toList())
+    }
+
+    @Test fun scanFinishesAfterCaptureLeavesTheScreen() {
+        val repository = FakeRepository(store, daily)
+        val model = model(repository)
+        val shown = mutableStateOf(true)
+        compose.setContent { VoxTheme { if (shown.value) Composer(model, RecordingStatus(), null, null) {} } }
+        compose.waitUntil(5_000) { !model.state.value.isLoading }
+        importScan(model, listOf(scanPage("one"), scanPage("two")), DocumentScanOptions(recognizesText = false)) { error("must be skipped") }
+        shown.value = false
+        compose.waitUntil(20_000) { !model.state.value.isProcessingScan }
+        assertEquals(listOf("Scanned page 01.jpg", "Scanned page 02.jpg", "Scanned document.pdf"), repository.attached.toList())
+        assertEquals(null, model.state.value.notice)
+    }
+
+    @Test fun aScanWithoutItsPdfSaysSo() {
+        val repository = FakeRepository(store, daily)
+        val model = model(repository)
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val broken = captureImportUri(context, createCaptureImportFile(context, "scan-broken.jpg") { it.write(1) })
+        importScan(model, listOf(broken)) { "" }
+        compose.waitUntil(20_000) { !model.state.value.isProcessingScan }
+        assertEquals(listOf("Scanned page 01.jpg"), repository.attached.toList())
+        assertEquals("The scanned pages are attached, but the PDF could not be created.", model.state.value.notice?.source)
+    }
+
+    private fun scanPage(name: String) = sampleScanPage(InstrumentationRegistry.getInstrumentation().targetContext, name, 600, 800)
+
+    private fun importScan(
+        model: CaptureViewModel,
+        pages: List<android.net.Uri>,
+        options: DocumentScanOptions = DocumentScanOptions(),
+        recognize: suspend (List<android.net.Uri>) -> String,
+    ) {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.runOnMainSync { model.importDocumentScan(instrumentation.targetContext, pages, options, recognize) }
+    }
+
     private fun model(repository: CaptureRepository): CaptureViewModel {
         var model: CaptureViewModel? = null
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
@@ -168,6 +241,7 @@ class LiveNoteComposerInstrumentationTest {
             requestEditorFocus = false,
             onStartLiveNote = model::startLiveNote,
             onNewNote = model::newLiveNote,
+            consumeScannedText = model::consumeScannedText,
         )
     }
 
@@ -211,6 +285,7 @@ class LiveNoteComposerInstrumentationTest {
             logicalFolder = "Daily", noteNameTemplate = "{date}.md", metadataFields = emptyList(),
             noteTargetKind = CaptureNoteTargetKind.ROLLING_NOTE,
         )
+        val attached = java.util.concurrent.CopyOnWriteArrayList<String>()
         private var draft = CaptureDraft("", null, 0)
         private var liveNote: LiveNoteSession? = null
         private val destination = CaptureDestination(daily.destinationID, "Vox Notes", daily.treeUri)
@@ -219,7 +294,10 @@ class LiveNoteComposerInstrumentationTest {
         override suspend fun saveDestination(treeUri: String, displayName: String) = destination
         override suspend fun currentDraft() = draft
         override suspend fun saveDraft(text: String, url: String?, captureSource: String) = CaptureDraft(text, url, 0).also { draft = it }
-        override suspend fun addDraftAttachment(contentUri: String, displayName: String?, mediaType: String?, includeInMarkdown: Boolean) = draft
+        override suspend fun addDraftAttachment(contentUri: String, displayName: String?, mediaType: String?, includeInMarkdown: Boolean): CaptureDraft {
+            attached += displayName.orEmpty()
+            return draft
+        }
         override suspend fun prepareVoiceDraft(text: String, url: String?, originRecordingID: String, audioContentUri: String?, audioDisplayName: String?, frozenPreset: CapturePreset?) = draft
         override suspend fun removeDraftAttachment(attachmentID: String) = draft
         override suspend fun captureBarConfiguration() = CaptureBarConfiguration()

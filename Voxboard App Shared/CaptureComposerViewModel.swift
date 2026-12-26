@@ -759,6 +759,15 @@ final class QuickCaptureViewModel {
             errorMessage = QuickCaptureViewModelError.captureRouteBusy.localizedDescription
             return false
         }
+        // Closing the note below can't wait for its save, so a switch with
+        // words not yet in the file (still saving, or a save that can't go
+        // through: vault unreachable, conflict, file missing) waits, like
+        // New note. Nothing is lost: the note stays open with its words.
+        if let session = liveNote, session.hasUnsavedChanges {
+            session.showDismissedProblem()
+            errorMessage = QuickCaptureViewModelError.openNoteNotSaved.localizedDescription
+            return false
+        }
         voxProfiles = profiles
         // The open Live Note belongs to the previous preset: close it and
         // start a blank note in the new one.
@@ -767,6 +776,30 @@ final class QuickCaptureViewModel {
         CapturePresetProfileStore.selectCaptureProfile(id: id, defaults: defaults)
         scheduleDraftSave()
         return true
+    }
+
+    /// The Route the last import sheet saved, until the sheet closes.
+    private(set) var pendingImportedRouteID: String?
+
+    /// Called when the import sheet saves a Route: reloads the library so the
+    /// Route is listed, selects it, and remembers it for `handleImportSheetDismissed`.
+    /// A blocked selection (a recording or send in progress) leaves the Route
+    /// alone and `selectVox` shows the "busy" message.
+    @discardableResult
+    func selectImportedRoute(_ id: String) async -> Bool {
+        pendingImportedRouteID = id
+        await refreshLibrary()
+        return selectVox(id)
+    }
+
+    /// Called when the import sheet closes. The composer may have moved off the
+    /// imported Route while the sheet was up, so select it again. Runs once per
+    /// import; a cancelled import has nothing pending and changes nothing.
+    func handleImportSheetDismissed() async {
+        guard let id = pendingImportedRouteID else { return }
+        pendingImportedRouteID = nil
+        await refreshLibrary()
+        selectVox(id)
     }
 
     func selectDestination(_ id: UUID) {
