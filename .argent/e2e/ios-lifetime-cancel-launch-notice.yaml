@@ -26,26 +26,34 @@ steps:
           - -VoxDebugStoreFixture
           - lifetimeRenewing
           - --disable-release-notes
-  - wait: 4000
+  - wait: 5000
   # The two system alerts (microphone: Allow at y 0.656; notifications: Allow at y 0.593) can come in
-  # either order, so answer both twice. A tap with no alert lands harmlessly on the app, which the
-  # next launch restarts.
+  # either order and late, so answer both three times. A tap with no alert lands harmlessly on the
+  # app, which the next launch restarts.
   - tap:
       x: 0.684
       y: 0.656
-  - wait: 1500
+  - wait: 2000
   - tap:
       x: 0.684
       y: 0.593
-  - wait: 1500
+  - wait: 2000
   - tap:
       x: 0.684
       y: 0.656
-  - wait: 1500
+  - wait: 2000
   - tap:
       x: 0.684
       y: 0.593
-  - wait: 1500
+  - wait: 2000
+  - tap:
+      x: 0.684
+      y: 0.656
+  - wait: 2000
+  - tap:
+      x: 0.684
+      y: 0.593
+  - wait: 2000
   - echo: Launch 1 as a Lifetime owner with a renewing subscription. Expect the notice
   - launch:
       native: bontecou.Voxboard
