@@ -25,6 +25,41 @@ final class MacStoreManager {
     /// Restore never ends without one (#307).
     var restoreOutcome: PurchaseRestoreOutcome?
 
+    /// A subscription on this Apple Account that will still renew (#519).
+    private(set) var renewingSubscription: RenewingSubscription?
+    /// True while a Lifetime or grandfathered owner holds a current permanent purchase.
+    private(set) var ownsLifetime = false
+    /// Set after a Lifetime purchase or Restore with a subscription still
+    /// renewing: the view opens Apple's cancel flow, then clears it.
+    var requestsSubscriptionCancelFlow = false
+    /// The one-time launch notice for a Lifetime owner with a renewing subscription.
+    var showsLifetimeCancelNotice = false
+    @ObservationIgnored var lifetimeCancelNoticeStore = LifetimeCancelNoticeStore()
+
+    /// The person is about to buy Lifetime with a renewing subscription.
+    func warnsAboutSubscription(buying product: VoxboardPurchaseProduct) -> Bool {
+        LifetimeSubscriptionCancellation.warnsBeforePurchase(buying: product, renewing: renewingSubscription)
+    }
+
+    /// Opens the cancel flow when Lifetime is owned and a subscription still renews.
+    private func offerCancelFlowIfNeeded() {
+        if LifetimeSubscriptionCancellation.offersCancelFlow(ownsLifetime: ownsLifetime, renewing: renewingSubscription) {
+            requestsSubscriptionCancelFlow = true
+        }
+    }
+
+    /// Shows the notice once per renewal; dismissing it records the renewal date.
+    func evaluateLifetimeCancelNotice() {
+        showsLifetimeCancelNotice = lifetimeCancelNoticeStore.shouldShow(
+            ownsLifetime: ownsLifetime, renewing: renewingSubscription
+        )
+    }
+
+    func dismissLifetimeCancelNotice() {
+        lifetimeCancelNoticeStore.dismiss(renewing: renewingSubscription)
+        showsLifetimeCancelNotice = false
+    }
+
     var isPurchasing: Bool { purchasingProductID != nil }
     var product: Product? { product(for: .individual) }
     var familyProduct: Product? { product(for: .family) }
@@ -64,6 +99,7 @@ final class MacStoreManager {
     func prepareForPurchases() async {
         await refreshBetaBuildAccess()
         await syncCurrentEntitlements()
+        evaluateLifetimeCancelNotice()
         await loadProducts()
     }
 
@@ -159,6 +195,7 @@ final class MacStoreManager {
                     }
                     await transaction.finish()
                     await syncCurrentEntitlements(including: [verifiedProduct])
+                    offerCancelFlowIfNeeded()
                 } catch {
                     errorMessage = String(localized: "Purchase verification failed.")
                 }
@@ -190,6 +227,7 @@ final class MacStoreManager {
             try await AppStore.sync()
             await refreshBetaBuildAccess()
             let restoredProducts = await syncCurrentEntitlements()
+            offerCancelFlowIfNeeded()
             let outcome = PurchaseRestoreOutcome.resolve(
                 foundEntitlements: !restoredProducts.isEmpty,
                 hasEntitledAccess: usageTracker.hasEntitledUnlimitedAccess,
@@ -236,6 +274,7 @@ final class MacStoreManager {
         var currentProducts = additionalProducts.filter { !$0.isSubscription }
         var expirationDates: [Date] = []
         var observations: [PurchaseEntitlementObservation] = []
+        var renewing: RenewingSubscription?
 
         for await result in Transaction.currentEntitlements {
             switch result {
@@ -257,6 +296,10 @@ final class MacStoreManager {
                 if !currentProducts.contains(product) {
                     currentProducts.append(product)
                 }
+                if let candidate = await LifetimeSubscriptionCancellation.renewingSubscription(for: transaction),
+                   (candidate.renewalDate ?? .distantPast) >= (renewing?.renewalDate ?? .distantPast) {
+                    renewing = candidate
+                }
                 await transaction.finish()
             case .unverified(let transaction, let error):
                 observations.append(PurchaseEntitlementObservation(
@@ -273,6 +316,8 @@ final class MacStoreManager {
         }
 
         lastEntitlementObservations = observations
+        renewingSubscription = renewing
+        ownsLifetime = currentProducts.contains { !$0.isSubscription } || usageTracker.hasGrandfatheredAccess
         usageTracker.reconcileStoreEntitlements(currentProducts, expirationDate: expirationDates.max())
         isEntitlementStateReady = true
         return currentProducts
@@ -336,5 +381,44 @@ private enum MacStoreError: LocalizedError {
 
     var errorDescription: String? {
         String(localized: "The transaction did not match a Vox.md product")
+    }
+}
+
+// MARK: - Lifetime owners and subscriptions (#519)
+
+import SwiftUI
+import AppKit
+
+/// Apple's subscriptions page. macOS has no in-app manage sheet.
+private let macSubscriptionsURL = URL(string: "https://apps.apple.com/account/subscriptions")!
+
+private struct MacLifetimeCancelPrompt: ViewModifier {
+    @Bindable var storeManager: MacStoreManager
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: storeManager.requestsSubscriptionCancelFlow) { _, requested in
+                guard requested else { return }
+                storeManager.requestsSubscriptionCancelFlow = false
+                NSWorkspace.shared.open(macSubscriptionsURL)
+            }
+            .alert(
+                "Your subscription is still renewing",
+                isPresented: $storeManager.showsLifetimeCancelNotice
+            ) {
+                Button("Cancel subscription") {
+                    storeManager.dismissLifetimeCancelNotice()
+                    NSWorkspace.shared.open(macSubscriptionsURL)
+                }
+                Button("Not now", role: .cancel) { storeManager.dismissLifetimeCancelNotice() }
+            } message: {
+                Text("You own Lifetime, so your access is active either way. Cancel your subscription so you aren't charged for it again.")
+            }
+    }
+}
+
+extension View {
+    func macLifetimeCancelPrompt(storeManager: MacStoreManager) -> some View {
+        modifier(MacLifetimeCancelPrompt(storeManager: storeManager))
     }
 }

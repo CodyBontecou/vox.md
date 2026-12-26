@@ -164,6 +164,9 @@ struct VoxboardApp: App {
     }
 
     @Environment(\.scenePhase) private var scenePhase
+    #if DEBUG
+    @State private var debugShowsPaywall = ProcessInfo.processInfo.arguments.contains("-VoxDebugShowPaywall")
+    #endif
 
     /// Handles transcription requests from the keyboard extension (legacy IPC flow).
     private let transcriptionServer = TranscriptionServer(
@@ -321,6 +324,7 @@ struct VoxboardApp: App {
             consumePendingRouteImportIfNeeded()
         }
         .earlySupporterUnlockBanner(isPresented: Bindable(storeManager).showsEarlySupporterUnlock)
+        .lifetimeCancelPrompt(storeManager: storeManager)
         .tint(Geist.tint)
         .toggleStyle(GeistSwitchToggleStyle())
         #if DEBUG
@@ -336,6 +340,15 @@ struct VoxboardApp: App {
             \.defersCaptureInputFocusForReleaseNotes,
             defersCaptureInputFocusForReleaseNotes
         )
+        #if DEBUG
+        // e2e: `-VoxDebugShowPaywall` opens the Settings paywall over the app at launch, for the
+        // subscriber who has no in-app way to it (Settings' plan row opens Manage instead).
+        .sheet(isPresented: $debugShowsPaywall) {
+            PaywallView(context: .settings)
+                .environment(usageTracker)
+                .environment(storeManager)
+        }
+        #endif
         // Unlike the focus flag above, DEBUG screenshot arguments never force this one.
         .environment(\.releaseNotesArePresented, defersCaptureInputFocusForReleaseNotes)
         .onAppear {

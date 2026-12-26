@@ -1,0 +1,91 @@
+# ios-lifetime-cancels-subscription-prompt (#519): a subscriber who buys Lifetime is warned that
+# the subscription needs cancelling, and Apple's cancel flow is requested right after the purchase.
+# Checks: with Yearly active, choosing Lifetime shows the warning; buying it requests the
+# cancel flow (the app's `lifetimeCancel.sheetRequested` marker). Android: #520.
+#
+# Prerequisites: the Debug build on an iPhone simulator. No account or StoreKit catalog is needed:
+# the DEBUG-only launch arguments replace the App Store with an in-memory fixture
+# (`-VoxDebugStoreFixture subscriber`), open the paywall at launch (`-VoxDebugShowPaywall`) and
+# skip What's New. The real StoreKit purchase path is covered by HardPaywallStoreKitTests.
+# The test answers the microphone and notification prompts of a fresh install by coordinate taps
+# and relaunches.
+# Side effects: the "purchase" is in memory and lasts until the app is relaunched.
+# Coordinate exception: the runner's native hierarchy does not see the paywall's ids for taps
+# (verified on replay: "no visible element matched selector"), while `await-ui-element` does, so
+# taps are points from `describe` on iPhone 17 Pro, each followed by a hard check on the id.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: A fresh install asks for the microphone, which the runner cannot see (granting it
+      beforehand does not stop the prompt). Tap Allow by coordinate, then launch again
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxDebugStoreFixture
+          - subscriber
+          - --disable-release-notes
+  - wait: 5000
+  # The two system alerts (microphone: Allow at y 0.656; notifications: Allow at y 0.593) can come in
+  # either order and late, so answer both three times. A tap with no alert lands harmlessly on the
+  # app, which the next launch restarts.
+  - tap:
+      x: 0.684
+      y: 0.656
+  - wait: 2000
+  - tap:
+      x: 0.684
+      y: 0.593
+  - wait: 2000
+  - tap:
+      x: 0.684
+      y: 0.656
+  - wait: 2000
+  - tap:
+      x: 0.684
+      y: 0.593
+  - wait: 2000
+  - tap:
+      x: 0.684
+      y: 0.656
+  - wait: 2000
+  - tap:
+      x: 0.684
+      y: 0.593
+  - wait: 2000
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxDebugStoreFixture
+          - subscriber
+          - -VoxDebugShowPaywall
+          - --disable-release-notes
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: paywall.choice.bontecou.Voxboard.unlock
+      timeoutMs: 20000
+  - echo: Choose Lifetime while Yearly is active. Expect the cancel warning
+  - tap: { x: 0.5, y: 0.659 } # Lifetime card (paywall.choice.bontecou.Voxboard.unlock)
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: paywall.subscriptionWarning
+      timeoutMs: 5000
+  - echo: Buy Lifetime. Expect Apple's cancel flow to be requested
+  - tap: { x: 0.5, y: 0.763 } # Unlock for $49.99 (paywall.purchase)
+  # The fixture has no Apple Account, so the app does not present Apple's sheet in this run (it
+  # would hide the app from the test). Assert the app's side: it asked for the cancel flow right
+  # after the purchase (a DEBUG marker on the paywall, `lifetimeCancel.sheetRequested`).
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: lifetimeCancel.sheetRequested
+      timeoutMs: 30000
