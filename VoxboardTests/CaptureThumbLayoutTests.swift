@@ -172,6 +172,9 @@ final class CaptureThumbLayoutTests: XCTestCase {
             CaptureThumbRailLayoutCheck.selectedRouteUnderSpeak(in: [viewport, speak, covered]),
             ["Catch-all tile is under Speak"]
         )
+        // Scrolled out of the routes' window (above Hide keyboard): clipped, not drawn.
+        let shortViewport = Frame(kind: .routesViewport, name: "routes", rect: CGRect(x: 0, y: 0, width: 52, height: 180))
+        XCTAssertEqual(CaptureThumbRailLayoutCheck.selectedRouteUnderSpeak(in: [shortViewport, speak, covered]), [])
     }
 
     /// #280 on #236: Speak and Record new stay pinned in the thumb's corner
