@@ -27,26 +27,16 @@ jobs:
       EVENT_TIMESTAMP: ${{ github.event.client_payload.eventTimestamp }}
       PAYLOAD_APP_STORE_ID: ${{ github.event.client_payload.appStoreId }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
       - name: Install asc CLI (pinned release, SHA-256 verified)
-        env:
-          ASC_CLI_VERSION: '7.22.1'
-          # SHA-256 of asc_7.22.1_linux_amd64 from the 7.22.1 release of rorkai/App-Store-Connect-CLI.
-          ASC_CLI_SHA256: 32396a2564f07308b5e01a7338e2a647bcf6885125dcf910121e87d807b88593
         run: |
           set -euo pipefail
-          ASC_BIN_DIR="$RUNNER_TEMP/asc-bin"
-          mkdir -p "$ASC_BIN_DIR"
-          ASC_DOWNLOAD="$RUNNER_TEMP/asc.download"
-          curl -fsSL --retry 3 --max-time 120 -o "$ASC_DOWNLOAD" \
-            "https://github.com/rorkai/App-Store-Connect-CLI/releases/download/${ASC_CLI_VERSION}/asc_${ASC_CLI_VERSION}_linux_amd64"
-          if ! echo "${ASC_CLI_SHA256}  ${ASC_DOWNLOAD}" | sha256sum -c -; then
-            echo "::error::asc CLI checksum mismatch; refusing to run it"
-            rm -f "$ASC_DOWNLOAD"
-            exit 1
-          fi
-          install -m 0755 "$ASC_DOWNLOAD" "$ASC_BIN_DIR/asc"
-          rm -f "$ASC_DOWNLOAD"
-          echo "$ASC_BIN_DIR" >> "$GITHUB_PATH"
+          scripts/install-asc.sh "$RUNNER_TEMP/asc-bin"
+          echo "$RUNNER_TEMP/asc-bin" >> "$GITHUB_PATH"
 
       - name: Resolve App Store version
         id: version
