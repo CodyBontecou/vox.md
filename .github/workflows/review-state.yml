@@ -18,7 +18,7 @@ jobs:
   track-review-state:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # INTERNAL_RELEASE_API_TOKEN lives in this environment (main only).
+    # ASC_* and INTERNAL_RELEASE_API_TOKEN live in this environment (main only).
     environment: app-store
     env:
       ASCV_ID: ${{ github.event.client_payload.appStoreVersionId }}
@@ -27,11 +27,34 @@ jobs:
       EVENT_TIMESTAMP: ${{ github.event.client_payload.eventTimestamp }}
       PAYLOAD_APP_STORE_ID: ${{ github.event.client_payload.appStoreId }}
     steps:
+      - name: Install asc CLI (pinned release, SHA-256 verified)
+        env:
+          ASC_CLI_VERSION: '7.22.1'
+          # SHA-256 of asc_7.22.1_linux_amd64 from the 7.22.1 release of rorkai/App-Store-Connect-CLI.
+          ASC_CLI_SHA256: 32396a2564f07308b5e01a7338e2a647bcf6885125dcf910121e87d807b88593
+        run: |
+          set -euo pipefail
+          ASC_BIN_DIR="$RUNNER_TEMP/asc-bin"
+          mkdir -p "$ASC_BIN_DIR"
+          ASC_DOWNLOAD="$RUNNER_TEMP/asc.download"
+          curl -fsSL --retry 3 --max-time 120 -o "$ASC_DOWNLOAD" \
+            "https://github.com/rorkai/App-Store-Connect-CLI/releases/download/${ASC_CLI_VERSION}/asc_${ASC_CLI_VERSION}_linux_amd64"
+          if ! echo "${ASC_CLI_SHA256}  ${ASC_DOWNLOAD}" | sha256sum -c -; then
+            echo "::error::asc CLI checksum mismatch; refusing to run it"
+            rm -f "$ASC_DOWNLOAD"
+            exit 1
+          fi
+          install -m 0755 "$ASC_DOWNLOAD" "$ASC_BIN_DIR/asc"
+          rm -f "$ASC_DOWNLOAD"
+          echo "$ASC_BIN_DIR" >> "$GITHUB_PATH"
+
       - name: Resolve App Store version
         id: version
+        # The ASC_* secrets are visible to this step only.
         env:
-          PAYLOAD_VERSION: ${{ github.event.client_payload.version }}
-          PAYLOAD_PLATFORM: ${{ github.event.client_payload.platform }}
+          ASC_KEY_ID_SECRET: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID_SECRET: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
         run: |
           set -euo pipefail
           if [[ -z "$ASCV_ID" || -z "$REVIEW_STATE" || -z "$EVENT_TIMESTAMP" ]]; then
@@ -42,11 +65,27 @@ jobs:
             echo "::error::Dispatch App Store ID '$PAYLOAD_APP_STORE_ID' does not match '$ASC_APP_ID'"
             exit 1
           fi
-          VERSION="$PAYLOAD_VERSION"
-          PLATFORM="$PAYLOAD_PLATFORM"
+          if [[ -z "$ASC_KEY_ID_SECRET" || -z "$ASC_ISSUER_ID_SECRET" || -z "$ASC_API_KEY_P8" ]]; then
+            echo "::error::Missing ASC_KEY_ID, ASC_ISSUER_ID, or ASC_API_KEY_P8 secret"
+            exit 1
+          fi
+          ASC_KEY_DIR="$RUNNER_TEMP/.asc-keys"
+          mkdir -p "$ASC_KEY_DIR"
+          chmod 700 "$ASC_KEY_DIR"
+          trap 'rm -rf "$ASC_KEY_DIR"' EXIT
+          ASC_KEY_PATH="$ASC_KEY_DIR/AuthKey_${ASC_KEY_ID_SECRET}.p8"
+          if ! printf '%s' "$ASC_API_KEY_P8" | base64 --decode > "$ASC_KEY_PATH" 2>/dev/null; then
+            printf '%s' "$ASC_API_KEY_P8" > "$ASC_KEY_PATH"
+          fi
+          chmod 600 "$ASC_KEY_PATH"
+          export ASC_KEY_ID="$ASC_KEY_ID_SECRET" ASC_ISSUER_ID="$ASC_ISSUER_ID_SECRET" \
+                 ASC_PRIVATE_KEY_PATH="$ASC_KEY_PATH" ASC_BYPASS_KEYCHAIN=1
+          V_JSON=$(asc versions view --version-id "$ASCV_ID" --output json)
+          VERSION=$(printf '%s' "$V_JSON" | jq -r '.versionString // .attributes.versionString // .data.attributes.versionString // empty')
+          PLATFORM=$(printf '%s' "$V_JSON" | jq -r '.platform // .attributes.platform // .data.attributes.platform // empty')
           [[ "$PLATFORM" == "MACOS" ]] && PLATFORM=MAC_OS
           if [[ ! "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ || -z "$PLATFORM" ]]; then
-            echo "::error::Dispatch is missing a valid version or platform"
+            echo "::error::asc versions view returned an unexpected version or platform"
             exit 1
           fi
           case "$PLATFORM" in IOS|MAC_OS) ;; *) echo "::error::Unsupported platform: $PLATFORM"; exit 1 ;; esac

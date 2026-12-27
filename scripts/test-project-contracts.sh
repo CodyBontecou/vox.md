@@ -399,6 +399,16 @@ for github_file in sorted((root / '.github').rglob('*')):
             if pipe_to_shell.search(line):
                 errors.append(f'{github_file.relative_to(root)}:{number} pipes a remote download into a shell')
 
+review_state = (root / '.github/workflows/review-state.yml').read_text()
+if not re.search(r"ASC_CLI_VERSION: '\d+\.\d+\.\d+'", review_state):
+    errors.append('review-state.yml must pin an exact asc CLI version')
+if not re.search(r'ASC_CLI_SHA256: [0-9a-f]{64}\b', review_state) or 'sha256sum -c' not in review_state:
+    errors.append('review-state.yml must verify the asc CLI against a committed SHA-256')
+if '/releases/latest' in review_state or 'asccli.sh' in review_state:
+    errors.append('review-state.yml must not use a latest URL or the remote installer')
+if 'GITHUB_ENV' in review_state:
+    errors.append('review-state.yml must not export ASC_* secrets through GITHUB_ENV')
+
 if errors:
     print('Project contract failures:', file=sys.stderr)
     for error in errors:
