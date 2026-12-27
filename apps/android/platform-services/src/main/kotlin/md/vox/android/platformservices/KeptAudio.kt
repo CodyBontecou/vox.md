@@ -3,11 +3,14 @@ package md.vox.android.platformservices
 import android.content.Context
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
+import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
 import java.io.File
 import java.io.FileOutputStream
 import java.io.RandomAccessFile
+import java.nio.ByteBuffer
+import kotlin.math.abs
 import md.vox.android.capturedomain.RecordingChannelLayout
 import md.vox.android.capturedomain.RecordingQuality
 
@@ -130,7 +133,7 @@ class KeptAudioEncoder private constructor(
         while (offset < count) {
             val index = codec.dequeueInputBuffer(20_000)
             if (index < 0) { drain(); continue }
-            val buffer = codec.getInputBuffer(index) ?: return
+            val buffer = checkNotNull(codec.getInputBuffer(index)) { "No encoder input buffer" }
             buffer.clear()
             val chunk = minOf(buffer.remaining(), count - offset)
             buffer.put(pcm, offset, chunk)
@@ -141,8 +144,11 @@ class KeptAudioEncoder private constructor(
         }
     }
 
+    /** Releases everything whatever fails, then throws the first failure: a file that was not completed must not replace the WAV. */
     override fun finish() {
-        try {
+        var failure: Throwable? = null
+        fun step(block: () -> Unit) { runCatching(block).onFailure { if (failure == null) failure = it } }
+        step {
             var queued = false
             while (!queued) {
                 val index = codec.dequeueInputBuffer(50_000)
@@ -152,18 +158,43 @@ class KeptAudioEncoder private constructor(
                 } else drain()
             }
             drain(untilEnd = true)
+        }
+        // All encoded audio has been read by now, so a codec that fails to shut down does not harm the file.
+        runCatching { codec.stop() }
+        runCatching { codec.release() }
+        if (muxer != null) {
+            step { check(track >= 0) { "No audio track" }; muxer.stop() }
+            step { muxer.release() }
+            step { checkM4aIsComplete() }
+        }
+        if (flacStream != null) {
+            step { flacStream.flush(); writeFlacLength(); flacStream.fd.sync() }
+            step { flacStream.close() }
+        }
+        failure?.let { throw it }
+    }
+
+    /**
+     * MediaMuxer only logs a write that fails while it closes the file (full storage, I/O error) and reports success.
+     * A complete file opens, has the recording's length and still has its last sample.
+     */
+    private fun checkM4aIsComplete() {
+        val extractor = MediaExtractor()
+        try {
+            extractor.setDataSource(file.path)
+            extractor.selectTrack(0)
+            val duration = extractor.getTrackFormat(0).getLong(MediaFormat.KEY_DURATION)
+            check(abs(duration - samples * 1_000_000L / SAMPLE_RATE) < 1_000_000L) { "Wrong length" }
+            extractor.seekTo(duration, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+            check(extractor.readSampleData(ByteBuffer.allocate(65_536), 0) > 0) { "The end is missing" }
         } finally {
-            runCatching { codec.stop() }
-            codec.release()
-            runCatching { if (track >= 0) muxer?.stop() }
-            runCatching { muxer?.release() }
-            runCatching { flacStream?.run { flush(); writeFlacLength(); fd.sync(); close() } }
+            extractor.release()
         }
     }
 
     /** The platform encoder writes the header before it knows the length, so players would show 0:00 and could not seek. */
     private fun writeFlacLength() {
-        RandomAccessFile(file, "rw").use { FlacHeader.writeTotalSamples(it, samples) }
+        check(RandomAccessFile(file, "rw").use { FlacHeader.writeTotalSamples(it, samples) }) { "No FLAC header" }
     }
 
     override fun abort() {
@@ -183,11 +214,12 @@ class KeptAudioEncoder private constructor(
                 }
                 index >= 0 -> {
                     val buffer = codec.getOutputBuffer(index)
-                    if (buffer != null && info.size > 0) {
+                    if (info.size > 0) {
+                        checkNotNull(buffer) { "No encoder output buffer" }
                         buffer.position(info.offset)
                         buffer.limit(info.offset + info.size)
                         if (muxer != null) {
-                            if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0 && track >= 0) muxer.writeSampleData(track, buffer, info)
+                            if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0) muxer.writeSampleData(track, buffer, info)
                         } else {
                             val bytes = ByteArray(info.size)
                             buffer.get(bytes)
@@ -246,18 +278,19 @@ internal object FlacHeader {
     /** Byte 21: the last bits of the sample size, then the top 4 of the 36-bit sample count; bytes 22-25: the rest. */
     private const val TOTAL_SAMPLES_OFFSET = 21L
 
-    /** Fills in the sample count (per channel) when [file] starts with a STREAMINFO block; otherwise leaves it alone. */
-    fun writeTotalSamples(file: RandomAccessFile, samples: Long) {
+    /** Fills in the sample count (per channel) when [file] starts with a STREAMINFO block; otherwise leaves it alone and returns false. */
+    fun writeTotalSamples(file: RandomAccessFile, samples: Long): Boolean {
         val start = ByteArray(5)
-        if (file.length() < 42 || samples !in 1 until (1L shl 36)) return
+        if (file.length() < 42 || samples !in 1 until (1L shl 36)) return false
         file.seek(0)
         file.readFully(start)
-        if (String(start, 0, 4, Charsets.US_ASCII) != "fLaC" || start[4].toInt() and 0x7F != 0) return
+        if (String(start, 0, 4, Charsets.US_ASCII) != "fLaC" || start[4].toInt() and 0x7F != 0) return false
         file.seek(TOTAL_SAMPLES_OFFSET)
         val shared = file.readUnsignedByte() and 0xF0
         file.seek(TOTAL_SAMPLES_OFFSET)
         file.writeByte(shared or (samples ushr 32).toInt())
         file.writeInt(samples.toInt())
+        return true
     }
 }
 

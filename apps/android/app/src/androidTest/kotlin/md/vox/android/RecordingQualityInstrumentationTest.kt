@@ -9,8 +9,10 @@ import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.system.Os
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
@@ -31,6 +33,10 @@ import md.vox.android.capturedomain.RecordingQuality
 import md.vox.android.platformservices.AudioCaptureClient
 import md.vox.android.platformservices.KeptAudioEncoder
 import md.vox.android.platformservices.KeptAudioFiles
+import md.vox.android.platformservices.KeptAudioPump
+import md.vox.android.platformservices.KeptAudioSetup
+import md.vox.android.platformservices.KeptAudioSink
+import md.vox.android.platformservices.KeptAudioSource
 import md.vox.android.platformservices.RecordingPhase
 import md.vox.android.platformservices.RecordingPresetSnapshotCodec
 import md.vox.android.platformservices.RecordingQualityOverrides
@@ -136,6 +142,63 @@ class RecordingQualityInstrumentationTest {
             assertEquals(name, "wav", extension)
             assertArrayEquals(name, wav(id), bytes)
         }
+    }
+
+    /** The real encoder, on a file that can no longer be written when the recording ends (as on full storage or an I/O error). */
+    @Test fun aKeptFileThatCannotBeCompletedIsReplacedByTheWav() {
+        for (quality in listOf(RecordingQuality.HIGH, RecordingQuality.LOSSLESS)) for (writesFail in listOf(false, true)) {
+            val name = "$quality, writes fail: $writesFail"
+            val id = recording(RecordingQuality.SPEECH)
+            val file = File(directory(id), "kept-000.${quality.fileExtension}")
+            val partial = KeptAudioFiles.partial(file)
+            val encoder = checkNotNull(KeptAudioEncoder.create(quality, partial))
+            val sink = object : KeptAudioSink by encoder {
+                override fun finish() {
+                    if (writesFail) {
+                        // FLAC: its length is written through a new descriptor. M4A: the muxer writes through its open one,
+                        // and its stop() reports success, so only reading the file back finds this.
+                        if (quality == RecordingQuality.LOSSLESS) assertTrue(partial.setReadOnly())
+                        else assertTrue(failWritesTo(partial) > 0)
+                    }
+                    encoder.finish()
+                }
+            }
+            assertEquals(name, !writesFail, KeptAudioFiles.keep(pump(sink), file))
+            assertEquals(name, if (writesFail) null else file, KeptAudioFiles.find(context, id))
+            assertEquals(name, !writesFail, directory(id).listFiles().orEmpty().any { it.name.startsWith("kept-") })
+            val (extension, bytes) = export(id)
+            assertEquals(name, if (writesFail) "wav" else quality.fileExtension, extension)
+            if (writesFail) assertArrayEquals(name, wav(id), bytes)
+        }
+    }
+
+    /**
+     * Makes every later write to [file] through a descriptor this process has open fail, and only the writes: each
+     * becomes a file in memory that is sealed against writing. Returns how many descriptors there were.
+     */
+    private fun failWritesTo(file: File): Int {
+        val open = File("/proc/self/fd").list().orEmpty().filter { number ->
+            runCatching { Os.readlink("/proc/self/fd/$number") }.getOrNull()?.endsWith(file.path.substringAfter("no_backup")) == true
+        }
+        // linux/memfd.h and linux/fcntl.h: MFD_ALLOW_SEALING, F_ADD_SEALS, F_SEAL_WRITE.
+        val sealed = Os.memfd_create("sealed", 2)
+        Os.fcntlInt(sealed, 1033, 8)
+        open.forEach { Os.dup2(sealed, it.toInt()) }
+        Os.close(sealed)
+        return open.size
+    }
+
+    /** Feeds [sink] one second of tone, then stops as the recorder does. */
+    private fun pump(sink: KeptAudioSink): KeptAudioPump {
+        val pcm = ByteArrayInputStream(tone(48_000, 1))
+        lateinit var pump: KeptAudioPump
+        val source = object : KeptAudioSource {
+            override fun start() = Unit
+            override fun read(buffer: ByteArray) = pcm.read(buffer).also { if (it <= 0) pump.stop() }
+            override fun stop() = Unit
+            override fun release() = Unit
+        }
+        return KeptAudioPump(KeptAudioSetup(source, sink, 1)).also { pump = it }
     }
 
     /** Lossless passes the 100 MB delivery limit in about 36 minutes, long before the WAV of the same take does. */

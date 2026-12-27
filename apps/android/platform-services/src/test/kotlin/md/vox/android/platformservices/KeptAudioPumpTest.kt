@@ -283,13 +283,13 @@ class KeptAudioPumpTest {
             byteArrayOf(0x80.toByte(), 0, 0, 34).copyInto(header, 4)
             header[21] = 0xF0.toByte()
             file.writeBytes(header)
-            java.io.RandomAccessFile(file, "rw").use { FlacHeader.writeTotalSamples(it, 0x3_1234_5678) }
+            java.io.RandomAccessFile(file, "rw").use { assertTrue(FlacHeader.writeTotalSamples(it, 0x3_1234_5678)) }
             val expected = header.copyOf().also { byteArrayOf(0xF3.toByte(), 0x12, 0x34, 0x56, 0x78).copyInto(it, 21) }
             assertArrayEquals(expected, file.readBytes())
 
             val other = ByteArray(60) { 1 }
             file.writeBytes(other)
-            java.io.RandomAccessFile(file, "rw").use { FlacHeader.writeTotalSamples(it, 480) }
+            java.io.RandomAccessFile(file, "rw").use { assertFalse(FlacHeader.writeTotalSamples(it, 480)) }
             assertArrayEquals(other, file.readBytes())
         } finally { file.delete() }
     }
