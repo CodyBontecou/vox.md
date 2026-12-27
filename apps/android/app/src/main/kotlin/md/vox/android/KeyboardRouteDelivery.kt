@@ -19,10 +19,11 @@ import md.vox.android.capturedomain.CaptureLocationUnavailableReason
 import md.vox.android.capturedomain.CapturePreset
 import md.vox.android.capturedomain.CaptureRepository
 import md.vox.android.capturedomain.CaptureSubmitResult
+import md.vox.android.capturedomain.forAudioOnlyDelivery
 import md.vox.android.capturedomain.resolvingEntryTemplate
 import md.vox.android.platformservices.AudioCaptureClient
 import md.vox.android.platformservices.RecordingPhase
-import md.vox.android.platformservices.RecordingTranscriptionClient
+import md.vox.android.platformservices.VocabularyTranscriptionClient
 
 /** How a "Send to <Route>" take ended. The recording stays in Vox.md in every case. */
 internal enum class KeyboardRouteOutcome {
@@ -51,16 +52,19 @@ internal class KeyboardRouteDelivery(
     context: Context,
     private val repository: CaptureRepository,
     private val audioClient: AudioCaptureClient = AudioCaptureClient(context),
-    private val transcriptionClient: RecordingTranscriptionClient = RecordingTranscriptionClient.get(context),
+    private val transcriptionClient: VocabularyTranscriptionClient = VocabularyTranscriptionClient.get(context),
 ) {
     private val appContext = context.applicationContext
 
     /** Null when nothing could be stored yet and another attempt may work. */
     suspend fun deliver(recordingID: String): KeyboardRouteOutcome? {
         if (!awaitRecording(recordingID)) return KeyboardRouteOutcome.NOT_SENT
-        val preset = audioClient.frozenPreset(recordingID) ?: return KeyboardRouteOutcome.NOT_SENT
-        val transcript = transcriptionClient.awaitCompleted(recordingID)?.preferredTranscript
-        if (transcript.isNullOrBlank()) return KeyboardRouteOutcome.NOT_SENT
+        val frozen = audioClient.frozenPreset(recordingID) ?: return KeyboardRouteOutcome.NOT_SENT
+        // A Route that keeps only the audio gets the recording without a transcript, as on iOS.
+        val transcription = transcriptionClient.awaitCompleted(recordingID) ?: return KeyboardRouteOutcome.NOT_SENT
+        val transcript = transcription.preferredTranscript.orEmpty()
+        if (transcript.isBlank() && !transcription.audioOnly) return KeyboardRouteOutcome.NOT_SENT
+        val preset = if (transcription.audioOnly) frozen.forAudioOnlyDelivery() else frozen
         val audioUri = if (preset.audioSaveMode == CaptureAudioSaveMode.OFF) null
         else exportRecordingForCapture(appContext, audioClient, recordingID) ?: return null
         val result = repository.submitRecording(

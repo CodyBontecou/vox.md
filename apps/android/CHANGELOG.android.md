@@ -23,6 +23,18 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
   (`play-console/listing/en-US/release-notes/en-US/default.txt`) of each tagged release
   (`android/v*`).
 
+## [3.0.12] - 2026-12-27
+
+### Added
+- Add names and terms to your Custom Vocabulary in Settings, and new transcripts will spell them the way you do.
+- Import and export your vocabulary words, so you can back up your list or bring in one you already have.
+- Turn off Transcribe Recordings for a Route to keep just the audio, with no transcript.
+- Choose a transcription model for each Route, or let it follow your app default.
+- Set the page size and image quality of your document scans, and choose whether their text is recognized.
+
+### Changed
+- Notes now wait for your scan to finish attaching before they send or save, even if you rotate your phone or leave Capture.
+
 ## [3.0.11] - 2026-12-26
 
 ### Added

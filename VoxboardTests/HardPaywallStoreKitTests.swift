@@ -21,7 +21,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
         addTeardownBlock { session.clearTransactions() }
         // Fail fast if app startup bound StoreKit to Sandbox before the fixture.
         // Matching live prices alone cannot prove this is a local test session.
-        switch try await AppTransaction.shared {
+        switch try await appTransactionRetryingThrottle() {
         case .verified(let transaction):
             _ = try XCTUnwrap(transaction.environment == .xcode ? transaction : nil,
                 "Run the StoreKit suite with the isolated VoxboardStoreKit test plan.")
@@ -29,6 +29,23 @@ final class HardPaywallStoreKitTests: XCTestCase {
             throw error
         }
         return session
+    }
+
+    /// Every test fetches `AppTransaction.shared` once, and StoreKit throttles
+    /// that fetch after many in one process ("AppTransaction throttled for error:
+    /// unknown", thrown as `unknown`). The throttle is time-based, so wait it out
+    /// instead of failing setup; the verification itself is unchanged.
+    private func appTransactionRetryingThrottle() async throws -> VerificationResult<AppTransaction> {
+        var attempt = 0
+        while true {
+            do {
+                return try await AppTransaction.shared
+            } catch {
+                attempt += 1
+                guard attempt < 6 else { throw error }
+                try await Task.sleep(for: .seconds(Double(attempt) * 3))
+            }
+        }
     }
 
     /// The CLI installs the local catalog/trust material for a fresh simulator
@@ -601,6 +618,148 @@ final class HardPaywallStoreKitTests: XCTestCase {
         XCTAssertFalse(tracker.hasUnlocked, "Preview must not buy anything")
         #else
         throw XCTSkip("Simulator-only preview")
+        #endif
+    }
+
+    // MARK: - Switch to Lifetime (#523)
+
+    /// StoreKit publishes a new entitlement asynchronously, and more slowly on
+    /// a busy CI runner: sync until the store reports `expected` (up to 15 s).
+    private func syncUntilEntitled(
+        _ store: StoreManager,
+        to expected: VoxboardPurchaseProduct,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) async throws {
+        for _ in 0..<150 {
+            await store.syncCurrentEntitlements()
+            if store.currentEntitlementProducts.contains(expected),
+               !expected.isSubscription || store.subscriptionWillAutoRenew != nil { return }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        XCTFail("\(expected.rawValue) never became an entitlement", file: file, line: line)
+    }
+
+    /// A real StoreKit session: a Yearly subscriber is offered Lifetime, and the
+    /// renewal state read from `RenewalInfo.willAutoRenew` drives the "Ends"
+    /// wording and the post-purchase cancel prompt.
+    func testYearlySubscriberSwitchesToLifetimeAndCancelPromptFollowsAutoRenew() async throws {
+        let session = try await makeSession()
+        let tracker = makeTracker()
+        let store = StoreManager(usageTracker: tracker)
+        await store.prepareForPurchases()
+        try await session.buyProduct(identifier: VoxboardPurchaseProduct.individualYearly.rawValue)
+        try await syncUntilEntitled(store, to: .individualYearly)
+        XCTAssertEqual(store.currentEntitlementProducts, [.individualYearly])
+        XCTAssertEqual(store.subscriptionWillAutoRenew, true)
+        XCTAssertEqual(SubscriptionDateKind(willAutoRenew: store.subscriptionWillAutoRenew), .renews)
+        XCTAssertEqual(VoxboardPurchaseProduct.lifetimeSwitchOffer(for: store.currentEntitlementProducts), .individual)
+        XCTAssertTrue(LifetimeCancelPrompt.shouldPrompt(hadSubscription: true, willAutoRenew: store.subscriptionWillAutoRenew))
+
+        let renewalBefore = store.subscriptionWillAutoRenew
+        await store.purchase(.individual, context: .settings)
+        XCTAssertNil(store.errorMessage)
+        XCTAssertTrue(store.currentEntitlementProducts.contains(.individual))
+        XCTAssertTrue(tracker.hasUnlocked)
+        XCTAssertTrue(LifetimeCancelPrompt.shouldPrompt(hadSubscription: true, willAutoRenew: renewalBefore))
+        // A Lifetime owner is not offered another switch.
+        XCTAssertNil(VoxboardPurchaseProduct.lifetimeSwitchOffer(for: store.currentEntitlementProducts))
+    }
+
+    func testAutoRenewOffShowsEndsAndSkipsTheCancelPromptForTrialAndPaid() async throws {
+        let session = try await makeSession()
+        let tracker = makeTracker()
+        let store = StoreManager(usageTracker: tracker)
+        await store.prepareForPurchases()
+        // Trial (the catalog's Yearly has a 7-day trial) and a paid-period
+        // product (Weekly) both report the turned-off renewal.
+        for product in [VoxboardPurchaseProduct.individualYearly, .individualWeekly] {
+            session.clearTransactions()
+            try await session.buyProduct(identifier: product.rawValue)
+            for transaction in session.allTransactions() {
+                try session.disableAutoRenewForTransaction(identifier: transaction.identifier)
+            }
+            var renews: Bool? = true
+            for _ in 0..<50 {
+                await store.syncCurrentEntitlements()
+                renews = store.subscriptionWillAutoRenew
+                if renews == false { break }
+                try await Task.sleep(for: .milliseconds(100))
+            }
+            XCTAssertEqual(renews, false, "\(product.rawValue) should report auto-renew off")
+            XCTAssertEqual(SubscriptionDateKind(willAutoRenew: renews), .ends)
+            XCTAssertFalse(LifetimeCancelPrompt.shouldPrompt(hadSubscription: true, willAutoRenew: renews))
+            XCTAssertEqual(VoxboardPurchaseProduct.lifetimeSwitchOffer(for: store.currentEntitlementProducts), .individual)
+        }
+    }
+
+    func testFamilySubscriberCanBuyFamilyLifetime() async throws {
+        let session = try await makeSession()
+        let tracker = makeTracker()
+        let store = StoreManager(usageTracker: tracker)
+        await store.prepareForPurchases()
+        try await session.buyProduct(identifier: VoxboardPurchaseProduct.familyYearly.rawValue)
+        try await syncUntilEntitled(store, to: .familyYearly)
+        XCTAssertEqual(VoxboardPurchaseProduct.lifetimeSwitchOffer(for: store.currentEntitlementProducts), .family)
+        await store.purchase(.family, context: .settings)
+        XCTAssertNil(store.errorMessage)
+        XCTAssertTrue(store.currentEntitlementProducts.contains(.family))
+        XCTAssertNil(VoxboardPurchaseProduct.lifetimeSwitchOffer(for: store.currentEntitlementProducts))
+    }
+
+    /// Holds the real Settings screen on screen for the argent test
+    /// `ios-storekit-switch-to-lifetime`, with an active Yearly subscription in
+    /// a local StoreKit session. Without `TEST_RUNNER_VOX_SWITCH_LIFETIME_HOLD`
+    /// it only checks that the offer exists and returns at once.
+    func testSwitchToLifetimeSettingsOnScreen() async throws {
+        #if targetEnvironment(simulator)
+        let hold = ProcessInfo.processInfo.environment["VOX_SWITCH_LIFETIME_HOLD"].flatMap(Double.init) ?? 0
+        // Simulators outside Xcode have no account, so mark the legacy
+        // classification done for this preview only, then restore it.
+        let sharedDefaults = AppConstants.sharedDefaults ?? .standard
+        let migrationKey = "v3_verifiedLegacyPaidAccessMigrationDone"
+        let previousMigration = sharedDefaults.object(forKey: migrationKey)
+        sharedDefaults.set(true, forKey: migrationKey)
+        defer {
+            if let previousMigration { sharedDefaults.set(previousMigration, forKey: migrationKey) }
+            else { sharedDefaults.removeObject(forKey: migrationKey) }
+        }
+        let session = try await makeSession()
+        defer { withExtendedLifetime(session) {} }
+        let tracker = makeTracker()
+        let store = StoreManager(usageTracker: tracker)
+        await store.prepareForPurchases()
+        try await session.buyProduct(identifier: VoxboardPurchaseProduct.individualYearly.rawValue)
+        try await syncUntilEntitled(store, to: .individualYearly)
+        XCTAssertEqual(VoxboardPurchaseProduct.lifetimeSwitchOffer(for: store.currentEntitlementProducts), .individual)
+        XCTAssertNotNil(store.displayPrice(for: .individual))
+        guard hold > 0 else { return }
+
+        let transcripts = TranscriptStore()
+        let viewModel = QuickCaptureViewModel(requestProcessor: CapturePresetRequestProcessor())
+        let recorder = PersistentRecorder(
+            transcriptStore: transcripts,
+            usageTracker: tracker,
+            transcriptionService: AppTranscriptionServices.shared,
+            captureDraftEventHandler: { _ in false }
+        )
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "HardPaywallStoreKitTests.settings.\(UUID().uuidString)"))
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: scene)
+        window.frame = scene.coordinateSpace.bounds
+        window.overrideUserInterfaceStyle = .light
+        window.rootViewController = UIHostingController(rootView: NavigationStack {
+            MetaSettingsView(persistentRecorder: recorder, captureToolbarPreferences: CaptureToolbarPreferences(defaults: defaults))
+        }
+        .environment(tracker).environment(store).environment(ModelManager()).environment(transcripts)
+        .environment(viewModel))
+        window.windowLevel = .normal + 1
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        print("[SwitchLifetime] READY")
+        try await Task.sleep(for: .seconds(hold))
+        // The argent test taps the row: the purchase went through the real session.
+        XCTAssertTrue(store.currentEntitlementProducts.contains(.individual), "Switch to Lifetime did not buy Lifetime")
         #endif
     }
 
