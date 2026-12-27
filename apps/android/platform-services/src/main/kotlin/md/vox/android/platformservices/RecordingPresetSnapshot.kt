@@ -36,7 +36,6 @@ import md.vox.android.capturedomain.CaptureDestination
 import md.vox.android.capturedomain.CaptureURLDeliverySettings
 import md.vox.android.capturedomain.normalizedTranscriptProperty
 import md.vox.android.capturedomain.CapturePresetExportSettings
-import md.vox.android.capturedomain.CapturePresetLimits
 import md.vox.android.capturedomain.CapturePresetLocationPolicy
 import md.vox.android.capturedomain.CaptureProcessingMode
 import md.vox.android.capturedomain.CaptureProcessingScope
@@ -150,10 +149,10 @@ object RecordingPresetSnapshotCodec {
         val location = root.objectValue("locationPolicy")
         val metadata = root.array("metadataFields")
         val export = root["exportSettings"] as? JsonObject
-        require(metadata.size <= CapturePresetLimits.METADATA_FIELDS)
+        require(metadata.size <= 16)
         CapturePreset(
             id = root.string("id").also { require(UUID_PATTERN.matches(it)) },
-            name = root.string("name").also { require(it.length in 1..CapturePresetLimits.NAME_LENGTH) },
+            name = root.string("name").also { require(it.length in 1..64) },
             destination = (root["captureDestination"] as? JsonObject)?.let {
                 CaptureDestination(it.string("id").also { id -> require(UUID_PATTERN.matches(id)) }, it.string("name"),
                     it.string("tree").also { uri -> require(uri.startsWith("content://") && uri.length <= 2_048) })
@@ -173,8 +172,8 @@ object RecordingPresetSnapshotCodec {
             metadataFields = metadata.map { element ->
                 (element as? JsonObject ?: error("metadataField")).let { field ->
                     CaptureMetadataField(
-                        field.string("name").also { require(CapturePresetLimits.isMetadataName(it)) },
-                        field.string("value").also { require(it.length <= CapturePresetLimits.METADATA_VALUE_LENGTH) },
+                        field.string("name").also { require(METADATA_NAME.matches(it)) },
+                        field.string("value").also { require(it.length <= 512) },
                     )
                 }
             },
@@ -200,8 +199,8 @@ object RecordingPresetSnapshotCodec {
             processingEnabled = root.boolean("processingEnabled"),
             processingMode = enumValue(root, "processingMode"),
             processingScope = enumValue(root, "processingScope"),
-            customProcessingInstruction = root.string("customProcessingInstruction").also { require(it.length <= CapturePresetLimits.INSTRUCTION_LENGTH) },
-            capturePrompt = root.string("capturePrompt").also { require(it.length <= CapturePresetLimits.CAPTURE_PROMPT_LENGTH) },
+            customProcessingInstruction = root.string("customProcessingInstruction").also { require(it.length <= 4_096) },
+            capturePrompt = root.string("capturePrompt").also { require(it.length <= 4_096) },
             generateImageAltText = root.boolean("generateImageAltText"),
             locationPolicy = CapturePresetLocationPolicy(
                 isEnabled = location.boolean("isEnabled"),

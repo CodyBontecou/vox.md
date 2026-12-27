@@ -189,7 +189,6 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.RESULT_
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.RESULT_FORMAT_PDF
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.SCANNER_MODE_FULL
 import md.vox.android.capturedomain.CaptureRouteOverride
-import md.vox.android.capturedomain.CapturePresetLimits
 import md.vox.android.capturedomain.CapturePresetPaths
 import md.vox.android.capturedomain.CaptureURLDeliverySettings
 import md.vox.android.capturedomain.normalizedTranscriptProperty
@@ -1131,7 +1130,7 @@ internal fun CapturePresetEditorScreen(
         (draft.noteTargetKind != CaptureNoteTargetKind.EXISTING_NOTE || CapturePresetPaths.existingNote(draft.existingNotePath) != null)
     val attachmentsFolderIsValid = CapturePresetPaths.folder(draft.attachmentsFolder, allowEmpty = true) != null
     val headingIsValid = draft.placement != CapturePlacementKind.BENEATH_HEADING || draft.headingTitle.trim().isNotEmpty()
-    val processingIsValid = draft.capturePrompt.length <= CapturePresetLimits.CAPTURE_PROMPT_LENGTH && (!draft.processingEnabled ||
+    val processingIsValid = draft.capturePrompt.length <= 512 && (!draft.processingEnabled ||
         draft.processingMode != CaptureProcessingMode.CUSTOM ||
         draft.customInstruction.trim().isNotEmpty())
     val configuredExportEnabled = draft.exportSettings.usesCustomExportSettings && draft.exportSettings.exportEnabled
@@ -1618,7 +1617,7 @@ internal fun CapturePresetIdentityEditor(
         PresetBlock {
             OutlinedTextField(
                 value = name,
-                onValueChange = { setName(it.take(CapturePresetLimits.NAME_LENGTH)) },
+                onValueChange = { setName(it.take(80)) },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(voxString("Name")) },
                 singleLine = true,
@@ -1882,7 +1881,7 @@ internal fun CapturePresetDestinationEditor(
             } else {
                 OutlinedTextField(
                     value = logicalFolder,
-                    onValueChange = { setLogicalFolder(it.take(512)) },
+                    onValueChange = { setLogicalFolder(it.take(256)) },
                     isError = CapturePresetPaths.folder(logicalFolder) == null,
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(voxString("Folder")) },
@@ -2008,7 +2007,7 @@ internal fun CapturePresetDestinationEditor(
         PresetBlock {
             OutlinedTextField(
                 value = attachmentsFolder,
-                onValueChange = { setAttachmentsFolder(it.take(512)) },
+                onValueChange = { setAttachmentsFolder(it.take(256)) },
                 isError = CapturePresetPaths.folder(attachmentsFolder, allowEmpty = true) == null,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(voxString("Attachments folder")) },
@@ -2823,13 +2822,13 @@ internal fun PresetChoiceRow(
 
 internal fun parseMetadataFields(value: String): List<CaptureMetadataField>? {
     val lines = value.lines().map(String::trim).filter(String::isNotEmpty)
-    if (lines.size > CapturePresetLimits.METADATA_FIELDS) return null
+    if (lines.size > 16) return null
     val fields = lines.map { line ->
         val split = line.indexOf('=').takeIf { it > 0 } ?: line.indexOf(':')
         if (split !in 1 until line.length) return null
         val name = line.substring(0, split).trim()
         val fieldValue = line.substring(split + 1)
-        if (!CapturePresetLimits.isMetadataName(name) || fieldValue.length > CapturePresetLimits.METADATA_VALUE_LENGTH) return null
+        if (!name.matches(Regex("^[A-Za-z0-9_-]{1,64}$")) || fieldValue.length > 512) return null
         CaptureMetadataField(name, fieldValue)
     }
     return fields.takeIf { items -> items.map { it.name.lowercase() }.distinct().size == items.size }

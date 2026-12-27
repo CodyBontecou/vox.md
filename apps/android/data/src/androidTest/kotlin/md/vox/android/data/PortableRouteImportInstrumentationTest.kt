@@ -10,10 +10,10 @@ import kotlinx.coroutines.runBlocking
 import md.vox.android.capturedomain.CaptureDestination
 import md.vox.android.capturedomain.CaptureMetadataField
 import md.vox.android.capturedomain.CapturePreset
-import md.vox.android.capturedomain.DEFAULT_CAPTURE_PRESET_ID
 import md.vox.android.corebridge.unwiredCoreBridge
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -50,8 +50,8 @@ class PortableRouteImportInstrumentationTest {
 
         val large = localDefault.copy(
             id = "a-custom-route",
-            name = "n".repeat(PortableRouteCodec.MAXIMUM_NAME_LENGTH),
-            metadataFields = (1..PortableRouteCodec.MAXIMUM_FRONTMATTER_ENTRIES).map { CaptureMetadataField("due date $it", "v") },
+            name = "n".repeat(StoredPresetLimits.NAME),
+            metadataFields = (1..StoredPresetLimits.METADATA_FIELDS).map { CaptureMetadataField("due-date-$it", "v") },
             capturePrompt = "p".repeat(PortableRouteCodec.MAXIMUM_PROMPT_LENGTH),
         )
         val first = plan(PortableRoute.from(large), afterDefault, mapped = null).preset
@@ -71,5 +71,36 @@ class PortableRouteImportInstrumentationTest {
         assertEquals(stored.size, final.size)
         assertEquals("Renamed", final.single { it.id == first.id }.name)
         assertEquals(destination, final.single { it.id == first.id }.destination)
+    }
+
+    /** Every Route the sheet offers is one the store takes, and the limits are not stricter than it. */
+    @Test
+    fun theSheetAndTheStoreAgreeOnWhatCanBeStored() = runBlocking {
+        val repository = AndroidCaptureRepository(context, unwiredCoreBridge(), clock = { 123L })
+        for ((label, route) in PortableRouteBoundaries.accepted) {
+            val preset = plan(route, repository.capturePresets().presets, mapped = null).preset
+            repository.saveCapturePreset(preset)
+            assertEquals(label, preset.name, repository.capturePresets().presets.single { it.id == preset.id }.name)
+            repository.deleteCapturePreset(preset.id)
+        }
+        for ((label, route) in PortableRouteBoundaries.refused) {
+            // The mapping itself refuses some of these; the rest must be refused by the store.
+            val preset = runCatching { route.makePreset(UUID.randomUUID().toString()) }.getOrNull() ?: continue
+            assertTrue(label, runCatching { repository.saveCapturePreset(preset) }.isFailure)
+        }
+
+        // The Route count limit.
+        while (true) {
+            val presets = repository.capturePresets().presets
+            val added = runCatching { plan(PortableRouteBoundaries.accepted.getValue("name of 64"), presets, mapped = null).preset }
+            if (presets.size < StoredPresetLimits.PRESETS) {
+                repository.saveCapturePreset(added.getOrThrow())
+            } else {
+                assertEquals(PortableRouteImportError.TooManyRoutes, added.exceptionOrNull())
+                val extra = presets.last().copy(id = UUID.randomUUID().toString())
+                assertTrue(runCatching { repository.saveCapturePreset(extra) }.isFailure)
+                break
+            }
+        }
     }
 }

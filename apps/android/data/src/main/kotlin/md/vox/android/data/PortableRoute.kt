@@ -28,7 +28,6 @@ import md.vox.android.capturedomain.CapturePresetPaths
 import md.vox.android.capturedomain.CaptureProcessingMode
 import md.vox.android.capturedomain.CaptureProcessingScope
 import md.vox.android.capturedomain.CaptureRollingPeriod
-import md.vox.android.capturedomain.isBuiltIn
 import md.vox.android.capturedomain.resolvingEntryTemplate
 
 /**
@@ -622,52 +621,6 @@ object PortableRouteLink {
     }
 
     private fun parse(url: String): URI? = runCatching { URI(url) }.getOrNull()
-}
-
-/**
- * The local preset an earlier import of [route] became, or the sender's own preset when they open
- * their own link. Never a built-in one: every install has the same Default Route ID, so matching it
- * would replace the receiver's own Default with a stranger's settings (iOS `!isBuiltIn`).
- */
-fun existingPresetFor(route: PortableRoute, presets: List<CapturePreset>, mappedPresetID: String?): CapturePreset? {
-    val replaceable = presets.filterNot(CapturePreset::isBuiltIn)
-    return mappedPresetID?.let { id -> replaceable.firstOrNull { it.id == id } }
-        ?: replaceable.firstOrNull { it.id == route.originID }
-}
-
-/** What confirming a Route link saves: [preset], in place of [existing] or as a new Route. */
-class PortableRouteImportPlan internal constructor(val preset: CapturePreset, val existing: CapturePreset?)
-
-sealed class PortableRouteImportError : Exception() {
-    /** The Route is valid on iOS but has settings the Android preset store can't keep. */
-    data object Unsupported : PortableRouteImportError()
-    /** The store already holds as many Routes as it can. */
-    data object TooManyRoutes : PortableRouteImportError()
-}
-
-/**
- * Plans the import of [route] before anything is offered: the planned preset has passed the preset
- * store's own validation, so Add Route or Replace Route can't be refused afterwards. A Route
- * without a name (icon-only on iOS) becomes [untitledName].
- */
-fun planPortableRouteImport(
-    route: PortableRoute,
-    presets: List<CapturePreset>,
-    mappedPresetID: String?,
-    newPresetID: String,
-    untitledName: String,
-): PortableRouteImportPlan {
-    val existing = existingPresetFor(route, presets, mappedPresetID)
-    if (existing == null && presets.size >= MAX_CAPTURE_PRESETS) throw PortableRouteImportError.TooManyRoutes
-    val preset = try {
-        val imported = if (existing != null) route.applyTo(existing) else route.makePreset(newPresetID)
-        normalizeCapturePreset(if (imported.name.isBlank()) imported.copy(name = untitledName) else imported)
-    } catch (_: PortableRouteError) {
-        throw PortableRouteImportError.Unsupported
-    } catch (_: IllegalArgumentException) {
-        throw PortableRouteImportError.Unsupported
-    }
-    return PortableRouteImportPlan(preset, existing)
 }
 
 /** Conversion between the portable form and Android's Capture Preset. */

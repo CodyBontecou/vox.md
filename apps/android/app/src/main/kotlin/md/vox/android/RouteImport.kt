@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -111,7 +112,7 @@ internal object RouteLinks {
     }
 }
 
-/** [preset] is what confirming saves; it already passed the preset store's validation. */
+/** [preset] is what confirming saves; the plan checked that the preset store accepts it. */
 private data class RouteImportRequest(val route: PortableRoute, val preset: CapturePreset, val existing: CapturePreset?)
 
 /**
@@ -124,10 +125,12 @@ internal fun RouteImportHost(model: CaptureViewModel, ready: Boolean, linkToken:
     val store = remember(context) { PortableRouteImportStore(context) }
     val untitledName = voxString("Untitled Route")
     var request by remember { mutableStateOf<RouteImportRequest?>(null) }
+    var error by remember { mutableStateOf<VoxUiText?>(null) }
     // Also keyed on the open sheet: a link that arrives while one is up is shown when it closes.
     LaunchedEffect(linkToken, ready, request == null) {
         if (!ready || request != null) return@LaunchedEffect
         val payload = store.takePendingPayload() ?: return@LaunchedEffect
+        error = null
         val failure = runCatching {
             val route = PortableRouteCodec.decode(payload)
             val presets = model.state.value.presetCollection?.presets.orEmpty()
@@ -140,15 +143,24 @@ internal fun RouteImportHost(model: CaptureViewModel, ready: Boolean, linkToken:
             )
             request = RouteImportRequest(route, plan.preset, plan.existing)
         }.exceptionOrNull() ?: return@LaunchedEffect
-        model.presentNotice(
-            when (failure) {
-                PortableRouteError.Malformed -> voxUiText("This Route link is damaged or incomplete.")
-                is PortableRouteError.UnsupportedVersion ->
-                    voxUiText("This Route link was made by a newer version of Vox.md. Update Vox.md and open it again.")
-                PortableRouteImportError.TooManyRoutes ->
-                    voxUiText("Vox.md can't keep any more Routes. Delete one, then open the link again.")
-                else -> voxUiText("This Route link contains settings Vox.md can't import.")
-            },
+        error = when (failure) {
+            PortableRouteError.Malformed -> voxUiText("This Route link is damaged or incomplete.")
+            is PortableRouteError.UnsupportedVersion ->
+                voxUiText("This Route link was made by a newer version of Vox.md. Update Vox.md and open it again.")
+            PortableRouteImportError.TooManyRoutes ->
+                voxUiText("Vox.md can't keep any more Routes. Delete one, then open the link again.")
+            PortableRouteImportError.Unsupported ->
+                voxUiText("Vox.md for Android can't store this Route. Its name, properties, note path or prompt is too long or uses characters Android doesn't support.")
+            else -> voxUiText("This Route link contains settings Vox.md can't import.")
+        }
+    }
+    // A dialog like iOS: a snackbar here is pushed off screen while the capture keyboard is open.
+    error?.let { message ->
+        AlertDialog(
+            onDismissRequest = { error = null },
+            title = { Text(voxString("Route Link Can't Be Opened")) },
+            text = { Text(message.localized()) },
+            confirmButton = { TextButton(onClick = { error = null }) { Text(voxString("OK")) } },
         )
     }
     request?.let { current ->

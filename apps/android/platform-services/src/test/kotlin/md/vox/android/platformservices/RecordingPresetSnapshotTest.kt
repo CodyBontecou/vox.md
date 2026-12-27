@@ -11,7 +11,6 @@ import md.vox.android.capturedomain.CaptureLocationStructuredField
 import md.vox.android.capturedomain.CaptureLocationUnavailableBehavior
 import md.vox.android.capturedomain.CapturePreset
 import md.vox.android.capturedomain.CapturePresetExportSettings
-import md.vox.android.capturedomain.CapturePresetLimits
 import md.vox.android.capturedomain.CapturePresetLocationPolicy
 import md.vox.android.capturedomain.CaptureLocationLabelLookupClass
 import md.vox.android.capturedomain.CURRENT_LOCATION_LABEL_CONSENT_VERSION
@@ -177,21 +176,5 @@ class RecordingPresetSnapshotTest {
         assertEquals(false, RecordingPresetSnapshotCodec.decode(encoded)?.transcriptionEnabled)
         val legacy = encoded.replace(""","transcriptionEnabled":false""", "")
         assertEquals(true, RecordingPresetSnapshotCodec.decode(legacy)?.transcriptionEnabled)
-    }
-
-    /** A Route imported from a link at iOS's limits can still be recorded with. */
-    @Test fun aRouteAtTheStoreLimitsRoundTrips() {
-        val preset = CapturePreset(
-            id = "11111111-1111-4111-8111-111111111111",
-            name = "n".repeat(CapturePresetLimits.NAME_LENGTH),
-            symbol = "mic",
-            revision = 1,
-            logicalFolder = "Meetings",
-            noteNameTemplate = "{date}.md",
-            metadataFields = List(CapturePresetLimits.METADATA_FIELDS) { CaptureMetadataField("due date $it", "v".repeat(1_000)) },
-            customProcessingInstruction = "i".repeat(CapturePresetLimits.INSTRUCTION_LENGTH),
-            capturePrompt = "p".repeat(CapturePresetLimits.CAPTURE_PROMPT_LENGTH),
-        )
-        assertEquals(preset, RecordingPresetSnapshotCodec.decode(RecordingPresetSnapshotCodec.encode(preset)))
     }
 }

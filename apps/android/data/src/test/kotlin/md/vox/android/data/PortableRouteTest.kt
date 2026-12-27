@@ -20,7 +20,6 @@ import md.vox.android.capturedomain.CapturePresetLocationPolicy
 import md.vox.android.capturedomain.CaptureProcessingMode
 import md.vox.android.capturedomain.CaptureRollingPeriod
 import md.vox.android.capturedomain.CaptureURLDeliverySettings
-import md.vox.android.capturedomain.DEFAULT_CAPTURE_PRESET_ID
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -378,35 +377,8 @@ class PortableRouteTest {
     }
 
     @Test
-    fun routesAtTheIOSLimitsCanBeStored() {
-        val base = PortableRoute.from(standup(), listOf(template))
-        val cases = mapOf(
-            "name" to base.copy(route = base.route.copy(name = "n".repeat(PortableRouteCodec.MAXIMUM_NAME_LENGTH))),
-            "frontmatter count" to base.copy(
-                route = base.route.copy(staticFrontmatter = (1..PortableRouteCodec.MAXIMUM_FRONTMATTER_ENTRIES).associate { "key-$it" to "v" }),
-            ),
-            "frontmatter text" to base.copy(
-                route = base.route.copy(
-                    staticFrontmatter = mapOf(
-                        "k".repeat(PortableRouteCodec.MAXIMUM_FRONTMATTER_KEY_LENGTH) to "v".repeat(PortableRouteCodec.MAXIMUM_FRONTMATTER_VALUE_LENGTH),
-                    ),
-                ),
-            ),
-            "frontmatter keys iOS allows" to base.copy(route = base.route.copy(staticFrontmatter = mapOf("due date" to "x", "título" to "y", "@who" to "z"))),
-            "emoji frontmatter value" to base.copy(
-                route = base.route.copy(staticFrontmatter = mapOf("mood" to "\uD83D\uDE00".repeat(PortableRouteCodec.MAXIMUM_FRONTMATTER_VALUE_LENGTH))),
-            ),
-            "instruction" to base.copy(route = base.route.copy(customPostProcessingInstruction = "i".repeat(PortableRouteCodec.MAXIMUM_INSTRUCTION_LENGTH))),
-            "emoji prompt" to base.copy(route = base.route.copy(capturePrompt = "\uD83D\uDE00".repeat(PortableRouteCodec.MAXIMUM_PROMPT_LENGTH))),
-            "audio file name" to base.copy(route = base.route.copy(audioFilenameTemplate = "a".repeat(PortableRouteCodec.MAXIMUM_PATH_LENGTH))),
-            "entry formatting" to base.copy(destination = base.destination!!.copy(entryPrefix = "p".repeat(PortableRouteCodec.MAXIMUM_ENTRY_FORMATTING_LENGTH))),
-            "heading" to base.copy(
-                destination = base.destination!!.copy(
-                    placement = PortablePlacement.BeneathHeading("h".repeat(PortableRouteCodec.MAXIMUM_NAME_LENGTH), 6, "create", "top"),
-                ),
-            ),
-        )
-        for ((label, route) in cases) {
+    fun routesAtTheStoreLimitsAreOfferedWhole() {
+        for ((label, route) in PortableRouteBoundaries.accepted) {
             val link = received(route)
             val preset = runCatching { plan(link, emptyList()).preset }.getOrElse { throw AssertionError(label, it) }
             // Nothing is shortened on the way in.
@@ -416,25 +388,12 @@ class PortableRouteTest {
             assertEquals(label, link.route.customPostProcessingInstruction, preset.customProcessingInstruction)
             assertEquals(label, link.route.audioFilenameTemplate, preset.audioFilenameTemplate)
             assertEquals(label, link.destination!!.entryPrefix, preset.entryPrefix)
-            // What the store would do with it is what the plan already did.
-            assertEquals(label, preset, normalizeCapturePreset(preset))
         }
     }
 
     @Test
-    fun routesAndroidCannotStoreAreRefusedBeforeTheSheet() {
-        val base = PortableRoute.from(standup(), listOf(template))
-        fun target(target: PortableNoteTarget) = base.copy(destination = base.destination!!.copy(noteTarget = target))
-        val cases = mapOf(
-            "file name over 128" to target(PortableNoteTarget.NewNote("n".repeat(126) + ".md")),
-            "existing note that is not Markdown" to target(PortableNoteTarget.ExistingNote("Journal/Inbox.txt")),
-            "folder deeper than 31" to target(PortableNoteTarget.NewNote("a/".repeat(32) + "n.md")),
-            "blank heading" to base.copy(destination = base.destination!!.copy(placement = PortablePlacement.BeneathHeading(" ", 2, "fail", "top"))),
-            "keys that differ only in case" to base.copy(route = base.route.copy(staticFrontmatter = mapOf("Type" to "a", "type" to "b"))),
-            "key with a separator" to base.copy(route = base.route.copy(staticFrontmatter = mapOf("a=b" to "c"))),
-            "transcript property with a space" to base.copy(route = base.route.copy(transcriptPropertyName = "my transcript")),
-        )
-        for ((label, route) in cases) {
+    fun routesTheStoreCannotKeepAreValidLinksRefusedBeforeTheSheet() {
+        for ((label, route) in PortableRouteBoundaries.refused) {
             val link = received(route)
             try {
                 plan(link, emptyList())
@@ -443,12 +402,11 @@ class PortableRouteTest {
                 assertEquals(label, PortableRouteImportError.Unsupported, error)
             }
         }
-        assertEquals("n".repeat(125) + ".md", plan(received(target(PortableNoteTarget.NewNote("n".repeat(125) + ".md"))), emptyList()).preset.noteNameTemplate)
     }
 
     @Test
     fun aFullRouteListRefusesNewRoutesButStillReplaces() {
-        val full = List(MAX_CAPTURE_PRESETS) { standup().copy(id = "00000000-0000-4000-8000-%012d".format(it), destination = null, urlDelivery = CaptureURLDeliverySettings(), entryTemplateID = null) }
+        val full = List(StoredPresetLimits.PRESETS) { standup().copy(id = "00000000-0000-4000-8000-%012d".format(it), destination = null, urlDelivery = CaptureURLDeliverySettings(), entryTemplateID = null) }
         val link = received(PortableRoute.from(standup()))
         try {
             plan(link, full)
