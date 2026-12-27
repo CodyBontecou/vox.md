@@ -38,7 +38,10 @@ final class WatchRecordingPipeline {
     /// with two counted attempts (what a stuck install from before #659 has).
     /// Runs before the first `resume()`, so the launch recovery handles it.
     private func debugSeedInterruptedTranscription() {
-        guard !inbox.load().contains(where: { $0.originalFilename == "vox-debug-interrupted.m4a" }) else { return }
+        // Start every run from the stuck state, not from an earlier run's.
+        for old in inbox.load() where old.originalFilename == "vox-debug-interrupted.m4a" && !old.phase.isTerminal {
+            _ = inbox.discard(id: old.id)
+        }
         let id = UUID().uuidString
         let audio = FileManager.default.temporaryDirectory
             .appendingPathComponent("vox-debug-interrupted.m4a")

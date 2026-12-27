@@ -9,8 +9,10 @@
 #
 # Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
 #   `-VoxDebugSeedInterruptedWatchTranscription` and `-VoxDebugOpenWatchQueue`
-#   are DEBUG-only launch arguments; the first launch also wipes app data.
-# Side effects: wipes the app's data on the first launch and leaves one failed
+#   are DEBUG-only launch arguments; each run replaces any earlier seeded recording.
+#   Microphone access is granted by the first step; if a fresh install still
+#   shows the system alert, tap Allow once (as the other iOS tests here note).
+# Side effects: leaves one failed
 #   sample Watch recording in its inbox. Uninstall the app to reset.
 version: 2
 requires:
@@ -28,7 +30,6 @@ steps:
         app: bontecou.Voxboard
         args:
           - --disable-release-notes
-          - -VoxScreenshotReset
           - -VoxScreenshotUnlocked
           - -VoxAdaptiveNoAutofocus
           - -VoxDebugSeedInterruptedWatchTranscription
@@ -45,11 +46,12 @@ steps:
       selector:
         text: Discard
       timeoutMs: 5000
-  - tool: assert
+  - tool: await-ui-element
     args:
       condition: visible
       selector:
         text: Transcription was interrupted before it finished. The recording is kept; retry or delete it.
+      timeoutMs: 5000
   - echo: Relaunch without the seed; expect it to stay failed, not retried
   - launch:
       native: bontecou.Voxboard
@@ -66,8 +68,9 @@ steps:
       selector:
         text: Retry
       timeoutMs: 30000
-  - tool: assert
+  - tool: await-ui-element
     args:
       condition: visible
       selector:
         text: Transcription was interrupted before it finished. The recording is kept; retry or delete it.
+      timeoutMs: 5000
