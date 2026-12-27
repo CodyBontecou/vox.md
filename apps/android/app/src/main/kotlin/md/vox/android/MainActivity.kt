@@ -244,6 +244,7 @@ import md.vox.android.capturedomain.CaptureLocationLabelOutcome
 import md.vox.android.capturedomain.CaptureLocationSnapshot
 import md.vox.android.capturedomain.CURRENT_LOCATION_LABEL_CONSENT_VERSION
 import md.vox.android.capturedomain.CaptureAudioSaveMode
+import md.vox.android.capturedomain.forAudioOnlyDelivery
 import md.vox.android.capturedomain.CaptureAudioEmbedPlacement
 import md.vox.android.capturedomain.CaptureExportFileFormat
 import md.vox.android.capturedomain.CaptureExportFileMode
@@ -275,7 +276,7 @@ import md.vox.android.platformservices.RecordingJobPolicyStore
 import md.vox.android.platformservices.RecordingProcessingPolicy
 import md.vox.android.platformservices.RecordingStatus
 import md.vox.android.platformservices.RecordingStatusRegistry
-import md.vox.android.platformservices.RecordingTranscriptionClient
+import md.vox.android.platformservices.VocabularyTranscriptionClient
 import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.RecordingTranscriptionState
 import md.vox.android.platformservices.SpeechModelManager
@@ -321,11 +322,11 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             AppMilestones.applyDebugIntent(this, intent)
             applyChangelogDebugOverrides(intent)
-            acceptRouteLink(intent)
             // Captures a process death interrupted resume on this launch, not after the
             // regular drain's retry backoff.
             CaptureDrainWorker.scheduleOnLaunch(this)
         }
+        if (RouteLinks.shouldAcceptOnCreate(intent?.flags, isRestored = savedInstanceState != null)) acceptRouteLink(intent)
         val restoredRequestHandled = savedInstanceState?.getBoolean(EXTERNAL_REQUEST_HANDLED_KEY, true)
         if (ExternalCaptureRequestParser.shouldParseOnCreate(intent?.flags, restoredRequestHandled)) {
             externalCaptureRequest = ExternalCaptureRequestParser.parse(intent)
@@ -399,6 +400,8 @@ internal enum class Destination(val route: String) {
     Settings("settings"),
     Presets("presets"),
     CaptureBar("capture-bar"),
+    Vocabulary("vocabulary"),
+    Scanner("scanner"),
     Stats("stats"),
     Models("models"),
     RecordingQueue("recording-queue"),
@@ -437,7 +440,7 @@ internal fun VoxApp(
     val recordingClient = remember(context) { AudioCaptureClient(context) }
     val recordingStatus by RecordingStatusRegistry.status.collectAsStateWithLifecycle()
     val liveSpeechState by LiveSpeechRegistry.state.collectAsStateWithLifecycle()
-    val transcriptionClient = remember(context) { RecordingTranscriptionClient.get(context) }
+    val transcriptionClient = remember(context) { VocabularyTranscriptionClient.get(context) }
     val transcriptionStates by transcriptionClient.states.collectAsStateWithLifecycle()
     val recordingPolicyStore = remember(context) { RecordingJobPolicyStore.get(context) }
     val configuredTranscriptExporter = remember(context) { AndroidConfiguredTranscriptExporter(context) }
@@ -526,7 +529,12 @@ internal fun VoxApp(
             processingPolicy,
             appIsIdle = processingPolicy == RecordingProcessingPolicy.WHEN_IDLE && !RecordingStatusRegistry.status.value.isActive,
         )
-        if (canStartForPolicy && shouldStartAutomaticTranscription(recordingStatus, phase, modelManagerState.selectedReadyModel != null)) {
+        if (canStartForPolicy && shouldStartAutomaticTranscription(
+                recordingStatus,
+                phase,
+                modelManagerState.selectedReadyModel != null,
+                transcribes = recordingClient.frozenPreset(sessionID)?.transcriptionEnabled != false,
+            )) {
             transcriptionClient.process(sessionID)
         }
     }
@@ -553,6 +561,7 @@ internal fun VoxApp(
         val now = System.currentTimeMillis()
         transcriptionStates.values.forEach { transcription ->
             val frozenPreset = recordingClient.frozenPreset(transcription.sessionID)
+                ?.let { if (transcription.audioOnly) it.forAudioOnlyDelivery() else it }
             val exportSettings = frozenPreset?.exportSettings
             val configuredExportIsReady = transcription.phase == RecordingTranscriptionPhase.COMPLETED &&
                 exportSettings?.usesCustomExportSettings == true && exportSettings.exportEnabled
@@ -765,7 +774,7 @@ internal fun VoxNavigation(
     recordingStatus: RecordingStatus,
     liveSpeechState: LiveSpeechState,
     recordingClient: AudioCaptureClient,
-    transcriptionClient: RecordingTranscriptionClient,
+    transcriptionClient: VocabularyTranscriptionClient,
     transcriptionStates: Map<String, RecordingTranscriptionState>,
     startRecording: () -> Unit,
     billingManager: PlayBillingManager,
@@ -934,6 +943,11 @@ internal fun VoxNavigation(
                     routePresets = latestState.presetCollection?.presets?.filter { it.isEnabled }.orEmpty(),
                     onSelectPreset = model::selectPreset,
                     addDraftAttachment = model::addDraftAttachment,
+                    importDocumentScan = { pages ->
+                        val app = context.applicationContext
+                        model.importDocumentScan(app, pages, ScannerSettings.current(app), LocalTextRecognition(app)::recognize)
+                    },
+                    consumeScannedText = model::consumeScannedText,
                     removeDraftAttachment = model::removeDraftAttachment,
                     presentNotice = model::presentNotice,
                     persistLocationUnavailableBehavior = { preset, behavior ->
@@ -1229,6 +1243,14 @@ internal fun VoxNavigation(
                             if (expanded) adaptiveSettingsDestination = Destination.CaptureBar.route
                             else navController.navigate(Destination.CaptureBar.route)
                         },
+                        openVocabulary = {
+                            if (expanded) adaptiveSettingsDestination = Destination.Vocabulary.route
+                            else navController.navigate(Destination.Vocabulary.route)
+                        },
+                        openScanner = {
+                            if (expanded) adaptiveSettingsDestination = Destination.Scanner.route
+                            else navController.navigate(Destination.Scanner.route)
+                        },
                         openStats = {
                             if (expanded) adaptiveSettingsDestination = Destination.Stats.route
                             else navController.navigate(Destination.Stats.route)
@@ -1330,6 +1352,9 @@ internal fun VoxNavigation(
                                 adaptiveSettingsDestination == Destination.DebugLog.route -> DebugLogScreen(
                                     navigateBack = closeAdaptiveSettingsDetail,
                                 )
+                                adaptiveSettingsDestination == Destination.Vocabulary.route -> VocabularySettingsScreen(
+                                    navigateBack = closeAdaptiveSettingsDetail,
+                                )
                                 adaptiveSettingsDestination == Destination.CaptureBar.route -> CaptureBarSettingsScreen(
                                     configuration = latestState.captureBar,
                                     isBusy = latestState.isSavingConfiguration,
@@ -1340,6 +1365,9 @@ internal fun VoxNavigation(
                                     setVoiceConfirmation = model::setConfirmsVoiceNotesBeforeAdding,
                                     setVoiceRecordingResult = model::setVoiceRecordingResult,
                                     reset = model::resetCaptureBar,
+                                )
+                                adaptiveSettingsDestination == Destination.Scanner.route -> ScannerSettingsScreen(
+                                    navigateBack = closeAdaptiveSettingsDetail,
                                 )
                                 adaptiveSettingsDestination == Destination.Presets.route -> CapturePresetsScreen(
                                     collection = latestState.presetCollection,
@@ -1456,6 +1484,9 @@ internal fun VoxNavigation(
             composable(Destination.DebugLog.route) {
                 DebugLogScreen(navigateBack = { navController.popBackStack() })
             }
+            composable(Destination.Vocabulary.route) {
+                VocabularySettingsScreen(navigateBack = { navController.popBackStack() })
+            }
             composable(Destination.CaptureBar.route) {
                 CaptureBarSettingsScreen(
                     configuration = latestState.captureBar,
@@ -1468,6 +1499,9 @@ internal fun VoxNavigation(
                     setVoiceRecordingResult = model::setVoiceRecordingResult,
                     reset = model::resetCaptureBar,
                 )
+            }
+            composable(Destination.Scanner.route) {
+                ScannerSettingsScreen(navigateBack = { navController.popBackStack() })
             }
             composable(Destination.Presets.route) {
                 val templateEditor = rememberEntryTemplateEditorState()

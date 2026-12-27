@@ -79,7 +79,7 @@ import md.vox.android.capturedomain.CaptureLocationLabelOutcome
 import md.vox.android.capturedomain.CaptureLocationField
 import md.vox.android.capturedomain.CaptureLocationStructuredField
 import md.vox.android.capturedomain.DEFAULT_CAPTURE_LOCATION_FIELDS
-import md.vox.android.capturedomain.CURRENT_LOCATION_LABEL_CONSENT_VERSION
+import md.vox.android.capturedomain.DEFAULT_CAPTURE_PRESET_ID
 import md.vox.android.capturedomain.CaptureAudioSaveMode
 import md.vox.android.capturedomain.CaptureAudioEmbedPlacement
 import md.vox.android.capturedomain.CaptureExportFileFormat
@@ -236,7 +236,7 @@ class AndroidCaptureRepository(
         require(text.length <= MAX_TEXT_CHARACTERS) { "draftTextTooLarge" }
         val normalizedURL = CaptureWebLink.normalize(url)
         require(url.isNullOrBlank() || normalizedURL != null) { "invalidDraftURL" }
-        val preset = frozenPreset?.let(::normalizePreset)
+        val preset = frozenPreset?.let(::normalizeCapturePreset)
             ?: presetCollectionFrom(preferences.data.first()).activePreset
         val current = draftFrom(preferences.data.first())
         val prepared = CaptureDraft(
@@ -422,11 +422,11 @@ class AndroidCaptureRepository(
     override suspend fun saveCapturePreset(preset: CapturePreset): CapturePresetCollection = withContext(Dispatchers.IO) {
         val current = presetCollectionFrom(preferences.data.first())
         val existing = current.presets.firstOrNull { it.id == preset.id }
-        val normalized = normalizePreset(
+        val normalized = normalizeCapturePreset(
             preset.resolvingEntryTemplate(entryTemplatesFrom(preferences.data.first())),
         ).copy(revision = (existing?.revision ?: 0) + 1)
         val updated = if (existing == null) {
-            require(current.presets.size < MAX_PRESETS) { "presetLimit" }
+            require(current.presets.size < MAX_CAPTURE_PRESETS) { "presetLimit" }
             current.presets + normalized
         } else {
             current.presets.map { if (it.id == normalized.id) normalized else it }
@@ -560,7 +560,7 @@ class AndroidCaptureRepository(
             return@withContext CaptureSubmitResult.InvalidInput("The recording identity or source is invalid.")
         }
         if (store.loadJournal(originRecordingID) != null) return@withContext retryOnWorker(originRecordingID)
-        val preset = runCatching { normalizePreset(frozenPreset) }.getOrElse {
+        val preset = runCatching { normalizeCapturePreset(frozenPreset) }.getOrElse {
             return@withContext CaptureSubmitResult.InvalidInput("The frozen recording preset is invalid.")
         }
         val audioPolicy = recordingAudioArtifactPolicy(preset)
@@ -641,7 +641,8 @@ class AndroidCaptureRepository(
         } else selectedPreset
         val captureSource = draft.captureSource
         val processingResult = draft.originRecordingID?.let { previouslyProcessedRecording(it, normalizedText, preset) }
-            ?: processCaptureText(normalizedText, preset, draft.originRecordingID != null)
+            ?: normalizedText.takeUnless { it.isBlank() && draft.originRecordingID != null }
+                ?.let { processCaptureText(it, preset, draft.originRecordingID != null) }
         if (processingResult != null && !processingAuditStore.save(
                 requestID = requestID,
                 createdAtEpochMillis = clock(),
@@ -809,7 +810,7 @@ class AndroidCaptureRepository(
                 when (val selection = selectRecoveryRoute(target, presetCollectionFrom(recoveryPreferences).presets, destinationFrom(recoveryPreferences))) {
                     is RecoveryRouteSelection.Rejected -> return@withContext CaptureRecoveryResult.Rejected(selection.reason)
                     is RecoveryRouteSelection.Ready -> {
-                        targetPreset = runCatching { normalizePreset(selection.preset) }.getOrNull()
+                        targetPreset = runCatching { normalizeCapturePreset(selection.preset) }.getOrNull()
                             ?: return@withContext CaptureRecoveryResult.Rejected(CaptureRecoveryRejection.ROUTE_CHANGED)
                         selection.destination
                     }
@@ -1394,7 +1395,7 @@ class AndroidCaptureRepository(
     private fun presetCollectionFrom(values: Preferences): CapturePresetCollection {
         val decoded = values[presetsKey]?.let(::decodePresets).orEmpty()
         val withDefault = if (decoded.any { it.id == DEFAULT_PRESET_ID }) decoded else listOf(DEFAULT_PRESET) + decoded
-        val presets = withDefault.take(MAX_PRESETS)
+        val presets = withDefault.take(MAX_CAPTURE_PRESETS)
         val requestedActive = values[activePresetIDKey]
         val active = requestedActive?.takeIf { id -> presets.any { it.id == id && it.isEnabled } }
             ?: presets.firstOrNull { it.isEnabled }?.id
@@ -1541,7 +1542,9 @@ class AndroidCaptureRepository(
         put("revision", preset.revision)
         put("rollingPeriod", preset.rollingPeriod.name)
         put("speakerDiarizationEnabled", preset.speakerDiarizationEnabled)
+        put("transcriptionModelID", preset.transcriptionModelID?.let(::JsonPrimitive) ?: JsonNull)
         put("symbol", preset.symbol)
+        put("transcriptionEnabled", preset.transcriptionEnabled)
         put("watchOutputMode", preset.watchOutputMode.name)
     }
 
@@ -1552,7 +1555,7 @@ class AndroidCaptureRepository(
             val preset = raw.jsonObject
             val location = preset["locationPolicy"]?.jsonObject
             val export = preset["exportSettings"] as? JsonObject
-            normalizePreset(
+            normalizeCapturePreset(
                 CapturePreset(
                     id = preset.getValue("id").jsonPrimitive.content,
                     name = preset.getValue("name").jsonPrimitive.content,
@@ -1593,6 +1596,8 @@ class AndroidCaptureRepository(
                     retryProtectionEnabled = preset.booleanOr("retryProtectionEnabled", false),
                     metadataScope = preset.enumOr("metadataScope", CaptureMetadataScope.DOCUMENT),
                     speakerDiarizationEnabled = preset.booleanOr("speakerDiarizationEnabled", false),
+                    transcriptionEnabled = preset.booleanOr("transcriptionEnabled", true),
+                    transcriptionModelID = preset.nullableString("transcriptionModelID"),
                     processingEnabled = preset.booleanOr("processingEnabled", false),
                     processingMode = preset.enumOr("processingMode", CaptureProcessingMode.CLEAN),
                     processingScope = preset.enumOr("processingScope", CaptureProcessingScope.BOTH),
@@ -1655,105 +1660,6 @@ class AndroidCaptureRepository(
             )
         }.distinctBy(CapturePreset::id)
     }.getOrDefault(emptyList())
-
-    private fun normalizePreset(preset: CapturePreset): CapturePreset {
-        require(preset.transcriptPropertyName.isBlank() || normalizedTranscriptProperty(preset.transcriptPropertyName) != null) { "invalidTranscriptProperty" }
-        preset.destination?.let {
-            require(PRESET_UUID_PATTERN.matches(it.id) && it.displayName.length <= 128 && it.treeUri.length <= 2_048 && Uri.parse(it.treeUri).scheme == "content") { "invalidDestination" }
-        }
-        require(preset.urlDelivery.maxAttempts in 1..10) { "invalidURLAttempts" }
-        require(!preset.urlDelivery.enabled || preset.urlDelivery.credentialID?.let(PRESET_UUID_PATTERN::matches) == true) { "urlCredentialsRequired" }
-        require(PRESET_UUID_PATTERN.matches(preset.id)) { "invalidPresetID" }
-        val name = preset.name.trim()
-        require(name.length in 1..64) { "invalidPresetName" }
-        val symbol = preset.symbol.trim()
-        // An empty symbol means "no icon": emoji wins first, then the symbol,
-        // then surfaces fall back to the preset's initial.
-        require(symbol.codePointCount(0, symbol.length) in 0..32 && symbol.length <= 64) { "invalidPresetSymbol" }
-        require(preset.emoji === null || preset.emoji!!.length <= 64) { "invalidPresetEmoji" }
-        val logicalFolder = requireNotNull(CapturePresetPaths.folder(preset.logicalFolder)) { "invalidPresetFolder" }
-        val noteNameTemplate = requireNotNull(CapturePresetPaths.filename(preset.noteNameTemplate)) { "invalidNoteNameTemplate" }
-        require(preset.metadataFields.size <= MAX_METADATA_FIELDS) { "metadataFieldLimit" }
-        val fields = preset.metadataFields.map { field ->
-            val fieldName = field.name.trim()
-            require(fieldName.matches(METADATA_NAME_PATTERN)) { "invalidMetadataName" }
-            require(field.value.length <= 512) { "invalidMetadataValue" }
-            CaptureMetadataField(fieldName, field.value)
-        }
-        require(fields.map { it.name.lowercase() }.distinct().size == fields.size) { "duplicateMetadataName" }
-        val existingNotePath = if (preset.noteTargetKind == CaptureNoteTargetKind.EXISTING_NOTE) {
-            requireNotNull(CapturePresetPaths.existingNote(preset.existingNotePath)) { "invalidExistingNotePath" }
-        } else preset.existingNotePath.split('/').map(String::trim).filter(String::isNotEmpty).joinToString("/")
-        require(preset.headingLevel in 1..6) { "invalidHeadingLevel" }
-        if (preset.placement == CapturePlacementKind.BENEATH_HEADING) {
-            require(preset.headingTitle.trim().isNotEmpty() && preset.headingTitle.length <= 256) { "invalidHeadingTitle" }
-        }
-        require(preset.audioFilenameTemplate.length <= 1_024) { "invalidAudioFilenameTemplate" }
-        require(preset.entryPrefix.length <= 16_384 && preset.entrySuffix.length <= 16_384) { "entryFormattingLimit" }
-        require(preset.entryTemplateID?.let(PRESET_UUID_PATTERN::matches) != false) { "invalidEntryTemplateID" }
-        val attachmentsFolder = requireNotNull(CapturePresetPaths.folder(preset.attachmentsFolder, allowEmpty = true)) {
-            "invalidAttachmentsFolder"
-        }
-        require(preset.customProcessingInstruction.length <= 8_192 && preset.capturePrompt.length <= 512) { "processingConfigurationLimit" }
-        require(preset.locationPolicy.collectionKey.matches(METADATA_NAME_PATTERN)) { "invalidLocationCollectionKey" }
-        require(preset.locationPolicy.advancedTemplate.length <= 8_192) { "locationTemplateLimit" }
-        require(
-            preset.locationPolicy.labelLookupClass != CaptureLocationLabelLookupClass.SYSTEM_MAY_USE_NETWORK ||
-                preset.locationPolicy.labelConsentVersion == CURRENT_LOCATION_LABEL_CONSENT_VERSION,
-        ) { "locationLabelConsent" }
-        require(
-            preset.locationPolicy.labelLookupClass == CaptureLocationLabelLookupClass.SYSTEM_MAY_USE_NETWORK ||
-                preset.locationPolicy.labelConsentVersion == null,
-        ) { "locationLabelConsent" }
-        val structuredLocationFields = preset.locationPolicy.structuredFields.map { selection ->
-            selection.copy(outputKey = selection.outputKey.trim())
-        }
-        require(structuredLocationFields.size <= CaptureLocationField.entries.size) { "locationStructuredFieldLimit" }
-        require(structuredLocationFields.map { it.field }.distinct().size == structuredLocationFields.size) {
-            "duplicateLocationStructuredField"
-        }
-        require(structuredLocationFields.map { it.outputKey }.distinct().size == structuredLocationFields.size) {
-            "duplicateLocationOutputKey"
-        }
-        require(structuredLocationFields.all { selection ->
-            selection.outputKey.matches(Regex("^[A-Za-z_][A-Za-z0-9_-]{0,63}$")) &&
-                if (selection.field == CaptureLocationField.ID) selection.outputKey == "id" else selection.outputKey != "id"
-        }) { "invalidLocationOutputKey" }
-        val export = preset.exportSettings
-        val destinationTreeUri = export.destinationTreeUri?.trim()?.takeIf(String::isNotEmpty)
-        val markdownTemplateUri = export.markdownTemplateUri?.trim()?.takeIf(String::isNotEmpty)
-        require(destinationTreeUri == null || (destinationTreeUri.length <= 4_096 && Uri.parse(destinationTreeUri).scheme == "content")) {
-            "invalidExportDestination"
-        }
-        require(markdownTemplateUri == null || (markdownTemplateUri.length <= 4_096 && Uri.parse(markdownTemplateUri).scheme == "content")) {
-            "invalidExportTemplate"
-        }
-        require(export.destinationName.length <= 256 && export.markdownTemplateName.length <= 256) { "exportDisplayNameLimit" }
-        require(export.newFileNameTemplate.length in 1..256 && export.appendFileName.length in 1..256) { "exportFilenameLimit" }
-        require(export.yamlProperties.isNotEmpty()) { "exportYAMLPropertiesEmpty" }
-        return preset.copy(
-            name = name,
-            symbol = symbol,
-            emoji = CapturePresetEmoji.normalized(preset.emoji),
-            revision = preset.revision.coerceAtLeast(1),
-            logicalFolder = logicalFolder,
-            noteNameTemplate = noteNameTemplate,
-            metadataFields = fields,
-            existingNotePath = existingNotePath,
-            headingTitle = preset.headingTitle.trim(),
-            attachmentsFolder = attachmentsFolder,
-            locationPolicy = preset.locationPolicy.copy(structuredFields = structuredLocationFields),
-            isEnabled = if (preset.id == DEFAULT_PRESET_ID) true else preset.isEnabled,
-            exportSettings = export.copy(
-                destinationTreeUri = destinationTreeUri,
-                destinationName = export.destinationName.trim(),
-                newFileNameTemplate = export.newFileNameTemplate.trim(),
-                appendFileName = export.appendFileName.trim(),
-                markdownTemplateUri = markdownTemplateUri,
-                markdownTemplateName = export.markdownTemplateName.trim(),
-            ),
-        )
-    }
 
     private fun JsonObject.stringOr(key: String, default: String): String =
         this[key]?.jsonPrimitive?.content ?: default
@@ -2040,19 +1946,15 @@ class AndroidCaptureRepository(
         const val CORE_VERSION = "0.1.0-alpha.1"
         const val RENDERER_REVISION = "swift-legacy-m0"
         const val PROFILE_ID = "apple-parity-v1"
-        const val DEFAULT_PRESET_ID = "33333333-3333-4333-8333-333333333333"
+        const val DEFAULT_PRESET_ID = DEFAULT_CAPTURE_PRESET_ID
         const val ZERO_SHA = "0000000000000000000000000000000000000000000000000000000000000000"
         const val MAX_TEXT_CHARACTERS = 65_536
         const val MAX_DRAFT_ATTACHMENTS = 32
         const val MAX_DRAFT_ATTACHMENT_BYTES = 100L * 1024 * 1024
         const val MAX_DRIVE_STEPS = 8
         const val MAX_DRAIN_ITEMS = 32
-        const val MAX_PRESETS = 24
         const val MAX_ENTRY_TEMPLATES = 32
-        const val MAX_METADATA_FIELDS = 16
         const val LEASE_DURATION_MILLIS = 10 * 60 * 1_000L
-        val PRESET_UUID_PATTERN = Regex("^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
-        val METADATA_NAME_PATTERN = Regex("^[A-Za-z0-9_-]{1,64}$")
         val CAPTURE_SOURCES = setOf("app", "share", "keyboard", "widget", "shortcut", "watch", "wear")
         val DEFAULT_PRESET = CapturePreset(
             id = DEFAULT_PRESET_ID,

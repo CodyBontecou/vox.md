@@ -20,6 +20,7 @@ import md.vox.android.capturedomain.CapturePresetLocationPolicy
 import md.vox.android.capturedomain.CaptureProcessingMode
 import md.vox.android.capturedomain.CaptureRollingPeriod
 import md.vox.android.capturedomain.CaptureURLDeliverySettings
+import md.vox.android.capturedomain.DEFAULT_CAPTURE_PRESET_ID
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -321,5 +322,154 @@ class PortableRouteTest {
         } catch (error: PortableRouteError) {
             assertEquals(PortableRouteError.InvalidField("destination.noteTarget"), error)
         }
+    }
+
+    // Import: what Add Route and Replace Route save.
+
+    private val newID = "44444444-4444-4444-8444-444444444444"
+    private val mineID = "55555555-5555-4555-8555-555555555555"
+
+    private fun plan(route: PortableRoute, presets: List<CapturePreset>, mapped: String? = null, id: String = newID) =
+        planPortableRouteImport(route, presets, mapped, id, "Untitled Route")
+
+    /** Through the link, like a received Route: encoding and decoding both validate. */
+    private fun received(route: PortableRoute) = PortableRouteCodec.decode(PortableRouteCodec.encode(route))
+
+    private fun defaultRoute(name: String) = PortableRouteMapping.blankPreset(DEFAULT_CAPTURE_PRESET_ID).copy(name = name)
+
+    @Test
+    fun aSharedDefaultRouteIsAddedAndNeverReplacesTheLocalDefault() {
+        val mine = defaultRoute("Default")
+        val link = received(PortableRoute.from(defaultRoute("Someone else's Default").copy(logicalFolder = "Elsewhere")))
+        assertEquals(DEFAULT_CAPTURE_PRESET_ID, link.originID)
+
+        // By origin ID, and through a mapping an earlier build may have stored.
+        for (mapped in listOf(null, DEFAULT_CAPTURE_PRESET_ID)) {
+            val planned = plan(link, listOf(mine), mapped)
+            assertNull(planned.existing)
+            assertEquals(newID, planned.preset.id)
+            assertEquals("Someone else's Default", planned.preset.name)
+        }
+
+        // Another Route's link can't reach the Default through its mapping either.
+        val custom = received(PortableRoute.from(standup()))
+        assertNull(plan(custom, listOf(mine), DEFAULT_CAPTURE_PRESET_ID).existing)
+
+        // Once added, the same link replaces that import, not the Default.
+        val added = plan(link, listOf(mine)).preset
+        assertEquals(newID, plan(link, listOf(mine, added), added.id).existing?.id)
+    }
+
+    @Test
+    fun reimportingACustomRouteReplacesTheEarlierImport() {
+        val first = plan(received(PortableRoute.from(standup())), listOf(defaultRoute("Default")))
+        assertNull(first.existing)
+        val stored = listOf(defaultRoute("Default"), first.preset.copy(isPinned = true, isEnabled = false))
+
+        val again = plan(received(PortableRoute.from(standup().copy(name = "Standup v2"))), stored, first.preset.id, mineID)
+        assertEquals(first.preset.id, again.existing?.id)
+        assertEquals(first.preset.id, again.preset.id)
+        assertEquals("Standup v2", again.preset.name)
+        assertTrue(again.preset.isPinned)
+        assertTrue("Replacing turns the Route back on, like iOS", again.preset.isEnabled)
+
+        // Deleted since: the stale mapping adds a new Route.
+        assertNull(plan(received(PortableRoute.from(standup())), listOf(defaultRoute("Default")), first.preset.id).existing)
+    }
+
+    @Test
+    fun routesAtTheIOSLimitsCanBeStored() {
+        val base = PortableRoute.from(standup(), listOf(template))
+        val cases = mapOf(
+            "name" to base.copy(route = base.route.copy(name = "n".repeat(PortableRouteCodec.MAXIMUM_NAME_LENGTH))),
+            "frontmatter count" to base.copy(
+                route = base.route.copy(staticFrontmatter = (1..PortableRouteCodec.MAXIMUM_FRONTMATTER_ENTRIES).associate { "key-$it" to "v" }),
+            ),
+            "frontmatter text" to base.copy(
+                route = base.route.copy(
+                    staticFrontmatter = mapOf(
+                        "k".repeat(PortableRouteCodec.MAXIMUM_FRONTMATTER_KEY_LENGTH) to "v".repeat(PortableRouteCodec.MAXIMUM_FRONTMATTER_VALUE_LENGTH),
+                    ),
+                ),
+            ),
+            "frontmatter keys iOS allows" to base.copy(route = base.route.copy(staticFrontmatter = mapOf("due date" to "x", "título" to "y", "@who" to "z"))),
+            "emoji frontmatter value" to base.copy(
+                route = base.route.copy(staticFrontmatter = mapOf("mood" to "\uD83D\uDE00".repeat(PortableRouteCodec.MAXIMUM_FRONTMATTER_VALUE_LENGTH))),
+            ),
+            "instruction" to base.copy(route = base.route.copy(customPostProcessingInstruction = "i".repeat(PortableRouteCodec.MAXIMUM_INSTRUCTION_LENGTH))),
+            "emoji prompt" to base.copy(route = base.route.copy(capturePrompt = "\uD83D\uDE00".repeat(PortableRouteCodec.MAXIMUM_PROMPT_LENGTH))),
+            "audio file name" to base.copy(route = base.route.copy(audioFilenameTemplate = "a".repeat(PortableRouteCodec.MAXIMUM_PATH_LENGTH))),
+            "entry formatting" to base.copy(destination = base.destination!!.copy(entryPrefix = "p".repeat(PortableRouteCodec.MAXIMUM_ENTRY_FORMATTING_LENGTH))),
+            "heading" to base.copy(
+                destination = base.destination!!.copy(
+                    placement = PortablePlacement.BeneathHeading("h".repeat(PortableRouteCodec.MAXIMUM_NAME_LENGTH), 6, "create", "top"),
+                ),
+            ),
+        )
+        for ((label, route) in cases) {
+            val link = received(route)
+            val preset = runCatching { plan(link, emptyList()).preset }.getOrElse { throw AssertionError(label, it) }
+            // Nothing is shortened on the way in.
+            assertEquals(label, link.route.name, preset.name)
+            assertEquals(label, link.route.staticFrontmatter, preset.metadataFields.associate { it.name to it.value })
+            assertEquals(label, link.route.capturePrompt, preset.capturePrompt)
+            assertEquals(label, link.route.customPostProcessingInstruction, preset.customProcessingInstruction)
+            assertEquals(label, link.route.audioFilenameTemplate, preset.audioFilenameTemplate)
+            assertEquals(label, link.destination!!.entryPrefix, preset.entryPrefix)
+            // What the store would do with it is what the plan already did.
+            assertEquals(label, preset, normalizeCapturePreset(preset))
+        }
+    }
+
+    @Test
+    fun routesAndroidCannotStoreAreRefusedBeforeTheSheet() {
+        val base = PortableRoute.from(standup(), listOf(template))
+        fun target(target: PortableNoteTarget) = base.copy(destination = base.destination!!.copy(noteTarget = target))
+        val cases = mapOf(
+            "file name over 128" to target(PortableNoteTarget.NewNote("n".repeat(126) + ".md")),
+            "existing note that is not Markdown" to target(PortableNoteTarget.ExistingNote("Journal/Inbox.txt")),
+            "folder deeper than 31" to target(PortableNoteTarget.NewNote("a/".repeat(32) + "n.md")),
+            "blank heading" to base.copy(destination = base.destination!!.copy(placement = PortablePlacement.BeneathHeading(" ", 2, "fail", "top"))),
+            "keys that differ only in case" to base.copy(route = base.route.copy(staticFrontmatter = mapOf("Type" to "a", "type" to "b"))),
+            "key with a separator" to base.copy(route = base.route.copy(staticFrontmatter = mapOf("a=b" to "c"))),
+            "transcript property with a space" to base.copy(route = base.route.copy(transcriptPropertyName = "my transcript")),
+        )
+        for ((label, route) in cases) {
+            val link = received(route)
+            try {
+                plan(link, emptyList())
+                fail(label)
+            } catch (error: PortableRouteImportError) {
+                assertEquals(label, PortableRouteImportError.Unsupported, error)
+            }
+        }
+        assertEquals("n".repeat(125) + ".md", plan(received(target(PortableNoteTarget.NewNote("n".repeat(125) + ".md"))), emptyList()).preset.noteNameTemplate)
+    }
+
+    @Test
+    fun aFullRouteListRefusesNewRoutesButStillReplaces() {
+        val full = List(MAX_CAPTURE_PRESETS) { standup().copy(id = "00000000-0000-4000-8000-%012d".format(it), destination = null, urlDelivery = CaptureURLDeliverySettings(), entryTemplateID = null) }
+        val link = received(PortableRoute.from(standup()))
+        try {
+            plan(link, full)
+            fail()
+        } catch (error: PortableRouteImportError) {
+            assertEquals(PortableRouteImportError.TooManyRoutes, error)
+        }
+        assertEquals(full[3].id, plan(link, full, full[3].id).preset.id)
+        assertEquals(newID, plan(link, full.drop(1)).preset.id)
+    }
+
+    @Test
+    fun aRouteWithoutANameIsStoredAsUntitled() {
+        assertEquals("Untitled Route", plan(received(PortableRoute.from(standup().copy(name = ""))), emptyList()).preset.name)
+    }
+
+    @Test
+    fun anAudioOnlyRouteStaysAudioOnly() {
+        val link = received(PortableRoute.from(standup().copy(transcriptionEnabled = false)))
+        assertFalse(link.route.transcriptionEnabled)
+        assertFalse(plan(link, emptyList()).preset.transcriptionEnabled)
+        assertTrue(plan(received(PortableRoute.from(standup())), emptyList()).preset.transcriptionEnabled)
     }
 }

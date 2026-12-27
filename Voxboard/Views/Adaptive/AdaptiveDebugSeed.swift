@@ -99,6 +99,10 @@ enum AdaptiveDebugSeed {
             await seedNoteWithRecording(viewModel: viewModel)
             return
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteFileCard") {
+            await seedNoteWithFileCard(viewModel: viewModel)
+            return
+        }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteImage") {
             await seedNoteWithImage(viewModel: viewModel)
             return
@@ -433,6 +437,61 @@ enum AdaptiveDebugSeed {
             ))
         } catch {
             print("[AdaptiveDebugSeed] note recording: \(error)")
+        }
+    }
+
+    /// DEBUG only. `-VoxDebugSeedNoteFileCard` (#568): writes "File card.md"
+    /// to the demo vault with a two-page "Quarterly report.pdf" embedded
+    /// (`![[Quarterly report.pdf]]`), then an embed of a PDF that doesn't
+    /// exist and a note transclusion, and opens it.
+    static func seedNoteWithFileCard(viewModel: QuickCaptureViewModel) async {
+        // On a relaunch the routes can still be loading when the seed runs:
+        // wait for the Route and its destination instead of giving up.
+        for _ in 0..<20 where viewModel.selectedDestination == nil {
+            viewModel.refreshVoxProfiles()
+            await viewModel.refreshLibrary()
+            if let route = viewModel.voxProfiles.first(where: { $0.name == StarterRoute.meetingNotes.name }) {
+                _ = viewModel.selectVox(route.id)
+            }
+            if viewModel.selectedDestination == nil { try? await Task.sleep(for: .milliseconds(500)) }
+        }
+        guard let destination = viewModel.selectedDestination else {
+            print("[AdaptiveDebugSeed] file card note: no destination")
+            return
+        }
+        if viewModel.liveNote != nil {
+            await viewModel.startNewNote()
+            viewModel.lastClosedNote = nil
+        }
+        do {
+            let documents = try FileManager.default.url(
+                for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+            )
+            let folder = documents.appendingPathComponent("Vox Notes", isDirectory: true)
+            let attachments = folder.appendingPathComponent("attachments", isDirectory: true)
+            try FileManager.default.createDirectory(at: attachments, withIntermediateDirectories: true)
+            let page = CGRect(x: 0, y: 0, width: 612, height: 792)
+            let data = UIGraphicsPDFRenderer(bounds: page).pdfData { context in
+                for number in 1...2 {
+                    context.beginPage()
+                    ("Quarterly report, page \(number)" as NSString).draw(
+                        at: CGPoint(x: 72, y: 72),
+                        withAttributes: [.font: UIFont.systemFont(ofSize: 28)]
+                    )
+                }
+            }
+            try data.write(to: attachments.appendingPathComponent("Quarterly report.pdf"))
+            try "# File card\n\nThe numbers are attached.\n\n![[Quarterly report.pdf]]\n\n![[Missing contract.pdf]]\n\n![[Meeting notes]]\n"
+                .write(to: folder.appendingPathComponent("File card.md"), atomically: true, encoding: .utf8)
+            await viewModel.openLiveNote(binding: LiveNoteBinding(
+                destinationID: destination.id,
+                relativePath: "File card.md",
+                savedVersion: VaultNoteVersion(sha256: ""),
+                entryRequestID: nil,
+                presetID: viewModel.draft.voxID
+            ))
+        } catch {
+            print("[AdaptiveDebugSeed] file card note: \(error)")
         }
     }
 

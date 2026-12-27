@@ -44,8 +44,9 @@ import md.vox.android.capturedomain.CapturePreset
 import md.vox.android.data.PortableRoute
 import md.vox.android.data.PortableRouteCodec
 import md.vox.android.data.PortableRouteError
+import md.vox.android.data.PortableRouteImportError
 import md.vox.android.data.PortableRouteLink
-import md.vox.android.data.existingPresetFor
+import md.vox.android.data.planPortableRouteImport
 import md.vox.android.ui.CaptureViewModel
 import md.vox.android.ui.Signal
 import md.vox.android.ui.SignalButton
@@ -89,6 +90,13 @@ internal object RouteLinks {
         return PortableRouteLink.payload(url).orEmpty()
     }
 
+    /**
+     * Whether an activity being created should take its intent's link. A launch from Recents or a
+     * recreated activity carries the original intent again, after the link was already used.
+     */
+    fun shouldAcceptOnCreate(intentFlags: Int?, isRestored: Boolean): Boolean =
+        !isRestored && ExternalCaptureRequestParser.shouldParseOnCreate(intentFlags, null)
+
     /** A share chooser for the Route's link; the subject is "Vox.md Route: <name>". */
     fun shareIntent(context: Context, preset: CapturePreset, entryTemplates: List<CaptureEntryTemplate>, defaultFolderName: String?): Intent? {
         val url = runCatching {
@@ -102,7 +110,8 @@ internal object RouteLinks {
     }
 }
 
-private data class RouteImportRequest(val route: PortableRoute, val preview: CapturePreset, val existing: CapturePreset?)
+/** [preset] is what confirming saves; it already passed the preset store's validation. */
+private data class RouteImportRequest(val route: PortableRoute, val preset: CapturePreset, val existing: CapturePreset?)
 
 /**
  * Takes a pending Route link once the app is ready (first run is over and the vault is set up)
@@ -112,6 +121,7 @@ private data class RouteImportRequest(val route: PortableRoute, val preview: Cap
 internal fun RouteImportHost(model: CaptureViewModel, ready: Boolean, linkToken: Int) {
     val context = LocalContext.current
     val store = remember(context) { PortableRouteImportStore(context) }
+    val untitledName = voxString("Untitled Route")
     var request by remember { mutableStateOf<RouteImportRequest?>(null) }
     // Also keyed on the open sheet: a link that arrives while one is up is shown when it closes.
     LaunchedEffect(linkToken, ready, request == null) {
@@ -120,17 +130,22 @@ internal fun RouteImportHost(model: CaptureViewModel, ready: Boolean, linkToken:
         val failure = runCatching {
             val route = PortableRouteCodec.decode(payload)
             val presets = model.state.value.presetCollection?.presets.orEmpty()
-            request = RouteImportRequest(
+            val plan = planPortableRouteImport(
                 route,
-                route.makePreset("preview"),
-                existingPresetFor(route, presets, store.localPresetID(route.originID)),
+                presets,
+                mappedPresetID = store.localPresetID(route.originID),
+                newPresetID = UUID.randomUUID().toString().lowercase(),
+                untitledName = untitledName,
             )
+            request = RouteImportRequest(route, plan.preset, plan.existing)
         }.exceptionOrNull() ?: return@LaunchedEffect
         model.presentNotice(
             when (failure) {
                 PortableRouteError.Malformed -> voxUiText("This Route link is damaged or incomplete.")
                 is PortableRouteError.UnsupportedVersion ->
                     voxUiText("This Route link was made by a newer version of Vox.md. Update Vox.md and open it again.")
+                PortableRouteImportError.TooManyRoutes ->
+                    voxUiText("Vox.md can't keep any more Routes. Delete one, then open the link again.")
                 else -> voxUiText("This Route link contains settings Vox.md can't import.")
             },
         )
@@ -138,7 +153,7 @@ internal fun RouteImportHost(model: CaptureViewModel, ready: Boolean, linkToken:
     request?.let { current ->
         RouteImportSheet(
             route = current.route,
-            preview = current.preview,
+            preset = current.preset,
             existing = current.existing,
             savePreset = { preset, onFailed, onSaved ->
                 model.savePreset(preset, onFailed = onFailed) {
@@ -156,7 +171,7 @@ internal fun RouteImportHost(model: CaptureViewModel, ready: Boolean, linkToken:
 @Composable
 private fun RouteImportSheet(
     route: PortableRoute,
-    preview: CapturePreset,
+    preset: CapturePreset,
     existing: CapturePreset?,
     savePreset: (CapturePreset, () -> Unit, () -> Unit) -> Unit,
     currentPreset: (String) -> CapturePreset?,
@@ -208,13 +223,13 @@ private fun RouteImportSheet(
                 color = c.muted,
             )
             Text(
-                preview.name.trim().ifEmpty { voxString("Untitled Route") },
+                preset.name,
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 22.sp),
                 color = c.text,
                 modifier = Modifier.semantics { heading() },
             )
-            SummaryRow(voxString("Process"), routeProcessUiText(preview).localized())
-            SummaryRow(voxString("Deliver"), presetRouteDescription(preview))
+            SummaryRow(voxString("Process"), routeProcessUiText(preset).localized())
+            SummaryRow(voxString("Deliver"), presetRouteDescription(preset))
             if (hint != null) SummaryRow(voxString("Folder"), hint)
             when {
                 addedID == null -> {
@@ -229,7 +244,6 @@ private fun RouteImportSheet(
                         text = if (existing == null) voxString("Add Route") else voxString("Replace Route"),
                         onClick = {
                             isWorking = true
-                            val preset = existing?.let(route::applyTo) ?: route.makePreset(UUID.randomUUID().toString().lowercase())
                             savePreset(preset, { isWorking = false }) {
                                 isWorking = false
                                 addedID = preset.id

@@ -1,0 +1,21 @@
+# Scan processing (#586): two sample JPEG pages become "Scanned page NN.jpg" files and a
+# "Scanned document.pdf" that Android's PdfRenderer opens with one page per image, 612x792 for
+# Letter, 595x842 for A4 and each image's own size for Exact Size.
+#
+# Prerequisites: a debug build of md.vox.android, installed fresh or not. Nothing to finish by hand.
+#   ML Kit's scanner needs a camera, so the debug-only story settings-scan-output calls the
+#   production processDocumentScan with generated sample pages (1200x1600 and 1600x1000) and lists
+#   the names it returned and the page sizes PdfRenderer read back.
+# Side effects: sample files in the debug app's cache (removed by the app after a day).
+# Selectors: ids. No coordinate taps.
+version: 3
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - tool: open-url
+    args:
+      url: md.vox.android://story?name=settings-scan-output&dark=false
+  - await: { text: { in: { id: scan-output-letter }, equals: "Scanned page 01.jpg, Scanned page 02.jpg, Scanned document.pdf: 612x792, 612x792" }, timeout: 30000 }
+  - await: { text: { in: { id: scan-output-a4 }, equals: "Scanned page 01.jpg, Scanned page 02.jpg, Scanned document.pdf: 595x842, 595x842" }, timeout: 5000 }
+  - await: { text: { in: { id: scan-output-exact }, equals: "Scanned page 01.jpg, Scanned page 02.jpg, Scanned document.pdf: 1200x1600, 1600x1000" }, timeout: 5000 }

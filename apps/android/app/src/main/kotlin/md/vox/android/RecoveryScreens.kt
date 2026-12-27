@@ -120,7 +120,7 @@ import md.vox.android.platformservices.RecordingStatus
 import md.vox.android.platformservices.RecordingMediaImportResult
 import md.vox.android.capturedomain.CapturePreset
 import md.vox.android.capturedomain.WearRemoteRecordingPhase
-import md.vox.android.platformservices.RecordingTranscriptionClient
+import md.vox.android.platformservices.VocabularyTranscriptionClient
 import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.RecordingTranscriptionState
 import md.vox.android.platformservices.SpeechModelInstallPhase
@@ -174,7 +174,7 @@ internal fun RecordingQueueScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val transcriptionClient = remember(context) { RecordingTranscriptionClient.get(context) }
+    val transcriptionClient = remember(context) { VocabularyTranscriptionClient.get(context) }
     val transcriptionStates by transcriptionClient.states.collectAsStateWithLifecycle()
     val routeTakes by KeyboardRouteClaims.get(context).sessionIDs.collectAsStateWithLifecycle()
     val modelManager = remember(context) { SpeechModelManager.get(context) }

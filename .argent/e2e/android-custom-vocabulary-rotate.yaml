@@ -1,0 +1,63 @@
+# android-custom-vocabulary-rotate: rotating while a Vocabulary word is being edited (#581) keeps
+# editing that word. Adds "vox.md", opens it, rotates to landscape and back, and expects "Edit Word"
+# with Delete Word both times. Saving a new term must replace the word: Settings still says "1 word".
+#
+# Prerequisites: a debug build of md.vox.android with an empty vocabulary; English UI. On a fresh
+#   emulator Gboard covers the first text field with its stylus tutorial; turn that off once with
+#   `adb shell settings put secure stylus_handwriting_enabled 0`.
+#   Setup uses the debug-only link md.vox.android://debug-e2e-seed?scenario=image-only-capture,
+#   which finishes onboarding with a sample notes folder inside the app's container.
+# Side effects: replaces the draft and notes folder of the debug app with the sample ones. The
+#   vocabulary ends empty and the device ends in portrait.
+# Selectors: test tags as resource ids and fixed text. No coordinate taps.
+version: 3
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: "Setup, not navigation: finish onboarding with a sample notes folder"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=image-only-capture
+  - await: { visible: { id: capture-editor }, timeout: 45000 }
+  - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-settings }
+  - scroll-to: { target: { text: Fix words that come out wrong } }
+  - tap: { text: Fix words that come out wrong }
+  - echo: Add vox.md, then open it for editing
+  - tap: { id: vocabulary_add }
+  - type: { into: { id: vocabulary_term }, text: vox.md, submit: false }
+  - type: { into: { id: vocabulary_variants }, text: Fox MD, submit: false }
+  - tap: { text: Save }
+  - await: { visible: { text: Heard as Fox MD }, timeout: 10000 }
+  - tap: { text: Heard as Fox MD }
+  - await: { visible: { text: Edit Word }, timeout: 10000 }
+  - echo: Rotate to landscape. The dialog still edits the word
+  - tool: rotate
+    args:
+      orientation: LandscapeLeft
+  - await: { idle: true }
+  - await: { visible: { text: Edit Word }, timeout: 10000 }
+  - assert: { visible: { text: Delete Word } }
+  - echo: Rotate back. Change the term and save
+  - tool: rotate
+    args:
+      orientation: Portrait
+  - await: { idle: true }
+  - await: { visible: { text: Edit Word }, timeout: 10000 }
+  - assert: { visible: { text: Delete Word } }
+  - type: { into: { id: vocabulary_term }, text: Voxmark, clear: true, submit: false }
+  - tap: { text: Save }
+  - await: { visible: { text: Voxmark }, timeout: 10000 }
+  - await: { hidden: { text: Edit Word }, timeout: 10000 }
+  - echo: The word was replaced, not added
+  - tap: { text: Back }
+  - await: { visible: { text: 1 word }, timeout: 10000 }
+  - tap: { text: 1 word }
+  - tap: { text: Heard as Fox MD }
+  - tap: { text: Delete Word }
+  - await: { visible: { text: No words yet }, timeout: 10000 }
+shutdown:
+  - tool: rotate
+    args:
+      orientation: Portrait
