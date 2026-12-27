@@ -14,6 +14,11 @@ final class WatchCaptureExportFailureTests: XCTestCase {
     private var createdRecordingIDs: [String] = []
 
     override func setUp() async throws {
+        // The shared inbox lives in the app's container, so a recording an
+        // earlier run (or an e2e seed) left behind would show up as a card here.
+        for stale in WatchRecordingInbox.shared.load() where !stale.phase.isTerminal {
+            _ = WatchRecordingInbox.shared.discard(id: stale.id)
+        }
         root = FileManager.default.temporaryDirectory.appendingPathComponent(
             "WatchCaptureExportFailureTests-\(UUID().uuidString)",
             isDirectory: true
