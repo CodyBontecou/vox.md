@@ -33,6 +33,34 @@ final class WatchRecordingPipeline {
     }
 
     #if DEBUG
+    /// DEBUG only (`-VoxDebugSeedInterruptedWatchTranscription`): one Watch
+    /// recording left as a killed transcription leaves it, still transcribing
+    /// with two counted attempts (what a stuck install from before #659 has).
+    /// Runs before the first `resume()`, so the launch recovery handles it.
+    private func debugSeedInterruptedTranscription() {
+        guard !inbox.load().contains(where: { $0.originalFilename == "vox-debug-interrupted.m4a" }) else { return }
+        let id = UUID().uuidString
+        let audio = FileManager.default.temporaryDirectory
+            .appendingPathComponent("vox-debug-interrupted.m4a")
+        do {
+            try Data().write(to: audio)
+            let item = try inbox.enqueue(
+                fileURL: audio,
+                metadata: [
+                    WatchRecordingFileMetadataKey.recordingID: id,
+                    WatchRecordingFileMetadataKey.duration: TimeInterval(3 * 3600),
+                    WatchRecordingFileMetadataKey.originalFilename: "vox-debug-interrupted.m4a",
+                ]
+            )
+            for _ in 0..<WatchRecordingInbox.maxAutomaticTranscriptionAttempts {
+                _ = inbox.transition(id: item.id, to: .transcribing, message: "Transcribing on iPhone")
+            }
+            items = inbox.load()
+        } catch {
+            print("[WatchRecordingPipeline] debug seed: \(error)")
+        }
+    }
+
     /// DEBUG only (`-VoxDebugSeedWatchEnrichmentSkipped`): one delivered Watch
     /// recording whose transcript records that Apple Intelligence was
     /// unavailable, so the queue row can be checked without a Watch or a model.
@@ -111,6 +139,11 @@ final class WatchRecordingPipeline {
         self.captureExporter = captureExporter
         self.captureRootURLProvider = captureRootURL
         self.activityStatsURLProvider = activityStatsURL
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedInterruptedWatchTranscription") {
+            debugSeedInterruptedTranscription()
+        }
+        #endif
         items = inbox.load()
 
         inboxObserver = NotificationCenter.default.addObserver(
