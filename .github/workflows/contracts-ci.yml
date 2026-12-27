@@ -20,6 +20,8 @@ on:
       - 'docs/validation/**'
       - 'scripts/test-project-contracts.sh'
       - 'scripts/validate-android-wear-m0.py'
+      - 'scripts/install-asc.sh'
+      - '.github/workflows/review-state.yml'
   # No `paths:` on pull_request: a required check from a workflow that never
   # starts would block the merge forever. The `changes` job filters instead,
   # and `contracts-gate` always reports.
@@ -67,6 +69,8 @@ jobs:
               - 'docs/validation/**'
               - 'scripts/test-project-contracts.sh'
               - 'scripts/validate-android-wear-m0.py'
+              - 'scripts/install-asc.sh'
+              - '.github/workflows/review-state.yml'
 
   featureset-baseline:
     needs: changes
@@ -78,6 +82,28 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Validate featureset inventories and registry coverage
         run: python3 docs/featureset/scripts/check_inventory.py
+  asc-cli-install:
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.contracts == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install the pinned asc CLI (no secrets)
+        run: scripts/install-asc.sh "$RUNNER_TEMP/asc-bin"
+      - name: Check the subcommands and flags review-state.yml uses
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/asc-bin/asc" --version
+          help_text="$("$RUNNER_TEMP/asc-bin/asc" versions view --help)"
+          grep -q -- '--version-id' <<<"$help_text"
+          grep -q -- '--output' <<<"$help_text"
+
   portable-contracts:
     needs: changes
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.contracts == 'true') }}
@@ -110,7 +136,7 @@ jobs:
   # The single required check for this workflow. It always reports, so
   # branch protection can require it even when the jobs above are skipped.
   contracts-gate:
-    needs: [changes, featureset-baseline, portable-contracts]
+    needs: [changes, featureset-baseline, asc-cli-install, portable-contracts]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
