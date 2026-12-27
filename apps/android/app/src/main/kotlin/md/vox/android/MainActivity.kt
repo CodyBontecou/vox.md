@@ -739,8 +739,9 @@ internal fun VoxApp(
     }
     }
     changelogLaunch?.let { ChangelogLaunchSheet(it, changelogRefreshToken) }
-    // A Route link opened during first run waits until setup is finished.
-    RouteImportHost(model, ready = canShowChangelog, linkToken = routeLinkToken)
+    // A Route link opened during first run waits until setup is finished, and always for the saved
+    // Routes: without them an earlier import or a full list would be missed.
+    RouteImportHost(model, ready = canShowChangelog && state.presetCollection != null, linkToken = routeLinkToken)
 }
 
 @Composable
