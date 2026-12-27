@@ -14,6 +14,13 @@ nonisolated enum WatchRecordingProcessingPhase: String, Codable, CaseIterable, S
     }
 }
 
+extension WatchRecordingInbox {
+    /// Interrupted transcriptions allowed to resume on their own at launch.
+    /// An ordinary app termination also interrupts one, so a single miss is
+    /// not treated as a crash.
+    static let maxAutomaticTranscriptionAttempts = 2
+}
+
 nonisolated enum WatchRecordingFailureStage: String, Codable, Sendable {
     case storage
     case transcription

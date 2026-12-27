@@ -14,6 +14,11 @@ final class WatchCaptureExportFailureTests: XCTestCase {
     private var createdRecordingIDs: [String] = []
 
     override func setUp() async throws {
+        // The shared inbox lives in the app's container, so a recording an
+        // earlier run (or an e2e seed) left behind would show up as a card here.
+        for stale in WatchRecordingInbox.shared.load() where !stale.phase.isTerminal {
+            _ = WatchRecordingInbox.shared.discard(id: stale.id)
+        }
         root = FileManager.default.temporaryDirectory.appendingPathComponent(
             "WatchCaptureExportFailureTests-\(UUID().uuidString)",
             isDirectory: true
@@ -246,7 +251,82 @@ final class WatchCaptureExportFailureTests: XCTestCase {
         XCTAssertEqual(WatchRecordingInbox.shared.load().first(where: { $0.id == item.id })?.phase, .failed)
     }
 
+    // MARK: - Interrupted transcription (#659)
+
+    /// A multi-hour take that kills the app mid-transcription must not be
+    /// retried on every launch. The audio stays, and the card is failed.
+    func testRepeatedInterruptedTranscriptionStopsAutomaticRetry() throws {
+        let item = try enqueueWatchRecording(transcriptionEnabled: true)
+        interruptTranscription(item, times: WatchRecordingInbox.maxAutomaticTranscriptionAttempts)
+
+        let pipeline = makePipeline(exporter: StubCaptureExporter(error: .requestPreparationFailed, enqueues: false))
+        pipeline.resume()
+
+        let latest = try XCTUnwrap(WatchRecordingInbox.shared.load().first(where: { $0.id == item.id }))
+        XCTAssertEqual(latest.phase, .failed)
+        XCTAssertEqual(latest.failureStage, .transcription)
+        XCTAssertTrue(latest.hasAudio, "Audio is never deleted without the user asking")
+        XCTAssertFalse(pipeline.isProcessing)
+        XCTAssertEqual(pipeline.failedItems.map(\.id), [item.id])
+    }
+
+    /// Items written by an older version have no marker of their own; an
+    /// interrupted one with a single recorded attempt still gets another try.
+    func testSingleInterruptedAttemptIsStillRetriedAutomatically() async throws {
+        let item = try enqueueWatchRecording(transcriptionEnabled: true)
+        interruptTranscription(item, times: 1)
+
+        let pipeline = makePipeline(exporter: StubCaptureExporter(error: .requestPreparationFailed, enqueues: false))
+        pipeline.resume()
+
+        // The stub audio can't be decoded, so the retry ends as an ordinary
+        // handled failure with a second counted attempt.
+        let failed = try await waitForItem(item.id, "second attempt") {
+            $0.phase == .failed && $0.attemptCount == 2
+        }
+        XCTAssertNotEqual(failed.statusMessage, interruptedMessage)
+    }
+
+    /// Items stuck in the loop on an older build carry the attempts the old
+    /// build counted, so the first launch of the fix stops them.
+    func testItemStuckBeforeTheFixIsStoppedOnFirstLaunch() throws {
+        let item = try enqueueWatchRecording(transcriptionEnabled: true)
+        interruptTranscription(item, times: 7)
+
+        let pipeline = makePipeline(exporter: StubCaptureExporter(error: .requestPreparationFailed, enqueues: false))
+        pipeline.resume()
+
+        XCTAssertEqual(WatchRecordingInbox.shared.load().first(where: { $0.id == item.id })?.phase, .failed)
+    }
+
+    func testRetryAfterStoppedAttemptsGetsFreshAttempts() async throws {
+        let item = try enqueueWatchRecording(transcriptionEnabled: true)
+        interruptTranscription(item, times: 5)
+        let pipeline = makePipeline(exporter: StubCaptureExporter(error: .requestPreparationFailed, enqueues: false))
+        pipeline.resume()
+        let stopped = try XCTUnwrap(WatchRecordingInbox.shared.load().first(where: { $0.id == item.id }))
+        XCTAssertEqual(stopped.phase, .failed)
+
+        pipeline.retry(stopped)
+        let retried = try await waitForItem(item.id, "retried once") {
+            $0.phase == .failed && $0.statusMessage != self.interruptedMessage
+        }
+        XCTAssertEqual(retried.attemptCount, 1)
+    }
+
     // MARK: - Helpers
+
+    private var interruptedMessage: String {
+        "Transcription was interrupted before it finished. The recording is kept; retry or delete it."
+    }
+
+    /// Leaves the item as a killed transcription does: still `.transcribing`,
+    /// with one counted attempt per start.
+    private func interruptTranscription(_ item: WatchRecordingInboxItem, times: Int) {
+        for _ in 0..<times {
+            _ = WatchRecordingInbox.shared.transition(id: item.id, to: .transcribing, message: "Transcribing on iPhone")
+        }
+    }
 
     private func makePipeline(
         exporter: StubCaptureExporter,
