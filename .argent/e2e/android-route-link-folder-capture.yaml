@@ -12,26 +12,25 @@
 # Prerequisites: a debug build of md.vox.android, freshly installed or not; English UI. The debug-only
 #   link md.vox.android://debug-e2e-seed?scenario=route-links (DebugE2ESeedActivity) finishes
 #   onboarding, empties the notes folder inside the app's own container, puts an empty "Team Notes"
-#   folder in it, and removes Routes from earlier runs. The debug TestDocumentsProvider lists that
+#   folder in it, removes Routes from earlier runs, and restores the free captures those runs used
+#   (past the limit of 10 no note is written). The debug TestDocumentsProvider lists that
 #   container in the system picker as "Vox Test Documents". "Team Notes" is inside the app's default
 #   folder, so Files shows where the note went.
-# Side effects: replaces the debug app's Routes, draft and notes with sample data.
+# Side effects: replaces the debug app's Routes, draft and notes with sample data; uses one capture.
 # Selectors: ids or fixed text. No coordinate taps.
 version: 2
 requires:
   platform: android
 steps:
   - launch: md.vox.android
-  - echo: Setup, not navigation; expect the sample note on Inbox
+  - echo: Setup, not navigation; expect the button that says the sample data is ready
   - tool: open-url
     args:
       url: md.vox.android://debug-e2e-seed?scenario=route-links
-  - await: { text: { in: { id: capture-editor }, contains: Route links sample ready }, timeout: 45000 }
+  - await: { visible: { text: Route links sample ready }, timeout: 45000 }
+  - tap: { text: Route links sample ready }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 45000 }
   - await: { idle: true, timeout: 15000 }
-  - echo: Close the sample note, so the next run can't take this run's screen for its own setup
-  - tap: { id: live-note-new }
-  - await: { visible: { id: live-note-reopen }, timeout: 20000 }
-  - await: { hidden: { id: live-note-reopen }, timeout: 15000 }
   - echo: Open the shared Route's link; expect its path in the import sheet
   - tool: open-url
     args:
@@ -72,10 +71,10 @@ steps:
   - echo: Type a capture and close the note with New
   - type: { into: { id: capture-editor }, text: "Standup moved to ten", submit: false }
   - await: { text: { in: { id: capture-editor }, contains: "Standup moved to ten" }, timeout: 5000 }
+  - await: { visible: { text: Saved, within: { id: live-note-status } }, timeout: 20000 }
   - tap: { id: live-note-new }
-  - await: { visible: { id: live-note-reopen }, timeout: 20000 }
+  - await: { hidden: { text: "Standup moved to ten" }, timeout: 20000 }
   - echo: Look for the file itself in Files; expect Team Notes/Meetings/from-link.md with the text
-  - await: { hidden: { id: live-note-reopen }, timeout: 15000 }
   - when: { visible: { id: capture-hide-keyboard } }
     steps:
       - tap: { id: capture-hide-keyboard }
@@ -91,6 +90,3 @@ steps:
   - tap: { id: "files-file-Team Notes/Meetings/from-link.md" }
   - await: { text: { in: { id: capture-editor }, contains: "Standup moved to ten" }, timeout: 15000 }
   - await: { text: { in: { id: live-note-path }, contains: "Meetings / from-link.md" }, timeout: 5000 }
-  - echo: Close the note; expect the composer empty again
-  - tap: { id: live-note-new }
-  - await: { visible: { id: live-note-reopen }, timeout: 20000 }

@@ -2,9 +2,15 @@ package md.vox.android
 
 import android.app.Activity
 import android.content.Intent
+import android.database.sqlite.SQLiteDatabase
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.provider.DocumentsContract
+import android.view.Gravity
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.Button
+import android.widget.FrameLayout
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
@@ -67,12 +73,44 @@ class DebugE2ESeedActivity : Activity() {
             runBlocking { seedRouteLinks() }
             OnboardingPreferences.markCompleted(this)
             VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
+            // The test taps this once setup is done. Capture itself looks the same as after an
+            // earlier run, so waiting for Capture could pass before the seed has finished.
+            setContentView(
+                FrameLayout(this).apply {
+                    setBackgroundColor(Color.WHITE)
+                    addView(
+                        Button(this@DebugE2ESeedActivity).apply {
+                            text = ROUTE_LINKS_READY
+                            setOnClickListener { openApp() }
+                        },
+                        FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER),
+                    )
+                },
+            )
+            return
         }
+        openApp()
+    }
+
+    private fun openApp() {
         startActivity(
             Intent(this, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
         )
         finish()
+    }
+
+    /**
+     * Earlier sample captures stop counting toward the free limit of 10, as if made on Unlimited.
+     * Tests share one install, and past the limit a capture is kept but its note is not written.
+     */
+    private fun resetFreeCaptures() {
+        val file = getDatabasePath("capture-index-v1.db")
+        if (!file.exists()) return
+        SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.ENABLE_WRITE_AHEAD_LOGGING).use { database ->
+            database.execSQL("UPDATE capture_tombstone SET quotaUnits = 0")
+            database.execSQL("UPDATE quota_reservation SET quotaUnits = 0")
+        }
     }
 
     /**
@@ -162,9 +200,8 @@ encoding=pcm16le
     }
 
     /**
-     * `route-links`: a draft on Inbox whose text says setup is done (a test waits for it, then
-     * closes it with New, so it can't mistake an earlier run's screen for its own), an empty "Team Notes" folder inside the notes folder,
-     * and a Route named "Long Instruction" whose custom instruction (2,001 characters) is one over
+     * `route-links`: an empty draft on Inbox, an empty "Team Notes" folder inside the notes folder,
+     * all free captures left, and a Route named "Long Instruction" whose custom instruction (2,001 characters) is one over
      * what a Route link can hold. Every other Route but the undeletable default one is removed.
      */
     private suspend fun seedRouteLinks() {
@@ -178,7 +215,8 @@ encoding=pcm16le
         previous.forEach { route -> runCatching { repository.deleteCapturePreset(route.id) } }
         repository.currentDraft().attachments.forEach { repository.removeDraftAttachment(it.id) }
         repository.saveLiveNoteSession(LiveNoteSession())
-        repository.saveDraft(ROUTE_LINKS_DRAFT, null)
+        repository.saveDraft("", null)
+        resetFreeCaptures()
     }
 
     /**
@@ -236,7 +274,7 @@ encoding=pcm16le
         const val SCANNER_SETTINGS_UNSET = "scanner-settings-unset"
 
         const val ROUTE_LINKS = "route-links"
-        const val ROUTE_LINKS_DRAFT = "Route links sample ready"
+        const val ROUTE_LINKS_READY = "Route links sample ready"
         const val KEYBOARD_ROUTES = "keyboard-routes"
         const val IMAGE_ONLY_CAPTURE = "image-only-capture"
         const val AUDIO_ONLY_ROUTE = "audio-only-route"

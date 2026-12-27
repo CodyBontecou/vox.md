@@ -9,7 +9,8 @@
 #
 # Prerequisites: a debug build of md.vox.android, freshly installed or not; English UI. The debug-only
 #   link md.vox.android://debug-e2e-seed?scenario=route-links (DebugE2ESeedActivity) finishes
-#   onboarding and leaves the Routes Default, Inbox and "Long Instruction".
+#   onboarding and leaves the Routes Default, Inbox and "Long Instruction". It makes no captures, so the
+#   free capture limit does not matter.
 # Side effects: replaces the debug app's Routes, draft and notes with sample data. Nothing is shared:
 #   the share sheet is the last step.
 # Selectors: ids or fixed text. No coordinate taps.
@@ -18,16 +19,14 @@ requires:
   platform: android
 steps:
   - launch: md.vox.android
-  - echo: Setup, not navigation; expect the sample note on Inbox
+  - echo: Setup, not navigation; expect the button that says the sample data is ready
   - tool: open-url
     args:
       url: md.vox.android://debug-e2e-seed?scenario=route-links
-  - await: { text: { in: { id: capture-editor }, contains: Route links sample ready }, timeout: 45000 }
+  - await: { visible: { text: Route links sample ready }, timeout: 45000 }
+  - tap: { text: Route links sample ready }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 45000 }
   - await: { idle: true, timeout: 15000 }
-  - echo: Close the sample note, so the next run can't take this run's screen for its own setup
-  - tap: { id: live-note-new }
-  - await: { visible: { id: live-note-reopen }, timeout: 20000 }
-  - await: { hidden: { id: live-note-reopen }, timeout: 15000 }
   - when: { visible: { id: capture-hide-keyboard } }
     steps:
       - tap: { id: capture-hide-keyboard }
