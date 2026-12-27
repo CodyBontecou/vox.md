@@ -391,6 +391,27 @@ if len(mac_accent_configurations) != 2 or any(
 if not (root / 'Voxboard.xcodeproj/xcshareddata/xcschemes/VoxboardTests.xcscheme').exists():
     errors.append('VoxboardTests must have a shared Xcode scheme')
 
+# No workflow or other .github file may pipe a remote download into a shell.
+pipe_to_shell = re.compile(r'\b(curl|wget)\b[^\n]*\|\s*(sudo\s+)?(ba|z|da)?sh\b')
+for github_file in sorted((root / '.github').rglob('*')):
+    if github_file.is_file():
+        for number, line in enumerate(github_file.read_text(errors='ignore').splitlines(), 1):
+            if pipe_to_shell.search(line):
+                errors.append(f'{github_file.relative_to(root)}:{number} pipes a remote download into a shell')
+
+review_state = (root / '.github/workflows/review-state.yml').read_text()
+installer = (root / 'scripts/install-asc.sh').read_text()
+if 'scripts/install-asc.sh' not in review_state:
+    errors.append('review-state.yml must install the asc CLI with scripts/install-asc.sh')
+if not re.search(r"ASC_CLI_VERSION='\d+\.\d+\.\d+'", installer):
+    errors.append('install-asc.sh must pin an exact asc CLI version')
+if not re.search(r"ASC_CLI_SHA256='[0-9a-f]{64}'", installer) or 'sha256sum -c' not in installer:
+    errors.append('install-asc.sh must verify the asc CLI against a committed SHA-256')
+if '/releases/latest' in review_state + installer or 'asccli.sh' in review_state + installer:
+    errors.append('the asc CLI must not come from a latest URL or the remote installer')
+if 'GITHUB_ENV' in review_state:
+    errors.append('review-state.yml must not export ASC_* secrets through GITHUB_ENV')
+
 if errors:
     print('Project contract failures:', file=sys.stderr)
     for error in errors:
