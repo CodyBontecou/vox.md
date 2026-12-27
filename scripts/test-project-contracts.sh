@@ -391,6 +391,14 @@ if len(mac_accent_configurations) != 2 or any(
 if not (root / 'Voxboard.xcodeproj/xcshareddata/xcschemes/VoxboardTests.xcscheme').exists():
     errors.append('VoxboardTests must have a shared Xcode scheme')
 
+# No workflow or other .github file may pipe a remote download into a shell.
+pipe_to_shell = re.compile(r'\b(curl|wget)\b[^\n]*\|\s*(sudo\s+)?(ba|z|da)?sh\b')
+for github_file in sorted((root / '.github').rglob('*')):
+    if github_file.is_file():
+        for number, line in enumerate(github_file.read_text(errors='ignore').splitlines(), 1):
+            if pipe_to_shell.search(line):
+                errors.append(f'{github_file.relative_to(root)}:{number} pipes a remote download into a shell')
+
 if errors:
     print('Project contract failures:', file=sys.stderr)
     for error in errors:

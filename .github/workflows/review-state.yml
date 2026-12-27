@@ -18,7 +18,7 @@ jobs:
   track-review-state:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # ASC_* and INTERNAL_RELEASE_API_TOKEN live in this environment (main only).
+    # INTERNAL_RELEASE_API_TOKEN lives in this environment (main only).
     environment: app-store
     env:
       ASCV_ID: ${{ github.event.client_payload.appStoreVersionId }}
@@ -27,41 +27,13 @@ jobs:
       EVENT_TIMESTAMP: ${{ github.event.client_payload.eventTimestamp }}
       PAYLOAD_APP_STORE_ID: ${{ github.event.client_payload.appStoreId }}
     steps:
-      - name: Install asc CLI
-        run: |
-          export INSTALL_DIR="$HOME/.local/bin"
-          curl -fsSL https://asccli.sh/install | bash
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          "$HOME/.local/bin/asc" version
-
-      - name: Configure asc CLI
-        env:
-          ASC_KEY_ID_SECRET: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID_SECRET: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
-        run: |
-          if [[ -z "$ASC_KEY_ID_SECRET" || -z "$ASC_ISSUER_ID_SECRET" || -z "$ASC_API_KEY_P8" ]]; then
-            echo "::error::Missing ASC_KEY_ID, ASC_ISSUER_ID, or ASC_API_KEY_P8 repository secret"
-            exit 1
-          fi
-          ASC_KEY_DIR="$RUNNER_TEMP/.asc-keys"
-          mkdir -p "$ASC_KEY_DIR"
-          chmod 700 "$ASC_KEY_DIR"
-          ASC_KEY_PATH="$ASC_KEY_DIR/AuthKey_${ASC_KEY_ID_SECRET}.p8"
-          if ! printf '%s' "$ASC_API_KEY_P8" | base64 --decode > "$ASC_KEY_PATH" 2>/dev/null; then
-            printf '%s' "$ASC_API_KEY_P8" > "$ASC_KEY_PATH"
-          fi
-          chmod 600 "$ASC_KEY_PATH"
-          {
-            echo "ASC_KEY_ID=$ASC_KEY_ID_SECRET"
-            echo "ASC_ISSUER_ID=$ASC_ISSUER_ID_SECRET"
-            echo "ASC_PRIVATE_KEY_PATH=$ASC_KEY_PATH"
-            echo "ASC_BYPASS_KEYCHAIN=1"
-          } >> "$GITHUB_ENV"
-
       - name: Resolve App Store version
         id: version
+        env:
+          PAYLOAD_VERSION: ${{ github.event.client_payload.version }}
+          PAYLOAD_PLATFORM: ${{ github.event.client_payload.platform }}
         run: |
+          set -euo pipefail
           if [[ -z "$ASCV_ID" || -z "$REVIEW_STATE" || -z "$EVENT_TIMESTAMP" ]]; then
             echo "::error::Dispatch is missing appStoreVersionId, state, or eventTimestamp"
             exit 1
@@ -70,13 +42,11 @@ jobs:
             echo "::error::Dispatch App Store ID '$PAYLOAD_APP_STORE_ID' does not match '$ASC_APP_ID'"
             exit 1
           fi
-          V_JSON=$(asc versions view --version-id "$ASCV_ID" --output json)
-          VERSION=$(printf '%s' "$V_JSON" | jq -r '.versionString // .attributes.versionString // .data.attributes.versionString // empty')
-          PLATFORM=$(printf '%s' "$V_JSON" | jq -r '.platform // .attributes.platform // .data.attributes.platform // empty')
+          VERSION="$PAYLOAD_VERSION"
+          PLATFORM="$PAYLOAD_PLATFORM"
           [[ "$PLATFORM" == "MACOS" ]] && PLATFORM=MAC_OS
-          if [[ -z "$VERSION" || -z "$PLATFORM" ]]; then
-            echo "::error::asc versions view returned an unexpected response"
-            printf '%s\n' "$V_JSON"
+          if [[ ! "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ || -z "$PLATFORM" ]]; then
+            echo "::error::Dispatch is missing a valid version or platform"
             exit 1
           fi
           case "$PLATFORM" in IOS|MAC_OS) ;; *) echo "::error::Unsupported platform: $PLATFORM"; exit 1 ;; esac
