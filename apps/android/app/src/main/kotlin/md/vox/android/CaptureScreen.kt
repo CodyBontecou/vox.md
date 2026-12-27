@@ -2952,6 +2952,18 @@ internal fun recordingAudioDisplayName(sessionID: String, exportedUri: String?):
     return "Recording-${sessionID.take(8)}.$extension"
 }
 
+/** The largest audio a note delivery accepts (the capture repository and the transcript exporter share this limit). */
+internal const val MAX_DELIVERED_AUDIO_BYTES = 100L * 1024 * 1024
+
+/**
+ * The finished High or Lossless file of a recording, else null: use the 16 kHz WAV. Lets the encoder finish
+ * writing the container first. A paused recording is still being kept, so it is left alone.
+ */
+internal fun finishedKeptAudio(context: Context, sessionID: String): File? {
+    if (RecordingStatusRegistry.status.value.let { it.sessionID == sessionID && it.isActive }) return null
+    return if (KeptAudioRecorder.awaitFinalized(sessionID)) KeptAudioFiles.find(context, sessionID) else null
+}
+
 internal suspend fun exportRecordingForCapture(
     context: Context,
     client: AudioCaptureClient,
@@ -2961,10 +2973,9 @@ internal suspend fun exportRecordingForCapture(
         return@withContext null
     }
     runCatching {
-        // A High or Lossless recording keeps its 48 kHz file; the 16 kHz WAV is the fallback.
-        // Let the encoder finish writing the container before the file is read.
-        val finalized = KeptAudioRecorder.awaitFinalized(sessionID)
-        val kept = if (finalized) KeptAudioFiles.find(context, sessionID) else null
+        // A High or Lossless recording keeps its 48 kHz file; the 16 kHz WAV is the fallback, also when
+        // the kept file is too large to deliver (Lossless reaches the limit long before the WAV does).
+        val kept = finishedKeptAudio(context, sessionID)?.takeIf { it.length() <= MAX_DELIVERED_AUDIO_BYTES }
         val file = if (kept != null) {
             createCaptureImportFile(context, "$sessionID-recording.${kept.extension}") { output ->
                 kept.inputStream().use { it.copyTo(output) }

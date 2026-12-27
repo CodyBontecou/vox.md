@@ -14,6 +14,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
+import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.UUID
@@ -64,10 +65,10 @@ class RecordingQualityInstrumentationTest {
         sessions.forEach { transcription.clear(it); audio.deleteRecording(it) }
     }
 
-    private fun route(audioFilenameTemplate: String = "", destination: CaptureDestination? = null) = CapturePreset(
+    private fun route(audioFilenameTemplate: String = "") = CapturePreset(
         id = UUID.randomUUID().toString(), name = "Quality", symbol = "mic", revision = 1,
         logicalFolder = "Inbox", noteNameTemplate = "quality-{id}.md", metadataFields = emptyList(),
-        destination = destination, audioSaveMode = CaptureAudioSaveMode.ATTACHMENTS_FOLDER,
+        audioSaveMode = CaptureAudioSaveMode.ATTACHMENTS_FOLDER,
         attachmentsFolder = "Attachments", embedAudioInMarkdown = true, audioFilenameTemplate = audioFilenameTemplate,
     )
 
@@ -97,6 +98,9 @@ class RecordingQualityInstrumentationTest {
         val uri = checkNotNull(exportRecordingForCapture(context, audio, id))
         recordingAudioDisplayName(id, uri).substringAfterLast('.') to read(uri)
     }
+
+    private fun exportedExtension(id: String) =
+        recordingAudioDisplayName(id, runBlocking { exportRecordingForCapture(context, audio, id) }).substringAfterLast('.')
 
     private fun assertWav16kMono(bytes: ByteArray) {
         assertEquals("RIFF", String(bytes, 0, 4, Charsets.US_ASCII))
@@ -134,6 +138,48 @@ class RecordingQualityInstrumentationTest {
         }
     }
 
+    /** Lossless passes the 100 MB delivery limit in about 36 minutes, long before the WAV of the same take does. */
+    @Test fun aKeptFileTooLargeToDeliverIsReplacedByTheWavInTheNote() {
+        val id = recording(RecordingQuality.LOSSLESS)
+        val kept = File(directory(id), "kept-000.flac")
+        RandomAccessFile(kept, "rw").use { it.setLength(MAX_DELIVERED_AUDIO_BYTES) }
+        assertEquals("flac", exportedExtension(id))
+        RandomAccessFile(kept, "rw").use { it.setLength(MAX_DELIVERED_AUDIO_BYTES + 1) }
+        val (extension, bytes) = export(id)
+        assertEquals("wav", extension)
+        assertArrayEquals(wav(id), bytes)
+        assertEquals("wav", runBlocking { configuredTranscriptAudioSource(context, audio, id, route()) }!!.displayName.substringAfterLast('.'))
+        val (name, delivered) = deliver(route(), id)
+        assertTrue(name, name.endsWith(".wav"))
+        assertArrayEquals(wav(id), delivered)
+        // The user can still get the full-quality file from the Recording Queue.
+        assertEquals("flac", recordingAudioExtension(context, id))
+    }
+
+    /** Recording Queue: Export Audio and Share Audio give the kept file, under its own name and type. */
+    @Test fun theQueueExportsAndSharesTheKeptFileOrTheWav() {
+        val types = mapOf("wav" to "audio/wav", "m4a" to "audio/mp4", "flac" to "audio/flac")
+        for (quality in RecordingQuality.entries) {
+            val id = recording(quality)
+            val expected = KeptAudioFiles.find(context, id)?.readBytes() ?: wav(id)
+            val extension = recordingAudioExtension(context, id)
+            assertEquals(quality.fileExtension, extension)
+            val exported = ByteArrayOutputStream()
+            assertTrue(writeRecordingAudio(context, audio, id, extension, exported))
+            assertArrayEquals(expected, exported.toByteArray())
+
+            val share = checkNotNull(runBlocking { prepareRecordingAudioShare(context, audio, id) })
+            assertEquals(types.getValue(extension), share.type)
+            val shared = checkNotNull(share.clipData).getItemAt(0).uri
+            assertTrue("$shared", shared.path!!.endsWith("vox-recording-${id.take(8)}.$extension"))
+            assertArrayEquals(expected, read(shared.toString()))
+        }
+        // Deleted between choosing the file name and writing it: a failed export, never a WAV named .flac.
+        val gone = recording(RecordingQuality.LOSSLESS)
+        assertTrue(KeptAudioFiles.delete(directory(gone)))
+        assertFalse(writeRecordingAudio(context, audio, gone, "flac", ByteArrayOutputStream()))
+    }
+
     @Test fun deletingTheAudioOfARecordingDeletesItsKeptFileToo() {
         for (quality in RecordingQuality.entries) {
             val id = recording(quality)
@@ -145,7 +191,18 @@ class RecordingQualityInstrumentationTest {
     }
 
     /** Through the production repository: the note embeds the kept file and the vault holds its exact bytes. */
-    @Test fun theDeliveredNoteEmbedsTheKeptFile() = runBlocking {
+    @Test fun theDeliveredNoteEmbedsTheKeptFile() {
+        for (quality in RecordingQuality.entries) for (template in listOf("", "{preset}-{id8}")) {
+            val id = recording(quality)
+            val (name, delivered) = deliver(route(template), id)
+            assertTrue("$quality: $name", name.endsWith(".${quality.fileExtension}"))
+            if (template.isNotEmpty()) assertEquals("Quality-${id.take(8)}.${quality.fileExtension}", name)
+            assertArrayEquals(export(id).second, delivered)
+        }
+    }
+
+    /** Delivers [id] on [route] into an empty test vault; returns the embedded attachment's name and bytes. */
+    private fun deliver(route: CapturePreset, id: String): Pair<String, ByteArray> = runBlocking {
         val repository = (context.applicationContext as VoxApplication).compositionRoot.captureRepository
         val originalDestination = repository.currentDestination()
         val originalPresetID = repository.capturePresets().activePresetID
@@ -155,28 +212,20 @@ class RecordingQualityInstrumentationTest {
         val folder = DocumentsContract.createDocument(resolver, root, DocumentsContract.Document.MIME_TYPE_DIR, "quality-${UUID.randomUUID()}")!!
         val folderID = DocumentsContract.getDocumentId(folder)
         val folderTree = DocumentsContract.buildTreeDocumentUri(TestDocumentsProvider.AUTHORITY, folderID)
-        val created = mutableListOf<String>()
         try {
-            for (quality in RecordingQuality.entries) for (template in listOf("", "{preset}-{id8}")) {
-                val preset = route(template, CaptureDestination(UUID.randomUUID().toString(), "Quality", folderTree.toString()))
-                repository.saveCapturePreset(preset)
-                created += preset.id
-                repository.selectCapturePreset(preset.id)
-                val id = recording(quality)
-                val uri = checkNotNull(exportRecordingForCapture(context, audio, id))
-                repository.prepareVoiceDraft("Hello", null, id, uri, recordingAudioDisplayName(id, uri), repository.capturePresets().activePreset)
-                val result = repository.submit("Hello", null)
-                assertTrue("$quality: $result", result is CaptureSubmitResult.Delivered)
-                val requestID = (result as CaptureSubmitResult.Delivered).requestID
-                val note = read(DocumentsContract.buildDocumentUriUsingTree(folderTree, "$folderID/Inbox/quality-$requestID.md").toString()).decodeToString()
-                val name = checkNotNull(Regex("""Attachments/([^\]|)]+)""").find(note)) { note }.groupValues[1]
-                assertTrue("$quality: $name", name.endsWith(".${quality.fileExtension}"))
-                if (template.isNotEmpty()) assertEquals("Quality-${id.take(8)}.${quality.fileExtension}", name)
-                assertArrayEquals(read(uri), read(DocumentsContract.buildDocumentUriUsingTree(folderTree, "$folderID/Attachments/$name").toString()))
-            }
+            repository.saveCapturePreset(route.copy(destination = CaptureDestination(UUID.randomUUID().toString(), "Quality", folderTree.toString())))
+            repository.selectCapturePreset(route.id)
+            val uri = checkNotNull(exportRecordingForCapture(context, audio, id))
+            repository.prepareVoiceDraft("Hello", null, id, uri, recordingAudioDisplayName(id, uri), repository.capturePresets().activePreset)
+            val result = repository.submit("Hello", null)
+            assertTrue("$result", result is CaptureSubmitResult.Delivered)
+            val requestID = (result as CaptureSubmitResult.Delivered).requestID
+            val note = read(DocumentsContract.buildDocumentUriUsingTree(folderTree, "$folderID/Inbox/quality-$requestID.md").toString()).decodeToString()
+            val name = checkNotNull(Regex("""Attachments/([^\]|)]+)""").find(note)) { note }.groupValues[1]
+            name to read(DocumentsContract.buildDocumentUriUsingTree(folderTree, "$folderID/Attachments/$name").toString())
         } finally {
             repository.selectCapturePreset(originalPresetID)
-            created.forEach { repository.deleteCapturePreset(it) }
+            if (repository.capturePresets().presets.any { it.id == route.id }) repository.deleteCapturePreset(route.id)
             if (originalDestination != null) repository.saveDestination(originalDestination.treeUri, originalDestination.displayName)
             DocumentsContract.deleteDocument(resolver, folder)
         }
@@ -238,6 +287,8 @@ class RecordingQualityInstrumentationTest {
                     SystemClock.sleep(5_000)
                     audio.pause()
                     awaitPhase(RecordingPhase.PAUSED)
+                    // Exporting from the queue while paused gives the audio so far and must not end the kept file.
+                    assertEquals("wav", recordingAudioExtension(context, id))
                     SystemClock.sleep(1_000)
                     audio.resume()
                     awaitPhase(RecordingPhase.RECORDING)

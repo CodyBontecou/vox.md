@@ -1,0 +1,59 @@
+# The Recording Queue exports the kept Lossless file, not the 16 kHz WAV (#584): Export Audio offers a
+# .flac name in the system save dialog and reports the format it wrote.
+#
+# Contract:
+#  - Setup: as android-recording-quality-high-kept-audio, with Recording Quality = Lossless.
+#  - Record about 3 s and stop; Settings › Recordings › Export Audio; save; "Audio exported as FLAC."
+# Share Audio and the exported bytes are covered by RecordingQualityInstrumentationTest.
+#
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI; an emulator
+#   microphone that is not completely silent. Setup uses the debug-only link
+#   md.vox.android://debug-e2e-seed?scenario=voice-quality&quality=lossless (DebugE2ESeedActivity).
+# Side effects: one recording in the app's debug container and one vox-recording-*.flac in the
+#   folder the save dialog opens (Downloads).
+version: 2
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: Grant the microphone and notification permissions up front so no system dialog covers the app
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: md.vox.android
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: notifications
+      bundleId: md.vox.android
+  - echo: "Setup, not navigation: debug-only seed link (Android launch: cannot pass intent extras)"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=voice-quality&quality=lossless
+  - await: { text: { in: { id: live-note-path }, contains: "/ Inbox /" }, timeout: 90000 }
+  - echo: The composer reopens the last live note; start a blank Inbox note with New
+  - tap: { id: live-note-new }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 30000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-speak }
+  - await: { visible: { id: capture-recording-pause-toggle }, timeout: 20000 }
+  - wait: 3000
+  - tap: { id: capture-recording-stop }
+  - echo: Open Settings, then Recordings; the newest recording comes first
+  - await: { visible: { id: capture-settings }, timeout: 20000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-settings }
+  - scroll-to: { target: { text: "Recover, export" } }
+  - tap: { text: "Recover, export" }
+  - await: { visible: { text: Recording Queue }, timeout: 15000 }
+  - scroll-to: { target: { text: Export Audio } }
+  - tap: { text: Export Audio }
+  - echo: The system save dialog suggests a .flac file name; save it
+  - await: { visible: { text: ".flac" }, timeout: 20000 }
+  - tap: { text: SAVE }
+  - await: { visible: { text: "Audio exported as FLAC." }, timeout: 20000 }

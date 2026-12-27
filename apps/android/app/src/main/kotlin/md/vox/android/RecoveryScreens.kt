@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.core.content.FileProvider
 import androidx.compose.material.icons.outlined.FolderOff
 import androidx.compose.material.icons.outlined.FolderOpen
@@ -18,6 +19,7 @@ import md.vox.android.capturedomain.CaptureHistoryDetail
 import md.vox.android.capturedomain.CaptureHistoryItem
 import md.vox.android.capturedomain.CaptureState
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -156,6 +158,7 @@ import md.vox.android.ui.SignalType
 import md.vox.android.ui.signalStatusColors
 import java.text.DateFormat
 import java.io.File
+import java.io.OutputStream
 import java.util.Date
 import java.util.Locale
 
@@ -210,15 +213,18 @@ internal fun RecordingQueueScreen(
             }
         }
     }
-    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("audio/wav")) { uri ->
-        val recordingID = pendingExport.consume()
+    val exporter = rememberLauncherForActivityResult(CreateRecordingDocument()) { uri ->
+        // "<session id>.<extension>": the file is written in the format its name and type were created with.
+        val request = pendingExport.consume()
+        val recordingID = request?.substringBefore('.')
+        val extension = request?.substringAfter('.').orEmpty()
         if (uri != null && recordingID != null) {
             scope.launch {
                 isExporting = true
                 val exported = withContext(Dispatchers.IO) {
                     runCatching {
                         context.contentResolver.openOutputStream(uri, "w")?.use { output ->
-                            client.exportWav(recordingID, output)
+                            writeRecordingAudio(context, client, recordingID, extension, output)
                         } == true
                     }.getOrDefault(false)
                 }
@@ -235,7 +241,7 @@ internal fun RecordingQueueScreen(
                 }
                 isExporting = false
                 operationMessage = if (exported) {
-                    voxUiText("Audio exported as WAV.")
+                    voxUiText("Audio exported as %@.", extension.uppercase(java.util.Locale.ROOT))
                 } else {
                     voxUiText("Audio could not be exported.")
                 }
@@ -280,8 +286,11 @@ internal fun RecordingQueueScreen(
             finish = finish,
             cancel = cancel,
             export = {
-                pendingExport.begin(sessionID)
-                exporter.launch("vox-recording-${recording.sessionID?.take(8)}.wav")
+                scope.launch {
+                    val extension = withContext(Dispatchers.IO) { recordingAudioExtension(context, sessionID) }
+                    pendingExport.begin("$sessionID.$extension")
+                    exporter.launch("vox-recording-${sessionID.take(8)}.$extension")
+                }
             },
             shareAudio = {
                 scope.launch {
@@ -522,20 +531,53 @@ internal fun RecordingQueueImportAction(
     )
 }
 
-private suspend fun prepareRecordingAudioShare(
+/** The format the queue exports and shares: the recording's High or Lossless file, else the 16 kHz WAV. */
+internal fun recordingAudioExtension(context: Context, sessionID: String): String =
+    finishedKeptAudio(context, sessionID)?.extension ?: "wav"
+
+internal fun recordingAudioMimeType(extension: String): String = when (extension) {
+    "m4a" -> "audio/mp4"
+    "flac" -> "audio/flac"
+    else -> "audio/wav"
+}
+
+/** Writes the recording in the format [recordingAudioExtension] gave; false when it is no longer there. */
+internal fun writeRecordingAudio(
+    context: Context,
+    client: AudioCaptureClient,
+    sessionID: String,
+    extension: String,
+    output: OutputStream,
+): Boolean {
+    if (extension == "wav") return client.exportWav(sessionID, output)
+    val kept = finishedKeptAudio(context, sessionID)?.takeIf { it.extension == extension } ?: return false
+    kept.inputStream().use { it.copyTo(output) }
+    return true
+}
+
+/** The system "save as" picker for a recording's file name, with the type of its extension. */
+private class CreateRecordingDocument : ActivityResultContract<String, Uri?>() {
+    override fun createIntent(context: Context, input: String): Intent =
+        ActivityResultContracts.CreateDocument(recordingAudioMimeType(input.substringAfterLast('.'))).createIntent(context, input)
+
+    override fun parseResult(resultCode: Int, intent: Intent?): Uri? =
+        intent?.data.takeIf { resultCode == android.app.Activity.RESULT_OK }
+}
+
+internal suspend fun prepareRecordingAudioShare(
     context: Context,
     client: AudioCaptureClient,
     sessionID: String,
 ): Intent? = withContext(Dispatchers.IO) {
     runCatching {
         val directory = File(context.cacheDir, "recording-shares").apply { mkdirs() }
-        directory.listFiles()?.filter { it.isFile && it.name != "vox-recording-${sessionID.take(8)}.wav" }
-            ?.forEach(File::delete)
-        val file = File(directory, "vox-recording-${sessionID.take(8)}.wav")
-        file.outputStream().buffered().use { output -> check(client.exportWav(sessionID, output)) }
+        val extension = recordingAudioExtension(context, sessionID)
+        val file = File(directory, "vox-recording-${sessionID.take(8)}.$extension")
+        directory.listFiles()?.filter { it.isFile && it.name != file.name }?.forEach(File::delete)
+        file.outputStream().buffered().use { output -> check(writeRecordingAudio(context, client, sessionID, extension, output)) }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
         Intent(Intent.ACTION_SEND).apply {
-            type = "audio/wav"
+            type = recordingAudioMimeType(extension)
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             clipData = ClipData.newUri(context.contentResolver, "Vox.md recording", uri)
