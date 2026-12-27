@@ -72,7 +72,7 @@ internal class KeyboardRouteDelivery(
             url = null,
             originRecordingID = recordingID,
             audioContentUri = audioUri,
-            audioDisplayName = "Recording-${recordingID.take(8)}.${recordingAudioExtension(appContext, recordingID)}",
+            audioDisplayName = recordingAudioDisplayName(recordingID, audioUri),
             frozenPreset = keyboardSourcePreset(preset, repository.entryTemplates()),
             // submitRecording takes no "keyboard" source, so History counts the take as App.
             captureSource = "app",

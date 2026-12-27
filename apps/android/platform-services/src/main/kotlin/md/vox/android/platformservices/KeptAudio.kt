@@ -7,6 +7,7 @@ import android.media.MediaFormat
 import android.media.MediaMuxer
 import java.io.File
 import java.io.FileOutputStream
+import java.io.RandomAccessFile
 import md.vox.android.capturedomain.RecordingChannelLayout
 import md.vox.android.capturedomain.RecordingQuality
 
@@ -50,18 +51,44 @@ object StereoMicrophone {
     }.getOrDefault(false)
 }
 
-/** The single kept file of a recording, if any. Two files (an interrupted and resumed session) are not joined: the WAV is used. */
+/**
+ * The single kept file of a recording, if any. It is written as `kept-NNN.<ext>.part` and gets its final
+ * name only once the encoder closed it, so a file left behind by a killed process is never exported.
+ * Two files are not joined: the WAV is used.
+ */
 object KeptAudioFiles {
-    fun find(directory: File): File? {
-        val all = directory.listFiles { f -> f.name.startsWith("kept-") }.orEmpty()
-        return all.singleOrNull()?.takeIf { it.isFile && it.length() > 0 }
+    private const val PARTIAL_SUFFIX = ".part"
+
+    fun find(directory: File): File? =
+        all(directory).singleOrNull()?.takeIf { it.isFile && it.length() > 0 && !it.name.endsWith(PARTIAL_SUFFIX) }
+
+    /** Where [file] is written until it is complete. */
+    fun partial(file: File): File = File(file.path + PARTIAL_SUFFIX)
+
+    /** Runs [pump] to its end: a usable file gets its final name, a failed or silent one is deleted. */
+    fun keep(pump: KeptAudioPump, file: File): Boolean {
+        val usable = pump.run()
+        return synchronized(this) {
+            val partial = partial(file)
+            (usable && partial.renameTo(file)).also { kept -> if (!kept) partial.delete() }
+        }
     }
+
+    /** Deletes every kept file, finished or not. Synchronized with [keep] so a file cannot appear afterwards. */
+    fun delete(directory: File): Boolean = synchronized(this) { all(directory).map(File::delete).all { it } }
+
+    private fun all(directory: File): List<File> =
+        directory.listFiles { file -> file.name.startsWith("kept-") }.orEmpty().toList()
 
     fun find(context: Context, sessionID: String): File? {
         if (!Regex("^[0-9a-f-]{36}$").matches(sessionID)) return null
         return find(File(context.noBackupFilesDir, "recordings/$sessionID"))
     }
 }
+
+/** [AudioCaptureClient.deleteRetainedAudio] plus the High or Lossless file, which that call does not know about. */
+fun AudioCaptureClient.deleteRetainedAndKeptAudio(context: Context, sessionID: String): Boolean =
+    deleteRetainedAudio(sessionID) && KeptAudioFiles.delete(File(context.noBackupFilesDir, "recordings/$sessionID"))
 
 /** A Route's Recording Quality override ("App Default" = no entry), keyed by the Route's id. */
 object RecordingQualityOverrides {
@@ -92,6 +119,7 @@ class KeptAudioEncoder private constructor(
     private val muxer: MediaMuxer?,
     private val flacStream: FileOutputStream?,
     private val channelCount: Int,
+    private val file: File,
 ) : KeptAudioSink {
     private val info = MediaCodec.BufferInfo()
     private var track = -1
@@ -129,8 +157,13 @@ class KeptAudioEncoder private constructor(
             codec.release()
             runCatching { if (track >= 0) muxer?.stop() }
             runCatching { muxer?.release() }
-            runCatching { flacStream?.run { flush(); fd.sync(); close() } }
+            runCatching { flacStream?.run { flush(); writeFlacLength(); fd.sync(); close() } }
         }
+    }
+
+    /** The platform encoder writes the header before it knows the length, so players would show 0:00 and could not seek. */
+    private fun writeFlacLength() {
+        RandomAccessFile(file, "rw").use { FlacHeader.writeTotalSamples(it, samples) }
     }
 
     override fun abort() {
@@ -197,7 +230,7 @@ class KeptAudioEncoder private constructor(
                     }
                     stream = FileOutputStream(file)
                 }
-                KeptAudioEncoder(codec!!, muxer, stream, channelCount)
+                KeptAudioEncoder(codec!!, muxer, stream, channelCount, file)
             }.onFailure {
                 runCatching { codec?.release() }
                 runCatching { muxer?.release() }
@@ -205,6 +238,26 @@ class KeptAudioEncoder private constructor(
                 file.delete()
             }.getOrNull()
         }
+    }
+}
+
+/** The STREAMINFO block every FLAC file starts with ("fLaC", a 4-byte block header, then 34 bytes). */
+internal object FlacHeader {
+    /** Byte 21: the last bits of the sample size, then the top 4 of the 36-bit sample count; bytes 22-25: the rest. */
+    private const val TOTAL_SAMPLES_OFFSET = 21L
+
+    /** Fills in the sample count (per channel) when [file] starts with a STREAMINFO block; otherwise leaves it alone. */
+    fun writeTotalSamples(file: RandomAccessFile, samples: Long) {
+        val start = ByteArray(5)
+        if (file.length() < 42 || samples !in 1 until (1L shl 36)) return
+        file.seek(0)
+        file.readFully(start)
+        if (String(start, 0, 4, Charsets.US_ASCII) != "fLaC" || start[4].toInt() and 0x7F != 0) return
+        file.seek(TOTAL_SAMPLES_OFFSET)
+        val shared = file.readUnsignedByte() and 0xF0
+        file.seek(TOTAL_SAMPLES_OFFSET)
+        file.writeByte(shared or (samples ushr 32).toInt())
+        file.writeInt(samples.toInt())
     }
 }
 
@@ -218,7 +271,7 @@ interface KeptAudioSink {
 /** The 48 kHz microphone feeding the kept file. */
 interface KeptAudioSource {
     fun start()
-    /** Bytes read, or <= 0 at the end or on a read error. */
+    /** Bytes read, or <= 0 on a read error. A live microphone has no end of its own. */
     fun read(buffer: ByteArray): Int
     fun stop()
     fun release()
@@ -263,7 +316,8 @@ fun openKeptAudio(
 /**
  * Runs the read → encode loop for one kept file, which spans pauses: [pause] stops the microphone but
  * keeps the encoder open, [resume] restarts it, so one file covers the whole recording. It never throws:
- * any failure aborts the sink. [run] returns true only for a usable file; a failed file, or one that is
+ * any failure aborts the sink. [run] returns true only for a usable file; a failed file, one the microphone
+ * cut short (it would be shorter than the 16 kHz recording), or one that is
  * entirely silent (a mic that was started but muted or shared away), returns false so the caller discards
  * it and the 16 kHz recording is used instead. [stop] ends the loop and finishes the file.
  */
@@ -290,7 +344,10 @@ class KeptAudioPump(private val setup: KeptAudioSetup, private val bufferBytes: 
                     continue
                 }
                 val read = setup.source.read(buffer)
-                if (read <= 0) break
+                if (read <= 0) {
+                    check(!running) { "The 48 kHz microphone stopped early: $read" }
+                    break
+                }
                 if (!hasSignal) hasSignal = (0 until read).any { buffer[it].toInt() != 0 }
                 setup.sink.write(buffer, read)
             }

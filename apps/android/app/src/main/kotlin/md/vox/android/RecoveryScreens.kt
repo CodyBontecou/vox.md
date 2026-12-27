@@ -104,6 +104,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import md.vox.android.platformservices.AudioCaptureClient
+import md.vox.android.platformservices.deleteRetainedAndKeptAudio
 import md.vox.android.platformservices.InstructionModel
 import md.vox.android.platformservices.InstructionModelManager
 import md.vox.android.platformservices.InstructionModelPhase
@@ -354,7 +355,7 @@ internal fun RecordingQueueScreen(
                             System.currentTimeMillis(),
                         )
                     ) {
-                        client.deleteRetainedAudio(sessionID)
+                        client.deleteRetainedAndKeptAudio(context, sessionID)
                         refresh()
                     }
                 } else {

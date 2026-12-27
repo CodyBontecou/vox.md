@@ -1209,7 +1209,7 @@ internal fun CaptureScreen(
                 capturedURL,
                 originRecordingID = sessionID,
                 audioContentUri = audioUri,
-                audioDisplayName = "Recording-${sessionID.take(8)}.${recordingAudioExtension(context, sessionID)}",
+                audioDisplayName = recordingAudioDisplayName(sessionID, audioUri),
                 frozenPreset = preset,
             )
         }
@@ -2946,9 +2946,11 @@ internal fun formatRecordingElapsed(milliseconds: Long): String {
     return "%d:%02d".format(seconds / 60, seconds % 60)
 }
 
-/** "m4a" or "flac" when the recording kept High/Lossless audio, else "wav". Call after the audio was exported. */
-internal fun recordingAudioExtension(context: Context, sessionID: String): String =
-    KeptAudioFiles.find(context, sessionID)?.extension ?: "wav"
+/** The name of the audio [exportRecordingForCapture] returned: .m4a or .flac for a kept file, else .wav. */
+internal fun recordingAudioDisplayName(sessionID: String, exportedUri: String?): String {
+    val extension = exportedUri?.substringAfterLast('.', "")?.takeIf { it == "m4a" || it == "flac" } ?: "wav"
+    return "Recording-${sessionID.take(8)}.$extension"
+}
 
 internal suspend fun exportRecordingForCapture(
     context: Context,
@@ -2985,7 +2987,7 @@ internal suspend fun configuredTranscriptAudioSource(
     val contentUri = exportRecordingForCapture(context, client, sessionID) ?: return null
     return ConfiguredTranscriptAudioSource(
         contentUri = contentUri,
-        displayName = "Recording-${sessionID.take(8)}.${recordingAudioExtension(context, sessionID)}",
+        displayName = recordingAudioDisplayName(sessionID, contentUri),
         saveMode = resolvedPreset.audioSaveMode,
         attachmentsFolder = resolvedPreset.attachmentsFolder,
         audioFilenameTemplate = resolvedPreset.audioFilenameTemplate,

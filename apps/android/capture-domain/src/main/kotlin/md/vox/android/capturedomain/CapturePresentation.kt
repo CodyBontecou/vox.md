@@ -44,7 +44,9 @@ object CaptureAudioFilename {
         var base = cleaned.substring(0,end).trim('-', '.', '_')
         while (base.endsWith("\u200D")) base = base.dropLast(1)
         if (base.isBlank()) base = "recording-$stamp-${id.take(8)}"
-        val ext = sourceExtension.filter(Char::isLetterOrDigit).take(12).lowercase(Locale.ROOT)
+        // A kept High or Lossless recording is .m4a or .flac whatever the caller assumes; its name must say so.
+        val kept = original.substringAfterLast('.', "").lowercase(Locale.ROOT).takeIf { it == "m4a" || it == "flac" }
+        val ext = (kept ?: sourceExtension).filter(Char::isLetterOrDigit).take(12).lowercase(Locale.ROOT)
         return if (ext.isEmpty()) base else "$base.$ext"
     }
 }

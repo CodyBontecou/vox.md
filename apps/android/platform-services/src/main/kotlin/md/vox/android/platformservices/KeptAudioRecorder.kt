@@ -19,7 +19,8 @@ import md.vox.android.capturedomain.RecordingQualityStorageGuard
  * Keeps a 48 kHz copy of a recording (High = AAC .m4a, Lossless = FLAC) beside the unchanged
  * 16 kHz mono stream that transcription reads. It follows [RecordingStatusRegistry], so the
  * foreground recorder itself is untouched: a failure here can never affect the transcript.
- * The file is `kept-000.<ext>` inside the recording's directory and spans pauses.
+ * The file is `kept-000.<ext>` inside the recording's directory and spans pauses. It always covers the
+ * whole recording: a recording resumed after an interruption keeps only its 16 kHz audio.
  */
 object KeptAudioRecorder {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -48,7 +49,7 @@ object KeptAudioRecorder {
                             recording && active?.sessionID == id -> active?.pump?.resume()
                             else -> {
                                 stop()
-                                if (recording && id != null) start(app, id)
+                                if (recording && id != null) start(app, id, status.chunkCount)
                             }
                         }
                     }
@@ -57,10 +58,13 @@ object KeptAudioRecorder {
         }
     }
 
-    private fun start(context: Context, sessionID: String) {
+    private fun start(context: Context, sessionID: String, recordedChunks: Int) {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
         val directory = File(context.noBackupFilesDir, "recordings/$sessionID")
         if (!directory.isDirectory) return
+        // Finished 16 kHz chunks mean part of this recording is already over (it was interrupted and resumed).
+        // A kept file starting here, or one that ended there, would miss that part.
+        if (recordedChunks > 0) { KeptAudioFiles.delete(directory); return }
         val presetID = runCatching { AudioCaptureClient(context).frozenPreset(sessionID)?.id }.getOrNull()
         val stereoMic = StereoMicrophone.isAvailable(context)
         val requested = RecordingQualityOverrides.resolve(context, presetID)
@@ -72,19 +76,17 @@ object KeptAudioRecorder {
             channels,
         )
         if (!quality.recordsSeparateKeptAudio) return
-        val segment = directory.listFiles { file -> file.name.startsWith("kept-") }?.size ?: 0
-        val file = File(directory, "kept-${segment.toString().padStart(3, '0')}.${quality.fileExtension}")
+        val file = File(directory, "kept-000.${quality.fileExtension}")
+        val partial = KeptAudioFiles.partial(file)
         val setup = openKeptAudio(
             channels,
             openSource = { count -> AudioRecordSource.open(count) },
-            openSink = { count -> KeptAudioEncoder.create(quality, file, count) },
+            openSink = { count -> KeptAudioEncoder.create(quality, partial, count) },
         )
-        if (setup == null) { file.delete(); return }
+        if (setup == null) { partial.delete(); return }
         val pump = KeptAudioPump(setup)
-        val thread = Thread({
-            // A failed or silent kept file is discarded; the 16 kHz recording and transcript are unaffected.
-            if (!pump.run()) file.delete()
-        }, "kept-audio")
+        // A failed or silent kept file is discarded; the 16 kHz recording and transcript are unaffected.
+        val thread = Thread({ KeptAudioFiles.keep(pump, file) }, "kept-audio")
         active = Active(sessionID, pump, thread)
         thread.start()
     }

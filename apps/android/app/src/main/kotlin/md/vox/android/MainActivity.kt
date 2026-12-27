@@ -265,6 +265,7 @@ import md.vox.android.ui.CaptureUiState
 import md.vox.android.ui.CaptureViewModel
 import md.vox.android.ui.VoxColors
 import md.vox.android.platformservices.AudioCaptureClient
+import md.vox.android.platformservices.deleteRetainedAndKeptAudio
 import md.vox.android.platformservices.CurrentLocationResolver
 import md.vox.android.platformservices.CurrentLocationResult
 import md.vox.android.platformservices.LocalTextRecognition
@@ -602,7 +603,7 @@ internal fun VoxApp(
                     nowEpochMillis = now,
                 )
             ) {
-                recordingClient.deleteRetainedAudio(transcription.sessionID)
+                recordingClient.deleteRetainedAndKeptAudio(context, transcription.sessionID)
             }
         }
     }
@@ -965,7 +966,7 @@ internal fun VoxNavigation(
                                 sessionID = sessionID,
                                 cancel = recordingClient::cancel,
                                 status = RecordingStatusRegistry.status,
-                                deleteAudio = recordingClient::deleteRetainedAudio,
+                                deleteAudio = { id -> recordingClient.deleteRetainedAndKeptAudio(context, id) },
                             )
                         }
                     },
