@@ -1500,7 +1500,7 @@ private fun transcriptionFailureMessage(code: String?): VoxUiText = when (code) 
     "audioUnavailable" -> voxUiText("No complete audio chunks were available.")
     "noSpeech" -> voxUiText("No recognizable speech was found. The original audio is still safe.")
     "processInterrupted" -> voxUiText("Processing was interrupted. The original audio is safe; retry when ready.")
-    "transcriptionQuotaReached" -> voxUiText("The free 15-minute transcription limit is reached. Upgrade to process more; the original audio is still safe.")
+    "transcriptionQuotaReached" -> voxUiText("The free transcription limit has been reached. The original recording is still safe.")
     else -> voxUiText("Local transcription failed. The original audio is still safe.")
 }
 

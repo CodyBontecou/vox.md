@@ -23,14 +23,12 @@ import md.vox.android.capturedomain.CaptureHistoryItem
 import md.vox.android.capturedomain.CapturePreset
 import md.vox.android.capturedomain.CapturePresetCollection
 import md.vox.android.capturedomain.CaptureState
-import md.vox.android.capturedomain.ActivityStats
 import md.vox.android.platformservices.LiveSpeechState
 import md.vox.android.platformservices.LiveSpeechPhase
 import md.vox.android.platformservices.RecordingPhase
 import md.vox.android.platformservices.RecordingStatus
 import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.RecordingTranscriptionState
-import md.vox.android.platformservices.TranscriptionUsageState
 import md.vox.android.ui.CaptureUiState
 import md.vox.android.ui.VoxTheme
 
@@ -130,8 +128,8 @@ internal fun VisualParityStory(story: String) {
         VisualStoryActivity.STORY_LOADING -> LoadingScreen()
         VisualStoryActivity.STORY_UPGRADE_QUOTA_REACHED -> UpgradeStory(
             entitlement = VoxEntitlement.FREE,
-            captureCount = 10,
-            transcriptionUsedMillis = 15 * 60_000L,
+            freeNotesUsed = FreeNotes.LIMIT,
+            openLibrary = {},
             // The usage meters live on the "how it works" page of the Material 3 paywall.
             initialPage = 1,
         )
@@ -355,8 +353,8 @@ internal fun UpgradeStory(
         null
     },
     plans: List<VoxPlanOption> = storyPlans,
-    captureCount: Int = 9,
-    transcriptionUsedMillis: Long = 13 * 60_000L,
+    freeNotesUsed: Int = 1,
+    openLibrary: (() -> Unit)? = null,
     initialPage: Int = 0,
 ) {
     UpgradeScreen(
@@ -368,19 +366,12 @@ internal fun UpgradeStory(
             ownsLifetime = entitlement == VoxEntitlement.UNLIMITED,
             lastOutcome = lastOutcome,
         ),
-        stats = ActivityStats(
-            recordingCount = 4,
-            captureCount = captureCount,
-            recordedDurationMillis = 12 * 60_000L,
-            attachmentCount = 3,
-            lastSevenDays = emptyList(),
-            captureSources = mapOf("app" to captureCount),
-        ),
-        transcriptionUsage = TranscriptionUsageState(usedMillis = transcriptionUsedMillis),
-        navigateBack = {},
+        freeNotesUsed = freeNotesUsed,
+        navigateBack = if (openLibrary == null) ({}) else null,
         purchase = {},
         restore = {},
         initialPage = initialPage,
+        openLibrary = openLibrary,
         nowEpochMillis = 1_793_620_800_000L, // 2026-11-02 12:00 UTC, so trial dates stay deterministic
     )
 }
@@ -403,11 +394,7 @@ internal fun SubscriberPaywallStory() {
             renewingSubscriptionProductID = VoxPlayCatalog.YEARLY_PRODUCT_ID,
             isPurchasing = purchasing,
         ),
-        stats = ActivityStats(
-            recordingCount = 4, captureCount = 9, recordedDurationMillis = 12 * 60_000L,
-            attachmentCount = 3, lastSevenDays = emptyList(), captureSources = mapOf("app" to 9),
-        ),
-        transcriptionUsage = TranscriptionUsageState(usedMillis = 13 * 60_000L),
+        freeNotesUsed = null,
         navigateBack = {},
         purchase = { purchasing = true },
         restore = {},
@@ -437,11 +424,7 @@ internal fun SubscriberBuysLifetimeStory() {
     var state by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(subscriber) }
     UpgradeScreen(
         billingState = state,
-        stats = ActivityStats(
-            recordingCount = 4, captureCount = 9, recordedDurationMillis = 12 * 60_000L,
-            attachmentCount = 3, lastSevenDays = emptyList(), captureSources = mapOf("app" to 9),
-        ),
-        transcriptionUsage = TranscriptionUsageState(usedMillis = 13 * 60_000L),
+        freeNotesUsed = null,
         navigateBack = {},
         purchase = {
             // What PlayBilling does when Lifetime is bought over a renewing subscription.
@@ -496,11 +479,7 @@ internal fun LifetimeOwnerStory(renewing: Boolean) {
     )
     UpgradeScreen(
         billingState = state,
-        stats = ActivityStats(
-            recordingCount = 4, captureCount = 9, recordedDurationMillis = 12 * 60_000L,
-            attachmentCount = 3, lastSevenDays = emptyList(), captureSources = mapOf("app" to 9),
-        ),
-        transcriptionUsage = TranscriptionUsageState(usedMillis = 13 * 60_000L),
+        freeNotesUsed = null,
         navigateBack = {},
         purchase = {},
         restore = {},

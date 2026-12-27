@@ -43,6 +43,9 @@ class RoomQuotaLedger(private val database: CaptureDatabase) {
     internal fun hasVerifiedCompletion(requestID: String): Boolean =
         LOWER_UUID.matches(requestID) && dao.readTombstone(requestID)?.state == "COMPLETED"
 
+    /** Delivered captures that used a free note. Deleting history never gives one back. */
+    fun freeNotesUsed(): Int = dao.committedUnits()
+
     fun initializeInstallation(candidateID: String, nowEpochMillis: Long): String = transaction {
         require(LOWER_UUID.matches(candidateID) && nowEpochMillis >= 0) { "invalidInstallation" }
         val current = dao.readInstallation()

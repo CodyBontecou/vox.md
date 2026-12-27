@@ -854,24 +854,14 @@ data class RecordingTranscriptionState(
 class RecordingTranscriptionClient private constructor(context: Context) {
     private val appContext = context.applicationContext
     private val modelManager = SpeechModelManager.get(appContext)
-    private val quotaLedger = TranscriptionQuotaLedger(appContext)
     private val root = File(appContext.noBackupFilesDir, "recordings")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val jobs = ConcurrentHashMap<String, Job>()
     private val mutableStates = MutableStateFlow(loadStates())
     val states: StateFlow<Map<String, RecordingTranscriptionState>> = mutableStates.asStateFlow()
-    val usage: StateFlow<TranscriptionUsageState> = quotaLedger.usage
-
-    init {
-        mutableStates.value.values
-            .filter { it.phase == RecordingTranscriptionPhase.COMPLETED && !it.audioOnly }
-            .forEach { state ->
-                recordingDurationMillis(state.sessionID)?.let { quotaLedger.backfill(state.sessionID, it) }
-            }
-    }
 
     /**
-     * Delivers a recording without speech-to-text: no model loads, no quota is reserved, and the
+     * Delivers a recording without speech-to-text: no model loads and the
      * result is an empty transcript like iOS's audio-only result. Keyboard dictation passes
      * [forceTranscription] because it would produce nothing without a transcript.
      */
@@ -922,8 +912,7 @@ class RecordingTranscriptionClient private constructor(context: Context) {
             return
         }
         val durationMillis = pcmDurationMillis(chunks)
-        val unlimited = UnlimitedAccessRegistry.hasUnlimitedAccess()
-        if (!quotaLedger.reserve(sessionID, durationMillis, unlimited)) {
+        if (!FreeNotesRegistry.allowsTranscription()) {
             persist(RecordingTranscriptionState(sessionID, RecordingTranscriptionPhase.FAILED, failureCode = "transcriptionQuotaReached"))
             return
         }
@@ -966,7 +955,6 @@ class RecordingTranscriptionClient private constructor(context: Context) {
                     diarizationSkipReason = transcription.diarizationSkipReason,
                 )
                 persist(finalizing)
-                check(quotaLedger.commit(sessionID)) { "transcriptionQuotaCommit" }
                 writeTranscript(sessionID, transcript)
                 writeCleanedTranscript(sessionID, cleanedTranscript)
                 persist(finalizing.copy(
@@ -974,11 +962,9 @@ class RecordingTranscriptionClient private constructor(context: Context) {
                     completedAtEpochMillis = System.currentTimeMillis(),
                 ))
             } catch (cancelled: CancellationException) {
-                quotaLedger.release(sessionID)
                 persist(base.copy(phase = RecordingTranscriptionPhase.DISCARDED))
                 throw cancelled
             } catch (error: Throwable) {
-                quotaLedger.release(sessionID)
                 persist(
                     base.copy(
                         phase = RecordingTranscriptionPhase.FAILED,

@@ -163,9 +163,13 @@ data class CapturePresetExportSettings(
 )
 
 object CaptureMeteringPolicy {
-    /** Voice/recording captures consume transcription allowance, never the text Capture allowance. */
-    fun chargesFreeCaptureAllowance(originRecordingID: String?, hasUnlimitedAccess: Boolean): Boolean =
-        originRecordingID == null && !hasUnlimitedAccess
+    /**
+     * Every capture, voice included, uses one free note until there is paid access. After paid
+     * access ended nothing new is admitted, so what is still saved here was captured while paid
+     * and finishes without a charge.
+     */
+    fun chargesFreeCaptureAllowance(hasUnlimitedAccess: Boolean, isAccessEnded: Boolean): Boolean =
+        !hasUnlimitedAccess && !isAccessEnded
 }
 
 data class CapturePresetLocationPolicy(

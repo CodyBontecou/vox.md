@@ -1,0 +1,153 @@
+# android-free-notes-offer-and-gate: a new install has 3 free notes, then plans (#579, iPhone parity).
+#
+# Contract:
+#  - Onboarding page 1 says "Your first 3 notes are free. No account needed."
+#  - The first saved note opens the Upgrade screen once, with 2 free notes left; Back returns to
+#    Capture, and the second saved note does not open it again.
+#  - The third saved note never covers the note being written. Starting another one replaces
+#    Capture with the plans: no Back button, only the Library, which is read-only and does not
+#    claim that a subscription ended.
+#  - The plans are still the first screen after a relaunch.
+#
+# Prerequisites: a debug build of md.vox.android is installed; English UI; no Google Play purchase
+#   on the device (an emulator without a Play account shows "Google Play is unavailable").
+# Side effects: CLEARS ALL md.vox.android data (a used free note never comes back otherwise), then
+#   seeds an app-private vault through the debug-e2e-seed scenario "free-notes" and writes three
+#   notes there. Nothing is bought.
+# The 4 s waits outlast the offer's 1.2 s delay, to prove that nothing opens.
+version: 3
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: "Clear the app; expect onboarding to promise 3 free notes"
+  - tool: clear-app-data
+    args:
+      bundleId: md.vox.android
+  - launch: md.vox.android
+  - await:
+      text:
+        in:
+          id: onboarding.freeNotes
+        equals: Your first 3 notes are free. No account needed.
+      timeout: 20000
+  - echo: "Seed an empty vault and type the first note; expect the offer once the keyboard closes"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=free-notes
+  - await:
+      visible:
+        id: capture-editor
+      timeout: 20000
+  - type:
+      into:
+        id: capture-editor
+      text: First free note
+      submit: false
+  - await:
+      text:
+        in:
+          id: live-note-status
+        contains: Saved
+      timeout: 20000
+  - tap:
+      id: capture-hide-keyboard
+  - await:
+      visible:
+        id: paywall.freeNotesSaved
+      timeout: 15000
+  - assert:
+      visible:
+        text: 2 free notes left. Start the trial to keep capturing without a limit.
+  - echo: "Close the offer and save a second note; expect no offer"
+  - tap:
+      text:
+        equals: Back
+  - await:
+      visible:
+        id: live-note-new
+  - tap:
+      id: live-note-new
+  - await:
+      text:
+        in:
+          id: live-note-path
+        contains: "{timestamp}"
+  - type:
+      into:
+        id: capture-editor
+      text: Second free note
+      submit: false
+  - await:
+      text:
+        in:
+          id: live-note-status
+        matches: ^Saved$
+      timeout: 20000
+  - tap:
+      id: capture-hide-keyboard
+  - wait: 4000
+  - assert:
+      hidden:
+        id: paywall.freeNotesSaved
+  - echo: "Save the third note; expect it to stay open, and the plans on the next New"
+  - tap:
+      id: live-note-new
+  - await:
+      text:
+        in:
+          id: live-note-path
+        contains: "{timestamp}"
+  - type:
+      into:
+        id: capture-editor
+      text: Third free note
+      submit: false
+  - await:
+      text:
+        in:
+          id: live-note-status
+        matches: ^Saved$
+      timeout: 20000
+  - wait: 4000
+  - assert:
+      visible:
+        id: capture-editor
+  - tap:
+      id: live-note-new
+  - await:
+      visible:
+        id: paywall.library
+      timeout: 15000
+  - assert:
+      hidden:
+        text:
+          equals: Back
+  - echo: "Open the Library from the plans and come back; then relaunch into the plans"
+  - tap:
+      id: paywall.library
+  - await:
+      visible:
+        id: library-read-only
+  - await: { idle: true }
+  - assert:
+      visible:
+        text: Choose a plan
+        within: { id: library-read-only }
+  - assert:
+      hidden:
+        text: Your subscription has ended
+  - tap:
+      text:
+        equals: Back
+  - await:
+      visible:
+        id: paywall.freeNotesSaved
+  - launch: md.vox.android
+  - await:
+      visible:
+        text: Your 3 free notes are saved.
+      timeout: 20000
+  - assert:
+      hidden:
+        id: capture-editor

@@ -57,6 +57,11 @@ class DebugE2ESeedActivity : Activity() {
             OnboardingPreferences.markCompleted(this)
             VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
         }
+        if (scenario == FREE_NOTES) {
+            runBlocking { seedFreeNotes() }
+            OnboardingPreferences.markCompleted(this)
+            VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
+        }
         if (scenario == KEYBOARD_ROUTES) {
             runBlocking { seedKeyboardRoutes() }
             OnboardingPreferences.markCompleted(this)
@@ -136,6 +141,20 @@ encoding=pcm16le
         return documents
     }
 
+    /**
+     * `free-notes`: an empty notes folder, the Inbox route and an empty draft, as right after
+     * onboarding. The free notes themselves come from the install: clear the app's data first.
+     */
+    private suspend fun seedFreeNotes() {
+        val repository: CaptureRepository = (application as VoxApplication).compositionRoot.captureRepository
+        seedVault(repository)
+        val inbox = repository.capturePresets().presets.firstOrNull { it.name == "Inbox" }
+            ?: StarterRoute.INBOX.preset("Inbox").also { repository.saveCapturePreset(it) }
+        repository.selectCapturePreset(inbox.id)
+        repository.currentDraft().attachments.forEach { repository.removeDraftAttachment(it.id) }
+        repository.saveDraft("", null)
+    }
+
     private suspend fun seedImageOnlyCapture() {
         val repository: CaptureRepository = (application as VoxApplication).compositionRoot.captureRepository
 
@@ -210,6 +229,7 @@ encoding=pcm16le
         const val SCANNER_SETTINGS_UNSET = "scanner-settings-unset"
 
         const val KEYBOARD_ROUTES = "keyboard-routes"
+        const val FREE_NOTES = "free-notes"
         const val IMAGE_ONLY_CAPTURE = "image-only-capture"
         const val AUDIO_ONLY_ROUTE = "audio-only-route"
         const val AUDIO_ONLY_RECORDING = "audio-only-recording"

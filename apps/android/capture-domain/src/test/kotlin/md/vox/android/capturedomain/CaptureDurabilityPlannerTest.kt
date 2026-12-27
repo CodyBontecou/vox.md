@@ -25,8 +25,19 @@ class CaptureDurabilityPlannerTest {
         assertEquals(QuotaPlan.Reserve, CaptureQuotaPlanner.reserve(request, QuotaSnapshot(0, emptySet(), emptySet())))
         assertEquals(QuotaPlan.ExistingReservation, CaptureQuotaPlanner.reserve(request, QuotaSnapshot(0, setOf(request), emptySet())))
         assertEquals(QuotaPlan.AlreadyCommitted, CaptureQuotaPlanner.reserve(request, QuotaSnapshot(1, setOf(request), setOf(request))))
-        val nine = (1..9).map { "00000000-0000-4000-8000-${it.toString().padStart(12, '0')}" }.toSet()
-        assertEquals(QuotaPlan.LimitReached, CaptureQuotaPlanner.reserve(request, QuotaSnapshot(1, nine, emptySet())))
+        val two = (1..2).map { "00000000-0000-4000-8000-${it.toString().padStart(12, '0')}" }.toSet()
+        assertEquals(QuotaPlan.Reserve, CaptureQuotaPlanner.reserve(request, QuotaSnapshot(0, two, emptySet())))
+        assertEquals(QuotaPlan.LimitReached, CaptureQuotaPlanner.reserve(request, QuotaSnapshot(1, two, emptySet())))
+    }
+
+    @Test fun threeNotesAreFreeAndTheEarlierTenCaptureCountsAreUsedUp() {
+        assertEquals(3, CaptureQuotaPlanner.FREE_CAPACITY)
+        assertEquals(QuotaPlan.Reserve, CaptureQuotaPlanner.reserve(request, QuotaSnapshot(2, emptySet(), emptySet())))
+        for (committed in listOf(3, 4, 10)) {
+            assertEquals(QuotaPlan.LimitReached, CaptureQuotaPlanner.reserve(request, QuotaSnapshot(committed, emptySet(), emptySet())))
+            assertEquals(QuotaPlan.AlreadyCommitted, CaptureQuotaPlanner.reserve(request, QuotaSnapshot(committed, emptySet(), setOf(request))))
+        }
+        assertEquals(QuotaPlan.InvalidInput, CaptureQuotaPlanner.reserve(request, QuotaSnapshot(-1, emptySet(), emptySet())))
     }
 
     @Test fun orphanReservationRetainsPossiblyOrVerifiedCommittedAndIntentionallyReleasesDiscard() {

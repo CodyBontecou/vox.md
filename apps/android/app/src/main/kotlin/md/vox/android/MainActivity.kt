@@ -15,6 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.lifecycle.withResumed
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.heightIn
@@ -281,7 +282,7 @@ import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.RecordingTranscriptionState
 import md.vox.android.platformservices.SpeechModelManager
 import md.vox.android.platformservices.SpeechModelSelectionMode
-import md.vox.android.platformservices.TranscriptionUsageState
+import md.vox.android.platformservices.FreeNotesRegistry
 import md.vox.android.platformservices.shouldDeleteRecordingAudio
 import md.vox.android.platformservices.shouldProcessRecordingAutomatically
 import java.text.DateFormat
@@ -433,7 +434,12 @@ internal fun VoxApp(
     val recordingPolicyStore = remember(context) { RecordingJobPolicyStore.get(context) }
     val configuredTranscriptExporter = remember(context) { AndroidConfiguredTranscriptExporter(context) }
     val configuredExportReceiptStore = remember(context) { ConfiguredTranscriptExportReceiptStore(context) }
-    val transcriptionUsage by transcriptionClient.usage.collectAsStateWithLifecycle()
+    val billingState by billingManager.state.collectAsStateWithLifecycle()
+    val freeNotesUsed by FreeNotesRegistry.used.collectAsStateWithLifecycle()
+    val freeNotes = billingState.freeNotes(freeNotesUsed)
+    // Another capture was started with no free note left: the plans open instead of a recorder.
+    var startedCaptureWithoutFreeNotes by remember { mutableStateOf(false) }
+    LaunchedEffect(freeNotes.isSpent) { if (!freeNotes.isSpent) startedCaptureWithoutFreeNotes = false }
     val modelManager = remember(context) { SpeechModelManager.get(context) }
     val modelManagerState by modelManager.state.collectAsStateWithLifecycle()
     val automaticConfiguredExportAttempts = remember { mutableSetOf<String>() }
@@ -464,7 +470,10 @@ internal fun VoxApp(
             rationaleBefore = microphoneRationaleBeforeRequest,
             rationaleAfter = MicrophonePermissionMemory.shouldShowRationale(context.findActivity()),
         )
-        if (granted && preset != null && !billingManager.state.value.hasSubscriptionAccessEnded) recordingClient.start(preset)
+        val billing = billingManager.state.value
+        if (granted && preset != null && !billing.hasAccessEnded && !billing.freeNotes(FreeNotesRegistry.used.value).isSpent) {
+            recordingClient.start(preset)
+        }
     }
     val startRecording: () -> Unit = {
         recordingClient.dismissResult()
@@ -472,8 +481,11 @@ internal fun VoxApp(
             state.entryTemplates,
             state.draft.entryTemplateIDOverride,
         )?.copy(entryTemplateID = null)
-        if (billingManager.state.value.hasSubscriptionAccessEnded) {
+        val billing = billingManager.state.value
+        if (billing.hasAccessEnded) {
             model.presentNotice(voxUiText("New captures and edits need Vox.md."))
+        } else if (billing.freeNotes(FreeNotesRegistry.used.value).isSpent) {
+            startedCaptureWithoutFreeNotes = true
         } else if (preset == null) {
             model.presentNotice(voxUiText("Choose an enabled Capture Preset before recording."))
         } else if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
@@ -526,8 +538,21 @@ internal fun VoxApp(
             transcriptionClient.process(sessionID)
         }
     }
-    LaunchedEffect(modelManagerState.selectedReadyModel?.descriptor?.id, state.isLoading) {
-        if (state.isLoading || modelManagerState.selectedReadyModel == null) return@LaunchedEffect
+    // Captures the free notes held back, and Watch recordings, continue as soon as there is access.
+    LaunchedEffect(billingState.hasUnlimitedAccess, state.isLoading) {
+        if (state.isLoading || !billingState.hasUnlimitedAccess) return@LaunchedEffect
+        CaptureDrainWorker.schedule(context)
+        withContext(Dispatchers.IO) { recordingClient.recordings() }
+            .filter { recording ->
+                val id = recording.sessionID
+                id != null && recording.phase == RecordingPhase.COMPLETED && recordingClient.isImportedFromWear(id) &&
+                    recordingClient.frozenPreset(id)?.watchOutputMode == CaptureWatchOutputMode.RECORDING_ONLY &&
+                    WearRecordingOnlyReceiptStore(context).read(id) == null
+            }
+            .forEach { WearRecordingOnlyDeliveryWorker.enqueue(context, requireNotNull(it.sessionID), it.chunkCount) }
+    }
+    LaunchedEffect(modelManagerState.selectedReadyModel?.descriptor?.id, state.isLoading, billingState.hasUnlimitedAccess) {
+        if (state.isLoading || modelManagerState.selectedReadyModel == null || !billingState.hasUnlimitedAccess) return@LaunchedEffect
         recordingClient.recordings().asSequence()
             .filter { recording ->
                 val id = recording.sessionID
@@ -539,7 +564,8 @@ internal fun VoxApp(
                 val transcription = transcriptionStates[id]
                 if (preset?.watchOutputMode == CaptureWatchOutputMode.TRANSCRIBE_AND_CAPTURE &&
                     (transcription == null ||
-                        (transcription.phase == RecordingTranscriptionPhase.FAILED && transcription.failureCode == "modelNotInstalled"))
+                        (transcription.phase == RecordingTranscriptionPhase.FAILED &&
+                            transcription.failureCode in setOf("modelNotInstalled", "transcriptionQuotaReached")))
                 ) {
                     WearTranscriptDeliveryWorker.enqueue(context, id, recording.chunkCount)
                 }
@@ -722,7 +748,8 @@ internal fun VoxApp(
             transcriptionStates,
             startRecording,
             billingManager,
-            transcriptionUsage,
+            freeNotesUsed,
+            startedCaptureWithoutFreeNotes,
         )
     }
     }
@@ -764,7 +791,8 @@ internal fun VoxNavigation(
     transcriptionStates: Map<String, RecordingTranscriptionState>,
     startRecording: () -> Unit,
     billingManager: PlayBillingManager,
-    transcriptionUsage: TranscriptionUsageState,
+    freeNotesUsed: Int?,
+    startedCaptureWithoutFreeNotes: Boolean,
 ) {
     // Outlives the dock: the confirmed Discard deletes the audio after the recorder stops.
     val discardScope = rememberCoroutineScope()
@@ -810,7 +838,7 @@ internal fun VoxNavigation(
                 val stats = model.reviewActivityStats()
                 stats.captureCount to reviewPromptStore.recordDeliveryDays(stats.lastSevenDays)
             },
-            hasActiveAccess = { billingState.hasUnlimitedAccess && !billingState.hasSubscriptionAccessEnded },
+            hasActiveAccess = { billingState.hasUnlimitedAccess && !billingState.hasAccessEnded },
             isShowingSuccessFeedback = {
                 snackbarHost.currentSnackbarData != null || latestState.liveNoteReleased != null
             },
@@ -829,7 +857,53 @@ internal fun VoxNavigation(
         )
     }
     val usesNavigationRail = currentVoxWindowWidthClass() != VoxWindowWidthClass.COMPACT
-    val showsTopLevelChrome = currentTopLevel != null && !recordingStatus.isActive
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val imeVisible = androidx.compose.foundation.layout.WindowInsets.isImeVisible
+
+    // Free notes: the plans are offered once after the first saved note, and replace Capture
+    // after the last one. Neither ever covers a recording or a note that is being written.
+    val freeNotes = billingState.freeNotes(freeNotesUsed)
+    val latestFreeNotes by rememberUpdatedState(freeNotes)
+    val recordingTranscription = transcriptionStates[recordingStatus.sessionID]?.phase
+    val isRecordingOrSending = recordingStatus.isActive || state.isSending ||
+        recordingTranscription in setOf(
+            RecordingTranscriptionPhase.QUEUED,
+            RecordingTranscriptionPhase.PROCESSING,
+            RecordingTranscriptionPhase.FINALIZING,
+        )
+    var hadFreeNoteThisVisit by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(freeNotes) { if (freeNotes.used != null && !freeNotes.isSpent) hadFreeNoteThisVisit = true }
+    val showsFreeNotesGate = showsFreeNotesGate(
+        notes = freeNotes,
+        hadFreeNoteThisVisit = hadFreeNoteThisVisit,
+        startedAnotherCapture = startedCaptureWithoutFreeNotes,
+        isInOpenNote = state.liveNote.isStarted || state.liveNote.isWriting,
+        isRecordingOrSending = isRecordingOrSending,
+    )
+    val isReadOnly = billingState.hasAccessEnded || showsFreeNotesGate
+    LaunchedEffect(showsFreeNotesGate) {
+        if (!showsFreeNotesGate) return@LaunchedEffect
+        AppMilestones.record(AppMilestoneName.PAYWALL_VIEW, "limit")
+        navController.popBackStack(Destination.Capture.route, inclusive = false)
+    }
+    var offerShown by remember { mutableStateOf(FreeNotesOfferPreferences.wasShown(context)) }
+    val isOfferDue = isFreeNotesOfferDue(freeNotes, offerShown) &&
+        backStackEntry?.destination?.route == Destination.Capture.route &&
+        !LocalDefersCaptureFocusForReleaseNotes.current &&
+        !isRecordingOrSending && !state.liveNote.isWriting && state.pendingWidgetPresetID == null &&
+        // The keyboard is up on a note with words in it: its author is still writing.
+        !(imeVisible && (state.liveNote.isStarted || state.draft.text.isNotBlank()))
+    LaunchedEffect(isOfferDue, state.liveNote.localText, state.draft.text) {
+        if (!isOfferDue) return@LaunchedEffect
+        kotlinx.coroutines.delay(FREE_NOTES_OFFER_DELAY_MILLIS)
+        lifecycleOwner.lifecycle.withResumed {
+            FreeNotesOfferPreferences.markShown(context)
+            offerShown = true
+            AppMilestones.record(AppMilestoneName.PAYWALL_VIEW, "onboarding")
+            navController.navigate(Destination.Upgrade.route) { launchSingleTop = true }
+        }
+    }
+    val showsTopLevelChrome = currentTopLevel != null && !recordingStatus.isActive && !showsFreeNotesGate
     // Phones follow iOS: no tab bar. Capture is home; its header pushes Files, Activity and
     // Settings, each with a round back button. Tablets keep the navigation rail.
     val backToCapture: (() -> Unit)? = if (usesNavigationRail) null else ({ navController.popBackStack() })
@@ -844,13 +918,15 @@ internal fun VoxNavigation(
             launchSingleTop = true
         }
     }
-    val imeVisible = androidx.compose.foundation.layout.WindowInsets.isImeVisible
     // Live Notes: write on background, look at the file again on return (SAF has no change notifications).
-    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             when (event) {
-                androidx.lifecycle.Lifecycle.Event.ON_STOP -> model.flushLiveNote()
+                androidx.lifecycle.Lifecycle.Event.ON_STOP -> {
+                    model.flushLiveNote()
+                    // Leaving the app closes the visit that used the last free note.
+                    if (latestFreeNotes.isSpent && context.findActivity()?.isChangingConfigurations != true) hadFreeNoteThisVisit = false
+                }
                 androidx.lifecycle.Lifecycle.Event.ON_START -> model.refreshLiveNote()
                 else -> Unit
             }
@@ -903,10 +979,24 @@ internal fun VoxNavigation(
                 val recording = captureScreenRecording(
                     recordingStatus, transcriptionStates[recordingStatus.sessionID], liveSpeechState, routeTakes,
                 )
-                if (billingState.hasSubscriptionAccessEnded && !recordingStatus.isActive) {
+                if (showsFreeNotesGate) {
+                    // iOS shows its purchase gate here: no way around it, but what is saved stays readable.
+                    UpgradeScreen(
+                        billingState = billingState,
+                        freeNotesUsed = freeNotesUsed,
+                        navigateBack = null,
+                        purchase = { plan -> context.findActivity()?.let { billingManager.launchPurchase(it, plan) } },
+                        manageSubscriptions = { context.findActivity()?.let(billingManager::manageSubscriptions) },
+                        onTrialReminderPrompted = billingManager::consumeTrialReminderPrompt,
+                        restore = billingManager::restore,
+                        openLibrary = { navController.navigate(Destination.History.route) },
+                    )
+                } else if (billingState.hasAccessEnded && !recordingStatus.isActive) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         SignalInvertedCard(
-                            title = voxString("Your subscription has ended"),
+                            title = voxString(
+                                if (billingState.hasSubscriptionAccessEnded) "Your subscription has ended" else "Choose a plan",
+                            ),
                             message = voxString("You can still read, search, copy, export and delete everything here. New captures and edits need Vox.md."),
                             actionLabel = voxString("See plans"),
                             onAction = {
@@ -1060,10 +1150,12 @@ internal fun VoxNavigation(
                         captureRouteName = { libraryRouteName(latestState.presetCollection, it.presetID) },
                         transcriptRouteName = { recordingClient.frozenPreset(it)?.name },
                         loadCaptureDetail = model::historyDetailSnapshot,
-                        isReadOnly = billingState.hasSubscriptionAccessEnded,
+                        isReadOnly = isReadOnly,
+                        hasSubscriptionEnded = billingState.hasSubscriptionAccessEnded,
                         openPlans = {
                             AppMilestones.record(AppMilestoneName.PAYWALL_VIEW, "limit")
-                            navController.navigate(Destination.Upgrade.route)
+                            if (showsFreeNotesGate) navController.popBackStack(Destination.Capture.route, inclusive = false)
+                            else navController.navigate(Destination.Upgrade.route)
                         },
                     )
                 }
@@ -1103,9 +1195,9 @@ internal fun VoxNavigation(
                                         hasRetainedAudio = recordingClient::hasRetainedAudio,
                                         loadRetainedAudio = { id -> exportRecordingForCapture(context, recordingClient, id) },
                                         navigateBack = { adaptiveHistorySelection = null },
-                                        isReadOnly = billingState.hasSubscriptionAccessEnded,
+                                        isReadOnly = isReadOnly,
                                         save = { id, raw, clean, title, tags, category ->
-                                            !billingManager.state.value.hasSubscriptionAccessEnded &&
+                                            !isReadOnly && !billingManager.state.value.hasAccessEnded &&
                                                 transcriptionClient.updateTranscriptDetails(id, raw, clean, title, tags, category)
                                         },
                                         delete = { id ->
@@ -1170,9 +1262,9 @@ internal fun VoxNavigation(
                     hasRetainedAudio = recordingClient::hasRetainedAudio,
                     loadRetainedAudio = { id -> exportRecordingForCapture(context, recordingClient, id) },
                     navigateBack = { navController.popBackStack() },
-                    isReadOnly = billingState.hasSubscriptionAccessEnded,
+                    isReadOnly = isReadOnly,
                                         save = { id, raw, clean, title, tags, category ->
-                                            !billingManager.state.value.hasSubscriptionAccessEnded &&
+                                            !isReadOnly && !billingManager.state.value.hasAccessEnded &&
                                                 transcriptionClient.updateTranscriptDetails(id, raw, clean, title, tags, category)
                                         },
                     delete = { id ->
@@ -1288,8 +1380,7 @@ internal fun VoxNavigation(
                                 )
                                 adaptiveSettingsDestination == Destination.UpgradePlans.route -> UpgradeScreen(
                                     billingState = billingState,
-                                    stats = latestState.activityStats,
-                                    transcriptionUsage = transcriptionUsage,
+                                    freeNotesUsed = freeNotesUsed,
                                     navigateBack = { adaptiveSettingsDestination = Destination.Subscription.route },
                                     purchase = { plan -> context.findActivity()?.let { billingManager.launchPurchase(it, plan) } },
                                     manageSubscriptions = { context.findActivity()?.let(billingManager::manageSubscriptions) },
@@ -1299,8 +1390,7 @@ internal fun VoxNavigation(
                                 )
                                 adaptiveSettingsDestination == Destination.Upgrade.route -> UpgradeScreen(
                                     billingState = billingState,
-                                    stats = latestState.activityStats,
-                                    transcriptionUsage = transcriptionUsage,
+                                    freeNotesUsed = freeNotesUsed,
                                     navigateBack = closeAdaptiveSettingsDetail,
                                     purchase = { plan -> context.findActivity()?.let { billingManager.launchPurchase(it, plan) } },
                                     manageSubscriptions = { context.findActivity()?.let(billingManager::manageSubscriptions) },
@@ -1412,8 +1502,7 @@ internal fun VoxNavigation(
                 val activity = context.findActivity()
                 UpgradeScreen(
                     billingState = billingState,
-                    stats = latestState.activityStats,
-                    transcriptionUsage = transcriptionUsage,
+                    freeNotesUsed = freeNotesUsed,
                     navigateBack = { navController.popBackStack() },
                     purchase = { plan -> activity?.let { billingManager.launchPurchase(it, plan) } },
                     manageSubscriptions = { activity?.let(billingManager::manageSubscriptions) },
@@ -1426,8 +1515,7 @@ internal fun VoxNavigation(
                 val activity = context.findActivity()
                 UpgradeScreen(
                     billingState = billingState,
-                    stats = latestState.activityStats,
-                    transcriptionUsage = transcriptionUsage,
+                    freeNotesUsed = freeNotesUsed,
                     navigateBack = { navController.popBackStack() },
                     purchase = { plan -> activity?.let { billingManager.launchPurchase(it, plan) } },
                     manageSubscriptions = { activity?.let(billingManager::manageSubscriptions) },

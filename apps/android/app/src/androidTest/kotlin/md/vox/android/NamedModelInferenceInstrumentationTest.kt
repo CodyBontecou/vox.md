@@ -131,7 +131,6 @@ class NamedModelInferenceInstrumentationTest {
             transcriptionClient.clear(SESSION_ID)
             audioClient.deleteRecording(SESSION_ID)
             manager.delete(descriptor.id)
-            context.getSharedPreferences("vox-transcription-quota-v1", Context.MODE_PRIVATE).edit().clear().commit()
         }
     }
 

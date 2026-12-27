@@ -40,11 +40,10 @@ class AudioOnlyTranscriptionInstrumentationTest {
     }
 
     @Test
-    fun audioOnlyRouteCompletesWithoutTranscriptQuotaOrModelAndSurvivesReload() {
+    fun audioOnlyRouteCompletesWithoutTranscriptOrModelAndSurvivesReload() {
         val client = RecordingTranscriptionClient.get(context)
         val (sessionID, directory) = recording(route(transcribes = false))
         try {
-            val usedBefore = client.usage.value.usedMillis
             client.process(sessionID)
 
             val state = requireNotNull(client.states.value[sessionID])
@@ -52,7 +51,6 @@ class AudioOnlyTranscriptionInstrumentationTest {
             assertTrue(state.audioOnly)
             assertEquals("", state.preferredTranscript.orEmpty())
             assertNull(state.modelID)
-            assertEquals(usedBefore, client.usage.value.usedMillis)
 
             client.reload()
             val reloaded = requireNotNull(client.states.value[sessionID])

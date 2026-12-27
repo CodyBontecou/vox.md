@@ -39,7 +39,7 @@ class CaptureDatabaseInstrumentationTest {
 
             val quota = RoomQuotaLedger(database)
             val installation = quota.initializeInstallation(INSTALLATION, 100)
-            repeat(10) { n ->
+            repeat(3) { n ->
                 val id = request(n + 1); val token = token(n + 1)
                 val reservation = quota.reserve(id, token, 100L + n)
                 assertTrue(reservation is QuotaReservationResult.Reserved)
@@ -170,6 +170,27 @@ class CaptureDatabaseInstrumentationTest {
             assertEquals(1, database.captureCoordinationDao().committedUnits())
             assertEquals(QuotaReservationResult.AlreadyCommitted, quota.reserve(REQUEST, SECOND_TOKEN, 4))
             assertEquals(1, database.captureCoordinationDao().committedUnits())
+            assertEquals(1, quota.freeNotesUsed())
+        } finally { database.close() }
+    }
+
+    /** An install from the ten-capture allowance keeps its count, is out of free notes, and still delivers paid. */
+    @Test fun countsAboveTheFreeNotesReachTheLimitInsteadOfFailing() {
+        val database = Room.inMemoryDatabaseBuilder(context, CaptureDatabase::class.java).build()
+        try {
+            val quota = RoomQuotaLedger(database)
+            quota.initializeInstallation(INSTALLATION, 1)
+            repeat(10) { n ->
+                quota.reserve(request(n + 1), token(n + 1), 2L + n, chargeFreeQuota = false)
+                assertEquals(
+                    TerminalQuotaResult.COMMITTED,
+                    quota.commitTerminal(token(n + 1), tombstoneDraft().copy(requestID = request(n + 1))),
+                )
+            }
+            database.openHelper.writableDatabase.execSQL("UPDATE capture_tombstone SET quotaUnits = 1")
+            assertEquals(10, quota.freeNotesUsed())
+            assertEquals(QuotaReservationResult.LimitReached, quota.reserve(REQUEST, TOKEN, 50))
+            assertEquals(QuotaReservationResult.Reserved(TOKEN), quota.reserve(REQUEST, TOKEN, 51, chargeFreeQuota = false))
         } finally { database.close() }
     }
 
@@ -217,9 +238,9 @@ class CaptureDatabaseInstrumentationTest {
         try {
             val quota = RoomQuotaLedger(database); quota.initializeInstallation(INSTALLATION, 1)
             val different = runConcurrent(12) { n -> quota.reserve(request(n + 1), token(n + 1), 10L + n) }
-            assertEquals(10, different.count { it is QuotaReservationResult.Reserved })
-            assertEquals(2, different.count { it is QuotaReservationResult.LimitReached })
-            assertEquals(10, database.captureCoordinationDao().allReservations().size)
+            assertEquals(3, different.count { it is QuotaReservationResult.Reserved })
+            assertEquals(9, different.count { it is QuotaReservationResult.LimitReached })
+            assertEquals(3, database.captureCoordinationDao().allReservations().size)
             database.captureCoordinationDao().allReservations().forEach { assertTrue(quota.release(it.requestID, it.reservationToken)) }
             val same = runConcurrent(12) { n -> quota.reserve(REQUEST, token(n + 1), 100L + n) }
             assertEquals(1, same.count { it is QuotaReservationResult.Reserved })

@@ -7,10 +7,15 @@ package md.vox.android.platformservices
  */
 object UnlimitedAccessRegistry {
     @Volatile private var unlimited = false
+    @Volatile private var hadPaidAccess = false
 
-    fun update(hasUnlimitedAccess: Boolean) {
+    fun update(hasUnlimitedAccess: Boolean, hasHadPaidAccess: Boolean = hasUnlimitedAccess) {
+        hadPaidAccess = hasHadPaidAccess
         unlimited = hasUnlimitedAccess
     }
 
     fun hasUnlimitedAccess(): Boolean = unlimited
+
+    /** True for an install that has, or once had, paid access: it never gets free notes. */
+    fun hasHadPaidAccess(): Boolean = hadPaidAccess
 }

@@ -262,7 +262,7 @@
       "evidence": [
         {
           "path": "apps/android/capture-domain/src/test/kotlin/md/vox/android/capturedomain/CaptureDeliveryTest.kt",
-          "symbol": "recordingDeliveryNeverConsumesTheTextCaptureAllowance"
+          "symbol": "everyCaptureUsesAFreeNoteUntilThereIsPaidAccess"
         },
         {
           "path": "apps/android/data/src/androidTest/kotlin/md/vox/android/data/CaptureDatabaseInstrumentationTest.kt",
@@ -3466,7 +3466,7 @@
       "evidence": [
         {
           "path": "apps/android/data/src/androidTest/kotlin/md/vox/android/data/CaptureDatabaseInstrumentationTest.kt",
-          "symbol": "repeat(10) { n ->"
+          "symbol": "countsAboveTheFreeNotesReachTheLimitInsteadOfFailing"
         },
         {
           "path": "apps/android/data/src/androidTest/kotlin/md/vox/android/data/CaptureDatabaseInstrumentationTest.kt",
@@ -3499,12 +3499,12 @@
       "capabilityID": "cap.quota.transcription",
       "evidence": [
         {
-          "path": "apps/android/platform-services/src/main/kotlin/md/vox/android/platformservices/TranscriptionQuota.kt",
-          "symbol": "const val FREE_TRANSCRIPTION_LIMIT_MILLIS = 15L * 60 * 1_000"
+          "path": "apps/android/platform-services/src/main/kotlin/md/vox/android/platformservices/FreeNotesRegistry.kt",
+          "symbol": "hasHadPaidAccess || (freeNotesUsed ?: 0) < CaptureQuotaPlanner.FREE_CAPACITY"
         },
         {
-          "path": "apps/android/platform-services/src/test/kotlin/md/vox/android/platformservices/TranscriptionQuotaPolicyTest.kt",
-          "symbol": "freeAllowanceIsBoundedAndPaidAccessBypassesIt"
+          "path": "apps/android/platform-services/src/test/kotlin/md/vox/android/platformservices/FreeNotesTranscriptionTest.kt",
+          "symbol": "freeInstallsTranscribeWhileAFreeNoteIsLeft"
         }
       ],
       "gateIDs": [
@@ -3519,7 +3519,7 @@
       "evidence": [
         {
           "path": "apps/android/capture-domain/src/test/kotlin/md/vox/android/capturedomain/CaptureDeliveryTest.kt",
-          "symbol": "recordingDeliveryNeverConsumesTheTextCaptureAllowance"
+          "symbol": "everyCaptureUsesAFreeNoteUntilThereIsPaidAccess"
         },
         {
           "path": "apps/android/data/src/androidTest/kotlin/md/vox/android/data/CaptureDatabaseInstrumentationTest.kt",
