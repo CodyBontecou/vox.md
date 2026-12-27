@@ -330,8 +330,13 @@ final class WatchRecordingPipeline {
                 updated.phase = .queued
                 updated.failureStage = nil
                 updated.statusMessage = String(localized: "Queued to retry Files delivery")
+                updated.attemptCount = 0
             }
         } else {
+            _ = inbox.update(id: item.id) { updated in
+                // A user retry earns a fresh set of automatic attempts.
+                updated.attemptCount = 0
+            }
             _ = inbox.transition(
                 id: item.id,
                 to: .queued,
@@ -984,7 +989,9 @@ final class WatchRecordingPipeline {
                         at: workingURL
                     )
                 }
-                return try AudioFileConverter.convertToWhisperWAV(
+                // Stream here too: the one-shot converter reads the whole file
+                // into a float buffer, which a multi-hour take can't survive.
+                return try AudioFileConverter.convertToWhisperWAVStreaming(
                     inputURL: sourceURL,
                     outputURL: workingURL
                 )
@@ -1078,6 +1085,27 @@ final class WatchRecordingPipeline {
             )
         }
         for item in interruptedItems {
+            // A transcription that was still running when the app last
+            // stopped may have been what killed it. `attemptCount` is bumped
+            // when a transcription starts and survives the crash, so it is the
+            // attempt marker; older versions wrote it too, which is what frees
+            // people already stuck in a launch loop. After a few tries stop
+            // and keep the audio as failed for the user to retry or delete.
+            if item.phase == .transcribing,
+               !isRecordingOnly(item),
+               !item.capturesRecordingWithoutTranscript,
+               item.attemptCount >= WatchRecordingInbox.maxAutomaticTranscriptionAttempts {
+                watchPipelineBackgroundLog.error(
+                    "Stopping automatic Watch transcription after interrupted attempts recording=\(item.id, privacy: .public)"
+                )
+                _ = inbox.transition(
+                    id: item.id,
+                    to: .failed,
+                    failureStage: .transcription,
+                    message: String(localized: "Transcription was interrupted before it finished. The recording is kept; retry or delete it.")
+                )
+                continue
+            }
             let message: String
             if isRecordingOnly(item) {
                 message = String(localized: "Resuming Files delivery")
