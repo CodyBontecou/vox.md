@@ -47,7 +47,8 @@ steps:
       - await: { visible: { text: Shared Route }, timeout: 15000 }
   - assert: { visible: { text: Catch-all } }
   - assert: { visible: { text: Route Import QA } }
-  - tap: { text: Add Route }
+  - echo: Confirm the import (the button says Replace Route when an earlier run left the Route here)
+  - tap: { id: route-import-add }
   - await: { visible: { text: Pick the “Route Import QA” folder. }, timeout: 10000 }
   - assert: { visible: { text: Choose Folder } }
   - tap: { text: Later }
