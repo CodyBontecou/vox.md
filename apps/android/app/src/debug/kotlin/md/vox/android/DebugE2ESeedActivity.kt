@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.provider.DocumentsContract
 import java.io.File
 import java.util.UUID
@@ -32,6 +33,11 @@ import md.vox.android.platformservices.RecordingQualityStore
  * `scenario=voice-quality&quality=speech|high|lossless` is the same setup for Recording Quality: an
  * empty draft, the Inbox route keeping its audio in the notes folder's Attachments and embedding it
  * in the note, no per-Route quality override, and Settings › Recording Quality set to `quality`.
+ * Adding `&folder=picker` puts the notes folder on Android's real storage provider instead: it
+ * creates Download/[PICKED_FOLDER], opens the system folder picker there, and empties and uses that
+ * folder once it is granted (any other pick is refused). The audio is then named [PICKED_AUDIO_NAME],
+ * so a test can compare the name on disk with the name in the note.
+ *
  * Then it restarts [MainActivity] so it loads that state. It is not in release builds.
  */
 class DebugE2ESeedActivity : Activity() {
@@ -44,6 +50,10 @@ class DebugE2ESeedActivity : Activity() {
             RecordingQualityStore.set(this, quality)
             OnboardingPreferences.markCompleted(this)
             VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
+            if (intent?.data?.getQueryParameter("folder") == "picker") {
+                if (savedInstanceState == null) pickRealFolder()
+                return
+            }
         }
         if (scenario == IMAGE_ONLY_CAPTURE || scenario == AUDIO_ONLY_ROUTE || scenario == AUDIO_ONLY_RECORDING) {
             runBlocking {
@@ -76,11 +86,63 @@ class DebugE2ESeedActivity : Activity() {
             OnboardingPreferences.markCompleted(this)
             VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
         }
+        openApp()
+    }
+
+    private fun openApp() {
         startActivity(
             Intent(this, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
         )
         finish()
+    }
+
+    private fun pickRealFolder() {
+        // Apps may create folders in Download without a permission; reading them still needs the grant.
+        File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), PICKED_FOLDER).mkdirs()
+        @Suppress("DEPRECATION")
+        startActivityForResult(
+            Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).putExtra(
+                DocumentsContract.EXTRA_INITIAL_URI,
+                DocumentsContract.buildDocumentUri(EXTERNAL_STORAGE_AUTHORITY, PICKED_DOCUMENT_ID),
+            ),
+            PICK_FOLDER_REQUEST,
+        )
+    }
+
+    @Deprecated("Platform activity result used by the debug-only seed")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        val tree = data?.data
+        if (requestCode != PICK_FOLDER_REQUEST || resultCode != RESULT_OK || tree == null) return finish()
+        // The folder is emptied below, so nothing but the test's own folder is accepted.
+        check(tree.authority == EXTERNAL_STORAGE_AUTHORITY && DocumentsContract.getTreeDocumentId(tree) == PICKED_DOCUMENT_ID) {
+            "Pick Download/$PICKED_FOLDER"
+        }
+        contentResolver.takePersistableUriPermission(
+            tree,
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+        )
+        contentResolver.query(
+            DocumentsContract.buildChildDocumentsUriUsingTree(tree, PICKED_DOCUMENT_ID),
+            arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID),
+            null,
+            null,
+            null,
+        )?.use { children ->
+            while (children.moveToNext()) {
+                DocumentsContract.deleteDocument(contentResolver, DocumentsContract.buildDocumentUriUsingTree(tree, children.getString(0)))
+            }
+        }
+        runBlocking {
+            val repository = (application as VoxApplication).compositionRoot.captureRepository
+            repository.saveDestination(tree.toString(), PICKED_FOLDER)
+            repository.saveCapturePreset(
+                repository.capturePresets().activePreset.copy(audioFilenameTemplate = PICKED_AUDIO_NAME),
+            )
+        }
+        openApp()
     }
 
     private suspend fun seedVoiceQuality() {
@@ -89,7 +151,7 @@ class DebugE2ESeedActivity : Activity() {
 
         val starter = repository.capturePresets().presets.firstOrNull { it.name == "Inbox" }
             ?: StarterRoute.INBOX.preset("Inbox")
-        val inbox = starter.copy(audioSaveMode = CaptureAudioSaveMode.ATTACHMENTS_FOLDER, embedAudioInMarkdown = true)
+        val inbox = starter.copy(audioSaveMode = CaptureAudioSaveMode.ATTACHMENTS_FOLDER, embedAudioInMarkdown = true, audioFilenameTemplate = "")
         repository.saveCapturePreset(inbox)
         RecordingQualityOverrides.set(this, inbox.id, null)
         repository.selectCapturePreset(inbox.id)
@@ -232,6 +294,12 @@ encoding=pcm16le
     }
 
     private companion object {
+        const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
+        const val PICKED_FOLDER = "vox-e2e-real-folder"
+        const val PICKED_DOCUMENT_ID = "primary:Download/$PICKED_FOLDER"
+        const val PICKED_AUDIO_NAME = "real-folder-take"
+        const val PICK_FOLDER_REQUEST = 1
+
         const val KEYBOARD_MODELS_PREFIX = "keyboard-models-"
 
         /** Forgets the scanner choices, as on a fresh install. Relaunch the app: it caches them. */
