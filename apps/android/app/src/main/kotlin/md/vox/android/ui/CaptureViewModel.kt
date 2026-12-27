@@ -365,8 +365,9 @@ internal class CaptureViewModel private constructor(
         sourceLabel: String,
         captureSource: String,
         attachmentUris: List<String>,
+        areFreeNotesSpent: Boolean = false,
     ) {
-        if (deferredUntilScanAttached { acceptExternalCapture(text, url, presetID, correlationID, sourceLabel, captureSource, attachmentUris) }) return
+        if (deferredUntilScanAttached { acceptExternalCapture(text, url, presetID, correlationID, sourceLabel, captureSource, attachmentUris, areFreeNotesSpent) }) return
         draftSaveJob?.cancel()
         draftSaveJob = viewModelScope.launch {
             // Shared text starts its own note; the bound file must never be overwritten by it.
@@ -417,6 +418,9 @@ internal class CaptureViewModel private constructor(
                     sourceLabel,
                     failedAttachments.toLong(),
                 )
+            } else if (areFreeNotesSpent) {
+                // The plans replace Capture, so there is nothing to review yet; the draft waits there.
+                voxNotice("The free Capture limit has been reached. Your capture is saved locally.")
             } else {
                 voxNotice("%@ is ready to review.", sourceLabel)
             }

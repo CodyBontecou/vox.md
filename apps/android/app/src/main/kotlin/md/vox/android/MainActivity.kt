@@ -198,8 +198,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.core.content.ContextCompat
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
@@ -661,6 +663,8 @@ internal fun VoxApp(
                 "attachments" to request.attachmentUris.size.toString(),
             ),
         )
+        // A share can start the app: the count of free notes may still be loading.
+        val freeNotesUsedNow = withTimeoutOrNull(1_000) { FreeNotesRegistry.used.first { it != null } }
         model.acceptExternalCapture(
             text = request.text,
             url = request.url,
@@ -669,6 +673,7 @@ internal fun VoxApp(
             sourceLabel = request.sourceLabel,
             captureSource = request.captureSource,
             attachmentUris = request.attachmentUris,
+            areFreeNotesSpent = billingManager.state.value.freeNotes(freeNotesUsedNow).isSpent,
         )
         if (request.action == ExternalCaptureAction.RECORD) startRecording()
         consumeExternalCaptureRequest(request.correlationID)

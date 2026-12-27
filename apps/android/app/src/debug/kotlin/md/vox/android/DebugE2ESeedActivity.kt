@@ -2,9 +2,11 @@ package md.vox.android
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.provider.DocumentsContract
+import android.widget.TextView
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
@@ -31,6 +33,27 @@ class DebugE2ESeedActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val scenario = intent?.data?.getQueryParameter("scenario")
+        if (scenario == CAPTURE_STATUS) {
+            setContentView(TextView(this).apply {
+                setBackgroundColor(Color.WHITE)
+                setTextColor(Color.BLACK)
+                setPadding(48, 240, 48, 48)
+                text = runBlocking { captureStatus() }
+            })
+            return
+        }
+        if (scenario == SHARE_TEXT) {
+            // What the system share sheet sends when text is shared from another app.
+            startActivity(
+                Intent(Intent.ACTION_SEND)
+                    .setClass(this, MainActivity::class.java)
+                    .setType("text/plain")
+                    .putExtra(Intent.EXTRA_TEXT, SHARED_TEXT)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            finish()
+            return
+        }
         if (scenario == IMAGE_ONLY_CAPTURE || scenario == AUDIO_ONLY_ROUTE || scenario == AUDIO_ONLY_RECORDING) {
             runBlocking {
                 when (scenario) {
@@ -155,6 +178,17 @@ encoding=pcm16le
         repository.saveDraft("", null)
     }
 
+    /**
+     * `capture-status`: shows the stored draft and the notes in the seeded folder, read back from
+     * storage. Changes nothing; stays open until the next launch.
+     */
+    private suspend fun captureStatus(): String {
+        val draft = (application as VoxApplication).compositionRoot.captureRepository.currentDraft()
+        val notes = File(filesDir, "vox-test-documents/$VAULT").walkTopDown().filter { it.isFile && it.extension == "md" }.toList()
+        val withSharedText = notes.count { SHARED_TEXT in it.readText() }
+        return "Draft: ${draft.text}\nNotes in vault: ${notes.size}\nNotes with the shared text: $withSharedText"
+    }
+
     private suspend fun seedImageOnlyCapture() {
         val repository: CaptureRepository = (application as VoxApplication).compositionRoot.captureRepository
 
@@ -230,6 +264,9 @@ encoding=pcm16le
 
         const val KEYBOARD_ROUTES = "keyboard-routes"
         const val FREE_NOTES = "free-notes"
+        const val SHARE_TEXT = "share-text"
+        const val SHARED_TEXT = "Shared after the last free note"
+        const val CAPTURE_STATUS = "capture-status"
         const val IMAGE_ONLY_CAPTURE = "image-only-capture"
         const val AUDIO_ONLY_ROUTE = "audio-only-route"
         const val AUDIO_ONLY_RECORDING = "audio-only-recording"
