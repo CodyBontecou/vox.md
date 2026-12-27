@@ -1,9 +1,10 @@
 package md.vox.android.data
 
 import android.content.Context
-import androidx.datastore.preferences.preferencesDataStoreFile
+import android.content.ContextWrapper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
 import md.vox.android.capturedomain.CaptureDestination
@@ -19,7 +20,12 @@ import org.junit.runner.RunWith
 /** Route links saved through the real preset store, and read back from disk. */
 @RunWith(AndroidJUnit4::class)
 class PortableRouteImportInstrumentationTest {
-    private val context: Context get() = ApplicationProvider.getApplicationContext()
+    /** Its own files directory: a process may open each DataStore file only once. */
+    private val context: Context = object : ContextWrapper(ApplicationProvider.getApplicationContext()) {
+        private val files = File(super.getCacheDir(), "route-import-${UUID.randomUUID()}").apply { mkdirs() }
+        override fun getApplicationContext(): Context = this
+        override fun getFilesDir(): File = files
+    }
 
     private fun plan(route: PortableRoute, presets: List<CapturePreset>, mapped: String?) = planPortableRouteImport(
         PortableRouteCodec.decode(PortableRouteCodec.encode(route)),
@@ -31,8 +37,6 @@ class PortableRouteImportInstrumentationTest {
 
     @Test
     fun importsAreStoredWholeReplacedOnceAndNeverTouchTheDefault() = runBlocking {
-        context.deleteDatabase("capture-index-v1.db")
-        context.preferencesDataStoreFile("capture-destination.preferences_pb").delete()
         val repository = AndroidCaptureRepository(context, unwiredCoreBridge(), clock = { 123L })
         val before = repository.capturePresets().presets
         val localDefault = before.single { it.id == DEFAULT_CAPTURE_PRESET_ID }
