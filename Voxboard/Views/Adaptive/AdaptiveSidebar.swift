@@ -101,7 +101,7 @@ struct AdaptiveSidebar: View {
         } label: {
             HStack(spacing: 10) {
                 SignalRouteTile(
-                    letter: route.displayName.isEmpty ? "•" : route.displayName,
+                    letter: CapturePresetEmoji.normalized(route.emoji) ?? (route.displayName.isEmpty ? "•" : route.displayName),
                     size: 26,
                     isPrimary: index == 0,
                     isInk: index == 1
