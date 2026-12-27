@@ -20,8 +20,35 @@ fun existingPresetFor(route: PortableRoute, presets: List<CapturePreset>, mapped
         ?: replaceable.firstOrNull { it.id == route.originID }
 }
 
-/** What confirming a Route link saves: [preset], in place of [existing] or as a new Route. */
-class PortableRouteImportPlan internal constructor(val preset: CapturePreset, val existing: CapturePreset?)
+/**
+ * What confirming a Route link saves: [preset], in place of [existing] or as a new Route.
+ * [unusedSettings] and [literalTokens] are what the sheet has to say Android does differently.
+ */
+class PortableRouteImportPlan internal constructor(
+    val preset: CapturePreset,
+    val existing: CapturePreset?,
+    val unusedSettings: List<PortableRouteUnusedSetting>,
+    /** Tokens in the note path or attachments folder that Android writes as they are. */
+    val literalTokens: List<String>,
+)
+
+/** Shared settings that have no Android counterpart. */
+enum class PortableRouteUnusedSetting { MARKDOWN_TEMPLATE, RECORDING_QUALITY, GENERATED_METADATA }
+
+private fun unusedSettings(route: PortableRoute) = listOfNotNull(
+    PortableRouteUnusedSetting.MARKDOWN_TEMPLATE.takeIf { !route.destination?.markdownTemplatePath.isNullOrBlank() },
+    PortableRouteUnusedSetting.RECORDING_QUALITY.takeIf { route.route.recordingQuality != null },
+    PortableRouteUnusedSetting.GENERATED_METADATA.takeIf { route.route.writesGeneratedMetadata == true },
+)
+
+/** Delivery fills in tokens only in the note's file name, and `{title}` not even there. */
+private fun literalTokens(preset: CapturePreset): List<String> {
+    val note = if (preset.noteTargetKind == CaptureNoteTargetKind.EXISTING_NOTE) "" else preset.logicalFolder
+    val name = if (preset.noteTargetKind == CaptureNoteTargetKind.EXISTING_NOTE) "" else preset.noteNameTemplate
+    val token = Regex("\\{[A-Za-z0-9]+\\}")
+    return (token.findAll("$note/${preset.attachmentsFolder}") + token.findAll(name).filter { it.value == "{title}" })
+        .map { it.value }.distinct().toList()
+}
 
 sealed class PortableRouteImportError : Exception() {
     /** The Route is valid on iOS but has settings the Android preset store can't keep. */
@@ -51,7 +78,7 @@ fun planPortableRouteImport(
     }
     val preset = if (imported.name.isBlank()) imported.copy(name = untitledName) else imported
     if (!StoredPresetLimits.accepts(preset)) throw PortableRouteImportError.Unsupported
-    return PortableRouteImportPlan(preset, existing)
+    return PortableRouteImportPlan(preset, existing, unusedSettings(route), literalTokens(preset))
 }
 
 /**

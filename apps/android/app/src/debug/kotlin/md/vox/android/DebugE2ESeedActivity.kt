@@ -11,6 +11,7 @@ import kotlinx.coroutines.runBlocking
 import md.vox.android.capturedomain.CaptureAudioSaveMode
 import md.vox.android.capturedomain.CapturePreset
 import md.vox.android.capturedomain.CaptureRepository
+import md.vox.android.capturedomain.LiveNoteSession
 import md.vox.android.platformservices.RecordingPresetSnapshotCodec
 
 /**
@@ -59,6 +60,11 @@ class DebugE2ESeedActivity : Activity() {
         }
         if (scenario == KEYBOARD_ROUTES) {
             runBlocking { seedKeyboardRoutes() }
+            OnboardingPreferences.markCompleted(this)
+            VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
+        }
+        if (scenario == ROUTE_LINKS) {
+            runBlocking { seedRouteLinks() }
             OnboardingPreferences.markCompleted(this)
             VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
         }
@@ -156,6 +162,26 @@ encoding=pcm16le
     }
 
     /**
+     * `route-links`: a draft on Inbox whose text says setup is done (a test waits for it, then
+     * closes it with New, so it can't mistake an earlier run's screen for its own), an empty "Team Notes" folder inside the notes folder,
+     * and a Route named "Long Instruction" whose custom instruction (2,001 characters) is one over
+     * what a Route link can hold. Every other Route but the undeletable default one is removed.
+     */
+    private suspend fun seedRouteLinks() {
+        val repository: CaptureRepository = (application as VoxApplication).compositionRoot.captureRepository
+        File(seedVault(repository), "$VAULT/Team Notes").mkdirs()
+        val previous = repository.capturePresets().presets
+        val inbox = StarterRoute.INBOX.preset("Inbox")
+        repository.saveCapturePreset(inbox)
+        repository.saveCapturePreset(StarterRoute.INBOX.preset("Long Instruction").copy(customProcessingInstruction = "a".repeat(2_001)))
+        repository.selectCapturePreset(inbox.id)
+        previous.forEach { route -> runCatching { repository.deleteCapturePreset(route.id) } }
+        repository.currentDraft().attachments.forEach { repository.removeDraftAttachment(it.id) }
+        repository.saveLiveNoteSession(LiveNoteSession())
+        repository.saveDraft(ROUTE_LINKS_DRAFT, null)
+    }
+
+    /**
      * `keyboard-routes`: Inbox (active) and Meeting Notes are pinned, Journal is enabled but not
      * pinned, and the keyboard is back on "Type here". Every other Route is removed, except the
      * undeletable default one, which is disabled.
@@ -209,6 +235,8 @@ encoding=pcm16le
         /** Forgets the scanner choices, as on a fresh install. Relaunch the app: it caches them. */
         const val SCANNER_SETTINGS_UNSET = "scanner-settings-unset"
 
+        const val ROUTE_LINKS = "route-links"
+        const val ROUTE_LINKS_DRAFT = "Route links sample ready"
         const val KEYBOARD_ROUTES = "keyboard-routes"
         const val IMAGE_ONLY_CAPTURE = "image-only-capture"
         const val AUDIO_ONLY_ROUTE = "audio-only-route"

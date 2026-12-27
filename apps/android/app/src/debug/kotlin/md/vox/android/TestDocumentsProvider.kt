@@ -17,7 +17,9 @@ class TestDocumentsProvider : DocumentsProvider() {
             add(DocumentsContract.Root.COLUMN_ROOT_ID, ROOT_ID)
             add(DocumentsContract.Root.COLUMN_DOCUMENT_ID, ROOT_ID)
             add(DocumentsContract.Root.COLUMN_TITLE, "Vox Test Documents")
-            add(DocumentsContract.Root.COLUMN_FLAGS, DocumentsContract.Root.FLAG_LOCAL_ONLY or DocumentsContract.Root.FLAG_SUPPORTS_CREATE)
+            add(DocumentsContract.Root.COLUMN_FLAGS, DocumentsContract.Root.FLAG_LOCAL_ONLY or DocumentsContract.Root.FLAG_SUPPORTS_CREATE or
+                // Listed in the system folder picker, so e2e tests can choose a folder in it.
+                DocumentsContract.Root.FLAG_SUPPORTS_IS_CHILD)
             add(DocumentsContract.Root.COLUMN_MIME_TYPES, "*/*")
         }
     }

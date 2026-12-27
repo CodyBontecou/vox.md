@@ -1314,15 +1314,16 @@ internal fun CapturePresetEditorScreen(
                     SignalCircleButton(Icons.AutoMirrored.Outlined.ArrowBack, voxString("Back"), navigateBack, contentColor = c.text)
                     Spacer(Modifier.weight(1f))
                     // Share Route: a link with the route's settings, never its folder or endpoints.
+                    // Hidden while no link can be made (unfinished, or over a link's limits), like iOS.
                     val shareContext = LocalContext.current
-                    if (draft.name.isNotBlank()) {
+                    val shareUrl = remember(livePreset, entryTemplates, defaultDestinationName) {
+                        RouteLinks.shareUrl(livePreset, entryTemplates, defaultDestinationName)
+                    }
+                    if (draft.name.isNotBlank() && shareUrl != null) {
                         SignalCircleButton(
                             Icons.Outlined.Share,
                             voxString("Share Route"),
-                            {
-                                RouteLinks.shareIntent(shareContext, livePreset, entryTemplates, defaultDestinationName)
-                                    ?.let { runCatching { shareContext.startActivity(it) } }
-                            },
+                            { shareContext.startActivity(RouteLinks.shareIntent(shareContext, livePreset.name, shareUrl)) },
                             contentColor = c.text,
                             modifier = Modifier.testTag("route_share"),
                         )

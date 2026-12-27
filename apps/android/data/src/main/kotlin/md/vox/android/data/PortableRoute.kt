@@ -24,6 +24,7 @@ import md.vox.android.capturedomain.CaptureNoteTargetKind
 import md.vox.android.capturedomain.CapturePlacementKind
 import md.vox.android.capturedomain.CapturePreset
 import md.vox.android.capturedomain.CapturePresetEmoji
+import md.vox.android.capturedomain.CapturePresetExportSettings
 import md.vox.android.capturedomain.CapturePresetPaths
 import md.vox.android.capturedomain.CaptureProcessingMode
 import md.vox.android.capturedomain.CaptureProcessingScope
@@ -700,23 +701,26 @@ internal object PortableRouteMapping {
             audioFilenameTemplate = policy.audioFilenameTemplate,
             embedAudioInMarkdown = policy.embedAudioInMarkdown,
             audioEmbedPlacement = if (policy.audioEmbedPlacement == "top") CaptureAudioEmbedPlacement.BEFORE_TEXT else CaptureAudioEmbedPlacement.AFTER_TEXT,
-            attachmentsFolder = attachmentsFolder(portable.destination?.attachmentsFolderName ?: policy.attachmentsFolderName, existing.attachmentsFolder),
         )
-        if (policy.yamlProperties.isNotEmpty()) {
-            preset = preset.copy(
-                exportSettings = preset.exportSettings.copy(
-                    yamlProperties = policy.yamlProperties.mapNotNull { wire ->
-                        CaptureExportYAMLProperty.entries.firstOrNull { yamlWire(it) == wire }
-                    }.toSet(),
-                ),
-            )
-        }
+        // An empty list means every property, like iOS.
+        preset = preset.copy(
+            exportSettings = preset.exportSettings.copy(
+                yamlProperties = policy.yamlProperties.mapNotNull { wire ->
+                    CaptureExportYAMLProperty.entries.firstOrNull { yamlWire(it) == wire }
+                }.toSet().ifEmpty { CapturePresetExportSettings().yamlProperties },
+            ),
+        )
         portable.destination?.let { preset = applyDestination(it, preset) }
-        return preset
+        // Last: "Beside the note" is the folder of the note target set above.
+        return preset.copy(
+            attachmentsFolder = attachmentsFolder(portable.destination?.attachmentsFolderName ?: policy.attachmentsFolderName, preset),
+        )
     }
 
-    private fun attachmentsFolder(name: String, fallback: String): String {
-        if (PortableRouteCodec.isBesideNoteFolder(name)) return fallback
+    private fun attachmentsFolder(name: String, preset: CapturePreset): String {
+        if (PortableRouteCodec.isBesideNoteFolder(name)) {
+            return recordingAudioArtifactPolicy(preset.copy(audioSaveMode = CaptureAudioSaveMode.ALONGSIDE_NOTE)).artifactFolder
+        }
         return CapturePresetPaths.folder(name, allowEmpty = true) ?: throw PortableRouteError.InvalidField("destination.attachmentsFolderName")
     }
 
@@ -743,7 +747,7 @@ internal object PortableRouteMapping {
             is PortablePlacement.BeneathHeading -> next.copy(
                 placement = CapturePlacementKind.BENEATH_HEADING,
                 headingTitle = placement.title,
-                headingLevel = placement.level ?: 1,
+                headingLevel = placement.level ?: 2, // The level iOS creates a missing heading with.
                 missingHeadingBehavior = if (placement.missingHeadingBehavior == "create") CaptureMissingHeadingBehavior.CREATE else CaptureMissingHeadingBehavior.FAIL,
                 headingPosition = if (placement.headingPosition == "bottom") CaptureHeadingPosition.BOTTOM else CaptureHeadingPosition.TOP,
             )

@@ -47,7 +47,9 @@ import md.vox.android.data.PortableRoute
 import md.vox.android.data.PortableRouteCodec
 import md.vox.android.data.PortableRouteError
 import md.vox.android.data.PortableRouteImportError
+import md.vox.android.data.PortableRouteImportPlan
 import md.vox.android.data.PortableRouteLink
+import md.vox.android.data.PortableRouteUnusedSetting
 import md.vox.android.data.planPortableRouteImport
 import md.vox.android.ui.CaptureViewModel
 import md.vox.android.ui.Signal
@@ -99,21 +101,25 @@ internal object RouteLinks {
     fun shouldAcceptOnCreate(intentFlags: Int?, isRestored: Boolean): Boolean =
         !isRestored && ExternalCaptureRequestParser.shouldParseOnCreate(intentFlags, null)
 
+    /** The Route's link, or null when it can't be one: unfinished, or over a link's limits. */
+    fun shareUrl(preset: CapturePreset, entryTemplates: List<CaptureEntryTemplate>, defaultFolderName: String?): String? = try {
+        PortableRouteLink.shareUrl(PortableRoute.from(preset, entryTemplates, defaultFolderName))
+    } catch (_: PortableRouteError) {
+        null
+    }
+
     /** A share chooser for the Route's link; the subject is "Vox.md Route: <name>". */
-    fun shareIntent(context: Context, preset: CapturePreset, entryTemplates: List<CaptureEntryTemplate>, defaultFolderName: String?): Intent? {
-        val url = runCatching {
-            PortableRouteLink.shareUrl(PortableRoute.from(preset, entryTemplates, defaultFolderName))
-        }.getOrNull() ?: return null
+    fun shareIntent(context: Context, routeName: String, url: String): Intent {
         val send = Intent(Intent.ACTION_SEND)
             .setType("text/plain")
-            .putExtra(Intent.EXTRA_SUBJECT, RuntimeLocalization.format(context, java.util.Locale.getDefault(), "Vox.md Route: %@", preset.name))
+            .putExtra(Intent.EXTRA_SUBJECT, RuntimeLocalization.format(context, java.util.Locale.getDefault(), "Vox.md Route: %@", routeName))
             .putExtra(Intent.EXTRA_TEXT, url)
         return Intent.createChooser(send, null)
     }
 }
 
-/** [preset] is what confirming saves; the plan checked that the preset store accepts it. */
-private data class RouteImportRequest(val route: PortableRoute, val preset: CapturePreset, val existing: CapturePreset?)
+/** The plan checked that the preset store accepts what confirming saves. */
+private data class RouteImportRequest(val route: PortableRoute, val plan: PortableRouteImportPlan)
 
 /**
  * Takes a pending Route link once the app is ready (first run is over and the vault is set up)
@@ -141,7 +147,7 @@ internal fun RouteImportHost(model: CaptureViewModel, ready: Boolean, linkToken:
                 newPresetID = UUID.randomUUID().toString().lowercase(),
                 untitledName = untitledName,
             )
-            request = RouteImportRequest(route, plan.preset, plan.existing)
+            request = RouteImportRequest(route, plan)
         }.exceptionOrNull() ?: return@LaunchedEffect
         error = when (failure) {
             PortableRouteError.Malformed -> voxUiText("This Route link is damaged or incomplete.")
@@ -166,8 +172,7 @@ internal fun RouteImportHost(model: CaptureViewModel, ready: Boolean, linkToken:
     request?.let { current ->
         RouteImportSheet(
             route = current.route,
-            preset = current.preset,
-            existing = current.existing,
+            plan = current.plan,
             savePreset = { preset, onFailed, onSaved ->
                 model.savePreset(preset, onFailed = onFailed) {
                     store.recordImport(current.route.originID, preset.id)
@@ -184,14 +189,15 @@ internal fun RouteImportHost(model: CaptureViewModel, ready: Boolean, linkToken:
 @Composable
 private fun RouteImportSheet(
     route: PortableRoute,
-    preset: CapturePreset,
-    existing: CapturePreset?,
+    plan: PortableRouteImportPlan,
     savePreset: (CapturePreset, () -> Unit, () -> Unit) -> Unit,
     currentPreset: (String) -> CapturePreset?,
     dismiss: () -> Unit,
 ) {
     val c = Signal.colors
     val context = LocalContext.current
+    val preset = plan.preset
+    val existing = plan.existing
     // Null: the Route is not added yet. Otherwise the ID of the preset it became.
     var addedID by remember { mutableStateOf<String?>(null) }
     var pickedFolder by remember { mutableStateOf<String?>(null) }
@@ -207,7 +213,7 @@ private fun RouteImportSheet(
                 uri,
                 Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
             )
-        }.onFailure { return@rememberLauncherForActivityResult }
+        } // Like the app's other folder pickers: without a lasting grant, Capture asks to re-grant it.
         val name = queryTreeDisplayName(context, uri).take(128)
         isWorking = true
         savePreset(saved.copy(destination = CaptureDestination(UUID.randomUUID().toString(), name, uri.toString())), { isWorking = false }) {
@@ -247,6 +253,22 @@ private fun RouteImportSheet(
             if (hint != null) SummaryRow(voxString("Folder"), hint)
             when {
                 addedID == null -> {
+                    if (plan.literalTokens.isNotEmpty()) {
+                        Text(
+                            voxFormat("Android writes %@ in this Route's paths as is, without filling it in.", plan.literalTokens.joinToString(", ")),
+                            style = SignalType.caption,
+                            color = c.muted,
+                            modifier = Modifier.testTag("route-import-literal-tokens"),
+                        )
+                    }
+                    if (plan.unusedSettings.isNotEmpty()) {
+                        Text(
+                            voxFormat("Not used on Android: %@", plan.unusedSettings.map { unusedSettingName(it) }.joinToString(", ")),
+                            style = SignalType.caption,
+                            color = c.muted,
+                            modifier = Modifier.testTag("route-import-unused-settings"),
+                        )
+                    }
                     if (existing != null) {
                         Text(
                             voxString("You already have this Route. Replacing it updates its settings and keeps its folder."),
@@ -296,6 +318,13 @@ private fun RouteImportSheet(
             }
         }
     }
+}
+
+@Composable
+private fun unusedSettingName(setting: PortableRouteUnusedSetting): String = when (setting) {
+    PortableRouteUnusedSetting.MARKDOWN_TEMPLATE -> voxString("Markdown Template")
+    PortableRouteUnusedSetting.RECORDING_QUALITY -> voxString("Recording Quality")
+    PortableRouteUnusedSetting.GENERATED_METADATA -> voxString("Add generated title, tags & category")
 }
 
 @Composable

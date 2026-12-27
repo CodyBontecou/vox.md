@@ -423,6 +423,61 @@ class PortableRouteTest {
         assertEquals("Untitled Route", plan(received(PortableRoute.from(standup().copy(name = ""))), emptyList()).preset.name)
     }
 
+    private fun besideNote(target: PortableNoteTarget): PortableRoute {
+        val base = PortableRoute.from(standup())
+        return received(base.copy(destination = base.destination!!.copy(noteTarget = target, attachmentsFolderName = "{{note-folder}}")))
+    }
+
+    @Test
+    fun attachmentsBesideTheNoteGoToTheNotesFolder() {
+        val cases = mapOf(
+            PortableNoteTarget.NewNote("Projects/Alpha/{date}.md") to "Projects/Alpha",
+            PortableNoteTarget.NewNote("{date}.md") to "Inbox",
+            PortableNoteTarget.RollingNote("Daily/{date}.md", "daily") to "Daily",
+            PortableNoteTarget.ExistingNote("Journal/Inbox.md") to "Journal",
+            PortableNoteTarget.ExistingNote("Inbox.md") to "",
+        )
+        for ((target, folder) in cases) {
+            assertEquals("$target", folder, plan(besideNote(target), emptyList()).preset.attachmentsFolder)
+            // Over a Route with a folder of its own: the shared choice wins.
+            val mine = standup().copy(id = mineID, attachmentsFolder = "Elsewhere")
+            assertEquals("$target", folder, plan(besideNote(target), listOf(mine), mineID).preset.attachmentsFolder)
+        }
+    }
+
+    @Test
+    fun importsNameWhatAndroidDoesDifferently() {
+        val base = PortableRoute.from(standup())
+        val same = plan(received(base), emptyList())
+        assertEquals(emptyList<PortableRouteUnusedSetting>(), same.unusedSettings)
+        assertEquals(emptyList<String>(), same.literalTokens)
+
+        val iosOnly = received(
+            base.copy(
+                route = base.route.copy(writesGeneratedMetadata = true, recordingQuality = "high"),
+                destination = base.destination!!.copy(markdownTemplatePath = "Templates/Note.md"),
+            ),
+        )
+        assertEquals(PortableRouteUnusedSetting.entries.toList(), plan(iosOnly, emptyList()).unusedSettings)
+        // Android adds no generated metadata, so a Route that turns it off is kept as is.
+        val off = received(base.copy(route = base.route.copy(writesGeneratedMetadata = false)))
+        assertEquals(emptyList<PortableRouteUnusedSetting>(), plan(off, emptyList()).unusedSettings)
+
+        // The attachments follow the note into the same folder, tokens included.
+        val tokens = plan(besideNote(PortableNoteTarget.NewNote("Daily/{year}/{date} {title}.md")), emptyList())
+        assertEquals("Daily/{year}", tokens.preset.logicalFolder)
+        assertEquals("Daily/{year}", tokens.preset.attachmentsFolder)
+        assertEquals(listOf("{year}", "{title}"), tokens.literalTokens)
+    }
+
+    @Test
+    fun anEmptyPropertyListResetsAReplacedRouteToEveryProperty() {
+        val mine = standup().let { it.copy(id = mineID, exportSettings = it.exportSettings.copy(yamlProperties = emptySet())) }
+        val base = PortableRoute.from(standup())
+        val link = received(base.copy(route = base.route.copy(yamlProperties = emptyList())))
+        assertEquals(standup().exportSettings.yamlProperties, plan(link, listOf(mine), mineID).preset.exportSettings.yamlProperties)
+    }
+
     @Test
     fun anAudioOnlyRouteStaysAudioOnly() {
         val link = received(PortableRoute.from(standup().copy(transcriptionEnabled = false)))

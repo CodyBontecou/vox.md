@@ -1,0 +1,96 @@
+# Issue #583: a Route added from a link writes where its import sheet says, in the folder the person
+# picks for it.
+#
+# Contract:
+#  - The sheet for a shared "Team Log" Route shows "Meetings · from-link.md", and says Android does
+#    not use its Recording Quality.
+#  - After Add Route, Choose Folder opens the system folder picker; choosing "Team Notes" there is
+#    saved as the Route's folder.
+#  - A typed capture sent through the Route is the file Team Notes/Meetings/from-link.md, not a file
+#    in the app's default folder.
+#
+# Prerequisites: a debug build of md.vox.android, freshly installed or not; English UI. The debug-only
+#   link md.vox.android://debug-e2e-seed?scenario=route-links (DebugE2ESeedActivity) finishes
+#   onboarding, empties the notes folder inside the app's own container, puts an empty "Team Notes"
+#   folder in it, and removes Routes from earlier runs. The debug TestDocumentsProvider lists that
+#   container in the system picker as "Vox Test Documents". "Team Notes" is inside the app's default
+#   folder, so Files shows where the note went.
+# Side effects: replaces the debug app's Routes, draft and notes with sample data.
+# Selectors: ids or fixed text. No coordinate taps.
+version: 2
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: Setup, not navigation; expect the sample note on Inbox
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=route-links
+  - await: { text: { in: { id: capture-editor }, contains: Route links sample ready }, timeout: 45000 }
+  - await: { idle: true, timeout: 15000 }
+  - echo: Close the sample note, so the next run can't take this run's screen for its own setup
+  - tap: { id: live-note-new }
+  - await: { visible: { id: live-note-reopen }, timeout: 20000 }
+  - await: { hidden: { id: live-note-reopen }, timeout: 15000 }
+  - echo: Open the shared Route's link; expect its path in the import sheet
+  - tool: open-url
+    args:
+      url: voxboard://route-import?d=eyJkZXN0aW5hdGlvbiI6eyJhdHRhY2htZW50c0ZvbGRlck5hbWUiOiJ7e25vdGUtZm9sZGVyfX0iLCJlbnRyeVByZWZpeCI6IiIsImVudHJ5U3VmZml4IjoiIiwibm90ZVRhcmdldCI6eyJraW5kIjoibmV3Tm90ZSIsInBhdGhUZW1wbGF0ZSI6Ik1lZXRpbmdzL2Zyb20tbGluay5tZCJ9LCJwbGFjZW1lbnQiOnsia2luZCI6ImFwcGVuZCJ9LCJyZXRyeVByb3RlY3Rpb25FbmFibGVkIjpmYWxzZX0sImZvbGRlckhpbnQiOiJUZWFtIE5vdGVzIiwib3JpZ2luSUQiOiJleGFtcGxlLXRlYW0tbG9nIiwicm91dGUiOnsiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJhdWRpb0VtYmVkUGxhY2VtZW50IjoiYm90dG9tIiwiYXVkaW9GaWxlbmFtZVRlbXBsYXRlIjoiIiwiYXVkaW9TYXZlTW9kZSI6Im9mZiIsImNhcHR1cmVQcm9jZXNzaW5nRW5hYmxlZCI6ZmFsc2UsImNhcHR1cmVQcm9jZXNzaW5nU2NvcGUiOiJib3RoIiwiY2FwdHVyZVByb21wdCI6IiIsImN1c3RvbVBvc3RQcm9jZXNzaW5nSW5zdHJ1Y3Rpb24iOiIiLCJlbWJlZEF1ZGlvSW5NYXJrZG93biI6ZmFsc2UsImVtb2ppIjoi8J-TpSIsImdlbmVyYXRlSW1hZ2VBbHRUZXh0IjpmYWxzZSwiaW5jbHVkZVRyYW5zY3JpcHRJbkJvZHkiOnRydWUsIm1ldGFkYXRhU2NvcGUiOiJkb2N1bWVudCIsIm5hbWUiOiJUZWFtIExvZyIsInBvc3RQcm9jZXNzaW5nTW9kZSI6ImNsZWFuIiwicmVjb3JkaW5nUXVhbGl0eSI6ImhpZ2giLCJzcGVha2VyRGlhcml6YXRpb25FbmFibGVkIjpmYWxzZSwic3RhdGljRnJvbnRtYXR0ZXIiOnsidHlwZSI6ImluYm94In0sInN5bWJvbE5hbWUiOiJ0cmF5IiwidHJhbnNjcmlwdFByb3BlcnR5TmFtZSI6IiIsInRyYW5zY3JpcHRpb25FbmFibGVkIjp0cnVlLCJ5YW1sUHJvcGVydGllcyI6W119LCJzY2hlbWFWZXJzaW9uIjoxfQ
+  - await: { visible: { text: Team Log }, timeout: 15000 }
+  - assert: { visible: { text: "Meetings · from-link.md" } }
+  - assert: { visible: { text: "Not used on Android: Recording Quality" } }
+  - tap: { id: route-import-add }
+  - await: { visible: { id: route-import-choose-folder }, timeout: 10000 }
+  - echo: Pick Team Notes in Android's folder picker
+  - tap: { id: route-import-choose-folder }
+  - await: { visible: { text: Show roots }, timeout: 15000 }
+  - await: { idle: true }
+  - tap: { text: Show roots }
+  - await: { visible: { text: Open from }, timeout: 10000 }
+  - await: { idle: true }
+  - tap: { text: Vox Test Documents, within: { id: "com.google.android.documentsui:id/roots_list" } }
+  - await: { visible: { text: vault, within: { id: "com.google.android.documentsui:id/dir_list" } }, timeout: 10000 }
+  - await: { idle: true }
+  - tap: { text: vault, within: { id: "com.google.android.documentsui:id/dir_list" } }
+  - await: { visible: { text: Team Notes, within: { id: "com.google.android.documentsui:id/dir_list" } }, timeout: 10000 }
+  - await: { idle: true }
+  - tap: { text: Team Notes, within: { id: "com.google.android.documentsui:id/dir_list" } }
+  - await: { visible: { text: No items }, timeout: 10000 }
+  - assert: { visible: { text: Team Notes, within: { id: "com.google.android.documentsui:id/horizontal_breadcrumb" } } }
+  - tap: { id: "android:id/button1" }
+  - await: { visible: { id: "com.google.android.documentsui:id/alertTitle" }, timeout: 10000 }
+  - tap: { id: "android:id/button1" }
+  - echo: Back in the sheet; expect the chosen folder and Done
+  - await: { visible: { id: route-import-done }, timeout: 15000 }
+  - tap: { id: route-import-done }
+  - await: { hidden: { text: Shared Route }, timeout: 10000 }
+  - await: { hidden: { text: Capture preset saved }, timeout: 15000 }
+  - await: { idle: true }
+  - echo: Select the new Route; expect its own folder and the path from the sheet
+  - tap: { text: Team Log, within: { id: capture-route-pills } }
+  - await: { text: { in: { id: live-note-path }, contains: "Team Notes / Meetings / from-link.md" }, timeout: 15000 }
+  - echo: Type a capture and close the note with New
+  - type: { into: { id: capture-editor }, text: "Standup moved to ten", submit: false }
+  - await: { text: { in: { id: capture-editor }, contains: "Standup moved to ten" }, timeout: 5000 }
+  - tap: { id: live-note-new }
+  - await: { visible: { id: live-note-reopen }, timeout: 20000 }
+  - echo: Look for the file itself in Files; expect Team Notes/Meetings/from-link.md with the text
+  - await: { hidden: { id: live-note-reopen }, timeout: 15000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { idle: true }
+  - tap: { id: capture-files }
+  - await: { visible: { id: "files-folder-Team Notes" }, timeout: 15000 }
+  - when: { hidden: { id: "files-folder-Team Notes/Meetings" } }
+    steps:
+      - tap: { id: "files-folder-Team Notes" }
+  - await: { visible: { id: "files-folder-Team Notes/Meetings" }, timeout: 10000 }
+  - tap: { id: "files-folder-Team Notes/Meetings" }
+  - await: { visible: { id: "files-file-Team Notes/Meetings/from-link.md" }, timeout: 10000 }
+  - tap: { id: "files-file-Team Notes/Meetings/from-link.md" }
+  - await: { text: { in: { id: capture-editor }, contains: "Standup moved to ten" }, timeout: 15000 }
+  - await: { text: { in: { id: live-note-path }, contains: "Meetings / from-link.md" }, timeout: 5000 }
+  - echo: Close the note; expect the composer empty again
+  - tap: { id: live-note-new }
+  - await: { visible: { id: live-note-reopen }, timeout: 20000 }
