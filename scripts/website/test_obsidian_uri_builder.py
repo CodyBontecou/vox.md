@@ -120,6 +120,25 @@ assert.equal(Object.keys(expected).length, Object.keys(window.voxObsidianUri.pre
         result = subprocess.run(['node','-e',script,str(GUIDE),json.dumps(presets)],text=True,capture_output=True,timeout=30)
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
 
+    def test_link_label_and_href_are_sanitised(self):
+        script = r'''
+const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
+const src = /<script>([\s\S]*)<\/script>/.exec(fs.readFileSync(process.argv[1], 'utf8'))[1];
+const label = /var label = el\('ou-md-label'\)\.value\.(replace\(.*?\));/.exec(src)[1];
+const href = /if \((\/\^obsidian.*?\/)\.test\(uri\)\)/.exec(src)[1];
+const esc = (v) => eval('v.' + label);
+assert.equal(esc('Open in Obsidian'), 'Open in Obsidian');
+assert.equal(esc('a[b]c'), 'a\\[b\\]c');
+assert.equal(esc('a\\b'), 'a\\\\b');
+assert.equal(esc('\\]'), '\\\\\\]');
+const ok = eval(href);
+assert.ok(ok.test('obsidian://open?vault=My%20Vault&file=Folder%2FN%23H'));
+assert.ok(ok.test('obsidian://vault/v/Folder/n%23H'));
+for (const bad of ['javascript:alert(1)', 'obsidian://x"onclick=1', 'obsidian://a b', 'https://x', 'obsidian://<b>', "obsidian://a\\b"]) assert.ok(!ok.test(bad), bad);
+'''
+        result = subprocess.run(['node','-e',script,str(GUIDE)],text=True,capture_output=True,timeout=30)
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+
     def test_page_makes_no_network_requests(self):
         script = re.search(r'<script>(.*)</script>',GUIDE.read_text(),re.S).group(1)
         for needle in ('fetch(','XMLHttpRequest','sendBeacon','WebSocket','http://','https://','localStorage'):

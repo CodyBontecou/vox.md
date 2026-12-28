@@ -432,7 +432,7 @@
 
       <section class="cta" aria-labelledby="guide-cta">
         <h2 id="guide-cta">இணைப்புகளை உருவாக்காமல் இன்றைய Obsidian குறிப்பில் உரையையோ குரலையோ சேர்க்க வேண்டுமா?</h2>
-        <p>Vox.md iPhone, iPad, Mac, Apple Watch-இலிருந்து உங்கள் vault-இல் எழுதுகிறது; எழுத்தாக்கம் சாதனத்திலேயே நடக்கும். பதிவு, எழுத்தாக்கம், Capture ஆகியவற்றுக்கு Vox.md Unlimited தேவை: தகுதியுள்ள கணக்குகளுக்கு 7 நாள் இலவச சோதனையுடன் கூடிய வாராந்திர அல்லது ஆண்டுச் சந்தா, அல்லது ஒருமுறை செலுத்தும் வாழ்நாள் வாங்குதல். App Store உங்கள் உள்ளூர் விலையைக் காட்டும்.</p>
+        <p>Vox.md iPhone, iPad, Mac, Apple Watch-இலிருந்து உங்கள் vault-இல் எழுதுகிறது; எழுத்தாக்கம் சாதனத்திலேயே நடக்கும். iPhone, iPad-இல் முதல் 3 குறிப்புகள் இலவசம். அதன் பிறகு, பதிவு, எழுத்தாக்கம், Capture ஆகியவற்றுக்கு Vox.md Unlimited தேவை: தகுதியுள்ள கணக்குகளுக்கு 7 நாள் இலவச சோதனையுடன் கூடிய வாராந்திர அல்லது ஆண்டுச் சந்தா, அல்லது ஒருமுறை செலுத்தும் வாழ்நாள் வாங்குதல். App Store உங்கள் உள்ளூர் விலையைக் காட்டும்.</p>
         <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ta_c78a05b463c6">குரல் மூலம் இன்றைய குறிப்பில் சேர்க்கவும்</a></p>
         <p>மேலே உள்ள உருவாக்கியும் சரிபார்ப்பியும் செயலி இல்லாமலே முழுமையாக வேலை செய்யும்.</p>
       </section>
@@ -793,8 +793,11 @@
     var uri = build(s);
     out.textContent = uri;
     el('ou-output').hidden = el('ou-output-head').hidden = el('ou-extra').hidden = false;
-    el('ou-open-link').setAttribute('href', uri);
-    var label = el('ou-md-label').value.replace(/[\[\]]/g, '\\$&');
+    /* Only a plain obsidian:// URI of URL-safe characters may reach href. */
+    var link = el('ou-open-link');
+    if (/^obsidian:\/\/[A-Za-z0-9\-._~%!$&'()*+,;=:@\/?#^]*$/.test(uri)) link.setAttribute('href', uri);
+    else link.removeAttribute('href');
+    var label = el('ou-md-label').value.replace(/[\\\[\]]/g, '\\$&');
     el('ou-md-code').textContent = '[' + label + '](' + uri + ')';
     renderIssues(el('ou-build-issues'), parse(uri).issues);
   }
