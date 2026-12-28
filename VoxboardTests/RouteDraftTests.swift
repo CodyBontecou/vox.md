@@ -476,4 +476,29 @@ final class RouteDraftTests: XCTestCase {
         let plain = refine("a quick log", RouteDraftDelivery(name: "M"), RouteDraftProcessing())
         XCTAssertEqual(plain.processing.audioSaveMode, .off)
     }
+
+    func testNamedNoteAfterAPrepositionStaysExistingEvenWithEachOrLike() {
+        for words in [
+            "append each idea to Inbox.md",
+            "I'd like to add every thought into Inbox.md",
+            "put them in the note Inbox.md",
+        ] {
+            let r = refine(words, RouteDraftDelivery(name: "A", noteKind: .newNote, notePath: "{date}.md"))
+            XCTAssertEqual(r.delivery.noteKind, .existingNote, words)
+            XCTAssertEqual(r.delivery.notePath, "Inbox.md", words)
+        }
+        let asName = refine("save each meeting as \"Meeting Notes.md\"", RouteDraftDelivery(name: "A", noteKind: .newNote, notePath: "{date}.md"))
+        XCTAssertEqual(asName.delivery.noteKind, .newNote)
+    }
+
+    func testAttachmentsFolderWordsDontMoveTheNote() throws {
+        let current = try existingRoute()
+        let r = RouteDraftIntent.refine(
+            description: "Save the audio in the attachments folder",
+            delivery: RouteDraftDelivery(name: "X", notePath: "attachments/{date}.md"),
+            processing: RouteDraftProcessing(),
+            current: current
+        )
+        XCTAssertEqual(r.delivery.notePath, RouteDraftDelivery(route: current).notePath)
+    }
 }

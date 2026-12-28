@@ -66,6 +66,7 @@ public enum RouteDraftIntent {
             d.name = m.name
         }
         if containsAny(text, ["emoji", "icon"]) { d.emoji = m.emoji }
+        let text = text.replacingOccurrences(of: "attachments folder", with: "").replacingOccurrences(of: "attachment folder", with: "")
         if containsAny(text, ["new note", "existing note", "rolling", "folder", "path", "file name", "filename", ".md", "per day", "each day", "every day", "daily", "weekly", "monthly", "quarterly", "yearly", "per week", "per month", "one note"]) {
             d.noteKind = m.noteKind
             d.notePath = m.notePath
@@ -141,21 +142,21 @@ public enum RouteDraftIntent {
     private static func refineNote(description: String, text: String, delivery d: inout RouteDraftDelivery) {
         guard let named = namedNote(in: description) else { return }
         if !containsAny(text, ["existing note", "existing file"]),
-           containsAny(text, newNoteWords) || containsAny(text, periodWords) || containsAny(text, ["e.g.", "for example", "such as", "like "]) {
+           containsAny(text, newNoteWords) || containsAny(text, periodWords) || containsAny(text, ["e.g.", "for example", "such as", ", like "]) {
             return
         }
         d.noteKind = .existingNote
         d.notePath = named
     }
 
-    private static let newNoteWords = ["new note", "own note", "separate note", "one note per", "a note per", "note for each", "notes under", "new file", "as a note", " as ", "each ", "every ", " per "]
+    private static let newNoteWords = ["new note", "own note", "separate note", "one note per", "a note per", "note for each", "notes under", "new file", "as a note"]
     private static let periodWords = ["daily", "weekly", "monthly", "quarterly", "yearly"]
 
     /// A `Something.md` name in the words that follows "to", "into", "in",
     /// "inside" or "existing note", or is quoted. Names with spaces need quotes.
     static func namedNote(in description: String) -> String? {
         let patterns = [
-            #"[\"“']([^\"”'\n]+\.md)[\"”']"#,
+            #"(?:\bto|\binto|\bin|\binside|\bwithin|\bat)\s+(?:my\s+|the\s+)?(?:note\s+|file\s+)?[\"“']([^\"”'\n]+\.md)[\"”']"#,
             #"(?:existing\s+(?:note|file)|\bto|\binto|\bin|\binside|\bwithin|\bat)\s+(?:my\s+|the\s+)?(?:note\s+|file\s+)?([\w\-./]+\.md)\b"#,
         ]
         for pattern in patterns {
