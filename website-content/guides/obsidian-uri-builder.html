@@ -648,8 +648,11 @@
     var uri = build(s);
     out.textContent = uri;
     el('ou-output').hidden = el('ou-output-head').hidden = el('ou-extra').hidden = false;
-    el('ou-open-link').setAttribute('href', uri);
-    var label = el('ou-md-label').value.replace(/[\[\]]/g, '\\$&');
+    /* Only a plain obsidian:// URI of URL-safe characters may reach href. */
+    var link = el('ou-open-link');
+    if (/^obsidian:\/\/[A-Za-z0-9\-._~%!$&'()*+,;=:@\/?#^]*$/.test(uri)) link.setAttribute('href', uri);
+    else link.removeAttribute('href');
+    var label = el('ou-md-label').value.replace(/[\\\[\]]/g, '\\$&');
     el('ou-md-code').textContent = '[' + label + '](' + uri + ')';
     renderIssues(el('ou-build-issues'), parse(uri).issues);
   }
