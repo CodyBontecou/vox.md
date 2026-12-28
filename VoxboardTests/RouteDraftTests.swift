@@ -265,7 +265,7 @@ final class RouteDraftTests: XCTestCase {
         _ delivery: RouteDraftDelivery,
         _ processing: RouteDraftProcessing = RouteDraftProcessing()
     ) -> RouteDraftIntent.Result {
-        RouteDraftIntent.refine(description: words, delivery: delivery, processing: processing, current: false)
+        RouteDraftIntent.refine(description: words, delivery: delivery, processing: processing, current: nil)
     }
 
     func testNewestAtTheTopOfAnExistingNoteIsPrepend() {
@@ -393,15 +393,87 @@ final class RouteDraftTests: XCTestCase {
             description: "put entries at the bottom of the note",
             delivery: RouteDraftDelivery(route: current),
             processing: RouteDraftProcessing(route: current),
-            current: true
+            current: current
         )
         XCTAssertEqual(r.delivery.placementKind, .append)
         let props = RouteDraftIntent.refine(
             description: "only keep the id property",
             delivery: RouteDraftDelivery(route: current),
             processing: RouteDraftProcessing(route: current),
-            current: true
+            current: current
         )
         XCTAssertEqual(props.processing.yamlProperties, [.id])
+    }
+
+    // MARK: A wrong model answer can't change what the edit doesn't mention
+
+    func testEditSurvivesAWrongModelAnswer() throws {
+        let current = try build(
+            RouteDraftDelivery(name: "Standup", emoji: "🎙️", noteKind: .rollingNote, notePath: "Team/{period}.md", rollingPeriod: .weekly,
+                               placementKind: .prepend, entryPrefix: "- "),
+            RouteDraftProcessing(
+                processingMode: .custom, customInstruction: "List blockers first.",
+                speakerDiarizationEnabled: true, frontmatter: [RouteDraftProperty(key: "type", value: "standup")],
+                yamlProperties: [.date]
+            )
+        ).route
+        // What a confused model might return for "Keep the audio lossless".
+        let wrongDelivery = RouteDraftDelivery(name: "Quick Voice Log", emoji: "🎤", noteKind: .newNote, notePath: "{date}.md", placementKind: .append)
+        let wrongProcessing = RouteDraftProcessing(processingMode: .none, speakerDiarizationEnabled: false, yamlProperties: [])
+        let draft = try RouteDraftBuilder.build(
+            delivery: wrongDelivery, processing: wrongProcessing, basedOn: current, description: "Keep the audio lossless"
+        )
+        let route = draft.route
+        XCTAssertEqual(route.route.name, "Standup")
+        XCTAssertEqual(route.route.emoji, current.route.emoji)
+        XCTAssertEqual(route.route.postProcessingMode, .custom)
+        XCTAssertEqual(route.route.customPostProcessingInstruction, "List blockers first.")
+        XCTAssertTrue(route.route.captureProcessingEnabled)
+        XCTAssertTrue(route.route.speakerDiarizationEnabled)
+        XCTAssertEqual(route.route.staticFrontmatter, current.route.staticFrontmatter)
+        XCTAssertEqual(route.route.yamlProperties, current.route.yamlProperties)
+        XCTAssertEqual(route.destination?.noteTarget, current.destination?.noteTarget)
+        XCTAssertEqual(route.destination?.placement, .prepend)
+        XCTAssertEqual(route.destination?.entryPrefix, "- ")
+        // What was asked for is applied, and the audio is kept.
+        XCTAssertEqual(route.route.recordingQuality, .lossless)
+        XCTAssertNotEqual(route.route.audioSaveMode, .off)
+        XCTAssertNotNil(route.route.audioSummary)
+        // And listed for the review sheet.
+        XCTAssertTrue(draft.notes.contains { $0.contains("recording quality") })
+        XCTAssertFalse(draft.notes.contains { $0.contains("name") || $0.contains("custom instruction") })
+    }
+
+    func testEditCanRenameAndChangeProcessingWhenAsked() throws {
+        let current = try existingRoute()
+        let draft = try RouteDraftBuilder.build(
+            delivery: RouteDraftDelivery(name: "Team Notes"), processing: RouteDraftProcessing(processingMode: .meetingNotes),
+            basedOn: current, description: "Rename it Team Notes and turn the transcript into meeting notes"
+        )
+        XCTAssertEqual(draft.route.route.name, "Team Notes")
+        XCTAssertEqual(draft.route.route.postProcessingMode, .meetingNotes)
+    }
+
+    func testHeadingNamesSkipArticlesAndCalledWords() {
+        XCTAssertEqual(RouteDraftIntent.headingTitle(in: "Add ideas under a heading called Log"), "Log")
+        XCTAssertEqual(RouteDraftIntent.headingTitle(in: "put it under an heading named Inbox."), "Inbox")
+        XCTAssertEqual(RouteDraftIntent.headingTitle(in: "under my heading Ideas in Notes.md"), "Ideas")
+        XCTAssertEqual(RouteDraftIntent.headingTitle(in: "beneath the heading titled Daily Log, newest first"), "Daily Log")
+        XCTAssertEqual(RouteDraftIntent.headingTitle(in: "under the Tasks heading"), "Tasks")
+        XCTAssertNotEqual(RouteDraftIntent.headingTitle(in: "under a heading"), "a")
+    }
+
+    func testBetterAudioImpliesKeepingIt() {
+        let r = refine(
+            "A meetings Route: high-quality audio, one new note per meeting",
+            RouteDraftDelivery(name: "M"),
+            RouteDraftProcessing(recordingQuality: .speech, audioSaveMode: .off)
+        )
+        XCTAssertEqual(r.processing.recordingQuality, .high)
+        XCTAssertEqual(r.processing.audioSaveMode, .alongsideTranscript)
+        let discard = refine("lossless but don't keep the audio", RouteDraftDelivery(name: "M"), RouteDraftProcessing())
+        XCTAssertEqual(discard.processing.audioSaveMode, .off)
+        let plain = refine("a quick log", RouteDraftDelivery(name: "M"), RouteDraftProcessing())
+        XCTAssertEqual(plain.processing.audioSaveMode, .off)
     }
 }

@@ -13,22 +13,27 @@ public enum RouteDraftIntent {
         public var processing: RouteDraftProcessing
     }
 
-    /// `current` is set when editing: with no cue in the words, the model's
-    /// answer (the full settings after the change) stays.
+    /// `current` is the Route being edited. An edit starts from that Route and
+    /// takes a setting from the model only when the words ask about it, so a
+    /// wrong or sloppy answer can't change what nobody mentioned. A new Route
+    /// takes the model's answer, corrected by the words.
     public static func refine(
         description: String,
         delivery: RouteDraftDelivery,
         processing: RouteDraftProcessing,
-        current: Bool
+        current: PortableRoute?
     ) -> Result {
         let text = description.lowercased()
         var d = delivery
         var p = processing
+        let editing = current != nil
 
-        // Describing a new Route: the words decide the note, path and entry text.
-        // Editing: the Route's own settings stay unless the words clearly ask
-        // for a change (a heading, top or bottom, only some properties).
-        if !current {
+        if let current {
+            (d, p) = baseline(
+                current: current, text: text, modelDelivery: delivery, modelProcessing: processing,
+                description: description
+            )
+        } else {
             refineNote(description: description, text: text, delivery: &d)
             refinePeriod(text: text, delivery: &d)
             refinePath(text: text, delivery: &d)
@@ -37,9 +42,96 @@ public enum RouteDraftIntent {
                 d.entrySuffix = ""
             }
         }
-        refinePlacement(description: description, text: text, delivery: &d, current: current)
-        refineProperties(text: text, processing: &p, current: current)
+        refinePlacement(description: description, text: text, delivery: &d, current: editing)
+        refineProperties(text: text, processing: &p, current: editing)
+        refineAudio(text: text, processing: &p)
         return Result(delivery: d, processing: p)
+    }
+
+    // MARK: Editing
+
+    /// The Route's own settings, with the model's value for each group of
+    /// settings the words mention.
+    private static func baseline(
+        current: PortableRoute,
+        text: String,
+        modelDelivery m: RouteDraftDelivery,
+        modelProcessing mp: RouteDraftProcessing,
+        description: String
+    ) -> (RouteDraftDelivery, RouteDraftProcessing) {
+        var d = RouteDraftDelivery(route: current)
+        var p = RouteDraftProcessing(route: current)
+
+        if containsAny(text, ["rename", "call it", "call the route", "name it", "name the route", "route name", "new name"]) {
+            d.name = m.name
+        }
+        if containsAny(text, ["emoji", "icon"]) { d.emoji = m.emoji }
+        if containsAny(text, ["new note", "existing note", "rolling", "folder", "path", "file name", "filename", ".md", "per day", "each day", "every day", "daily", "weekly", "monthly", "quarterly", "yearly", "per week", "per month", "one note"]) {
+            d.noteKind = m.noteKind
+            d.notePath = m.notePath
+            d.rollingPeriod = m.rollingPeriod
+            refineNote(description: description, text: text, delivery: &d)
+            refinePeriod(text: text, delivery: &d)
+            refinePath(text: text, delivery: &d)
+        }
+        if hasEntryTextCue(text) {
+            d.entryPrefix = m.entryPrefix
+            d.entrySuffix = m.entrySuffix
+        }
+
+        if containsAny(text, ["audio only", "no transcript", "without a transcript", "without transcript", "don't transcribe", "do not transcribe", "not transcribe"]) {
+            p.transcriptionEnabled = false
+        } else if containsAny(text, ["add a transcript", "with a transcript", "with transcript", "transcribe it", "transcribe the", "turn on transcri"]) {
+            p.transcriptionEnabled = true
+        }
+        if containsAny(text, ["as spoken", "no processing", "without processing", "keep my words", "verbatim", "raw transcript", "no cleanup", "don't clean", "do not clean", "kept as captured"]) {
+            p.processingMode = .none
+        } else if containsAny(text, ["meeting notes", "meeting summary"]) {
+            p.processingMode = .meetingNotes
+        } else if containsAny(text, ["checklist", "to-do", "todo", "task list"]) {
+            p.processingMode = .todoList
+        } else if containsAny(text, ["clean up", "clean prose", "cleanup", "punctuation"]) {
+            p.processingMode = .clean
+        } else if containsAny(text, ["custom instruction", "custom processing", "instruction:", "rewrite it", "summarize", "summarise", "translate"]) {
+            p.processingMode = mp.processingMode
+            p.customInstruction = mp.customInstruction
+        }
+        if containsAny(text, ["speaker", "diariz", "who said"]) {
+            p.speakerDiarizationEnabled = mp.speakerDiarizationEnabled
+        }
+        if containsAny(text, ["frontmatter", "property", "properties", "metadata", "inline field"]) {
+            p.frontmatter = mp.frontmatter
+            p.metadataScope = mp.metadataScope
+        }
+        if containsAny(text, ["embed", "player"]) {
+            p.embedAudioInMarkdown = mp.embedAudioInMarkdown
+            p.audioEmbedPlacement = mp.audioEmbedPlacement
+        }
+        return (d, p)
+    }
+
+    // MARK: Audio
+
+    /// Quality and keeping audio come from the words. Asking for better audio
+    /// implies keeping it, since the quality has no other use.
+    private static func refineAudio(text: String, processing p: inout RouteDraftProcessing) {
+        var askedForQuality = false
+        if containsAny(text, ["lossless", "apple lossless", "alac"]) {
+            p.recordingQuality = .lossless
+            askedForQuality = true
+        } else if containsAny(text, ["high quality", "high-quality", "highest quality", "better quality", "better audio", "high fidelity", "hi-fi"]) {
+            p.recordingQuality = .high
+            askedForQuality = true
+        } else if containsAny(text, ["speech quality", "small files", "smaller files", "low quality"]) {
+            p.recordingQuality = .speech
+        }
+        let discard = containsAny(text, ["don't keep the audio", "do not keep the audio", "don't keep audio", "do not keep audio", "discard the audio", "delete the audio", "no audio", "without the audio", "without audio", "don't save the audio", "do not save the audio"])
+        let keep = containsAny(text, ["keep the audio", "keep audio", "save the audio", "save audio", "keep the recording", "keep recordings", "audio file", "audio saved", "keep the original audio"])
+        if discard {
+            p.audioSaveMode = .off
+        } else if (keep || askedForQuality), p.audioSaveMode == .off {
+            p.audioSaveMode = .alongsideTranscript
+        }
     }
 
     // MARK: Note
@@ -116,9 +208,9 @@ public enum RouteDraftIntent {
     /// "under the heading Tasks", "beneath the Ideas heading", `under "Notes"`.
     static func headingTitle(in description: String) -> String? {
         let patterns = [
-            #"(?:under|beneath|below|in|within)\s+(?:the\s+)?(?:heading|section|header)\s+[\"“'‘]?([^\"”'’.,;\n]+?)[\"”'’]?(?=\s+(?:in|of|inside|at|with|and|on|from)\b|[.,;\n]|$)"#,
-            #"(?:under|beneath|below)\s+(?:the\s+)?[\"“']([^\"”']+)[\"”']\s+(?:heading|section|header)"#,
-            #"(?:under|beneath|below)\s+(?:the\s+)?([A-Za-z0-9][\w\- ]*?)\s+(?:heading|section|header)\b"#,
+            #"(?:under|beneath|below|in|within)\s+(?:the\s+|a\s+|an\s+|my\s+)?(?:heading|section|header)\s+(?:called\s+|named\s+|titled\s+)?[\"“'‘]?([^\"”'’.,;\n]+?)[\"”'’]?(?=\s+(?:in|of|inside|at|with|and|on|from)\b|[.,;\n]|$)"#,
+            #"(?:under|beneath|below)\s+(?:the\s+|a\s+|an\s+|my\s+)?[\"“']([^\"”']+)[\"”']\s+(?:heading|section|header)"#,
+            #"(?:under|beneath|below)\s+(?:the\s+|a\s+|an\s+|my\s+)?([A-Za-z0-9][\w\- ]*?)\s+(?:heading|section|header)\b"#,
             #"(?:under|beneath|below)\s+(?:the\s+)?[\"“']([^\"”']+)[\"”']"#,
         ]
         for pattern in patterns {
@@ -127,7 +219,7 @@ public enum RouteDraftIntent {
             guard let match = regex.firstMatch(in: description, range: range), match.numberOfRanges > 1,
                   let r = Range(match.range(at: 1), in: description) else { continue }
             let title = String(description[r]).trimmingCharacters(in: CharacterSet(charactersIn: "#").union(.whitespaces))
-            if !title.isEmpty, title.count <= 60 { return title }
+            if !title.isEmpty, title.count <= 60, !["a", "an", "the", "my", "our", "called", "named"].contains(title.lowercased()) { return title }
         }
         return nil
     }

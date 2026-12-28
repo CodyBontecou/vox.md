@@ -45,8 +45,8 @@ enum RouteGeneration {
     }
 
     /// DEBUG only. `-VoxDebugRouteGenerationStub`: e2e tests edit a Route without
-    /// running the model; the stub answers an edit with the Route's own settings
-    /// and lossless audio, then the normal validation and description pass run.
+    /// running the model; the stub answers an edit with a wrong answer, then the
+    /// normal validation and description pass run.
     static var usesDebugStub: Bool {
         #if DEBUG
         return ProcessInfo.processInfo.arguments.contains("-VoxDebugRouteGenerationStub")
@@ -63,11 +63,12 @@ enum RouteGeneration {
             throw RouteGenerationError.descriptionTooLong(maximumDescriptionLength)
         }
         #if DEBUG
-        if usesDebugStub, let current {
-            var processing = RouteDraftProcessing(route: current)
-            processing.recordingQuality = .lossless
+        if usesDebugStub, current != nil {
+            // A deliberately wrong model answer: a new name, a plain note path and no
+            // processing. An edit must ignore it for everything the words don't mention.
             return try RouteDraftBuilder.build(
-                delivery: RouteDraftDelivery(route: current), processing: processing,
+                delivery: RouteDraftDelivery(name: "Stub Wrong Name", emoji: "🎤", notePath: "{date}.md"),
+                processing: RouteDraftProcessing(processingMode: .none),
                 basedOn: current, description: text
             )
         }

@@ -259,7 +259,7 @@ public enum RouteDraftBuilder {
         var processing = processing
         if let description {
             let refined = RouteDraftIntent.refine(
-                description: description, delivery: delivery, processing: processing, current: current != nil
+                description: description, delivery: delivery, processing: processing, current: current
             )
             delivery = refined.delivery
             processing = refined.processing
@@ -388,7 +388,37 @@ public enum RouteDraftBuilder {
         } catch let error as PortableRouteError {
             throw RouteDraftError.invalid(describe(error))
         }
+        if let current {
+            notes.insert(contentsOf: changes(from: current, to: route), at: 0)
+        }
         return RouteDraft(route: route, corrections: corrections, notes: notes)
+    }
+
+    /// One line per setting an edit changes, for the review sheet.
+    public static func changes(from old: PortableRoute, to new: PortableRoute) -> [String] {
+        var lines: [String] = []
+        func add(_ label: String, _ before: String, _ after: String) {
+            if before != after {
+                lines.append(String(localized: "Changed \(label): \(before) → \(after)"))
+            }
+        }
+        let a = old.route, b = new.route
+        add(String(localized: "name"), a.name, b.name)
+        add(String(localized: "emoji"), a.emoji ?? "–", b.emoji ?? "–")
+        add(String(localized: "recording quality"), "\((a.recordingQuality ?? .speech).rawValue)", "\((b.recordingQuality ?? .speech).rawValue)")
+        add(String(localized: "transcript"), a.transcriptionEnabled ? "on" : "off", b.transcriptionEnabled ? "on" : "off")
+        add(String(localized: "audio kept"), "\(a.audioSaveMode)", "\(b.audioSaveMode)")
+        add(String(localized: "audio player"), a.embedAudioInMarkdown ? "on" : "off", b.embedAudioInMarkdown ? "on" : "off")
+        add(String(localized: "processing"), a.captureProcessingEnabled ? "\(a.postProcessingMode)" : "none", b.captureProcessingEnabled ? "\(b.postProcessingMode)" : "none")
+        add(String(localized: "custom instruction"), a.customPostProcessingInstruction, b.customPostProcessingInstruction)
+        add(String(localized: "speaker labels"), a.speakerDiarizationEnabled ? "on" : "off", b.speakerDiarizationEnabled ? "on" : "off")
+        add(String(localized: "properties"), a.yamlProperties.map(\.rawValue).sorted().joined(separator: ", "), b.yamlProperties.map(\.rawValue).sorted().joined(separator: ", "))
+        add(String(localized: "fixed properties"), "\(a.staticFrontmatter.sorted { $0.key < $1.key })", "\(b.staticFrontmatter.sorted { $0.key < $1.key })")
+        add(String(localized: "property scope"), "\(a.metadataScope)", "\(b.metadataScope)")
+        add(String(localized: "note"), "\(String(describing: old.destination?.noteTarget))", "\(String(describing: new.destination?.noteTarget))")
+        add(String(localized: "placement"), "\(String(describing: old.destination?.placement))", "\(String(describing: new.destination?.placement))")
+        add(String(localized: "entry text"), (old.destination?.entryPrefix ?? "") + "|" + (old.destination?.entrySuffix ?? ""), (new.destination?.entryPrefix ?? "") + "|" + (new.destination?.entrySuffix ?? ""))
+        return lines
     }
 
     // MARK: Pieces
