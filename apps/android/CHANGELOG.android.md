@@ -23,6 +23,13 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
   (`play-console/listing/en-US/release-notes/en-US/default.txt`) of each tagged release
   (`android/v*`).
 
+## [3.0.13] - 2026-12-28
+
+### Changed
+- New installs now start with 3 free notes, with no minute limit on voice notes and no account needed, and show the plans after your first saved note.
+- Photos, files and scans you add to a note no longer use up extra free notes.
+- Already using Vox.md for free? You keep your 10 captures and 15 minutes.
+
 ## [3.0.12] - 2026-12-27
 
 ### Added

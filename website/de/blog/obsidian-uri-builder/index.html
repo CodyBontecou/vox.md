@@ -432,7 +432,7 @@
 
       <section class="cta" aria-labelledby="guide-cta">
         <h2 id="guide-cta">Du möchtest Text oder Sprache zur heutigen Obsidian-Notiz hinzufügen, ohne Links zu bauen?</h2>
-        <p>Vox.md schreibt von iPhone, iPad, Mac und Apple Watch in deinen Vault, mit Transkription auf dem Gerät. Aufnahme, Transkription und Capture erfordern Vox.md Unlimited: ein Wochen- oder Jahresabo mit 7 Tagen kostenloser Testphase für berechtigte Konten oder ein einmaliger Lifetime-Kauf. Der App Store zeigt dir deinen lokalen Preis.</p>
+        <p>Vox.md schreibt von iPhone, iPad, Mac und Apple Watch in deinen Vault, mit Transkription auf dem Gerät. Auf iPhone und iPad sind deine ersten 3 Notizen kostenlos. Danach erfordern Aufnahme, Transkription und Capture Vox.md Unlimited: ein Wochen- oder Jahresabo mit 7 Tagen kostenloser Testphase für berechtigte Konten oder ein einmaliger Lifetime-Kauf. Der App Store zeigt dir deinen lokalen Preis.</p>
         <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_de_c78a05b463c6">Per Sprache zur heutigen Notiz hinzufügen</a></p>
         <p>Der Builder und die Prüfung oben funktionieren vollständig ohne die App.</p>
       </section>
@@ -793,8 +793,11 @@
     var uri = build(s);
     out.textContent = uri;
     el('ou-output').hidden = el('ou-output-head').hidden = el('ou-extra').hidden = false;
-    el('ou-open-link').setAttribute('href', uri);
-    var label = el('ou-md-label').value.replace(/[\[\]]/g, '\\$&');
+    /* Only a plain obsidian:// URI of URL-safe characters may reach href. */
+    var link = el('ou-open-link');
+    if (/^obsidian:\/\/[A-Za-z0-9\-._~%!$&'()*+,;=:@\/?#^]*$/.test(uri)) link.setAttribute('href', uri);
+    else link.removeAttribute('href');
+    var label = el('ou-md-label').value.replace(/[\\\[\]]/g, '\\$&');
     el('ou-md-code').textContent = '[' + label + '](' + uri + ')';
     renderIssues(el('ou-build-issues'), parse(uri).issues);
   }
