@@ -21,7 +21,7 @@ final class HardPaywallStoreKitTests: XCTestCase {
         addTeardownBlock { session.clearTransactions() }
         // Fail fast if app startup bound StoreKit to Sandbox before the fixture.
         // Matching live prices alone cannot prove this is a local test session.
-        switch try await AppTransaction.shared {
+        switch try await appTransactionRetryingThrottle() {
         case .verified(let transaction):
             _ = try XCTUnwrap(transaction.environment == .xcode ? transaction : nil,
                 "Run the StoreKit suite with the isolated VoxboardStoreKit test plan.")
@@ -29,6 +29,23 @@ final class HardPaywallStoreKitTests: XCTestCase {
             throw error
         }
         return session
+    }
+
+    /// Every test fetches `AppTransaction.shared` once, and StoreKit throttles
+    /// that fetch after many in one process ("AppTransaction throttled for error:
+    /// unknown", thrown as `unknown`). The throttle is time-based, so wait it out
+    /// instead of failing setup; the verification itself is unchanged.
+    private func appTransactionRetryingThrottle() async throws -> VerificationResult<AppTransaction> {
+        var attempt = 0
+        while true {
+            do {
+                return try await AppTransaction.shared
+            } catch {
+                attempt += 1
+                guard attempt < 6 else { throw error }
+                try await Task.sleep(for: .seconds(Double(attempt) * 3))
+            }
+        }
     }
 
     /// The CLI installs the local catalog/trust material for a fresh simulator
@@ -182,6 +199,8 @@ final class HardPaywallStoreKitTests: XCTestCase {
         await store.restorePurchases()
         XCTAssertEqual(store.restoreOutcome, .restored, store.errorMessage ?? "")
         XCTAssertTrue(tracker.hasUnlocked)
+        // The paywall's unlocked status card keys off this after a restore.
+        XCTAssertTrue(tracker.showsUnlockedStatus)
     }
 
     func testTrialPurchaseAndRefundThroughStoreManager() async throws {
@@ -744,5 +763,127 @@ final class HardPaywallStoreKitTests: XCTestCase {
         // The argent test taps the row: the purchase went through the real session.
         XCTAssertTrue(store.currentEntitlementProducts.contains(.individual), "Switch to Lifetime did not buy Lifetime")
         #endif
+    }
+
+    /// StoreKit publishes new entitlements asynchronously, so one sync right after a
+    /// purchase can miss them; sync until the condition holds (as above for expiry).
+    private func syncUntil(_ store: StoreManager, _ condition: () -> Bool) async throws {
+        for _ in 0..<50 {
+            await store.syncCurrentEntitlements()
+            if condition() { return }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+    }
+
+    private func syncUntilOwnsLifetime(_ store: StoreManager) async throws {
+        try await syncUntil(store) { store.ownsLifetime }
+    }
+
+    /// Both the subscription and Lifetime are visible: the state the cancel flow is due in.
+    private func syncUntilLifetimeAndRenewing(_ store: StoreManager) async throws {
+        try await syncUntil(store) { store.ownsLifetime && store.renewingSubscription != nil }
+    }
+
+    // MARK: - Lifetime buyers must cancel their subscription (#519)
+
+    func testSubscriberBuyingLifetimeIsOfferedTheCancelFlow() async throws {
+        let session = try await makeSession()
+        defer { withExtendedLifetime(session) {} }
+        let tracker = makeTracker()
+        let store = StoreManager(usageTracker: tracker)
+        await store.loadProducts()
+        try await session.buyProduct(identifier: VoxboardPurchaseProduct.individualYearly.rawValue)
+        try await syncUntil(store) { store.renewingSubscription != nil }
+        XCTAssertNotNil(store.renewingSubscription)
+        XCTAssertFalse(store.ownsLifetime)
+        XCTAssertTrue(store.warnsAboutSubscription(buying: .individual))
+        XCTAssertFalse(store.warnsAboutSubscription(buying: .individualWeekly))
+        XCTAssertFalse(store.requestsSubscriptionCancelFlow)
+
+        // Purchase confirmation needs UI that the host can't answer here, so
+        // buy through the session, then sync as the purchase flow does.
+        try await session.buyProduct(identifier: VoxboardPurchaseProduct.individual.rawValue)
+        try await syncUntilLifetimeAndRenewing(store)
+        XCTAssertTrue(store.ownsLifetime)
+        XCTAssertNotNil(store.renewingSubscription, "The subscription keeps renewing, so the cancel flow is due")
+        XCTAssertFalse(store.warnsAboutSubscription(buying: .individualWeekly))
+        // The purchase path ends in the same `offerCancelFlowIfNeeded()` that Restore calls.
+        await store.restorePurchases()
+        XCTAssertTrue(store.requestsSubscriptionCancelFlow, "Lifetime with a renewing subscription must request Apple's cancel flow")
+    }
+
+    func testRestoreWithLifetimeAndRenewingSubscriptionOffersCancelFlow() async throws {
+        let session = try await makeSession()
+        defer { withExtendedLifetime(session) {} }
+        let store = StoreManager(usageTracker: makeTracker())
+        try await session.buyProduct(identifier: VoxboardPurchaseProduct.individualWeekly.rawValue)
+        try await session.buyProduct(identifier: VoxboardPurchaseProduct.individual.rawValue)
+        try await syncUntilLifetimeAndRenewing(store)
+        await store.restorePurchases()
+        XCTAssertTrue(store.requestsSubscriptionCancelFlow)
+    }
+
+    func testLaunchNoticeShowsOnceForLifetimeWithRenewingSubscription() async throws {
+        let session = try await makeSession()
+        defer { withExtendedLifetime(session) {} }
+        let suite = "LifetimeCancelNotice.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        addTeardownBlock { defaults.removePersistentDomain(forName: suite) }
+        let store = StoreManager(usageTracker: makeTracker())
+        store.lifetimeCancelNoticeStore = LifetimeCancelNoticeStore(defaults: defaults)
+        try await session.buyProduct(identifier: VoxboardPurchaseProduct.individualYearly.rawValue)
+        try await session.buyProduct(identifier: VoxboardPurchaseProduct.individual.rawValue)
+        try await syncUntilLifetimeAndRenewing(store)
+        store.evaluateLifetimeCancelNotice()
+        XCTAssertTrue(store.showsLifetimeCancelNotice)
+        store.dismissLifetimeCancelNotice()
+        store.evaluateLifetimeCancelNotice()
+        XCTAssertFalse(store.showsLifetimeCancelNotice, "Dismissed notices stay dismissed")
+    }
+
+    func testLifetimeOwnerSeesNoSubscriptionOffers() async throws {
+        let session = try await makeSession()
+        defer { withExtendedLifetime(session) {} }
+        let tracker = makeTracker()
+        let store = StoreManager(usageTracker: tracker)
+        try await session.buyProduct(identifier: VoxboardPurchaseProduct.individual.rawValue)
+        try await syncUntilOwnsLifetime(store)
+        XCTAssertTrue(tracker.purchaseOptions.allSatisfy { !$0.isSubscription })
+        XCTAssertEqual(tracker.purchaseOptions, [.familyUpgrade])
+        XCTAssertNil(store.renewingSubscription)
+    }
+
+    /// Shows the real paywall for a subscriber (Yearly bought). With
+    /// TEST_RUNNER_VOX_LIFETIME_CANCEL_HOLD=<seconds> it stays up so the Argent e2e
+    /// `ios-lifetime-cancels-subscription-prompt` can buy Lifetime on it; otherwise it just asserts.
+    func testSubscriberPaywallOnScreen() async throws {
+        let hold = ProcessInfo.processInfo.environment["VOX_LIFETIME_CANCEL_HOLD"].flatMap(Double.init)
+        let sharedDefaults = AppConstants.sharedDefaults ?? .standard
+        let migrationKey = "v3_verifiedLegacyPaidAccessMigrationDone"
+        let previousMigration = sharedDefaults.object(forKey: migrationKey)
+        sharedDefaults.set(true, forKey: migrationKey)
+        defer {
+            if let previousMigration { sharedDefaults.set(previousMigration, forKey: migrationKey) }
+            else { sharedDefaults.removeObject(forKey: migrationKey) }
+        }
+        let session = try await makeSession()
+        defer { withExtendedLifetime(session) {} }
+        let tracker = makeTracker()
+        let store = StoreManager(usageTracker: tracker)
+        try await session.buyProduct(identifier: VoxboardPurchaseProduct.individualYearly.rawValue)
+        await store.prepareForPurchases()
+        let model = QuickCaptureViewModel(captureRootURL: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: scene)
+        window.frame = scene.coordinateSpace.bounds
+        window.rootViewController = UIHostingController(rootView: PaywallView(context: .settings, historyViewModel: model)
+            .lifetimeCancelPrompt(storeManager: store)
+            .environment(tracker).environment(store).environment(TranscriptStore()))
+        window.windowLevel = .normal + 1
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        XCTAssertTrue(store.warnsAboutSubscription(buying: .individual), "A renewing Yearly subscriber is warned before buying Lifetime")
+        print("[LifetimeCancel] READY")
+        try await Task.sleep(for: .seconds(hold ?? 0))
     }
 }
