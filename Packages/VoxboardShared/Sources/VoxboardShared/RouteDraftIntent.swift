@@ -206,7 +206,7 @@ public enum RouteDraftIntent {
     }
 
     /// "under the heading Tasks", "beneath the Ideas heading", `under "Notes"`.
-    static func headingTitle(in description: String) -> String? {
+    public static func headingTitle(in description: String) -> String? {
         let patterns = [
             #"(?:under|beneath|below|in|within)\s+(?:the\s+|a\s+|an\s+|my\s+)?(?:heading|section|header)\s+(?:called\s+|named\s+|titled\s+)?[\"“'‘]?([^\"”'’.,;\n]+?)[\"”'’]?(?=\s+(?:in|of|inside|at|with|and|on|from)\b|[.,;\n]|$)"#,
             #"(?:under|beneath|below)\s+(?:the\s+|a\s+|an\s+|my\s+)?[\"“']([^\"”']+)[\"”']\s+(?:heading|section|header)"#,
