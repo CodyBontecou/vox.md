@@ -409,6 +409,16 @@ struct VoxboardApp: App {
             try? await Task.sleep(nanoseconds: 1_500_000_000)
             handleURL(url)
         }
+        .task {
+            // `-VoxDebugLatePendingRoute <payload>`: stores a pending Route import
+            // 8 seconds after launch, while the app is active, as the Create Route
+            // shortcut does when the model finishes (#501 e2e).
+            let arguments = ProcessInfo.processInfo.arguments
+            guard let index = arguments.firstIndex(of: "-VoxDebugLatePendingRoute"),
+                  arguments.indices.contains(index + 1) else { return }
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            PortableRouteImportStore.setPendingPayload(arguments[index + 1])
+        }
         #endif
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
             // Universal link: https://vox.isolated.tech/r#<payload> (#300).
