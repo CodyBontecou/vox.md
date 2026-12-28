@@ -52,6 +52,16 @@ final class PurchaseAccessTests: XCTestCase {
     }
     #endif
 
+    func testUnlockedStatusShownForIndividualOwnerNotForFreeUser() {
+        XCTAssertFalse(UsageTracker(defaults: defaults).showsUnlockedStatus)
+
+        defaults.set(true, forKey: "hasUnlocked") // the only key 2.x wrote
+        let owner = UsageTracker(defaults: defaults)
+        XCTAssertTrue(owner.hasUnlocked)
+        XCTAssertFalse(owner.hasFamilyAccess)
+        XCTAssertTrue(owner.showsUnlockedStatus)
+    }
+
     func testNewUsersGetThreeFreeNotesThenAreBlocked() {
         let tracker = UsageTracker(defaults: defaults)
         XCTAssertTrue(tracker.isEligibleForFreeNotes)
