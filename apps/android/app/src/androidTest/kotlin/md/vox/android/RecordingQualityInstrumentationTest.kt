@@ -264,8 +264,25 @@ class RecordingQualityInstrumentationTest {
         }
     }
 
-    /** Delivers [id] on [route] into an empty test vault; returns the embedded attachment's name and bytes. */
-    private fun deliver(route: CapturePreset, id: String): Pair<String, ByteArray> = runBlocking {
+    /** Two recordings of one day on a Route that names its audio {date}: the second name changes, its format's extension does not. */
+    @Test fun aRepeatedAudioNameKeepsTheExtensionOfItsFormat() {
+        for (quality in RecordingQuality.entries) {
+            val ids = listOf(recording(quality), recording(quality, keptSeconds = 2, pcm = tone(16_000, 2)))
+            val (first, second) = deliver(route("{date}"), ids)
+            val extension = Regex.escape(quality.fileExtension)
+            assertTrue("$quality: ${first.first}", Regex("""\d{4}-\d{2}-\d{2}\.$extension""").matches(first.first))
+            val base = Regex.escape(first.first.substringBeforeLast('.'))
+            assertTrue("$quality: ${second.first}", Regex("""$base-[0-9a-f]{8}\.$extension""").matches(second.first))
+            // Read after both deliveries: neither recording replaced the other.
+            assertArrayEquals("$quality", export(ids[0]).second, first.second)
+            assertArrayEquals("$quality", export(ids[1]).second, second.second)
+        }
+    }
+
+    private fun deliver(route: CapturePreset, id: String): Pair<String, ByteArray> = deliver(route, listOf(id)).single()
+
+    /** Delivers [ids] in order on [route] into one empty test vault; returns each note's embedded attachment name and bytes. */
+    private fun deliver(route: CapturePreset, ids: List<String>): List<Pair<String, ByteArray>> = runBlocking {
         val repository = (context.applicationContext as VoxApplication).compositionRoot.captureRepository
         val originalDestination = repository.currentDestination()
         val originalPresetID = repository.capturePresets().activePresetID
@@ -278,14 +295,15 @@ class RecordingQualityInstrumentationTest {
         try {
             repository.saveCapturePreset(route.copy(destination = CaptureDestination(UUID.randomUUID().toString(), "Quality", folderTree.toString())))
             repository.selectCapturePreset(route.id)
-            val uri = checkNotNull(exportRecordingForCapture(context, audio, id))
-            repository.prepareVoiceDraft("Hello", null, id, uri, recordingAudioDisplayName(id, uri), repository.capturePresets().activePreset)
-            val result = repository.submit("Hello", null)
-            assertTrue("$result", result is CaptureSubmitResult.Delivered)
-            val requestID = (result as CaptureSubmitResult.Delivered).requestID
-            val note = read(DocumentsContract.buildDocumentUriUsingTree(folderTree, "$folderID/Inbox/quality-$requestID.md").toString()).decodeToString()
-            val name = checkNotNull(Regex("""Attachments/([^\]|)]+)""").find(note)) { note }.groupValues[1]
-            name to read(DocumentsContract.buildDocumentUriUsingTree(folderTree, "$folderID/Attachments/$name").toString())
+            ids.map { id ->
+                val uri = checkNotNull(exportRecordingForCapture(context, audio, id))
+                repository.prepareVoiceDraft("Hello", null, id, uri, recordingAudioDisplayName(id, uri), repository.capturePresets().activePreset)
+                val result = repository.submit("Hello", null)
+                assertTrue("$result", result is CaptureSubmitResult.Delivered)
+                val requestID = (result as CaptureSubmitResult.Delivered).requestID
+                val note = read(DocumentsContract.buildDocumentUriUsingTree(folderTree, "$folderID/Inbox/quality-$requestID.md").toString()).decodeToString()
+                checkNotNull(Regex("""Attachments/([^\]|)]+)""").find(note)) { note }.groupValues[1]
+            }.map { name -> name to read(DocumentsContract.buildDocumentUriUsingTree(folderTree, "$folderID/Attachments/$name").toString()) }
         } finally {
             repository.selectCapturePreset(originalPresetID)
             if (repository.capturePresets().presets.any { it.id == route.id }) repository.deleteCapturePreset(route.id)

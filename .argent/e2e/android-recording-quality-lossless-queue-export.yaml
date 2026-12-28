@@ -43,10 +43,12 @@ steps:
   - wait: 3000
   - tap: { id: capture-recording-stop }
   - echo: Open Settings, then Recordings; the newest recording comes first
-  - await: { visible: { id: capture-settings }, timeout: 20000 }
+  - echo: The note may take focus again after stopping, and the keyboard hides the Settings button
+  - wait: 2000
   - when: { visible: { id: capture-hide-keyboard } }
     steps:
       - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 20000 }
   - tap: { id: capture-settings }
   - scroll-to: { target: { text: "Recover, export" } }
   - tap: { text: "Recover, export" }
