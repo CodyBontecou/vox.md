@@ -105,6 +105,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import md.vox.android.capturedomain.FreeAllowance
+import md.vox.android.platformservices.FreeNotesRegistry
 import md.vox.android.platformservices.AudioCaptureClient
 import md.vox.android.platformservices.deleteRetainedAndKeptAudio
 import md.vox.android.platformservices.InstructionModel
@@ -1615,7 +1617,11 @@ private fun transcriptionFailureMessage(code: String?): VoxUiText = when (code) 
     "audioUnavailable" -> voxUiText("No complete audio chunks were available.")
     "noSpeech" -> voxUiText("No recognizable speech was found. The original audio is still safe.")
     "processInterrupted" -> voxUiText("Processing was interrupted. The original audio is safe; retry when ready.")
-    "transcriptionQuotaReached" -> voxUiText("The free 15-minute transcription limit is reached. Upgrade to process more; the original audio is still safe.")
+    "transcriptionQuotaReached" -> if (FreeNotesRegistry.allowance == FreeAllowance.TEN_CAPTURES) {
+        voxUiText("The free 15-minute transcription limit is reached. Upgrade to process more; the original audio is still safe.")
+    } else {
+        voxUiText("The free transcription limit has been reached. The original recording is still safe.")
+    }
     else -> voxUiText("Local transcription failed. The original audio is still safe.")
 }
 

@@ -307,6 +307,14 @@ internal fun OnboardingWelcomeScreen(onGetStarted: () -> Unit) {
                 modifier = Modifier.testTag("onboarding.continue"),
             )
             Spacer(Modifier.height(10.dp))
+            Text(
+                voxFormat("Your first %lld notes are free. No account needed.", FreeNotes.LIMIT),
+                style = SignalType.caption.copy(fontSize = 13.sp),
+                color = c.muted,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().testTag("onboarding.freeNotes"),
+            )
+            Spacer(Modifier.height(10.dp))
             // Allow counts the Welcome page it was tapped on (recorded before consent existed).
             AppMilestonesConsentRow(onAllow = {
                 AppMilestones.recordAndFlush(AppMilestoneName.ONBOARDING_STEP, "welcome")

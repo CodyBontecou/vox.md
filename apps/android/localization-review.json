@@ -25,7 +25,7 @@
   "androidCatalog": "apps/android/localization/android-strings.json",
   "androidCatalogBackedSourceCount": 641,
   "catalog": "Voxboard/Localizable.xcstrings",
-  "catalogBackedSourceCount": 602,
+  "catalogBackedSourceCount": 609,
   "dynamicRuntimeCallSiteCount": 0,
   "dynamicRuntimeCalls": [],
   "dynamicRuntimeExpressionCount": 0,
@@ -33,17 +33,17 @@
   "formatArgumentContractStatus": "validated",
   "incompleteCatalogSourceCount": 0,
   "incompleteCatalogSources": [],
-  "integerFormatSourceCount": 21,
+  "integerFormatSourceCount": 24,
   "integerFormatSources": [
     {
       "locations": [
-        "apps/android/app/src/main/kotlin/md/vox/android/ui/CaptureViewModel.kt:416"
+        "apps/android/app/src/main/kotlin/md/vox/android/ui/CaptureViewModel.kt:440"
       ],
       "source": "%1$@ is ready, but %2$lld shared files could not be copied."
     },
     {
       "locations": [
-        "apps/android/app/src/main/kotlin/md/vox/android/HistoryScreen.kt:987"
+        "apps/android/app/src/main/kotlin/md/vox/android/HistoryScreen.kt:988"
       ],
       "source": "%@ · %lld attachments"
     },
@@ -70,31 +70,37 @@
     },
     {
       "locations": [
-        "apps/android/app/src/main/kotlin/md/vox/android/ui/CaptureViewModel.kt:739"
+        "apps/android/app/src/main/kotlin/md/vox/android/ui/CaptureViewModel.kt:766"
       ],
       "source": "%lld captures removed from History."
     },
     {
       "locations": [
-        "apps/android/app/src/main/kotlin/md/vox/android/RecoveryScreens.kt:692"
+        "apps/android/app/src/main/kotlin/md/vox/android/RecoveryScreens.kt:694"
       ],
       "source": "%lld durable chunks · %@"
     },
     {
       "locations": [
-        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:511"
+        "apps/android/app/src/main/kotlin/md/vox/android/BillingScreen.kt:414"
+      ],
+      "source": "%lld free notes left. Start the trial to keep capturing without a limit."
+    },
+    {
+      "locations": [
+        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:514"
       ],
       "source": "%lld non-screenshot images were skipped."
     },
     {
       "locations": [
-        "apps/android/app/src/main/kotlin/md/vox/android/HistoryScreen.kt:630"
+        "apps/android/app/src/main/kotlin/md/vox/android/HistoryScreen.kt:631"
       ],
       "source": "%lld of %lld"
     },
     {
       "locations": [
-        "apps/android/app/src/main/kotlin/md/vox/android/BillingScreen.kt:292"
+        "apps/android/app/src/main/kotlin/md/vox/android/BillingScreen.kt:316"
       ],
       "source": "%lld of %lld used"
     },
@@ -126,11 +132,11 @@
     },
     {
       "locations": [
-        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:2421",
-        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:2719",
-        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:2825",
+        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:2426",
+        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:2724",
+        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:2830",
         "apps/android/app/src/main/kotlin/md/vox/android/CaptureStateViews.kt:314",
-        "apps/android/app/src/main/kotlin/md/vox/android/RecoveryScreens.kt:708"
+        "apps/android/app/src/main/kotlin/md/vox/android/RecoveryScreens.kt:710"
       ],
       "source": "%lld%%"
     },
@@ -154,13 +160,13 @@
     },
     {
       "locations": [
-        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:3140"
+        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:3145"
       ],
       "source": "Heading %lld"
     },
     {
       "locations": [
-        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:2936"
+        "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt:2941"
       ],
       "source": "Saved locally in %lld durable chunks."
     },
@@ -169,6 +175,19 @@
         "apps/android/app/src/main/kotlin/md/vox/android/VocabularySettingsScreen.kt:248"
       ],
       "source": "Updated %lld words"
+    },
+    {
+      "locations": [
+        "apps/android/app/src/main/kotlin/md/vox/android/BillingScreen.kt:406"
+      ],
+      "source": "Your %lld free notes are saved."
+    },
+    {
+      "locations": [
+        "apps/android/app/src/main/kotlin/md/vox/android/BillingScreen.kt:290",
+        "apps/android/app/src/main/kotlin/md/vox/android/OnboardingScreens.kt:311"
+      ],
+      "source": "Your first %lld notes are free. No account needed."
     }
   ],
   "limitations": [
@@ -176,14 +195,14 @@
     "Dynamic-source call sites are inventoried; the current finite-domain trace has no unresolved dynamic expressions.",
     "Missing sources fall back to English; Android machine translations require human linguistic review."
   ],
-  "literalRuntimeSourceCount": 1248,
+  "literalRuntimeSourceCount": 1255,
   "missingCatalogSourceCount": 0,
   "missingCatalogSources": [],
   "pluralImplementationStatus": "cldr-aware",
   "pluralReviewStatus": "requires-human-review",
   "pluralSourceCount": 12,
   "reviewStatus": "requires-human-review",
-  "runtimeSourceLiteralCount": 3667,
+  "runtimeSourceLiteralCount": 3685,
   "runtimeSourceScanRoots": [
     "apps/android/app/src/main/kotlin",
     "apps/android/capture-domain/src/main/kotlin",

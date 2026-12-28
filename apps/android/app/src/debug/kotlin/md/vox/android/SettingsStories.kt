@@ -9,7 +9,6 @@ import md.vox.android.capturedomain.CaptureBarAction
 import md.vox.android.capturedomain.CaptureBarConfiguration
 import md.vox.android.capturedomain.CaptureRailSide
 import md.vox.android.capturedomain.VoiceRecordingResult
-import md.vox.android.platformservices.TranscriptionUsageState
 
 /**
  * Signal redesign stories for the settings area. Story ids use the
@@ -206,14 +205,14 @@ private fun storySubscriber(productID: String, offer: VoxYearlySwitchOffer?) =
     )
 
 @Composable
-private fun UpgradeStateStory(billingState: BillingUiState, captureCount: Int = 6, usedMillis: Long = 7 * 60_000L) {
+private fun UpgradeStateStory(billingState: BillingUiState, freeNotesUsed: Int = 2) {
     UpgradeScreen(
         billingState = billingState,
-        stats = settingsStoryStats.copy(captureCount = captureCount),
-        transcriptionUsage = TranscriptionUsageState(usedMillis = usedMillis),
+        freeNotesUsed = freeNotesUsed,
         navigateBack = {},
         purchase = {},
         restore = {},
+        allowance = md.vox.android.capturedomain.FreeAllowance.THREE_NOTES,
     )
 }
 
