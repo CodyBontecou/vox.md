@@ -16,6 +16,7 @@ import md.vox.android.capturedomain.CaptureAudioSaveMode
 import md.vox.android.capturedomain.CapturePreset
 import md.vox.android.capturedomain.CaptureRepository
 import md.vox.android.capturedomain.FreeAllowance
+import md.vox.android.capturedomain.FreeAllowanceState
 import md.vox.android.capturedomain.RecordingQuality
 import md.vox.android.platformservices.AudioRecordSource
 import md.vox.android.platformservices.KeptAudioRecorder
@@ -41,7 +42,7 @@ import md.vox.android.platformservices.RecordingQualityStore
  * empty draft, the Inbox route keeping its audio in the notes folder's Attachments and embedding it
  * in the note, no per-Route quality override, and Settings › Recording Quality set to `quality`.
  * The install gets the allowance from before the free notes, so repeated recordings are never charged
- * and no plans screen opens; the first run on an install restarts the app for that.
+ * and no plans screen opens.
  * Adding `&folder=picker` puts the notes folder on Android's real storage provider instead: it
  * creates Download/[PICKED_FOLDER], opens the system folder picker there, and empties and uses that
  * folder once it is granted (any other pick is refused). The audio is then named [PICKED_AUDIO_NAME],
@@ -55,7 +56,7 @@ class DebugE2ESeedActivity : Activity() {
         val scenario = intent?.data?.getQueryParameter("scenario")
         if (scenario == VOICE_QUALITY) {
             val quality = RecordingQuality.fromStorageValue(intent?.data?.getQueryParameter("quality")) ?: RecordingQuality.DEFAULT
-            if (savedInstanceState == null && restartsWithEarlierAllowance()) return
+            useEarlierAllowance()
             runBlocking { seedVoiceQuality() }
             KeptAudioRecorder.openMicrophone = ::audibleMicrophone
             RecordingQualityStore.set(this, quality)
@@ -197,16 +198,13 @@ class DebugE2ESeedActivity : Activity() {
     }
 
     /**
-     * The allowance is read once, when the capture database opens, so the first run on an install
-     * stores it and opens this same link in a new process. Returns whether that happened.
+     * The capture database reads the stored allowance when it opens, so it applies from the next launch. Until
+     * then the screens follow it, and a new install's first process still has its three free notes to charge.
      */
-    private fun restartsWithEarlierAllowance(): Boolean {
-        val preferences = getSharedPreferences(ALLOWANCE_PREFERENCES, MODE_PRIVATE)
-        if (preferences.getString("allowance", null) == FreeAllowance.TEN_CAPTURES.name) return false
-        preferences.edit().putString("allowance", FreeAllowance.TEN_CAPTURES.name).commit()
-        startActivity(Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-        Runtime.getRuntime().exit(0)
-        return true
+    private fun useEarlierAllowance() {
+        getSharedPreferences(ALLOWANCE_PREFERENCES, MODE_PRIVATE).edit()
+            .putString("allowance", FreeAllowance.TEN_CAPTURES.name).commit()
+        FreeAllowanceState.install(FreeAllowance.TEN_CAPTURES)
     }
 
     /**
