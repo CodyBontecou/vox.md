@@ -51,6 +51,14 @@ final class WatchRouteSummaryPayloadTests: XCTestCase {
         XCTAssertEqual(decoded, summary)
     }
 
+    func testMultiScalarEmojiInitialStaysWhole() {
+        for emoji in ["👍🏽", "🇨🇦", "👩‍💻", "1️⃣"] {
+            let summary = WatchCapturePresetSummary(id: "e", displayName: "Eee", visibleName: "Eee", initial: emoji)
+            XCTAssertEqual(summary.initial, emoji)
+            XCTAssertEqual(WatchCapturePresetSummary(dictionary: summary.dictionary, index: 0)?.initial, emoji)
+        }
+    }
+
     func testUnknownTileStyleFailsClosedToAccent() {
         let decoded = WatchCapturePresetSummary(dictionary: [
             WatchRecordingPayloadKey.selectedPresetID: "x",
