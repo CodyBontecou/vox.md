@@ -2,6 +2,7 @@ package md.vox.android
 
 import android.app.Activity
 import android.content.Intent
+import android.database.sqlite.SQLiteDatabase
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
@@ -34,12 +35,26 @@ class DebugE2ESeedActivity : Activity() {
         super.onCreate(savedInstanceState)
         val scenario = intent?.data?.getQueryParameter("scenario")
         if (scenario == CAPTURE_STATUS) {
-            setContentView(TextView(this).apply {
-                setBackgroundColor(Color.WHITE)
-                setTextColor(Color.BLACK)
-                setPadding(48, 240, 48, 48)
-                text = runBlocking { captureStatus() }
+            val status = showText("")
+            status.post(object : Runnable {
+                override fun run() {
+                    status.text = runBlocking { captureStatus() }
+                    if (!isDestroyed) status.postDelayed(this, 1_000)
+                }
             })
+            return
+        }
+        if (scenario == PREVIOUS_VERSION) {
+            runBlocking { seedFreeNotes() }
+            OnboardingPreferences.markCompleted(this)
+            VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
+            seedPreviousVersion()
+            showText("Previous version ready")
+            return
+        }
+        if (scenario == SLOW_FOLDER) {
+            TestDocumentsProvider.listsSlowly = true
+            finish()
             return
         }
         if (scenario == SHARE_TEXT) {
@@ -95,6 +110,14 @@ class DebugE2ESeedActivity : Activity() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
         )
         finish()
+    }
+
+    private fun showText(value: String) = TextView(this).apply {
+        setBackgroundColor(Color.WHITE)
+        setTextColor(Color.BLACK)
+        setPadding(48, 240, 48, 48)
+        text = value
+        setContentView(this)
     }
 
     /**
@@ -167,10 +190,12 @@ encoding=pcm16le
     /**
      * `free-notes`: an empty notes folder, the Inbox route and an empty draft, as right after
      * onboarding. The free notes themselves come from the install: clear the app's data first.
+     * Next to the folder is one sample file, for the system picker ("Vox Test Documents").
      */
     private suspend fun seedFreeNotes() {
         val repository: CaptureRepository = (application as VoxApplication).compositionRoot.captureRepository
-        seedVault(repository)
+        val documents = seedVault(repository)
+        File(documents, SAMPLE_FILE).writeText("Sample agenda\n")
         val inbox = repository.capturePresets().presets.firstOrNull { it.name == "Inbox" }
             ?: StarterRoute.INBOX.preset("Inbox").also { repository.saveCapturePreset(it) }
         repository.selectCapturePreset(inbox.id)
@@ -179,14 +204,56 @@ encoding=pcm16le
     }
 
     /**
-     * `capture-status`: shows the stored draft and the notes in the seeded folder, read back from
-     * storage. Changes nothing; stays open until the next launch.
+     * `previous-version`: what 3.0.12, the last version without free notes, leaves on disk after
+     * [PREVIOUS_CAPTURES] captures and 5 transcribed minutes: capture database version 5 and no
+     * stored allowance. Relaunch the app afterwards: that launch upgrades the install.
+     */
+    private fun seedPreviousVersion() {
+        SQLiteDatabase.openDatabase(getDatabasePath(CAPTURE_DATABASE).path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            db.beginTransaction()
+            try {
+                // Version 6 only added this table (CaptureDatabase.MIGRATION_5_6).
+                db.execSQL("DROP TABLE capture_note_member")
+                db.execSQL("UPDATE room_master_table SET identity_hash = ?", arrayOf(DATABASE_5_IDENTITY))
+                db.version = 5
+                repeat(PREVIOUS_CAPTURES) {
+                    val requestID = UUID.randomUUID().toString()
+                    val completedAt = System.currentTimeMillis() - (it + 1) * 3_600_000L
+                    db.execSQL(
+                        "INSERT INTO capture_tombstone VALUES (?, 'sample', 'COMPLETED', ?, 'sample', 'sample', 1, 1, 1, 1, '1', '1', 'sample', 1, 1)",
+                        arrayOf<Any>(requestID, completedAt),
+                    )
+                    db.execSQL("INSERT INTO capture_activity VALUES (?, ?, 'app', 0)", arrayOf<Any>(requestID, completedAt))
+                }
+                db.setTransactionSuccessful()
+            } finally {
+                db.endTransaction()
+            }
+        }
+        getSharedPreferences("vox-transcription-quota-v1", MODE_PRIVATE).edit()
+            .putStringSet("completed-session-duration", setOf("${UUID.randomUUID()}=${5 * 60_000}")).commit()
+        getSharedPreferences("vox-free-allowance-v1", MODE_PRIVATE).edit().clear().commit()
+    }
+
+    /**
+     * `capture-status`: shows the stored draft, the notes and files in the seeded folder and the
+     * charged captures, read back from storage every second. Changes nothing; stays open until the
+     * next launch or Back.
      */
     private suspend fun captureStatus(): String {
         val draft = (application as VoxApplication).compositionRoot.captureRepository.currentDraft()
-        val notes = File(filesDir, "vox-test-documents/$VAULT").walkTopDown().filter { it.isFile && it.extension == "md" }.toList()
+        val (notes, files) = File(filesDir, "vox-test-documents/$VAULT").walkTopDown().filter(File::isFile).sortedBy(File::getName)
+            .partition { it.extension == "md" }
         val withSharedText = notes.count { SHARED_TEXT in it.readText() }
-        return "Draft: ${draft.text}\nNotes in vault: ${notes.size}\nNotes with the shared text: $withSharedText"
+        val charged = SQLiteDatabase.openDatabase(getDatabasePath(CAPTURE_DATABASE).path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+            db.rawQuery("SELECT COALESCE(SUM(quotaUnits), 0) FROM capture_tombstone", null).use { it.moveToFirst(); it.getInt(0) }
+        }
+        return buildString {
+            append("Draft: ${draft.text}\nNotes in vault: ${notes.size}\nNotes with the shared text: $withSharedText")
+            append("\nFree captures used: $charged")
+            notes.forEach { append("\nNote: ${it.readText().trim().replace(Regex("\\s+"), " ")}") }
+            files.forEach { append("\nFile: ${it.name}, ${it.length()} bytes") }
+        }
     }
 
     private suspend fun seedImageOnlyCapture() {
@@ -264,6 +331,19 @@ encoding=pcm16le
 
         const val KEYBOARD_ROUTES = "keyboard-routes"
         const val FREE_NOTES = "free-notes"
+        const val SAMPLE_FILE = "Sample agenda.txt"
+        const val PREVIOUS_VERSION = "previous-version"
+        const val PREVIOUS_CAPTURES = 9
+        const val CAPTURE_DATABASE = "capture-index-v1.db"
+
+        /** `identityHash` in data/schemas/md.vox.android.data.CaptureDatabase/5.json. */
+        const val DATABASE_5_IDENTITY = "639ca74830af4c5d98d157a236ba1aed"
+
+        /**
+         * Listing the seeded folder takes 30 s until the app is stopped, so a save can be cut off
+         * halfway. Returns to the open app; the next process is fast again.
+         */
+        const val SLOW_FOLDER = "slow-folder"
         const val SHARE_TEXT = "share-text"
         const val SHARED_TEXT = "Shared after the last free note"
         const val CAPTURE_STATUS = "capture-status"
