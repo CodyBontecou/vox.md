@@ -40,6 +40,11 @@ steps:
   - await: { text: { in: { id: live-note-path }, contains: "/ Inbox /" }, timeout: 90000 }
   - echo: The composer reopens the last live note; start a blank Inbox note with New
   - tap: { id: live-note-new }
+  - echo: On the first launch after an install the keyboard can push the note path off the screen; hide it first
+  - wait: 1000
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
   - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 30000 }
   - when: { visible: { id: capture-hide-keyboard } }
     steps:
