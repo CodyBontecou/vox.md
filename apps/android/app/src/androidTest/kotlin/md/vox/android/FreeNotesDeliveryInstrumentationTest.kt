@@ -30,7 +30,7 @@ import org.junit.runner.RunWith
 
 /**
  * A new install writes real notes into a test folder through the app's capture pipeline and
- * composer. Its ledger lives in its own folder, so this device's free notes are left alone.
+ * composer. Its ledger and settings live in their own folder, so this device's free notes are left alone.
  */
 @RunWith(AndroidJUnit4::class)
 class FreeNotesDeliveryInstrumentationTest {
@@ -40,8 +40,6 @@ class FreeNotesDeliveryInstrumentationTest {
     private val viewModels = ViewModelStore()
     private lateinit var folder: Uri
     private lateinit var route: CapturePreset
-    private var previousDestination: CaptureDestination? = null
-    private lateinit var previousRoute: String
     private val used = FreeAllowanceState.used
     private val allowance = FreeAllowanceState.allowance
 
@@ -50,26 +48,17 @@ class FreeNotesDeliveryInstrumentationTest {
         val tree = DocumentsContract.buildTreeDocumentUri(TestDocumentsProvider.AUTHORITY, TestDocumentsProvider.ROOT_ID)
         val root = DocumentsContract.buildDocumentUriUsingTree(tree, TestDocumentsProvider.ROOT_ID)
         folder = DocumentsContract.createDocument(app.contentResolver, root, DocumentsContract.Document.MIME_TYPE_DIR, "free-notes-${UUID.randomUUID()}")!!
-        previousDestination = repository.currentDestination()
-        previousRoute = repository.capturePresets().activePresetID
         route = CapturePreset(UUID.randomUUID().toString(), "Free notes", "mic", revision = 1, logicalFolder = "Inbox",
             noteNameTemplate = "{source}-{id}.md", metadataFields = emptyList(),
             destination = CaptureDestination(UUID.randomUUID().toString(), "Free notes",
                 DocumentsContract.buildTreeDocumentUri(TestDocumentsProvider.AUTHORITY, DocumentsContract.getDocumentId(folder)).toString()))
         repository.saveCapturePreset(route)
         repository.selectCapturePreset(route.id)
-        repository.saveDraft("", null)
         Unit
     }
 
-    @After fun tearDown() = runBlocking {
+    @After fun tearDown() {
         InstrumentationRegistry.getInstrumentation().runOnMainSync { viewModels.clear() }
-        repository.saveLiveNoteSession(LiveNoteSession())
-        repository.setDraftRouteOverride(null)
-        repository.saveDraft("", null)
-        repository.selectCapturePreset(previousRoute)
-        repository.deleteCapturePreset(route.id)
-        previousDestination?.let { repository.saveDestination(it.treeUri, it.displayName) }
         DocumentsContract.deleteDocument(app.contentResolver, folder)
         restoreFreeAllowance()
     }
@@ -143,7 +132,7 @@ class FreeNotesDeliveryInstrumentationTest {
 
     private fun photo(name: String): String {
         val file = File(app.cacheDir, "capture-imports/$name").apply { parentFile!!.mkdirs(); writeBytes(byteArrayOf(-1, -40, -1, -39)) }
-        return Uri.fromFile(file).toString()
+        return captureImportUri(app, file).toString()
     }
 
     private fun chargedNotes() = read("SELECT COALESCE(SUM(quotaUnits),0) FROM capture_tombstone")
@@ -162,6 +151,7 @@ class FreeNotesDeliveryInstrumentationTest {
         private val id = "new-install-${UUID.randomUUID()}"
         private val root = File(base.cacheDir, id).apply { mkdirs() }
         override fun getApplicationContext(): Context = this
+        override fun getFilesDir(): File = File(root, "files").apply { mkdirs() }
         override fun getNoBackupFilesDir(): File = File(root, "no-backup").apply { mkdirs() }
         override fun getDatabasePath(name: String): File = File(root, name)
         override fun openOrCreateDatabase(name: String, mode: Int, factory: SQLiteDatabase.CursorFactory?): SQLiteDatabase =

@@ -4,10 +4,10 @@
 #  - Onboarding page 1 says "Your first 3 notes are free. No account needed."
 #  - The first saved note opens the Upgrade screen once, with 2 free notes left; Back returns to
 #    Capture, and the second saved note does not open it again.
-#  - The third saved note never covers the note being written. Starting another one replaces
-#    Capture with the plans: no Back button, only the Library, which is read-only and does not
-#    claim that a subscription ended.
-#  - The plans are still the first screen after a relaunch.
+#  - The third saved note stays open, also after going home and relaunching. Starting another one
+#    replaces Capture with the plans: no Back button, only the Library, which is read-only and does
+#    not claim that a subscription ended.
+#  - With no note open, the plans are still the first screen after a relaunch.
 #
 # Prerequisites: a debug build of md.vox.android is installed; English UI; no Google Play purchase
 #   on the device (an emulator without a Play account shows "Google Play is unavailable").
@@ -90,7 +90,7 @@ steps:
   - assert:
       hidden:
         id: paywall.freeNotesSaved
-  - echo: "Save the third note; expect it to stay open, and the plans on the next New"
+  - echo: "Save the third note; expect it to stay open"
   - tap:
       id: live-note-new
   - await:
@@ -113,6 +113,23 @@ steps:
   - assert:
       visible:
         id: capture-editor
+  - echo: "Go home and relaunch; expect the third note still open and editable, not the plans"
+  - tool: button
+    args:
+      button: home
+  - launch: md.vox.android
+  - await:
+      visible:
+        id: live-note-new
+      timeout: 20000
+  - wait: 4000
+  - assert:
+      visible:
+        id: capture-editor
+  - assert:
+      hidden:
+        id: paywall.library
+  - echo: "Start another note; expect the plans"
   - tap:
       id: live-note-new
   - await:

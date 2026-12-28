@@ -114,7 +114,7 @@ class FreeNotesGateInstrumentationTest {
 
     private fun assertGateAppearsOnlyOnceTheResultIsSaved() {
         // The copy into the note is still running, then waits in the composer.
-        compose.runOnIdle { state = state.copy(isAttaching = true) }
+        compose.runOnIdle { assertTrue(state.isAttaching) }
         assertCaptureIsOpen()
         compose.runOnIdle {
             val file = CaptureAttachment("a", "report.pdf", "report.pdf", "application/pdf", 1, "0".repeat(64))
@@ -171,7 +171,8 @@ class FreeNotesGateInstrumentationTest {
         onSubmitRecording = { _, _, _, _, _, _, _ -> },
         onDraftChanged = { _, _ -> },
         onEntryTemplateSelected = {},
-        addDraftAttachment = { uri, _, _, _ -> attached += uri },
+        // As CaptureViewModel.addDraftAttachment: busy until the copy is in the note.
+        addDraftAttachment = { uri, _, _, _ -> attached += uri; state = state.copy(isAttaching = true) },
         removeDraftAttachment = {},
         presentNotice = {},
         persistLocationUnavailableBehavior = { _, _ -> },
