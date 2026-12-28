@@ -56,12 +56,15 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /** Which audio of a recording is exported, delivered, transcribed and deleted at each Recording Quality. */
 @RunWith(AndroidJUnit4::class)
 class RecordingQualityInstrumentationTest {
+    @get:Rule val paidAccess = PaidAccessRule()
+
     private val context: Context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private val audio get() = AudioCaptureClient(context)
     private val sessions = mutableListOf<String>()

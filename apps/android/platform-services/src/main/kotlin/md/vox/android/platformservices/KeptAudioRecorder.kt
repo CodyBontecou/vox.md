@@ -28,6 +28,9 @@ object KeptAudioRecorder {
     private var active: Active? = null
     private val finishing = HashMap<String, Thread>()
 
+    /** The 48 kHz microphone. Only the debug-only e2e seed replaces it: an emulator's microphone can be completely silent. */
+    @Volatile var openMicrophone: (channelCount: Int) -> KeptAudioSource? = { AudioRecordSource.open(it) }
+
     private class Active(val sessionID: String, val pump: KeptAudioPump, val thread: Thread)
 
     @Synchronized
@@ -80,7 +83,7 @@ object KeptAudioRecorder {
         val partial = KeptAudioFiles.partial(file)
         val setup = openKeptAudio(
             channels,
-            openSource = { count -> AudioRecordSource.open(count) },
+            openSource = openMicrophone,
             openSink = { count -> KeptAudioEncoder.create(quality, partial, count) },
         )
         if (setup == null) { partial.delete(); return }
@@ -113,7 +116,7 @@ object KeptAudioRecorder {
 }
 
 /** A 48 kHz [AudioRecord] as a [KeptAudioSource]; null when the device cannot open it. */
-internal class AudioRecordSource private constructor(private val audio: AudioRecord) : KeptAudioSource {
+class AudioRecordSource private constructor(private val audio: AudioRecord) : KeptAudioSource {
     /** `startRecording` reports a failed start only through the recording state; without this check it looks like a silent microphone. */
     override fun start() {
         audio.startRecording()

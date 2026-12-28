@@ -15,7 +15,11 @@ import kotlinx.coroutines.runBlocking
 import md.vox.android.capturedomain.CaptureAudioSaveMode
 import md.vox.android.capturedomain.CapturePreset
 import md.vox.android.capturedomain.CaptureRepository
+import md.vox.android.capturedomain.FreeAllowance
 import md.vox.android.capturedomain.RecordingQuality
+import md.vox.android.platformservices.AudioRecordSource
+import md.vox.android.platformservices.KeptAudioRecorder
+import md.vox.android.platformservices.KeptAudioSource
 import md.vox.android.platformservices.RecordingPresetSnapshotCodec
 import md.vox.android.platformservices.RecordingQualityOverrides
 import md.vox.android.platformservices.RecordingQualityStore
@@ -36,6 +40,8 @@ import md.vox.android.platformservices.RecordingQualityStore
  * `scenario=voice-quality&quality=speech|high|lossless` is the same setup for Recording Quality: an
  * empty draft, the Inbox route keeping its audio in the notes folder's Attachments and embedding it
  * in the note, no per-Route quality override, and Settings › Recording Quality set to `quality`.
+ * The install gets the allowance from before the free notes, so repeated recordings are never charged
+ * and no plans screen opens; the first run on an install restarts the app for that.
  * Adding `&folder=picker` puts the notes folder on Android's real storage provider instead: it
  * creates Download/[PICKED_FOLDER], opens the system folder picker there, and empties and uses that
  * folder once it is granted (any other pick is refused). The audio is then named [PICKED_AUDIO_NAME],
@@ -49,7 +55,9 @@ class DebugE2ESeedActivity : Activity() {
         val scenario = intent?.data?.getQueryParameter("scenario")
         if (scenario == VOICE_QUALITY) {
             val quality = RecordingQuality.fromStorageValue(intent?.data?.getQueryParameter("quality")) ?: RecordingQuality.DEFAULT
+            if (savedInstanceState == null && restartsWithEarlierAllowance()) return
             runBlocking { seedVoiceQuality() }
+            KeptAudioRecorder.openMicrophone = ::audibleMicrophone
             RecordingQualityStore.set(this, quality)
             OnboardingPreferences.markCompleted(this)
             VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
@@ -188,6 +196,31 @@ class DebugE2ESeedActivity : Activity() {
         openApp()
     }
 
+    /**
+     * The allowance is read once, when the capture database opens, so the first run on an install
+     * stores it and opens this same link in a new process. Returns whether that happened.
+     */
+    private fun restartsWithEarlierAllowance(): Boolean {
+        val preferences = getSharedPreferences(ALLOWANCE_PREFERENCES, MODE_PRIVATE)
+        if (preferences.getString("allowance", null) == FreeAllowance.TEN_CAPTURES.name) return false
+        preferences.edit().putString("allowance", FreeAllowance.TEN_CAPTURES.name).commit()
+        startActivity(Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        Runtime.getRuntime().exit(0)
+        return true
+    }
+
+    /**
+     * The real 48 kHz microphone with one faint sample added to each read. An emulator's microphone is almost
+     * silent and now and then returns only zeros, and a silent High or Lossless file is discarded for the WAV by design.
+     */
+    private fun audibleMicrophone(channelCount: Int): KeptAudioSource? = AudioRecordSource.open(channelCount)?.let { microphone ->
+        object : KeptAudioSource by microphone {
+            override fun read(buffer: ByteArray): Int = microphone.read(buffer).also { count ->
+                if (count > 0) buffer[0] = 1
+            }
+        }
+    }
+
     private suspend fun seedVoiceQuality() {
         val repository: CaptureRepository = (application as VoxApplication).compositionRoot.captureRepository
         seedVault(repository)
@@ -322,7 +355,7 @@ encoding=pcm16le
         }
         getSharedPreferences("vox-transcription-quota-v1", MODE_PRIVATE).edit()
             .putStringSet("completed-session-duration", setOf("${UUID.randomUUID()}=${5 * 60_000}")).commit()
-        getSharedPreferences("vox-free-allowance-v1", MODE_PRIVATE).edit().clear().commit()
+        getSharedPreferences(ALLOWANCE_PREFERENCES, MODE_PRIVATE).edit().clear().commit()
     }
 
     /**
@@ -430,6 +463,7 @@ encoding=pcm16le
         const val SAMPLE_FILE = "Sample agenda.txt"
         const val PREVIOUS_VERSION = "previous-version"
         const val PREVIOUS_CAPTURES = 9
+        const val ALLOWANCE_PREFERENCES = "vox-free-allowance-v1"
         const val CAPTURE_DATABASE = "capture-index-v1.db"
 
         /** `identityHash` in data/schemas/md.vox.android.data.CaptureDatabase/5.json. */

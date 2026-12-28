@@ -23,12 +23,13 @@ steps:
   - tool: open-url
     args:
       url: md.vox.android://debug-e2e-seed?scenario=voice-quality&quality=high
-  - await: { text: { in: { id: live-note-path }, contains: "/ Inbox /" }, timeout: 90000 }
+  - echo: Wait for Capture, then hide the keyboard; with a note from an earlier run it pushes the note path off the screen
+  - await: { visible: { id: live-note-new }, timeout: 90000 }
   - await: { idle: true, timeout: 15000 }
-  - wait: 2000
   - when: { visible: { id: capture-hide-keyboard } }
     steps:
       - tap: { id: capture-hide-keyboard }
+  - await: { text: { in: { id: live-note-path }, contains: "/ Inbox /" }, timeout: 30000 }
   - await: { visible: { id: capture-settings }, timeout: 15000 }
   - tap: { id: capture-settings }
   - tap: { text: Models }

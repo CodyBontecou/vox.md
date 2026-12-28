@@ -12,7 +12,7 @@
 #  - A recording sent on that route embeds a .wav, not the .flac the app default would keep.
 #
 # Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI; an emulator
-#   microphone (silence is fine: the transcript is not asserted). Setup uses the debug-only link
+#   microphone (silence is fine: the seed adds a faint sample). Setup uses the debug-only link
 #   md.vox.android://debug-e2e-seed?scenario=voice-quality&quality=speech (DebugE2ESeedActivity);
 #   it finishes onboarding, uses a folder inside the app's container and empties it each run.
 # Side effects: Recording Quality stays at Lossless and the Inbox route at Speech (every
@@ -31,11 +31,13 @@ steps:
   - tool: open-url
     args:
       url: md.vox.android://debug-e2e-seed?scenario=voice-quality&quality=speech
-  - await: { text: { in: { id: live-note-path }, contains: "/ Inbox /" }, timeout: 90000 }
+  - echo: Wait for Capture, then hide the keyboard; with a note from an earlier run it pushes the note path off the screen
+  - await: { visible: { id: live-note-new }, timeout: 90000 }
   - await: { idle: true, timeout: 15000 }
   - when: { visible: { id: capture-hide-keyboard } }
     steps:
       - tap: { id: capture-hide-keyboard }
+  - await: { text: { in: { id: live-note-path }, contains: "/ Inbox /" }, timeout: 30000 }
   - echo: Settings, Models. Starts at Speech; tap Lossless
   - tap: { id: capture-settings }
   - tap: { text: Models }
@@ -59,11 +61,12 @@ steps:
   - echo: Force-stop and relaunch; both choices must have been saved
   - tool: restart-app
     args: { bundleId: md.vox.android }
-  - await: { visible: { id: live-note-path }, timeout: 30000 }
+  - await: { visible: { id: live-note-new }, timeout: 30000 }
   - await: { idle: true, timeout: 15000 }
   - when: { visible: { id: capture-hide-keyboard } }
     steps:
       - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: live-note-path }, timeout: 30000 }
   - tap: { id: capture-settings }
   - tap: { text: Models }
   - await: { visible: { text: "≈ 3 MB/min" }, timeout: 15000 }
@@ -81,6 +84,11 @@ steps:
   - tap: { text: Back }
   - await: { visible: { text: Capture Destination } }
   - tap: { text: Back }
+  - await: { visible: { id: live-note-new }, timeout: 15000 }
+  - await: { idle: true, timeout: 15000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
   - await: { text: { in: { id: live-note-path }, contains: "/ Inbox /" }, timeout: 15000 }
   - echo: The composer reopens the last live note, where a recording would be added; start a blank one with New
   - tap: { id: live-note-new }
