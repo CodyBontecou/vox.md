@@ -1,0 +1,142 @@
+# android-free-notes-upgrade-keeps-ten-captures: an install from before the free notes keeps
+# 10 captures and 15 minutes (#579).
+#
+# Contract, for an install updated from 3.0.12 with 9 captures and 5 transcribed minutes:
+#  - The plans screen counts "9 of 10 used" and "5 min of 15 min used" and names the old free tier.
+#  - Saving another note works, counts as the 10th, and opens no offer.
+#  - New then opens an empty Capture, not the plans; so does a relaunch.
+#
+# Prerequisites: a debug build of md.vox.android is installed; English UI; no Google Play purchase
+#   on the device.
+# Side effects: CLEARS ALL md.vox.android data, then seeds an app-private notes folder and writes
+#   one note there. Leaves the app as an older install with its 10 captures used; clear its data to
+#   get the 3 free notes back. Nothing is bought.
+# A test can't install the older APK, so the debug-e2e-seed scenario "previous-version" leaves what
+#   3.0.12 leaves on disk: capture database version 5 and no stored allowance. The next launch is a
+#   new process that runs the real migration and the real decision.
+# The 4 s waits outlast the offer's 1.2 s delay, to prove that nothing opens.
+version: 3
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: "Clear the app; then leave the data of the previous version"
+  - tool: clear-app-data
+    args:
+      bundleId: md.vox.android
+  - launch: md.vox.android
+  - await:
+      visible:
+        id: onboarding.freeNotes
+      timeout: 20000
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=previous-version
+  - await:
+      visible:
+        text: Previous version ready
+      timeout: 20000
+  - echo: "First launch of the update; expect Capture, not the plans"
+  - tool: restart-app
+    args:
+      bundleId: md.vox.android
+  - await:
+      visible:
+        id: capture-editor
+      timeout: 20000
+  - wait: 4000
+  - assert:
+      hidden:
+        id: paywall.freeNotesSaved
+  - assert:
+      hidden:
+        id: paywall.library
+  - echo: "Open the plans from Settings; expect the old allowance with its usage"
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - tap:
+      id: capture-settings
+  - await:
+      visible:
+        id: settings-unlimited
+  - tap:
+      id: settings-unlimited
+  - await:
+      visible:
+        text: The free tier includes 10 delivered captures and 15 minutes of on-device transcription.
+      timeout: 15000
+  - swipe: left
+  - await:
+      visible:
+        text: 9 of 10 used
+  - assert:
+      visible:
+        text: 5 min of 15 min used
+  - echo: "Back to Capture and save the 10th capture; expect no offer"
+  - tap:
+      text:
+        equals: Back
+  - await:
+      visible:
+        id: settings-unlimited
+  - tap:
+      text:
+        equals: Back
+  - await:
+      visible:
+        id: capture-editor
+  - type:
+      into:
+        id: capture-editor
+      text: Tenth capture after the update
+      submit: false
+  - await:
+      text:
+        in:
+          id: live-note-status
+        matches: ^Saved$
+      timeout: 20000
+  - tap:
+      id: capture-hide-keyboard
+  - wait: 4000
+  - assert:
+      visible:
+        id: capture-editor
+  - assert:
+      hidden:
+        id: paywall.freeNotesSaved
+  - echo: "Start another note; expect an empty Capture, not the plans; the same after a relaunch"
+  - tap:
+      id: live-note-new
+  - await:
+      text:
+        in:
+          id: live-note-path
+        contains: "{timestamp}"
+  - wait: 4000
+  - assert:
+      visible:
+        id: capture-editor
+  - assert:
+      hidden:
+        id: paywall.library
+  - launch: md.vox.android
+  - await:
+      visible:
+        id: capture-editor
+      timeout: 20000
+  - wait: 4000
+  - assert:
+      hidden:
+        id: paywall.library
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=capture-status
+  - await:
+      visible:
+        text: "Free captures used: 10"
+      timeout: 20000
+  - assert:
+      visible:
+        text: "Notes in vault: 1"

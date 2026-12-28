@@ -1,0 +1,168 @@
+# android-free-notes-share-keeps-text: text shared into Vox.md after the last free note is kept (#579).
+#
+# Contract, with all 3 free notes used and no paid access:
+#  - Sharing text shows the plans and the notice "The free Capture limit has been reached. Your
+#    capture is saved locally.", not a note.
+#  - After a relaunch the shared text is still the stored draft, the folder still holds exactly
+#    3 notes and none of them contains the shared text.
+#
+# Prerequisites: a debug build of md.vox.android is installed; English UI; no Google Play purchase
+#   on the device.
+# Side effects: CLEARS ALL md.vox.android data, then seeds an app-private notes folder and writes
+#   three notes there. Leaves the shared text as the draft. Nothing is bought.
+# The debug-e2e-seed scenario "share-text" sends the same ACTION_SEND intent as the system share
+#   sheet. "capture-status" reads the draft and the notes back from storage, because the plans
+#   cover Capture until there is paid access.
+version: 3
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: "Clear the app; expect onboarding to promise 3 free notes"
+  - tool: clear-app-data
+    args:
+      bundleId: md.vox.android
+  - launch: md.vox.android
+  - await:
+      text:
+        in:
+          id: onboarding.freeNotes
+        equals: Your first 3 notes are free. No account needed.
+      timeout: 20000
+  - echo: "Seed an empty vault and type the first note; expect the offer once the keyboard closes"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=free-notes
+  - await:
+      visible:
+        id: capture-editor
+      timeout: 20000
+  - type:
+      into:
+        id: capture-editor
+      text: First free note
+      submit: false
+  - await:
+      text:
+        in:
+          id: live-note-status
+        contains: Saved
+      timeout: 20000
+  - tap:
+      id: capture-hide-keyboard
+  - await:
+      visible:
+        id: paywall.freeNotesSaved
+      timeout: 15000
+  - assert:
+      visible:
+        text: 2 free notes left. Start the trial to keep capturing without a limit.
+  - echo: "Close the offer and save a second note; expect no offer"
+  - tap:
+      text:
+        equals: Back
+  - await:
+      visible:
+        id: live-note-new
+  - tap:
+      id: live-note-new
+  - await:
+      text:
+        in:
+          id: live-note-path
+        contains: "{timestamp}"
+  - type:
+      into:
+        id: capture-editor
+      text: Second free note
+      submit: false
+  - await:
+      text:
+        in:
+          id: live-note-status
+        matches: ^Saved$
+      timeout: 20000
+  - tap:
+      id: capture-hide-keyboard
+  - wait: 4000
+  - assert:
+      hidden:
+        id: paywall.freeNotesSaved
+  - echo: "Save the third note; expect it to stay open, and the plans on the next New"
+  - tap:
+      id: live-note-new
+  - await:
+      text:
+        in:
+          id: live-note-path
+        contains: "{timestamp}"
+  - type:
+      into:
+        id: capture-editor
+      text: Third free note
+      submit: false
+  - await:
+      text:
+        in:
+          id: live-note-status
+        matches: ^Saved$
+      timeout: 20000
+  - wait: 4000
+  - assert:
+      visible:
+        id: capture-editor
+  - tap:
+      id: live-note-new
+  - await:
+      visible:
+        id: paywall.library
+      timeout: 15000
+  - assert:
+      hidden:
+        text:
+          equals: Back
+  - echo: "The baseline: three notes in the folder and an empty draft"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=capture-status
+  - await:
+      visible:
+        text: "Notes in vault: 3"
+      timeout: 20000
+  - assert:
+      hidden:
+        text: "Draft: Shared after the last free note"
+  - echo: "Share text into the app; expect the plans with the limit notice"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=share-text
+  - await:
+      visible:
+        text: The free Capture limit has been reached. Your capture is saved locally.
+      timeout: 20000
+  - assert:
+      visible:
+        id: paywall.library
+  - assert:
+      hidden:
+        id: capture-editor
+  - echo: "Relaunch; expect the plans, the shared text as the draft, and no fourth note"
+  - launch: md.vox.android
+  - await:
+      visible:
+        text: Your 3 free notes are saved.
+      timeout: 20000
+  - wait: 4000
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=capture-status
+  - await:
+      visible:
+        text: "Notes in vault: 3"
+      timeout: 20000
+  - assert:
+      visible:
+        text: "Draft: Shared after the last free note"
+  - assert:
+      visible:
+        text: "Notes with the shared text: 0"

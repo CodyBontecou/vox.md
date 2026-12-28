@@ -432,7 +432,7 @@
 
       <section class="cta" aria-labelledby="guide-cta">
         <h2 id="guide-cta">لنکس بنائے بغیر آج کے Obsidian نوٹ میں متن یا آواز شامل کرنا چاہتے ہیں؟</h2>
-        <p>Vox.md آپ کے والٹ میں iPhone، iPad، Mac اور Apple Watch سے لکھتا ہے، اور ٹرانسکرپشن ڈیوائس پر ہوتی ہے۔ ریکارڈنگ، ٹرانسکرپشن اور کیپچر کے لیے Vox.md Unlimited درکار ہے: ہفتہ وار یا سالانہ سبسکرپشن، جس میں اہل اکاؤنٹس کے لیے 7 دن کی مفت آزمائش ہے، یا ایک بار کی لائف ٹائم خریداری۔ App Store آپ کی مقامی قیمت دکھاتا ہے۔</p>
+        <p>Vox.md آپ کے والٹ میں iPhone، iPad، Mac اور Apple Watch سے لکھتا ہے، اور ٹرانسکرپشن ڈیوائس پر ہوتی ہے۔ iPhone اور iPad پر آپ کے پہلے 3 نوٹس مفت ہیں۔ اس کے بعد، ریکارڈنگ، ٹرانسکرپشن اور کیپچر کے لیے Vox.md Unlimited درکار ہے: ہفتہ وار یا سالانہ سبسکرپشن، جس میں اہل اکاؤنٹس کے لیے 7 دن کی مفت آزمائش ہے، یا ایک بار کی لائف ٹائم خریداری۔ App Store آپ کی مقامی قیمت دکھاتا ہے۔</p>
         <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_ur_c78a05b463c6">آواز سے آج کے نوٹ میں اضافہ کریں</a></p>
         <p>اوپر کا بلڈر اور چیکر ایپ کے بغیر بھی مکمل کام کرتے ہیں۔</p>
       </section>
@@ -793,8 +793,11 @@
     var uri = build(s);
     out.textContent = uri;
     el('ou-output').hidden = el('ou-output-head').hidden = el('ou-extra').hidden = false;
-    el('ou-open-link').setAttribute('href', uri);
-    var label = el('ou-md-label').value.replace(/[\[\]]/g, '\\$&');
+    /* Only a plain obsidian:// URI of URL-safe characters may reach href. */
+    var link = el('ou-open-link');
+    if (/^obsidian:\/\/[A-Za-z0-9\-._~%!$&'()*+,;=:@\/?#^]*$/.test(uri)) link.setAttribute('href', uri);
+    else link.removeAttribute('href');
+    var label = el('ou-md-label').value.replace(/[\\\[\]]/g, '\\$&');
     el('ou-md-code').textContent = '[' + label + '](' + uri + ')';
     renderIssues(el('ou-build-issues'), parse(uri).issues);
   }

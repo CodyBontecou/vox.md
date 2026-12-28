@@ -61,14 +61,14 @@ internal enum class AppMilestoneName(val wire: String) {
 
     /**
      * The labels the contract allows for this name on Android. The server drops anything else,
-     * so the app never queues it. Android has no first-run access gate (`onboarding_done`,
-     * `paywall_view:onboarding`), no family plans and no Mac first-run sheet.
+     * so the app never queues it. `paywall_view:onboarding` is the offer after the
+     * first free note. Android has no first-run access gate (`onboarding_done`), no family plans and no Mac first-run sheet.
      */
     val allowedLabels: Set<String>
         get() = when (this) {
             ONBOARDING_STEP -> setOf("welcome", "setup")
             SETUP_DONE -> setOf("folder", "no_folder")
-            PAYWALL_VIEW -> setOf("limit", "settings")
+            PAYWALL_VIEW -> setOf("onboarding", "limit", "settings")
             PAYWALL_TAP -> AppMilestoneLabels.planLabels
             PURCHASE_DONE -> AppMilestoneLabels.planLabels + "restored"
             TRIAL_START, FIRST_CAPTURE -> setOf("")

@@ -15,7 +15,7 @@ URL, Markdown, wikilink, and printf tokens are preserved exactly.
 | Subscription | An auto-renewing weekly or yearly plan billed by the App Store or Google Play |
 | Free trial | The seven-day introductory offer on eligible subscriptions; never a free usage allowance |
 | Lifetime | A one-time purchase that never renews and has no trial |
-| Free allowance | Android only: the limited free transcription minutes and Captures before a plan is required |
+| Free allowance | The 3 free notes (voice, typed or shared) an install that never had paid access can save before a plan is required |
 | Family Sharing | Apple's Family Sharing entitlement |
 
 Protected names include `Vox.md`, `Apple Intelligence`, `Apple Speech`,

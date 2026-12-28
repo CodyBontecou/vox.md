@@ -195,6 +195,15 @@ class DurableCapturePackageStore(
         }
     }
 
+    /** The note this capture belongs to; null when it is a note of its own. */
+    private fun noteFor(requestID: String, originRecordingID: String?): CaptureNoteIdentity? =
+        CaptureNoteScope.note() ?: originRecordingID?.takeIf { it != requestID }?.let { CaptureNoteIdentity(it) }
+
+    /** A capture that replaces [sourceID] stays part of the same note. */
+    internal fun keepNote(sourceID: String, replacementID: String) {
+        index.recordNote(replacementID, index.note(sourceID) ?: CaptureNoteIdentity(sourceID))
+    }
+
     fun enqueue(
         requestBytes: ByteArray,
         nowEpochMillis: Long,
@@ -235,6 +244,7 @@ class DurableCapturePackageStore(
             }
             ensureSafeRoot()
             if (fileOps.exists(finalDirectory)) return duplicate(finalDirectory, requestBytes, assetsBytes)
+            noteFor(requestID, historical.originRecordingID)?.let { index.recordNote(requestID, it) }
             val initial = JournalSnapshot(requestID, 0, CaptureState.QUEUED, null, listOf(JournalEvent(0, null, CaptureState.QUEUED, JournalCode.ENQUEUED, nowEpochMillis)))
             val journalBytes = CapturePackageCodec.encodeJournal(initial, requestBytes, assetsBytes)
             val temporary = File(root, ".tmp-$requestID-${UUID.randomUUID()}")
