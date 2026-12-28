@@ -407,7 +407,14 @@ public enum RouteDraftBuilder {
         add(String(localized: "emoji"), a.emoji ?? "–", b.emoji ?? "–")
         add(String(localized: "recording quality"), "\((a.recordingQuality ?? .speech).rawValue)", "\((b.recordingQuality ?? .speech).rawValue)")
         add(String(localized: "transcript"), a.transcriptionEnabled ? "on" : "off", b.transcriptionEnabled ? "on" : "off")
-        add(String(localized: "audio kept"), "\(a.audioSaveMode)", "\(b.audioSaveMode)")
+        func audio(_ mode: CapturePresetAudioSaveMode) -> String {
+            switch mode {
+            case .off: return String(localized: "not kept")
+            case .alongsideTranscript: return String(localized: "next to the note")
+            case .attachmentsFolder: return String(localized: "attachments folder")
+            }
+        }
+        add(String(localized: "audio kept"), audio(a.audioSaveMode), audio(b.audioSaveMode))
         add(String(localized: "audio player"), a.embedAudioInMarkdown ? "on" : "off", b.embedAudioInMarkdown ? "on" : "off")
         add(String(localized: "processing"), a.captureProcessingEnabled ? "\(a.postProcessingMode)" : "none", b.captureProcessingEnabled ? "\(b.postProcessingMode)" : "none")
         add(String(localized: "custom instruction"), a.customPostProcessingInstruction, b.customPostProcessingInstruction)

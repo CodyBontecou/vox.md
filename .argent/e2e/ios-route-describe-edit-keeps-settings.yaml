@@ -165,6 +165,19 @@ steps:
       selector:
         text: Lossless
       timeoutMs: 5000
+  - echo: The review sheet lists the change, and nothing else (no rename, no processing change)
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: "Changed recording quality: speech → lossless"
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: Stub Wrong Name
+      timeoutMs: 3000
   - echo: Placement and path are unchanged
   - tool: await-ui-element
     args:
@@ -178,7 +191,7 @@ steps:
   - tool: gesture-tap
     args:
       x: 0.5
-      y: 0.711
+      y: 0.783
   - tool: await-ui-element
     args:
       condition: text
