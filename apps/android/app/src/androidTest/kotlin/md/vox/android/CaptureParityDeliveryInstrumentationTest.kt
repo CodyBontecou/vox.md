@@ -10,11 +10,14 @@ import kotlinx.coroutines.runBlocking
 import md.vox.android.capturedomain.*
 import md.vox.android.platformservices.RecordingPresetSnapshotCodec
 import org.junit.Assert.*
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class CaptureParityDeliveryInstrumentationTest {
+    @get:Rule val paidAccess = PaidAccessRule()
+
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     @Test fun bottomHeadingAndAudioTemplateSurvivePresetSnapshotAndSafDelivery() = runBlocking {

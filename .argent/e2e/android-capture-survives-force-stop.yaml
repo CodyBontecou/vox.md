@@ -1,89 +1,183 @@
-# A capture interrupted by process death finishes on the next launch (#232). Closing a note
-# with New and force-stopping Vox.md about half a second later left the capture mid-delivery
-# with its worker lease in Room. Nothing released the lease, so the capture read as busy for
-# ten minutes and stayed "Saving…" across relaunches (seen on API 35 emulators during
-# back-to-back e2e runs). Now a lease no worker in the live process holds is taken over,
-# and the drain enqueued on launch finishes the capture.
+# android-capture-survives-force-stop: force-stopping the app neither loses, repeats nor charges a
+# capture again (#232, #579).
 #
-# Contract:
-#  - The force-stop lands while the capture is still in the app's durable queue (the
-#    type-close-and-kill step fails otherwise, so a pass always exercised the interruption).
-#  - After relaunch, with no user action, the note with the typed words is written to the
-#    vault's Inbox within 90 s.
-#  - Activity then lists it as saved, not as "Saving <words>." (what the pre-fix build shows).
+# Contract, on a new install (3 free notes):
+#  - A saved note is still there after a force-stop and relaunch: written once, one free capture used.
+#  - A note whose save was cut off by the force-stop is written on the next launch with no user
+#    action. It is written once and charged once. Before #232 its worker lease was never released,
+#    so it stayed "Saving…" for ten minutes and across relaunches.
+#  - Activity then lists it as saved, not as "Saving <words>.".
 #
-# Prerequisites: debug md.vox.android (run-as reads its queue) with onboarding finished on
-#   the "Vox QA" folder (/sdcard/Vox QA, granted through SAF); Inbox is the selected route
-#   and the composer opens on an Inbox note; English UI; a free capture left (the free
-#   allowance is 10 per install) or unlimited access. Name the emulator for the scripts in
-#   .argent/e2e/.vox-e2e-android-device (see scripts/vox-android.mjs).
-# Side effects: adds 3000 empty filler-*.txt files to /sdcard/Vox QA/Inbox once (a large
-#   folder makes delivery take ~1 s, so the kill reliably lands mid-delivery), writes one
-#   Inbox/<timestamp>.md note, force-stops the app.
-# Coordinate exception: type-close-and-kill types, taps New and kills in one on-device
-#   shell, tapping New at the centre of its bounds from a uiautomator dump; see the
-#   script's header for why.
-version: 2
+# Prerequisites: a debug build of md.vox.android is installed; English UI; no Google Play purchase
+#   on the device.
+# Side effects: CLEARS ALL md.vox.android data, then seeds an app-private notes folder and writes
+#   two notes there. Force-stops the app.
+# restart-app force-stops the app before it starts it again. The debug-e2e-seed scenario
+#   "slow-folder" makes listing the seeded folder take 30 s until the app is stopped, as a huge
+#   folder would, so the force-stop always lands before the note is written ("Saving" and
+#   "Notes in vault: 1" prove it). A stop in the short moment between creating the file and
+#   verifying it is a different case: the app then does not write again by itself (ADR-0019).
+#   "capture-status" reads the notes and charged captures back from storage every second.
+version: 3
 requires:
   platform: android
-vars:
-  NOTE_TEXT: Force stop keeps this capture
 steps:
-  - script:
-      path: scripts/android-capture-process-death.mjs
-      timeout: 120000
-      env:
-        STEP: seed
-  - script:
-      path: scripts/android-capture-process-death.mjs
-      env:
-        STEP: mark
-  - echo: Restart Vox.md; expect the capture composer on an Inbox note
   - launch: md.vox.android
-  - await: { visible: { id: capture-editor }, timeout: 20000 }
-  - await: { idle: true }
-  # The route, not a file-name template: QA devices name Inbox notes differently.
-  - await: { text: { in: { id: live-note-path }, contains: "/ Inbox /" } }
-  - echo: Start a blank note with New (the composer reopens the last one), then wait
-      until no capture is queued, so the check after the kill sees only this run's
-  - tap: { id: live-note-new }
-  - await: { idle: true }
-  - script:
-      path: scripts/android-capture-process-death.mjs
-      timeout: 70000
-      env:
-        STEP: queue-idle
-  - echo: Blank Inbox note; focus the editor, then type the note, tap New and
-      force-stop 0.5 s later; expect the capture still in the app's queue
-  - tap: { text: Capture Text }
-  - script:
-      path: scripts/android-capture-process-death.mjs
-      env:
-        STEP: type-close-and-kill
-        TEXT: "{{var:NOTE_TEXT}}"
-  - echo: Relaunch after the force-stop; expect the composer, then the interrupted
-      capture written to the vault without any user action
+  - echo: "Clear the app; expect onboarding to promise 3 free notes"
+  - tool: clear-app-data
+    args:
+      bundleId: md.vox.android
   - launch: md.vox.android
-  - await: { visible: { id: capture-editor }, timeout: 20000 }
+  - await:
+      text:
+        in:
+          id: onboarding.freeNotes
+        equals: Your first 3 notes are free. No account needed.
+      timeout: 20000
+  - echo: "Seed an empty vault and save the first note"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=free-notes
+  - await:
+      visible:
+        id: capture-editor
+      timeout: 20000
+  - type:
+      into:
+        id: capture-editor
+      text: Saved before the stop
+      submit: false
+  - await:
+      text:
+        in:
+          id: live-note-status
+        matches: ^Saved$
+      timeout: 20000
+  - echo: "Close the keyboard and the one-time offer that follows the first saved note"
+  - tap:
+      id: capture-hide-keyboard
+  - await:
+      visible:
+        id: paywall.freeNotesSaved
+      timeout: 15000
+  - tap:
+      text:
+        equals: Back
+  - await:
+      visible:
+        id: capture-editor
+  - echo: "Force-stop and relaunch; expect one note and one free capture used"
+  - tool: restart-app
+    args:
+      bundleId: md.vox.android
+  - await:
+      visible:
+        id: capture-editor
+      timeout: 20000
+  - wait: 4000
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=capture-status
+  - await:
+      visible:
+        text: "Notes in vault: 1"
+      timeout: 20000
+  - assert:
+      visible:
+        text: "Free captures used: 1"
+  - assert:
+      visible:
+        text:
+          matches: 'Note: [^\n]*Saved before the stop'
+  - echo: "Back in the app, make saves slow and write a second note"
+  - tool: button
+    args:
+      button: back
+  - await:
+      visible:
+        id: live-note-new
+      timeout: 15000
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=slow-folder
   - await: { idle: true }
-  - script:
-      path: scripts/android-capture-process-death.mjs
-      timeout: 100000
-      env:
-        STEP: verify
-        TEXT: "{{var:NOTE_TEXT}}"
-        TIMEOUT_MS: "90000"
-  - echo: Note is in the vault; tap Done to show the header tools; expect the
-      Activity button
-  - tap: { text: Done }
-  - await: { visible: { id: capture-activity } }
-  - echo: Open Activity; expect no capture still Saving (the interrupted one shows
-      as saved)
-  - tap: { text: Activity }
-  - await: { visible: { id: activity-library } }
+  - tap:
+      id: live-note-new
+  - await:
+      text:
+        in:
+          id: live-note-path
+        contains: "{timestamp}"
+  - type:
+      into:
+        id: capture-editor
+      text: Cut off by the stop
+      submit: false
+  - await:
+      text:
+        in:
+          id: live-note-status
+        contains: Saving
+      timeout: 10000
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=capture-status
+  - await:
+      visible:
+        text: "Notes in vault: 1"
+      timeout: 10000
+  - echo: "Force-stop during the save and relaunch; expect the note written with no user action"
+  - tool: restart-app
+    args:
+      bundleId: md.vox.android
+  - await:
+      visible:
+        id: live-note-new
+      timeout: 20000
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=capture-status
+  - await:
+      visible:
+        text: "Notes in vault: 2"
+      timeout: 20000
+  - assert:
+      visible:
+        text: "Free captures used: 2"
+  - assert:
+      visible:
+        text:
+          matches: 'Note: [^\n]*Cut off by the stop'
+  - assert:
+      visible:
+        text:
+          matches: 'Note: [^\n]*Saved before the stop'
+  - wait: 3000
+  - assert:
+      visible:
+        text: "Notes in vault: 2"
+  - echo: "Open Activity; expect no capture still saving"
+  - launch: md.vox.android
+  - await:
+      visible:
+        id: live-note-new
+      timeout: 20000
+  - wait: 2500
+  - when: { visible: { text: { equals: Done } } }
+    steps:
+      - tap: { text: { equals: Done } }
+  - await:
+      visible:
+        id: capture-activity
+  - tap:
+      id: capture-activity
+  - await:
+      visible:
+        id: activity-library
   - await: { idle: true }
-  - await: { visible: { text: Capture saved } }
-  # No visible-first step: on the fixed build the row never reads "Saving …" by the time
-  # Activity opens. On the pre-fix build this exact row text was visible here (the run
-  # already fails at verify there); the check guards a stale history in the UI.
-  - await: { hidden: { text: Saving Force stop keeps this capture } }
+  - await:
+      visible:
+        text: Capture saved
+  - assert:
+      hidden:
+        text: Saving Cut off by the stop

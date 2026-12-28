@@ -3692,6 +3692,7 @@ struct MacSettingsView: View {
     @State private var accountRenewal: Date?
     @State private var accountWillRenew = false
     @State private var accountIsFamilyShared = false
+    @State private var showsLifetimeCancelPrompt = false
     @State private var hotKeyFlows = CapturePresetStore.loadFlows()
     @State private var hotKeyDestinations: [CaptureDestination] = []
     @State private var hotKeyBindings: [MacHotKeyTarget: MacHotKeyShortcut] = [:]
@@ -4199,6 +4200,16 @@ struct MacSettingsView: View {
                         }
                     }
                 }
+                if let offer = VoxboardPurchaseProduct.lifetimeSwitchOffer(for: storeManager.currentEntitlementProducts) {
+                    // Lifetime is a one-time purchase, so the App Store's
+                    // subscription page never lists it (#523).
+                    formRow("") {
+                        Button(lifetimeSwitchTitle(for: offer)) {
+                            Task { await switchToLifetime(offer) }
+                        }
+                        .disabled(storeManager.isPurchasing)
+                    }
+                }
                 if let outcome = storeManager.restoreOutcome {
                     // Restore always reports what it found (#307).
                     formRow("") {
@@ -4219,6 +4230,24 @@ struct MacSettingsView: View {
             .padding(.vertical, 28)
         }
         .navigationTitle("Account")
+        .alert("Lifetime Is Active", isPresented: $showsLifetimeCancelPrompt) {
+            Button("Manage Subscription") {
+                if let url = URL(string: "macappstores://apps.apple.com/account/subscriptions") {
+                    NSWorkspace.shared.open(url)
+                }
+            }
+            Button("Not Now", role: .cancel) {}
+        } message: {
+            Text("Your subscription still renews. Cancel it so you are not charged again.")
+        }
+    }
+
+    private func lifetimeSwitchTitle(for offer: VoxboardPurchaseProduct) -> String {
+        let title = offer.grantedAccessLevel == .family
+            ? String(localized: "Switch to Family Lifetime")
+            : String(localized: "Switch to Lifetime")
+        guard let price = storeManager.displayPrice(for: offer) else { return title }
+        return "\(title) · \(price)"
     }
 
     private var planFallbackName: String {
@@ -4236,6 +4265,17 @@ struct MacSettingsView: View {
         if accountIsFamilyShared { return String(localized: "Shared with you through Family Sharing") }
         if usageTracker.accessLevel == .family { return String(localized: "On — shared with your family group") }
         return String(localized: "Off — upgrade to Family to share")
+    }
+
+    /// Buys the Lifetime switch, then asks to cancel a subscription that still renews.
+    private func switchToLifetime(_ offer: VoxboardPurchaseProduct) async {
+        let renewsBefore: Bool? = accountRenewal == nil ? nil : accountWillRenew
+        await storeManager.purchase(offer, context: .settings)
+        await reloadAccountSummary()
+        let ownsLifetime = storeManager.currentEntitlementProducts.contains { !$0.isSubscription }
+        if ownsLifetime, LifetimeCancelPrompt.shouldPrompt(hadSubscription: true, willAutoRenew: renewsBefore) {
+            showsLifetimeCancelPrompt = true
+        }
     }
 
     private func reloadAccountSummary() async {

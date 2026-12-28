@@ -294,7 +294,6 @@ import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.RecordingTranscriptionState
 import md.vox.android.platformservices.SpeechModelManager
 import md.vox.android.platformservices.SpeechModelSelectionMode
-import md.vox.android.platformservices.TranscriptionUsageState
 import md.vox.android.platformservices.shouldDeleteRecordingAudio
 import md.vox.android.platformservices.shouldProcessRecordingAutomatically
 import java.text.DateFormat
@@ -402,6 +401,8 @@ internal fun HistoryScreen(
     initialRoute: String? = null,
     /** Paid access ended: the Library stays readable, new captures need a plan. */
     isReadOnly: Boolean = false,
+    /** Someone who only had free notes, or a refunded Lifetime, never had a subscription end. */
+    hasSubscriptionEnded: Boolean = true,
     openPlans: (() -> Unit)? = null,
     nowEpochMillis: Long = System.currentTimeMillis(),
 ) {
@@ -567,7 +568,7 @@ internal fun HistoryScreen(
         )
         if (isReadOnly) {
             SignalInvertedCard(
-                title = voxString("Your subscription has ended"),
+                title = voxString(if (hasSubscriptionEnded) "Your subscription has ended" else "Choose a plan"),
                 message = voxString("You can still read, search, copy, export and delete everything here. New captures and edits need Vox.md."),
                 actionLabel = openPlans?.let { voxString("See plans") },
                 onAction = openPlans,

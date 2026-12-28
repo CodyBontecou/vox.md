@@ -66,7 +66,7 @@ class ReinstallAdjustmentInstrumentationTest {
     private fun token(index: Int) = "20000000-0000-4000-8000-${(index + 1).toString().padStart(12, '0')}"
 
     private companion object {
-        const val FREE_CAPTURE_LIMIT = 10
+        const val FREE_CAPTURE_LIMIT = 3
         const val OLD_INSTALLATION = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
         const val NEW_INSTALLATION = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
         const val EXTRA_REQUEST = "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
