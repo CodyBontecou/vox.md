@@ -315,10 +315,11 @@ class RecordingQualityInstrumentationTest {
     /**
      * Speech in the 16 kHz audio, a tone of another length in the kept file: the transcript is the same at every
      * quality, and a recording with only a kept file has nothing to transcribe. Needs the default speech model,
-     * which the app downloads on first start, and an English system voice; skipped without them. Run it with
+     * which the app downloads on first start, and an English system voice; skipped without them, so it is left out
+     * of the general suite, where the model gate accepts no skipped test. Run it with
      * `-Pandroid.testInstrumentationRunnerArguments.speechModelSeconds=600` to wait for that download.
      */
-    @Test fun transcriptionReadsTheSixteenKilohertzAudioAtEveryQuality() {
+    @Test @ProvisionedModelTest fun transcriptionReadsTheSixteenKilohertzAudioAtEveryQuality() {
         val transcription = RecordingTranscriptionClient.get(context)
         assumeTrue("no speech model installed", awaitModel())
         val speech = synthesize("The quick brown fox jumps over the lazy dog.")
