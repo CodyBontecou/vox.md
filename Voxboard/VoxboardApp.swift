@@ -226,6 +226,10 @@ struct VoxboardApp: App {
         .voxboardReleaseNotesSheet {
             defersCaptureInputFocusForReleaseNotes = false
         }
+        .onReceive(NotificationCenter.default.publisher(for: PortableRouteImportStore.pendingPayloadDidChange)) { _ in
+            // A described Route (Shortcuts, #501) arrives after the app is already in front.
+            consumePendingRouteImportIfNeeded()
+        }
         .sheet(item: $routeImport, onDismiss: {
             Task { await quickCaptureViewModel.handleImportSheetDismissed() }
         }) { request in

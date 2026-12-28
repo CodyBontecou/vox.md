@@ -571,9 +571,14 @@ public enum PortableRouteImportStore {
         }
     }
 
+    /// Posted when a payload is stored, so an app that is already in front
+    /// picks it up at once instead of waiting for the next activation (#501).
+    public static let pendingPayloadDidChange = Notification.Name("PortableRouteImportStore.pendingPayloadDidChange")
+
     public static func setPendingPayload(_ payload: String?, defaults: UserDefaults? = AppConstants.sharedDefaults) {
         if let payload {
             defaults?.set(payload, forKey: pendingPayloadKey)
+            NotificationCenter.default.post(name: pendingPayloadDidChange, object: nil)
         } else {
             defaults?.removeObject(forKey: pendingPayloadKey)
         }

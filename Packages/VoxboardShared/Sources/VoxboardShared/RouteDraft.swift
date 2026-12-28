@@ -290,11 +290,27 @@ public enum RouteDraftBuilder {
             corrections.append(String(localized: "“\(emoji)” isn't a single emoji, so it was left out."))
         }
 
+        // A Route with no note destination keeps none when the request leaves
+        // the delivery as it was.
+        let keepsNoDestination: Bool = {
+            guard let current, current.destination == nil else { return false }
+            var untouched = RouteDraftDelivery(route: current)
+            untouched.name = delivery.name
+            untouched.emoji = delivery.emoji
+            untouched.attachmentsFolderName = delivery.attachmentsFolderName
+            return untouched == delivery
+        }()
+
         // Note target and placement.
-        let target = try noteTarget(delivery, corrections: &corrections, notes: &notes)
-        let placement = try headingPlacement(delivery, corrections: &corrections)
-        let prefix = try entryText(delivery.entryPrefix, field: "entry prefix", corrections: &corrections)
-        let suffix = try entryText(delivery.entrySuffix, field: "entry suffix", corrections: &corrections)
+        var target = CaptureNoteTarget.newNote(pathTemplate: "{date}.md")
+        var placement = CapturePlacement.append
+        var prefix = "", suffix = ""
+        if !keepsNoDestination {
+            target = try noteTarget(delivery, corrections: &corrections, notes: &notes)
+            placement = try headingPlacement(delivery, corrections: &corrections)
+            prefix = try entryText(delivery.entryPrefix, field: "entry prefix", corrections: &corrections)
+            suffix = try entryText(delivery.entrySuffix, field: "entry suffix", corrections: &corrections)
+        }
 
         // The attachments folder is stored twice (route and destination); one
         // value feeds both so they can't disagree.
@@ -320,6 +336,14 @@ public enum RouteDraftBuilder {
             policy.postProcessingMode = .none
             policy.captureProcessingEnabled = false
             policy.customPostProcessingInstruction = ""
+        } else if let current, processing.processingMode == RouteDraftProcessing(route: current).processingMode,
+                  processing.customInstruction == current.route.customPostProcessingInstruction {
+            // The request doesn't touch processing: carry it over exactly,
+            // including a custom instruction on a Route whose processing is off.
+            policy.speakerDiarizationEnabled = processing.speakerDiarizationEnabled
+            policy.postProcessingMode = current.route.postProcessingMode
+            policy.captureProcessingEnabled = current.route.captureProcessingEnabled
+            policy.customPostProcessingInstruction = current.route.customPostProcessingInstruction
         } else {
             policy.speakerDiarizationEnabled = processing.speakerDiarizationEnabled
             var mode = processing.processingMode
@@ -368,13 +392,16 @@ public enum RouteDraftBuilder {
             corrections.append(String(localized: "A note that many captures share can't hold per-capture frontmatter, so the fields go inline with each entry."))
         }
 
-        var destination = current?.destination
-            ?? PortableRouteDestination(noteTarget: target)
-        destination.noteTarget = target
-        destination.placement = placement
-        destination.entryPrefix = prefix
-        destination.entrySuffix = suffix
-        destination.attachmentsFolderName = attachments
+        var destination: PortableRouteDestination?
+        if !keepsNoDestination {
+            var made = current?.destination ?? PortableRouteDestination(noteTarget: target)
+            made.noteTarget = target
+            made.placement = placement
+            made.entryPrefix = prefix
+            made.entrySuffix = suffix
+            made.attachmentsFolderName = attachments
+            destination = made
+        }
 
         let route = PortableRoute(
             originID: current?.originID ?? "generated-\(UUID().uuidString.lowercased())",
@@ -402,11 +429,13 @@ public enum RouteDraftBuilder {
                 lines.append(String(localized: "Changed \(label): \(before) → \(after)"))
             }
         }
+        func onOff(_ value: Bool) -> String { value ? String(localized: "on") : String(localized: "off") }
+        let none = String(localized: "none")
         let a = old.route, b = new.route
         add(String(localized: "name"), a.name, b.name)
         add(String(localized: "emoji"), a.emoji ?? "–", b.emoji ?? "–")
-        add(String(localized: "recording quality"), "\((a.recordingQuality ?? .speech).rawValue)", "\((b.recordingQuality ?? .speech).rawValue)")
-        add(String(localized: "transcript"), a.transcriptionEnabled ? "on" : "off", b.transcriptionEnabled ? "on" : "off")
+        add(String(localized: "recording quality"), qualityText(a.recordingQuality ?? .speech), qualityText(b.recordingQuality ?? .speech))
+        add(String(localized: "transcript"), onOff(a.transcriptionEnabled), onOff(b.transcriptionEnabled))
         func audio(_ mode: CapturePresetAudioSaveMode) -> String {
             switch mode {
             case .off: return String(localized: "not kept")
@@ -415,17 +444,71 @@ public enum RouteDraftBuilder {
             }
         }
         add(String(localized: "audio kept"), audio(a.audioSaveMode), audio(b.audioSaveMode))
-        add(String(localized: "audio player"), a.embedAudioInMarkdown ? "on" : "off", b.embedAudioInMarkdown ? "on" : "off")
-        add(String(localized: "processing"), a.captureProcessingEnabled ? "\(a.postProcessingMode)" : "none", b.captureProcessingEnabled ? "\(b.postProcessingMode)" : "none")
-        add(String(localized: "custom instruction"), a.customPostProcessingInstruction, b.customPostProcessingInstruction)
-        add(String(localized: "speaker labels"), a.speakerDiarizationEnabled ? "on" : "off", b.speakerDiarizationEnabled ? "on" : "off")
+        add(String(localized: "audio player"), onOff(a.embedAudioInMarkdown), onOff(b.embedAudioInMarkdown))
+        add(String(localized: "processing"), processingText(a.captureProcessingEnabled ? a.postProcessingMode : .none), processingText(b.captureProcessingEnabled ? b.postProcessingMode : .none))
+        add(String(localized: "custom instruction"), a.customPostProcessingInstruction.isEmpty ? none : a.customPostProcessingInstruction, b.customPostProcessingInstruction.isEmpty ? none : b.customPostProcessingInstruction)
+        add(String(localized: "speaker labels"), onOff(a.speakerDiarizationEnabled), onOff(b.speakerDiarizationEnabled))
         add(String(localized: "properties"), a.yamlProperties.map(\.rawValue).sorted().joined(separator: ", "), b.yamlProperties.map(\.rawValue).sorted().joined(separator: ", "))
-        add(String(localized: "fixed properties"), "\(a.staticFrontmatter.sorted { $0.key < $1.key })", "\(b.staticFrontmatter.sorted { $0.key < $1.key })")
-        add(String(localized: "property scope"), "\(a.metadataScope)", "\(b.metadataScope)")
-        add(String(localized: "note"), "\(String(describing: old.destination?.noteTarget))", "\(String(describing: new.destination?.noteTarget))")
-        add(String(localized: "placement"), "\(String(describing: old.destination?.placement))", "\(String(describing: new.destination?.placement))")
-        add(String(localized: "entry text"), (old.destination?.entryPrefix ?? "") + "|" + (old.destination?.entrySuffix ?? ""), (new.destination?.entryPrefix ?? "") + "|" + (new.destination?.entrySuffix ?? ""))
+        func fixed(_ route: PortableRoutePolicy) -> String {
+            let text = route.staticFrontmatter.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: ", ")
+            return text.isEmpty ? none : text
+        }
+        add(String(localized: "fixed properties"), fixed(a), fixed(b))
+        add(String(localized: "property scope"), scopeText(a.metadataScope), scopeText(b.metadataScope))
+        add(String(localized: "note"), noteText(old.destination?.noteTarget), noteText(new.destination?.noteTarget))
+        add(String(localized: "placement"), placementText(old.destination?.placement), placementText(new.destination?.placement))
+        func entry(_ d: PortableRouteDestination?) -> String {
+            guard let d, !d.entryPrefix.isEmpty || !d.entrySuffix.isEmpty else { return none }
+            return [d.entryPrefix, d.entrySuffix].filter { !$0.isEmpty }.joined(separator: " … ")
+        }
+        add(String(localized: "entry text"), entry(old.destination), entry(new.destination))
         return lines
+    }
+
+    private static func qualityText(_ quality: RecordingQuality) -> String {
+        switch quality {
+        case .speech: return String(localized: "Speech")
+        case .high: return String(localized: "High quality")
+        case .lossless: return String(localized: "Lossless")
+        }
+    }
+
+    private static func processingText(_ mode: CapturePresetProcessingMode) -> String {
+        switch mode {
+        case .none: return String(localized: "kept as captured")
+        case .clean: return String(localized: "clean up")
+        case .meetingNotes: return String(localized: "meeting notes")
+        case .todoList: return String(localized: "checklist")
+        case .custom: return String(localized: "custom instruction")
+        }
+    }
+
+    private static func scopeText(_ scope: CapturePresetMetadataScope) -> String {
+        switch scope {
+        case .document: return String(localized: "note frontmatter")
+        case .entry: return String(localized: "inline with each entry")
+        }
+    }
+
+    private static func noteText(_ target: CaptureNoteTarget?) -> String {
+        switch target {
+        case nil: return String(localized: "none")
+        case .newNote(let template): return String(localized: "new note \(template)")
+        case .rollingNote(let template, let period): return String(localized: "\(period.rawValue) note \(template)")
+        case .existingNote(let path): return String(localized: "existing note \(path)")
+        }
+    }
+
+    private static func placementText(_ placement: CapturePlacement?) -> String {
+        switch placement {
+        case nil: return String(localized: "none")
+        case .append: return String(localized: "append")
+        case .prepend: return String(localized: "prepend")
+        case .beneathHeading(let selector, _, let position):
+            return position == .top
+                ? String(localized: "top of the “\(selector.title)” section")
+                : String(localized: "bottom of the “\(selector.title)” section")
+        }
     }
 
     // MARK: Pieces
@@ -466,8 +549,12 @@ public enum RouteDraftBuilder {
                     throw RouteDraftError.invalid(String(localized: "The note path uses \(token), which isn't a Vox.md token."))
                 }
             }
-            while path.contains("//") { path = path.replacingOccurrences(of: "//", with: "/") }
-            while path.hasPrefix("/") { path.removeFirst() }
+            let hadFolderEnd = path.hasSuffix("/")
+            path = path.split(separator: "/")
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+                .joined(separator: "/")
+            if hadFolderEnd, !path.isEmpty { path += "/" }
             if path.isEmpty || path.hasSuffix("/") {
                 path += "{date}.md"
                 corrections.append(String(localized: "The note path had no file name, so it uses {date}.md."))

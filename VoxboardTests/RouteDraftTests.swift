@@ -370,6 +370,68 @@ final class RouteDraftTests: XCTestCase {
         ).route
     }
 
+    func testEditKeepsANilDestination() throws {
+        var current = PortableRoute(preset: CapturePresetStore.makeCustomFlow(), destination: nil)
+        current.route.name = "Bare"
+        var processing = RouteDraftProcessing(route: current)
+        processing.recordingQuality = .lossless
+        let edited = try RouteDraftBuilder.build(
+            delivery: RouteDraftDelivery(route: current), processing: processing,
+            basedOn: current, description: "Keep the audio lossless"
+        )
+        XCTAssertNil(edited.route.destination)
+        XCTAssertEqual(edited.route.route.recordingQuality, .lossless)
+        XCTAssertFalse(edited.notes.contains { $0.contains("Pick the folder") })
+    }
+
+    func testEditKeepsCustomInstructionWhenProcessingIsOff() throws {
+        var preset = CapturePresetStore.makeCustomFlow()
+        preset.name = "Haiku"
+        preset.postProcessingMode = .custom
+        preset.customPostProcessingInstruction = "Rewrite as a haiku"
+        preset.captureProcessingEnabled = false
+        let current = PortableRoute(preset: preset, destination: nil)
+        var processing = RouteDraftProcessing(route: current)
+        processing.recordingQuality = .lossless
+        let edited = try RouteDraftBuilder.build(
+            delivery: RouteDraftDelivery(route: current), processing: processing,
+            basedOn: current, description: "Keep the audio lossless"
+        )
+        XCTAssertEqual(edited.route.route.postProcessingMode, .custom)
+        XCTAssertEqual(edited.route.route.customPostProcessingInstruction, "Rewrite as a haiku")
+        XCTAssertFalse(edited.route.route.captureProcessingEnabled)
+    }
+
+    func testChangeLinesAreReadable() throws {
+        var preset = CapturePresetStore.makeCustomFlow()
+        preset.name = "Bare"
+        let old = PortableRoute(preset: preset, destination: nil)
+        let draft = try build(
+            RouteDraftDelivery(name: "Bare", notePath: "Meetings/{date}.md", placementKind: .prepend),
+            RouteDraftProcessing(processingMode: .meetingNotes),
+            basedOn: old
+        )
+        let text = draft.notes.joined(separator: "\n")
+        XCTAssertFalse(text.contains("Optional("))
+        XCTAssertFalse(text.contains("VoxboardCaptureCore"))
+        XCTAssertFalse(text.contains("meetingNotes"))
+        XCTAssertTrue(text.contains("Meetings/{date}.md"))
+    }
+
+    func testPathComponentsAreTrimmed() throws {
+        let draft = try build(RouteDraftDelivery(name: "M", notePath: "Meetings/ {date}.md"))
+        XCTAssertEqual(draft.route.destination?.noteTarget, .newNote(pathTemplate: "Meetings/{date}.md"))
+    }
+
+    func testPendingPayloadPostsANotificationForALateArrival() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "RouteDraftTests-\(UUID().uuidString)"))
+        let posted = expectation(forNotification: PortableRouteImportStore.pendingPayloadDidChange, object: nil)
+        PortableRouteImportStore.setPendingPayload("payload", defaults: defaults)
+        wait(for: [posted], timeout: 1)
+        XCTAssertEqual(PortableRouteImportStore.pendingPayload(defaults: defaults), "payload")
+        PortableRouteImportStore.setPendingPayload(nil, defaults: defaults)
+    }
+
     func testEditWithAnUnrelatedInstructionKeepsPlacementPathAndProperties() throws {
         let current = try existingRoute()
         let delivery = RouteDraftDelivery(route: current)
