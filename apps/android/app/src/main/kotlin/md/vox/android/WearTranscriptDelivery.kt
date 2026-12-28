@@ -18,6 +18,7 @@ import md.vox.android.platformservices.AudioCaptureClient
 import md.vox.android.platformservices.RecordingTranscriptionClient
 import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.RecordingTranscriptionState
+import md.vox.android.platformservices.FreeNotesRegistry
 import md.vox.android.platformservices.VocabularyTranscriptionClient
 
 internal sealed interface WearTranscriptDeliveryResult {
@@ -36,14 +37,18 @@ internal class WearTranscriptDelivery(
     private val repository: CaptureRepository,
     private val audioClient: AudioCaptureClient = AudioCaptureClient(context),
     private val transcriptionClient: VocabularyTranscriptionClient = VocabularyTranscriptionClient.get(context),
+    private val isAllowed: () -> Boolean = FreeNotesRegistry::allowsKeyboardAndWatch,
 ) {
-    /** For callers holding the unwrapped client: deliveries still go through the vocabulary. */
+    /**
+     * For callers holding the unwrapped client: deliveries still go through the vocabulary. Only the
+     * model qualification does; it drives the delivery itself, so the plan check stays with the worker's path.
+     */
     constructor(
         context: Context,
         repository: CaptureRepository,
         audioClient: AudioCaptureClient,
         @Suppress("UNUSED_PARAMETER") transcriptionClient: RecordingTranscriptionClient,
-    ) : this(context, repository, audioClient, VocabularyTranscriptionClient.get(context))
+    ) : this(context, repository, audioClient, VocabularyTranscriptionClient.get(context), isAllowed = { true })
 
     private val appContext = context.applicationContext
 
@@ -61,6 +66,10 @@ internal class WearTranscriptDelivery(
         if (preset.watchOutputMode != CaptureWatchOutputMode.TRANSCRIBE_AND_CAPTURE) {
             return WearTranscriptDeliveryResult.Failed("outputMode")
         }
+
+        // Watch capture is part of the paid plans. The audio stays on the phone, and the app
+        // delivers it once there is access.
+        if (!isAllowed()) return WearTranscriptDeliveryResult.Failed(WEAR_NEEDS_PAID_ACCESS)
 
         val transcription = transcriptionClient.awaitCompleted(recordingID, forceTranscription = true)
             ?: return when (val state = transcriptionClient.states.value[recordingID]) {
@@ -96,6 +105,9 @@ internal class WearTranscriptDelivery(
         }
     }
 }
+
+/** Failure code of a Watch recording that waits on this phone for paid access. */
+internal const val WEAR_NEEDS_PAID_ACCESS = "paidAccessRequired"
 
 /**
  * Transcribes the recording if needed and waits for the result; null when it failed or timed out.

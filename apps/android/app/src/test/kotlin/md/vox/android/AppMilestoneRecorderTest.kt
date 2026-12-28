@@ -290,7 +290,7 @@ class AppMilestoneRecorderTest {
     fun unknownPairsAreRefused() {
         val recorder = recorder(override = AppMilestoneRegionRule.OPT_OUT)
         recorder.record(AppMilestoneName.ONBOARDING_STEP, "paywall")
-        recorder.record(AppMilestoneName.PAYWALL_VIEW, "onboarding") // No first-run access gate on Android.
+        recorder.record(AppMilestoneName.PAYWALL_VIEW, "other") // Nothing on Android sends it.
         recorder.record(AppMilestoneName.PURCHASE_DONE, "family_yearly") // No family plans on Android.
         assertTrue(recorder.pendingEvents.isEmpty())
         assertFalse(AppMilestoneEvent("onboarding_done", "").isAllowed)
