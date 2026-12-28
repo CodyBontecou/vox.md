@@ -26,6 +26,8 @@ import org.junit.Rule
 import org.junit.Test
 
 class LinkAndRecordingRegressionTest {
+    @get:Rule val paidAccess = PaidAccessRule()
+
     @get:Rule val compose = createComposeRule()
 
     @Test fun linkDialogRejectsHostlessLinksAndNormalizesPastedSchemeAndWhitespace() {

@@ -45,6 +45,7 @@ import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.SpeechModelInstallPhase
 import md.vox.android.platformservices.SpeechModelManager
 import md.vox.android.platformservices.SpeechModelSelectionMode
+import md.vox.android.platformservices.UnlimitedAccessRegistry
 import md.vox.android.platformservices.VocabularyTranscriptionClient
 import md.vox.android.ui.CaptureViewModel
 import md.vox.android.ui.VoxTheme
@@ -59,6 +60,8 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class KeyboardUiInstrumentationTest {
+    @get:Rule val paidAccess = PaidAccessRule()
+
     @get:Rule
     val compose = createComposeRule()
 
@@ -76,6 +79,19 @@ class KeyboardUiInstrumentationTest {
                 node.text?.toString()?.let { it.isNotBlank() && it != "On-device voice" } == true
             }
             assertNotEquals("On-device voice", status.text?.toString())
+        }
+    }
+
+    /** Dictation is part of the paid plans; typing with the keyboard is not. */
+    @Test
+    fun withoutAPlanVoiceTypingPointsToTheAppAndTypingStillWorks() {
+        UnlimitedAccessRegistry.update(hasUnlimitedAccess = false)
+        withVoxKeyboard { field ->
+            clickNode(description = "v")
+            compose.runOnIdle { assertEquals("v", field.value.text) }
+            clickNode("Start voice typing")
+            awaitNode("Voice status") { it.text?.toString() == "Open Vox.md to choose a plan and begin recording" }
+            assertFalse(RecordingStatusRegistry.status.value.isActive)
         }
     }
 

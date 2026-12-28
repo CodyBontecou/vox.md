@@ -38,6 +38,11 @@ internal class TranscriptionQuotaLedger(context: Context) {
     fun reserve(sessionID: String, durationMillis: Long, unlimited: Boolean): Boolean {
         if (!UUID_PATTERN.matches(sessionID) || durationMillis <= 0) return false
         if (sessionID in committed || sessionID in active) return true
+        // With free notes, transcription has no meter: a voice note is charged once it is delivered.
+        FreeNotesRegistry.allowsTranscription(unlimited)?.let { allowed ->
+            if (allowed) active[sessionID] = 0L
+            return allowed
+        }
         val charge = if (unlimited) 0L else durationMillis
         if (!TranscriptionQuotaPolicy.canReserve(committed.values.sum(), active.values.sum(), durationMillis, unlimited)) {
             return false

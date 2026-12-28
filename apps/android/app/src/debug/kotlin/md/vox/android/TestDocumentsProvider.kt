@@ -32,6 +32,7 @@ class TestDocumentsProvider : DocumentsProvider() {
     ): Cursor {
         val parent = document(parentDocumentId)
         if (!parent.isDirectory) throw FileNotFoundException(parentDocumentId)
+        if (listsSlowly) Thread.sleep(SLOW_LISTING_MILLIS)
         return cursor(projection, DOCUMENT_COLUMNS).also { result ->
             parent.listFiles().orEmpty().sortedBy(File::getName).forEach {
                 includeDocument(result, documentId(it))
@@ -150,6 +151,10 @@ class TestDocumentsProvider : DocumentsProvider() {
     companion object {
         const val AUTHORITY = "md.vox.android.test.documents"
         const val ROOT_ID = "root"
+        private const val SLOW_LISTING_MILLIS = 30_000L
+
+        /** e2e setup: every folder listing is slow, like a huge folder, until this process ends. */
+        @Volatile var listsSlowly = false
         private const val ROOT_DIRECTORY = "vox-test-documents"
         private val ROOT_COLUMNS = arrayOf(
             DocumentsContract.Root.COLUMN_ROOT_ID,
