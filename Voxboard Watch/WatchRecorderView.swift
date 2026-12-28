@@ -103,6 +103,9 @@ struct WatchRouteTile: View {
             } else {
                 Text(route.initial)
                     .font(WatchGeist.sans(size * 0.43, .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .padding(size * 0.1)
             }
         }
         .foregroundStyle(colors.letter)
