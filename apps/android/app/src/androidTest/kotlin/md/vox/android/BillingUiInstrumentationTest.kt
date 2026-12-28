@@ -3,6 +3,8 @@ package md.vox.android
 import androidx.compose.runtime.*
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import md.vox.android.capturedomain.FreeAllowance
+import md.vox.android.platformservices.TranscriptionUsageState
 import md.vox.android.ui.VoxTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -56,7 +58,7 @@ class BillingUiInstrumentationTest {
     @Test fun savedFreeNotesAreNamedAboveThePlansAndTheScreenCloses() {
         var used by mutableStateOf<Int?>(1)
         var closed = 0
-        compose.setContent { VoxTheme { UpgradeScreen(available,used,{ closed++ },purchase={},restore={}) } }
+        compose.setContent { VoxTheme { UpgradeScreen(available,used,{ closed++ },purchase={},restore={},allowance=THREE) } }
         compose.onNodeWithText("Your first note is saved.").assertExists()
         compose.onNodeWithText("2 free notes left. Start the trial to keep capturing without a limit.").assertExists()
         compose.onNodeWithTag("paywall.library").assertDoesNotExist()
@@ -72,7 +74,7 @@ class BillingUiInstrumentationTest {
         var library = 0
         var restores = 0
         compose.setContent { VoxTheme { UpgradeScreen(available,10,navigateBack=null,purchase={},restore={ restores++ },
-            openLibrary={ library++ }) } }
+            openLibrary={ library++ },allowance=THREE) } }
         compose.onNodeWithText("Your 3 free notes are saved.").assertExists()
         compose.onNodeWithText("That was the last free note. Start the trial to keep capturing.").assertExists()
         compose.onNodeWithContentDescription("Back").assertDoesNotExist()
@@ -81,8 +83,18 @@ class BillingUiInstrumentationTest {
         compose.runOnIdle { assertEquals(1,library);assertEquals(1,restores) }
     }
     @Test fun formerlyPaidInstallsSeeNoFreeNotes() {
-        compose.setContent { VoxTheme { UpgradeScreen(available.copy(hasHadPaidAccess=true),1,{},purchase={},restore={}) } }
+        compose.setContent { VoxTheme { UpgradeScreen(available.copy(hasHadPaidAccess=true),1,{},purchase={},restore={},allowance=THREE) } }
         compose.onNodeWithTag("paywall.freeNotesSaved").assertDoesNotExist()
         compose.onNodeWithText("Your first 3 notes are free. No account needed.").assertDoesNotExist()
     }
+    /** An install from before the free notes: the old allowance, both meters, no free notes. */
+    @Test fun existingInstallsSeeTenCapturesAndFifteenMinutes() {
+        compose.setContent { VoxTheme { UpgradeScreen(available,3,{},purchase={},restore={},initialPage=1,
+            legacyUsage=LegacyFreeUsage(captures=3,transcription=TranscriptionUsageState(6 * 60_000L)),allowance=FreeAllowance.TEN_CAPTURES) } }
+        compose.onNodeWithText("3 of 10 used").performScrollTo().assertExists()
+        compose.onNodeWithText("6 min of 15 min used").performScrollTo().assertExists()
+        compose.onNodeWithTag("paywall.freeNotesSaved").assertDoesNotExist()
+        compose.onNodeWithText("Your first 3 notes are free. No account needed.").assertDoesNotExist()
+    }
+    private companion object { val THREE = FreeAllowance.THREE_NOTES }
 }

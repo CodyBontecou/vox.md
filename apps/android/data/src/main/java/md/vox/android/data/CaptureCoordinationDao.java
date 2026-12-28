@@ -22,4 +22,9 @@ public interface CaptureCoordinationDao {
  @Query("SELECT * FROM capture_tombstone ORDER BY requestID") List<CaptureTombstoneEntity> allTombstones();
  @Query("SELECT COALESCE(SUM(quotaUnits),0) FROM capture_tombstone") int committedUnits();
  @Insert(onConflict=OnConflictStrategy.IGNORE) long insertTombstone(CaptureTombstoneEntity tombstone);
+ @Query("SELECT * FROM capture_note_member WHERE requestID=:requestID") CaptureNoteMemberEntity readNoteMember(String requestID);
+ @Insert(onConflict=OnConflictStrategy.IGNORE) long insertNoteMember(CaptureNoteMemberEntity member);
+ @Query("SELECT requestID FROM capture_note_member WHERE noteID=:noteID") List<String> noteMemberIDs(String noteID);
+ @Query("UPDATE quota_reservation SET quotaUnits=1 WHERE requestID=:requestID") int chargeReservation(String requestID);
+ @Query("UPDATE capture_tombstone SET quotaUnits=1 WHERE requestID=:requestID") int chargeTombstone(String requestID);
 }

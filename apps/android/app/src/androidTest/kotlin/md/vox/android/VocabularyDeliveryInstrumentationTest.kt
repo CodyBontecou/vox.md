@@ -23,6 +23,7 @@ import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.RecordingTranscriptionState
 import md.vox.android.platformservices.TranscriptMetadata
 import md.vox.android.platformservices.TranscriptionSource
+import md.vox.android.platformservices.TranscriptionUsageState
 import md.vox.android.platformservices.VocabularyTranscriptionClient
 import md.vox.android.platformservices.UnlimitedAccessRegistry
 import org.junit.After
@@ -130,6 +131,7 @@ class VocabularyDeliveryInstrumentationTest {
         },
         vocabulary = { vocabulary },
         cleanup = { _, _ -> null },
+        usage = MutableStateFlow(TranscriptionUsageState(0)),
         scope = CoroutineScope(Dispatchers.Unconfined),
     )
 

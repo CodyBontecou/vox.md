@@ -30,6 +30,8 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import md.vox.android.capturedomain.FreeAllowance
+import md.vox.android.platformservices.FreeNotesRegistry
 import md.vox.android.ui.SignalButtonSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -92,9 +94,13 @@ internal fun UpgradeScreen(
     nowEpochMillis: Long? = null,
     /** Set with a null [navigateBack]: the saved notes stay readable without a plan. */
     openLibrary: (() -> Unit)? = null,
+    /** Set for an install that keeps the 10 captures and 15 minutes from before the free notes. */
+    legacyUsage: LegacyFreeUsage? = null,
+    /** Fixed allowance for stories and tests. */
+    allowance: FreeAllowance? = FreeNotesRegistry.allowance,
 ) {
     val c = Signal.colors
-    val freeNotes = billingState.freeNotes(freeNotesUsed)
+    val freeNotes = billingState.freeNotes(freeNotesUsed, allowance)
     TrialReminderPermissionRequest(billingState.trialReminderPromptPending, onTrialReminderPrompted)
     // Three pages, as in the paywall board: the core benefit, how the free trial works,
     // and the plans. The footer (page dots, summary, purchase, restore) stays put.
@@ -276,10 +282,11 @@ internal fun UpgradeScreen(
                             BenefitRow(2, voxUiText("Keyboard, widget, Quick Settings, Wear OS"), billingState.hasUnlimitedAccess)
                             BenefitRow(3, voxUiText("Plain Markdown files you own"), billingState.hasUnlimitedAccess)
                         }
-                        if (billingState.hasUnlimitedAccess || freeNotes.isEligible) Text(
+                        if (billingState.hasUnlimitedAccess || freeNotes.isEligible || legacyUsage != null) Text(
                             when {
                                 billingState.ownsLifetime -> voxString("Your one-time purchase is active for this Google Play account.")
                                 billingState.hasActiveSubscription -> voxString("Unlimited subscription is active.")
+                                legacyUsage != null -> voxString("The free tier includes 10 delivered captures and 15 minutes of on-device transcription. A single purchase unlocks both for the lifetime of this app.")
                                 else -> voxFormat("Your first %lld notes are free. No account needed.", FreeNotes.LIMIT)
                             },
                             style = MaterialTheme.typography.bodyMedium,
@@ -290,7 +297,8 @@ internal fun UpgradeScreen(
                         if (trialPlan != null && selected?.plan != VoxPlan.LIFETIME && !billingState.hasUnlimitedAccess) {
                             PaywallTrialTimeline(trialPlan, nowEpochMillis ?: System.currentTimeMillis())
                         }
-                        if (freeNotes.isEligible) {
+                        val legacy = legacyUsage.takeIf { !billingState.hasUnlimitedAccess }
+                        if (freeNotes.isEligible || legacy != null) {
                             SignalCard(
                                 modifier = Modifier.fillMaxWidth(),
                                 radius = SignalMetrics.GroupRadius,
@@ -299,13 +307,25 @@ internal fun UpgradeScreen(
                                 padding = androidx.compose.foundation.layout.PaddingValues(0.dp),
                             ) {
                                 Box(Modifier.padding(16.dp)) {
-                                    val used = (freeNotes.used ?: 0).coerceAtMost(FreeNotes.LIMIT)
+                                    val limit = if (legacy != null) LegacyFreeUsage.CAPTURE_LIMIT else FreeNotes.LIMIT
+                                    val used = (legacy?.captures ?: freeNotes.used ?: 0).coerceAtMost(limit)
                                     UsageMeter(
                                         voxUiText("Free captures"),
                                         used.toLong(),
-                                        FreeNotes.LIMIT.toLong(),
-                                        voxFormat("%lld of %lld used", used, FreeNotes.LIMIT),
+                                        limit.toLong(),
+                                        voxFormat("%lld of %lld used", used, limit),
                                     )
+                                }
+                                if (legacy != null) {
+                                    SignalRowDivider()
+                                    Box(Modifier.padding(16.dp)) {
+                                        UsageMeter(
+                                            voxUiText("Local transcription"),
+                                            legacy.transcription.usedMillis,
+                                            legacy.transcription.limitMillis,
+                                            voxFormat("%@ of 15 min used", formatQuotaMinutes(legacy.transcription.usedMillis)),
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -797,6 +817,11 @@ internal fun billingMessage(state: BillingUiState): VoxUiText? = when {
     state.lastOutcome == BillingActionOutcome.UNAVAILABLE -> voxUiText("Google Play is unavailable. Your last confirmed access remains unchanged; try again when Play is connected.")
     state.lastOutcome == BillingActionOutcome.ERROR -> voxUiText("Google Play could not complete that request. No capture data was affected.")
     else -> null
+}
+
+private fun formatQuotaMinutes(milliseconds: Long): String {
+    val tenths = ((milliseconds.coerceAtLeast(0) / 6_000.0).toInt() / 10.0)
+    return if (tenths == tenths.toLong().toDouble()) "${tenths.toLong()} min" else "$tenths min"
 }
 
 /** Shows the cancel notice when [lifetimeCancelNoticeVisible]; shared by the app and its debug stories. */

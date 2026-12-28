@@ -462,7 +462,7 @@
     {
       "acceptance": [
         {
-          "assertion": "Verify Android/Wear preserves the inventoried outcome: Voice transcript routed to Markdown uses one free note, like any other capture",
+          "assertion": "Verify Android/Wear preserves the inventoried outcome: Voice transcript routed to Markdown uses one free note, like any other note; an install from before the free notes meters it by transcription time only",
           "evidencePath": "Packages/contracts/validation/android-local-capability-evidence.json",
           "kind": "fixture",
           "status": "verified"
@@ -479,7 +479,7 @@
       ],
       "id": "cap.delivery.voice-meter",
       "milestone": "M4",
-      "outcome": "Voice transcript routed to Markdown uses one free note, like any other capture",
+      "outcome": "Voice transcript routed to Markdown uses one free note, like any other note; an install from before the free notes meters it by transcription time only",
       "owner": "shared",
       "parity": "exact",
       "platforms": [
@@ -5235,7 +5235,7 @@
     {
       "acceptance": [
         {
-          "assertion": "Verify Android/Wear preserves the inventoried outcome: Android and the Apple app give an install that never had paid access 3 free notes, then require paid access",
+          "assertion": "Verify Android/Wear preserves the inventoried outcome: Android gives a new install 3 free notes, as the Apple app does; an install from before the free notes keeps 10 successful Capture deliveries; then paid access is required",
           "evidencePath": "Packages/contracts/validation/android-local-capability-evidence.json",
           "kind": "fixture",
           "status": "verified"
@@ -5260,7 +5260,7 @@
       ],
       "id": "cap.quota.capture",
       "milestone": "M3/M8",
-      "outcome": "Android and the Apple app give an install that never had paid access 3 free notes, then require paid access",
+      "outcome": "Android gives a new install 3 free notes, as the Apple app does; an install from before the free notes keeps 10 successful Capture deliveries; then paid access is required",
       "owner": "native",
       "parity": "product-adjusted",
       "platforms": [
@@ -5340,7 +5340,7 @@
     {
       "acceptance": [
         {
-          "assertion": "Verify Android/Wear preserves the inventoried outcome: Android has no separate transcription allowance: transcription stays available while a free note is left, then requires paid access, as in the Apple app",
+          "assertion": "Verify Android/Wear preserves the inventoried outcome: Android transcribes while a free note is left on a new install, as the Apple app does; an install from before the free notes keeps 15 free transcription minutes; then paid access is required",
           "evidencePath": "Packages/contracts/validation/android-local-capability-evidence.json",
           "kind": "fixture",
           "status": "verified"
@@ -5360,12 +5360,12 @@
         },
         {
           "path": "apps/android/platform-services/src/main/kotlin/md/vox/android/platformservices/FreeNotesRegistry.kt",
-          "symbol": "hasHadPaidAccess || (freeNotesUsed ?: 0) < CaptureQuotaPlanner.FREE_CAPACITY"
+          "symbol": "else -> (used ?: 0) < allowance.captures"
         }
       ],
       "id": "cap.quota.transcription",
       "milestone": "M4/M8",
-      "outcome": "Android has no separate transcription allowance: transcription stays available while a free note is left, then requires paid access, as in the Apple app",
+      "outcome": "Android transcribes while a free note is left on a new install, as the Apple app does; an install from before the free notes keeps 15 free transcription minutes; then paid access is required",
       "owner": "native",
       "parity": "product-adjusted",
       "platforms": [
@@ -5377,7 +5377,7 @@
     {
       "acceptance": [
         {
-          "assertion": "Verify Android/Wear preserves the inventoried outcome: Android voice, typed and shared captures each use one note of the same free allowance",
+          "assertion": "Verify Android/Wear preserves the inventoried outcome: Android voice, typed and shared notes each use one free note on a new install; an install from before the free notes meters voice by transcription time only",
           "evidencePath": "Packages/contracts/validation/android-local-capability-evidence.json",
           "kind": "fixture",
           "status": "verified"
@@ -5396,13 +5396,13 @@
           "symbol": "can save **3 free notes** (voice, typed or shared, made in the app) before choosing a plan"
         },
         {
-          "path": "apps/android/capture-domain/src/main/kotlin/md/vox/android/capturedomain/CaptureRepository.kt",
-          "symbol": "Every capture, voice included, uses one free note until there is paid access."
+          "path": "apps/android/capture-domain/src/main/kotlin/md/vox/android/capturedomain/FreeAllowance.kt",
+          "symbol": "with free notes a voice note counts too."
         }
       ],
       "id": "cap.quota.voice-one-meter",
       "milestone": "M4",
-      "outcome": "Android voice, typed and shared captures each use one note of the same free allowance",
+      "outcome": "Android voice, typed and shared notes each use one free note on a new install; an install from before the free notes meters voice by transcription time only",
       "owner": "native",
       "parity": "product-adjusted",
       "platforms": [

@@ -22,7 +22,6 @@ import md.vox.android.platformservices.SpeechModelManager
 import md.vox.android.platformservices.SpeechModelSelectionMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -32,8 +31,6 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class LocalSpeechInferenceInstrumentationTest {
-    @get:Rule val paidAccess = PaidAccessRule()
-
     @Test @ProvisionedModelTest
     fun installedModelTranscribesRealSpeechThroughTheProductionClientWhileOffline() {
         val context = ApplicationProvider.getApplicationContext<Context>()
@@ -102,6 +99,7 @@ class LocalSpeechInferenceInstrumentationTest {
                 audioClient.deleteRecording(id)
             }
             modelManager.delete(MODEL_ID)
+            context.getSharedPreferences("vox-transcription-quota-v1", Context.MODE_PRIVATE).edit().clear().commit()
         }
     }
 
@@ -172,6 +170,7 @@ class LocalSpeechInferenceInstrumentationTest {
             transcriptionClient.clear(WEAR_SESSION_ID)
             audioClient.deleteRecording(WEAR_SESSION_ID)
             modelManager.delete(MODEL_ID)
+            context.getSharedPreferences("vox-transcription-quota-v1", Context.MODE_PRIVATE).edit().clear().commit()
             deleteDestinationDocuments(context, treeUri)
         }
     }

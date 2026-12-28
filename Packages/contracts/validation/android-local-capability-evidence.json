@@ -261,8 +261,8 @@
       "capabilityID": "cap.delivery.voice-meter",
       "evidence": [
         {
-          "path": "apps/android/capture-domain/src/test/kotlin/md/vox/android/capturedomain/CaptureDeliveryTest.kt",
-          "symbol": "everyCaptureUsesAFreeNoteUntilThereIsPaidAccess"
+          "path": "apps/android/capture-domain/src/test/kotlin/md/vox/android/capturedomain/FreeAllowanceTest.kt",
+          "symbol": "voiceTypedAndSharedNotesEachTakeOneFreeNote"
         },
         {
           "path": "apps/android/data/src/androidTest/kotlin/md/vox/android/data/CaptureDatabaseInstrumentationTest.kt",
@@ -2740,7 +2740,7 @@
         },
         {
           "path": "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt",
-          "symbol": "val screenshotPicker = rememberLauncherForActivityResult"
+          "symbol": "val screenshotPicker = rememberCaptureInputLauncher"
         },
         {
           "path": "apps/android/app/src/test/kotlin/md/vox/android/CaptureMediaToolsTest.kt",
@@ -3465,8 +3465,8 @@
       "capabilityID": "cap.quota.capture",
       "evidence": [
         {
-          "path": "apps/android/data/src/androidTest/kotlin/md/vox/android/data/CaptureDatabaseInstrumentationTest.kt",
-          "symbol": "countsAboveTheFreeNotesReachTheLimitInsteadOfFailing"
+          "path": "apps/android/data/src/androidTest/kotlin/md/vox/android/data/FreeNotesLedgerInstrumentationTest.kt",
+          "symbol": "aSavedCountAboveTheLimitReachesTheLimit"
         },
         {
           "path": "apps/android/data/src/androidTest/kotlin/md/vox/android/data/CaptureDatabaseInstrumentationTest.kt",
@@ -3500,11 +3500,11 @@
       "evidence": [
         {
           "path": "apps/android/platform-services/src/main/kotlin/md/vox/android/platformservices/FreeNotesRegistry.kt",
-          "symbol": "hasHadPaidAccess || (freeNotesUsed ?: 0) < CaptureQuotaPlanner.FREE_CAPACITY"
+          "symbol": "else -> (used ?: 0) < allowance.captures"
         },
         {
           "path": "apps/android/platform-services/src/test/kotlin/md/vox/android/platformservices/FreeNotesTranscriptionTest.kt",
-          "symbol": "freeInstallsTranscribeWhileAFreeNoteIsLeft"
+          "symbol": "newInstallsTranscribeWhileAFreeNoteIsLeft"
         }
       ],
       "gateIDs": [
@@ -3518,8 +3518,8 @@
       "capabilityID": "cap.quota.voice-one-meter",
       "evidence": [
         {
-          "path": "apps/android/capture-domain/src/test/kotlin/md/vox/android/capturedomain/CaptureDeliveryTest.kt",
-          "symbol": "everyCaptureUsesAFreeNoteUntilThereIsPaidAccess"
+          "path": "apps/android/capture-domain/src/test/kotlin/md/vox/android/capturedomain/FreeAllowanceTest.kt",
+          "symbol": "voiceTypedAndSharedNotesEachTakeOneFreeNote"
         },
         {
           "path": "apps/android/data/src/androidTest/kotlin/md/vox/android/data/CaptureDatabaseInstrumentationTest.kt",

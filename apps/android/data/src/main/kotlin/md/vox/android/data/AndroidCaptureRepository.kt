@@ -130,8 +130,6 @@ class AndroidCaptureRepository(
     private val previouslyProcessedRecording: (String, String, CapturePreset) -> md.vox.android.capturedomain.CaptureTextProcessingResult? = { _, _, _ -> null },
     private val processCaptureText: suspend (String, CapturePreset, Boolean) -> md.vox.android.capturedomain.CaptureTextProcessingResult? = { text, preset, voice -> LocalCaptureTextProcessor.process(text, preset, voice) },
     private val isAccessEnded: () -> Boolean = { false },
-    /** Receives the number of free notes used, on [publishFreeNotesUsed] and after each delivery. */
-    private val freeNotesUsedChanged: (Int) -> Unit = {},
     private val canDiscardAuxiliaryDelivery: (String) -> Boolean = { true },
     private val generateImageAltText: suspend (ByteArray, String) -> String? = { _, _ -> null },
 ) : CaptureRepository {
@@ -747,8 +745,8 @@ class AndroidCaptureRepository(
             UUID.randomUUID().toString().lowercase(),
             clock(),
             chargeFreeQuota = CaptureMeteringPolicy.chargesFreeCaptureAllowance(
+                originRecordingID = draft.originRecordingID,
                 hasUnlimitedAccess = hasUnlimitedAccess(),
-                isAccessEnded = isAccessEnded(),
             ),
         )) {
             is QuotaReservationResult.Reserved, is QuotaReservationResult.Existing -> Unit
@@ -977,7 +975,7 @@ class AndroidCaptureRepository(
             compactCompletedPackage(requestID)
             return CaptureSubmitResult.Delivered(requestID, noteLocation = location)
         }
-        store.loadRequestBytes(requestID)?.let { bytes ->
+        val admitted = store.loadRequestBytes(requestID)?.let { bytes ->
             runCatching { CapturePackageCodec.decodeHistoricalRequest(bytes) }.getOrNull()
         } ?: return CaptureSubmitResult.SavedForRetry(requestID, "requestUnavailable")
         val pinnedReference = store.loadRequestBytes(requestID)?.let { bytes ->
@@ -992,8 +990,8 @@ class AndroidCaptureRepository(
             UUID.randomUUID().toString().lowercase(),
             clock(),
             chargeFreeQuota = CaptureMeteringPolicy.chargesFreeCaptureAllowance(
+                originRecordingID = admitted.originRecordingID,
                 hasUnlimitedAccess = hasUnlimitedAccess(),
-                isAccessEnded = isAccessEnded(),
             ),
         )) {
             is QuotaReservationResult.Reserved, is QuotaReservationResult.Existing -> Unit
@@ -1233,12 +1231,7 @@ class AndroidCaptureRepository(
             -> processingAuditStore.delete(requestID)
             is CompletionCompactionResult.Deferred -> Unit
         }
-        runCatching { publishFreeNotesUsed() }
     }
-
-    /** Reads the ledger and reports it; synchronized so an older count never replaces a newer one. */
-    @Synchronized
-    fun publishFreeNotesUsed() = freeNotesUsedChanged(quota.freeNotesUsed())
 
     private fun backfillCaptureActivity() {
         index.all().asSequence()

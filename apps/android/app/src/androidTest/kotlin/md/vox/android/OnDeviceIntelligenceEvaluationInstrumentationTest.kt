@@ -13,15 +13,12 @@ import md.vox.android.platformservices.*
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
-import org.junit.Rule
 import org.junit.Test
 import org.vosk.Model
 import org.vosk.Recognizer
 import org.vosk.SpeakerModel
 
 class OnDeviceIntelligenceEvaluationInstrumentationTest {
-    @get:Rule val paidAccess = PaidAccessRule()
-
     private val context: Context get() = ApplicationProvider.getApplicationContext()
     private val fixtures get() = File(context.filesDir, "local-intelligence-qualification")
     private fun corpusText() = InstrumentationRegistry.getInstrumentation().context.assets.open("corpus.json").bufferedReader().use { it.readText() }

@@ -24,7 +24,7 @@ import md.vox.android.capturedomain.CapturePreset
 import md.vox.android.capturedomain.CaptureWatchOutputMode
 import md.vox.android.capturedomain.WearRemoteRecordingPhase
 import md.vox.android.platformservices.AudioCaptureClient
-import md.vox.android.platformservices.UnlimitedAccessRegistry
+import md.vox.android.platformservices.FreeNotesRegistry
 
 internal sealed interface WearRecordingOnlyExportResult {
     data class Exported(
@@ -291,7 +291,7 @@ class WearRecordingOnlyDeliveryWorker(
         val receiptStore = WearRecordingOnlyReceiptStore(applicationContext)
         val delivered = if (receiptStore.read(recordingID) != null) {
             true
-        } else if (!UnlimitedAccessRegistry.hasUnlimitedAccess()) {
+        } else if (!FreeNotesRegistry.allowsKeyboardAndWatch()) {
             // Watch capture is part of the paid plans; the audio stays on the phone meanwhile.
             PhoneWearBridge.postStatus(
                 applicationContext,

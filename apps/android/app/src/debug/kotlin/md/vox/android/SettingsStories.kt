@@ -212,6 +212,7 @@ private fun UpgradeStateStory(billingState: BillingUiState, freeNotesUsed: Int =
         navigateBack = {},
         purchase = {},
         restore = {},
+        allowance = md.vox.android.capturedomain.FreeAllowance.THREE_NOTES,
     )
 }
 

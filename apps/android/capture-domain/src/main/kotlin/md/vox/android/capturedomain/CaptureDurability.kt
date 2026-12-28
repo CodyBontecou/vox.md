@@ -90,18 +90,18 @@ sealed interface QuotaPlan {
 }
 
 object CaptureQuotaPlanner {
-    /**
-     * Free notes for an install that never had paid access. Voice, typed and shared captures each
-     * use one (iOS UsageTracker.freeCaptureLimit). Installs from the earlier ten-capture allowance
-     * can already hold more committed units than this, so a larger count means "used up".
-     */
+    /** Free notes of a new install; see [FreeAllowance.THREE_NOTES]. */
     const val FREE_CAPACITY = 3
 
-    fun reserve(requestID: String, snapshot: QuotaSnapshot): QuotaPlan {
+    /** Free captures of an install from before the free notes; see [FreeAllowance.TEN_CAPTURES]. */
+    const val LEGACY_FREE_CAPACITY = 10
+
+    /** A saved count above [capacity] is a used-up allowance, never invalid input. */
+    fun reserve(requestID: String, snapshot: QuotaSnapshot, capacity: Int = FREE_CAPACITY): QuotaPlan {
         if (!LOWER_UUID.matches(requestID) || snapshot.committedUnits < 0 || snapshot.activeRequestIDs.any { !LOWER_UUID.matches(it) } || snapshot.committedRequestIDs.any { !LOWER_UUID.matches(it) }) return QuotaPlan.InvalidInput
         if (requestID in snapshot.committedRequestIDs) return QuotaPlan.AlreadyCommitted
         if (requestID in snapshot.activeRequestIDs) return QuotaPlan.ExistingReservation
-        return if (snapshot.committedUnits + snapshot.activeRequestIDs.size >= FREE_CAPACITY) QuotaPlan.LimitReached else QuotaPlan.Reserve
+        return if (snapshot.committedUnits + snapshot.activeRequestIDs.size >= capacity) QuotaPlan.LimitReached else QuotaPlan.Reserve
     }
 }
 

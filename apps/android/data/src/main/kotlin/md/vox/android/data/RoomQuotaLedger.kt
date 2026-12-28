@@ -43,8 +43,27 @@ class RoomQuotaLedger(private val database: CaptureDatabase) {
     internal fun hasVerifiedCompletion(requestID: String): Boolean =
         LOWER_UUID.matches(requestID) && dao.readTombstone(requestID)?.state == "COMPLETED"
 
-    /** Delivered captures that used a free note. Deleting history never gives one back. */
+    /** Delivered notes that were charged. Deleting history never gives one back. */
     fun freeNotesUsed(): Int = dao.committedUnits()
+
+    /** True when [requestID] only adds to a note that is saved, or whose charge another request holds. */
+    private fun belongsToChargedNote(requestID: String): Boolean {
+        val note = dao.readNoteMember(requestID) ?: return false
+        return note.noteIsSaved || noteRequests(note.noteID).any {
+            it != requestID && (dao.readTombstone(it) != null || dao.readReservation(it) != null)
+        }
+    }
+
+    private fun noteRequests(noteID: String): List<String> = (listOf(noteID) + dao.noteMemberIDs(noteID)).distinct()
+
+    /** A discarded request hands its charge to another request of the same note, if there is one. */
+    private fun passChargeOn(requestID: String) {
+        val member = dao.readNoteMember(requestID)
+        if (member?.noteIsSaved == true) return
+        val others = noteRequests(member?.noteID ?: requestID) - requestID
+        if (others.any { dao.chargeTombstone(it) == 1 }) return
+        others.any { dao.chargeReservation(it) == 1 }
+    }
 
     fun initializeInstallation(candidateID: String, nowEpochMillis: Long): String = transaction {
         require(LOWER_UUID.matches(candidateID) && nowEpochMillis >= 0) { "invalidInstallation" }
@@ -65,19 +84,28 @@ class RoomQuotaLedger(private val database: CaptureDatabase) {
         val existing = dao.readReservation(requestID)
         val tombstones = dao.allTombstones()
         val reservations = dao.allReservations()
-        val plan = if (chargeFreeQuota) {
-            CaptureQuotaPlanner.reserve(
+        val completed = tombstones.map { it.requestID }.toSet()
+        val units = CaptureChargePolicy.units(
+            allowance = database.freeAllowance,
+            callerCharges = chargeFreeQuota,
+            hasUnlimitedAccess = FreeAllowanceState.hasUnlimitedAccess,
+            hasHadPaidAccess = FreeAllowanceState.hasHadPaidAccess,
+            belongsToChargedNote = belongsToChargedNote(requestID),
+        )
+        val plan = when {
+            requestID in completed -> QuotaPlan.AlreadyCommitted
+            existing != null -> QuotaPlan.ExistingReservation
+            units == null -> QuotaPlan.LimitReached
+            units == 0 -> QuotaPlan.Reserve
+            else -> CaptureQuotaPlanner.reserve(
                 requestID,
                 QuotaSnapshot(
                     dao.committedUnits(),
                     reservations.filter { it.quotaUnits == 1 }.map { it.requestID }.toSet(),
-                    tombstones.map { it.requestID }.toSet(),
+                    completed,
                 ),
+                database.freeAllowance.captures,
             )
-        } else when {
-            requestID in tombstones.map { it.requestID }.toSet() -> QuotaPlan.AlreadyCommitted
-            existing != null -> QuotaPlan.ExistingReservation
-            else -> QuotaPlan.Reserve
         }
         when (plan) {
             QuotaPlan.AlreadyCommitted -> QuotaReservationResult.AlreadyCommitted
@@ -91,7 +119,7 @@ class RoomQuotaLedger(private val database: CaptureDatabase) {
                     installation.installationID,
                     nowEpochMillis,
                     nowEpochMillis,
-                    if (chargeFreeQuota) 1 else 0,
+                    units ?: 0,
                 )
                 if (dao.insertReservation(row) != -1L) QuotaReservationResult.Reserved(candidateToken)
                 else QuotaReservationResult.Existing(checkNotNull(dao.readReservation(requestID)).reservationToken)
@@ -111,7 +139,13 @@ class RoomQuotaLedger(private val database: CaptureDatabase) {
     internal fun releaseDiscarded(snapshot: JournalSnapshot): Boolean = transaction {
         if (snapshot.state != CaptureState.DISCARDED || snapshot.events.lastOrNull()?.code != JournalCode.USER_DISCARDED) return@transaction false
         val reservation = dao.readReservation(snapshot.requestID) ?: return@transaction true
-        dao.releaseReservation(snapshot.requestID, reservation.reservationToken) == 1
+        val released = dao.releaseReservation(snapshot.requestID, reservation.reservationToken) == 1
+        if (released && reservation.quotaUnits == 1) passChargeOn(snapshot.requestID)
+        released
+    }.also { reportUsed() }
+
+    private fun reportUsed() {
+        if (database.reportsFreeNotes) FreeAllowanceState.reportUsed(dao.committedUnits())
     }
 
     fun release(requestID: String, reservationToken: String): Boolean {
@@ -155,7 +189,7 @@ class RoomQuotaLedger(private val database: CaptureDatabase) {
         if (dao.insertTombstone(proposed) == -1L) return@transaction TerminalQuotaResult.CONFLICT
         check(dao.releaseReservation(draft.requestID, reservation.reservationToken) == 1) { "terminalReservationDelete" }
         TerminalQuotaResult.COMMITTED
-    }
+    }.also { if (it == TerminalQuotaResult.COMMITTED) reportUsed() }
 
     private fun validDraft(token: String, d: TombstoneDraft) = LOWER_UUID.matches(token) && listOf(d.requestID, d.installationID, d.destinationID, d.receiptID).all(LOWER_UUID::matches) && d.completedAtEpochMillis >= 0 && d.packageVersion == 1 && d.journalVersion == 1 && d.requestContractVersion == 1 && d.finalJournalRevision in 1..1023 && d.coreVersion == "0.1.0-alpha.1" && d.rendererVersion == "swift-legacy-m0" && d.profileID == "apple-parity-v1" && d.profileVersion == 1
     private fun validVerifiedDraft(d: VerifiedTerminalDraft) = listOf(d.requestID, d.destinationID, d.receiptID).all(LOWER_UUID::matches) && d.completedAtEpochMillis >= 0 && d.packageVersion == 1 && d.journalVersion == 1 && d.requestContractVersion == 1 && d.finalJournalRevision in 1..1023 && d.coreVersion == "0.1.0-alpha.1" && d.rendererVersion == "swift-legacy-m0" && d.profileID == "apple-parity-v1" && d.profileVersion == 1

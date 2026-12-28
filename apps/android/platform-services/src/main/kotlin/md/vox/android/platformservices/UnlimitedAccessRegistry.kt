@@ -1,5 +1,7 @@
 package md.vox.android.platformservices
 
+import md.vox.android.capturedomain.FreeAllowanceState
+
 /**
  * Process-local bridge from the phone app's billing owner to shared capture services.
  * The phone application installs the last verified value before any transcription work starts.
@@ -12,6 +14,7 @@ object UnlimitedAccessRegistry {
     fun update(hasUnlimitedAccess: Boolean, hasHadPaidAccess: Boolean = hasUnlimitedAccess) {
         hadPaidAccess = hasHadPaidAccess
         unlimited = hasUnlimitedAccess
+        FreeAllowanceState.updateAccess(hasUnlimitedAccess, hasHadPaidAccess)
     }
 
     fun hasUnlimitedAccess(): Boolean = unlimited

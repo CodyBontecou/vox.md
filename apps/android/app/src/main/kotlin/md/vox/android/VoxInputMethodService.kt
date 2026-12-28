@@ -34,7 +34,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import md.vox.android.capturedomain.CaptureMetadataField
 import md.vox.android.capturedomain.CapturePreset
-import md.vox.android.platformservices.UnlimitedAccessRegistry
+import md.vox.android.platformservices.FreeNotesRegistry
 import md.vox.android.platformservices.AudioCaptureClient
 import md.vox.android.platformservices.LiveSpeechPhase
 import md.vox.android.platformservices.LiveSpeechRegistry
@@ -216,7 +216,8 @@ class VoxInputMethodService : InputMethodService() {
 
     private fun startVoice() {
         // Keyboard dictation is part of the paid plans; the free notes are captured in the app.
-        if (!UnlimitedAccessRegistry.hasUnlimitedAccess()) {
+        // Installs with the older allowance keep it.
+        if (!FreeNotesRegistry.allowsKeyboardAndWatch()) {
             val message = if (PlayBillingManager.get(this).state.value.hasAccessEnded) "New captures and edits need Vox.md."
                 else "Open Vox.md to choose a plan and begin recording"
             updateVoiceState(message, listening = false, mode = KeyboardVoiceMode.ERROR)

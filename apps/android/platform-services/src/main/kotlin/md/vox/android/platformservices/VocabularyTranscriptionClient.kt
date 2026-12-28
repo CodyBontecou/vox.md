@@ -47,6 +47,7 @@ class VocabularyTranscriptionClient(
     private val pendingStore: PendingVocabularyStore,
     private val vocabulary: () -> CustomVocabulary,
     private val cleanup: suspend (sessionID: String, transcript: String) -> String?,
+    val usage: StateFlow<TranscriptionUsageState>,
     private val scope: CoroutineScope,
 ) {
     private val lock = Any()
@@ -182,6 +183,7 @@ class VocabularyTranscriptionClient(
                         LocalIntelligenceProcessor.get(context).process(transcript, preset, isVoiceCapture = true)
                     }?.processedText
                 },
+                usage = client.usage,
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
             )
         }

@@ -13,7 +13,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.DocumentsContract
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -307,6 +306,7 @@ import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.RecordingTranscriptionState
 import md.vox.android.platformservices.SpeechModelManager
 import md.vox.android.platformservices.SpeechModelSelectionMode
+import md.vox.android.platformservices.TranscriptionUsageState
 import md.vox.android.platformservices.shouldDeleteRecordingAudio
 import md.vox.android.platformservices.shouldProcessRecordingAutomatically
 import java.text.DateFormat
@@ -402,6 +402,10 @@ internal fun CaptureScreen(
     resolveEmbed: suspend (String) -> String? = { null },
     /** Phones: Files button in the header (iOS captureHeaderActions). Null when a rail carries it. */
     openFiles: (() -> Unit)? = null,
+    /** True while another screen (camera, picker, scanner, permission dialog) will report back here. */
+    onAwaitsInput: (Boolean) -> Unit = {},
+    /** True while the text of picked images is being read for the composer. */
+    onReadsImageText: (Boolean) -> Unit = {},
 ) {
     val liveNote = state.liveNote
     var editorValue by rememberSaveable(stateSaver = TextFieldValue.Saver) {
@@ -449,7 +453,7 @@ internal fun CaptureScreen(
         mediaType: String? = null,
         includeInMarkdown: Boolean = true,
     ) = addDraftAttachment(contentUri, displayName, mediaType, includeInMarkdown)
-    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+    val filePicker = rememberCaptureInputLauncher(ActivityResultContracts.OpenMultipleDocuments(), onAwaitsInput) { uris ->
         uris.forEach { uri -> attach(uri.toString(), mediaType = context.contentResolver.getType(uri)) }
     }
 
@@ -494,10 +498,10 @@ internal fun CaptureScreen(
         keyboardController?.show()
     }
 
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(32)) { uris ->
+    val photoPicker = rememberCaptureInputLauncher(ActivityResultContracts.PickMultipleVisualMedia(32), onAwaitsInput) { uris ->
         uris.forEach { uri -> attach(uri.toString(), mediaType = context.contentResolver.getType(uri)) }
     }
-    val screenshotPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(32)) { uris ->
+    val screenshotPicker = rememberCaptureInputLauncher(ActivityResultContracts.PickMultipleVisualMedia(32), onAwaitsInput) { uris ->
         val screenshots = uris.filter { isScreenshotUri(context, it) }
         screenshots.forEach { uri -> attach(uri.toString(), mediaType = context.contentResolver.getType(uri)) }
         val rejected = uris.size - screenshots.size
@@ -509,7 +513,7 @@ internal fun CaptureScreen(
             })
         }
     }
-    val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { captured ->
+    val cameraLauncher = rememberCaptureInputLauncher(ActivityResultContracts.TakePicture(), onAwaitsInput) { captured ->
         val file = pendingCameraPath?.let(::File)
         pendingCameraPath = null
         if (captured && file != null) {
@@ -518,13 +522,13 @@ internal fun CaptureScreen(
             file?.delete()
         }
     }
-    val documentScannerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
+    val documentScannerLauncher = rememberCaptureInputLauncher(ActivityResultContracts.StartIntentSenderForResult(), onAwaitsInput) { result ->
+        if (result.resultCode != Activity.RESULT_OK) return@rememberCaptureInputLauncher
         val scan = GmsDocumentScanningResult.fromActivityResultIntent(result.data)
         val pageUris = scan?.pages.orEmpty().map { it.imageUri }
         if (pageUris.isEmpty()) {
             presentNotice(voxUiText("The scanner did not return any pages or a PDF."))
-            return@rememberLauncherForActivityResult
+            return@rememberCaptureInputLauncher
         }
         importDocumentScan(pageUris)
     }
@@ -533,9 +537,10 @@ internal fun CaptureScreen(
         applyCommand(CaptureComposerCommand.ReplaceSelection(recognized))
         consumeScannedText()
     }
-    val ocrPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(20)) { uris ->
-        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+    val ocrPicker = rememberCaptureInputLauncher(ActivityResultContracts.PickMultipleVisualMedia(20), onAwaitsInput) { uris ->
+        if (uris.isEmpty()) return@rememberCaptureInputLauncher
         uris.forEach { uri -> attach(uri.toString(), mediaType = context.contentResolver.getType(uri)) }
+        onReadsImageText(true)
         coroutineScope.launch {
             val recognized = runCatching { textRecognition.recognize(uris) }.getOrDefault("")
             if (recognized.isBlank()) {
@@ -543,19 +548,21 @@ internal fun CaptureScreen(
             } else {
                 applyCommand(CaptureComposerCommand.ReplaceSelection(recognized))
             }
+            onReadsImageText(false)
         }
     }
 
     // Journal page from the camera: keep the photo, then read its text into the draft.
-    val journalCameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { captured ->
+    val journalCameraLauncher = rememberCaptureInputLauncher(ActivityResultContracts.TakePicture(), onAwaitsInput) { captured ->
         val file = pendingJournalCameraPath?.let(::File)
         pendingJournalCameraPath = null
         if (!captured || file == null) {
             file?.delete()
-            return@rememberLauncherForActivityResult
+            return@rememberCaptureInputLauncher
         }
         val uri = captureImportUri(context, file)
         attach(uri.toString(), "Journal page.jpg", "image/jpeg")
+        onReadsImageText(true)
         coroutineScope.launch {
             val recognized = runCatching { textRecognition.recognize(listOf(uri)) }.getOrDefault("")
             if (recognized.isBlank()) {
@@ -563,6 +570,7 @@ internal fun CaptureScreen(
             } else {
                 applyCommand(CaptureComposerCommand.ReplaceSelection(recognized))
             }
+            onReadsImageText(false)
         }
     }
 
@@ -585,7 +593,7 @@ internal fun CaptureScreen(
             }
         }
     }
-    val locationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+    val locationPermissionLauncher = rememberCaptureInputLauncher(ActivityResultContracts.RequestMultiplePermissions(), onAwaitsInput) { grants ->
         if (grants.values.any { it }) requestCurrentLocation()
         else presentNotice(voxUiText("Location permission was not granted."))
     }
@@ -724,10 +732,8 @@ internal fun CaptureScreen(
             }
         }
     }
-    val presetLocationPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { grants ->
-        val pending = pendingLocationSubmission ?: return@rememberLauncherForActivityResult
+    val presetLocationPermissionLauncher = rememberCaptureInputLauncher(ActivityResultContracts.RequestMultiplePermissions(), onAwaitsInput) { grants ->
+        val pending = pendingLocationSubmission ?: return@rememberCaptureInputLauncher
         pendingLocationSubmission = null
         if (grants.values.any { it }) {
             resolvePresetLocation(pending)

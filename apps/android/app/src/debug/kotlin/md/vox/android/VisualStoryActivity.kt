@@ -372,6 +372,7 @@ internal fun UpgradeStory(
         restore = {},
         initialPage = initialPage,
         openLibrary = openLibrary,
+        allowance = md.vox.android.capturedomain.FreeAllowance.THREE_NOTES,
         nowEpochMillis = 1_793_620_800_000L, // 2026-11-02 12:00 UTC, so trial dates stay deterministic
     )
 }

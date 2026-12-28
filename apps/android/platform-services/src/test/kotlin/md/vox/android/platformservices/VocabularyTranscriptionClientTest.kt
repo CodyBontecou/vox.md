@@ -29,6 +29,7 @@ class VocabularyTranscriptionClientTest {
         pendingStore = pending,
         vocabulary = { vocabulary },
         cleanup = { _, text -> cleanupInputs += text; cleanup(text) },
+        usage = MutableStateFlow(TranscriptionUsageState(0)),
         scope = CoroutineScope(Dispatchers.Unconfined),
     )
 

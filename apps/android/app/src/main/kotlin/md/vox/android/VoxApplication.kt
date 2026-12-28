@@ -2,16 +2,11 @@ package md.vox.android
 
 import android.app.Application
 import androidx.work.Configuration
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import md.vox.android.capturedomain.CaptureRepository
 import md.vox.android.corebridge.productionCoreBridge
 import md.vox.android.data.AndroidCaptureRepository
-import md.vox.android.platformservices.FreeNotesRegistry
 import md.vox.android.platformservices.installLocalLiveSpeechProvider
 import md.vox.android.platformservices.SpeechModelManager
-import md.vox.android.platformservices.UnlimitedAccessRegistry
 
 class VoxApplication : Application(), Configuration.Provider {
     val compositionRoot: AppCompositionRoot by lazy { AppCompositionRoot.create(this) }
@@ -55,9 +50,8 @@ class AppCompositionRoot private constructor(
                 coreBridge,
                 prepareURLDelivery = { id, text, date, settings -> URLDeliveryOutbox(app).prepare(id, text, date, settings) },
                 captureEnqueued = { id -> URLDeliveryOutbox(app).admit(id); URLDeliveryWorker.schedule(app) },
-                hasUnlimitedAccess = UnlimitedAccessRegistry::hasUnlimitedAccess,
-                isAccessEnded = { billingManager.state.value.hasAccessEnded },
-                freeNotesUsedChanged = FreeNotesRegistry::update,
+                hasUnlimitedAccess = { billingManager.state.value.hasUnlimitedAccess },
+                isAccessEnded = { billingManager.state.value.hasSubscriptionAccessEnded },
                 canDiscardAuxiliaryDelivery = { URLDeliveryOutbox(app).canDiscardLocalCapture(it) },
                 previouslyProcessedRecording = { id, text, preset ->
                     md.vox.android.platformservices.reusableRecordingProcessing(
@@ -67,7 +61,6 @@ class AppCompositionRoot private constructor(
                 processCaptureText = md.vox.android.platformservices.LocalIntelligenceProcessor.get(app)::process,
                 generateImageAltText = LocalImageAltTextGenerator.get()::describe,
             )
-            CoroutineScope(Dispatchers.IO).launch { runCatching { repository.publishFreeNotesUsed() } }
             return AppCompositionRoot(repository, billingManager, md.vox.android.data.SafLiveNoteFileStore(app))
         }
     }

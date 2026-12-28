@@ -298,6 +298,7 @@ import md.vox.android.platformservices.RecordingTranscriptionClient
 import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.RecordingTranscriptionState
 import md.vox.android.platformservices.SpeechModelSelectionMode
+import md.vox.android.platformservices.TranscriptionUsageState
 import md.vox.android.platformservices.shouldDeleteRecordingAudio
 import md.vox.android.platformservices.shouldProcessRecordingAutomatically
 import java.text.DateFormat

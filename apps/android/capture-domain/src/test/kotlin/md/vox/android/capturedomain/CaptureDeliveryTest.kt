@@ -76,10 +76,9 @@ class CaptureDeliveryTest {
         assertThrows(IllegalArgumentException::class.java) { ObservationAttempt(requestID, 1023) }
     }
 
-    @Test fun everyCaptureUsesAFreeNoteUntilThereIsPaidAccess() {
-        assertTrue(CaptureMeteringPolicy.chargesFreeCaptureAllowance(hasUnlimitedAccess = false, isAccessEnded = false))
-        assertFalse(CaptureMeteringPolicy.chargesFreeCaptureAllowance(hasUnlimitedAccess = true, isAccessEnded = false))
-        // Saved while paid, delivered after the plan ended.
-        assertFalse(CaptureMeteringPolicy.chargesFreeCaptureAllowance(hasUnlimitedAccess = false, isAccessEnded = true))
+    @Test fun recordingDeliveryNeverConsumesTheTextCaptureAllowance() {
+        assertTrue(CaptureMeteringPolicy.chargesFreeCaptureAllowance(originRecordingID = null, hasUnlimitedAccess = false))
+        assertFalse(CaptureMeteringPolicy.chargesFreeCaptureAllowance(originRecordingID = requestID, hasUnlimitedAccess = false))
+        assertFalse(CaptureMeteringPolicy.chargesFreeCaptureAllowance(originRecordingID = null, hasUnlimitedAccess = true))
     }
 }
