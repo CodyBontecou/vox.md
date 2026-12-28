@@ -74,6 +74,8 @@ if (step === "seed") {
 
 /** Capture packages in the app's durable queue (debug builds only: run-as). */
 function queuedCaptures() {
+  // The app creates the queue with its first capture, so a new install has none.
+  if (!adb(["shell", "run-as", PACKAGE, "ls", "no_backup"]).split(/\s+/).includes("vox-captures")) return [];
   return adb(["shell", "run-as", PACKAGE, "ls", "no_backup/vox-captures"]).split("\n").map((l) => l.trim()).filter(Boolean);
 }
 

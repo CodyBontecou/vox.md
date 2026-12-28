@@ -73,9 +73,18 @@ steps:
         STEP: verify
         TEXT: "{{var:NOTE_TEXT}}"
         TIMEOUT_MS: "90000"
-  - echo: Note is in the vault; tap Done to show the header tools; expect the
-      Activity button
-  - tap: { text: Done }
+  # On a new install this can be the first saved note, which opens the plans once, 1.2 s after the
+  # keyboard is closed. The waits outlast that delay on both sides of Done.
+  - echo: Note is in the vault; close the keyboard and the one-time plans offer if they
+      are up; expect the Activity button in the header tools
+  - wait: 2500
+  - when: { visible: { text: Done } }
+    steps:
+      - tap: { text: Done }
+      - wait: 2500
+  - when: { visible: { id: paywall.freeNotesSaved } }
+    steps:
+      - tap: { text: Back }
   - await: { visible: { id: capture-activity } }
   - echo: Open Activity; expect no capture still Saving (the interrupted one shows
       as saved)
