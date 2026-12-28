@@ -182,6 +182,8 @@ final class HardPaywallStoreKitTests: XCTestCase {
         await store.restorePurchases()
         XCTAssertEqual(store.restoreOutcome, .restored, store.errorMessage ?? "")
         XCTAssertTrue(tracker.hasUnlocked)
+        // The paywall's unlocked status card keys off this after a restore.
+        XCTAssertTrue(tracker.showsUnlockedStatus)
     }
 
     func testTrialPurchaseAndRefundThroughStoreManager() async throws {
