@@ -501,4 +501,30 @@ final class RouteDraftTests: XCTestCase {
         )
         XCTAssertEqual(r.delivery.notePath, RouteDraftDelivery(route: current).notePath)
     }
+
+    func testAudioPlayerPlacementWordsDontMoveEntries() throws {
+        let current = try existingRoute()
+        for words in ["Embed the audio player at the top", "keep the audio at the bottom of the note", "put the player at the top and keep the audio"] {
+            let r = RouteDraftIntent.refine(
+                description: words,
+                delivery: RouteDraftDelivery(name: "X", placementKind: .prepend),
+                processing: RouteDraftProcessing(),
+                current: current
+            )
+            XCTAssertEqual(r.delivery.placementKind, RouteDraftDelivery(route: current).placementKind, words)
+            XCTAssertEqual(r.delivery.headingTitle, RouteDraftDelivery(route: current).headingTitle, words)
+        }
+        let plain = try build(RouteDraftDelivery(name: "P"), RouteDraftProcessing()).route
+        let kept = RouteDraftIntent.refine(
+            description: "Embed the audio player at the top",
+            delivery: RouteDraftDelivery(name: "P"), processing: RouteDraftProcessing(), current: plain
+        )
+        XCTAssertEqual(kept.delivery.placementKind, .append)
+        // New Route: the same words leave entries appended.
+        let fresh = refine("a log with the audio player at the top", RouteDraftDelivery(name: "A", placementKind: .prepend))
+        XCTAssertEqual(fresh.delivery.placementKind, .append)
+        // Mixed words still set placement.
+        let both = refine("newest at the top, and embed the audio at the bottom", RouteDraftDelivery(name: "A"))
+        XCTAssertEqual(both.delivery.placementKind, .prepend)
+    }
 }

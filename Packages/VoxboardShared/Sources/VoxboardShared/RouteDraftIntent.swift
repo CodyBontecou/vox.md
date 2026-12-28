@@ -196,6 +196,8 @@ public enum RouteDraftIntent {
             d.headingPosition = containsAny(text, ["top of the section", "top of that section", "newest first", "newest at the top", "at the top"]) ? .top : .bottom
             return
         }
+        // "Put the audio player at the top" is about the player, not where entries go.
+        let text = withoutAudioClauses(text)
         let top = containsAny(text, ["newest at the top", "newest first", "at the top", "top of the note", "to the top", "latest first", "prepend", "most recent first", "reverse chronological", "start of the note", "beginning of the note"])
         let bottom = containsAny(text, ["at the bottom", "end of the note", "append", "oldest first"])
         if top, !bottom {
@@ -204,6 +206,14 @@ public enum RouteDraftIntent {
             d.placementKind = .append
         }
         if !current, d.placementKind != .beneathHeading { d.headingTitle = "" }
+    }
+
+    /// The words minus every clause that talks about audio, a player or an embed.
+    private static func withoutAudioClauses(_ text: String) -> String {
+        let clauses = text.replacingOccurrences(of: " and ", with: ",")
+            .split(whereSeparator: { ",.;\n".contains($0) })
+        return clauses.filter { !containsAny(String($0), ["audio", "player", "embed", "recording"]) }
+            .joined(separator: ", ")
     }
 
     /// "under the heading Tasks", "beneath the Ideas heading", `under "Notes"`.
