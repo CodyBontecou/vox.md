@@ -59,9 +59,9 @@ abstract class AndroidToolsSecurityFloors : ComponentMetadataRule {
     }
 
     private fun minimumFor(group: String, name: String): String? = when {
-        group == "com.google.guava" && name == "guava" -> "33.7.2-jre"
-        group == "org.bouncycastle" && name.endsWith("-jdk18on") -> "1.85"
-        group == "org.bitbucket.b_c" && name == "jose4j" -> "0.9.6"
+        group == "com.google.guava" && name == "guava" -> "33.8.0-jre"
+        group == "org.bouncycastle" && name.endsWith("-jdk18on") -> "1.87"
+        group == "org.bitbucket.b_c" && name == "jose4j" -> "0.9.7"
         group == "org.jdom" && name == "jdom2" -> "2.0.6.1"
         else -> null
     }
@@ -93,8 +93,8 @@ allprojects {
         resolutionStrategy.eachDependency {
             val minimum = when {
                 requested.group == "io.netty" && requested.version.orEmpty().startsWith("4.1.") -> "4.1.137.Final"
-                requested.group == "com.google.guava" && requested.name == "guava" -> "33.7.2-jre"
-                requested.group == "org.bouncycastle" && requested.name.endsWith("-jdk18on") -> "1.85"
+                requested.group == "com.google.guava" && requested.name == "guava" -> "33.8.0-jre"
+                requested.group == "org.bouncycastle" && requested.name.endsWith("-jdk18on") -> "1.87"
                 else -> null
             }
             val current = requested.version
@@ -111,7 +111,7 @@ allprojects {
     // is already in a graph; it never adds one.
     val securityFloors = listOf(
         "com.squareup.okhttp3:okhttp:5.5.1",
-        "com.squareup.okio:okio:3.19.0",
+        "com.squareup.okio:okio:3.9.1",
         "com.google.guava:guava:33.8.0-jre",
     )
     val projectDependencies = dependencies
