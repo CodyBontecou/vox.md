@@ -9,14 +9,14 @@ dependencyLocking {
 }
 
 // The Kotlin Gradle plugin resolves BouncyCastle 1.80.x for its publishing validation tasks.
-// Keep the whole BouncyCastle family on 1.85 (the first release with the current
+// Keep the whole BouncyCastle family on 1.87 (the first release with the current
 // security fixes) so the artifacts stay aligned.
-val bouncyCastleVersion = "1.85"
+val bouncyCastleVersion = "1.87"
 configurations.matching { it.name == "kotlinBouncyCastleConfiguration" }.configureEach {
     resolutionStrategy.eachDependency {
         if (requested.group == "org.bouncycastle" && requested.name.endsWith("-jdk18on")) {
             useVersion(bouncyCastleVersion)
-            because("BouncyCastle 1.85 carries the current security fixes")
+            because("BouncyCastle 1.87 carries the current security fixes")
         }
     }
 }
