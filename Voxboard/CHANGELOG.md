@@ -31,10 +31,17 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 - On Android, you can now switch transcription models right from the voice keyboard.
 - On Android, Custom Vocabulary lets you teach Vox.md the right spelling of names and words that transcription gets wrong.
 - On Android, you can now choose the page size and image quality of document scans, and turn text recognition on or off.
+- Subscribers can now switch to Lifetime, or Family Lifetime on a Family plan, right from Settings on iPhone and Mac.
+- If you have Lifetime on iPhone, iPad or Mac and a subscription is still renewing, Vox.md now lets you know and helps you cancel it.
+- New installs on Android now start with 3 free notes, photos and files included, before you choose a plan.
 
 ### Changed
 - The "Destination Not Configured" banner is now easier to read at the largest text sizes.
 - On iPhone, Vox.md now double-checks that a Route you just imported is selected when the import screen closes.
+- If a watch recording keeps failing to transcribe, Vox.md now stops retrying and keeps the audio so you can try again or delete it.
+- Route tiles now show the emoji you picked for a Route instead of its first letter.
+- Settings on iPhone now shows the date your subscription ends when auto-renew is off.
+- After you restore your purchases on iPhone or iPad, the plans page now clearly shows that Vox.md is unlocked.
 
 ### Fixed
 - Switching Routes no longer risks losing words that haven't been saved yet: your note stays open and Vox.md lets you know.
@@ -42,6 +49,8 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 - Images with a square bracket in their caption are now recognized properly in your notes.
 - Vault setup now keeps showing your folder's details when its saved link is out of date but the folder still opens.
 - On iPhone, the Hide Keyboard button now stays in view while you scroll through your Routes.
+- Fixed a problem where the iPhone app could crash on every launch while transcribing an hours-long Apple Watch recording.
+- Route tiles on Apple Watch now show the emoji you picked instead of just the first letter.
 
 ## [3.0.8] - 2026-12-23
 

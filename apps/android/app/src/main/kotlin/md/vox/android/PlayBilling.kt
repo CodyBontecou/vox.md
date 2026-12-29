@@ -162,6 +162,8 @@ data class BillingUiState(
     /** Set once when a free-trial purchase succeeds so the UI can ask for notification permission. */
     val trialReminderPromptPending: Boolean = false,
     val hasSubscriptionAccessEnded: Boolean = false,
+    /** This install has, or once had, paid access. Recorded for good: it never gets free notes. */
+    val hasHadPaidAccess: Boolean = false,
     /** Weekly or Yearly product whose access ended, from signed evidence; null when unknown. */
     val endedSubscriptionProductID: String? = null,
     /**
@@ -177,6 +179,9 @@ data class BillingUiState(
     val lifetimeAutoCancelInFlight: Boolean = false,
 ) {
     val hasUnlimitedAccess: Boolean get() = entitlement == VoxEntitlement.UNLIMITED
+
+    /** Paid access is over (a lapsed subscription or a refunded Lifetime): the app is read-only. */
+    val hasAccessEnded: Boolean get() = !hasUnlimitedAccess && (hasSubscriptionAccessEnded || hasHadPaidAccess)
 
     /** Plans to offer; a hand-built state with only a Lifetime price still shows Lifetime. */
     val purchasablePlans: List<VoxPlanOption>
@@ -449,6 +454,8 @@ class PlayBillingManager private constructor(context: Context) {
         BillingUiState(
             entitlement = cachedEntitlement,
             hasSubscriptionAccessEnded = cachedLapse.hasEnded,
+            hasHadPaidAccess = planChangePreferences.getBoolean(KEY_HAD_PAID_ACCESS, false) ||
+                cachedEntitlement == VoxEntitlement.UNLIMITED || cachedLapse.hasEnded,
             endedSubscriptionProductID = cachedLapse.endedProductID,
             ownsLifetime = cachedEvidence?.takeIf { it.isOwned }?.productID == LIFETIME_PRODUCT_ID,
             activeSubscriptionProductID = cachedEvidence?.takeIf { it.isOwned }?.productID?.takeIf { it in SUBSCRIPTION_PRODUCT_IDS },
@@ -487,7 +494,7 @@ class PlayBillingManager private constructor(context: Context) {
         .build()
 
     init {
-        UnlimitedAccessRegistry.update(cachedEntitlement == VoxEntitlement.UNLIMITED)
+        publishAccess(cachedEntitlement, hadPaidAccess = state.value.hasHadPaidAccess)
     }
 
     fun start() {
@@ -842,11 +849,12 @@ class PlayBillingManager private constructor(context: Context) {
         val cachePersisted = decision.authoritativeOwned?.let { owned ->
             entitlementCache.write(owned, checkedAt, evidenceProductID)
         } ?: true
-        UnlimitedAccessRegistry.update(decision.entitlement == VoxEntitlement.UNLIMITED)
+        val hadPaidAccess = publishAccess(decision.entitlement, prior.hasHadPaidAccess)
         mutableState.update {
             it.copy(
                 connectionPhase = BillingConnectionPhase.READY,
                 entitlement = decision.entitlement,
+                hasHadPaidAccess = hadPaidAccess,
                 hasSubscriptionAccessEnded = lapse.hasEnded,
                 endedSubscriptionProductID = lapse.endedProductID,
                 ownsLifetime = ownership.ownsLifetime,
@@ -943,11 +951,12 @@ class PlayBillingManager private constructor(context: Context) {
                 val cachePersisted = decision.authoritativeOwned?.let { owned ->
                     entitlementCache.write(owned, checkedAt, evaluation.grantingProductID ?: PRODUCT_ID)
                 } ?: true
-                UnlimitedAccessRegistry.update(decision.entitlement == VoxEntitlement.UNLIMITED)
+                val hadPaidAccess = publishAccess(decision.entitlement, mutableState.value.hasHadPaidAccess)
                 mutableState.update {
                     it.copy(
                         connectionPhase = BillingConnectionPhase.READY,
                         entitlement = decision.entitlement,
+                        hasHadPaidAccess = hadPaidAccess,
                         hasSubscriptionAccessEnded = if (decision.authoritativeOwned == true) false else it.hasSubscriptionAccessEnded,
                         endedSubscriptionProductID = if (decision.authoritativeOwned == true) null else it.endedSubscriptionProductID,
                         ownsLifetime = it.ownsLifetime || ownership.ownsLifetime,
@@ -1072,6 +1081,17 @@ class PlayBillingManager private constructor(context: Context) {
         return true
     }
 
+    /** Shares the access with the capture services; paid access is remembered once it was seen. */
+    private fun publishAccess(entitlement: VoxEntitlement, hadPaidAccess: Boolean): Boolean {
+        val unlimited = entitlement == VoxEntitlement.UNLIMITED
+        val had = hadPaidAccess || unlimited
+        if (had && !planChangePreferences.getBoolean(KEY_HAD_PAID_ACCESS, false)) {
+            planChangePreferences.edit().putBoolean(KEY_HAD_PAID_ACCESS, true).apply()
+        }
+        UnlimitedAccessRegistry.update(unlimited, hasHadPaidAccess = had)
+        return had
+    }
+
     private fun persistScheduledPlan(productID: String?) {
         planChangePreferences.edit().apply {
             if (productID == null) remove(KEY_SCHEDULED_PRODUCT) else putString(KEY_SCHEDULED_PRODUCT, productID)
@@ -1103,6 +1123,7 @@ class PlayBillingManager private constructor(context: Context) {
         private const val DAY_MILLIS = 24L * 60L * 60L * 1000L
         private const val PLAN_CHANGE_PREFERENCES = "vox-play-plan-change-v1"
         private const val KEY_SCHEDULED_PRODUCT = "scheduled-product-id"
+        private const val KEY_HAD_PAID_ACCESS = "had-paid-access"
 
         @Volatile private var shared: PlayBillingManager? = null
 

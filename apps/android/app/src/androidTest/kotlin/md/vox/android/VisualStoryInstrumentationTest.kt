@@ -71,7 +71,7 @@ class VisualStoryInstrumentationTest {
             VisualStoryActivity.STORY_RECORDING_FAILED to "Local transcription failed",
             VisualStoryActivity.STORY_UPGRADE_PENDING to "Purchase Pending",
             VisualStoryActivity.STORY_UPGRADE_ACTIVE to "Unlimited is active",
-            VisualStoryActivity.STORY_UPGRADE_QUOTA_REACHED to "10 of 10 used",
+            VisualStoryActivity.STORY_UPGRADE_QUOTA_REACHED to "3 of 3 used",
             VisualStoryActivity.STORY_UPGRADE_OFFLINE to "Google Play is unavailable",
             VisualStoryActivity.STORY_RECORDING_QUOTA_REACHED to "free transcription limit has been reached",
             VisualStoryActivity.STORY_RECORDING_INTERRUPTED to "Recording interrupted",
@@ -180,7 +180,7 @@ class VisualStoryInstrumentationTest {
             }
         }
 
-        compose.onNodeWithText("10 of 10 used", useUnmergedTree = true)
+        compose.onNodeWithText("3 of 3 used", useUnmergedTree = true)
             .performScrollTo()
             .assertIsDisplayed()
         assertScrollableControlIsWiderThanTall("Restore Purchase")
