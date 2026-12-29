@@ -494,8 +494,11 @@ internal class CaptureViewModel private constructor(
         }
     }
 
-    fun savePreset(preset: CapturePreset, onSaved: () -> Unit = {}) {
-        if (mutableState.value.isSavingConfiguration) return
+    fun savePreset(preset: CapturePreset, onFailed: () -> Unit = {}, onSaved: () -> Unit = {}) {
+        if (mutableState.value.isSavingConfiguration) {
+            onFailed()
+            return
+        }
         viewModelScope.launch {
             mutableState.update { it.copy(isSavingConfiguration = true, notice = null) }
             runCatching { repository.saveCapturePreset(preset) }
@@ -507,6 +510,7 @@ internal class CaptureViewModel private constructor(
                 }
                 .onFailure {
                     mutableState.update { it.copy(isSavingConfiguration = false, notice = voxNotice("Check the preset name, folder, filename, and metadata fields.")) }
+                    onFailed()
                 }
         }
     }

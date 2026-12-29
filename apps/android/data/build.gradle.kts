@@ -9,6 +9,8 @@ android {
     defaultConfig {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    // Cases the unit and instrumentation tests both run.
+    listOf("test", "androidTest").forEach { sourceSets.getByName(it).kotlin.directories.add("src/sharedTest/kotlin") }
     sourceSets.getByName("androidTest").assets.srcDirs("$projectDir/schemas", rootProject.projectDir.parentFile.parentFile.resolve("Packages/contracts/fixtures"))
 }
 

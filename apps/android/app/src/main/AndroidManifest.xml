@@ -91,6 +91,16 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="voxboard" />
             </intent-filter>
+            <!-- Shared Route links, https://vox.isolated.tech/r#<payload>. autoVerify needs
+                 https://vox.isolated.tech/.well-known/assetlinks.json to list this app. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="vox.isolated.tech" />
+                <data android:path="/r" />
+                <data android:pathPrefix="/r/" />
+            </intent-filter>
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
