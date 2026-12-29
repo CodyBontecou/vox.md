@@ -979,6 +979,8 @@ struct QuickCaptureView: View {
                     dismiss: { viewModel.liveNote?.dismissProblem() }
                 )
                 .padding(.top, Geist.Spacing.two)
+                // Keep the card clear of the thumb rail (#679), on either side.
+                .padding(routeSideRailContentInsets)
             }
         }
     }
