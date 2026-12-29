@@ -113,6 +113,8 @@ class DebugE2ESeedActivity : Activity() {
         if (scenario == ROUTE_LINKS) {
             runBlocking { seedRouteLinks() }
             OnboardingPreferences.markCompleted(this)
+            // On a new install the one-time plans offer would cover Capture after the first saved note.
+            FreeNotesOfferPreferences.markShown(this)
             VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
             // The test taps this once setup is done. Capture itself looks the same as after an
             // earlier run, so waiting for Capture could pass before the seed has finished.
@@ -150,7 +152,7 @@ class DebugE2ESeedActivity : Activity() {
     }
 
     /**
-     * Earlier sample captures stop counting toward the free limit of 10, as if made on Unlimited.
+     * Earlier sample captures stop counting toward the free limit, as if made on Unlimited.
      * Tests share one install, and past the limit a capture is kept but its note is not written.
      */
     private fun resetFreeCaptures() {
