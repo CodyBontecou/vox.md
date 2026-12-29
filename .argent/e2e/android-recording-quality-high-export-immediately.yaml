@@ -1,0 +1,92 @@
+# Stopping a short High recording and sending it at once delivers a complete kept file (#584):
+# the capture is exported as soon as the recording stops, so the export must wait until the
+# encoder has finalized the .m4a (KeptAudioRecorder.awaitFinalized) instead of reading it half
+# written or falling back to the WAV.
+#
+# Contract:
+#  - Setup: as android-recording-quality-high-kept-audio (Recording Quality = High).
+#  - Record about 3 s with "Send on stop" and stop; the delivered note embeds a .m4a.
+# That the file is complete and playable cannot be read from the UI; the delivered file was pulled
+# and inspected by hand (see the PR summary).
+#
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI; an emulator
+#   microphone (silence is fine: the seed adds a faint sample). Setup uses the debug-only link
+#   md.vox.android://debug-e2e-seed?scenario=voice-quality&quality=high (DebugE2ESeedActivity);
+#   it finishes onboarding, uses a folder inside the app's container and empties it each run.
+#   The test grants the microphone and notification permissions itself (settings-permissions).
+# Side effects: the app's debug container gets one sample note and one recording.
+# Keyboard: Capture opens with the keyboard up, which covers New and can push the note path off the
+#   screen, so each wait only needs New to exist. On an emulator Gboard can show its own "Try out your
+#   stylus" sheet instead. when:/await: ignore the keyboard's window, but Capture always shows either
+#   Hide keyboard or Settings; when neither is there, the sheet is up and its Cancel button closes it.
+version: 2
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: Grant the microphone and notification permissions up front so no system dialog covers the app
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: md.vox.android
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: notifications
+      bundleId: md.vox.android
+  - echo: "Setup, not navigation: debug-only seed link (Android launch: cannot pass intent extras)"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=voice-quality&quality=high
+  - echo: Wait for Capture, close the stylus sheet if it is up, then hide the keyboard
+  - await: { exists: { id: live-note-new }, timeout: 90000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
+  - await: { text: { in: { id: live-note-path }, contains: "/ Inbox /" }, timeout: 30000 }
+  - echo: The composer reopens the last live note; start a blank Inbox note with New
+  - tap: { id: live-note-new }
+  - echo: The blank note takes the keyboard again; hide it
+  - await: { exists: { id: live-note-new }, timeout: 15000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 30000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-speak }
+  - echo: Deliver the capture with its audio when the recording stops (the audio only travels with a sent capture)
+  - tap: { text: Send on stop }
+  - await: { visible: { id: capture-recording-pause-toggle }, timeout: 20000 }
+  - wait: 3000
+  - tap: { id: capture-recording-stop }
+  - echo: Stopped with Send on stop; the capture is delivered with its audio. Open Files and the delivered note
+  - echo: Transcription of a fresh install loads the model first; the delivery follows it
+  - wait: 90000
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-files }
+  - tap: { text: Refresh }
+  - await: { visible: { text: ".md / today" }, timeout: 60000 }
+  - echo: Open the delivered note; expect its audio embed to be the kept .m4a file
+  - tap: { text: ".md / today" }
+  - await: { text: { in: { id: capture-editor }, contains: ".m4a" }, timeout: 30000 }

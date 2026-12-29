@@ -39,6 +39,30 @@ class SafVaultCommitExecutorInstrumentationTest {
     @Test fun unavailableReadbackRetainsExactPlanAndReconcilesWhenProviderRecovers() = runCampaign(Fault.READBACK_FAILURE)
     @Test fun clearedNonCommitProofCanRematerializeAndCommitAfterReopen() = runCampaign(Fault.CLEARED_RETRY)
 
+    /** A High or Lossless recording is declared "audio/wav"; the real provider must still keep its file name. */
+    @Test fun keptAudioKeepsItsFileNameOnTheRealProvider() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val vaultRoot = File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "vox-e2e-vault")
+        instrumentation.uiAutomation.adoptShellPermissionIdentity()
+        try {
+            vaultRoot.deleteRecursively()
+            check(vaultRoot.mkdirs()) { "vaultRootCreateFailed" }
+        } finally {
+            instrumentation.uiAutomation.dropShellPermissionIdentity()
+        }
+        val tree = grantTreeThroughSystemPicker(
+            instrumentation,
+            android.net.Uri.parse("content://com.android.externalstorage.documents/tree/" + android.net.Uri.encode("primary:Download/vox-e2e-vault")),
+        )
+        val gateway = AndroidSafDocumentsGateway(context)
+        val folder = gateway.resolveFolder(VaultDestination("33333333-3333-4333-8333-333333333333", tree.toString()), emptyList(), createMissing = false)!!
+        val names = listOf("Recording-1.wav", "Recording-1.m4a", "Recording-1.flac")
+        val marker = DurableMarkerToken(requestID, "0".repeat(64), 1_700_000_000_000)
+        for (name in names) assertTrue(gateway.createDocument(marker, folder, name, "audio/wav") is SafResult.Success)
+        assertEquals(names.toSet(), gateway.listChildDisplayNames(folder)?.toSet())
+    }
+
     private enum class Fault { NONE, REVOKED_BEFORE, REVOKED_AFTER_WRITE, AFTER_WRITE, AFTER_CREATE, PARTIAL_WRITE, READBACK_FAILURE, CLEARED_RETRY }
     private class InterruptedDelivery : Error("syntheticDeliveryBoundary")
 
