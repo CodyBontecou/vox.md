@@ -1,6 +1,7 @@
 package md.vox.android
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.Intent
 import android.database.sqlite.SQLiteDatabase
 import android.graphics.Color
@@ -8,15 +9,21 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.provider.DocumentsContract
+import android.view.Gravity
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.TextView
 import java.io.File
 import java.util.UUID
+import kotlin.concurrent.thread
 import kotlinx.coroutines.runBlocking
 import md.vox.android.capturedomain.CaptureAudioSaveMode
 import md.vox.android.capturedomain.CapturePreset
 import md.vox.android.capturedomain.CaptureRepository
 import md.vox.android.capturedomain.FreeAllowance
 import md.vox.android.capturedomain.FreeAllowanceState
+import md.vox.android.capturedomain.LiveNoteSession
 import md.vox.android.capturedomain.RecordingQuality
 import md.vox.android.platformservices.AudioRecordSource
 import md.vox.android.platformservices.KeptAudioRecorder
@@ -138,7 +145,44 @@ class DebugE2ESeedActivity : Activity() {
             OnboardingPreferences.markCompleted(this)
             VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
         }
+        if (scenario == ROUTE_LINKS) {
+            // Off the main thread: on a busy emulator the seed can take over 5 s, and Android then
+            // puts "Vox.md isn't responding" over the test.
+            thread {
+                runBlocking { seedRouteLinks() }
+                OnboardingPreferences.markCompleted(this)
+                // On a new install the one-time plans offer would cover Capture after the first saved note.
+                FreeNotesOfferPreferences.markShown(this)
+                VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
+                runOnUiThread { showRouteLinksReady() }
+            }
+            return
+        }
+        if (scenario == FRESH_INSTALL) {
+            // Android deletes the app's data and grants, then stops it. Launch the app afterwards.
+            getSystemService(ActivityManager::class.java).clearApplicationUserData()
+            return
+        }
         openApp()
+    }
+
+    /**
+     * The test taps this once setup is done. Capture itself looks the same as after an earlier run,
+     * so waiting for Capture could pass before the seed has finished.
+     */
+    private fun showRouteLinksReady() {
+        setContentView(
+            FrameLayout(this).apply {
+                setBackgroundColor(Color.WHITE)
+                addView(
+                    Button(this@DebugE2ESeedActivity).apply {
+                        text = ROUTE_LINKS_READY
+                        setOnClickListener { openApp() }
+                    },
+                    FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER),
+                )
+            },
+        )
     }
 
     private fun openApp() {
@@ -239,6 +283,19 @@ class DebugE2ESeedActivity : Activity() {
         setPadding(48, 240, 48, 48)
         text = value
         setContentView(this)
+    }
+
+    /**
+     * Earlier sample captures stop counting toward the free limit, as if made on Unlimited.
+     * Tests share one install, and past the limit a capture is kept but its note is not written.
+     */
+    private fun resetFreeCaptures() {
+        val file = getDatabasePath("capture-index-v1.db")
+        if (!file.exists()) return
+        SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.ENABLE_WRITE_AHEAD_LOGGING).use { database ->
+            database.execSQL("UPDATE capture_tombstone SET quotaUnits = 0")
+            database.execSQL("UPDATE quota_reservation SET quotaUnits = 0")
+        }
     }
 
     /**
@@ -397,6 +454,26 @@ encoding=pcm16le
     }
 
     /**
+     * `route-links`: an empty draft on Inbox, an empty "Team Notes" folder inside the notes folder,
+     * all free captures left, and a Route named "Long Instruction" whose custom instruction (2,001 characters) is one over
+     * what a Route link can hold. Every other Route but the undeletable default one is removed.
+     */
+    private suspend fun seedRouteLinks() {
+        val repository: CaptureRepository = (application as VoxApplication).compositionRoot.captureRepository
+        File(seedVault(repository), "$VAULT/Team Notes").mkdirs()
+        val previous = repository.capturePresets().presets
+        val inbox = StarterRoute.INBOX.preset("Inbox")
+        repository.saveCapturePreset(inbox)
+        repository.saveCapturePreset(StarterRoute.INBOX.preset("Long Instruction").copy(customProcessingInstruction = "a".repeat(2_001)))
+        repository.selectCapturePreset(inbox.id)
+        previous.forEach { route -> runCatching { repository.deleteCapturePreset(route.id) } }
+        repository.currentDraft().attachments.forEach { repository.removeDraftAttachment(it.id) }
+        repository.saveLiveNoteSession(LiveNoteSession())
+        repository.saveDraft("", null)
+        resetFreeCaptures()
+    }
+
+    /**
      * `keyboard-routes`: Inbox (active) and Meeting Notes are pinned, Journal is enabled but not
      * pinned, and the keyboard is back on "Type here". Every other Route is removed, except the
      * undeletable default one, which is disabled.
@@ -456,6 +533,10 @@ encoding=pcm16le
         /** Forgets the scanner choices, as on a fresh install. Relaunch the app: it caches them. */
         const val SCANNER_SETTINGS_UNSET = "scanner-settings-unset"
 
+        /** Clears the app's data, as on a fresh install. */
+        const val FRESH_INSTALL = "fresh-install"
+        const val ROUTE_LINKS = "route-links"
+        const val ROUTE_LINKS_READY = "Route links sample ready"
         const val KEYBOARD_ROUTES = "keyboard-routes"
         const val FREE_NOTES = "free-notes"
         const val SAMPLE_FILE = "Sample agenda.txt"
