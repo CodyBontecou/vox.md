@@ -1917,7 +1917,7 @@ impl MaterializationSession {
         if eof {
             stream.eof = true;
             if stream.length != stream.expected_length
-                || format!("{:x}", stream.hasher.clone().finalize()) != stream.expected_sha256
+                || hex_lower(&stream.hasher.clone().finalize()) != stream.expected_sha256
             {
                 return self.fail(CoreError::InvalidObservationStream);
             }
@@ -3246,7 +3246,16 @@ fn derived_uuid(domain: &str, preimage: &Value) -> Result<Uuid, CoreError> {
 }
 
 pub fn sha256_hex(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
+    hex_lower(&Sha256::digest(bytes))
+}
+
+fn hex_lower(bytes: &[u8]) -> String {
+    use std::fmt::Write as _;
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for b in bytes {
+        let _ = write!(out, "{b:02x}");
+    }
+    out
 }
 
 pub fn canonical_bytes<T: Serialize>(value: &T) -> Result<Vec<u8>, CoreError> {
