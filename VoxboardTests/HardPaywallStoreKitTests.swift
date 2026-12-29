@@ -35,11 +35,20 @@ final class HardPaywallStoreKitTests: XCTestCase {
     /// that fetch after many in one process ("AppTransaction throttled for error:
     /// unknown", thrown as `unknown`). The throttle is time-based, so wait it out
     /// instead of failing setup; the verification itself is unchanged.
+    ///
+    /// The result is fetched once per test process and reused: the Xcode
+    /// environment check below never changes between tests, and every extra fetch
+    /// (each test, plus each of its retries) keeps the throttle engaged.
+    private static var cachedAppTransaction: VerificationResult<AppTransaction>?
+
     private func appTransactionRetryingThrottle() async throws -> VerificationResult<AppTransaction> {
+        if let cached = Self.cachedAppTransaction { return cached }
         var attempt = 0
         while true {
             do {
-                return try await AppTransaction.shared
+                let result = try await AppTransaction.shared
+                Self.cachedAppTransaction = result
+                return result
             } catch {
                 attempt += 1
                 guard attempt < 6 else { throw error }
