@@ -291,6 +291,8 @@ import md.vox.android.ui.VoxColors
 import md.vox.android.ui.VoxTheme
 import md.vox.android.platformservices.AudioCaptureClient
 import md.vox.android.platformservices.CurrentLocationResolver
+import md.vox.android.platformservices.KeptAudioFiles
+import md.vox.android.platformservices.KeptAudioRecorder
 import md.vox.android.platformservices.CurrentLocationResult
 import md.vox.android.platformservices.LocalTextRecognition
 import md.vox.android.platformservices.LiveSpeechPhase
@@ -1212,7 +1214,7 @@ internal fun CaptureScreen(
                 capturedURL,
                 originRecordingID = sessionID,
                 audioContentUri = audioUri,
-                audioDisplayName = "Recording-${sessionID.take(8)}.wav",
+                audioDisplayName = recordingAudioDisplayName(sessionID, audioUri),
                 frozenPreset = preset,
             )
         }
@@ -2949,6 +2951,24 @@ internal fun formatRecordingElapsed(milliseconds: Long): String {
     return "%d:%02d".format(seconds / 60, seconds % 60)
 }
 
+/** The name of the audio [exportRecordingForCapture] returned: .m4a or .flac for a kept file, else .wav. */
+internal fun recordingAudioDisplayName(sessionID: String, exportedUri: String?): String {
+    val extension = exportedUri?.substringAfterLast('.', "")?.takeIf { it == "m4a" || it == "flac" } ?: "wav"
+    return "Recording-${sessionID.take(8)}.$extension"
+}
+
+/** The largest audio a note delivery accepts (the capture repository and the transcript exporter share this limit). */
+internal const val MAX_DELIVERED_AUDIO_BYTES = 100L * 1024 * 1024
+
+/**
+ * The finished High or Lossless file of a recording, else null: use the 16 kHz WAV. Lets the encoder finish
+ * writing the container first. A paused recording is still being kept, so it is left alone.
+ */
+internal fun finishedKeptAudio(context: Context, sessionID: String): File? {
+    if (RecordingStatusRegistry.status.value.let { it.sessionID == sessionID && it.isActive }) return null
+    return if (KeptAudioRecorder.awaitFinalized(sessionID)) KeptAudioFiles.find(context, sessionID) else null
+}
+
 internal suspend fun exportRecordingForCapture(
     context: Context,
     client: AudioCaptureClient,
@@ -2958,7 +2978,14 @@ internal suspend fun exportRecordingForCapture(
         return@withContext null
     }
     runCatching {
-        val file = createCaptureImportFile(context, "$sessionID-recording.wav") { output ->
+        // A High or Lossless recording keeps its 48 kHz file; the 16 kHz WAV is the fallback, also when
+        // the kept file is too large to deliver (Lossless reaches the limit long before the WAV does).
+        val kept = finishedKeptAudio(context, sessionID)?.takeIf { it.length() <= MAX_DELIVERED_AUDIO_BYTES }
+        val file = if (kept != null) {
+            createCaptureImportFile(context, "$sessionID-recording.${kept.extension}") { output ->
+                kept.inputStream().use { it.copyTo(output) }
+            }
+        } else createCaptureImportFile(context, "$sessionID-recording.wav") { output ->
             check(client.exportWav(sessionID, output)) { "recordingExportFailed" }
         }
         captureImportUri(context, file).toString()
@@ -2976,7 +3003,7 @@ internal suspend fun configuredTranscriptAudioSource(
     val contentUri = exportRecordingForCapture(context, client, sessionID) ?: return null
     return ConfiguredTranscriptAudioSource(
         contentUri = contentUri,
-        displayName = "Recording-${sessionID.take(8)}.wav",
+        displayName = recordingAudioDisplayName(sessionID, contentUri),
         saveMode = resolvedPreset.audioSaveMode,
         attachmentsFolder = resolvedPreset.attachmentsFolder,
         audioFilenameTemplate = resolvedPreset.audioFilenameTemplate,

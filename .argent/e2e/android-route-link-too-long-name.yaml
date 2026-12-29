@@ -1,0 +1,38 @@
+# Issue #583: a Route link whose Route Android can't store is explained instead of offered.
+#
+# Contract:
+#  - A link whose Route name has 66 characters (Android stores 64) shows "Route Link Can't Be Opened"
+#    with the reason, and no import sheet, neither with the dialog nor after OK.
+#
+# Prerequisites: a debug build of md.vox.android, freshly installed or not; English UI. The debug-only
+#   link md.vox.android://debug-e2e-seed?scenario=route-links (DebugE2ESeedActivity) finishes
+#   onboarding, closes any open note and leaves the Routes Default, Inbox and "Long Instruction", so
+#   Routes imported by earlier runs are gone.
+# Side effects: replaces the debug app's Routes, draft and notes with sample data. Adds no Route.
+# Selectors: ids or fixed text. No coordinate taps.
+version: 3
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: Setup, not navigation; expect the button that says the sample data is ready
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=route-links
+  - await: { visible: { text: Route links sample ready }, timeout: 45000 }
+  - tap: { text: Route links sample ready }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 45000 }
+  - await: { idle: true, timeout: 15000 }
+  - echo: Open the link; expect the reason, not an import sheet
+  - tool: open-url
+    args:
+      url: voxboard://route-import?d=eyJkZXN0aW5hdGlvbiI6eyJhdHRhY2htZW50c0ZvbGRlck5hbWUiOiJhdHRhY2htZW50cyIsImVudHJ5UHJlZml4IjoiIiwiZW50cnlTdWZmaXgiOiIiLCJub3RlVGFyZ2V0Ijp7ImtpbmQiOiJuZXdOb3RlIiwicGF0aFRlbXBsYXRlIjoiSW5ib3gve3RpdGxlfS5tZCJ9LCJwbGFjZW1lbnQiOnsia2luZCI6ImFwcGVuZCJ9LCJyZXRyeVByb3RlY3Rpb25FbmFibGVkIjpmYWxzZX0sImZvbGRlckhpbnQiOiJSb3V0ZSBJbXBvcnQgUUEiLCJvcmlnaW5JRCI6ImV4YW1wbGUtY2F0Y2gtYWxsIiwicm91dGUiOnsiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJhdWRpb0VtYmVkUGxhY2VtZW50IjoiYm90dG9tIiwiYXVkaW9GaWxlbmFtZVRlbXBsYXRlIjoiIiwiYXVkaW9TYXZlTW9kZSI6Im9mZiIsImNhcHR1cmVQcm9jZXNzaW5nRW5hYmxlZCI6ZmFsc2UsImNhcHR1cmVQcm9jZXNzaW5nU2NvcGUiOiJib3RoIiwiY2FwdHVyZVByb21wdCI6IiIsImN1c3RvbVBvc3RQcm9jZXNzaW5nSW5zdHJ1Y3Rpb24iOiIiLCJlbWJlZEF1ZGlvSW5NYXJrZG93biI6ZmFsc2UsImVtb2ppIjoi8J-TpSIsImdlbmVyYXRlSW1hZ2VBbHRUZXh0IjpmYWxzZSwiaW5jbHVkZVRyYW5zY3JpcHRJbkJvZHkiOnRydWUsIm1ldGFkYXRhU2NvcGUiOiJkb2N1bWVudCIsIm5hbWUiOiJXZWVrbHkgcGxhbm5pbmcgYW5kIHJldmlldyBub3RlcyBmb3IgdGhlIHdob2xlIHByb2R1Y3QgZGVzaWduIHRlYW0iLCJwb3N0UHJvY2Vzc2luZ01vZGUiOiJjbGVhbiIsInNwZWFrZXJEaWFyaXphdGlvbkVuYWJsZWQiOmZhbHNlLCJzdGF0aWNGcm9udG1hdHRlciI6eyJ0eXBlIjoiaW5ib3gifSwic3ltYm9sTmFtZSI6InRyYXkiLCJ0cmFuc2NyaXB0UHJvcGVydHlOYW1lIjoiIiwidHJhbnNjcmlwdGlvbkVuYWJsZWQiOnRydWUsInlhbWxQcm9wZXJ0aWVzIjpbXX0sInNjaGVtYVZlcnNpb24iOjF9
+  - await: { visible: { text: "Route Link Can't Be Opened" }, timeout: 15000 }
+  - assert: { visible: { text: "Its name, properties, note path or prompt is too long" } }
+  - assert: { hidden: { text: Shared Route } }
+  - assert: { hidden: { text: Add Route } }
+  - tap: { text: { equals: OK } }
+  - await: { hidden: { text: "Route Link Can't Be Opened" }, timeout: 10000 }
+  - await: { idle: true }
+  - assert: { hidden: { text: Shared Route } }
+  - assert: { visible: { id: live-note-path } }
