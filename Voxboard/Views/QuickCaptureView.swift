@@ -454,15 +454,33 @@ struct QuickCaptureView: View {
     /// Keeps text clear of the rail: its column plus padding, minus the
     /// editor's own 20pt gutter.
     private var routeSideRailGutter: UIEdgeInsets {
-        let railWidth: CGFloat
-        if usesThumbLayout {
-            railWidth = CaptureThumbRail.width
-        } else {
-            guard showsRouteSideRail, enabledFlows.count > 1 else { return .zero }
-            railWidth = CaptureRouteSideRail.hitTargetSide
-        }
+        guard let railWidth = routeSideRailWidth else { return .zero }
+        return Self.sideRailGutter(railWidth: railWidth, placement: railPlacement)
+    }
+
+    /// The width of the rail that overlays must stay clear of, if there is one.
+    private var routeSideRailWidth: CGFloat? {
+        if usesThumbLayout { return CaptureThumbRail.width }
+        guard showsRouteSideRail, enabledFlows.count > 1 else { return nil }
+        return CaptureRouteSideRail.hitTargetSide
+    }
+
+    /// Insets for the live-note banner so its card ends before the rail (#679).
+    /// `liveNoteBannerSection` applies exactly this, and the tests call it.
+    static func liveNoteBannerInsets(
+        railWidth: CGFloat?, placement: CaptureRouteRailPlacement, isRTL: Bool
+    ) -> EdgeInsets {
+        guard let railWidth else { return EdgeInsets() }
+        return sideRailContentInsets(
+            gutter: sideRailGutter(railWidth: railWidth, placement: placement), isRTL: isRTL
+        )
+    }
+
+    /// The rail's column plus padding, minus the editor's own 20pt gutter, on
+    /// the physical edge the rail sits on.
+    static func sideRailGutter(railWidth: CGFloat, placement: CaptureRouteRailPlacement) -> UIEdgeInsets {
         let extra = railWidth + 2 * Geist.Spacing.one - 16
-        switch railPlacement {
+        switch placement {
         case .left: return UIEdgeInsets(top: 0, left: extra, bottom: 0, right: 0)
         case .right: return UIEdgeInsets(top: 0, left: 0, bottom: 0, right: extra)
         case .off: return .zero
@@ -470,11 +488,14 @@ struct QuickCaptureView: View {
     }
 
     /// The rail gutter as SwiftUI insets for overlays drawn over the editor
-    /// (the empty-note quote). The gutter is a physical edge, so map it.
+    /// (the empty-note quote, the live-note banner). The gutter is a physical
+    /// edge, so map it.
     private var routeSideRailContentInsets: EdgeInsets {
-        let gutter = routeSideRailGutter
-        let isRTL = layoutDirection == .rightToLeft
-        return EdgeInsets(
+        Self.sideRailContentInsets(gutter: routeSideRailGutter, isRTL: layoutDirection == .rightToLeft)
+    }
+
+    static func sideRailContentInsets(gutter: UIEdgeInsets, isRTL: Bool) -> EdgeInsets {
+        EdgeInsets(
             top: 0,
             leading: isRTL ? gutter.right : gutter.left,
             bottom: 0,
@@ -979,6 +1000,12 @@ struct QuickCaptureView: View {
                     dismiss: { viewModel.liveNote?.dismissProblem() }
                 )
                 .padding(.top, Geist.Spacing.two)
+                // Keep the card clear of the rail (#679), on either side.
+                .padding(Self.liveNoteBannerInsets(
+                    railWidth: routeSideRailWidth,
+                    placement: railPlacement,
+                    isRTL: layoutDirection == .rightToLeft
+                ))
             }
         }
     }

@@ -1,0 +1,116 @@
+# #679: right rail at the largest accessibility text size (AX5).
+# With the "This file was moved or deleted" banner showing in the thumb-rail
+# layout, the centre of the Show raw Markdown button (capture_markdown_mode)
+# toggles raw mode and the centre of Settings (capture_settings) opens
+# Settings (its Back button, signal.back, appears), so the banner is not covering the rail.
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
+#   `-VoxAdaptiveSeedDemo` creates the demo vault, `-VoxDebugSeedNoteDeleted`
+#   opens "Release plan.md" as the live note and deletes the file so the banner
+#   shows, `-VoxScreenshotReset` wipes earlier app data, including the
+#   raw/formatted preference (so every run starts formatted; a launch argument
+#   for it would block the tap from changing it). The first launch raises the microphone prompt on a fresh
+#   simulator; it is allowed, then the app is launched again.
+# Side effects: rewrites Release plan.md in the demo vault (then deletes it).
+# Selectors: ids, tapped at the element centre; the one coordinate tap is the
+#   microphone prompt's Allow button.
+version: 3
+requires:
+  platform: ios
+steps:
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedNoteDeleted
+          - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - right
+          - -UIPreferredContentSizeCategoryName
+          - UICTContentSizeCategoryAccessibilityXXXL
+  # The microphone prompt, raised by this first launch on a fresh simulator,
+  # covers the note and a grant does not dismiss it: grant, tap its Allow
+  # button (on the note this tap lands on empty space) and launch again so
+  # the seeded banner opens clean.
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - tap:
+      x: 0.684
+      y: 0.655
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugSeedNoteDeleted
+          - -VoxAdaptiveNoAutofocus
+          - -capture.routes.sideRail.v1
+          - right
+          - -UIPreferredContentSizeCategoryName
+          - UICTContentSizeCategoryAccessibilityXXXL
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: live_note_banner_dismiss
+      timeoutMs: 30000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: This file was moved or deleted
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_markdown_mode
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_markdown_mode
+      expectedText: Show raw Markdown
+      textMatch: contains
+      timeoutMs: 5000
+  - tool: screenshot
+    args: {}
+  - tap: { id: capture_markdown_mode }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_markdown_mode
+      expectedText: Show formatted Markdown
+      textMatch: contains
+      timeoutMs: 8000
+  - tool: screenshot
+    args: {}
+  - tap: { id: capture_settings }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: signal.back
+      timeoutMs: 25000
+  - tool: screenshot
+    args: {}
