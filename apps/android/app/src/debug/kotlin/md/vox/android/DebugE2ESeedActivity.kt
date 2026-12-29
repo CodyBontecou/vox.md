@@ -1,6 +1,7 @@
 package md.vox.android
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.Intent
 import android.database.sqlite.SQLiteDatabase
 import android.graphics.Color
@@ -14,6 +15,7 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import java.io.File
 import java.util.UUID
+import kotlin.concurrent.thread
 import kotlinx.coroutines.runBlocking
 import md.vox.android.capturedomain.CaptureAudioSaveMode
 import md.vox.android.capturedomain.CapturePreset
@@ -111,28 +113,43 @@ class DebugE2ESeedActivity : Activity() {
             VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
         }
         if (scenario == ROUTE_LINKS) {
-            runBlocking { seedRouteLinks() }
-            OnboardingPreferences.markCompleted(this)
-            // On a new install the one-time plans offer would cover Capture after the first saved note.
-            FreeNotesOfferPreferences.markShown(this)
-            VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
-            // The test taps this once setup is done. Capture itself looks the same as after an
-            // earlier run, so waiting for Capture could pass before the seed has finished.
-            setContentView(
-                FrameLayout(this).apply {
-                    setBackgroundColor(Color.WHITE)
-                    addView(
-                        Button(this@DebugE2ESeedActivity).apply {
-                            text = ROUTE_LINKS_READY
-                            setOnClickListener { openApp() }
-                        },
-                        FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER),
-                    )
-                },
-            )
+            // Off the main thread: on a busy emulator the seed can take over 5 s, and Android then
+            // puts "Vox.md isn't responding" over the test.
+            thread {
+                runBlocking { seedRouteLinks() }
+                OnboardingPreferences.markCompleted(this)
+                // On a new install the one-time plans offer would cover Capture after the first saved note.
+                FreeNotesOfferPreferences.markShown(this)
+                VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
+                runOnUiThread { showRouteLinksReady() }
+            }
+            return
+        }
+        if (scenario == FRESH_INSTALL) {
+            // Android deletes the app's data and grants, then stops it. Launch the app afterwards.
+            getSystemService(ActivityManager::class.java).clearApplicationUserData()
             return
         }
         openApp()
+    }
+
+    /**
+     * The test taps this once setup is done. Capture itself looks the same as after an earlier run,
+     * so waiting for Capture could pass before the seed has finished.
+     */
+    private fun showRouteLinksReady() {
+        setContentView(
+            FrameLayout(this).apply {
+                setBackgroundColor(Color.WHITE)
+                addView(
+                    Button(this@DebugE2ESeedActivity).apply {
+                        text = ROUTE_LINKS_READY
+                        setOnClickListener { openApp() }
+                    },
+                    FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER),
+                )
+            },
+        )
     }
 
     private fun openApp() {
@@ -393,6 +410,8 @@ encoding=pcm16le
         /** Forgets the scanner choices, as on a fresh install. Relaunch the app: it caches them. */
         const val SCANNER_SETTINGS_UNSET = "scanner-settings-unset"
 
+        /** Clears the app's data, as on a fresh install. */
+        const val FRESH_INSTALL = "fresh-install"
         const val ROUTE_LINKS = "route-links"
         const val ROUTE_LINKS_READY = "Route links sample ready"
         const val KEYBOARD_ROUTES = "keyboard-routes"

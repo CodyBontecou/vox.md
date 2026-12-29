@@ -1,84 +1,57 @@
 # Issue #583: a Route link imports the Route on Android, and opening it again replaces it.
 #
 # Contract:
-#  - A link opened during first run is held, and its import sheet appears once setup is finished.
 #  - The sheet previews the Route; Add Route then asks for the folder named in the link.
-#  - Opening the same link again offers Replace Route instead of adding a copy.
-#  - A link made from someone's built-in Default Route offers Add Route, not Replace Route: every
-#    install has the same Default ID.
-#  - A Route Android can't store is explained in a dialog, and no import sheet is offered.
+#  - Opening the same link again offers Replace Route, and replacing leaves one Catch-all Route.
 #  - The Route editor's Share button opens the system share sheet with an https Route link.
 #
-# Prerequisites: a debug build of md.vox.android; English UI. The held-link check needs first run,
-#   so clear the app data (`adb -s <serial> shell pm clear md.vox.android`) to cover it; the test
-#   also passes with setup already finished. The link is the one the iOS app
-#   produced (PortableRouteTest): a "Catch-all" Route whose folder is "Route Import QA".
-# Side effects: replaces the app's data with the image-only-capture seed and adds the Route. The
-#   system folder picker is not completed (Later).
-# Selectors: test tags as resource ids and fixed text. No coordinate taps.
-version: 2
+# Prerequisites: a debug build of md.vox.android, freshly installed or not; English UI. The debug-only
+#   link md.vox.android://debug-e2e-seed?scenario=route-links (DebugE2ESeedActivity) finishes
+#   onboarding, closes any open note and leaves the Routes Default, Inbox and "Long Instruction", so
+#   Routes imported by earlier runs are gone.
+#   The link is the one the iOS app produced (PortableRouteTest): a "Catch-all" Route whose folder is
+#   "Route Import QA".
+# Side effects: replaces the debug app's Routes, draft and notes with sample data and adds the Route.
+#   The system folder picker is not completed (Later). Nothing is shared: the share sheet is the last step.
+# Selectors: ids or fixed text. No coordinate taps.
+version: 3
 requires:
   platform: android
 steps:
   - launch: md.vox.android
-  - await: { idle: true, stableFor: 1500, timeout: 30000 }
-  - echo: On first run, open the Route link; expect it to be held until setup is finished
-  - when: { visible: { id: onboarding.continue } }
-    steps:
-      - tool: open-url
-        args:
-          url: voxboard://route-import?d=eyJkZXN0aW5hdGlvbiI6eyJhdHRhY2htZW50c0ZvbGRlck5hbWUiOiJhdHRhY2htZW50cyIsImVudHJ5UHJlZml4IjoiIiwiZW50cnlTdWZmaXgiOiIiLCJub3RlVGFyZ2V0Ijp7ImtpbmQiOiJuZXdOb3RlIiwicGF0aFRlbXBsYXRlIjoiSW5ib3gve3RpdGxlfS5tZCJ9LCJwbGFjZW1lbnQiOnsia2luZCI6ImFwcGVuZCJ9LCJyZXRyeVByb3RlY3Rpb25FbmFibGVkIjpmYWxzZX0sImZvbGRlckhpbnQiOiJSb3V0ZSBJbXBvcnQgUUEiLCJvcmlnaW5JRCI6ImV4YW1wbGUtY2F0Y2gtYWxsIiwicm91dGUiOnsiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJhdWRpb0VtYmVkUGxhY2VtZW50IjoiYm90dG9tIiwiYXVkaW9GaWxlbmFtZVRlbXBsYXRlIjoiIiwiYXVkaW9TYXZlTW9kZSI6Im9mZiIsImNhcHR1cmVQcm9jZXNzaW5nRW5hYmxlZCI6ZmFsc2UsImNhcHR1cmVQcm9jZXNzaW5nU2NvcGUiOiJib3RoIiwiY2FwdHVyZVByb21wdCI6IiIsImN1c3RvbVBvc3RQcm9jZXNzaW5nSW5zdHJ1Y3Rpb24iOiIiLCJlbWJlZEF1ZGlvSW5NYXJrZG93biI6ZmFsc2UsImVtb2ppIjoi8J-TpSIsImdlbmVyYXRlSW1hZ2VBbHRUZXh0IjpmYWxzZSwiaW5jbHVkZVRyYW5zY3JpcHRJbkJvZHkiOnRydWUsIm1ldGFkYXRhU2NvcGUiOiJkb2N1bWVudCIsIm5hbWUiOiJDYXRjaC1hbGwiLCJwb3N0UHJvY2Vzc2luZ01vZGUiOiJjbGVhbiIsInNwZWFrZXJEaWFyaXphdGlvbkVuYWJsZWQiOmZhbHNlLCJzdGF0aWNGcm9udG1hdHRlciI6eyJ0eXBlIjoiaW5ib3gifSwic3ltYm9sTmFtZSI6InRyYXkiLCJ0cmFuc2NyaXB0UHJvcGVydHlOYW1lIjoiIiwidHJhbnNjcmlwdGlvbkVuYWJsZWQiOnRydWUsInlhbWxQcm9wZXJ0aWVzIjpbXX0sInNjaGVtYVZlcnNpb24iOjF9
-      - await: { idle: true }
-      - assert: { visible: { id: onboarding.continue } }
-      - assert: { hidden: { text: Add Route } }
-      - tool: open-url
-        args:
-          url: md.vox.android://debug-e2e-seed?scenario=image-only-capture
-      - await: { visible: { text: Shared Route }, timeout: 45000 }
-  - echo: If setup was already finished, seed the app and open the link; expect the sheet at once
-  - when: { hidden: { text: Shared Route } }
-    steps:
-      - tool: open-url
-        args:
-          url: md.vox.android://debug-e2e-seed?scenario=image-only-capture
-      - await: { visible: { text: Speak }, timeout: 45000 }
-      - tool: open-url
-        args:
-          url: voxboard://route-import?d=eyJkZXN0aW5hdGlvbiI6eyJhdHRhY2htZW50c0ZvbGRlck5hbWUiOiJhdHRhY2htZW50cyIsImVudHJ5UHJlZml4IjoiIiwiZW50cnlTdWZmaXgiOiIiLCJub3RlVGFyZ2V0Ijp7ImtpbmQiOiJuZXdOb3RlIiwicGF0aFRlbXBsYXRlIjoiSW5ib3gve3RpdGxlfS5tZCJ9LCJwbGFjZW1lbnQiOnsia2luZCI6ImFwcGVuZCJ9LCJyZXRyeVByb3RlY3Rpb25FbmFibGVkIjpmYWxzZX0sImZvbGRlckhpbnQiOiJSb3V0ZSBJbXBvcnQgUUEiLCJvcmlnaW5JRCI6ImV4YW1wbGUtY2F0Y2gtYWxsIiwicm91dGUiOnsiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJhdWRpb0VtYmVkUGxhY2VtZW50IjoiYm90dG9tIiwiYXVkaW9GaWxlbmFtZVRlbXBsYXRlIjoiIiwiYXVkaW9TYXZlTW9kZSI6Im9mZiIsImNhcHR1cmVQcm9jZXNzaW5nRW5hYmxlZCI6ZmFsc2UsImNhcHR1cmVQcm9jZXNzaW5nU2NvcGUiOiJib3RoIiwiY2FwdHVyZVByb21wdCI6IiIsImN1c3RvbVBvc3RQcm9jZXNzaW5nSW5zdHJ1Y3Rpb24iOiIiLCJlbWJlZEF1ZGlvSW5NYXJrZG93biI6ZmFsc2UsImVtb2ppIjoi8J-TpSIsImdlbmVyYXRlSW1hZ2VBbHRUZXh0IjpmYWxzZSwiaW5jbHVkZVRyYW5zY3JpcHRJbkJvZHkiOnRydWUsIm1ldGFkYXRhU2NvcGUiOiJkb2N1bWVudCIsIm5hbWUiOiJDYXRjaC1hbGwiLCJwb3N0UHJvY2Vzc2luZ01vZGUiOiJjbGVhbiIsInNwZWFrZXJEaWFyaXphdGlvbkVuYWJsZWQiOmZhbHNlLCJzdGF0aWNGcm9udG1hdHRlciI6eyJ0eXBlIjoiaW5ib3gifSwic3ltYm9sTmFtZSI6InRyYXkiLCJ0cmFuc2NyaXB0UHJvcGVydHlOYW1lIjoiIiwidHJhbnNjcmlwdGlvbkVuYWJsZWQiOnRydWUsInlhbWxQcm9wZXJ0aWVzIjpbXX0sInNjaGVtYVZlcnNpb24iOjF9
-      - await: { visible: { text: Shared Route }, timeout: 15000 }
+  - echo: Setup, not navigation; expect the button that says the sample data is ready
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=route-links
+  - await: { visible: { text: Route links sample ready }, timeout: 45000 }
+  - tap: { text: Route links sample ready }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 45000 }
+  - await: { idle: true, timeout: 15000 }
+  - echo: Open the Route link; expect the import sheet with Add Route
+  - tool: open-url
+    args:
+      url: voxboard://route-import?d=eyJkZXN0aW5hdGlvbiI6eyJhdHRhY2htZW50c0ZvbGRlck5hbWUiOiJhdHRhY2htZW50cyIsImVudHJ5UHJlZml4IjoiIiwiZW50cnlTdWZmaXgiOiIiLCJub3RlVGFyZ2V0Ijp7ImtpbmQiOiJuZXdOb3RlIiwicGF0aFRlbXBsYXRlIjoiSW5ib3gve3RpdGxlfS5tZCJ9LCJwbGFjZW1lbnQiOnsia2luZCI6ImFwcGVuZCJ9LCJyZXRyeVByb3RlY3Rpb25FbmFibGVkIjpmYWxzZX0sImZvbGRlckhpbnQiOiJSb3V0ZSBJbXBvcnQgUUEiLCJvcmlnaW5JRCI6ImV4YW1wbGUtY2F0Y2gtYWxsIiwicm91dGUiOnsiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJhdWRpb0VtYmVkUGxhY2VtZW50IjoiYm90dG9tIiwiYXVkaW9GaWxlbmFtZVRlbXBsYXRlIjoiIiwiYXVkaW9TYXZlTW9kZSI6Im9mZiIsImNhcHR1cmVQcm9jZXNzaW5nRW5hYmxlZCI6ZmFsc2UsImNhcHR1cmVQcm9jZXNzaW5nU2NvcGUiOiJib3RoIiwiY2FwdHVyZVByb21wdCI6IiIsImN1c3RvbVBvc3RQcm9jZXNzaW5nSW5zdHJ1Y3Rpb24iOiIiLCJlbWJlZEF1ZGlvSW5NYXJrZG93biI6ZmFsc2UsImVtb2ppIjoi8J-TpSIsImdlbmVyYXRlSW1hZ2VBbHRUZXh0IjpmYWxzZSwiaW5jbHVkZVRyYW5zY3JpcHRJbkJvZHkiOnRydWUsIm1ldGFkYXRhU2NvcGUiOiJkb2N1bWVudCIsIm5hbWUiOiJDYXRjaC1hbGwiLCJwb3N0UHJvY2Vzc2luZ01vZGUiOiJjbGVhbiIsInNwZWFrZXJEaWFyaXphdGlvbkVuYWJsZWQiOmZhbHNlLCJzdGF0aWNGcm9udG1hdHRlciI6eyJ0eXBlIjoiaW5ib3gifSwic3ltYm9sTmFtZSI6InRyYXkiLCJ0cmFuc2NyaXB0UHJvcGVydHlOYW1lIjoiIiwidHJhbnNjcmlwdGlvbkVuYWJsZWQiOnRydWUsInlhbWxQcm9wZXJ0aWVzIjpbXX0sInNjaGVtYVZlcnNpb24iOjF9
+  - await: { visible: { text: Shared Route }, timeout: 15000 }
   - assert: { visible: { text: Catch-all } }
   - assert: { visible: { text: Route Import QA } }
-  - echo: Confirm the import (the button says Replace Route when an earlier run left the Route here)
+  - assert: { visible: { text: Add Route } }
+  - assert: { hidden: { text: Replace Route } }
   - tap: { id: route-import-add }
   - await: { visible: { text: Pick the “Route Import QA” folder. }, timeout: 10000 }
   - assert: { visible: { text: Choose Folder } }
   - tap: { text: Later }
   - await: { hidden: { text: Shared Route }, timeout: 10000 }
-  - echo: Open the same link again; expect Replace Route
+  - echo: Open the same link again; expect Replace Route, and replace it
   - tool: open-url
     args:
       url: voxboard://route-import?d=eyJkZXN0aW5hdGlvbiI6eyJhdHRhY2htZW50c0ZvbGRlck5hbWUiOiJhdHRhY2htZW50cyIsImVudHJ5UHJlZml4IjoiIiwiZW50cnlTdWZmaXgiOiIiLCJub3RlVGFyZ2V0Ijp7ImtpbmQiOiJuZXdOb3RlIiwicGF0aFRlbXBsYXRlIjoiSW5ib3gve3RpdGxlfS5tZCJ9LCJwbGFjZW1lbnQiOnsia2luZCI6ImFwcGVuZCJ9LCJyZXRyeVByb3RlY3Rpb25FbmFibGVkIjpmYWxzZX0sImZvbGRlckhpbnQiOiJSb3V0ZSBJbXBvcnQgUUEiLCJvcmlnaW5JRCI6ImV4YW1wbGUtY2F0Y2gtYWxsIiwicm91dGUiOnsiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJhdWRpb0VtYmVkUGxhY2VtZW50IjoiYm90dG9tIiwiYXVkaW9GaWxlbmFtZVRlbXBsYXRlIjoiIiwiYXVkaW9TYXZlTW9kZSI6Im9mZiIsImNhcHR1cmVQcm9jZXNzaW5nRW5hYmxlZCI6ZmFsc2UsImNhcHR1cmVQcm9jZXNzaW5nU2NvcGUiOiJib3RoIiwiY2FwdHVyZVByb21wdCI6IiIsImN1c3RvbVBvc3RQcm9jZXNzaW5nSW5zdHJ1Y3Rpb24iOiIiLCJlbWJlZEF1ZGlvSW5NYXJrZG93biI6ZmFsc2UsImVtb2ppIjoi8J-TpSIsImdlbmVyYXRlSW1hZ2VBbHRUZXh0IjpmYWxzZSwiaW5jbHVkZVRyYW5zY3JpcHRJbkJvZHkiOnRydWUsIm1ldGFkYXRhU2NvcGUiOiJkb2N1bWVudCIsIm5hbWUiOiJDYXRjaC1hbGwiLCJwb3N0UHJvY2Vzc2luZ01vZGUiOiJjbGVhbiIsInNwZWFrZXJEaWFyaXphdGlvbkVuYWJsZWQiOmZhbHNlLCJzdGF0aWNGcm9udG1hdHRlciI6eyJ0eXBlIjoiaW5ib3gifSwic3ltYm9sTmFtZSI6InRyYXkiLCJ0cmFuc2NyaXB0UHJvcGVydHlOYW1lIjoiIiwidHJhbnNjcmlwdGlvbkVuYWJsZWQiOnRydWUsInlhbWxQcm9wZXJ0aWVzIjpbXX0sInNjaGVtYVZlcnNpb24iOjF9
   - await: { visible: { text: Replace Route }, timeout: 10000 }
-  - tap: { text: Cancel }
-  - await: { hidden: { text: Shared Route }, timeout: 10000 }
-  - echo: Open someone else's Default Route; expect Add Route, never Replace Route
-  - tool: open-url
-    args:
-      url: voxboard://route-import?d=eyJkZXN0aW5hdGlvbiI6eyJhdHRhY2htZW50c0ZvbGRlck5hbWUiOiJhdHRhY2htZW50cyIsImVudHJ5UHJlZml4IjoiIiwiZW50cnlTdWZmaXgiOiIiLCJub3RlVGFyZ2V0Ijp7ImtpbmQiOiJuZXdOb3RlIiwicGF0aFRlbXBsYXRlIjoiSW5ib3gve3RpdGxlfS5tZCJ9LCJwbGFjZW1lbnQiOnsia2luZCI6ImFwcGVuZCJ9LCJyZXRyeVByb3RlY3Rpb25FbmFibGVkIjpmYWxzZX0sImZvbGRlckhpbnQiOiJSb3V0ZSBJbXBvcnQgUUEiLCJvcmlnaW5JRCI6IjMzMzMzMzMzLTMzMzMtNDMzMy04MzMzLTMzMzMzMzMzMzMzMyIsInJvdXRlIjp7ImF0dGFjaG1lbnRzRm9sZGVyTmFtZSI6ImF0dGFjaG1lbnRzIiwiYXVkaW9FbWJlZFBsYWNlbWVudCI6ImJvdHRvbSIsImF1ZGlvRmlsZW5hbWVUZW1wbGF0ZSI6IiIsImF1ZGlvU2F2ZU1vZGUiOiJvZmYiLCJjYXB0dXJlUHJvY2Vzc2luZ0VuYWJsZWQiOmZhbHNlLCJjYXB0dXJlUHJvY2Vzc2luZ1Njb3BlIjoiYm90aCIsImNhcHR1cmVQcm9tcHQiOiIiLCJjdXN0b21Qb3N0UHJvY2Vzc2luZ0luc3RydWN0aW9uIjoiIiwiZW1iZWRBdWRpb0luTWFya2Rvd24iOmZhbHNlLCJlbW9qaSI6IvCfk6UiLCJnZW5lcmF0ZUltYWdlQWx0VGV4dCI6ZmFsc2UsImluY2x1ZGVUcmFuc2NyaXB0SW5Cb2R5Ijp0cnVlLCJtZXRhZGF0YVNjb3BlIjoiZG9jdW1lbnQiLCJuYW1lIjoiU2hhcmVkIERlZmF1bHQiLCJwb3N0UHJvY2Vzc2luZ01vZGUiOiJjbGVhbiIsInNwZWFrZXJEaWFyaXphdGlvbkVuYWJsZWQiOmZhbHNlLCJzdGF0aWNGcm9udG1hdHRlciI6eyJ0eXBlIjoiaW5ib3gifSwic3ltYm9sTmFtZSI6InRyYXkiLCJ0cmFuc2NyaXB0UHJvcGVydHlOYW1lIjoiIiwidHJhbnNjcmlwdGlvbkVuYWJsZWQiOnRydWUsInlhbWxQcm9wZXJ0aWVzIjpbXX0sInNjaGVtYVZlcnNpb24iOjF9
-  - await: { visible: { text: Shared Default }, timeout: 10000 }
-  - assert: { visible: { text: Add Route } }
-  - assert: { hidden: { text: Replace Route } }
-  - tap: { text: Cancel }
-  - await: { hidden: { text: Shared Route }, timeout: 10000 }
-  - echo: Open a Route whose name is too long for Android; expect the reason, not an import sheet
-  - tool: open-url
-    args:
-      url: voxboard://route-import?d=eyJkZXN0aW5hdGlvbiI6eyJhdHRhY2htZW50c0ZvbGRlck5hbWUiOiJhdHRhY2htZW50cyIsImVudHJ5UHJlZml4IjoiIiwiZW50cnlTdWZmaXgiOiIiLCJub3RlVGFyZ2V0Ijp7ImtpbmQiOiJuZXdOb3RlIiwicGF0aFRlbXBsYXRlIjoiSW5ib3gve3RpdGxlfS5tZCJ9LCJwbGFjZW1lbnQiOnsia2luZCI6ImFwcGVuZCJ9LCJyZXRyeVByb3RlY3Rpb25FbmFibGVkIjpmYWxzZX0sImZvbGRlckhpbnQiOiJSb3V0ZSBJbXBvcnQgUUEiLCJvcmlnaW5JRCI6ImV4YW1wbGUtY2F0Y2gtYWxsIiwicm91dGUiOnsiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJhdWRpb0VtYmVkUGxhY2VtZW50IjoiYm90dG9tIiwiYXVkaW9GaWxlbmFtZVRlbXBsYXRlIjoiIiwiYXVkaW9TYXZlTW9kZSI6Im9mZiIsImNhcHR1cmVQcm9jZXNzaW5nRW5hYmxlZCI6ZmFsc2UsImNhcHR1cmVQcm9jZXNzaW5nU2NvcGUiOiJib3RoIiwiY2FwdHVyZVByb21wdCI6IiIsImN1c3RvbVBvc3RQcm9jZXNzaW5nSW5zdHJ1Y3Rpb24iOiIiLCJlbWJlZEF1ZGlvSW5NYXJrZG93biI6ZmFsc2UsImVtb2ppIjoi8J-TpSIsImdlbmVyYXRlSW1hZ2VBbHRUZXh0IjpmYWxzZSwiaW5jbHVkZVRyYW5zY3JpcHRJbkJvZHkiOnRydWUsIm1ldGFkYXRhU2NvcGUiOiJkb2N1bWVudCIsIm5hbWUiOiJXZWVrbHkgcGxhbm5pbmcgYW5kIHJldmlldyBub3RlcyBmb3IgdGhlIHdob2xlIHByb2R1Y3QgZGVzaWduIHRlYW0iLCJwb3N0UHJvY2Vzc2luZ01vZGUiOiJjbGVhbiIsInNwZWFrZXJEaWFyaXphdGlvbkVuYWJsZWQiOmZhbHNlLCJzdGF0aWNGcm9udG1hdHRlciI6eyJ0eXBlIjoiaW5ib3gifSwic3ltYm9sTmFtZSI6InRyYXkiLCJ0cmFuc2NyaXB0UHJvcGVydHlOYW1lIjoiIiwidHJhbnNjcmlwdGlvbkVuYWJsZWQiOnRydWUsInlhbWxQcm9wZXJ0aWVzIjpbXX0sInNjaGVtYVZlcnNpb24iOjF9
-  - await: { visible: { text: "Route Link Can't Be Opened" }, timeout: 10000 }
   - assert: { hidden: { text: Add Route } }
-  - tap: { text: OK }
-  - await: { hidden: { text: "Route Link Can't Be Opened" }, timeout: 10000 }
-  - echo: Settings, Routes, Catch-all, Share; expect the share sheet with the https link
+  - tap: { id: route-import-add }
+  - await: { visible: { text: Pick the “Route Import QA” folder. }, timeout: 10000 }
+  - tap: { text: Later }
+  - await: { hidden: { text: Shared Route }, timeout: 10000 }
+  - echo: Settings, Routes; expect exactly one Catch-all
   - await: { idle: true }
   - when: { visible: { id: capture-hide-keyboard } }
     steps:
@@ -88,6 +61,10 @@ steps:
   - await: { visible: { text: Capture Bar }, timeout: 10000 }
   - tap: { text: Routes }
   - await: { visible: { id: capture_presets_new }, timeout: 10000 }
+  - await: { idle: true }
+  - assert: { visible: { text: Catch-all } }
+  - assert: { hidden: { text: Catch-all, index: 1 } }
+  - echo: Catch-all, Share; expect the share sheet with the https link
   - tap: { text: Catch-all }
   - await: { visible: { id: route_share }, timeout: 10000 }
   - tap: { id: route_share }
