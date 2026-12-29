@@ -1,0 +1,71 @@
+# Issue #583: a Route link imports the Route on Android, and opening it again replaces it.
+#
+# Contract:
+#  - The sheet previews the Route; Add Route then asks for the folder named in the link.
+#  - Opening the same link again offers Replace Route, and replacing leaves one Catch-all Route.
+#  - The Route editor's Share button opens the system share sheet with an https Route link.
+#
+# Prerequisites: a debug build of md.vox.android, freshly installed or not; English UI. The debug-only
+#   link md.vox.android://debug-e2e-seed?scenario=route-links (DebugE2ESeedActivity) finishes
+#   onboarding, closes any open note and leaves the Routes Default, Inbox and "Long Instruction", so
+#   Routes imported by earlier runs are gone.
+#   The link is the one the iOS app produced (PortableRouteTest): a "Catch-all" Route whose folder is
+#   "Route Import QA".
+# Side effects: replaces the debug app's Routes, draft and notes with sample data and adds the Route.
+#   The system folder picker is not completed (Later). Nothing is shared: the share sheet is the last step.
+# Selectors: ids or fixed text. No coordinate taps.
+version: 3
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: Setup, not navigation; expect the button that says the sample data is ready
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=route-links
+  - await: { visible: { text: Route links sample ready }, timeout: 45000 }
+  - tap: { text: Route links sample ready }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 45000 }
+  - await: { idle: true, timeout: 15000 }
+  - echo: Open the Route link; expect the import sheet with Add Route
+  - tool: open-url
+    args:
+      url: voxboard://route-import?d=eyJkZXN0aW5hdGlvbiI6eyJhdHRhY2htZW50c0ZvbGRlck5hbWUiOiJhdHRhY2htZW50cyIsImVudHJ5UHJlZml4IjoiIiwiZW50cnlTdWZmaXgiOiIiLCJub3RlVGFyZ2V0Ijp7ImtpbmQiOiJuZXdOb3RlIiwicGF0aFRlbXBsYXRlIjoiSW5ib3gve3RpdGxlfS5tZCJ9LCJwbGFjZW1lbnQiOnsia2luZCI6ImFwcGVuZCJ9LCJyZXRyeVByb3RlY3Rpb25FbmFibGVkIjpmYWxzZX0sImZvbGRlckhpbnQiOiJSb3V0ZSBJbXBvcnQgUUEiLCJvcmlnaW5JRCI6ImV4YW1wbGUtY2F0Y2gtYWxsIiwicm91dGUiOnsiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJhdWRpb0VtYmVkUGxhY2VtZW50IjoiYm90dG9tIiwiYXVkaW9GaWxlbmFtZVRlbXBsYXRlIjoiIiwiYXVkaW9TYXZlTW9kZSI6Im9mZiIsImNhcHR1cmVQcm9jZXNzaW5nRW5hYmxlZCI6ZmFsc2UsImNhcHR1cmVQcm9jZXNzaW5nU2NvcGUiOiJib3RoIiwiY2FwdHVyZVByb21wdCI6IiIsImN1c3RvbVBvc3RQcm9jZXNzaW5nSW5zdHJ1Y3Rpb24iOiIiLCJlbWJlZEF1ZGlvSW5NYXJrZG93biI6ZmFsc2UsImVtb2ppIjoi8J-TpSIsImdlbmVyYXRlSW1hZ2VBbHRUZXh0IjpmYWxzZSwiaW5jbHVkZVRyYW5zY3JpcHRJbkJvZHkiOnRydWUsIm1ldGFkYXRhU2NvcGUiOiJkb2N1bWVudCIsIm5hbWUiOiJDYXRjaC1hbGwiLCJwb3N0UHJvY2Vzc2luZ01vZGUiOiJjbGVhbiIsInNwZWFrZXJEaWFyaXphdGlvbkVuYWJsZWQiOmZhbHNlLCJzdGF0aWNGcm9udG1hdHRlciI6eyJ0eXBlIjoiaW5ib3gifSwic3ltYm9sTmFtZSI6InRyYXkiLCJ0cmFuc2NyaXB0UHJvcGVydHlOYW1lIjoiIiwidHJhbnNjcmlwdGlvbkVuYWJsZWQiOnRydWUsInlhbWxQcm9wZXJ0aWVzIjpbXX0sInNjaGVtYVZlcnNpb24iOjF9
+  - await: { visible: { text: Shared Route }, timeout: 15000 }
+  - assert: { visible: { text: Catch-all } }
+  - assert: { visible: { text: Route Import QA } }
+  - assert: { visible: { text: Add Route } }
+  - assert: { hidden: { text: Replace Route } }
+  - tap: { id: route-import-add }
+  - await: { visible: { text: Pick the “Route Import QA” folder. }, timeout: 10000 }
+  - assert: { visible: { text: Choose Folder } }
+  - tap: { text: Later }
+  - await: { hidden: { text: Shared Route }, timeout: 10000 }
+  - echo: Open the same link again; expect Replace Route, and replace it
+  - tool: open-url
+    args:
+      url: voxboard://route-import?d=eyJkZXN0aW5hdGlvbiI6eyJhdHRhY2htZW50c0ZvbGRlck5hbWUiOiJhdHRhY2htZW50cyIsImVudHJ5UHJlZml4IjoiIiwiZW50cnlTdWZmaXgiOiIiLCJub3RlVGFyZ2V0Ijp7ImtpbmQiOiJuZXdOb3RlIiwicGF0aFRlbXBsYXRlIjoiSW5ib3gve3RpdGxlfS5tZCJ9LCJwbGFjZW1lbnQiOnsia2luZCI6ImFwcGVuZCJ9LCJyZXRyeVByb3RlY3Rpb25FbmFibGVkIjpmYWxzZX0sImZvbGRlckhpbnQiOiJSb3V0ZSBJbXBvcnQgUUEiLCJvcmlnaW5JRCI6ImV4YW1wbGUtY2F0Y2gtYWxsIiwicm91dGUiOnsiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJhdWRpb0VtYmVkUGxhY2VtZW50IjoiYm90dG9tIiwiYXVkaW9GaWxlbmFtZVRlbXBsYXRlIjoiIiwiYXVkaW9TYXZlTW9kZSI6Im9mZiIsImNhcHR1cmVQcm9jZXNzaW5nRW5hYmxlZCI6ZmFsc2UsImNhcHR1cmVQcm9jZXNzaW5nU2NvcGUiOiJib3RoIiwiY2FwdHVyZVByb21wdCI6IiIsImN1c3RvbVBvc3RQcm9jZXNzaW5nSW5zdHJ1Y3Rpb24iOiIiLCJlbWJlZEF1ZGlvSW5NYXJrZG93biI6ZmFsc2UsImVtb2ppIjoi8J-TpSIsImdlbmVyYXRlSW1hZ2VBbHRUZXh0IjpmYWxzZSwiaW5jbHVkZVRyYW5zY3JpcHRJbkJvZHkiOnRydWUsIm1ldGFkYXRhU2NvcGUiOiJkb2N1bWVudCIsIm5hbWUiOiJDYXRjaC1hbGwiLCJwb3N0UHJvY2Vzc2luZ01vZGUiOiJjbGVhbiIsInNwZWFrZXJEaWFyaXphdGlvbkVuYWJsZWQiOmZhbHNlLCJzdGF0aWNGcm9udG1hdHRlciI6eyJ0eXBlIjoiaW5ib3gifSwic3ltYm9sTmFtZSI6InRyYXkiLCJ0cmFuc2NyaXB0UHJvcGVydHlOYW1lIjoiIiwidHJhbnNjcmlwdGlvbkVuYWJsZWQiOnRydWUsInlhbWxQcm9wZXJ0aWVzIjpbXX0sInNjaGVtYVZlcnNpb24iOjF9
+  - await: { visible: { text: Replace Route }, timeout: 10000 }
+  - assert: { hidden: { text: Add Route } }
+  - tap: { id: route-import-add }
+  - await: { visible: { text: Pick the “Route Import QA” folder. }, timeout: 10000 }
+  - tap: { text: Later }
+  - await: { hidden: { text: Shared Route }, timeout: 10000 }
+  - echo: Settings, Routes; expect exactly one Catch-all
+  - await: { idle: true }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
+  - tap: { id: capture-settings }
+  - await: { visible: { text: Capture Bar }, timeout: 10000 }
+  - tap: { text: Routes }
+  - await: { visible: { id: capture_presets_new }, timeout: 10000 }
+  - await: { idle: true }
+  - assert: { visible: { text: Catch-all } }
+  - assert: { hidden: { text: Catch-all, index: 1 } }
+  - echo: Catch-all, Share; expect the share sheet with the https link
+  - tap: { text: Catch-all }
+  - await: { visible: { id: route_share }, timeout: 10000 }
+  - tap: { id: route_share }
+  - await: { visible: { text: "https://vox.isolated.tech/r#" }, timeout: 15000 }

@@ -1,0 +1,50 @@
+# Issue #583: a link made from someone else's built-in Default Route never replaces this install's own.
+# Every install has the same Default ID, so the link's origin ID matches it.
+#
+# Contract:
+#  - The sheet offers Add Route, not Replace Route.
+#  - Adding it leaves the built-in Default in the Routes list, next to the added "Shared Default".
+#
+# Prerequisites: a debug build of md.vox.android, freshly installed or not; English UI. The debug-only
+#   link md.vox.android://debug-e2e-seed?scenario=route-links (DebugE2ESeedActivity) finishes
+#   onboarding, closes any open note and leaves the Routes Default, Inbox and "Long Instruction", so
+#   Routes imported by earlier runs are gone.
+# Side effects: replaces the debug app's Routes, draft and notes with sample data and adds the Route.
+# Selectors: ids or fixed text. No coordinate taps.
+version: 3
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: Setup, not navigation; expect the button that says the sample data is ready
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=route-links
+  - await: { visible: { text: Route links sample ready }, timeout: 45000 }
+  - tap: { text: Route links sample ready }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 45000 }
+  - await: { idle: true, timeout: 15000 }
+  - echo: Open someone else's Default Route; expect Add Route, never Replace Route
+  - tool: open-url
+    args:
+      url: voxboard://route-import?d=eyJkZXN0aW5hdGlvbiI6eyJhdHRhY2htZW50c0ZvbGRlck5hbWUiOiJhdHRhY2htZW50cyIsImVudHJ5UHJlZml4IjoiIiwiZW50cnlTdWZmaXgiOiIiLCJub3RlVGFyZ2V0Ijp7ImtpbmQiOiJuZXdOb3RlIiwicGF0aFRlbXBsYXRlIjoiSW5ib3gve3RpdGxlfS5tZCJ9LCJwbGFjZW1lbnQiOnsia2luZCI6ImFwcGVuZCJ9LCJyZXRyeVByb3RlY3Rpb25FbmFibGVkIjpmYWxzZX0sImZvbGRlckhpbnQiOiJSb3V0ZSBJbXBvcnQgUUEiLCJvcmlnaW5JRCI6IjMzMzMzMzMzLTMzMzMtNDMzMy04MzMzLTMzMzMzMzMzMzMzMyIsInJvdXRlIjp7ImF0dGFjaG1lbnRzRm9sZGVyTmFtZSI6ImF0dGFjaG1lbnRzIiwiYXVkaW9FbWJlZFBsYWNlbWVudCI6ImJvdHRvbSIsImF1ZGlvRmlsZW5hbWVUZW1wbGF0ZSI6IiIsImF1ZGlvU2F2ZU1vZGUiOiJvZmYiLCJjYXB0dXJlUHJvY2Vzc2luZ0VuYWJsZWQiOmZhbHNlLCJjYXB0dXJlUHJvY2Vzc2luZ1Njb3BlIjoiYm90aCIsImNhcHR1cmVQcm9tcHQiOiIiLCJjdXN0b21Qb3N0UHJvY2Vzc2luZ0luc3RydWN0aW9uIjoiIiwiZW1iZWRBdWRpb0luTWFya2Rvd24iOmZhbHNlLCJlbW9qaSI6IvCfk6UiLCJnZW5lcmF0ZUltYWdlQWx0VGV4dCI6ZmFsc2UsImluY2x1ZGVUcmFuc2NyaXB0SW5Cb2R5Ijp0cnVlLCJtZXRhZGF0YVNjb3BlIjoiZG9jdW1lbnQiLCJuYW1lIjoiU2hhcmVkIERlZmF1bHQiLCJwb3N0UHJvY2Vzc2luZ01vZGUiOiJjbGVhbiIsInNwZWFrZXJEaWFyaXphdGlvbkVuYWJsZWQiOmZhbHNlLCJzdGF0aWNGcm9udG1hdHRlciI6eyJ0eXBlIjoiaW5ib3gifSwic3ltYm9sTmFtZSI6InRyYXkiLCJ0cmFuc2NyaXB0UHJvcGVydHlOYW1lIjoiIiwidHJhbnNjcmlwdGlvbkVuYWJsZWQiOnRydWUsInlhbWxQcm9wZXJ0aWVzIjpbXX0sInNjaGVtYVZlcnNpb24iOjF9
+  - await: { visible: { text: Shared Default }, timeout: 15000 }
+  - assert: { visible: { text: Add Route } }
+  - assert: { hidden: { text: Replace Route } }
+  - tap: { id: route-import-add }
+  - await: { visible: { text: Choose Folder }, timeout: 10000 }
+  - tap: { text: Later }
+  - await: { hidden: { text: Shared Route }, timeout: 10000 }
+  - echo: Settings, Routes; expect both the built-in Default and the added Route
+  - await: { idle: true }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
+  - tap: { id: capture-settings }
+  - await: { visible: { text: Capture Bar }, timeout: 10000 }
+  - tap: { text: Routes }
+  - await: { visible: { id: capture_presets_new }, timeout: 10000 }
+  - await: { idle: true }
+  - assert: { visible: { text: { equals: Default } } }
+  - assert: { visible: { text: Shared Default } }
