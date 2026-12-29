@@ -2,6 +2,27 @@ import Observation
 import SwiftUI
 import VoxboardShared
 
+/// Settings → Autosave → Save new notes after (#605): the pause before a new
+/// note is first written to the vault. Raw values are seconds. An open note
+/// keeps saving as you type, whatever this says.
+enum NewNoteSaveDelay: Int, CaseIterable, Identifiable {
+    /// The app picks: a short pause, longer on Routes that use AI, shorter
+    /// after an attachment.
+    case automatic = 0
+    case fiveSeconds = 5
+    case tenSeconds = 10
+    case thirtySeconds = 30
+
+    var id: Int { rawValue }
+
+    /// The chosen pause; nil while the app picks it.
+    var duration: Duration? { self == .automatic ? nil : .seconds(rawValue) }
+
+    static func load(from defaults: UserDefaults = .standard) -> NewNoteSaveDelay {
+        NewNoteSaveDelay(rawValue: defaults.integer(forKey: CapturePreferenceKeys.newNoteSaveDelay)) ?? .automatic
+    }
+}
+
 enum CapturePreferenceKeys {
     /// Completed only after a delivered note; independent of purchase access.
     static let firstNoteSaved = "capture.firstNote.saved.v1"
@@ -10,6 +31,9 @@ enum CapturePreferenceKeys {
     /// Live Notes autosave (iOS): the composer saves into the route's file as
     /// you type. Absent means on. Off is the classic Send-and-clear flow.
     static let autosave = "capture.liveNotes.autosave.v1"
+    /// How long Autosave waits before a new note's first save (#605).
+    /// `NewNoteSaveDelay` raw value; absent means automatic.
+    static let newNoteSaveDelay = "capture.liveNotes.newNoteSaveDelay.v1"
     /// Text captions under the capture screen's bottom-bar buttons (#199).
     /// Absent means on (`CaptureBarButtonLabels.defaultValue`).
     static let showsBarButtonLabels = "capture.bar.showsButtonLabels.v1"

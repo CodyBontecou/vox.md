@@ -261,8 +261,8 @@
       "capabilityID": "cap.delivery.voice-meter",
       "evidence": [
         {
-          "path": "apps/android/capture-domain/src/test/kotlin/md/vox/android/capturedomain/CaptureDeliveryTest.kt",
-          "symbol": "recordingDeliveryNeverConsumesTheTextCaptureAllowance"
+          "path": "apps/android/capture-domain/src/test/kotlin/md/vox/android/capturedomain/FreeAllowanceTest.kt",
+          "symbol": "voiceTypedAndSharedNotesEachTakeOneFreeNote"
         },
         {
           "path": "apps/android/data/src/androidTest/kotlin/md/vox/android/data/CaptureDatabaseInstrumentationTest.kt",
@@ -2712,8 +2712,8 @@
       "capabilityID": "cap.payload.scan-pdf",
       "evidence": [
         {
-          "path": "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt",
-          "symbol": ".setResultFormats(RESULT_FORMAT_JPEG, RESULT_FORMAT_PDF)"
+          "path": "apps/android/app/src/main/kotlin/md/vox/android/ScannerSettings.kt",
+          "symbol": "internal suspend fun processDocumentScan("
         },
         {
           "path": "apps/android/app/src/test/kotlin/md/vox/android/CaptureMediaToolsTest.kt",
@@ -2740,7 +2740,7 @@
         },
         {
           "path": "apps/android/app/src/main/kotlin/md/vox/android/CaptureScreen.kt",
-          "symbol": "val screenshotPicker = rememberLauncherForActivityResult"
+          "symbol": "val screenshotPicker = rememberCaptureInputLauncher"
         },
         {
           "path": "apps/android/app/src/test/kotlin/md/vox/android/CaptureMediaToolsTest.kt",
@@ -3465,8 +3465,8 @@
       "capabilityID": "cap.quota.capture",
       "evidence": [
         {
-          "path": "apps/android/data/src/androidTest/kotlin/md/vox/android/data/CaptureDatabaseInstrumentationTest.kt",
-          "symbol": "repeat(10) { n ->"
+          "path": "apps/android/data/src/androidTest/kotlin/md/vox/android/data/FreeNotesLedgerInstrumentationTest.kt",
+          "symbol": "aSavedCountAboveTheLimitReachesTheLimit"
         },
         {
           "path": "apps/android/data/src/androidTest/kotlin/md/vox/android/data/CaptureDatabaseInstrumentationTest.kt",
@@ -3499,12 +3499,12 @@
       "capabilityID": "cap.quota.transcription",
       "evidence": [
         {
-          "path": "apps/android/platform-services/src/main/kotlin/md/vox/android/platformservices/TranscriptionQuota.kt",
-          "symbol": "const val FREE_TRANSCRIPTION_LIMIT_MILLIS = 15L * 60 * 1_000"
+          "path": "apps/android/platform-services/src/main/kotlin/md/vox/android/platformservices/FreeNotesRegistry.kt",
+          "symbol": "else -> (used ?: 0) < allowance.captures"
         },
         {
-          "path": "apps/android/platform-services/src/test/kotlin/md/vox/android/platformservices/TranscriptionQuotaPolicyTest.kt",
-          "symbol": "freeAllowanceIsBoundedAndPaidAccessBypassesIt"
+          "path": "apps/android/platform-services/src/test/kotlin/md/vox/android/platformservices/FreeNotesTranscriptionTest.kt",
+          "symbol": "newInstallsTranscribeWhileAFreeNoteIsLeft"
         }
       ],
       "gateIDs": [
@@ -3518,8 +3518,8 @@
       "capabilityID": "cap.quota.voice-one-meter",
       "evidence": [
         {
-          "path": "apps/android/capture-domain/src/test/kotlin/md/vox/android/capturedomain/CaptureDeliveryTest.kt",
-          "symbol": "recordingDeliveryNeverConsumesTheTextCaptureAllowance"
+          "path": "apps/android/capture-domain/src/test/kotlin/md/vox/android/capturedomain/FreeAllowanceTest.kt",
+          "symbol": "voiceTypedAndSharedNotesEachTakeOneFreeNote"
         },
         {
           "path": "apps/android/data/src/androidTest/kotlin/md/vox/android/data/CaptureDatabaseInstrumentationTest.kt",

@@ -549,12 +549,17 @@ struct SignalRouteTile: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: circular ? size / 2 : size * 0.3, style: .continuous)
-        Text(VoxboardLiveActivityState.routeInitial(of: letter))
+        Text(Self.glyph(for: letter))
             .font(.custom("Geist-SemiBold", fixedSize: size * 0.42))
             .foregroundStyle(Self.letterColor(resolvedTone))
             .frame(width: size, height: size)
             .background(Self.fillColor(resolvedTone), in: shape)
             .accessibilityHidden(true)
+    }
+
+    /// What the tile draws for `letter`: its first character, so an emoji stays whole.
+    static func glyph(for letter: String) -> String {
+        VoxboardLiveActivityState.routeInitial(of: letter)
     }
 
     static func fillColor(_ tone: SignalRouteTileTone) -> Color {
@@ -745,6 +750,9 @@ struct ThoughtfulOnboarding: View {
     var onFinish: () -> Void
     var onHistory: (() -> Void)? = nil
     var initialPage = 0
+    /// Free notes this install can save before choosing a plan; shown on the
+    /// welcome page when there are any.
+    var freeNotes = 0
     @State private var path: [Int] = []
     @State private var isInstallingRoutes = false
     /// Anonymous setup counts (docs/analytics/app-milestones.md).
@@ -856,6 +864,13 @@ struct ThoughtfulOnboarding: View {
             .disabled(isInstallingRoutes)
             .accessibilityIdentifier(currentPage == 0 ? "onboarding.continue" : "onboarding.plans")
             if currentPage == 0 {
+                if freeNotes > 0 {
+                    Text("Your first \(freeNotes) notes are free. No account needed.")
+                        .font(Geist.caption())
+                        .foregroundStyle(Thoughtful.secondary)
+                        .multilineTextAlignment(.center)
+                        .accessibilityIdentifier("onboarding.freeNotes")
+                }
                 AppMilestonesConsentRow(recorder: milestones, onAllow: { recordStep(0) })
                 Text(verbatim: "Open source · AGPL-3.0")
                     .font(Geist.caption())
@@ -1259,5 +1274,33 @@ struct FirstNoteGuide: View {
                 .frame(minHeight: 44)
                 .accessibilityIdentifier("capture.firstNoteDone")
         }
+    }
+}
+
+extension View {
+    /// DEBUG only: a 1 pt accessibility element whose value lists what each
+    /// route tile on this surface draws (`Name=glyph;…`), so e2e tests can
+    /// read the tiles, which are hidden from accessibility. No-op in release.
+    @ViewBuilder
+    func routeTileGlyphProbe(_ identifier: String, entries: [(name: String, glyph: String)]) -> some View {
+        #if DEBUG
+        overlay(alignment: .topLeading) {
+            Color.clear
+                .frame(width: 1, height: 1)
+                .accessibilityElement()
+                .accessibilityLabel(Text(verbatim: "Route tile glyphs"))
+                .accessibilityValue(Text(verbatim: entries.map { "\($0.name)=\($0.glyph)" }.joined(separator: ";")))
+                .accessibilityIdentifier(identifier)
+        }
+        #else
+        self
+        #endif
+    }
+}
+
+extension Array where Element == CapturePresetProfile {
+    /// Probe entries for a surface that draws `routeTileLetter` tiles.
+    var routeTileGlyphEntries: [(name: String, glyph: String)] {
+        map { ($0.accessibilityName, SignalRouteTile.glyph(for: $0.routeTileLetter)) }
     }
 }

@@ -701,14 +701,6 @@ private struct CaptureRecentPhotoButton: View {
 
 // MARK: - Route pills
 
-extension CapturePresetProfile {
-    /// Letter for the route's Signal tile: the name's first letter, or the
-    /// emoji for an icon-only route.
-    var routeTileLetter: String {
-        visibleName ?? CapturePresetEmoji.normalized(emoji) ?? "•"
-    }
-}
-
 /// Horizontal route radio row: the capture header's only route switcher on
 /// phone, cover screen and iPad pane, resting or typing. Every pill keeps its
 /// route-order letter tile; only the selected pill shows the name.
@@ -800,6 +792,7 @@ struct CaptureRoutePillsRow: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Route"))
         .accessibilityIdentifier("capture_route_pills")
+        .routeTileGlyphProbe("capture_route_pills_glyphs", entries: visibleRoutes.map(\.element).routeTileGlyphEntries)
     }
 
     /// Routes shown as pills, keeping each route's position for its tile tone.

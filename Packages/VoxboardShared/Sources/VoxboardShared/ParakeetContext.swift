@@ -89,7 +89,7 @@ public final class ParakeetContext: @unchecked Sendable {
             }
 
             let manager = AsrManager()
-            try await manager.initialize(models: models)
+            try await manager.loadModels(models)
 
             let elapsed = CFAbsoluteTimeGetCurrent() - startTime
             log.log("[ParakeetContext] ✅ Loaded in \(String(format: "%.2f", elapsed))s")
@@ -123,8 +123,14 @@ public final class ParakeetContext: @unchecked Sendable {
             contentsOf: repositoryDirectory.appendingPathComponent("Decoder.mlmodelc"),
             configuration: defaultConfiguration
         )
+        // v3 downloads carry the top-K joint; a user-owned v3 folder from an
+        // older FluidAudio only has JointDecision.mlmodelc.
+        let v3Joint = repositoryDirectory.appendingPathComponent("JointDecisionv3.mlmodelc")
+        let jointURL = version == .v3 && FileManager.default.fileExists(atPath: v3Joint.path)
+            ? v3Joint
+            : repositoryDirectory.appendingPathComponent("JointDecision.mlmodelc")
         let joint = try MLModel(
-            contentsOf: repositoryDirectory.appendingPathComponent("JointDecision.mlmodelc"),
+            contentsOf: jointURL,
             configuration: defaultConfiguration
         )
 
@@ -226,7 +232,8 @@ public final class ParakeetContext: @unchecked Sendable {
         }
 
         do {
-            let result = try await manager.transcribe(audioURL, source: .microphone)
+            var decoderState = try TdtDecoderState(decoderLayers: await manager.decoderLayerCount)
+            let result = try await manager.transcribe(audioURL, decoderState: &decoderState)
             await drainProgressObserver()
             let elapsed = CFAbsoluteTimeGetCurrent() - startTime
             let text = result.text.trimmingCharacters(in: .whitespacesAndNewlines)

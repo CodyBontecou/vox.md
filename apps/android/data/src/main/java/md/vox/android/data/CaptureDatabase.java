@@ -1,20 +1,28 @@
 package md.vox.android.data;
 
 import android.content.Context;
+import android.database.Cursor;
 import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
+import md.vox.android.capturedomain.FreeAllowance;
+import md.vox.android.capturedomain.FreeAllowanceState;
 
 @Database(entities = {CaptureProjectionEntity.class, CaptureLeaseEntity.class, LeaseClockEntity.class,
         InstallationIdentityEntity.class, QuotaReservationEntity.class, CaptureTombstoneEntity.class,
-        CaptureActivityEntity.class, RecordingActivityEntity.class, CaptureCompletionEntity.class}, version = 5, exportSchema = true)
+        CaptureActivityEntity.class, RecordingActivityEntity.class, CaptureCompletionEntity.class,
+        CaptureNoteMemberEntity.class}, version = 6, exportSchema = true)
 public abstract class CaptureDatabase extends RoomDatabase {
     public abstract CaptureProjectionDao captureProjectionDao();
     public abstract CaptureCoordinationDao captureCoordinationDao();
     public abstract CaptureActivityDao captureActivityDao();
+
+    /** The app's own database reports how many free notes are used; test databases don't. */
+    boolean reportsFreeNotes = false;
+    FreeAllowance freeAllowance = FreeAllowance.TEN_CAPTURES;
 
     public static final Migration MIGRATION_1_2 = new Migration(1, 2) {
         @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
@@ -60,8 +68,29 @@ public abstract class CaptureDatabase extends RoomDatabase {
         }
     };
 
+    public static final Migration MIGRATION_5_6 = new Migration(5, 6) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS capture_note_member (requestID TEXT NOT NULL, noteID TEXT NOT NULL, noteIsSaved INTEGER NOT NULL, PRIMARY KEY(requestID))");
+        }
+    };
+
     public static CaptureDatabase create(Context context) {
-        return Room.databaseBuilder(context.getApplicationContext(), CaptureDatabase.class, "capture-index-v1.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build();
+        // Must run before Room creates the file: its absence is what marks a new install.
+        FreeAllowance allowance = FreeAllowanceStore.INSTANCE.resolve(context, NAME);
+        CaptureDatabase database = Room.databaseBuilder(context.getApplicationContext(), CaptureDatabase.class, NAME)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                .addCallback(new Callback() {
+                    @Override public void onOpen(@NonNull SupportSQLiteDatabase db) {
+                        try (Cursor cursor = db.query("SELECT COALESCE(SUM(quotaUnits),0) FROM capture_tombstone")) {
+                            if (cursor.moveToFirst()) FreeAllowanceState.INSTANCE.reportUsed(cursor.getInt(0));
+                        }
+                    }
+                })
+                .build();
+        database.reportsFreeNotes = true;
+        database.freeAllowance = allowance;
+        return database;
     }
+
+    private static final String NAME = "capture-index-v1.db";
 }

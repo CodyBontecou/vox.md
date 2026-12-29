@@ -106,10 +106,21 @@ private struct DefersCaptureInputFocusForReleaseNotesKey: EnvironmentKey {
     static let defaultValue = false
 }
 
+private struct ReleaseNotesArePresentedKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
     var defersCaptureInputFocusForReleaseNotes: Bool {
         get { self[DefersCaptureInputFocusForReleaseNotesKey.self] }
         set { self[DefersCaptureInputFocusForReleaseNotesKey.self] = newValue }
+    }
+
+    /// True while the What's New sheet is up. Other sheets wait for it: SwiftUI
+    /// can't present a second sheet over it and drops the request silently.
+    var releaseNotesArePresented: Bool {
+        get { self[ReleaseNotesArePresentedKey.self] }
+        set { self[ReleaseNotesArePresentedKey.self] = newValue }
     }
 }
 

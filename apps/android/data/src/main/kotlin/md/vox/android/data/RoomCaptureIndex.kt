@@ -2,6 +2,7 @@ package md.vox.android.data
 
 import md.vox.android.capturedomain.CaptureIndex
 import md.vox.android.capturedomain.CaptureIndexProjection
+import md.vox.android.capturedomain.CaptureNoteIdentity
 import md.vox.android.capturedomain.CaptureState
 import md.vox.android.capturedomain.IndexWriteResult
 
@@ -10,6 +11,11 @@ class RoomCaptureIndex(private val database: CaptureDatabase) : CaptureIndex {
     override fun read(requestID: String): CaptureIndexProjection? = dao.read(requestID)?.projection()
     override fun all(): List<CaptureIndexProjection> = dao.all().map(CaptureProjectionEntity::projection)
     override fun delete(requestID: String): Boolean = dao.delete(requestID) in 0..1
+    override fun recordNote(requestID: String, note: CaptureNoteIdentity) {
+        database.captureCoordinationDao().insertNoteMember(CaptureNoteMemberEntity(requestID, note.noteID, note.isSaved))
+    }
+    override fun note(requestID: String): CaptureNoteIdentity? =
+        database.captureCoordinationDao().readNoteMember(requestID)?.let { CaptureNoteIdentity(it.noteID, it.noteIsSaved) }
     override fun insertOrRepair(projection: CaptureIndexProjection): IndexWriteResult {
         var result = IndexWriteResult.CONFLICT
         database.runInTransaction {

@@ -139,16 +139,15 @@ def main():
     if len(urls) != len(set(urls)):
         errors.append("Sitemap contains duplicate URLs")
     submitted = set(urls)
-    from build_locales import active_locales, localized
-    for node in ET.parse(ROOT / 'sitemap.xml').getroot():
-        loc = node.find('{*}loc').text
-        page = next((p for p in pages.values() if p.canonicals == [loc]), None)
-        actual = [(a.get('hreflang'), a.get('href')) for a in node.findall('{http://www.w3.org/1999/xhtml}link')]
-        if page and sorted(actual) != sorted(page.alternates):
-            errors.append(f'{loc}: sitemap alternates differ from page')
+    # The sitemap lists every English page and no translation (see build_locales.py).
     for page in pages.values():
-        if page.path.name != "404.html" and page.canonicals and page.canonicals[0] not in submitted:
+        if page.path.name == "404.html" or not page.canonicals:
+            continue
+        listed = page.canonicals[0] in submitted
+        if page.languages == ["en"] and not listed:
             fail(page, "canonical missing from sitemap")
+        if page.languages != ["en"] and listed:
+            fail(page, "translated page listed in the English-only sitemap")
     known = {canonical for page in pages.values() for canonical in page.canonicals}
     for url in submitted - known:
         errors.append(f"Sitemap URL has no canonical page: {url}")

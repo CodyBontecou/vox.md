@@ -11,17 +11,21 @@ URL, Markdown, wikilink, and printf tokens are preserved exactly.
 | Notes | Plain Markdown notes/files |
 | Clipboard | The system pasteboard |
 | Keyboard Extension | The custom iOS keyboard extension |
-| Unlimited Access / Vox.md Unlimited | Paid access to recording, transcription and Capture, from a weekly or yearly subscription or a one-time lifetime purchase |
+| Unlimited Access / Vox.md Unlimited | Paid access to recording, transcription and Capture, from a weekly or yearly subscription or a one-time lifetime purchase. The tier name is translated in every app language (e.g. es "Ilimitado", de "Unbegrenzt", ja "無制限プラン"); each language's form is in `docs/localization-terms/<lang>.md` |
 | Subscription | An auto-renewing weekly or yearly plan billed by the App Store or Google Play |
 | Free trial | The seven-day introductory offer on eligible subscriptions; never a free usage allowance |
 | Lifetime | A one-time purchase that never renews and has no trial |
-| Free allowance | Android only: the limited free transcription minutes and Captures before a plan is required |
+| Free allowance | The 3 free notes (voice, typed or shared) an install that never had paid access can save before a plan is required |
 | Family Sharing | Apple's Family Sharing entitlement |
 
 Protected names include `Vox.md`, `Apple Intelligence`, `Apple Speech`,
 `Whisper`, `whisper.cpp`, `Parakeet`, `FluidAudio`, `CoreML`, `Obsidian`,
 `Markdown`, `App Store`, `Apple Watch`, `iPhone`, `iPad`, `iOS`, `watchOS`,
 `macOS`, `Android`, `Google Play`, `Wear OS`, `M4A`, `WAV`, `TXT`, `JSON`, `YAML`, `SF Symbols`, and `ZenQuotes`.
+
+Per-language terminology (register, core terms, formatting conventions) is in
+`localization-terms/<lang>.md`. In December 2026 all 22 languages were reviewed string by string against those
+sheets and the machine drafts were rewritten where wrong; see `scripts/localization/review/README.md`.
 
 The runtime draft uses Meta M2M100 1.2B (`facebook/m2m100_1.2B`) under the
 MIT license. Machine translation is a completeness baseline. Evaluate it for

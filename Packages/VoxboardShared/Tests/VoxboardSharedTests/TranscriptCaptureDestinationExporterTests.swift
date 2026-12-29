@@ -1,5 +1,6 @@
 import XCTest
 @testable import VoxboardShared
+import VoxboardCaptureCore
 
 final class TranscriptCaptureDestinationExporterTests: XCTestCase {
     func test_adapterFrontmatterOmitsGeneratedFieldsWhenRouteTurnsThemOff() {
@@ -122,7 +123,7 @@ final class TranscriptCaptureDestinationExporterTests: XCTestCase {
             language: "en"
         )
 
-        let receipt = try await TranscriptCaptureDestinationExporter().export(
+        let receipt = try await TranscriptCaptureDestinationExporter(pipeline: CapturePipeline()).export(
             transcript: transcript,
             flow: flow,
             destination: destination,
@@ -173,7 +174,7 @@ final class TranscriptCaptureDestinationExporterTests: XCTestCase {
             to: Transcript(text: "buy milk", duration: 1, modelUsed: "base", language: "en")
         )
 
-        _ = try await TranscriptCaptureDestinationExporter().export(
+        _ = try await TranscriptCaptureDestinationExporter(pipeline: CapturePipeline()).export(
             transcript: formatted,
             flow: flow,
             destination: destination,
@@ -210,7 +211,7 @@ final class TranscriptCaptureDestinationExporterTests: XCTestCase {
         flow.audioSaveMode = .alongsideTranscript
         flow.exportSettings.embedAudioInMarkdown = false
 
-        _ = try await TranscriptCaptureDestinationExporter().export(
+        _ = try await TranscriptCaptureDestinationExporter(pipeline: CapturePipeline()).export(
             transcript: Transcript(text: "Private voice", duration: 1, modelUsed: "base", language: "en"),
             flow: flow,
             destination: destination,
@@ -248,7 +249,7 @@ final class TranscriptCaptureDestinationExporterTests: XCTestCase {
         flow.exportSettings.embedAudioInMarkdown = true
         flow.exportSettings.audioEmbedPlacement = .top
 
-        _ = try await TranscriptCaptureDestinationExporter().export(
+        _ = try await TranscriptCaptureDestinationExporter(pipeline: CapturePipeline()).export(
             transcript: Transcript(text: "Spoken body", duration: 1, modelUsed: "base", language: "en"),
             flow: flow,
             destination: destination,
@@ -613,7 +614,7 @@ final class TranscriptCaptureDestinationExporterTests: XCTestCase {
         )
 
         do {
-            _ = try await TranscriptCaptureDestinationExporter().export(
+            _ = try await TranscriptCaptureDestinationExporter(pipeline: CapturePipeline()).export(
                 transcript: transcript,
                 flow: flow,
                 destination: destination,

@@ -81,6 +81,7 @@ internal class CaptureReplacement(
         checkpoint("sourceRetired")
         if (completed(intent.replacementID)) return ReplacementOutcome.Ready(intent.replacementID)
         val inputs = assets.map { DurableAssetInput(it.metadata.sourceID, it.metadata.fileName, it.metadata.mediaType, it.bytes) }
+        store.keepNote(intent.sourceID, intent.replacementID)
         val enqueued = store.enqueue(intent.replacementBytes, clock(), inputs)
         checkpoint("replacementEnqueued")
         return if (enqueued is EnqueueResult.SavedLocally) ReplacementOutcome.Ready(intent.replacementID)

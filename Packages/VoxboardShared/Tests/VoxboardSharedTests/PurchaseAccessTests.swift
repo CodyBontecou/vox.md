@@ -52,19 +52,51 @@ final class PurchaseAccessTests: XCTestCase {
     }
     #endif
 
-    func testNewAndExistingFreeUsersAreBlockedBeforeAnyUsage() {
-        let tracker = UsageTracker(defaults: defaults)
-        XCTAssertTrue(tracker.isAtLimit)
-        XCTAssertTrue(tracker.isCaptureAtLimit)
-        XCTAssertEqual(tracker.secondsRemaining, 0)
-        XCTAssertEqual(tracker.capturesRemaining, 0)
-        XCTAssertTrue(tracker.fractionUsed.isFinite)
-        XCTAssertTrue(tracker.captureFractionUsed.isFinite)
+    func testUnlockedStatusShownForIndividualOwnerNotForFreeUser() {
+        XCTAssertFalse(UsageTracker(defaults: defaults).showsUnlockedStatus)
 
-        tracker.addUsage(seconds: 30)
+        defaults.set(true, forKey: "hasUnlocked") // the only key 2.x wrote
+        let owner = UsageTracker(defaults: defaults)
+        XCTAssertTrue(owner.hasUnlocked)
+        XCTAssertFalse(owner.hasFamilyAccess)
+        XCTAssertTrue(owner.showsUnlockedStatus)
+    }
+
+    func testNewUsersGetThreeFreeNotesThenAreBlocked() {
+        let tracker = UsageTracker(defaults: defaults)
+        XCTAssertTrue(tracker.isEligibleForFreeNotes)
+        XCTAssertEqual(tracker.freeNotesRemaining, 3)
+        XCTAssertFalse(tracker.isAtLimit)
+        XCTAssertFalse(tracker.isCaptureAtLimit)
+        XCTAssertEqual(tracker.secondsRemaining, 0)
+        XCTAssertTrue(tracker.fractionUsed.isFinite)
+        XCTAssertEqual(tracker.captureFractionUsed, 0)
+        // The keyboard (and the capture ledger's paid bypass) stay paid-only.
+        XCTAssertTrue(UsageTracker.isAtLimit(defaults: defaults, readsBetaBuildMirror: false))
+
+        // Transcription time alone no longer uses up the free notes.
+        tracker.addUsage(seconds: 600)
+        defaults.set(2, forKey: AppConstants.captureUsageMirrorKey)
         let relaunched = UsageTracker(defaults: defaults)
+        XCTAssertEqual(relaunched.freeNotesRemaining, 1)
+        XCTAssertFalse(relaunched.isAtLimit)
+
+        defaults.set(3, forKey: AppConstants.captureUsageMirrorKey)
+        relaunched.reload()
+        XCTAssertEqual(relaunched.freeNotesRemaining, 0)
         XCTAssertTrue(relaunched.isAtLimit)
         XCTAssertTrue(relaunched.isCaptureAtLimit)
+        XCTAssertTrue(relaunched.captureFractionUsed.isFinite)
+    }
+
+    func testEndedPaidAccessGetsNoFreeNotes() {
+        let tracker = UsageTracker(defaults: defaults)
+        tracker.recordPreviousUnlimitedAccess()
+        XCTAssertFalse(tracker.isEligibleForFreeNotes)
+        XCTAssertEqual(tracker.freeNotesRemaining, 0)
+        XCTAssertTrue(tracker.isAtLimit)
+        XCTAssertTrue(tracker.isCaptureAtLimit)
+        XCTAssertTrue(tracker.hasAccessEnded)
     }
 
     func testSubscriptionsUnlockButDoNotQualifyForLifetimeFamilyUpgrade() {

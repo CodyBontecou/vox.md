@@ -97,6 +97,12 @@ public struct CapturePresetProfile: Identifiable, Codable, Equatable, Sendable {
         return trimmed.isEmpty ? nil : trimmed
     }
 
+    /// Text for the route's tile: the route's emoji when it has one, else the
+    /// name's first letter (the tile takes the first character).
+    public var routeTileLetter: String {
+        CapturePresetEmoji.normalized(emoji) ?? visibleName ?? "•"
+    }
+
     public var accessibilityName: String {
         visibleName ?? "Icon-only Route"
     }

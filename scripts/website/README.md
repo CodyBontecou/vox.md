@@ -55,8 +55,11 @@ while English keeps its existing paths. Page URLs never end in `.html`
 `/page`, and Search Console drops sitemap URLs that redirect. The
 former hand-maintained `/zh-hans/` home uses the same generator. Assets and
 sample code stay shared. Plain-link nav/footer switchers target the equivalent
-page; canonical, reciprocal hreflang, social metadata, JSON-LD language, sitemap
-alternates, and the deployment builder's Markdown/documents routes agree.
+page; canonical, reciprocal hreflang, social metadata, JSON-LD language
+and the deployment builder's Markdown/documents routes agree.
+The sitemap lists only the English pages for now, because Google has not indexed
+the site and translations were 24 of every 25 submitted URLs. Localized pages stay
+public, with their hreflang alternates, switchers and `llms.txt` entries.
 Arabic, Hebrew and Urdu are RTL; code and literal file examples remain LTR.
 
 New pages need an English campaign mapping in `website-content/downloads.json`.
@@ -103,7 +106,8 @@ It also requires every sitemap URL to be a page's self-referencing canonical,
 and every internal page link to name a canonical URL (no `.html`, no
 `index.html`, directories with a trailing slash), so no link or sitemap entry
 goes through a redirect. After publishing, `.github/scripts/check-pages-release.py`
-fails if any live sitemap URL redirects instead of answering 200.
+checks every public page in the artifact, translations included, and fails if one
+redirects instead of answering 200.
 
 When adding a guide, also add contextual links to the blog index and relevant
 product/docs sections, add its entry to the blog's JSON-LD and the sitemap,
@@ -152,8 +156,8 @@ layout were checked; the QR disclosure is hidden on phones.
 The deployment script also runs `scripts/build-website.py`, preserving the inline
 CSS, Markdown negotiation and read-only discovery API introduced on main. The
 site check covers extensionless public pages and excludes the noindex 404 page
-from sitemap requirements. Full localization covers 675 HTML pages (27 per language) and 650 sitemap
-URLs (26 indexable pages per language). The noindex 404 pages are excluded.
+from sitemap requirements. Full localization covers 1,650 HTML pages (66 per language); the sitemap lists
+the 65 indexable English ones. The noindex 404 pages are excluded.
 
 
 ## Cloud publishing

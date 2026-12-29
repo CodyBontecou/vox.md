@@ -44,6 +44,16 @@ final class JournalImageOCRProcessorTests: XCTestCase {
         }
     }
 
+    /// With language detection off, Vision returned nothing for these pages.
+    @MainActor
+    func test_documentScanReadsChinesePages() async throws {
+        let page = try XCTUnwrap(makePageImage(text: "会议纪要"))
+
+        let scan = try await DocumentScanProcessor.process(pageImages: [page])
+
+        XCTAssertTrue(scan.extractedText?.contains("会议纪要") == true, scan.extractedText ?? "no text")
+    }
+
     @MainActor
     func test_documentScanStillSkipsUnreadablePages() async throws {
         let validPage = try XCTUnwrap(makePageImage(text: "SCANNED JOURNAL PAGE"))

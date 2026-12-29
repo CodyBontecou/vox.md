@@ -17,6 +17,7 @@ struct VoxboardApp: App {
     @State private var persistentRecorder: PersistentRecorder
     @State private var watchRecordingPipeline: WatchRecordingPipeline
     @State private var usageTracker = UsageTracker()
+    @AppStorage(Thoughtful.introductionKey) private var introductionCompleted = false
     @State private var storeManager: StoreManager
     @State private var quickCaptureViewModel: QuickCaptureViewModel
     @State private var rootDestination: RootDestination = .capture
@@ -163,6 +164,9 @@ struct VoxboardApp: App {
     }
 
     @Environment(\.scenePhase) private var scenePhase
+    #if DEBUG
+    @State private var debugShowsPaywall = ProcessInfo.processInfo.arguments.contains("-VoxDebugShowPaywall")
+    #endif
 
     /// Handles transcription requests from the keyboard extension (legacy IPC flow).
     private let transcriptionServer = TranscriptionServer(
@@ -189,10 +193,11 @@ struct VoxboardApp: App {
 
     @ViewBuilder
     private var standardRootContent: some View {
-        // First run (never had access): onboarding + paywall gate. After a
-        // trial or subscription ends, the app opens read-only instead: the
-        // Library stays readable, Speak is locked, "See plans" opens the
-        // paywall (EmptyStates C).
+        // First run (never had access): onboarding, then the app with its free
+        // notes; the plans are offered after the first saved note, and gate
+        // the app once the free notes are used. After a trial or subscription
+        // ends, the app opens read-only instead: the Library stays readable,
+        // Speak is locked, "See plans" opens the paywall (EmptyStates C).
         if showsPurchaseGate {
             PaywallView(context: .onboarding, isAccessGate: true, historyViewModel: quickCaptureViewModel, includesOnboarding: true)
         } else {
@@ -207,6 +212,7 @@ struct VoxboardApp: App {
         if RootDestination.localizationScreenshotStory != nil { return false }
         #endif
         return !usageTracker.hasUnlocked && !usageTracker.hasAccessEnded
+            && (!introductionCompleted || !usageTracker.hasFreeNotesRemaining)
     }
 
     private var unlockedRootContent: some View {
@@ -220,10 +226,11 @@ struct VoxboardApp: App {
         .voxboardReleaseNotesSheet {
             defersCaptureInputFocusForReleaseNotes = false
         }
-        .sheet(item: $routeImport) { request in
+        .sheet(item: $routeImport, onDismiss: {
+            Task { await quickCaptureViewModel.handleImportSheetDismissed() }
+        }) { request in
             RouteImportSheet(request: request) { presetID in
-                await quickCaptureViewModel.refreshLibrary()
-                quickCaptureViewModel.selectVox(presetID)
+                await quickCaptureViewModel.selectImportedRoute(presetID)
             }
         }
         .alert("Route Link Can't Be Opened", isPresented: Binding(
@@ -309,10 +316,15 @@ struct VoxboardApp: App {
     private var applicationContent: some View {
         rootContent
         // `onboarding_done`: the first-run access gate opened (purchase, restore or beta access).
+        // Finishing onboarding into the free notes also opens it, but isn't that milestone.
         .onChange(of: showsPurchaseGate) { wasGated, isGated in
-            if wasGated && !isGated { AppMilestoneRecorder.shared.recordAndFlush(.onboardingDone) }
+            guard wasGated && !isGated else { return }
+            if usageTracker.hasUnlocked { AppMilestoneRecorder.shared.recordAndFlush(.onboardingDone) }
+            // A Route link opened during onboarding is imported once the app opens (#300).
+            consumePendingRouteImportIfNeeded()
         }
         .earlySupporterUnlockBanner(isPresented: Bindable(storeManager).showsEarlySupporterUnlock)
+        .lifetimeCancelPrompt(storeManager: storeManager)
         .tint(Geist.tint)
         .toggleStyle(GeistSwitchToggleStyle())
         #if DEBUG
@@ -328,6 +340,17 @@ struct VoxboardApp: App {
             \.defersCaptureInputFocusForReleaseNotes,
             defersCaptureInputFocusForReleaseNotes
         )
+        #if DEBUG
+        // e2e: `-VoxDebugShowPaywall` opens the Settings paywall over the app at launch, for the
+        // subscriber who has no in-app way to it (Settings' plan row opens Manage instead).
+        .sheet(isPresented: $debugShowsPaywall) {
+            PaywallView(context: .settings)
+                .environment(usageTracker)
+                .environment(storeManager)
+        }
+        #endif
+        // Unlike the focus flag above, DEBUG screenshot arguments never force this one.
+        .environment(\.releaseNotesArePresented, defersCaptureInputFocusForReleaseNotes)
         .onAppear {
             #if DEBUG
             AdaptiveLayout.requestDebugLandscapeIfNeeded()

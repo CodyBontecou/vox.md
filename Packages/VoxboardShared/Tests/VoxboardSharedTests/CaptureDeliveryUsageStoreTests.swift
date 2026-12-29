@@ -3,20 +3,58 @@ import XCTest
 @testable import VoxboardShared
 
 final class CaptureDeliveryUsageStoreTests: XCTestCase {
-    func test_defaultPolicyBlocksFirstCaptureForFreeUser() async throws {
+    func test_defaultPolicyAllowsThreeFreeNotesThenBlocks() async throws {
         let fixture = try makeFixture()
         defer { fixture.cleanup() }
         let store = CaptureDeliveryUsageStore(
             ledgerURL: fixture.ledgerURL,
             coordinator: fixture.coordinator,
             isUnlocked: { false },
+            isEligibleForFreeNotes: { true },
             mirrorSuccessfulCount: { _ in }
         )
+        XCTAssertEqual(UsageTracker.freeCaptureLimit, 3)
+        for index in 0..<3 {
+            let reservation = try await store.reserve(for: makeRequest(index: index))
+            try await store.commit(reservation)
+        }
         do {
-            _ = try await store.reserve(for: makeRequest(index: 0))
-            XCTFail("An unpurchased user must not deliver their first Capture")
+            _ = try await store.reserve(for: makeRequest(index: 3))
+            XCTFail("The fourth note needs a plan")
+        } catch let error as CaptureDeliveryQuotaError {
+            XCTAssertEqual(error, .limitReached(limit: 3))
+        }
+    }
+
+    func test_endedPaidAccessGetsNoFreeNotes() async throws {
+        let fixture = try makeFixture(isEligibleForFreeNotes: false)
+        defer { fixture.cleanup() }
+        do {
+            _ = try await fixture.store.reserve(for: makeRequest(index: 0))
+            XCTFail("After a trial or subscription ended, a new capture needs a plan")
         } catch let error as CaptureDeliveryQuotaError {
             XCTAssertEqual(error, .limitReached(limit: 0))
+        }
+    }
+
+    func test_freeNoteVoiceTranscriptsCountAndAreDeniedAtTheLimit() async throws {
+        let fixture = try makeFixture()
+        defer { fixture.cleanup() }
+        for index in 0..<9 {
+            let reservation = try await fixture.store.reserve(for: makeRequest(index: index))
+            try await fixture.store.commit(reservation)
+        }
+        let voice = makeVoiceRequest()
+        let reservation = try await fixture.store.reserve(for: voice)
+        guard case .reserved = reservation else { return XCTFail("A free voice note takes a slot") }
+        try await fixture.store.commit(reservation)
+        let used = try await fixture.store.snapshot().successfulCapturesUsed
+        XCTAssertEqual(used, 10)
+        do {
+            _ = try await fixture.store.reserve(for: makeVoiceRequest())
+            XCTFail("A voice note past the free notes needs a plan")
+        } catch let error as CaptureDeliveryQuotaError {
+            XCTAssertEqual(error, .limitReached(limit: 10))
         }
     }
 
@@ -72,13 +110,9 @@ final class CaptureDeliveryUsageStoreTests: XCTestCase {
         XCTAssertEqual(afterCommit, .alreadyCounted(requestID: request.id))
     }
 
-    func test_voiceTranscriptsBypassExhaustedCaptureQuota() async throws {
-        let fixture = try makeFixture()
+    func test_voiceTranscriptsRecordedWhilePaidStillDeliverAfterAccessEnds() async throws {
+        let fixture = try makeFixture(isEligibleForFreeNotes: false)
         defer { fixture.cleanup() }
-        for index in 0..<10 {
-            let reservation = try await fixture.store.reserve(for: makeRequest(index: index))
-            try await fixture.store.commit(reservation)
-        }
         let voice = CaptureRequest(
             source: .shortcut,
             deliveryKind: .meteredVoiceTranscript,
@@ -91,7 +125,7 @@ final class CaptureDeliveryUsageStoreTests: XCTestCase {
 
         let snapshot = try await fixture.store.snapshot()
         XCTAssertEqual(reservation, .bypassed(requestID: voice.id))
-        XCTAssertEqual(snapshot.successfulCapturesUsed, 10)
+        XCTAssertEqual(snapshot.successfulCapturesUsed, 0)
     }
 
     func test_unlockedUsersBypassCaptureAccounting() async throws {
@@ -121,6 +155,7 @@ final class CaptureDeliveryUsageStoreTests: XCTestCase {
             freeCaptureLimit: 10,
             coordinator: fixture.coordinator,
             isUnlocked: { false },
+            isEligibleForFreeNotes: { true },
             mirrorSuccessfulCount: { _ in }
         )
         let reset = try await reinstalledStore.snapshot()
@@ -173,6 +208,7 @@ final class CaptureDeliveryUsageStoreTests: XCTestCase {
             freeCaptureLimit: 10,
             coordinator: fixture.coordinator,
             isUnlocked: { false },
+            isEligibleForFreeNotes: { true },
             mirrorSuccessfulCount: { _ in }
         )
 
@@ -192,6 +228,7 @@ final class CaptureDeliveryUsageStoreTests: XCTestCase {
             freeCaptureLimit: 10,
             coordinator: fixture.coordinator,
             isUnlocked: { false },
+            isEligibleForFreeNotes: { true },
             mirrorSuccessfulCount: { _ in }
         )
 
@@ -231,7 +268,16 @@ final class CaptureDeliveryUsageStoreTests: XCTestCase {
         )
     }
 
-    private func makeFixture(isUnlocked: Bool = false) throws -> Fixture {
+    private func makeVoiceRequest() -> CaptureRequest {
+        CaptureRequest(
+            source: .shortcut,
+            deliveryKind: .meteredVoiceTranscript,
+            destinationID: UUID(),
+            payloads: [.text("Voice note")]
+        )
+    }
+
+    private func makeFixture(isUnlocked: Bool = false, isEligibleForFreeNotes: Bool = true) throws -> Fixture {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(
             "CaptureDeliveryUsageStoreTests-\(UUID().uuidString)",
             isDirectory: true
@@ -241,10 +287,11 @@ final class CaptureDeliveryUsageStoreTests: XCTestCase {
         let coordinator = ProcessLocalCaptureFileCoordinator()
         let store = CaptureDeliveryUsageStore(
             ledgerURL: ledgerURL,
-            // Exercise legacy ledger accounting independently of the zero-free policy.
+            // Exercise ledger accounting independently of the default free notes.
             freeCaptureLimit: 10,
             coordinator: coordinator,
             isUnlocked: { isUnlocked },
+            isEligibleForFreeNotes: { isEligibleForFreeNotes },
             mirrorSuccessfulCount: { _ in }
         )
         return Fixture(

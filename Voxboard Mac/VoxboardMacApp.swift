@@ -159,6 +159,7 @@ struct VoxboardMacApp: App {
                 .environment(store)
                 .environment(usage)
                 .environment(storeManager)
+                .macLifetimeCancelPrompt(storeManager: storeManager)
                 .tint(MacBrand.orange)
                 .preferredColorScheme(
                     ProcessInfo.processInfo.arguments.contains("--localization-screenshot-dark") ? .dark : .light

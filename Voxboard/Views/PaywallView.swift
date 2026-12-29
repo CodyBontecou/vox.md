@@ -74,12 +74,25 @@ struct PaywallView: View {
         Group {
             if includesOnboarding && isAccessGate && !introductionCompleted && !usageTracker.hasUnlocked {
                 ThoughtfulOnboarding(onFinish: { introductionCompleted = true },
-                                     onHistory: historyViewModel == nil ? nil : { showsHistory = true })
+                                     onHistory: historyViewModel == nil ? nil : { showsHistory = true },
+                                     freeNotes: usageTracker.freeNotesRemaining)
             } else {
                 plans
             }
         }
         .manageSubscriptionsSheet(isPresented: $showsManageSubscriptions)
+        #if DEBUG
+        // e2e: Apple's cancel sheet is system UI the runner can't rely on, and the root's marker
+        // sits under this sheet, so show that the app asked for it here too.
+        .overlay(alignment: .topLeading) {
+            if storeManager.cancelFlowWasRequested {
+                Color.clear.frame(width: 1, height: 1)
+                    .accessibilityElement()
+                    .accessibilityLabel("Cancel subscription requested")
+                    .accessibilityIdentifier("lifetimeCancel.sheetRequested")
+            }
+        }
+        #endif
         .offerCodeRedemption(isPresented: $showsOfferCodeRedemption) { _ in
             Task { await storeManager.syncCurrentEntitlements() }
         }
@@ -192,6 +205,9 @@ struct PaywallView: View {
 
     private var benefitPage: some View {
         VStack(alignment: .leading, spacing: 20) {
+            if let freeNotesSaved {
+                freeNotesBanner(freeNotesSaved)
+            }
             Text(usageTracker.hasUnlocked ? String(localized: "A little more room.") : String(localized: "Speak it.\nIt lands in your vault."))
                 .font(.custom("Geist-SemiBold", size: 32, relativeTo: .largeTitle))
                 .tracking(-0.8)
@@ -212,6 +228,40 @@ struct PaywallView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Unlimited on-device transcription. Keyboard, Watch, Mac and widgets. Plain Markdown files you own.")
         }
+    }
+
+    /// "✓ Your first note is saved": shown while someone on free notes sees
+    /// the plans, so the offer follows something that already worked.
+    private var freeNotesSaved: (used: Int, left: Int)? {
+        guard usageTracker.isEligibleForFreeNotes, usageTracker.successfulCapturesUsed > 0 else { return nil }
+        return (usageTracker.successfulCapturesUsed, usageTracker.freeNotesRemaining)
+    }
+
+    private func freeNotesBanner(_ notes: (used: Int, left: Int)) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(Geist.accentText)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(notes.used == 1 ? String(localized: "Your first note is saved.")
+                     : String(localized: "Your \(notes.used) free notes are saved."))
+                    .font(.custom("Geist-Medium", size: 15, relativeTo: .body))
+                    .foregroundStyle(Geist.text)
+                Text(notes.left > 1
+                     ? String(localized: "\(notes.left) free notes left. Start the trial to keep capturing without a limit.")
+                     : notes.left == 1
+                     ? String(localized: "1 free note left. Start the trial to keep capturing without a limit.")
+                     : String(localized: "That was the last free note. Start the trial to keep capturing."))
+                    .font(Geist.caption())
+                    .foregroundStyle(Geist.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Geist.accentSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("paywall.freeNotesSaved")
     }
 
     private func benefitRow(_ number: Int, _ text: LocalizedStringKey) -> some View {
@@ -413,6 +463,22 @@ struct PaywallView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
 
+            // An entitled owner (including a legacy lifetime unlock restored
+            // from the App Store) sees their status above any upgrade offer.
+            if usageTracker.showsUnlockedStatus {
+                Label("Vox.md Unlimited Is Unlocked", systemImage: "checkmark.seal.fill")
+                    .font(Geist.label(.body))
+                    .foregroundStyle(Geist.text)
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Geist.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .stroke(Geist.border, lineWidth: 1)
+                    }
+                    .accessibilityIdentifier("paywall_unlocked_status")
+            }
+
             if usageTracker.hasFamilyAccess {
                 Label("Family Unlimited Is Unlocked", systemImage: "person.3.fill")
                     .font(Geist.label(.body))
@@ -459,7 +525,7 @@ struct PaywallView: View {
                     .disabled(storeManager.isPurchasing || storeManager.isRestoring)
                 }
             }
-            Text("Subscriptions renew automatically unless canceled at least 24 hours before the period ends. Manage or cancel in Apple Account settings. Lifetime is a one-time purchase with no trial. Deleting the app or buying Lifetime does not cancel an existing subscription.")
+            Text("Subscriptions renew automatically unless canceled at least 24 hours before the period ends. Manage or cancel in Apple Account settings. Lifetime is a one-time purchase with no trial. Deleting the app does not cancel a subscription. If you buy Lifetime while subscribed, the app helps you cancel the subscription.")
                 .font(Geist.caption(.caption))
                 .foregroundStyle(Geist.muted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -607,6 +673,14 @@ struct PaywallView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("paywall.billingSummary")
             }
+            if storeManager.warnsAboutSubscription(buying: product) {
+                Text("You have a subscription that is still renewing. Your Lifetime access starts when you buy, and you’ll need to cancel the subscription so you aren’t charged twice. The app opens Apple’s cancel screen right after you buy.")
+                    .font(Geist.caption())
+                    .foregroundStyle(Geist.muted)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("paywall.subscriptionWarning")
+            }
             Button {
                 AppMilestoneRecorder.shared.record(.paywallTap, AppMilestoneLabels.plan(product))
                 Task { await storeManager.purchase(product, context: context) }
@@ -621,7 +695,7 @@ struct PaywallView: View {
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(GeistButtonStyle(variant: .accent))
-            .disabled(!storeManager.isEntitlementStateReady || storeManager.isPurchasing || storeManager.isRestoring || storeManager.product(for: product) == nil)
+            .disabled(!storeManager.isEntitlementStateReady || storeManager.isPurchasing || storeManager.isRestoring || !storeManager.hasProduct(product))
             .accessibilityIdentifier("paywall.purchase")
             Text(finePrint(for: product, trial: trial))
                 .font(Geist.caption(.caption))
@@ -665,18 +739,21 @@ struct PaywallView: View {
             }
             .font(Geist.caption(.caption))
             .foregroundStyle(Geist.muted)
-            Button {
-                showsOfferCodeRedemption = true
-            } label: {
-                Text("Redeem code")
-                    .font(Geist.label(.caption))
-                    .foregroundStyle(Geist.accentText)
-                    .frame(minWidth: 44, minHeight: 44)
+            // Offer codes can start a subscription, which a Lifetime owner never needs (#519).
+            if !storeManager.ownsLifetime {
+                Button {
+                    showsOfferCodeRedemption = true
+                } label: {
+                    Text("Redeem code")
+                        .font(Geist.label(.caption))
+                        .foregroundStyle(Geist.accentText)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .disabled(storeManager.isPurchasing || storeManager.isRestoring)
+                .accessibilityLabel(Text("Redeem Offer Code"))
+                .accessibilityIdentifier("paywall.redeemCode")
             }
-            .buttonStyle(.plain)
-            .disabled(storeManager.isPurchasing || storeManager.isRestoring)
-            .accessibilityLabel(Text("Redeem Offer Code"))
-            .accessibilityIdentifier("paywall.redeemCode")
             if historyViewModel != nil && isAccessGate && dynamicTypeSize.isAccessibilitySize {
                 // The pinned footer leaves history to the toolbar's Library
                 // button; in the scrolling checkout there is room for it.
@@ -690,7 +767,7 @@ struct PaywallView: View {
     /// The full renewal terms stay on the plans page.
     private func finePrint(for product: VoxboardPurchaseProduct, trial: Bool) -> String {
         guard product.isSubscription else {
-            return String(localized: "One-time purchase. Doesn’t cancel an existing subscription. Prices shown from the App Store.")
+            return String(localized: "One-time purchase. If you’re subscribed, the app helps you cancel the subscription after you buy. Prices shown from the App Store.")
         }
         return trial
             ? String(localized: "Renews automatically unless cancelled 24 h before the trial ends. Manage in Settings. Prices shown from the App Store.")
@@ -730,8 +807,8 @@ struct PaywallView: View {
     /// Whole-percent saving of Yearly over 52 weeks of Weekly, from the
     /// storefront's own prices. Nil when either price is missing.
     private func yearlySavingsPercent(for yearly: VoxboardPurchaseProduct) -> Int? {
-        guard let yearlyPrice = storeManager.product(for: yearly)?.price,
-              let weeklyPrice = storeManager.product(for: weeklyCounterpart(of: yearly))?.price else { return nil }
+        guard let yearlyPrice = storeManager.price(for: yearly),
+              let weeklyPrice = storeManager.price(for: weeklyCounterpart(of: yearly)) else { return nil }
         return PaywallPricing.savingsPercent(yearly: yearlyPrice, weekly: weeklyPrice)
     }
 
@@ -739,11 +816,10 @@ struct PaywallView: View {
     /// $2.99/wk" for Weekly; renewal or one-time copy otherwise.
     private func planNote(for product: VoxboardPurchaseProduct) -> String {
         guard product.isSubscription else { return String(localized: "One purchase, no renewals") }
-        guard let storeProduct = storeManager.product(for: product) else { return product.billingLabel }
-        let price = storeProduct.displayPrice
+        guard let price = storeManager.displayPrice(for: product) else { return product.billingLabel }
         let trial = storeManager.offersFreeTrial(product)
         if product == .individualYearly || product == .familyYearly {
-            let perWeek = (storeProduct.price / 52).formatted(storeProduct.priceFormatStyle)
+            let perWeek = storeManager.perWeekDisplayPrice(for: product) ?? price
             return trial
                 ? String(localized: "7 days free · \(perWeek)/wk billed yearly")
                 : String(localized: "\(perWeek)/wk billed yearly")

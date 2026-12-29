@@ -1,0 +1,81 @@
+# Free notes before the paywall: a never-paid iPhone install gets 3 free notes (voice, typed or
+# shared, made in the app) instead of a hard paywall right after onboarding.
+#
+# Contract:
+#  - Onboarding's first page says "Your first 3 notes are free".
+#  - "Start capturing" opens the app (What's New, then the capture screen), not the plans.
+#  - Once the first note is saved, the plans are offered once, closable, with
+#    "Your first note is saved." and "2 free notes left" (id paywall.freeNotesSaved).
+#  - Closing the offer returns to the capture screen.
+#
+# The first note comes from the DEBUG-only `-VoxAdaptiveSeedDemo` seed (demo vault + a saved note), so
+# no speech or Files picker is needed. Starter routes are switched off on onboarding page 2 so it
+# doesn't require choosing a folder.
+#
+# Prerequisites: a fresh install of the Debug build (the onboarding flag lives in standard defaults,
+#   which -VoxScreenshotReset does not clear), e.g.:
+#     xcrun simctl uninstall <udid> bontecou.Voxboard && xcrun simctl install <udid> Voxboard.app
+#   Notification and microphone prompts are answered by optional steps if they appear.
+# Side effects: uses one of the install's 3 free notes and marks the offer as shown. Reinstall before
+#   running again.
+version: 3
+requires:
+  platform: ios
+steps:
+  - echo: "Fresh free install (app data reset, never paid): expect onboarding to say
+      the first 3 notes are free"
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxScreenshotReset
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - when:
+      visible:
+        text: Would Like to Send You Notifications
+    steps:
+      - tap:
+          text: Allow
+  - when:
+      visible:
+        id: kTCCServiceMicrophone-alert
+    steps:
+      - tap:
+          id: kTCCServiceMicrophone-allow-button
+  - await:
+      visible:
+        text: Your first 3 notes are free
+        id: onboarding.freeNotes
+  - tap:
+      id: onboarding.continue
+  - tap:
+      id: onboarding.starter.inbox
+  - tap:
+      id: onboarding.starter.meetingNotes
+  - tap:
+      id: onboarding.starter.tasks
+  - echo: "Start capturing: expect the capture screen with free notes left, not the
+      plans"
+  - tap:
+      id: onboarding.plans
+  - await:
+      visible:
+        id: changelog.continue
+      timeout: 15000
+  - tap:
+      id: changelog.continue
+  - await:
+      visible:
+        text: 2 free notes left
+        id: paywall.freeNotesSaved
+      timeout: 10000
+  - tap:
+      id: xmark
+  - await:
+      hidden:
+        id: paywall.freeNotesSaved
+  - await:
+      visible:
+        id: capture_voice_recording

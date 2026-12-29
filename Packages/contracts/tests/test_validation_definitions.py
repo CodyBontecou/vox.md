@@ -418,7 +418,7 @@ class Tests(unittest.TestCase):
   for field,value,needle in [('repository','attacker/fork','oneOf matched 0'),('ref','refs/heads/attacker','authenticated identity facts mismatch'),('sourceRevision','0'*40,'authenticated identity facts mismatch')]:
    aggregate=json.loads((c/'aggregate.json').read_text()); original_value=aggregate['qualification'][field]; aggregate['qualification'][field]=value; self.refresh(c,aggregate['scope'],aggregate['qualification']); q=self.execute_hosted(c,external,env); self.assertIn(needle,q.stderr); aggregate=json.loads((c/'aggregate.json').read_text()); aggregate['qualification'][field]=original_value; self.refresh(c,aggregate['scope'],aggregate['qualification'])
  def test_hosted_package_case_accepts_every_m2_workflow_trigger(self):
-  # core-rust-ci.yml runs m2-evidence on push to main, the nightly schedule and workflow_dispatch.
+  # The m2-evidence job (since removed) ran on push to main, the nightly schedule and workflow_dispatch.
   for event_name in ('push','schedule','workflow_dispatch'):
    with self.subTest(event_name=event_name):
     self.hosted_event_name=event_name; c,external,env=self.build_hosted_package_case(); self.assertEqual(env['GITHUB_EVENT_NAME'],event_name); q=self.execute_hosted(c,external,env); self.assertEqual(q.returncode,0,q.stdout+q.stderr)

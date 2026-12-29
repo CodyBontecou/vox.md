@@ -4,6 +4,7 @@ import java.io.File
 import java.io.ByteArrayInputStream
 import kotlin.io.path.createTempDirectory
 import kotlinx.coroutines.runBlocking
+import md.vox.android.capturedomain.AUTOMATIC_TRANSCRIPTION_MODEL_ID
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -195,6 +196,49 @@ class LocalSpeechPolicyTest {
         assertEquals("multilingual", automaticSpeechModelID(models, "de-DE"))
         assertEquals("multilingual", automaticSpeechModelID(models.drop(1), "ja-JP"))
         assertNull(automaticSpeechModelID(models.map { it.copy(phase = SpeechModelInstallPhase.NOT_INSTALLED) }, "en-US"))
+    }
+
+    @Test
+    fun routeTranscriptionModelWinsThenFallsBackToTheAppSelection() {
+        fun state(id: String, language: String, phase: SpeechModelInstallPhase = SpeechModelInstallPhase.READY, rank: Int = 100) =
+            SpeechModelInstallState(
+                SpeechModelDescriptor(id, id, language, "$id-archive", 1_000_000, automaticRank = rank),
+                phase,
+            )
+        val small = state("small", "en-US", rank = 100)
+        val large = state("large", "en-US", rank = 300)
+        val removed = state("removed", "en-US", SpeechModelInstallPhase.NOT_INSTALLED)
+        val models = listOf(small, large, removed)
+
+        fun resolve(routeID: String?) = resolveRecordingSpeechModel(models, small, routeID, "en-US")?.descriptor?.id
+
+        assertEquals("small", resolve(null))
+        assertEquals("large", resolve("large"))
+        assertEquals("large", resolve(AUTOMATIC_TRANSCRIPTION_MODEL_ID))
+        assertEquals("small", resolve("removed"))
+        assertEquals("small", resolve("deleted-long-ago"))
+        assertNull(resolveRecordingSpeechModel(models.map { it.copy(phase = SpeechModelInstallPhase.NOT_INSTALLED) }, null, "large", "en-US"))
+    }
+
+    @Test
+    fun automaticRouteModelFollowsTheDeviceLanguageAndAppSelectionIsOnlyAFallback() {
+        fun state(id: String, language: String, rank: Int) = SpeechModelInstallState(
+            SpeechModelDescriptor(id, id, language, "$id-archive", 1_000_000, automaticRank = rank),
+            SpeechModelInstallPhase.READY,
+        )
+        val english = state("english-large", "en-US", 500)
+        val french = state("french-small", "fr-FR", 100)
+        val models = listOf(english, french)
+
+        fun resolve(tag: String, routeID: String?) =
+            resolveRecordingSpeechModel(models, english, routeID, tag)?.descriptor?.id
+
+        assertEquals("french-small", resolve("fr-FR", AUTOMATIC_TRANSCRIPTION_MODEL_ID))
+        assertEquals("english-large", resolve("en-US", AUTOMATIC_TRANSCRIPTION_MODEL_ID))
+        // A Route on App Default ignores the device language and uses the app-wide selection.
+        assertEquals("english-large", resolve("fr-FR", null))
+        // A Route on a specific model wins over both.
+        assertEquals("french-small", resolve("en-US", "french-small"))
     }
 
     @Test

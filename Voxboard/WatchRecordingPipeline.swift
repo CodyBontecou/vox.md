@@ -33,6 +33,37 @@ final class WatchRecordingPipeline {
     }
 
     #if DEBUG
+    /// DEBUG only (`-VoxDebugSeedInterruptedWatchTranscription`): one Watch
+    /// recording left as a killed transcription leaves it, still transcribing
+    /// with two counted attempts (what a stuck install from before #659 has).
+    /// Runs before the first `resume()`, so the launch recovery handles it.
+    private func debugSeedInterruptedTranscription() {
+        // Start every run from the stuck state, not from an earlier run's.
+        for old in inbox.load() where old.originalFilename == "vox-debug-interrupted.m4a" && !old.phase.isTerminal {
+            _ = inbox.discard(id: old.id)
+        }
+        let id = UUID().uuidString
+        let audio = FileManager.default.temporaryDirectory
+            .appendingPathComponent("vox-debug-interrupted.m4a")
+        do {
+            try Data().write(to: audio)
+            let item = try inbox.enqueue(
+                fileURL: audio,
+                metadata: [
+                    WatchRecordingFileMetadataKey.recordingID: id,
+                    WatchRecordingFileMetadataKey.duration: TimeInterval(3 * 3600),
+                    WatchRecordingFileMetadataKey.originalFilename: "vox-debug-interrupted.m4a",
+                ]
+            )
+            for _ in 0..<WatchRecordingInbox.maxAutomaticTranscriptionAttempts {
+                _ = inbox.transition(id: item.id, to: .transcribing, message: "Transcribing on iPhone")
+            }
+            items = inbox.load()
+        } catch {
+            print("[WatchRecordingPipeline] debug seed: \(error)")
+        }
+    }
+
     /// DEBUG only (`-VoxDebugSeedWatchEnrichmentSkipped`): one delivered Watch
     /// recording whose transcript records that Apple Intelligence was
     /// unavailable, so the queue row can be checked without a Watch or a model.
@@ -111,6 +142,11 @@ final class WatchRecordingPipeline {
         self.captureExporter = captureExporter
         self.captureRootURLProvider = captureRootURL
         self.activityStatsURLProvider = activityStatsURL
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedInterruptedWatchTranscription") {
+            debugSeedInterruptedTranscription()
+        }
+        #endif
         items = inbox.load()
 
         inboxObserver = NotificationCenter.default.addObserver(
@@ -238,8 +274,8 @@ final class WatchRecordingPipeline {
         // copies, audio-only captures and delivery-only retries are new
         // Capture deliveries or queued retries too (docs/launch/hard-paywall).
         // Items stay queued with a "choose a plan" status and resume once
-        // access returns.
-        if usageTracker.isAtLimit {
+        // access returns. The Watch is paid-only: free notes are for the app.
+        if !usageTracker.hasUnlocked {
             incomingLease?.end(.noProcessableWork)
             markQueuedItemsWaitingForUnlock()
             return
@@ -330,8 +366,13 @@ final class WatchRecordingPipeline {
                 updated.phase = .queued
                 updated.failureStage = nil
                 updated.statusMessage = String(localized: "Queued to retry Files delivery")
+                updated.attemptCount = 0
             }
         } else {
+            _ = inbox.update(id: item.id) { updated in
+                // A user retry earns a fresh set of automatic attempts.
+                updated.attemptCount = 0
+            }
             _ = inbox.transition(
                 id: item.id,
                 to: .queued,
@@ -469,7 +510,7 @@ final class WatchRecordingPipeline {
             let processableItems = items.filter {
                 $0.phase == .queued && (!recorderIsBusy || canRunWhileRecorderIsBusy($0))
             }
-            if usageTracker.isAtLimit {
+            if !usageTracker.hasUnlocked {
                 markQueuedItemsWaitingForUnlock()
                 return
             }
@@ -984,7 +1025,9 @@ final class WatchRecordingPipeline {
                         at: workingURL
                     )
                 }
-                return try AudioFileConverter.convertToWhisperWAV(
+                // Stream here too: the one-shot converter reads the whole file
+                // into a float buffer, which a multi-hour take can't survive.
+                return try AudioFileConverter.convertToWhisperWAVStreaming(
                     inputURL: sourceURL,
                     outputURL: workingURL
                 )
@@ -1078,6 +1121,27 @@ final class WatchRecordingPipeline {
             )
         }
         for item in interruptedItems {
+            // A transcription that was still running when the app last
+            // stopped may have been what killed it. `attemptCount` is bumped
+            // when a transcription starts and survives the crash, so it is the
+            // attempt marker; older versions wrote it too, which is what frees
+            // people already stuck in a launch loop. After a few tries stop
+            // and keep the audio as failed for the user to retry or delete.
+            if item.phase == .transcribing,
+               !isRecordingOnly(item),
+               !item.capturesRecordingWithoutTranscript,
+               item.attemptCount >= WatchRecordingInbox.maxAutomaticTranscriptionAttempts {
+                watchPipelineBackgroundLog.error(
+                    "Stopping automatic Watch transcription after interrupted attempts recording=\(item.id, privacy: .public)"
+                )
+                _ = inbox.transition(
+                    id: item.id,
+                    to: .failed,
+                    failureStage: .transcription,
+                    message: String(localized: "Transcription was interrupted before it finished. The recording is kept; retry or delete it.")
+                )
+                continue
+            }
             let message: String
             if isRecordingOnly(item) {
                 message = String(localized: "Resuming Files delivery")

@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
-# Sync the Play store listing graphics (icon, feature graphic, phone and tablet screenshots) for one
-# locale with the files under play-console/graphics. Touches no tracks, bundles or text fields.
+# Sync the Play store listing graphics (icon, feature graphic, phone and tablet screenshots) with the
+# files under play-console/graphics. Touches no tracks, bundles or text fields.
+#
+# en-US (the default listing) uses play-console/graphics itself; every other locale uses
+# play-console/graphics/locales/<locale>/ (feature graphic and screenshots; the icon is the default
+# listing's). PLAY_LISTING_LOCALE=all syncs en-US and every locale folder in one edit.
 #
 # Idempotent: each image set is compared by SHA-256 (and order) with what Play already serves, and
 # only sets that differ are replaced. When nothing differs the edit is discarded and nothing is
 # committed, so the release workflow can run this on every release.
 #
 #   PLAY_ACCESS_TOKEN=... (or PLAY_CONSOLE_KEY_PATH=/path/to/service-account.json) \
-#   CONFIRM_PLAY_LISTING_GRAPHICS=md.vox.android:en-US \
+#   PLAY_LISTING_LOCALE=all CONFIRM_PLAY_LISTING_GRAPHICS=md.vox.android:all \
 #   apps/android/scripts/upload-google-play-listing-graphics.sh
 #
 # PLAY_LISTING_DRY_RUN=1 reports what would change and validates the edit without committing it.
@@ -18,37 +22,56 @@ graphics=${PLAY_GRAPHICS_ROOT:-"$script_dir/../play-console/graphics"}
 key=${PLAY_CONSOLE_KEY_PATH:-}
 token=${PLAY_ACCESS_TOKEN:-}
 package=${PLAY_PACKAGE_NAME:-md.vox.android}
-locale=${PLAY_LISTING_LOCALE:-en-US}
+locale_spec=${PLAY_LISTING_LOCALE:-en-US}
 dry_run=${PLAY_LISTING_DRY_RUN:-}
 confirmation=${CONFIRM_PLAY_LISTING_GRAPHICS:-}
 summary=${GITHUB_STEP_SUMMARY:-/dev/null}
 
 fail() { printf 'Play listing graphics: %s\n' "$*" >&2; exit 1; }
 
+if [[ "$locale_spec" == all ]]; then
+  locales=(en-US)
+  if [[ -d "$graphics/locales" ]]; then
+    while IFS= read -r dir; do locales+=("${dir##*/}"); done \
+      < <(find "$graphics/locales" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)
+  fi
+else
+  locales=("$locale_spec")
+fi
+
+root_for() { if [[ $1 == en-US ]]; then printf '%s' "$graphics"; else printf '%s' "$graphics/locales/$1"; fi; }
+# imageTypes per locale, in listing order. Only the default listing carries the icon.
+types_for() {
+  [[ $1 != en-US ]] || printf '%s\n' icon
+  printf '%s\n' featureGraphic phoneScreenshots sevenInchScreenshots tenInchScreenshots
+}
 # imageType → source files, in listing order.
-types=(icon featureGraphic phoneScreenshots sevenInchScreenshots tenInchScreenshots)
-files_for() {
-  case $1 in
-    icon) printf '%s\n' "$graphics/app-icon-512.png" ;;
-    featureGraphic) printf '%s\n' "$graphics/feature-graphic-1024x500.png" ;;
-    phoneScreenshots) find "$graphics/screenshots/phone" -maxdepth 1 -name '*.png' | LC_ALL=C sort ;;
-    sevenInchScreenshots) find "$graphics/screenshots/tablet-7" -maxdepth 1 -name '*.png' | LC_ALL=C sort ;;
-    tenInchScreenshots) find "$graphics/screenshots/tablet-10" -maxdepth 1 -name '*.png' | LC_ALL=C sort ;;
+files_for() { # locale type
+  local root; root=$(root_for "$1")
+  case $2 in
+    icon) printf '%s\n' "$root/app-icon-512.png" ;;
+    featureGraphic) printf '%s\n' "$root/feature-graphic-1024x500.png" ;;
+    phoneScreenshots) find "$root/screenshots/phone" -maxdepth 1 -name '*.png' 2>/dev/null | LC_ALL=C sort ;;
+    sevenInchScreenshots) find "$root/screenshots/tablet-7" -maxdepth 1 -name '*.png' 2>/dev/null | LC_ALL=C sort ;;
+    tenInchScreenshots) find "$root/screenshots/tablet-10" -maxdepth 1 -name '*.png' 2>/dev/null | LC_ALL=C sort ;;
   esac
 }
 sha256_of() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | awk '{print $1}'; }
 
-for type in "${types[@]}"; do
-  n=0
-  while IFS= read -r f; do [[ -s "$f" ]] || fail "missing $f"; n=$((n + 1)); done < <(files_for "$type")
-  [[ $n -ge 1 && $n -le 8 ]] || fail "$type needs 1–8 images, found $n"
-  [[ $type != phoneScreenshots || $n -ge 2 ]] || fail 'Play requires at least 2 phone screenshots'
+for locale in "${locales[@]}"; do
+  [[ $locale == en-US || -d "$(root_for "$locale")" ]] || fail "no graphics folder for $locale"
+  while IFS= read -r type; do
+    n=0
+    while IFS= read -r f; do [[ -s "$f" ]] || fail "missing $f"; n=$((n + 1)); done < <(files_for "$locale" "$type")
+    [[ $n -ge 1 && $n -le 8 ]] || fail "$locale $type needs 1–8 images, found $n"
+    [[ $type != phoneScreenshots || $n -ge 2 ]] || fail "$locale: Play requires at least 2 phone screenshots"
+  done < <(types_for "$locale")
 done
 
 [[ -n "$token" || ( -n "$key" && -r "$key" ) ]] \
   || fail 'PLAY_ACCESS_TOKEN or a readable PLAY_CONSOLE_KEY_PATH is required'
-[[ -n "$dry_run" || "$confirmation" == "$package:$locale" ]] \
-  || fail "set CONFIRM_PLAY_LISTING_GRAPHICS=$package:$locale (or PLAY_LISTING_DRY_RUN=1)"
+[[ -n "$dry_run" || "$confirmation" == "$package:$locale_spec" ]] \
+  || fail "set CONFIRM_PLAY_LISTING_GRAPHICS=$package:$locale_spec (or PLAY_LISTING_DRY_RUN=1)"
 for command in curl jq openssl; do command -v "$command" >/dev/null || fail "$command is required"; done
 
 base64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
@@ -97,23 +120,25 @@ call() { # method url [curl args...] — prints the body; fails with Play's erro
 }
 
 edit_id=$(call POST "$api/edits" -H 'Content-Type: application/json' -d '{}' | jq -er .id)
-printf 'Opened edit %s for %s (%s)\n' "$edit_id" "$package" "$locale"
+printf 'Opened edit %s for %s (%s)\n' "$edit_id" "$package" "${locales[*]}"
 
-changed=()
-for type in "${types[@]}"; do
-  local_hashes=$(while IFS= read -r f; do sha256_of "$f"; done < <(files_for "$type"))
-  remote_hashes=$(call GET "$api/edits/$edit_id/listings/$locale/$type" | jq -r '.images[]?.sha256 // empty')
-  if [[ "$local_hashes" == "$remote_hashes" ]]; then
-    printf '  %-22s unchanged\n' "$type"
-  else
-    printf '  %-22s differs (Play has %s, repo has %s)\n' "$type" \
-      "$(grep -c . <<<"$remote_hashes" || true)" "$(grep -c . <<<"$local_hashes")"
-    changed+=("$type")
-  fi
+changed=() # entries: <locale>/<imageType>
+for locale in "${locales[@]}"; do
+  while IFS= read -r type; do
+    local_hashes=$(while IFS= read -r f; do sha256_of "$f"; done < <(files_for "$locale" "$type"))
+    remote_hashes=$(call GET "$api/edits/$edit_id/listings/$locale/$type" | jq -r '.images[]?.sha256 // empty')
+    if [[ "$local_hashes" == "$remote_hashes" ]]; then
+      printf '  %-6s %-22s unchanged\n' "$locale" "$type"
+    else
+      printf '  %-6s %-22s differs (Play has %s, repo has %s)\n' "$locale" "$type" \
+        "$(grep -c . <<<"$remote_hashes" || true)" "$(grep -c . <<<"$local_hashes")"
+      changed+=("$locale/$type")
+    fi
+  done < <(types_for "$locale")
 done
 
 {
-  echo "### Play listing graphics ($package, $locale)"
+  echo "### Play listing graphics ($package, $locale_spec)"
   if [[ ${#changed[@]} -eq 0 ]]; then echo 'Already in sync; nothing committed.'
   else echo "Changed sets: ${changed[*]}"; fi
 } >>"$summary"
@@ -129,13 +154,14 @@ if [[ -n "$dry_run" ]]; then
   exit 0
 fi
 
-for type in "${changed[@]}"; do
+for entry in "${changed[@]}"; do
+  locale=${entry%%/*} type=${entry#*/}
   call DELETE "$api/edits/$edit_id/listings/$locale/$type" >/dev/null
   while IFS= read -r f; do
     call POST "$upload_api/edits/$edit_id/listings/$locale/$type?uploadType=media" \
       -H 'Content-Type: image/png' --data-binary "@$f" >/dev/null
-    printf '  uploaded %-22s %s\n' "$type" "${f#"$graphics/"}"
-  done < <(files_for "$type")
+    printf '  uploaded %-6s %-22s %s\n' "$locale" "$type" "${f#"$graphics/"}"
+  done < <(files_for "$locale" "$type")
 done
 
 # Play refuses plain validation while the app has rejected or waiting changes ("set
@@ -164,4 +190,4 @@ elif [[ ! "$commit_http" =~ ^2 ]]; then
   fail "POST /edits/$edit_id:commit → HTTP $commit_http: $(jq -r '.error.message // .' "$work/commit.json" 2>/dev/null | head -c 500)"
 fi
 committed=true
-printf 'Committed. Replaced %s for %s (%s).\n' "${changed[*]}" "$package" "$locale"
+printf 'Committed. Replaced %s for %s.\n' "${changed[*]}" "$package"

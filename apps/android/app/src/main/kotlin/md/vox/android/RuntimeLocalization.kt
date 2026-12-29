@@ -14,7 +14,7 @@ import org.json.JSONObject
 internal data class VoxUiText(
     val source: String,
     val arguments: List<Any> = emptyList(),
-)
+) : java.io.Serializable
 
 internal fun voxUiText(source: String, vararg arguments: Any): VoxUiText =
     VoxUiText(source, arguments.toList())

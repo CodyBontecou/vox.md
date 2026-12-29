@@ -465,7 +465,7 @@
     {
       "acceptance": [
         {
-          "assertion": "Verify Android/Wear preserves the inventoried outcome: Voice transcript routed to Markdown consumes transcription allowance only",
+          "assertion": "Verify Android/Wear preserves the inventoried outcome: Voice transcript routed to Markdown uses one free note, like any other note; an install from before the free notes meters it by transcription time only",
           "evidencePath": "Packages/contracts/validation/android-local-capability-evidence.json",
           "kind": "fixture",
           "mappingID": "cap.delivery.voice-meter.acceptance.1",
@@ -485,7 +485,7 @@
       "id": "cap.delivery.voice-meter",
       "legacyParity": "exact",
       "milestone": "M4",
-      "outcome": "Voice transcript routed to Markdown consumes transcription allowance only",
+      "outcome": "Voice transcript routed to Markdown uses one free note, like any other note; an install from before the free notes meters it by transcription time only",
       "platforms": [
         "iphone",
         "ipad",
@@ -5394,7 +5394,7 @@
     {
       "acceptance": [
         {
-          "assertion": "Verify Android/Wear preserves the inventoried outcome: Android retains 10 successful Capture deliveries; Apple platforms require paid access instead",
+          "assertion": "Verify Android/Wear preserves the inventoried outcome: Android gives a new install 3 free notes, as the Apple app does; an install from before the free notes keeps 10 successful Capture deliveries; then paid access is required",
           "evidencePath": "Packages/contracts/validation/android-local-capability-evidence.json",
           "kind": "fixture",
           "mappingID": "cap.quota.capture.acceptance.1",
@@ -5408,21 +5408,21 @@
       "evidence": [
         {
           "path": "README.md",
-          "symbol": "Vox Android subscriptions are deferred and retain their existing offer"
+          "symbol": "On Android the same 3 free notes apply"
         },
         {
           "path": "README.md",
-          "symbol": "There is no resettable free-minute or Capture allowance in this source"
+          "symbol": "can save **3 free notes** (voice, typed or shared, made in the app) before choosing a plan"
         },
         {
           "path": "apps/android/capture-domain/src/main/kotlin/md/vox/android/capturedomain/CaptureDurability.kt",
-          "symbol": "const val FREE_CAPACITY = 10"
+          "symbol": "const val FREE_CAPACITY = 3"
         }
       ],
       "id": "cap.quota.capture",
       "legacyParity": "product-adjusted",
       "milestone": "M3/M8",
-      "outcome": "Android retains 10 successful Capture deliveries; Apple platforms require paid access instead",
+      "outcome": "Android gives a new install 3 free notes, as the Apple app does; an install from before the free notes keeps 10 successful Capture deliveries; then paid access is required",
       "platforms": [
         "android"
       ],
@@ -5502,7 +5502,7 @@
     {
       "acceptance": [
         {
-          "assertion": "Verify Android/Wear preserves the inventoried outcome: Android retains 15 free transcription minutes; Apple platforms require paid access instead",
+          "assertion": "Verify Android/Wear preserves the inventoried outcome: Android transcribes while a free note is left on a new install, as the Apple app does; an install from before the free notes keeps 15 free transcription minutes; then paid access is required",
           "evidencePath": "Packages/contracts/validation/android-local-capability-evidence.json",
           "kind": "fixture",
           "mappingID": "cap.quota.transcription.acceptance.1",
@@ -5516,21 +5516,21 @@
       "evidence": [
         {
           "path": "README.md",
-          "symbol": "Vox Android subscriptions are deferred and retain their existing offer"
+          "symbol": "On Android the same 3 free notes apply"
         },
         {
           "path": "README.md",
-          "symbol": "There is no resettable free-minute or Capture allowance in this source"
+          "symbol": "can save **3 free notes** (voice, typed or shared, made in the app) before choosing a plan"
         },
         {
-          "path": "apps/android/platform-services/src/main/kotlin/md/vox/android/platformservices/TranscriptionQuota.kt",
-          "symbol": "const val FREE_TRANSCRIPTION_LIMIT_MILLIS = 15L * 60 * 1_000"
+          "path": "apps/android/platform-services/src/main/kotlin/md/vox/android/platformservices/FreeNotesRegistry.kt",
+          "symbol": "else -> (used ?: 0) < allowance.captures"
         }
       ],
       "id": "cap.quota.transcription",
       "legacyParity": "product-adjusted",
       "milestone": "M4/M8",
-      "outcome": "Android retains 15 free transcription minutes; Apple platforms require paid access instead",
+      "outcome": "Android transcribes while a free note is left on a new install, as the Apple app does; an install from before the free notes keeps 15 free transcription minutes; then paid access is required",
       "platforms": [
         "android"
       ],
@@ -5540,7 +5540,7 @@
     {
       "acceptance": [
         {
-          "assertion": "Verify Android/Wear preserves the inventoried outcome: Android voice Markdown capture consumes transcription allowance only",
+          "assertion": "Verify Android/Wear preserves the inventoried outcome: Android voice, typed and shared notes each use one free note on a new install; an install from before the free notes meters voice by transcription time only",
           "evidencePath": "Packages/contracts/validation/android-local-capability-evidence.json",
           "kind": "fixture",
           "mappingID": "cap.quota.voice-one-meter.acceptance.1",
@@ -5554,21 +5554,21 @@
       "evidence": [
         {
           "path": "README.md",
-          "symbol": "Vox Android subscriptions are deferred and retain their existing offer"
+          "symbol": "On Android the same 3 free notes apply"
         },
         {
           "path": "README.md",
-          "symbol": "There is no resettable free-minute or Capture allowance in this source"
+          "symbol": "can save **3 free notes** (voice, typed or shared, made in the app) before choosing a plan"
         },
         {
-          "path": "apps/android/capture-domain/src/main/kotlin/md/vox/android/capturedomain/CaptureRepository.kt",
-          "symbol": "Voice/recording captures consume transcription allowance, never the text Capture allowance."
+          "path": "apps/android/capture-domain/src/main/kotlin/md/vox/android/capturedomain/FreeAllowance.kt",
+          "symbol": "with free notes a voice note counts too."
         }
       ],
       "id": "cap.quota.voice-one-meter",
       "legacyParity": "product-adjusted",
       "milestone": "M4",
-      "outcome": "Android voice Markdown capture consumes transcription allowance only",
+      "outcome": "Android voice, typed and shared notes each use one free note on a new install; an install from before the free notes meters voice by transcription time only",
       "platforms": [
         "android"
       ],
@@ -9236,6 +9236,6 @@
   "schemaVersion": 1,
   "source": {
     "path": "docs/architecture/android-wear-m0-capabilities.json",
-    "sha256": "a17bf76f31fa8b2ef49f399324b2d550bf04b419d58be381ffbd5ac4fbf987ae"
+    "sha256": "c5a45a12ce21758a731e692731306975edac3ca18f72cc076aa6f9aba0a93e9c"
   }
 }

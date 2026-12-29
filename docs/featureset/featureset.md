@@ -308,7 +308,7 @@ Entry format: `F-ID — Name (platform; status; docs)`
 - F-SH-32 — Usage Metering: free transcription minutes, idempotent receipts (all; shipped; website `#pricing-limits`)
 - F-SH-33 — Usage Metering: free Capture deliveries, installation-local ledger (all; shipped; website `#pricing-limits`)
 - F-SH-34 — Purchase Access Model: individual/family/upgrade levels (all; shipped; website `#pricing-limits`)
-- Free-tier quotas (15 min / 10 captures), receipt-idempotent local usage ledgers, reinstall-reset policy, legacy paid-app grandfathering, individual/family access levels — evidence anchored first-hand in `UsageTracker.swift` + `CaptureDeliveryUsageStore.swift`
+- Free allowance (iOS and new Android installs: 3 free notes; Android installs from before them, and earlier releases: 15 min / 10 captures), receipt-idempotent local usage ledgers, reinstall-reset policy, legacy paid-app grandfathering, individual/family access levels — evidence anchored first-hand in `UsageTracker.swift` + `CaptureDeliveryUsageStore.swift`
 
 ## 11. Settings & Preferences
 
