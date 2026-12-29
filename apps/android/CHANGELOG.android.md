@@ -23,6 +23,15 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
   (`play-console/listing/en-US/release-notes/en-US/default.txt`) of each tagged release
   (`android/v*`).
 
+## [3.0.14] - 2026-12-29
+
+### Added
+- Share a Route as a link right from the Route editor, using the same kind of link as Vox.md on iPhone.
+- Import a Route from a link: preview it first, then pick the folder it should save to.
+- Choose your recording quality in Settings: Speech, High or Lossless, with the storage used per minute shown.
+- Record in stereo on phones with microphones that support it.
+- Give any Route its own recording quality, separate from your usual setting.
+
 ## [3.0.13] - 2026-12-28
 
 ### Changed
