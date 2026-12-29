@@ -12,6 +12,13 @@ class CapturePresentationTest {
         assertEquals("Meetings-2023-11-14-221320-23-12345678-original.wav", render("{preset}-{timestamp}-{YR}-{id8}-{original}.mp3"))
         assertNull(render("  "))
     }
+    /** The delivery code always passes "wav"; a kept High or Lossless recording must not be named after it. */
+    @Test fun keptAudioTemplateNamesUseTheRecordingsOwnExtension() {
+        fun name(original: String) = CaptureAudioFilename.render("{preset}-{id8}.mp3",id,1700000000000,"Meetings",original,"wav",utc)
+        assertEquals("Meetings-12345678.m4a", name("Recording-1.m4a"))
+        assertEquals("Meetings-12345678.flac", name("Recording-1.flac"))
+        assertEquals("Meetings-12345678.wav", name("Recording-1.wav"))
+    }
     @Test fun tokenReplacementDoesNotInterpretPresetNamesAsTemplates() {
         assertEquals("{date}.wav",render("{preset}","{date}"))
     }

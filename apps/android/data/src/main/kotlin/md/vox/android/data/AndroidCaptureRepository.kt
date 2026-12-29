@@ -672,7 +672,7 @@ class AndroidCaptureRepository(
                     val desired = CaptureAudioFilename.render(preset.audioFilenameTemplate, requireNotNull(draft.originRecordingID),
                         draft.originRecordingCreatedAtEpochMillis ?: draft.updatedAtEpochMillis, preset.name, attachment.displayName, "wav")!!
                     var target = desired
-                    if (target in occupied) target = desired.substringBeforeLast('.') + "-${attachment.id.take(8)}.wav"
+                    if (target in occupied) target = "${desired.substringBeforeLast('.')}-${attachment.id.take(8)}.${desired.substringAfterLast('.')}"
                     require(target !in occupied) { "audioFilenameCollision" }
                     occupied.add(target)
                     attachment.copy(displayName = target, vaultFileName = target)
