@@ -1,0 +1,76 @@
+# Checks (#659): a Watch recording that was left mid-transcription by killed
+# attempts (what a multi-hour take does to the app) no longer re-runs on every
+# launch. The app opens and stays usable, the Watch queue shows the recording
+# as failed with Retry and Discard, and a relaunch leaves it failed.
+# The seed leaves a small stand-in recording in the "still transcribing, two
+# counted attempts" state of an install stuck before the fix; the multi-hour
+# audio itself is not generated, so the memory use of a real long take is
+# covered by the streaming converter, not by this test.
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
+#   `-VoxDebugSeedInterruptedWatchTranscription` and `-VoxDebugOpenWatchQueue`
+#   are DEBUG-only launch arguments; each run replaces any earlier seeded recording.
+#   Microphone access is granted by the first step; if a fresh install still
+#   shows the system alert, tap Allow once (as the other iOS tests here note).
+# Side effects: leaves one failed
+#   sample Watch recording in its inbox. Uninstall the app to reset.
+version: 2
+requires:
+  platform: ios
+steps:
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - echo: Launch with a Watch recording stuck mid-transcription; expect the queue to show it failed
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugSeedInterruptedWatchTranscription
+          - -VoxDebugOpenWatchQueue
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Retry
+      timeoutMs: 30000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Discard
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Transcription was interrupted before it finished. The recording is kept; retry or delete it.
+      timeoutMs: 5000
+  - echo: Relaunch without the seed; expect it to stay failed, not retried
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugOpenWatchQueue
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Retry
+      timeoutMs: 30000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Transcription was interrupted before it finished. The recording is kept; retry or delete it.
+      timeoutMs: 5000

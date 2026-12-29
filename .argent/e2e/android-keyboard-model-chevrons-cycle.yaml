@@ -1,0 +1,57 @@
+# The Android voice keyboard switches the transcription model from its toolbar (#572): the ›
+# chevron moves to the next installed model, ‹ to the previous one, both wrap around, and the
+# choice is the same setting the Models screen shows.
+#
+# Contract (two sample models installed: English (US), German):
+#  - The keyboard status shows the selected model's name (English (US) first).
+#  - › changes the status to German; › again wraps to English (US); ‹ wraps back to German;
+#    ‹ again returns to English (US); › leaves German selected.
+#  - On the Models screen German reads "Selected" and English (US) reads "Use Model".
+#
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI. Nothing to
+#   finish by hand. The keyboard is shown through the debug-only story keyboard-live-models, which
+#   hosts the production VoxKeyboardPanel wired to the real SpeechModelManager through the same
+#   helpers VoxInputMethodService uses (an e2e test cannot enable a system input method).
+#   Setup uses the debug-only link md.vox.android://debug-e2e-seed?scenario=keyboard-models-2,
+#   which marks onboarding finished and makes exactly two stub sample models (no download) ready,
+#   English (US) selected.
+# Side effects: replaces the app's installed speech-model directories with the two stubs (the
+#   bundled model and any downloaded models are removed from the debug container).
+# Selectors: content descriptions, ids and fixed text. No coordinate taps.
+version: 2
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: "Setup, not navigation: seed two installed sample models with English (US) selected"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=keyboard-models-2
+  - await: { visible: { id: capture-editor }, timeout: 45000 }
+  - echo: "Setup, not navigation: show the live keyboard story"
+  - tool: open-url
+    args:
+      url: md.vox.android://story?name=keyboard-live-models&dark=false
+  - await: { visible: { text: English (US) }, timeout: 20000 }
+  - assert: { visible: { text: Previous model } }
+  - assert: { visible: { text: Next model } }
+  - echo: Next moves to German
+  - tap: { text: Next model }
+  - await: { visible: { text: German }, timeout: 5000 }
+  - echo: Next again wraps to English (US)
+  - tap: { text: Next model }
+  - await: { visible: { text: English (US) }, timeout: 5000 }
+  - echo: Previous wraps back to German
+  - tap: { text: Previous model }
+  - await: { visible: { text: German }, timeout: 5000 }
+  - echo: Previous again returns to English (US); Next leaves German selected
+  - tap: { text: Previous model }
+  - await: { visible: { text: English (US) }, timeout: 5000 }
+  - tap: { text: Next model }
+  - await: { visible: { text: German }, timeout: 5000 }
+  - echo: The Models screen shows the same selection
+  - tool: open-url
+    args:
+      url: md.vox.android://story?name=04-models&dark=false
+  - await: { text: { in: { id: speech-model-use-vosk-small-de-0.15 }, contains: Selected }, timeout: 20000 }
+  - await: { text: { in: { id: speech-model-use-vosk-small-en-us-0.15 }, contains: Use Model }, timeout: 5000 }

@@ -137,6 +137,8 @@ final class LiveNoteSession {
         saveTask?.cancel()
         saveTask = nil
         guard hasUnsavedChanges else { return }
+        // A conflict waits for the person's choice: a write would only fail.
+        if case .conflict = status { return }
         await save()
     }
 

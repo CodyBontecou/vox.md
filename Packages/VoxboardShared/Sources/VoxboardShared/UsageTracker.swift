@@ -122,11 +122,24 @@ public final class UsageTracker {
     /// for owners of the original paid app. Persisted, so it works offline.
     public var hasGrandfatheredAccess: Bool { permanentAccessLevel.hasUnlimitedAccess }
     public var hasFamilyAccess: Bool { accessLevel.includesFamilySharing }
+    /// Entitled to Unlimited without Family: the paywall shows an unlocked
+    /// status card (including for a restored or 2.x lifetime unlock).
+    public var showsUnlockedStatus: Bool { hasUnlocked && !hasFamilyAccess }
     public var isEligibleForFamilyUpgrade: Bool {
         accessLevel == .individual
             && (permanentAccessLevel == .individual || hasCurrentIndividualStoreEntitlement)
     }
+    /// Owns a permanent purchase (Lifetime, or the original paid app).
+    public var ownsLifetimeAccess: Bool {
+        lifetimeStoreAccess.hasUnlimitedAccess || permanentAccessLevel.hasUnlimitedAccess
+    }
     public var purchaseOptions: [VoxboardPurchaseProduct] {
+        // Lifetime owners never see subscription offers (#519).
+        LifetimeSubscriptionCancellation.removingSubscriptionOffers(
+            from: unfilteredPurchaseOptions, ownsLifetime: ownsLifetimeAccess
+        )
+    }
+    private var unfilteredPurchaseOptions: [VoxboardPurchaseProduct] {
         if accessLevel == .individual {
             if isEligibleForFamilyUpgrade { return [.familyUpgrade] }
             return isLegacyAccessClassificationPending ? [] : VoxboardPurchaseProduct.purchaseOptions(for: .free)

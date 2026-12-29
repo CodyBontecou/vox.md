@@ -90,12 +90,18 @@ sealed interface QuotaPlan {
 }
 
 object CaptureQuotaPlanner {
-    const val FREE_CAPACITY = 10
-    fun reserve(requestID: String, snapshot: QuotaSnapshot): QuotaPlan {
-        if (!LOWER_UUID.matches(requestID) || snapshot.committedUnits !in 0..FREE_CAPACITY || snapshot.activeRequestIDs.any { !LOWER_UUID.matches(it) } || snapshot.committedRequestIDs.any { !LOWER_UUID.matches(it) }) return QuotaPlan.InvalidInput
+    /** Free notes of a new install; see [FreeAllowance.THREE_NOTES]. */
+    const val FREE_CAPACITY = 3
+
+    /** Free captures of an install from before the free notes; see [FreeAllowance.TEN_CAPTURES]. */
+    const val LEGACY_FREE_CAPACITY = 10
+
+    /** A saved count above [capacity] is a used-up allowance, never invalid input. */
+    fun reserve(requestID: String, snapshot: QuotaSnapshot, capacity: Int = FREE_CAPACITY): QuotaPlan {
+        if (!LOWER_UUID.matches(requestID) || snapshot.committedUnits < 0 || snapshot.activeRequestIDs.any { !LOWER_UUID.matches(it) } || snapshot.committedRequestIDs.any { !LOWER_UUID.matches(it) }) return QuotaPlan.InvalidInput
         if (requestID in snapshot.committedRequestIDs) return QuotaPlan.AlreadyCommitted
         if (requestID in snapshot.activeRequestIDs) return QuotaPlan.ExistingReservation
-        return if (snapshot.committedUnits + snapshot.activeRequestIDs.size >= FREE_CAPACITY) QuotaPlan.LimitReached else QuotaPlan.Reserve
+        return if (snapshot.committedUnits + snapshot.activeRequestIDs.size >= capacity) QuotaPlan.LimitReached else QuotaPlan.Reserve
     }
 }
 

@@ -148,6 +148,45 @@ final class WhisperModelInfoTests: XCTestCase {
         XCTAssertEqual(relaunchedManager.installationSource(for: model), .external)
     }
 
+    /// The save and reload half of the test above. An ordinary bookmark needs no
+    /// login session, so this one also runs on the Mac mini's CI runner.
+    @MainActor
+    func test_existingModelSelectionSurvivesRelaunchWithoutSecurityScope() throws {
+        let directory = temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let model = try XCTUnwrap(
+            WhisperModelInfo.availableModels.first { $0.id == "ggml-tiny" }
+        )
+        let file = directory.appendingPathComponent("existing-tiny.bin")
+        XCTAssertTrue(FileManager.default.createFile(
+            atPath: file.path,
+            contents: try XCTUnwrap(model.trustedFileHeader)
+        ))
+        let handle = try FileHandle(forWritingTo: file)
+        try handle.truncate(atOffset: UInt64(try XCTUnwrap(model.downloadSizeBytes)))
+        try handle.close()
+
+        let suiteName = "WhisperModelInfoTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        ExternalModelBookmarkStore.save(
+            bookmarkData: try file.bookmarkData(),
+            for: model.id,
+            defaults: defaults
+        )
+        ModelManager(defaults: defaults).selectModel(model)
+
+        let relaunchedManager = ModelManager(defaults: defaults)
+        XCTAssertEqual(relaunchedManager.selectedModelId, model.id)
+        XCTAssertTrue(relaunchedManager.isModelDownloaded(model))
+        XCTAssertEqual(relaunchedManager.installationSource(for: model), .external)
+        XCTAssertEqual(
+            model.installedModelAccess(defaults: defaults)?.url.resolvingSymlinksInPath(),
+            file.resolvingSymlinksInPath()
+        )
+    }
+
     func test_externalInstallationTakesPrecedenceThenFallsBackToAppCopy() throws {
         let directory = temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }

@@ -2,6 +2,7 @@ import Foundation
 import os.log
 import UIKit
 import UserNotifications
+import VoxboardCaptureCore
 import VoxboardShared
 import WatchConnectivity
 
@@ -521,10 +522,8 @@ final class WatchRecordingController: NSObject {
                     forIndex: enabledFlows.firstIndex(where: { $0.id == preset.id }) ?? index
                 ),
             ]
-            if let initial = preset.visibleName?
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-                .first(where: { !$0.isWhitespace }) {
-                summary[WatchRecordingPayloadKey.presetInitial] = String(initial).uppercased()
+            if let initial = Self.watchTileInitial(emoji: preset.emoji, visibleName: preset.visibleName) {
+                summary[WatchRecordingPayloadKey.presetInitial] = initial
             }
             if let data = try? encoder.encode(preset),
                data.count <= maximumSnapshotBytes,
@@ -535,6 +534,16 @@ final class WatchRecordingController: NSObject {
             return summary
         }
         return (summaries, ordered.count > maximumPresetCount)
+    }
+
+    /// Value the Watch tile draws: the Route's emoji (kept whole) when it has a
+    /// valid one, otherwise the uppercased first letter of its visible name.
+    nonisolated static func watchTileInitial(emoji: String?, visibleName: String?) -> String? {
+        if let emoji = CapturePresetEmoji.normalized(emoji) { return emoji }
+        guard let first = visibleName?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .first(where: { !$0.isWhitespace }) else { return nil }
+        return String(first).uppercased()
     }
 
     /// Signal route tiles in route order (mirrors `WatchRouteTileStyle.fallback`
