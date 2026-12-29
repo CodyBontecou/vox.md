@@ -1,6 +1,8 @@
 # Runner labels used by apple-ci.yml that actionlint does not know:
-# xcode-27 is the hosted macOS image label, vox-mini the self-hosted Mac mini.
+# xcode-27 is the hosted macOS image label; vox-mac is every self-hosted runner of ours
+# (vox-mini is the Mac mini's older label, kept while it is still registered).
 self-hosted-runner:
   labels:
     - xcode-27
+    - vox-mac
     - vox-mini

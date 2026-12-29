@@ -13,6 +13,8 @@ Every required case declares its first milestone and immutable execution target.
 
 An M2 closure contains `CORE-001` through `CORE-005`, build-host `PERF-003`, and artifact-build-host `PERF-008`. The CORE cases prevent performance-only evidence from claiming the implementation milestone: parity, fail-closed versions, binding drift, readiness-pin completeness, and side-effect-free Apple shadow execution each require their named production check, exact allowlisted producer provenance, and build-bound executable. An M3 closure also contains all M2 cases and every M3 case. Later physical requirements are not weakened or retargeted.
 
+No workflow currently produces hosted M2 evidence: the `m2-evidence` job was removed from `core-rust-ci.yml` in December 2026. The closed M2 milestone keeps its recorded evidence. Because M3 and later closures include every M2 case at the revision being qualified, a hosted closure needs that job restored, or a reviewed change to this rule, first.
+
 ## Qualification versus technical status
 
 Aggregate `status` reports selected technical coverage. `qualification.level` reports what independently verifiable context exists:

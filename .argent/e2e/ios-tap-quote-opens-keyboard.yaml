@@ -1,0 +1,39 @@
+# Tapping the quote on an empty note opens the keyboard: the tap reaches the
+# editor under it.
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed, Autosave on, and microphone and speech recognition access
+#   already granted (their prompts cover the app).
+#   `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault.
+#   `-VoxScreenshotReset` wipes the app's earlier drafts, routes and demo vault
+#   first, so every run starts clean.
+# Side effects: that wipe; the seed points every route at the demo vault (never run it on
+#   a phone whose routes point at a real vault). Appends the seed entry and one
+#   note to today's Meetings note. Uninstall the app to reset.
+# Coordinate exceptions: none. The quote is random, so it is found by id.
+version: 3
+requires:
+  platform: ios
+steps:
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - await: { visible: { id: capture_new_note }, timeout: 20000 }
+  - await: { hidden: { id: live_note_save_now }, timeout: 20000 }
+  - echo: Start an empty note. Expect the quote, and no keyboard
+  - tap: { id: capture_new_note }
+  - await: { visible: { id: inspiration_quote } }
+  - await: { hidden: { id: capture_hide_keyboard } }
+  - echo: Tap the quote. Expect the keyboard, and typing to land in the note
+  - tap: { id: inspiration_quote }
+  - await: { visible: { id: capture_hide_keyboard } }
+  - tool: keyboard
+    args: { text: Basil }
+  - await: { text: { in: { id: quick_capture_text }, contains: Basil } }

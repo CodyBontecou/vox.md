@@ -46,7 +46,10 @@ public enum CaptureImageDescription {
             .replacingOccurrences(of: "|", with: "\\|")
             .replacingOccurrences(of: "]", with: "\\]")
             .replacingOccurrences(of: "\n", with: " ")
-        return "![[\(path)|\(escaped)]]"
+        // Obsidian reads an all-number alias (`300`, `300x200`) as an image size, so
+        // a word joiner keeps number-only alt text a caption.
+        let isSize = escaped.range(of: #"^\d+(x\d+)?$"#, options: .regularExpression) != nil
+        return "![[\(path)|\(isSize ? "\u{2060}" : "")\(escaped)]]"
     }
 }
 

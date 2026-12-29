@@ -23,6 +23,37 @@ class ReleaseBoundaryTests(unittest.TestCase):
                 with self.subTest(url=url), self.assertRaises(ValueError):
                     release.local_page(root, url, 'https://site.test')
 
+    def test_pages_missing_from_the_sitemap_are_still_verified(self):
+        from types import SimpleNamespace
+        origin = 'https://site.test'
+        def html(url):
+            return f'<link rel="canonical" href="{url}">'
+        files = {'index.html': '/', 'about.html': '/about', 'da/index.html': '/da/', 'da/about.html': '/da/about'}
+        sitemap = f'<urlset><url><loc>{origin}/</loc></url><url><loc>{origin}/about</loc></url></urlset>'
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'da').mkdir()
+            for name, path in files.items():
+                (root / name).write_text(html(origin + path))
+            for name in ('404.html', 'da/404.html'):
+                (root / name).write_text('missing')
+            (root / 'sitemap.xml').write_text(sitemap)
+            live = {origin + path: html(origin + path) for path in files.values()}
+            live[origin + '/sitemap.xml'] = sitemap
+            self.assertEqual(sorted(release.artifact_urls(root, origin)), sorted(origin + p for p in files.values()))
+            class Headers(dict):
+                def get_content_type(self): return 'text/html'
+            args = SimpleNamespace(site=root, base_url=origin, canonical_origin=None, preview=False, private_tools=False)
+            original = release.fetch
+            release.fetch = lambda url, accept='text/html': (Headers(), live[url].encode())
+            try:
+                self.assertIn('Verified 4 canonical HTML pages', release.verify(args))
+                live[origin + '/da/about'] += 'stale'
+                with self.assertRaisesRegex(ValueError, 'Live HTML differs.*/da/about'):
+                    release.verify(args)
+            finally:
+                release.fetch = original
+
     def test_fresh_deployment_404_is_retried_but_other_errors_are_not(self):
         from urllib.error import HTTPError
         calls = []

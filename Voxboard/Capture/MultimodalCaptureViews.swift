@@ -320,8 +320,7 @@ enum JournalImageOCRProcessor {
         guard !pageImages.isEmpty else { throw JournalImageOCRProcessorError.noImages }
         let pageTexts = try await VisionPageTextRecognizer.recognizePageTexts(
             in: pageImages,
-            unreadableImagePolicy: .fail,
-            automaticallyDetectsLanguage: true
+            unreadableImagePolicy: .fail
         )
         let markdown = CaptureOCRMarkdownFormatter().render(pageTexts: pageTexts)
         guard !markdown.isEmpty else { throw JournalImageOCRProcessorError.noTextRecognized }
@@ -395,8 +394,7 @@ enum DocumentScanProcessor {
             // unreadable pages still belong in its PDF and must not abort staging.
             let pageTexts = try await VisionPageTextRecognizer.recognizePageTexts(
                 in: pageImages,
-                unreadableImagePolicy: .skip,
-                automaticallyDetectsLanguage: false
+                unreadableImagePolicy: .skip
             )
             text = CaptureOCRMarkdownFormatter().render(pageTexts: pageTexts)
         }
@@ -444,8 +442,7 @@ private enum VisionPageTextRecognizer {
 
     static func recognizePageTexts(
         in pages: [Data],
-        unreadableImagePolicy: UnreadableImagePolicy,
-        automaticallyDetectsLanguage: Bool
+        unreadableImagePolicy: UnreadableImagePolicy
     ) async throws -> [String] {
         try await Task.detached(priority: .userInitiated) {
             var pageTexts: [String] = []
@@ -464,7 +461,9 @@ private enum VisionPageTextRecognizer {
                 let request = VNRecognizeTextRequest()
                 request.recognitionLevel = .accurate
                 request.usesLanguageCorrection = true
-                request.automaticallyDetectsLanguage = automaticallyDetectsLanguage
+                // Off, Vision reads only its default language (English): a Chinese or
+                // Japanese page comes back with no text at all.
+                request.automaticallyDetectsLanguage = true
 
                 let handler = VNImageRequestHandler(
                     cgImage: cgImage,

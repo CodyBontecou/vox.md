@@ -1,0 +1,202 @@
+# android-free-notes-file-on-third-note: a file picked on the last free note is saved with it (#579).
+#
+# Contract, on a new install:
+#  - With the third free note open and saved, Add files opens Android's own file picker. Choosing a
+#    file returns to that same note: still open, still editable, no plans in its place.
+#  - The file is stored in the notes folder, the third note links to it, and there are still
+#    3 notes and 3 free captures used.
+#  - The plans replace Capture only after New is tapped.
+#
+# Prerequisites: a debug build of md.vox.android is installed; English UI; the system Files picker
+#   (DocumentsUI); no Google Play purchase on the device.
+# Side effects: CLEARS ALL md.vox.android data, then seeds an app-private notes folder and writes
+#   three notes and one file there. Nothing is written to shared storage. Nothing is bought.
+# The debug-e2e-seed scenario "free-notes" also puts "Sample agenda.txt" in the debug-only
+#   "Vox Test Documents" location, which the system picker lists. "capture-status" reads the notes,
+#   files and charged captures back from storage; Back returns to the open note.
+version: 3
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: "Clear the app; expect onboarding to promise 3 free notes"
+  - tool: clear-app-data
+    args:
+      bundleId: md.vox.android
+  - launch: md.vox.android
+  - await:
+      text:
+        in:
+          id: onboarding.freeNotes
+        equals: Your first 3 notes are free. No account needed.
+      timeout: 20000
+  - echo: "Seed an empty vault and type the first note; expect the offer once the keyboard closes"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=free-notes
+  - await:
+      visible:
+        id: capture-editor
+      timeout: 20000
+  - type:
+      into:
+        id: capture-editor
+      text: First free note
+      submit: false
+  - await:
+      text:
+        in:
+          id: live-note-status
+        contains: Saved
+      timeout: 20000
+  - tap:
+      id: capture-hide-keyboard
+  - await:
+      visible:
+        id: paywall.freeNotesSaved
+      timeout: 15000
+  - assert:
+      visible:
+        text: 2 free notes left. Start the trial to keep capturing without a limit.
+  - echo: "Close the offer and save a second note; expect no offer"
+  - tap:
+      text:
+        equals: Back
+  - await:
+      visible:
+        id: live-note-new
+  - tap:
+      id: live-note-new
+  - await:
+      text:
+        in:
+          id: live-note-path
+        contains: "{timestamp}"
+  - type:
+      into:
+        id: capture-editor
+      text: Second free note
+      submit: false
+  - await:
+      text:
+        in:
+          id: live-note-status
+        matches: ^Saved$
+      timeout: 20000
+  - tap:
+      id: capture-hide-keyboard
+  - wait: 4000
+  - assert:
+      hidden:
+        id: paywall.freeNotesSaved
+  - echo: "Save the third note; expect it to stay open"
+  - tap:
+      id: live-note-new
+  - await:
+      text:
+        in:
+          id: live-note-path
+        contains: "{timestamp}"
+  - type:
+      into:
+        id: capture-editor
+      text: Third free note
+      submit: false
+  - await:
+      text:
+        in:
+          id: live-note-status
+        matches: ^Saved$
+      timeout: 20000
+  - wait: 4000
+  - assert:
+      visible:
+        id: capture-editor
+  - assert:
+      hidden:
+        id: paywall.library
+  - echo: "Add a file through the system picker; expect the sample file under Vox Test Documents"
+  - tap:
+      text:
+        equals: Add files
+  - await:
+      visible:
+        text:
+          equals: Show roots
+      timeout: 15000
+  - tap:
+      text:
+        equals: Show roots
+  - await: { idle: true }
+  - tap:
+      text:
+        equals: Vox Test Documents
+      within: { id: "com.google.android.documentsui:id/roots_list" }
+  - await:
+      visible:
+        text: Sample agenda.txt
+      timeout: 15000
+  - await: { idle: true }
+  - tap:
+      text: Sample agenda.txt
+  - echo: "Back in the app; expect the third note, saved, and no plans"
+  - await:
+      text:
+        in:
+          id: capture-editor
+        contains: Third free note
+      timeout: 20000
+  - await:
+      text:
+        in:
+          id: live-note-status
+        matches: ^Saved$
+      timeout: 20000
+  - wait: 4000
+  - assert:
+      visible:
+        id: capture-editor
+  - assert:
+      hidden:
+        id: paywall.library
+  - echo: "Read the folder; expect the file, linked from the third note, and no fourth note or charge"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=capture-status
+  - await:
+      visible:
+        text: "Notes in vault: 3"
+      timeout: 20000
+  - assert:
+      visible:
+        text: "Free captures used: 3"
+  - assert:
+      visible:
+        text:
+          matches: 'Note: [^\n]*Third free note[^\n]*Sample agenda'
+  - assert:
+      visible:
+        text:
+          matches: 'File: [^\n]*Sample agenda[^\n]*, 14 bytes'
+  - echo: "Back to the note; expect it still open. Tap New; expect the plans"
+  - tool: button
+    args:
+      button: back
+  - await:
+      text:
+        in:
+          id: capture-editor
+        contains: Third free note
+      timeout: 15000
+  - assert:
+      hidden:
+        id: paywall.library
+  - tap:
+      id: live-note-new
+  - await:
+      visible:
+        id: paywall.library
+      timeout: 15000
+  - assert:
+      hidden:
+        id: capture-editor

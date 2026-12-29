@@ -79,8 +79,7 @@ enum VoxVaultStore {
     }
 
     private static func detail(forBookmark bookmark: Data) -> String {
-        var stale = false
-        guard let url = try? URL(resolvingBookmarkData: bookmark, options: [], relativeTo: nil, bookmarkDataIsStale: &stale) else {
+        guard let url = try? CaptureBookmarkResolver.resolve(bookmark).url else {
             return String(localized: "Folder")
         }
         let didAccess = url.startAccessingSecurityScopedResource()

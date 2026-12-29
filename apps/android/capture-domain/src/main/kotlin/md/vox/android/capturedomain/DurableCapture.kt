@@ -172,6 +172,9 @@ interface CaptureIndex {
     fun insertOrRepair(projection: CaptureIndexProjection): IndexWriteResult
     fun all(): List<CaptureIndexProjection>
     fun delete(requestID: String): Boolean = false
+    /** Remembers the note [requestID] belongs to, before its package is saved. */
+    fun recordNote(requestID: String, note: CaptureNoteIdentity) = Unit
+    fun note(requestID: String): CaptureNoteIdentity? = null
 }
 
 enum class IndexWriteResult { INSERTED, IDENTICAL, REPAIRED_OLDER, PROJECTION_AHEAD, CONFLICT }

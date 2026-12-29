@@ -425,7 +425,7 @@ jobs:
     needs: [resolve, upload, upload-wear]
     if: ${{ !cancelled() && needs.upload.result == 'success' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 45  # a first sync of all 23 languages uploads ~300 images (~15 min)
     environment: google-play
     permissions:
       contents: read
@@ -469,7 +469,8 @@ jobs:
       # Replaces only the image sets whose bytes differ from what Play serves; a no-op otherwise.
       - name: Sync listing graphics with the release
         env:
-          CONFIRM_PLAY_LISTING_GRAPHICS: md.vox.android:en-US
+          PLAY_LISTING_LOCALE: all
+          CONFIRM_PLAY_LISTING_GRAPHICS: md.vox.android:all
           PLAY_ACCESS_TOKEN: ${{ steps.play-auth.outputs.access_token }}
           PLAY_CONSOLE_KEY_PATH: ${{ env.PLAY_CONSOLE_KEY_PATH }}
         run: ./apps/android/scripts/upload-google-play-listing-graphics.sh

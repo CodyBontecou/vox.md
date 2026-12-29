@@ -12,19 +12,19 @@ public enum OnDeviceTranscriptionError: Error, LocalizedError, Equatable, Sendab
     public var errorDescription: String? {
         switch self {
         case .modelUnavailable:
-            return "Download the selected transcription model before generating a transcript."
+            return String(localized: "Download the selected transcription model before generating a transcript.")
         case .systemBackendUnavailable:
-            return "Apple Speech is unavailable for this device or language."
+            return String(localized: "Apple Speech is unavailable for this device or language.")
         case .systemBackendFailed(let reason):
-            return "Apple Speech could not start: \(reason)"
+            return String(localized: "Apple Speech could not start: \(reason)")
         case .noAvailableBackend:
-            return "Apple Speech is unavailable for this device or language. Download a Whisper or Parakeet model as a fallback."
+            return String(localized: "Apple Speech is unavailable for this device or language. Download a Whisper or Parakeet model as a fallback.")
         case .audioConversionFailed:
-            return "The voice recording could not be prepared for transcription."
+            return String(localized: "The voice recording could not be prepared for transcription.")
         case .modelLoadFailed:
-            return "The selected on-device transcription model could not be loaded."
+            return String(localized: "The selected on-device transcription model could not be loaded.")
         case .noSpeechDetected:
-            return "No speech was detected. You can still insert the audio recording."
+            return String(localized: "No speech was detected. You can still insert the audio recording.")
         }
     }
 }

@@ -103,6 +103,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import md.vox.android.capturedomain.FreeAllowance
+import md.vox.android.platformservices.FreeNotesRegistry
 import md.vox.android.platformservices.AudioCaptureClient
 import md.vox.android.platformservices.InstructionModel
 import md.vox.android.platformservices.InstructionModelManager
@@ -120,7 +122,7 @@ import md.vox.android.platformservices.RecordingStatus
 import md.vox.android.platformservices.RecordingMediaImportResult
 import md.vox.android.capturedomain.CapturePreset
 import md.vox.android.capturedomain.WearRemoteRecordingPhase
-import md.vox.android.platformservices.RecordingTranscriptionClient
+import md.vox.android.platformservices.VocabularyTranscriptionClient
 import md.vox.android.platformservices.RecordingTranscriptionPhase
 import md.vox.android.platformservices.RecordingTranscriptionState
 import md.vox.android.platformservices.SpeechModelInstallPhase
@@ -174,8 +176,9 @@ internal fun RecordingQueueScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val transcriptionClient = remember(context) { RecordingTranscriptionClient.get(context) }
+    val transcriptionClient = remember(context) { VocabularyTranscriptionClient.get(context) }
     val transcriptionStates by transcriptionClient.states.collectAsStateWithLifecycle()
+    val routeTakes by KeyboardRouteClaims.get(context).sessionIDs.collectAsStateWithLifecycle()
     val modelManager = remember(context) { SpeechModelManager.get(context) }
     val modelState by modelManager.state.collectAsStateWithLifecycle()
     val policyStore = remember(context) { RecordingJobPolicyStore.get(context) }
@@ -296,6 +299,7 @@ internal fun RecordingQueueScreen(
             delete = { pendingDelete = recording },
             process = { transcriptionClient.process(sessionID) },
             cancelProcessing = { transcriptionClient.cancel(sessionID) },
+            canAddToDraft = sessionID !in routeTakes,
             addToDraft = { transcript ->
                 transcriptionClient.markAddedToDraft(sessionID)
                 addToDraft(sessionID, transcript)
@@ -597,6 +601,7 @@ internal fun RecordingQueueCard(
     reassignPresets: List<CapturePreset>,
     reassign: (CapturePreset) -> Unit,
     updatePolicy: (RecordingJobPolicy) -> Unit,
+    canAddToDraft: Boolean = true,
 ) {
     val c = Signal.colors
     val hasAudio = recording.chunkCount > 0
@@ -685,7 +690,7 @@ internal fun RecordingQueueCard(
                         SignalButton(
                             text = voxString(if (transcription.addedToDraft) "Added" else "Add to Draft"),
                             onClick = { addToDraft(transcript) },
-                            enabled = transcript.isNotBlank() && !transcription.addedToDraft,
+                            enabled = canAddToDraft && transcript.isNotBlank() && !transcription.addedToDraft,
                             size = SignalButtonSize.MEDIUM,
                             icon = if (transcription.addedToDraft) Icons.Outlined.Check else Icons.AutoMirrored.Outlined.Send,
                             fillWidth = false,
@@ -1380,6 +1385,7 @@ private fun SpeechModelCard(
                 SignalButton(
                     text = voxString(if (selected) "Selected" else "Use Model"),
                     onClick = select,
+                    modifier = Modifier.testTag("speech-model-use-${state.descriptor.id}"),
                     enabled = !selected,
                     variant = SignalButtonVariant.SECONDARY,
                     size = SignalButtonSize.MEDIUM,
@@ -1496,7 +1502,11 @@ private fun transcriptionFailureMessage(code: String?): VoxUiText = when (code) 
     "audioUnavailable" -> voxUiText("No complete audio chunks were available.")
     "noSpeech" -> voxUiText("No recognizable speech was found. The original audio is still safe.")
     "processInterrupted" -> voxUiText("Processing was interrupted. The original audio is safe; retry when ready.")
-    "transcriptionQuotaReached" -> voxUiText("The free 15-minute transcription limit is reached. Upgrade to process more; the original audio is still safe.")
+    "transcriptionQuotaReached" -> if (FreeNotesRegistry.allowance == FreeAllowance.TEN_CAPTURES) {
+        voxUiText("The free 15-minute transcription limit is reached. Upgrade to process more; the original audio is still safe.")
+    } else {
+        voxUiText("The free transcription limit has been reached. The original recording is still safe.")
+    }
     else -> voxUiText("Local transcription failed. The original audio is still safe.")
 }
 

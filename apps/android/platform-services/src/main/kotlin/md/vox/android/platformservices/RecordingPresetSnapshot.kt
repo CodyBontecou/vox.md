@@ -137,6 +137,8 @@ object RecordingPresetSnapshotCodec {
         put("rollingPeriod", preset.rollingPeriod.name)
         put("speakerDiarizationEnabled", preset.speakerDiarizationEnabled)
         put("symbol", preset.symbol)
+        put("transcriptionEnabled", preset.transcriptionEnabled)
+        preset.transcriptionModelID?.let { put("transcriptionModelID", it) }
         put("watchOutputMode", preset.watchOutputMode.name)
     }.toString()
 
@@ -192,6 +194,8 @@ object RecordingPresetSnapshotCodec {
             retryProtectionEnabled = root.boolean("retryProtectionEnabled"),
             metadataScope = enumValue(root, "metadataScope"),
             speakerDiarizationEnabled = root.boolean("speakerDiarizationEnabled"),
+            transcriptionEnabled = root["transcriptionEnabled"]?.jsonPrimitive?.booleanOrNull ?: true,
+            transcriptionModelID = root.optionalString("transcriptionModelID")?.also { require(it.length <= 128) },
             processingEnabled = root.boolean("processingEnabled"),
             processingMode = enumValue(root, "processingMode"),
             processingScope = enumValue(root, "processingScope"),

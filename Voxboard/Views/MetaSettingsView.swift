@@ -17,6 +17,7 @@ struct MetaSettingsView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var showPaywall = false
+    @State private var showsLifetimeCancelPrompt = false
     @State private var showDebugLog = false
     @State private var showsFeedbackFallback = false
     @State private var showsChangelog = false
@@ -39,6 +40,7 @@ struct MetaSettingsView: View {
     @State private var vocabularyRevision = 0
     @State private var showsWatchSetup = false
     @AppStorage(CapturePreferenceKeys.autosave) private var autosaveEnabled = true
+    @AppStorage(CapturePreferenceKeys.newNoteSaveDelay) private var newNoteSaveDelay = NewNoteSaveDelay.automatic
     @ObservedObject private var milestones = AppMilestoneRecorder.shared
     private let watchSetupHandoff = WatchSetupHandoffRouter.shared
 
@@ -79,6 +81,16 @@ struct MetaSettingsView: View {
                     if ProcessInfo.processInfo.arguments.contains("-VoxScrollSettingsToCaptureBar") {
                         proxy.scrollTo("settings-capture-bar", anchor: .center)
                     }
+                    // e2e: `-VoxDebugOpenPaywallPlans` opens the paywall on its
+                    // plans page, which Settings only offers to some plans.
+                    if ProcessInfo.processInfo.arguments.contains("-VoxDebugOpenPaywallPlans") {
+                        showPaywall = true
+                    }
+                    // e2e: `-VoxScrollSettingsToAccount` centres the Account group.
+                    if ProcessInfo.processInfo.arguments.contains("-VoxScrollSettingsToAccount")
+                        || ProcessInfo.processInfo.environment["VOX_SCROLL_SETTINGS_TO_ACCOUNT"] != nil {
+                        proxy.scrollTo("settings-about", anchor: .center)
+                    }
                     switch RootDestination.localizationScreenshotStory {
                     case "06-privacy-local": proxy.scrollTo("settings-about", anchor: .center)
                     case "07-keyboard": proxy.scrollTo("settings-keyboard", anchor: .center)
@@ -97,10 +109,16 @@ struct MetaSettingsView: View {
         .navigationDestination(isPresented: $showsWatchSetup) {
             RouteSurfacePinsView(surface: .watch)
         }
+        .alert("Lifetime Is Active", isPresented: $showsLifetimeCancelPrompt) {
+            Button("Manage Subscription") { manageSubscription() }
+            Button("Not Now", role: .cancel) {}
+        } message: {
+            Text("Your subscription still renews. Cancel it so you are not charged again.")
+        }
         .onAppear(perform: consumeWatchSetupHandoff)
         .onChange(of: watchSetupHandoff.isPending) { _, _ in consumeWatchSetupHandoff() }
         .sheet(isPresented: $showPaywall) {
-            PaywallView(context: .settings)
+            PaywallView(context: .settings, initialPage: paywallInitialPage)
                 .environment(usageTracker)
                 .environment(storeManager)
         }
@@ -224,6 +242,16 @@ struct MetaSettingsView: View {
                 isOn: $autosaveEnabled,
                 identifier: "settings_autosave"
             )
+            if autosaveEnabled {
+                rowDivider
+                summaryRow(
+                    String(localized: "Save new notes after"),
+                    subtitle: newNoteSaveDelay.settingsSummary,
+                    identifier: "settings_new_note_save_delay"
+                ) {
+                    NewNoteSaveDelaySettingsView()
+                }
+            }
         }
     }
 
@@ -403,6 +431,14 @@ struct MetaSettingsView: View {
         return String(localized: "Action button → \(name)")
     }
 
+    private var paywallInitialPage: Int {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-VoxDebugOpenPaywallPlans") ? 2 : 0
+        #else
+        0
+        #endif
+    }
+
     // MARK: - Account
 
     @ViewBuilder
@@ -417,6 +453,24 @@ struct MetaSettingsView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settings.manageSubscription")
+                    if let offer = VoxboardPurchaseProduct.lifetimeSwitchOffer(for: entitlementProducts) {
+                        rowDivider
+                        // Lifetime is a one-time purchase, so Apple's
+                        // subscription screen never lists it (#523).
+                        Button { Task { await switchToLifetime(offer) } } label: {
+                            planRowLabel(
+                                title: offer.grantedAccessLevel == .family
+                                    ? String(localized: "Switch to Family Lifetime")
+                                    : String(localized: "Switch to Lifetime"),
+                                detail: String(localized: "One-time purchase, no renewals"),
+                                value: storeManager.displayPrice(for: offer),
+                                showsChevron: true
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(storeManager.isPurchasing)
+                        .accessibilityIdentifier("settings.switchToLifetime")
+                    }
                 } else if usageTracker.isEligibleForFamilyUpgrade {
                     Button { showPaywall = true } label: {
                         planRowLabel(value: String(localized: "Upgrade"), showsChevron: true)
@@ -446,13 +500,13 @@ struct MetaSettingsView: View {
         }
     }
 
-    private func planRowLabel(value: String?, showsChevron: Bool) -> some View {
+    private func planRowLabel(title: String? = nil, detail: String? = nil, value: String?, showsChevron: Bool) -> some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(planTitle)
+                Text(title ?? planTitle)
                     .font(Geist.label(.body))
                     .foregroundColor(Geist.text)
-                Text(planDetail)
+                Text(detail ?? planDetail)
                     .font(Geist.mono(size: 11, relativeTo: .caption))
                     .foregroundColor(Geist.muted)
                     .lineLimit(subtitleLineLimit)
@@ -547,9 +601,23 @@ struct MetaSettingsView: View {
             : String(localized: "Family Sharing off")
         if let renewal = usageTracker.subscriptionExpirationDate, isSubscriptionPlan {
             let date = renewal.formatted(.iso8601.year().month().day())
+            if SubscriptionDateKind(willAutoRenew: storeManager.subscriptionWillAutoRenew) == .ends {
+                return String(localized: "Ends \(date) · \(family)")
+            }
             return String(localized: "Renews \(date) · \(family)")
         }
         return String(localized: "One-time purchase · \(family)")
+    }
+
+    /// Buys the Lifetime switch, then asks to cancel a subscription that still
+    /// renews (the purchase doesn't cancel it).
+    private func switchToLifetime(_ offer: VoxboardPurchaseProduct) async {
+        let renewalBefore = storeManager.subscriptionWillAutoRenew
+        await storeManager.purchase(offer, context: .settings)
+        let ownsLifetime = storeManager.currentEntitlementProducts.contains { !$0.isSubscription }
+        if ownsLifetime, LifetimeCancelPrompt.shouldPrompt(hadSubscription: true, willAutoRenew: renewalBefore) {
+            showsLifetimeCancelPrompt = true
+        }
     }
 
     private func manageSubscription() {
