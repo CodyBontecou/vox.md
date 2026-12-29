@@ -62,7 +62,8 @@ export or iCloud route sync today.
 
 ## Not covered yet
 
-- Android has neither setting.
+- Android has both settings, but its Lossless is FLAC (Android has no ALAC encoder) and it has no
+  Natural sound or Spatial Audio option.
 - The public docs page (`website-content/pages/docs/index.html`) doesn't
   describe these settings yet; it is localized through `website-content/locales`.
 
