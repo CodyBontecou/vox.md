@@ -461,8 +461,14 @@ struct QuickCaptureView: View {
             guard showsRouteSideRail, enabledFlows.count > 1 else { return .zero }
             railWidth = CaptureRouteSideRail.hitTargetSide
         }
+        return Self.sideRailGutter(railWidth: railWidth, placement: railPlacement)
+    }
+
+    /// The rail's column plus padding, minus the editor's own 20pt gutter, on
+    /// the physical edge the rail sits on.
+    static func sideRailGutter(railWidth: CGFloat, placement: CaptureRouteRailPlacement) -> UIEdgeInsets {
         let extra = railWidth + 2 * Geist.Spacing.one - 16
-        switch railPlacement {
+        switch placement {
         case .left: return UIEdgeInsets(top: 0, left: extra, bottom: 0, right: 0)
         case .right: return UIEdgeInsets(top: 0, left: 0, bottom: 0, right: extra)
         case .off: return .zero
@@ -470,11 +476,14 @@ struct QuickCaptureView: View {
     }
 
     /// The rail gutter as SwiftUI insets for overlays drawn over the editor
-    /// (the empty-note quote). The gutter is a physical edge, so map it.
+    /// (the empty-note quote, the live-note banner). The gutter is a physical
+    /// edge, so map it.
     private var routeSideRailContentInsets: EdgeInsets {
-        let gutter = routeSideRailGutter
-        let isRTL = layoutDirection == .rightToLeft
-        return EdgeInsets(
+        Self.sideRailContentInsets(gutter: routeSideRailGutter, isRTL: layoutDirection == .rightToLeft)
+    }
+
+    static func sideRailContentInsets(gutter: UIEdgeInsets, isRTL: Bool) -> EdgeInsets {
+        EdgeInsets(
             top: 0,
             leading: isRTL ? gutter.right : gutter.left,
             bottom: 0,
