@@ -57,6 +57,8 @@ import md.vox.android.GeneratedCaptureAsset
 import md.vox.android.VoxUiText
 import md.vox.android.createScanOcrAsset
 import md.vox.android.processDocumentScan
+import md.vox.android.capturedomain.CaptureNoteIdentity
+import md.vox.android.data.CaptureNoteScope
 import md.vox.android.shouldRecognizeScanText
 import md.vox.android.mergeExternalDraft
 import md.vox.android.recoveryRejectionNotice
@@ -86,6 +88,10 @@ internal data class CaptureUiState(
     val isDeletingHistory: Boolean = false,
     /** Live Notes: the composer's binding to its vault file and the save status. */
     val liveNote: LiveNoteSession = LiveNoteSession(),
+    /** Picked files are being copied into the draft or the open note. */
+    val isAttaching: Boolean = false,
+    /** The note that was open when the app last ran has been read back (or there was none). */
+    val isLiveNoteRestored: Boolean = false,
     /** Bumped whenever the view model replaces the editor text (bind, reload, New note, open). */
     val liveNoteEditor: LiveNoteEditorUpdate? = null,
     /** "<title> is in <preset>" after New note, with Reopen. */
@@ -139,6 +145,8 @@ internal class CaptureViewModel private constructor(
     private var livePersistJob: Job? = null
     private var liveWriteJob: Job? = null
     private var scanJob: Job? = null
+    private var attachmentsInFlight = 0
+    private val restoreJob: Job
     // Unique across process restarts: the screen applies an update only once per revision.
     private val liveSaveMutex = kotlinx.coroutines.sync.Mutex()
     private var livePendingSince: Long? = null
@@ -146,7 +154,13 @@ internal class CaptureViewModel private constructor(
 
     init {
         refresh(reconcile = true)
-        viewModelScope.launch { restoreLiveNote() }
+        restoreJob = viewModelScope.launch {
+            try {
+                restoreLiveNote()
+            } finally {
+                mutableState.update { it.copy(isLiveNoteRestored = true) }
+            }
+        }
         viewModelScope.launch { md.vox.android.KeyboardRouteSelections.changes.collect(::selectPreset) }
     }
 
@@ -257,9 +271,16 @@ internal class CaptureViewModel private constructor(
         mediaType: String? = null,
         includeInMarkdown: Boolean = true,
     ) {
+        attachmentsInFlight += 1
+        mutableState.update { it.copy(isAttaching = true) }
         viewModelScope.launch {
-            val failure = attachToDraft(contentUri, displayName, mediaType, includeInMarkdown) ?: return@launch
-            mutableState.update { it.copy(notice = failure) }
+            try {
+                val failure = attachToDraft(contentUri, displayName, mediaType, includeInMarkdown) ?: return@launch
+                mutableState.update { it.copy(notice = failure) }
+            } finally {
+                attachmentsInFlight -= 1
+                mutableState.update { it.copy(isAttaching = attachmentsInFlight > 0) }
+            }
         }
     }
 
@@ -270,6 +291,8 @@ internal class CaptureViewModel private constructor(
         mediaType: String?,
         includeInMarkdown: Boolean,
     ): VoxUiText? {
+        // A camera or picker result can restart the app: read its open note back first.
+        restoreJob.join()
         val draft = try {
             repository.addDraftAttachment(contentUri, displayName, mediaType, includeInMarkdown)
         } catch (cancelled: CancellationException) {
@@ -365,8 +388,9 @@ internal class CaptureViewModel private constructor(
         sourceLabel: String,
         captureSource: String,
         attachmentUris: List<String>,
+        areFreeNotesSpent: Boolean = false,
     ) {
-        if (deferredUntilScanAttached { acceptExternalCapture(text, url, presetID, correlationID, sourceLabel, captureSource, attachmentUris) }) return
+        if (deferredUntilScanAttached { acceptExternalCapture(text, url, presetID, correlationID, sourceLabel, captureSource, attachmentUris, areFreeNotesSpent) }) return
         draftSaveJob?.cancel()
         draftSaveJob = viewModelScope.launch {
             // Shared text starts its own note; the bound file must never be overwritten by it.
@@ -417,6 +441,9 @@ internal class CaptureViewModel private constructor(
                     sourceLabel,
                     failedAttachments.toLong(),
                 )
+            } else if (areFreeNotesSpent) {
+                // The plans replace Capture, so there is nothing to review yet; the draft waits there.
+                voxNotice("The free Capture limit has been reached. Your capture is saved locally.")
             } else {
                 voxNotice("%@ is ready to review.", sourceLabel)
             }
@@ -1182,14 +1209,18 @@ internal class CaptureViewModel private constructor(
     suspend fun previewFile(location: LiveNoteLocation): String? =
         (runCatching { liveNotes.read(location) }.getOrNull() as? LiveNoteReadResult.Found)?.file?.text?.let(::liveNotePreviewLine)
 
-    /** Attachments added to a bound note go through the pipeline into the same file. */
+    /** Attachments added to a bound note go through the pipeline into the same file, as part of that note. */
     private suspend fun attachToBoundNote() {
         val binding = mutableState.value.liveNote.binding ?: return
         val route = runCatching { md.vox.android.capturedomain.CaptureRouteOverride(binding.location.relativePath, md.vox.android.capturedomain.CapturePlacementKind.APPEND).validated() }.getOrNull() ?: return
+        val note = CaptureNoteIdentity(
+            binding.requestID ?: java.util.UUID.nameUUIDFromBytes("${binding.location.destinationID}/${binding.location.relativePath}".toByteArray()).toString(),
+            isSaved = true,
+        )
         saveLiveNoteNow()
         if (mutableState.value.liveNote.hasUnsavedEdits) return
         runCatching { repository.setDraftRouteOverride(route) }.getOrElse { return }
-        val result = runCatching { repository.submit("", null) }
+        val result = runCatching { CaptureNoteScope.within(note) { repository.submit("", null) } }
             .getOrElse { CaptureSubmitResult.SavedForRetry("unknown", "unexpectedFailure", durablySaved = false) }
         val draft = runCatching { repository.currentDraft() }.getOrDefault(mutableState.value.draft)
         mutableState.update { it.copy(draft = draft) }

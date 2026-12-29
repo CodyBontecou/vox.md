@@ -50,6 +50,7 @@
             android:exported="true"
             android:grantUriPermissions="true"
             android:permission="android.permission.MANAGE_DOCUMENTS">
+            <!-- Lists "Vox Test Documents" in the system file picker, for e2e tests that pick a file. -->
             <intent-filter>
                 <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
             </intent-filter>

@@ -1,0 +1,59 @@
+# ios-paywall-owner-unlocked-status: with hasUnlocked=true and no Family access, the paywall plans
+# page shows the 'Vox.md Unlimited Is Unlocked' card (paywall_unlocked_status). Uses -VoxScreenshotUnlocked.
+# Prerequisites: iOS simulator (iPhone 18 Pro Max layout) with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed and microphone access already granted (a fresh install
+#   asks on launch and the system alert hides the app's tree).
+#   `-VoxDebugOpenPaywallPlans` (DEBUG only) opens the paywall on its plans page when
+#   Settings appears; `-VoxAdaptiveSeedDemo` seeds the local "Vox Notes" demo vault.
+# Side effects: none beyond the demo vault seed; nothing is bought. Uninstall the app to reset.
+version: 3
+requires:
+  platform: ios
+steps:
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -capture.layout.thumbRail.v1
+          - "NO"
+          - --disable-release-notes
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugOpenPaywallPlans
+  - when:
+      visible:
+        text: Would Like to Send You Notifications
+    steps:
+      - tap:
+          text: Allow
+  - when:
+      visible:
+        id: kTCCServiceMicrophone-alert
+    steps:
+      - tap:
+          id: kTCCServiceMicrophone-allow-button
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 20000
+  # Coordinate tap: Settings gear `capture_settings`, frame (0.855,0.073,0.100,0.046).
+  # The debug flag then opens the paywall on its plans page.
+  - tap:
+      x: 0.905
+      y: 0.096
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Unlock Vox.md
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: paywall_unlocked_status
+      timeoutMs: 5000
