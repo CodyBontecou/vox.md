@@ -9,6 +9,8 @@ import VoxboardShared
 
 @MainActor
 final class HardPaywallStoreKitTests: XCTestCase {
+    private static var verifiedXcodeEnvironment = false
+
     private func makeSession() async throws -> SKTestSession {
         // The checked-in catalog carries the live US prices, so visual previews
         // use it directly instead of overriding lifetime prices.
@@ -21,12 +23,17 @@ final class HardPaywallStoreKitTests: XCTestCase {
         addTeardownBlock { session.clearTransactions() }
         // Fail fast if app startup bound StoreKit to Sandbox before the fixture.
         // Matching live prices alone cannot prove this is a local test session.
-        switch try await appTransactionRetryingThrottle() {
-        case .verified(let transaction):
-            _ = try XCTUnwrap(transaction.environment == .xcode ? transaction : nil,
-                "Run the StoreKit suite with the isolated VoxboardStoreKit test plan.")
-        case .unverified(_, let error):
-            throw error
+        // The environment cannot change within a process, so verify it once:
+        // fetching `AppTransaction.shared` per test trips StoreKit's throttle.
+        if !Self.verifiedXcodeEnvironment {
+            switch try await appTransactionRetryingThrottle() {
+            case .verified(let transaction):
+                _ = try XCTUnwrap(transaction.environment == .xcode ? transaction : nil,
+                    "Run the StoreKit suite with the isolated VoxboardStoreKit test plan.")
+                Self.verifiedXcodeEnvironment = true
+            case .unverified(_, let error):
+                throw error
+            }
         }
         return session
     }
@@ -35,11 +42,20 @@ final class HardPaywallStoreKitTests: XCTestCase {
     /// that fetch after many in one process ("AppTransaction throttled for error:
     /// unknown", thrown as `unknown`). The throttle is time-based, so wait it out
     /// instead of failing setup; the verification itself is unchanged.
+    ///
+    /// The result is fetched once per test process and reused: the Xcode
+    /// environment check below never changes between tests, and every extra fetch
+    /// (each test, plus each of its retries) keeps the throttle engaged.
+    private static var cachedAppTransaction: VerificationResult<AppTransaction>?
+
     private func appTransactionRetryingThrottle() async throws -> VerificationResult<AppTransaction> {
+        if let cached = Self.cachedAppTransaction { return cached }
         var attempt = 0
         while true {
             do {
-                return try await AppTransaction.shared
+                let result = try await AppTransaction.shared
+                Self.cachedAppTransaction = result
+                return result
             } catch {
                 attempt += 1
                 guard attempt < 6 else { throw error }
