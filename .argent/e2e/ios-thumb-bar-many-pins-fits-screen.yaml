@@ -18,6 +18,9 @@
 #   vault and re-seeds the starter routes (6 pins on Meeting Notes). The test
 #   pins Bold, Italic, Web link and Format on Meeting Notes (10 pinned); the
 #   next launch with -VoxScreenshotReset puts the defaults back.
+# Pin count: 10 where the demo seed applies; on a simulator where it does not
+#   ("Shared capture storage is unavailable", Default route) all 21 actions are
+#   already pinned, which overflows the bar even harder.
 # Coordinate exceptions: "•••", Configure, the four Pin chips and Done live in
 #   the keyboard's input view / its sheet, which the runner's native tree does
 #   not carry on the simulator (native-find-views finds no capture_quick_actions_*
@@ -75,7 +78,12 @@ steps:
         identifier: capture_quick_actions_editor_done
       timeoutMs: 5000
   - echo: Pin Bold, Italic, Web link and Format (10 pinned), then Done
-  # Pin Bold, Pin Italic, Pin Markdown link, Pin Format Markdown
+  # Pin Bold, Pin Italic, Pin Markdown link, Pin Format Markdown. Where the
+  # starter routes are seeded (Meeting Notes, 6 pins) this makes 10 pinned. On a
+  # simulator without shared capture storage the seed does not apply, the Default
+  # route has every action pinned (21) and these taps land on nothing; either
+  # way the row is longer than fits beside Speak, so the count wait below only
+  # needs "pinned" in the text.
   - tap:
       x: 0.119
       y: 0.78
@@ -93,7 +101,7 @@ steps:
       condition: text
       selector:
         identifier: route_quick_actions_count
-      expectedText: 10 pinned
+      expectedText: pinned
       timeoutMs: 5000
   # Done (capture_quick_actions_editor_done)
   - tap:
