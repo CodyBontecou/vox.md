@@ -3,19 +3,22 @@
 ## Where the macOS jobs run (#309)
 
 `ios-tests`, `macos-build`, `watch-build`, `storekit-tests` and
-`swift-package-suite` run on our own Macs: any self-hosted runner labelled
-`vox-mac` (the Mac mini today; more runners on the mini and the MacBook carry
-the same label). The `pick-runner` job decides:
+`swift-package-suite` run on our own Macs, the Mac mini and the MacBook. While
+the repository belongs to `isolated-tech`, that is the organization's shared
+runners, labelled `isolated-mac`. Under a personal account, which can't share
+runners, it is this repository's own, labelled `vox-mac`. The `pick-runner` job
+decides:
 
 - Runs from forks and Dependabot go to GitHub's hosted `xcode-27` image, so
   outside code never runs on our Macs. `pick-runner` checks the PR's head
   repository and the actor; forks and Dependabot don't receive the token secret
   either.
 - Everything else (pushes, same-repository pull requests, schedules, manual
-  runs) goes to our Macs while at least one `vox-mac` runner is online.
+  runs) goes to our Macs while at least one of those runners is online.
 - When none is online, hosted `xcode-27` is the last resort. To see the runners
-  `pick-runner` needs the `CI_RUNNER_TOKEN` secret (a fine-grained token with
-  Administration: read on the repositories that have runners);
+  `pick-runner` needs the `CI_RUNNER_TOKEN` secret (a fine-grained token that can
+  read self-hosted runners: the organization's, or the repository's under a
+  personal account);
   `VOX_CI_RUNNER_TOKEN` still works as a fallback. With neither, or if listing
   the runners fails, it picks our Macs and the jobs wait for a runner.
 
@@ -79,7 +82,7 @@ later milestones.
 
 vox.md is a public repository, and a `pull_request` run from a fork uses the
 fork's own copy of `apple-ci.yml`. A fork can therefore set
-`runs-on: [self-hosted, vox-mac]` and skip `pick-runner` entirely, so the
+`runs-on: [self-hosted, isolated-mac]` and skip `pick-runner` entirely, so the
 checks above do not keep outside code off the mini. What does:
 
 - The repository setting **Require approval for all outside collaborators**
@@ -87,7 +90,7 @@ checks above do not keep outside code off the mini. What does:
   fork workflow runs until a maintainer has read the change and approved the
   run. Check it is set before the mini's runner goes online, and read a fork
   PR's workflow changes before approving it.
-- Not attaching the runner to this repository at all, if that approval step
+- Not giving this repository access to the runners at all, if that approval step
   is not wanted.
 
 The separate `ci-runner` macOS user, with deny rules that keep it out of the
