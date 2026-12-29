@@ -1,0 +1,151 @@
+# Choosing a Recording Quality by hand sticks (#584): the Settings default and a Route's override are
+# tapped, survive a force-stop and relaunch, and the Route's override decides what a recording keeps.
+#
+# Contract:
+#  - Setup: Recording Quality = Speech, no Route override, starter Inbox route saving its audio in
+#    Attachments and embedding it.
+#  - Tapping Lossless in Settings › Models › Recording Quality selects it and changes the storage hint
+#    from about 0.2 to about 3 MB/min.
+#  - On the Inbox route's CAPTURE page, tapping Speech and saving the route sets its override.
+#  - After a force-stop and relaunch, Lossless is still the default with its hint, and the reopened
+#    route still shows Speech chosen, next to "App Default (Lossless)".
+#  - A recording sent on that route embeds a .wav, not the .flac the app default would keep.
+#
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI; an emulator
+#   microphone (silence is fine: the seed adds a faint sample). Setup uses the debug-only link
+#   md.vox.android://debug-e2e-seed?scenario=voice-quality&quality=speech (DebugE2ESeedActivity);
+#   it finishes onboarding, uses a folder inside the app's container and empties it each run.
+# Side effects: Recording Quality stays at Lossless and the Inbox route at Speech (every
+#   voice-quality seed resets both); one sample note and one recording in the app's container.
+# Keyboard: Capture opens with the keyboard up, which covers New and can push the note path off the
+#   screen, so each wait only needs New to exist. On an emulator Gboard can show its own "Try out your
+#   stylus" sheet instead. when:/await: ignore the keyboard's window, but Capture always shows either
+#   Hide keyboard or Settings; when neither is there, the sheet is up and its Cancel button closes it.
+version: 3
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: Grant the microphone and notification permissions up front so no system dialog covers the app
+  - tool: settings-permissions
+    args: { action: grant, permission: microphone, bundleId: md.vox.android }
+  - tool: settings-permissions
+    args: { action: grant, permission: notifications, bundleId: md.vox.android }
+  - echo: "Setup, not navigation: debug-only seed link"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=voice-quality&quality=speech
+  - echo: Wait for Capture, close the stylus sheet if it is up, then hide the keyboard
+  - await: { exists: { id: live-note-new }, timeout: 90000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
+  - await: { text: { in: { id: live-note-path }, contains: "/ Inbox /" }, timeout: 30000 }
+  - echo: Settings, Models. Starts at Speech; tap Lossless
+  - tap: { id: capture-settings }
+  - tap: { text: Models }
+  - await: { visible: { text: "≈ 0.2 MB/min" }, timeout: 15000 }
+  - assert: { visible: { text: { equals: Lossless }, checked: false } }
+  - tap: { text: { equals: Lossless } }
+  - await: { visible: { text: "≈ 3 MB/min" } }
+  - assert: { visible: { role: View, checked: true, has: { text: { equals: Lossless } } } }
+  - assert: { hidden: { text: "≈ 0.2 MB/min" } }
+  - echo: Open the Inbox route's CAPTURE page, tap Speech and save the route
+  - tap: { text: Back }
+  - tap: { text: "Default · Inbox" }
+  - tap: { text: Clean prose }
+  - tap: { id: route_step_1 }
+  - await: { visible: { role: View, checked: true, has: { text: "App Default (Lossless)" } }, timeout: 15000 }
+  - tap: { text: { equals: Speech } }
+  - await: { visible: { role: View, checked: true, has: { text: { equals: Speech } } } }
+  - tap: { text: Back }
+  - tap: { id: capture_preset_editor_done }
+  - await: { visible: { id: capture_presets_new }, timeout: 15000 }
+  - echo: Force-stop and relaunch; both choices must have been saved
+  - tool: restart-app
+    args: { bundleId: md.vox.android }
+  - await: { exists: { id: live-note-new }, timeout: 30000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
+  - await: { visible: { id: live-note-path }, timeout: 30000 }
+  - tap: { id: capture-settings }
+  - tap: { text: Models }
+  - await: { visible: { text: "≈ 3 MB/min" }, timeout: 15000 }
+  - assert: { visible: { role: View, checked: true, has: { text: { equals: Lossless } } } }
+  - tap: { text: Back }
+  - tap: { text: "Default · Inbox" }
+  - tap: { text: Clean prose }
+  - tap: { id: route_step_1 }
+  - await: { visible: { role: View, checked: true, has: { text: { equals: Speech } } }, timeout: 15000 }
+  - assert: { visible: { text: "App Default (Lossless)", checked: false } }
+  - tap: { text: Back }
+  - tap: { id: capture_preset_editor_done }
+  - await: { visible: { id: capture_presets_new }, timeout: 15000 }
+  - echo: Back to Capture; record on the route with Send on stop, starting from a blank Inbox note
+  - tap: { text: Back }
+  - await: { visible: { text: Capture Destination } }
+  - tap: { text: Back }
+  - await: { exists: { id: live-note-new }, timeout: 15000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
+  - await: { text: { in: { id: live-note-path }, contains: "/ Inbox /" }, timeout: 15000 }
+  - echo: The composer reopens the last live note, where a recording would be added; start a blank one with New
+  - tap: { id: live-note-new }
+  - echo: The blank note takes the keyboard again; hide it
+  - await: { exists: { id: live-note-new }, timeout: 15000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 30000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-speak }
+  - tap: { text: Send on stop }
+  - await: { visible: { id: capture-recording-pause-toggle }, timeout: 20000 }
+  - wait: 4000
+  - tap: { id: capture-recording-stop }
+  - echo: Stay on Capture until the note is delivered; the first transcription after an install loads the model
+  - await: { visible: { text: Capture sent }, timeout: 180000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-files }
+  - await: { visible: { text: ".md / today" }, timeout: 30000 }
+  - echo: The delivered note embeds the WAV, although the app default is Lossless
+  - tap: { text: ".md / today" }
+  - await: { text: { in: { id: capture-editor }, matches: '!\[\[Attachments/[^|\]]+\.wav[|\]]' }, timeout: 30000 }

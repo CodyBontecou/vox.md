@@ -115,7 +115,7 @@ internal fun RecoveryStories(story: String): Boolean {
                     ),
                 ),
             ),
-            message = voxUiText("Audio exported as WAV."),
+            message = voxUiText("Audio exported as %@.", "WAV"),
         )
         "recovery-queue-exporting" -> QueueStory(
             listOf(QueueRow(queueRecording(RecordingPhase.COMPLETED), isExporting = true)),
