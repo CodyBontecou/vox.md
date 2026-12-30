@@ -106,7 +106,7 @@
   <article class="legal-content">
     <div class="page-eyebrow">Juridisk · Privatliv</div>
     <h1 class="page-title">Privatlivspolitik</h1>
-    <p class="page-meta">Gælder fra: 9. februar 2026 · Senest opdateret: 12. december 2026</p>
+    <p class="page-meta">Gælder fra: 9. februar 2026 · Senest opdateret: 30. december 2026</p>
 
     <div class="callout" role="note" aria-label="Kort sagt">
       <span class="callout-label">Kort sagt</span>
@@ -139,7 +139,7 @@
     <p><strong>Tidligere versioner</strong> kunne sende installationsknyttede begivenheder om introduktion og købsflow, såsom introduktionstrin, status for tilladelser og modelopsætning, visninger af betalingsvæg samt køb- eller gendannelsesresultater. Det var pseudonyme poster, ikke anonyme tal, og de indeholdt aldrig lyd, transskriptioner, tastetryk, filstier eller andet indhold, du havde indtastet. At opdatere eller slette appen sletter ikke poster, som tjenesten allerede har modtaget. Kontakt os angående opbevarede poster.</p>
 
     <h2 id="on-device-processing">Behandling på enheden</h2>
-    <p>Al tale-til-tekst-transskription udføres udelukkende på din enhed. På understøttede iOS 26-enheder bruger Automatisk Apples systemstyrede Speech-framework. Du kan også tilvælge download af lokale Whisper- eller Parakeet-modeller. På Android bruger transskription talemodeller, du downloader til enheden. Lyd optaget af mikrofonen behandles af den valgte backend på enheden og sendes aldrig over en netværksforbindelse.</p>
+    <p>Al tale-til-tekst-transskription udføres udelukkende på din enhed. På understøttede iOS 26-enheder bruger Automatisk Apples systemstyrede Speech-framework. Du kan også tilvælge download af lokale Whisper- eller Parakeet-modeller. På Android bruger transskription Whisper Small-modellen, der følger med appen, eller en anden talemodel, du vælger at downloade. Lyd optaget af mikrofonen behandles af den valgte backend på enheden og sendes aldrig over en netværksforbindelse.</p>
     <p>Hvis du udtrykkeligt aktiverer tekstbehandling af optagelser for en rute, kan egnet indtastet tekst, OCR på enheden og talttransskriptioner blive renset eller formateret lokalt med Apple Intelligence eller på Android med en valgfri sprogmodel, der er downloadet til enheden. Behandlingen falder tilbage til deterministisk formatering eller den oprindelige tekst, når intelligens på enheden ikke er tilgængelig. Vox.md sender ikke optaget tekst til sine servere eller til tredjeparts AI-API&#x27;er.</p>
     <p>Transskriptionsresultater, optagelseskladder og anmodninger om nyt forsøg gemmes lokalt i appens sandkassebeholder og delte App Group. Disse data er kun tilgængelige for signerede Vox.md-appkomponenter såsom appen, tastaturet, widgets og delingsudvidelsen. Ingen Vox.md-tjeneste eller server kan få adgang til dem.</p>
 
@@ -154,7 +154,7 @@
     <h2 id="microphone-usage">Brug af mikrofon</h2>
     <p>Vox.md anmoder om mikrofonadgang for at optage lyd til talegenkendelse. Mikrofonlyd er:</p>
     <ul>
-      <li>Behandlet lokalt af Apple Speech eller en valgfri downloadet talemodel</li>
+      <li>Behandlet lokalt af Apple Speech, Whisper Small-modellen, der følger med Android-appen, eller en valgfri downloadet talemodel</li>
       <li>Kun midlertidigt skrevet til fil, når lokal transskription kræver en fil</li>
       <li>Aldrig sendt til nogen server, API eller tredjepartstjeneste</li>
       <li>Fjernet efter transskription, medmindre du udtrykkeligt indstiller en rute til at beholde lyd eller indsætte en lydoptagelse i en optagelseskladde</li>
@@ -168,7 +168,7 @@
     <p>For konfigurationseksempler og adfærd for optagelseskilder, se <a href="/da/docs/location/">Aktuel placering, <code>{location}</code>og Metadata</a>.</p>
 
     <h2 id="speech-models">Talemodeller</h2>
-    <p>Vox.md medleverer ikke talemodelvægte. Apples understøttede sprogaktiver administreres af iOS. Valgfrie downloads af tale-, talepause- og tekstoprydningsmodeller begynder først, når du vælger dem, og gemmes lokalt på din enhed. Ingen konto eller personlige oplysninger er nødvendige for at klargøre eller downloade en model.</p>
+    <p>Apple-appsene medleverer ikke talemodelvægte. Android-appen indeholder Whisper Small-modellen. Apples understøttede sprogaktiver administreres af iOS. Valgfrie downloads af tale-, talepause- og tekstoprydningsmodeller begynder først, når du vælger dem, og gemmes lokalt på din enhed. Ingen konto eller personlige oplysninger er nødvendige for at klargøre eller downloade en model.</p>
 
     <h2 id="third-party-services">Tredjepartstjenester</h2>
     <p>Vox.md integrerer ikke med tredjeparts analyse-SDK&#x27;er, reklamenetværk, SDK&#x27;er til nedbrudsrapportering eller tjenester til sporing på tværs af apps. Brugerudløste modeldownloads forbinder til modeldistributionsinfrastruktur hostet af Hugging Face, enten direkte eller via FluidAudio, eller på Android til Alpha Cephei for Vosk-talemodeller. Modelanmodninger indeholder aldrig optagelseskladder, indtastet tekst, lyd, transskriptioner, bilag, filstier eller position, men udbyderen kan modtage almindelige HTTPS-forbindelsesdata og den anmodede modelidentifikator under sine egne vilkår.</p>

@@ -40,7 +40,7 @@
   "description": "Aktifkan pengetikan suara di Gboard atau Samsung Keyboard, lihat apa kata tiap halaman tentang penggunaan offline, lalu bandingkan dengan keyboard Android Vox.md dan Route yang mentranskripsi di perangkat dan menyimpan ke catatan Markdown.",
   "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
   "datePublished": "2026-12-11",
-  "dateModified": "2026-12-11",
+  "dateModified": "2026-12-30",
   "mainEntityOfPage": "https://vox.isolated.tech/id/blog/speech-to-text-android/",
   "author": {
     "@type": "Person",
@@ -146,7 +146,7 @@
       <aside class="meta-card" aria-label="Tentang panduan ini">
         <dl>
           <div><dt>Oleh</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
-          <div><dt>Diperbarui</dt><dd><time datetime="2026-12-11">11 Desember 2026</time></dd></div>
+          <div><dt>Diperbarui</dt><dd><time datetime="2026-12-30">30 Desember 2026</time></dd></div>
           <div><dt>Memerlukan</dt><dd>Vox.md: Android 9 atau lebih baru dari Google Play; Wear OS 3+ untuk pendamping jam tangan. Ketersediaan pengetikan suara Gboard bergantung pada perangkat, versi Android, dan bahasa Anda.</dd></div>
         </dl>
       </aside>
@@ -155,7 +155,7 @@
   <article aria-label="Cara menggunakan speech to text di Android, dengan opsi lokal yang privat">
     <div class="article-container article-body">
 <div class="answer-box" id="short-answer"><div class="label">Jawaban singkat</div>
-        <p>Buka kolom teks apa pun, ketuk mikrofon di bagian atas keyboard Gboard lalu bicaralah; jika mikrofon tidak ada, buka pengaturan Gboard dan aktifkan Voice typing. Untuk opsi lokal yang privat, keyboard Android Vox.md dan Route Vox.md mentranskripsi di ponsel dengan model yang diunduh, dan sebuah Route dapat menyimpan transkrip ke catatan Markdown atau Obsidian. Di Samsung Galaxy dengan Samsung Keyboard, ketuk ikon mikrofon di toolbar keyboard.</p>
+        <p>Buka kolom teks apa pun, ketuk mikrofon di bagian atas keyboard Gboard lalu bicaralah; jika mikrofon tidak ada, buka pengaturan Gboard dan aktifkan Voice typing. Untuk opsi lokal yang privat, keyboard Android Vox.md dan Route Vox.md mentranskripsi di ponsel dengan model Whisper Small bawaan atau model lain yang Anda unduh, dan sebuah Route dapat menyimpan transkrip ke catatan Markdown atau Obsidian. Di Samsung Galaxy dengan Samsung Keyboard, ketuk ikon mikrofon di toolbar keyboard.</p>
       </div>
       <p>Langkah Google di bawah ini berasal dari Gboard Help: <a href="https://support.google.com/gboard/answer/2781851">Ketik dengan suara Anda</a>. Langkah Samsung berasal dari halaman dukungan Samsung <a href="https://www.samsung.com/us/support/answer/ANS10001592/">Sesuaikan pengaturan keyboard di ponsel atau tablet Galaxy Anda</a>. Saya membaca keduanya pada 11 Desember 2026. Halaman Google hanya sebagian dapat saya baca, jadi panduan ini hanya mengutip apa yang bisa saya konfirmasi di sana dan menautkan halamannya untuk selebihnya. Nama menu berbeda antarversi Android dan pembuat ponsel, jadi periksa halamannya untuk perangkat Anda. Fakta tentang Vox.md berasal dari <a href="/id/docs/#platform-availability">ketersediaan platform</a> tabel, <a href="/id/docs/#pricing-limits">paket dan harga</a> dokumentasi, <a href="/id/privacy">kebijakan privasi</a> dan <a href="https://github.com/codybontecou/vox.md#readme">README publik</a>. Pakai perangkat Apple? Lihat <a href="/id/blog/speech-to-text-iphone/">iPhone</a>, <a href="/id/blog/speech-to-text-ipad/">iPad</a> atau <a href="/id/blog/dictation-on-mac/">Mac</a>.</p>
       <nav class="toc" aria-label="Dalam panduan ini"><div class="toc-title">Dalam panduan ini</div><ol>
@@ -198,7 +198,7 @@
       <p>Halaman Whisper Notes sendiri menyebut tidak ada versi Android; untuk perbandingan aplikasi transkripsi offline lainnya, lihat <a href="/id/compare/whisper-notes-alternative/">Perbandingan alternatif Whisper Notes</a>.</p>
       <h2 id="offline">Apakah speech to text Android berfungsi offline?</h2>
       <p>Tergantung keyboard dan bahasanya. Halaman Samsung di atas menampilkan bagian Offline voice input tempat Anda memilih bahasa atau memasang paket bahasa offline, jadi input suara Samsung dapat memakai bahasa yang diunduh. Untuk Gboard, halaman Google menyebutkan pengetikan suara tidak berfungsi di semua bahasa; saya tidak dapat membaca keterangan offline-nya, jadi lihat pengaturan Voice typing di ponsel Anda dan halaman Google untuk mengetahui bahasa mana yang tersedia offline. Jika Anda perlu tahu ke mana audio Anda dikirim, baca ketentuan privasi layanan suara yang Anda gunakan.</p>
-      <p>Vox.md berbeda secara desain. <a href="/id/privacy">kebijakan privasi</a> menyatakan bahwa di Android, transkripsi memakai model suara yang Anda unduh ke perangkat, dan audio yang direkam mikrofon tidak pernah dikirim melalui koneksi jaringan. Mengunduh model memang memerlukan koneksi jaringan, dan kebijakan menyebutkan permintaan model tidak pernah menyertakan audio, transkrip, atau teks yang diketik. Untuk memilih model, lihat <a href="/id/compare/whisper-vs-parakeet/">Whisper atau Parakeet</a>.</p>
+      <p>Vox.md berbeda secara desain. <a href="/id/privacy">kebijakan privasi</a> menyatakan bahwa di Android, transkripsi memakai model Whisper Small yang disertakan dalam aplikasi, atau model suara lain yang Anda pilih untuk diunduh, dan audio yang direkam mikrofon tidak pernah dikirim melalui koneksi jaringan. Mengunduh model lain memang memerlukan koneksi jaringan, dan kebijakan menyebutkan permintaan model tidak pernah menyertakan audio, transkrip, atau teks yang diketik. Untuk memilih model, lihat <a href="/id/compare/whisper-vs-parakeet/">Whisper atau Parakeet</a>.</p>
       <p>Jika Anda menginginkan teks percakapan secara langsung, bukan teks di sebuah kolom, halaman Google <a href="https://www.android.com/accessibility/live-transcribe/">“Live Transcribe”</a> menggambarkannya sebagai teks keterangan speech-to-text instan.</p>
 
       <h2 id="which-to-use">Gboard, keyboard Vox.md, atau Route Vox.md</h2>
@@ -210,7 +210,7 @@
           <thead><tr><th scope="col">&nbsp;</th><th scope="col">Pengetikan suara Gboard</th><th scope="col">Papan ketik Vox.md</th><th scope="col">Rute Vox.md</th></tr></thead>
           <tbody>
             <tr><th scope="row">Ke mana teks pergi</th><td>Ke kolom teks tempat Anda berada</td><td>Ke kolom teks yang sedang Anda buka, di aplikasi apa pun, setelah keyboard diaktifkan</td><td>Catatan atau berkas Markdown, sesuai Route Anda</td></tr>
-            <tr><th scope="row">Yang memproses audio</th><td>Pengetikan suara Google; lihat halaman Google untuk bahasa offline</td><td>Transkripsi di perangkat dengan model yang diunduh ke ponsel</td><td>Transkripsi di perangkat dengan model yang diunduh ke ponsel</td></tr>
+            <tr><th scope="row">Yang memproses audio</th><td>Pengetikan suara Google; lihat halaman Google untuk bahasa offline</td><td>Transkripsi di perangkat dengan model Whisper Small bawaan atau model lain yang Anda unduh</td><td>Transkripsi di perangkat dengan model Whisper Small bawaan atau model lain yang Anda unduh</td></tr>
             <tr><th scope="row">Menulis file catatan</th><td>Tidak</td><td>Tidak; ia mengetik ke dalam kolom teks</td><td>Ya, ke vault atau folder, catatan, dan judul yang Anda pilih</td></tr>
             <tr><th scope="row">Penyiapan</th><td>Ketuk mikrofon di keyboard</td><td>Pasang dari Google Play dan aktifkan metode input di pengaturan sistem</td><td>Pasang dari Google Play, buat atau pilih Route</td></tr>
             <tr><th scope="row">Biaya</th><td>Bagian dari Android di perangkat yang didukung</td><td>Lihat <a href="#pricing">harga</a></td><td>Lihat <a href="#pricing">harga</a></td></tr>
@@ -236,7 +236,7 @@
       </section>
 
       <h2 id="privacy">Yang tetap di ponsel</h2>
-      <p>Menurut <a href="/id/privacy">kebijakan privasi</a>: di Android, transkripsi memakai model yang diunduh ke perangkat, dan audio tidak pernah dikirim melalui jaringan. Model bahasa opsional yang diunduh ke perangkat dapat memproses teks Capture jika Anda mengaktifkannya untuk sebuah Route. Kredensial endpoint dienkripsi dengan Android Keystore. Vox.md tidak mengirim konten capture ke server Vox.md. Jika catatan masuk ke folder yang disinkronkan melalui layanan lain, layanan itu menangani file tersebut berdasarkan ketentuannya sendiri.</p>
+      <p>Menurut <a href="/id/privacy">kebijakan privasi</a>: di Android, transkripsi memakai model Whisper Small yang disertakan dalam aplikasi, atau model suara lain yang Anda pilih untuk diunduh, dan audio tidak pernah dikirim melalui jaringan. Model bahasa opsional yang diunduh ke perangkat dapat memproses teks Capture jika Anda mengaktifkannya untuk sebuah Route. Kredensial endpoint dienkripsi dengan Android Keystore. Vox.md tidak mengirim konten capture ke server Vox.md. Jika catatan masuk ke folder yang disinkronkan melalui layanan lain, layanan itu menangani file tersebut berdasarkan ketentuannya sendiri.</p>
 
       <h2 id="pricing">Yang gratis di Android</h2>
       <p>Dokumentasi menyebutkan: “Di Android, 3 catatan pertama Anda di Vox.md gratis sebelum paket diperlukan. Setelah itu, pilih paket mingguan ($2.99) atau tahunan ($29.99) dengan uji coba gratis 7 hari untuk akun yang memenuhi syarat, atau pembelian seumur hidup ($49.99).” Google Play menampilkan harga untuk negara Anda. Lihat <a href="/id/docs/#pricing-limits">paket dan harga</a>.</p>
@@ -252,7 +252,7 @@
       <h3>Pemeriksaan Vox.md</h3>
       <ul>
         <li><strong>Keyboard tidak ditawarkan.</strong> Aktifkan metode input Vox.md di pengaturan sistem Android.</li>
-        <li><strong>Tidak ada transkrip.</strong> Pastikan sebuah model sudah diunduh dan dipilih di Vox.md.</li>
+        <li><strong>Tidak ada transkrip.</strong> Whisper Small disertakan dalam aplikasi. Jika Anda memilih model lain, pastikan model itu sudah diunduh dan dipilih di Vox.md.</li>
       </ul>
       <p>Selengkapnya di <a href="/id/docs/#troubleshooting">dokumen pemecahan masalah Vox.md</a>.</p>
 
@@ -266,7 +266,7 @@
       <h3>Bisakah Samsung melakukan speech to text?</h3>
       <p>Ya. Gunakan ikon mikrofon di toolbar Samsung Keyboard; lihat <a href="#samsung">langkah Samsung</a>.</p>
       <h3>Apakah bisa dipakai secara offline?</h3>
-      <p>Samsung menyediakan paket bahasa offline untuk input suara. Untuk Gboard, periksa halaman Google dan pengaturan Voice typing Anda. Setelah model diunduh, Vox.md mentranskripsi di ponsel; mengunduh model memerlukan koneksi jaringan.</p>
+      <p>Samsung menyediakan paket bahasa offline untuk input suara. Untuk Gboard, periksa halaman Google dan pengaturan Voice typing Anda. Vox.md mentranskripsi di ponsel dengan model Whisper Small bawaan, jadi tidak perlu mengunduh model. Mengunduh model lain memerlukan koneksi jaringan.</p>
       <h3>Bisakah saya mendikte ke Obsidian di Android?</h3>
       <p>Ya, dengan Route Vox.md yang mengirim ke catatan di vault atau folder pilihan Anda. Lihat <a href="#dictate-to-notes">di atas</a>.</p>
 

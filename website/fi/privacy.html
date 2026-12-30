@@ -106,7 +106,7 @@
   <article class="legal-content">
     <div class="page-eyebrow">Oikeudelliset · Yksityisyys</div>
     <h1 class="page-title">Tietosuojakäytäntö</h1>
-    <p class="page-meta">Voimassa: 9. helmikuuta 2026 · Viimeksi päivitetty: 12. joulukuuta 2026</p>
+    <p class="page-meta">Voimassa: 9. helmikuuta 2026 · Viimeksi päivitetty: 30. joulukuuta 2026</p>
 
     <div class="callout" role="note" aria-label="Lyhyesti">
       <span class="callout-label">Lyhyesti</span>
@@ -139,7 +139,7 @@
     <p><strong>Aiemmat versiot</strong> saattoi lähettää asennukseen sidottuja käyttöönotto- ja ostovirtatapahtumia, kuten käyttöönottovaiheita, käyttöoikeuksien ja mallin asennuksen tilaa, tilausmuurin näyttökertoja sekä oston tai palautuksen tuloksia. Nämä olivat pseudonyymejä tietueita, eivät anonyymejä laskureita, eivätkä ne koskaan sisältäneet ääntä, litteraatteja, näppäilyjä, tiedostopolkuja tai muuta syöttämääsi sisältöä. Sovelluksen päivittäminen tai poistaminen ei poista tietueita, jotka palvelu on jo vastaanottanut. Ota meihin yhteyttä säilytetyistä tietueista.</p>
 
     <h2 id="on-device-processing">Laitteella tapahtuva käsittely</h2>
-    <p>Kaikki ääni tekstiksi -litterointi tehdään kokonaan laitteellasi. Tuetuilla iOS 26 -laitteilla Automaattinen käyttää Applen järjestelmän hallinnoimaa Speech-kehystä. Voit myös valita paikalliset Whisper- tai Parakeet-mallilataukset. Androidilla litterointi käyttää laitteelle lataamiasi puhemalleja. Mikrofonilla tallennettu ääni käsitellään valitulla laitteella toimivalla taustajärjestelmällä, eikä sitä koskaan lähetetä verkkoyhteyden yli.</p>
+    <p>Kaikki ääni tekstiksi -litterointi tehdään kokonaan laitteellasi. Tuetuilla iOS 26 -laitteilla Automaattinen käyttää Applen järjestelmän hallinnoimaa Speech-kehystä. Voit myös valita paikalliset Whisper- tai Parakeet-mallilataukset. Androidilla litterointi käyttää sovelluksen mukana tulevaa Whisper Small -mallia tai muuta puhemallia, jonka valitset ladattavaksi. Mikrofonilla tallennettu ääni käsitellään valitulla laitteella toimivalla taustajärjestelmällä, eikä sitä koskaan lähetetä verkkoyhteyden yli.</p>
     <p>Jos otat nimenomaisesti käyttöön Tallennustekstin käsittelyn Routelle, kelvollinen kirjoitettu teksti, laitteella tehtävä tekstintunnistus ja äänilitteraatit voidaan siivota tai muotoilla paikallisesti Apple Intelligencella tai Androidilla valinnaisella laitteelle ladatulla kielimallilla. Käsittely palaa deterministiseen muotoiluun tai alkuperäiseen tekstiin, kun laitteella toimiva äly ei ole saatavilla. Vox.md ei lähetä tallennettua tekstiä palvelimilleen tai kolmannen osapuolen tekoäly-API:lle.</p>
     <p>Litterointitulokset, tallennusluonnokset ja uudelleenyrityspyynnöt tallennetaan paikallisesti sovelluksen hiekkalaatikkosäiliöön ja jaettuun App Groupiin. Nämä tiedot ovat vain allekirjoitettujen Vox.md-sovelluskomponenttien, kuten sovelluksen, näppäimistön, widgetien ja jakolaajennuksen, käytettävissä. Mikään Vox.md-palvelu tai -palvelin ei pääse niihin.</p>
 
@@ -154,7 +154,7 @@
     <h2 id="microphone-usage">Mikrofonin käyttö</h2>
     <p>Vox.md pyytää mikrofonin käyttöoikeutta tallentaakseen ääntä äänilitterointia varten. Mikrofonin ääni on:</p>
     <ul>
-      <li>Käsitellään paikallisesti Apple Speechillä tai valinnaisella ladatulla puhemallilla</li>
+      <li>Käsitellään paikallisesti Apple Speechillä, Android-sovelluksen mukana tulevalla Whisper Small -mallilla tai valinnaisella ladatulla puhemallilla</li>
       <li>Kirjoitetaan väliaikaisesti vain, kun paikallinen litterointi vaatii tiedoston</li>
       <li>Ei koskaan lähetetä millekään palvelimelle, API:lle tai kolmannen osapuolen palvelulle</li>
       <li>Poistetaan litteroinnin jälkeen, ellet erikseen määritä Routea säilyttämään ääntä tai lisäämään äänitallennetta tallennusluonnokseen</li>
@@ -168,7 +168,7 @@
     <p>Määritysesimerkkejä ja tallennuslähteiden toimintaa varten katso <a href="/fi/docs/location/">Nykyinen sijainti, <code>{location}</code>, ja Metatiedot</a>.</p>
 
     <h2 id="speech-models">Puhemallit</h2>
-    <p>Vox.md ei sisällä puhemallien painoja. Applen tukemia kieliresursseja hallinnoi iOS. Valinnaiset puhe-, äänitauko- ja tekstinsiivousmallien lataukset alkavat vasta, kun valitset ne, ja ne tallennetaan paikallisesti laitteellesi. Mallin valmisteluun tai lataamiseen ei tarvita tiliä tai henkilötietoja.</p>
+    <p>Apple-sovellukset eivät sisällä puhemallien painoja. Android-sovellus sisältää Whisper Small -mallin. Applen tukemia kieliresursseja hallinnoi iOS. Valinnaiset puhe-, äänitauko- ja tekstinsiivousmallien lataukset alkavat vasta, kun valitset ne, ja ne tallennetaan paikallisesti laitteellesi. Mallin valmisteluun tai lataamiseen ei tarvita tiliä tai henkilötietoja.</p>
 
     <h2 id="third-party-services">Kolmannen osapuolen palvelut</h2>
     <p>Vox.md ei integroidu kolmannen osapuolen analytiikka-SDK:ihin, mainosverkostoihin, kaatumisraportointi-SDK:ihin tai sovellusten väliseen seurantaan. Käyttäjän aloittamat mallilataukset ottavat yhteyden Hugging Facen isännöimään mallijakeluinfrastruktuuriin, joko suoraan tai FluidAudion kautta, tai Androidilla Alpha Cepheihin Vosk-puhemalleja varten. Mallipyynnöt eivät koskaan sisällä tallennusluonnoksia, kirjoitettua tekstiä, ääntä, litteraatteja, liitteitä, tiedostopolkuja tai sijaintia, mutta palveluntarjoaja voi saada tavallisia HTTPS-yhteystietoja ja pyydetyn mallin tunnisteen omilla ehdoillaan.</p>

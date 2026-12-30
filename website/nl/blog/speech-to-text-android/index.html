@@ -40,7 +40,7 @@
   "description": "Zet spraakinvoer aan in Gboard of Samsung Keyboard, bekijk wat elke pagina over offline gebruik zegt en vergelijk het daarna met het Vox.md-toetsenbord voor Android en Routes die op het apparaat transcriberen en opslaan als Markdown-notities.",
   "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
   "datePublished": "2026-12-11",
-  "dateModified": "2026-12-11",
+  "dateModified": "2026-12-30",
   "mainEntityOfPage": "https://vox.isolated.tech/nl/blog/speech-to-text-android/",
   "author": {
     "@type": "Person",
@@ -146,7 +146,7 @@
       <aside class="meta-card" aria-label="Over deze handleiding">
         <dl>
           <div><dt>Door</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
-          <div><dt>Bijgewerkt</dt><dd><time datetime="2026-12-11">11 december 2026</time></dd></div>
+          <div><dt>Bijgewerkt</dt><dd><time datetime="2026-12-30">30 december 2026</time></dd></div>
           <div><dt>Vereist</dt><dd>Vox.md: Android 9 of hoger via Google Play; Wear OS 3+ voor de horlogeapp. De beschikbaarheid van Gboard-spraakinvoer hangt af van je apparaat, Android-versie en taal.</dd></div>
         </dl>
       </aside>
@@ -155,7 +155,7 @@
   <article aria-label="Spraak naar tekst gebruiken op Android, met een privé lokale optie">
     <div class="article-container article-body">
 <div class="answer-box" id="short-answer"><div class="label">Het korte antwoord</div>
-        <p>Open een tekstveld, tik op de microfoon bovenaan het Gboard-toetsenbord en spreek; ontbreekt de microfoon, open dan de Gboard-instellingen en zet Voice typing aan. Voor een privé lokale optie transcriberen het Vox.md-toetsenbord voor Android en Vox.md Routes op de telefoon met gedownloade modellen, en een Route kan het transcript opslaan in een Markdown- of Obsidian-notitie. Tik op een Samsung Galaxy met Samsung Keyboard op het microfoonpictogram op de werkbalk van het toetsenbord.</p>
+        <p>Open een tekstveld, tik op de microfoon bovenaan het Gboard-toetsenbord en spreek; ontbreekt de microfoon, open dan de Gboard-instellingen en zet Voice typing aan. Voor een privé lokale optie transcriberen het Vox.md-toetsenbord voor Android en Vox.md Routes op de telefoon met het meegeleverde Whisper Small-model of een ander model dat je downloadt, en een Route kan het transcript opslaan in een Markdown- of Obsidian-notitie. Tik op een Samsung Galaxy met Samsung Keyboard op het microfoonpictogram op de werkbalk van het toetsenbord.</p>
       </div>
       <p>De onderstaande Google-stappen komen uit Gboard Help: <a href="https://support.google.com/gboard/answer/2781851">Typ met je stem</a>. De Samsung-stappen komen van de supportpagina van Samsung <a href="https://www.samsung.com/us/support/answer/ANS10001592/">Toetsenbordinstellingen aanpassen op je Galaxy-telefoon of -tablet</a>. Ik heb beide gelezen op 11 december 2026. De pagina van Google kon ik maar gedeeltelijk lezen, dus deze gids citeert alleen wat ik daar kon bevestigen en verwijst voor de rest naar de pagina. Menunamen verschillen per Android-versie en telefoonmaker, dus controleer de pagina’s voor jouw apparaat. De Vox.md-feiten komen uit de <a href="/nl/docs/#platform-availability">beschikbaarheid per platform</a> tabel, de <a href="/nl/docs/#pricing-limits">abonnementen en prijzen</a> documentatie, de <a href="/nl/privacy">privacybeleid</a> en de <a href="https://github.com/codybontecou/vox.md#readme">openbare README</a>. Op Apple-apparaten? Zie <a href="/nl/blog/speech-to-text-iphone/">iPhone</a>, <a href="/nl/blog/speech-to-text-ipad/">iPad</a> of <a href="/nl/blog/dictation-on-mac/">Mac</a>.</p>
       <nav class="toc" aria-label="In deze handleiding"><div class="toc-title">In deze handleiding</div><ol>
@@ -198,7 +198,7 @@
       <p>Op de eigen pagina van Whisper Notes staat dat er geen Android-versie is; zie voor een vergelijking van andere offline transcriptie-apps <a href="/nl/compare/whisper-notes-alternative/">Vergelijking van alternatieven voor Whisper Notes</a>.</p>
       <h2 id="offline">Werkt spraak naar tekst op Android offline?</h2>
       <p>Dat hangt af van het toetsenbord en de taal. De pagina van Samsung hierboven toont een sectie Offline voice input waar je een taal kiest of een offline taalpakket installeert, dus Samsung-spraakinvoer kan gedownloade talen gebruiken. Volgens de pagina van Google werkt Voice typing niet met alle talen; ik kon de offline-tekst daar niet lezen, dus kijk in de Voice typing-instellingen op je telefoon en op de pagina van Google om te zien welke talen offline beschikbaar zijn. Wil je weten waar je audio naartoe gaat, lees dan de privacyvoorwaarden van de spraakdienst die je gebruikt.</p>
-      <p>Vox.md is bewust anders. De <a href="/nl/privacy">privacybeleid</a> zegt dat transcriptie op Android speechmodellen gebruikt die je naar het apparaat downloadt, en dat audio die de microfoon opneemt nooit via een netwerkverbinding wordt verzonden. Voor het downloaden van een model is wel een netwerkverbinding nodig, en volgens het beleid bevatten modelverzoeken nooit audio, transcripten of getypte tekst. Voor een modelkeuze, zie <a href="/nl/compare/whisper-vs-parakeet/">Whisper versus Parakeet</a>.</p>
+      <p>Vox.md is bewust anders. De <a href="/nl/privacy">privacybeleid</a> zegt dat transcriptie op Android het Whisper Small-model gebruikt dat bij de app is inbegrepen, of een ander spraakmodel dat je zelf downloadt, en dat audio die de microfoon opneemt nooit via een netwerkverbinding wordt verzonden. Voor het downloaden van een ander model is wel een netwerkverbinding nodig, en volgens het beleid bevatten modelverzoeken nooit audio, transcripten of getypte tekst. Voor een modelkeuze, zie <a href="/nl/compare/whisper-vs-parakeet/">Whisper versus Parakeet</a>.</p>
       <p>Als je ondertitels van een gesprek wilt in plaats van tekst in een veld, beschrijft de pagina van Google <a href="https://www.android.com/accessibility/live-transcribe/">Live Transcribe (live transcriptie)</a> -pagina beschrijft het als directe ondertitels van spraak naar tekst.</p>
 
       <h2 id="which-to-use">Gboard, het Vox.md-toetsenbord of een Vox.md Route</h2>
@@ -210,7 +210,7 @@
           <thead><tr><th scope="col">&nbsp;</th><th scope="col">Gboard-spraakinvoer</th><th scope="col">Vox.md-toetsenbord</th><th scope="col">Vox.md-route</th></tr></thead>
           <tbody>
             <tr><th scope="row">Waar de tekst heen gaat</th><td>In het tekstveld waarin je bent</td><td>In het tekstveld waarin je zit, in elke app, zodra het toetsenbord is ingeschakeld</td><td>Een notitie of Markdown-bestand, zoals je Route aangeeft</td></tr>
-            <tr><th scope="row">Wat de audio verwerkt</th><td>Spraakinvoer van Google; zie de pagina van Google voor offline talen</td><td>Transcriptie op het apparaat met modellen die naar de telefoon zijn gedownload</td><td>Transcriptie op het apparaat met modellen die naar de telefoon zijn gedownload</td></tr>
+            <tr><th scope="row">Wat de audio verwerkt</th><td>Spraakinvoer van Google; zie de pagina van Google voor offline talen</td><td>Transcriptie op het apparaat met het meegeleverde Whisper Small-model of een ander model dat je downloadt</td><td>Transcriptie op het apparaat met het meegeleverde Whisper Small-model of een ander model dat je downloadt</td></tr>
             <tr><th scope="row">Schrijft een notitiebestand</th><td>Nee</td><td>Nee; het typt in het veld</td><td>Ja, naar de vault of map, notitie en kop die je kiest</td></tr>
             <tr><th scope="row">Instellen</th><td>Tik op de microfoon op het toetsenbord</td><td>Installeer via Google Play en zet de invoermethode aan in de systeeminstellingen</td><td>Installeer via Google Play, maak een Route of kies er een</td></tr>
             <tr><th scope="row">Kosten</th><td>Onderdeel van Android op ondersteunde apparaten</td><td>Zie <a href="#pricing">prijzen</a></td><td>Zie <a href="#pricing">prijzen</a></td></tr>
@@ -236,7 +236,7 @@
       </section>
 
       <h2 id="privacy">Wat op de telefoon blijft</h2>
-      <p>Volgens de <a href="/nl/privacy">privacybeleid</a>: op Android gebruikt transcriptie modellen die naar het apparaat zijn gedownload en wordt audio nooit via een netwerk verzonden. Een optioneel taalmodel dat naar het apparaat is gedownload, kan Capture-tekst verwerken als je dat voor een Route inschakelt. Eindpuntgegevens worden versleuteld met de Android Keystore. Vox.md stuurt geen capture-inhoud naar Vox.md-servers. Als een notitie in een map terechtkomt die via een andere dienst wordt gesynchroniseerd, verwerkt die dienst het bestand onder zijn eigen voorwaarden.</p>
+      <p>Volgens de <a href="/nl/privacy">privacybeleid</a>: op Android gebruikt transcriptie het Whisper Small-model dat bij de app is inbegrepen, of een ander spraakmodel dat je zelf downloadt, en wordt audio nooit via een netwerk verzonden. Een optioneel taalmodel dat naar het apparaat is gedownload, kan Capture-tekst verwerken als je dat voor een Route inschakelt. Eindpuntgegevens worden versleuteld met de Android Keystore. Vox.md stuurt geen capture-inhoud naar Vox.md-servers. Als een notitie in een map terechtkomt die via een andere dienst wordt gesynchroniseerd, verwerkt die dienst het bestand onder zijn eigen voorwaarden.</p>
 
       <h2 id="pricing">Wat gratis is op Android</h2>
       <p>In de documentatie staat: “Op Android zijn je eerste 3 notities in Vox.md gratis voordat een abonnement nodig is. Kies daarna een wekelijks ($2.99) of jaarlijks ($29.99) abonnement met een gratis proefperiode van 7 dagen voor geschikte accounts, of een levenslange aankoop ($49.99).” Google Play toont de prijs voor jouw land. Zie <a href="/nl/docs/#pricing-limits">abonnementen en prijzen</a>.</p>
@@ -252,7 +252,7 @@
       <h3>Vox.md-controles</h3>
       <ul>
         <li><strong>Het toetsenbord wordt niet aangeboden.</strong> Zet de Vox.md-invoermethode aan in de systeeminstellingen van Android.</li>
-        <li><strong>Geen transcript.</strong> Zorg dat er in Vox.md een model is gedownload en geselecteerd.</li>
+        <li><strong>Geen transcript.</strong> Whisper Small is bij de app inbegrepen. Heb je een ander model gekozen, zorg dan dat het in Vox.md is gedownload en geselecteerd.</li>
       </ul>
       <p>Meer in de <a href="/nl/docs/#troubleshooting">Vox.md-probleemoplossingsdocumentatie</a>.</p>
 
@@ -266,7 +266,7 @@
       <h3>Kan Samsung spraak naar tekst?</h3>
       <p>Ja. Gebruik het microfoonpictogram op de werkbalk van Samsung Keyboard; zie <a href="#samsung">de Samsung-stappen</a>.</p>
       <h3>Werkt het offline?</h3>
-      <p>Samsung biedt offline taalpakketten voor spraakinvoer. Controleer voor Gboard de pagina van Google en je Voice typing-instellingen. Zodra een model is gedownload, transcribeert Vox.md op de telefoon; voor het downloaden van modellen is een netwerkverbinding nodig.</p>
+      <p>Samsung biedt offline taalpakketten voor spraakinvoer. Controleer voor Gboard de pagina van Google en je Voice typing-instellingen. Vox.md transcribeert op de telefoon met het meegeleverde Whisper Small-model, dus je hoeft geen model te downloaden. Voor het downloaden van een ander model is een netwerkverbinding nodig.</p>
       <h3>Kan ik dicteren in Obsidian op Android?</h3>
       <p>Ja, met een Vox.md Route die aflevert in een notitie in een vault of map die je kiest. Zie <a href="#dictate-to-notes">hierboven</a>.</p>
 
