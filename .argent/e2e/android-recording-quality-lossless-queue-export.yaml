@@ -1,0 +1,91 @@
+# The Recording Queue exports the kept Lossless file, not the 16 kHz WAV (#584): Export Audio offers a
+# .flac name in the system save dialog and reports the format it wrote.
+#
+# Contract:
+#  - Setup: as android-recording-quality-high-kept-audio, with Recording Quality = Lossless.
+#  - Record about 3 s and stop; Settings › Recordings › Export Audio; save; "Audio exported as FLAC."
+# Share Audio and the exported bytes are covered by RecordingQualityInstrumentationTest.
+#
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI; an emulator
+#   microphone (silence is fine: the seed adds a faint sample). Setup uses the debug-only link
+#   md.vox.android://debug-e2e-seed?scenario=voice-quality&quality=lossless (DebugE2ESeedActivity).
+# Side effects: one recording in the app's debug container and one vox-recording-*.flac in the
+#   folder the save dialog opens (Downloads).
+# Keyboard: Capture opens with the keyboard up, which covers New and can push the note path off the
+#   screen, so each wait only needs New to exist. On an emulator Gboard can show its own "Try out your
+#   stylus" sheet instead. when:/await: ignore the keyboard's window, but Capture always shows either
+#   Hide keyboard or Settings; when neither is there, the sheet is up and its Cancel button closes it.
+version: 2
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: Grant the microphone and notification permissions up front so no system dialog covers the app
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: md.vox.android
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: notifications
+      bundleId: md.vox.android
+  - echo: "Setup, not navigation: debug-only seed link (Android launch: cannot pass intent extras)"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=voice-quality&quality=lossless
+  - echo: Wait for Capture, close the stylus sheet if it is up, then hide the keyboard
+  - await: { exists: { id: live-note-new }, timeout: 90000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
+  - await: { text: { in: { id: live-note-path }, contains: "/ Inbox /" }, timeout: 30000 }
+  - echo: The composer reopens the last live note; start a blank Inbox note with New
+  - tap: { id: live-note-new }
+  - echo: The blank note takes the keyboard again; hide it
+  - await: { exists: { id: live-note-new }, timeout: 15000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 30000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-speak }
+  - await: { visible: { id: capture-recording-pause-toggle }, timeout: 20000 }
+  - wait: 3000
+  - tap: { id: capture-recording-stop }
+  - echo: Open Settings, then Recordings; the newest recording comes first
+  - echo: The note may take focus again after stopping, and the keyboard hides the Settings button
+  - wait: 2000
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 20000 }
+  - tap: { id: capture-settings }
+  - scroll-to: { target: { text: "Recover, export" } }
+  - tap: { text: "Recover, export" }
+  - await: { visible: { text: Recording Queue }, timeout: 15000 }
+  - scroll-to: { target: { text: Export Audio } }
+  - tap: { text: Export Audio }
+  - echo: The system save dialog suggests a .flac file name; save it
+  - await: { visible: { text: ".flac" }, timeout: 20000 }
+  - tap: { text: SAVE }
+  - await: { visible: { text: "Audio exported as FLAC." }, timeout: 20000 }

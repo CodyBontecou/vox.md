@@ -1,0 +1,43 @@
+# android-analytics-consent-opt-in: anonymous setup counts, opt-in region (EEA/UK/CH/unknown),
+# Android (docs/analytics/app-milestones.md). Welcome shows one compact row "Share anonymous setup
+# counts to help improve Vox.md?" with No thanks / Allow under Get started; Allow hides it and
+# Get started still leads to Setup. iPhone counterpart: ios-analytics-consent-opt-in.
+#
+# Prerequisites: a debug build of md.vox.android on a pool emulator with cleared app data
+#   (`adb -s <serial> shell pm clear md.vox.android`), so first run shows Welcome; English UI.
+#   Debug builds never look up the region, so the test forces it with the debug-only link
+#   md.vox.android://debug-analytics?region=opt-in (app/src/debug/AndroidManifest.xml,
+#   AppMilestones.applyDebugIntent; launch: cannot pass intent extras). It is setup, not
+#   navigation. The override keeps milestone state in memory only.
+# Evidence outside the runner: `adb logcat -s AppMilestones:I` shows the log-only batches
+#   {"consent":"explicit",...,"events":[{"name":"onboarding_step","label":"welcome"}]} after Allow
+#   and ..."label":"setup" after Get started. Nothing is posted (debug build).
+# Side effects: leaves the app on Setup with onboarding not completed.
+# Selectors: test tags as resource ids (onboarding.*). No coordinate taps or raw gestures.
+version: 2
+requires:
+  platform: android
+steps:
+  - echo: "Start Vox.md (debug) with cleared app data. Expect the Welcome page
+      (first run) with no consent row: debug builds don't look up the region"
+  - launch: md.vox.android
+  - await: { visible: { id: onboarding.continue }, timeout: 20000 }
+  - await: { idle: true }
+  - echo: "Setup, not navigation: the debug-only
+      md.vox.android://debug-analytics?region=opt-in link forces the opt-in
+      region rule with in-memory state (launch: cannot pass intent extras).
+      Expect the one-row prompt with No thanks / Allow under Get started"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-analytics?region=opt-in
+  - await: { visible: { id: onboarding.analytics.prompt }, timeout: 10000 }
+  - echo: Opt-in prompt shown. Tap Allow; expect the prompt gone (logcat
+      AppMilestones then logs consent explicit, onboarding_step welcome)
+  - tap: { id: onboarding.analytics.allow }
+  - await: { hidden: { id: onboarding.analytics.prompt }, timeout: 5000 }
+  - await: { idle: true }
+  - echo: Allowed. Tap Get started; expect Setup (folder card), counted as
+      onboarding_step setup
+  - tap: { id: onboarding.continue }
+  - await: { visible: { id: onboarding.folder }, timeout: 10000 }
+  - await: { idle: true }

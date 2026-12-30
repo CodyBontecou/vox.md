@@ -13,8 +13,8 @@ name: CodeQL
 #   never wait on macOS capacity. Swift builds with the same xcodebuild
 #   commands as apple-ci.yml; java-kotlin with the same JDK and Gradle setup
 #   as android-ci.yml.
-# Every job runs on GitHub-hosted runners; none uses the self-hosted
-# `vox-mini` runner. Ruby is not analyzed: the only Ruby is fastlane's
+# Every job runs on GitHub-hosted runners; none uses our self-hosted
+# `vox-mac` runners. Ruby is not analyzed: the only Ruby is fastlane's
 # Fastfile (configuration, no first-party Ruby code).
 #
 # A failed scheduled run opens or comments on the `ci-nightly` issue.
@@ -25,7 +25,7 @@ on:
   push:
     branches: [main]
   schedule:
-    # 03:41 UTC; core-rust-ci's m2-evidence nightly runs at 07:17.
+    # 03:41 UTC; core-rust-ci's nightly runs at 07:17.
     - cron: '41 3 * * *'
   workflow_dispatch:
 
@@ -65,12 +65,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
       - name: Perform CodeQL analysis
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:${{ matrix.language }}
 
@@ -87,7 +87,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Swift is off for now: vox.md builds with Xcode 27.2, and under CodeQL
+          # Swift is off for now: vox.md builds with Xcode 27.3 (27.2 on hosted images), and under CodeQL
           # 2.27.6 (codeql-action v4.39.5) every Swift macro plugin fails to load
           # ("Bad CPU type in executable", runs 47916364123 and 47951799774), in
           # our code and in FluidAudio's @TaskLocal. The other repos build with
@@ -113,9 +113,9 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       # --- swift: toolchain (same as apple-ci.yml) ---
-      - name: Select Xcode 27.2
+      - name: Select Xcode 27.3 (or 27.2)
         if: ${{ matrix.language == 'swift' }}
-        run: ./scripts/ci/select-xcode.sh 27.2
+        run: ./scripts/ci/select-xcode.sh 27.3 27.2
 
       # --- java-kotlin: toolchain (same as android-ci.yml) ---
       - name: Configure controlled Android SDK root
@@ -129,14 +129,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
-          cache-dependency-path: |
-            apps/android/**/*.gradle*
-            apps/android/**/gradle-wrapper.properties
-            apps/android/**/gradle.lockfile
-            apps/android/settings-gradle.lockfile
-            apps/android/gradle/libs.versions.toml
-            apps/android/gradle/verification-metadata.xml
+      - name: Restore the Gradle cache (closest main cache when the build files changed)
+        if: ${{ matrix.language == 'java-kotlin' }}
+        # setup-java's `cache: gradle` restored only an exact key, so every PR that edits a build file
+        # (Play version bumps, Dependabot) resolved plugins cold from the Gradle Plugin Portal, which
+        # intermittently fails to serve kotlin-dsl (5 of 60 android-ci runs, 2026-12-03..10). restore-keys
+        # falls back to the newest main cache; dependency verification still checks every artifact read.
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/android/**/*.gradle*', 'apps/android/**/gradle-wrapper.properties', 'apps/android/**/gradle.lockfile', 'apps/android/settings-gradle.lockfile', 'apps/android/gradle/libs.versions.toml', 'apps/android/gradle/verification-metadata.xml') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
       - name: Install exact Android command-line tools and SDK packages
         if: ${{ matrix.language == 'java-kotlin' }}
         run: |
@@ -205,7 +211,7 @@ jobs:
           done
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
@@ -286,7 +292,7 @@ jobs:
             compileDebugKotlin compileDebugJavaWithJavac
 
       - name: Perform CodeQL analysis
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:${{ matrix.language }}
 

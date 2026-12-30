@@ -17,6 +17,7 @@ struct VoxboardApp: App {
     @State private var persistentRecorder: PersistentRecorder
     @State private var watchRecordingPipeline: WatchRecordingPipeline
     @State private var usageTracker = UsageTracker()
+    @AppStorage(Thoughtful.introductionKey) private var introductionCompleted = false
     @State private var storeManager: StoreManager
     @State private var quickCaptureViewModel: QuickCaptureViewModel
     @State private var rootDestination: RootDestination = .capture
@@ -163,6 +164,9 @@ struct VoxboardApp: App {
     }
 
     @Environment(\.scenePhase) private var scenePhase
+    #if DEBUG
+    @State private var debugShowsPaywall = ProcessInfo.processInfo.arguments.contains("-VoxDebugShowPaywall")
+    #endif
 
     /// Handles transcription requests from the keyboard extension (legacy IPC flow).
     private let transcriptionServer = TranscriptionServer(
@@ -189,10 +193,11 @@ struct VoxboardApp: App {
 
     @ViewBuilder
     private var standardRootContent: some View {
-        // First run (never had access): onboarding + paywall gate. After a
-        // trial or subscription ends, the app opens read-only instead: the
-        // Library stays readable, Speak is locked, "See plans" opens the
-        // paywall (EmptyStates C).
+        // First run (never had access): onboarding, then the app with its free
+        // notes; the plans are offered after the first saved note, and gate
+        // the app once the free notes are used. After a trial or subscription
+        // ends, the app opens read-only instead: the Library stays readable,
+        // Speak is locked, "See plans" opens the paywall (EmptyStates C).
         if showsPurchaseGate {
             PaywallView(context: .onboarding, isAccessGate: true, historyViewModel: quickCaptureViewModel, includesOnboarding: true)
         } else {
@@ -207,6 +212,7 @@ struct VoxboardApp: App {
         if RootDestination.localizationScreenshotStory != nil { return false }
         #endif
         return !usageTracker.hasUnlocked && !usageTracker.hasAccessEnded
+            && (!introductionCompleted || !usageTracker.hasFreeNotesRemaining)
     }
 
     private var unlockedRootContent: some View {
@@ -220,10 +226,15 @@ struct VoxboardApp: App {
         .voxboardReleaseNotesSheet {
             defersCaptureInputFocusForReleaseNotes = false
         }
-        .sheet(item: $routeImport) { request in
+        .onReceive(NotificationCenter.default.publisher(for: PortableRouteImportStore.pendingPayloadDidChange)) { _ in
+            // A described Route (Shortcuts, #501) arrives after the app is already in front.
+            consumePendingRouteImportIfNeeded()
+        }
+        .sheet(item: $routeImport, onDismiss: {
+            Task { await quickCaptureViewModel.handleImportSheetDismissed() }
+        }) { request in
             RouteImportSheet(request: request) { presetID in
-                await quickCaptureViewModel.refreshLibrary()
-                quickCaptureViewModel.selectVox(presetID)
+                await quickCaptureViewModel.selectImportedRoute(presetID)
             }
         }
         .alert("Route Link Can't Be Opened", isPresented: Binding(
@@ -259,6 +270,18 @@ struct VoxboardApp: App {
             guard !ProcessInfo.processInfo.arguments.contains(Self.storeKitTestHostArgument) else { return }
             #endif
             updateIdleTimer(for: phase)
+            // Anonymous setup counts (docs/analytics/app-milestones.md): the first
+            // activation resolves the region and sends what an earlier launch left;
+            // going to the background sends the rest.
+            switch phase {
+            case .active:
+                AppMilestoneRecorder.shared.noteAppDidBecomeActive()
+                Task { await AppMilestoneRecorder.shared.start() }
+            case .background:
+                Task { await AppMilestoneRecorder.shared.flush() }
+            default:
+                break
+            }
             if phase == .active {
                 transcriptionServer.checkForPendingRequest()
                 usageTracker.reload()
@@ -296,7 +319,16 @@ struct VoxboardApp: App {
 
     private var applicationContent: some View {
         rootContent
+        // `onboarding_done`: the first-run access gate opened (purchase, restore or beta access).
+        // Finishing onboarding into the free notes also opens it, but isn't that milestone.
+        .onChange(of: showsPurchaseGate) { wasGated, isGated in
+            guard wasGated && !isGated else { return }
+            if usageTracker.hasUnlocked { AppMilestoneRecorder.shared.recordAndFlush(.onboardingDone) }
+            // A Route link opened during onboarding is imported once the app opens (#300).
+            consumePendingRouteImportIfNeeded()
+        }
         .earlySupporterUnlockBanner(isPresented: Bindable(storeManager).showsEarlySupporterUnlock)
+        .lifetimeCancelPrompt(storeManager: storeManager)
         .tint(Geist.tint)
         .toggleStyle(GeistSwitchToggleStyle())
         #if DEBUG
@@ -312,6 +344,17 @@ struct VoxboardApp: App {
             \.defersCaptureInputFocusForReleaseNotes,
             defersCaptureInputFocusForReleaseNotes
         )
+        #if DEBUG
+        // e2e: `-VoxDebugShowPaywall` opens the Settings paywall over the app at launch, for the
+        // subscriber who has no in-app way to it (Settings' plan row opens Manage instead).
+        .sheet(isPresented: $debugShowsPaywall) {
+            PaywallView(context: .settings)
+                .environment(usageTracker)
+                .environment(storeManager)
+        }
+        #endif
+        // Unlike the focus flag above, DEBUG screenshot arguments never force this one.
+        .environment(\.releaseNotesArePresented, defersCaptureInputFocusForReleaseNotes)
         .onAppear {
             #if DEBUG
             AdaptiveLayout.requestDebugLandscapeIfNeeded()
@@ -355,6 +398,28 @@ struct VoxboardApp: App {
         .onOpenURL { url in
             handleURL(url)
         }
+        #if DEBUG
+        .task {
+            // `-VoxDebugOpenURL <url>`: e2e tests deliver a link at launch, as if
+            // it had been opened, without iOS's "Open in Vox.md?" alert.
+            let arguments = ProcessInfo.processInfo.arguments
+            guard let index = arguments.firstIndex(of: "-VoxDebugOpenURL"),
+                  arguments.indices.contains(index + 1),
+                  let url = URL(string: arguments[index + 1]) else { return }
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            handleURL(url)
+        }
+        .task {
+            // `-VoxDebugLatePendingRoute <payload>`: stores a pending Route import
+            // 8 seconds after launch, while the app is active, as the Create Route
+            // shortcut does when the model finishes (#501 e2e).
+            let arguments = ProcessInfo.processInfo.arguments
+            guard let index = arguments.firstIndex(of: "-VoxDebugLatePendingRoute"),
+                  arguments.indices.contains(index + 1) else { return }
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            PortableRouteImportStore.setPendingPayload(arguments[index + 1])
+        }
+        #endif
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
             // Universal link: https://vox.isolated.tech/r#<payload> (#300).
             guard let url = activity.webpageURL else { return }
@@ -485,14 +550,14 @@ struct VoxboardApp: App {
         guard !showsPurchaseGate, let payload = PortableRouteImportStore.pendingPayload() else { return }
         PortableRouteImportStore.setPendingPayload(nil)
         guard let route = try? PortableRouteCodec.decode(payload) else { return }
-        presentRouteImport(route)
+        presentRouteImport(route, notes: PortableRouteImportStore.takePendingNotes(forPayload: payload))
     }
 
     /// The composer's keyboard would otherwise stay up over the sheet and
     /// cover Add Route.
-    private func presentRouteImport(_ route: PortableRoute) {
+    private func presentRouteImport(_ route: PortableRoute, notes: [String] = []) {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        routeImport = RouteImportRequest(route: route)
+        routeImport = RouteImportRequest(route: route, notes: notes)
     }
 
     // MARK: - Capture Navigation

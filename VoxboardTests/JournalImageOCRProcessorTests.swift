@@ -44,6 +44,16 @@ final class JournalImageOCRProcessorTests: XCTestCase {
         }
     }
 
+    /// With language detection off, Vision returned nothing for these pages.
+    @MainActor
+    func test_documentScanReadsChinesePages() async throws {
+        let page = try XCTUnwrap(makePageImage(text: "会议纪要"))
+
+        let scan = try await DocumentScanProcessor.process(pageImages: [page])
+
+        XCTAssertTrue(scan.extractedText?.contains("会议纪要") == true, scan.extractedText ?? "no text")
+    }
+
     @MainActor
     func test_documentScanStillSkipsUnreadablePages() async throws {
         let validPage = try XCTUnwrap(makePageImage(text: "SCANNED JOURNAL PAGE"))
@@ -55,6 +65,50 @@ final class JournalImageOCRProcessorTests: XCTestCase {
         XCTAssertTrue(scan.extractedText?.lowercased().contains("scanned") == true)
         XCTAssertFalse(scan.pdfData.isEmpty)
         XCTAssertEqual(scan.pageImages.count, 2)
+    }
+
+    @MainActor
+    func test_documentScanCanSkipTextRecognition() async throws {
+        let page = try XCTUnwrap(makePageImage(text: "SCANNED JOURNAL PAGE"))
+        var options = DocumentScanOptions()
+        options.recognizesText = false
+
+        let scan = try await DocumentScanProcessor.process(pageImages: [page], options: options)
+
+        XCTAssertNil(scan.extractedText)
+        XCTAssertFalse(scan.pdfData.isEmpty)
+    }
+
+    @MainActor
+    func test_exactSizePDFPageMatchesDocumentAndFixedSizesStayFixed() throws {
+        let page = try XCTUnwrap(makePageImage(text: "X")) // 1200x800 @ screen scale
+        let image = try XCTUnwrap(UIImage(data: page))
+
+        let exact = try DocumentScanProcessor.makePDF(from: [page], pageSize: .exact)
+        let exactBox = try XCTUnwrap(CGPDFDocument(CGDataProvider(data: exact as CFData)!)?
+            .page(at: 1)?.getBoxRect(.mediaBox))
+        XCTAssertEqual(exactBox.width / exactBox.height, image.size.width / image.size.height, accuracy: 0.001)
+
+        let a4 = try DocumentScanProcessor.makePDF(from: [page], pageSize: .a4)
+        let a4Box = try XCTUnwrap(CGPDFDocument(CGDataProvider(data: a4 as CFData)!)?
+            .page(at: 1)?.getBoxRect(.mediaBox))
+        XCTAssertEqual(a4Box.size, CGSize(width: 595, height: 842))
+    }
+
+    func test_scanOptionsDefaultsAndPersistence() throws {
+        let suite = try XCTUnwrap(UserDefaults(suiteName: "scan-options-\(UUID().uuidString)"))
+        XCTAssertEqual(DocumentScanOptions.load(defaults: suite), DocumentScanOptions())
+        XCTAssertEqual(DocumentScanOptions().pageSize, .letter)
+        XCTAssertEqual(DocumentScanOptions().jpegQuality, 0.9)
+        XCTAssertTrue(DocumentScanOptions().recognizesText)
+
+        suite.set("exact", forKey: CapturePreferenceKeys.scanPageSize)
+        suite.set(0.75, forKey: CapturePreferenceKeys.scanJPEGQuality)
+        suite.set(false, forKey: CapturePreferenceKeys.scanRecognizesText)
+        let loaded = DocumentScanOptions.load(defaults: suite)
+        XCTAssertEqual(loaded.pageSize, .exact)
+        XCTAssertEqual(loaded.jpegQuality, 0.75)
+        XCTAssertFalse(loaded.recognizesText)
     }
 
     @MainActor

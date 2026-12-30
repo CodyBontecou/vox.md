@@ -59,7 +59,9 @@ struct LiveNoteStatusPill: View {
 /// A new note that holds something but is not in the vault yet: writes it
 /// now (#303). Shown where the save pill goes; once written, the pill shows
 /// "Saving…" then "Saved" and edits autosave as usual.
+/// With a chosen save delay it also counts down the seconds left (#605).
 struct LiveNoteSaveNowButton: View {
+    var deadline: Date?
     let action: () -> Void
 
     var body: some View {
@@ -70,6 +72,15 @@ struct LiveNoteSaveNowButton: View {
                 Text("Save")
                     .font(Geist.label(.caption).weight(.semibold))
                     .lineLimit(1)
+                if let deadline {
+                    TimelineView(.periodic(from: deadline, by: 1)) { context in
+                        Text(Self.remaining(until: deadline, at: context.date))
+                            .font(Geist.label(.caption))
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .opacity(0.7)
+                    }
+                }
             }
             .foregroundStyle(Geist.bg)
             .padding(.horizontal, 10)
@@ -84,6 +95,12 @@ struct LiveNoteSaveNowButton: View {
         .accessibilityHint(Text("Writes this note to its file now"))
         .accessibilityIdentifier("live_note_save_now")
     }
+
+    /// "4s", in the UI language; whole seconds, never below 1 while waiting.
+    static func remaining(until deadline: Date, at now: Date) -> String {
+        let seconds = max(1, Int(deadline.timeIntervalSince(now).rounded(.up)))
+        return Duration.seconds(seconds).formatted(.units(allowed: [.seconds], width: .narrow))
+    }
 }
 
 /// Problems with the open file, shown as a card under the path. Never a
@@ -94,7 +111,10 @@ struct LiveNoteBanner: View {
     var resolve: (LiveNoteConflictChoice) -> Void
     var reconnect: () -> Void
     var recreate: () -> Void
+    var dismiss: () -> Void
 
+    /// Covers a first save that is blocked before the note has a session to
+    /// remember the dismissal (LiveNoteSession.dismissedProblem).
     @State private var dismissedStatus: LiveNoteStatus?
 
     var body: some View {
@@ -118,6 +138,7 @@ struct LiveNoteBanner: View {
                     Spacer(minLength: 0)
                     Button {
                         dismissedStatus = status
+                        dismiss()
                     } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 12, weight: .bold))
@@ -212,7 +233,7 @@ struct LiveNoteBannerButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Geist.label(.subheadline))
-            .foregroundStyle(isPrimary ? Color.white : Geist.text)
+            .foregroundStyle(isPrimary ? Geist.bg : Geist.text)
             .padding(.horizontal, 16)
             .frame(maxWidth: fillsWidth ? .infinity : nil)
             .frame(height: Geist.ControlHeight.medium)

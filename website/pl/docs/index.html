@@ -275,7 +275,7 @@
               <tr><td>Dwie daty</td><td>Używa dziś, jutro lub weekend; opcjonalnego czasu oraz korekt ±15m, ±30m lub ±1h. Wstawia <code>(@yyyy-MM-dd)</code> lub wariant z czasem.</td></tr>
               <tr><td>Checklistę</td><td>Stosuje prefiks zadania Markdown <code>- [ ]</code>.</td></tr>
               <tr><td>Lista kulek</td><td>Stosuje punktowy prefiks Markdown.</td></tr>
-              <tr><td>Paste</td><td>Wkleja schowek do obecnego zaznaczenia.</td></tr>
+              <tr><td>Wklej</td><td>Wkleja schowek do obecnego zaznaczenia.</td></tr>
               <tr><td>Szkic</td><td>Otwiera edytowalny szkic PencilKit.</td></tr>
               <tr><td>Aktualna lokalizacja</td><td>Żąda jednej lokalizacji i wstawia link Google Maps.</td></tr>
               <tr><td>Wprowadź Timestamp</td><td>Wstawia lokalny czas i datę jako <code>h:mm a yyyy-MM-dd</code>.</td></tr>
@@ -292,7 +292,7 @@
           <li>Podczas nagrywania <strong>Wstrzymaj</strong> pojawia się obok przycisku głosu: jedno stuknięcie wstrzymuje, kolejne wznawia. Wynikiem jest jedno nagranie bez dźwięku i czasu pauzy. Pauza wstrzymuje też podgląd transkrypcji i automatyczne zatrzymanie głosu do wznowienia.</li>
           <li><strong>Dodaj do wersji roboczej</strong> dopisuje gotowy tekst. <strong>Wyślij natychmiast</strong> uruchamia wybraną trasę i jej miejsce.</li>
           <li><strong>Natychmiastowe wysłanie domyślne</strong> w obszarach zapisu iOS i Mac. Otwarcie głosu iOS przez <code>voxboard://capture?action=voice</code> przełącza nagranie na „Dodaj do wersji roboczej”.</li>
-          <li>Ponadto <strong>Audio</strong> zachowuje źródłowe nagranie w wersji roboczej na żądanie.</li>
+          <li>Ponadto <strong>Dźwięk</strong> zachowuje źródłowe nagranie w wersji roboczej na żądanie.</li>
           <li><strong>Importowanie audio</strong> przyjmuje audio lub film i używa tej samej lokalnej transkrypcji.</li>
           <li><strong>Identyfikacja mówców</strong> jest jawnie włączanym etapem przetwarzania głosu na trasie dla nagrań i importowanego audio. Przy pierwszym użyciu przygotowuje osobny model mówców, lokalnie dodaje anonimowe etykiety z możliwą dokładnością, a gdy nie może działać, zachowuje zwykłą transkrypcję z widocznym powodem w Bibliotece.</li>
           <li>Tryb „automatycznie” może pokazywać zatwierdzony i wstępny tekst Apple Speech bezpośrednio w edytowalnym polu podczas nagrywania. Jawnie wybrane modele Whisper i Parakeet transkrybują po zatrzymaniu nagrania.</li>
@@ -375,7 +375,7 @@
         <p>Każda trasa ma jedno miejsce w skarbcu Obsidian lub zapisywalnym folderze Plików.</p>
         <div class="docs-feature-grid docs-feature-grid-three">
           <div><strong>Nowe notatki</strong><p>Twórz osobny Markdown dla każdego zapisu z tokenami, np. <code>{timestamp}</code>, <code>{date}</code>, <code>{time}</code>, <code>{year}</code>, <code>{YR}</code>, <code>{month}</code>, <code>{day}</code>, <code>{id8}</code>, i <code>{id}</code>.</p></div>
-          <div><strong>Rolling Note</strong><p>Dopisuj do notatek dziennych, tygodniowych, miesięcznych, kwartalnych lub rocznych. Ścieżki obsługują też <code>{period}</code> i <code>{week}</code>. Domyślne nowe miejsce to <code>Journal/{period}.md</code> z okresem dziennym.</p></div>
+          <div><strong>Notatka okresowa</strong><p>Dopisuj do notatek dziennych, tygodniowych, miesięcznych, kwartalnych lub rocznych. Ścieżki obsługują też <code>{period}</code> i <code>{week}</code>. Domyślne nowe miejsce to <code>Journal/{period}.md</code> z okresem dziennym.</p></div>
           <div><strong>Istniejące notatki</strong><p>Wybierz plik Markdown już znajdujący się w wybranym skarbcu lub folderze. Vox.md sprawdza, czy cel bezpiecznie pozostaje w tym katalogu głównym.</p></div>
         </div>
 
@@ -385,7 +385,7 @@
 
         <h3 id="placement-templates">Położenie, nagłówki i szablony</h3>
         <ul>
-          <li><strong>Dno</strong> dopisuje; <strong>Top</strong> dodaje na początku; <strong>kierunek</strong> wstawia pod nagłówkiem poziomu 1–6.</li>
+          <li><strong>Dno</strong> dopisuje; <strong>Góra</strong> dodaje na początku; <strong>kierunek</strong> wstawia pod nagłówkiem poziomu 1–6.</li>
           <li>Jeśli brakuje nagłówka, wybierz <strong>Pokaż błąd</strong> lub <strong>Utwórz nagłówek</strong>.</li>
           <li>Użyj odczytywanego na bieżąco pliku szablonu Markdown ze skarbca, wielokrotnego szablonu wpisu lub własnego tekstu prefiksu i sufiksu.</li>
           <li>Format wpisu obsługuje <code>{date}</code>, <code>{time}</code>, <code>{hour}</code>, <code>{minute}</code>, <code>{second}</code>, <code>{timestamp}</code>, <code>{year}</code>, <code>{YR}</code>, <code>{month}</code>, <code>{day}</code>, <code>{week}</code>, <code>{source}</code>, <code>{id8}</code>, <code>{id}</code>, i <code>{location}</code>.</li>
@@ -409,7 +409,7 @@
       <section class="docs-section" id="models">
         <div class="docs-section-label">04 / Modele i transkrypcja</div>
         <h2>Wybierz silnik systemowy lub opcjonalny model lokalny</h2>
-        <p>Cała transkrypcja działa na urządzeniu Apple. Tryb „automatycznie” jest domyślny w iOS. Opcjonalne pliki modeli Whisper i Parakeet są pobierane tylko na Twoje żądanie; możesz je wybierać, anulować podczas pobierania lub później usuwać.</p>
+        <p>Cała transkrypcja działa na Twoim urządzeniu. Tryb „automatycznie” jest domyślny w iOS. Aplikacja na Android zaczyna z dołączonym modelem Whisper Small. Opcjonalne pliki modeli Whisper i Parakeet są pobierane tylko na Twoje żądanie; możesz je wybierać, anulować podczas pobierania lub później usuwać.</p>
 
         <p><a href="/pl/blog/offline-transcription-iphone-markdown/">Przygotuj proces transkrypcji offline</a> z lokalnym silnikiem i zapisywalnym miejscem.</p>
 
@@ -627,7 +627,7 @@
 
         <h3 id="mac-menu-bar">Pasek menu i widoczność aplikacji</h3>
         <ul>
-          <li>Opcje widoczności: <strong>Dock + Menu Bar</strong> (domyślnie), <strong>Menu tylko w barze</strong>, <strong>Dock tylko</strong>, i <strong>ukryte</strong>.</li>
+          <li>Opcje widoczności: <strong>Dock + pasek menu</strong> (domyślnie), <strong>Menu tylko w barze</strong>, <strong>Dock tylko</strong>, i <strong>ukryte</strong>.</li>
           <li>Pasek menu pokazuje nagrywanie, transkrypcję i eksport.</li>
           <li>Menu ma start, stop z transkrypcją, import audio, kopię ostatniego tekstu, pokaż eksport, trasę, zapis, bibliotekę, folder danych i zakończenie Vox.md.</li>
           <li>Control-B w Mac pokazuje wskazówki klawiszy nad kontrolkami.</li>
@@ -677,11 +677,11 @@
 
         <h3 id="pricing-limits">Plany i ceny</h3>
         <ul>
-          <li>Na urządzeniach iPhone, iPad i Mac nagrywanie, transkrypcja, dyktowanie z klawiatury, importy i Capture wymagają Vox.md Unlimited. Bez planu nadal możesz przeglądać, przeszukiwać, kopiować i eksportować swoją historię.</li>
+          <li>Na iPhone i iPad nowa instalacja pozwala zapisać 3 notatki bezpłatnie (głosowe, wpisane lub udostępnione, utworzone w aplikacji), zanim wybierzesz plan. Klawiatura, Apple Watch i aplikacja na Maca wymagają Vox.md Unlimited od początku, a konto z zakończonym okresem próbnym lub subskrypcją nie dostaje bezpłatnych notatek. Bez planu nadal możesz przeglądać, przeszukiwać, kopiować i eksportować swoją historię.</li>
           <li>Wybierz subskrypcję tygodniową lub roczną, każdą z 7-dniowym bezpłatnym okresem próbnym dla uprawnionych kont, albo jednorazowy zakup dożywotni. Subskrypcje odnawiają się automatycznie, dopóki nie anulujesz ich w ustawieniach konta Apple. Zakup dożywotni nie ma okresu próbnego ani odnowienia.</li>
           <li>Plany Individual obejmują Twoje konto Apple. Plany Family korzystają z Chmury rodzinnej Apple, a właściciele dożywotniego Individual mogą przejść na Family.</li>
           <li>Obowiązuje lokalna cena w App Store. W USA Individual kosztuje $2.99 tygodniowo, $29.99 rocznie lub $49.99 dożywotnio, a Family $4.99 tygodniowo, $49.99 rocznie lub $99.99 dożywotnio. Przejście na Family kosztuje $49.99. Inne sklepy stosują ceny według siły nabywczej.</li>
-          <li>Na Androidzie wersja z Google Play zawiera bezpłatnie 15 minut lokalnej transkrypcji i 10 udanych dostaw Capture, a potem oferuje plan tygodniowy ($2.99) lub roczny ($29.99) z 7-dniowym bezpłatnym okresem próbnym dla uprawnionych kont albo zakup dożywotni ($49.99). Transkrypcja głosowa już wliczona w czas transkrypcji nie zużywa dodatkowo dostawy Capture, a nieudane zapisy i idempotentne ponowienia nie zużywają żadnej.</li>
+          <li>Na Androidzie pierwsze 3 notatki w Vox.md są bezpłatne, zanim potrzebny będzie plan. Potem wybierz plan tygodniowy ($2.99) lub roczny ($29.99) z 7-dniowym bezpłatnym okresem próbnym dla uprawnionych kont albo zakup dożywotni ($49.99). Każda notatka głosowa, wpisana lub udostępniona liczy się jako jedna; zdjęcia i pliki dodane do notatki, nieudane zapisy i ponowienia się nie liczą. Instalacje sprzed bezpłatnych notatek zachowują 15 minut lokalnej transkrypcji i 10 udanych dostaw Capture.</li>
           <li>Przywrócenie zakupu odzyskuje uprawniony zakup. Użytkownicy kwalifikujących się dawnych płatnych wersji zachowują dostęp bez limitów.</li>
         </ul>
 
@@ -695,7 +695,7 @@
           <li>Po udanej dostawie odzyskiwalne żądania przechwytywania stają się pokwitowaniami bez treści, a zakończone pozycje kolejki zegarka zachowują tylko ogólne pola końcowego stanu dostawy. Żadne z nich nie zachowuje współrzędnych, etykiet, URL dostawców, szablonów lokalizacji ani danych tras.</li>
           <li>Zakończona historia ma metadane dostawy, nie tekst, URL, współrzędne, nazwy miejsc i szablony, zakładki, absolutne ścieżki ani nazwy załączników.</li>
           <li>Oczekujące i nieudane trzymają tylko odzyskiwalne dane, w tym trasę i już prywatną pozycję lub niedostępność.</li>
-          <li>Produkcyjna analityka wdrażania jest domyślnie wyłączona. Brak SDK analityki innych firm, sieci reklam lub śledzenia między aplikacjami.</li>
+          <li>Aplikacje wysyłają tylko anonimowe liczniki konfiguracji, bez identyfikatorów, które możesz wyłączyć w Ustawieniach. Brak SDK analityki innych firm, sieci reklam lub śledzenia między aplikacjami.</li>
           <li>Edytor pobiera przechowywane w pamięci podręcznej inspirujące cytaty z ZenQuotes bez wysyłania treści wersji roboczej ani identyfikatorów.</li>
         </ul>
         <p>Pełne dane o przetwarzaniu, retencji i usługach zawiera <a href="/pl/privacy">Polityka prywatności</a>.</p>

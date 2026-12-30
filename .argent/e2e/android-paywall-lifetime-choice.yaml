@@ -1,0 +1,114 @@
+# android-paywall-lifetime-choice: before the plans page, the Upgrade screen footer offers Yearly
+# (with its 7-day trial, preselected) and Lifetime side by side, so Lifetime can be bought without
+# starting a trial or opening "See all plans" (owner decision 2026-12-10, same choice as Health.md's
+# "Make it daily?" step). Checks: choosing Lifetime turns the button into "Unlock for <price>" with
+# the one-time summary; page 2 then drops the trial timeline; switching back to Yearly restores
+# it; the plans page lists all plans and drops the footer choice. Nothing is bought.
+# iPhone counterpart: ios-paywall-lifetime-choice.
+#
+# Prerequisite (fragment, see executionPrerequisite): a debug build is installed and the real
+# UpgradeScreen is opened through the debug story activity with fixture Play prices (an emulator
+# has no Play account to load real ones):
+#   adb shell am start -n md.vox.android/.VisualStoryActivity --es story 23-paywall-benefit --ez dark false
+# Prices are not asserted (the fixtures differ from the store).
+# Side effects: none; the story's purchase callback is a no-op.
+# The page swipe is a raw gesture: the pager has no per-page control.
+version: 2
+requires:
+  platform: android
+steps:
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: choice-lifetime
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Start 7-Day Free Trial
+      timeoutMs: 5000
+  - echo: Choose Lifetime on page 1. Expect Unlock for <price> and the one-time
+      summary, no trial
+  - tap: { id: choice-lifetime }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Unlock for $
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: once. No subscription.
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: Start 7-Day Free Trial
+      timeoutMs: 5000
+  - echo: Swipe to page 2 with Lifetime chosen. Expect no trial timeline
+  - tool: gesture-swipe
+    args:
+      fromX: 0.85
+      fromY: 0.35
+      toX: 0.15
+      toY: 0.35
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Free captures
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: How your free trial works
+      timeoutMs: 5000
+  - echo: Back to Yearly on page 2. Expect the trial timeline and Start 7-Day Free
+      Trial again. Nothing is bought
+  - tap: { id: choice-yearly }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: How your free trial works
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: Start 7-Day Free Trial
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: Unlock for $
+      timeoutMs: 5000
+  - echo: "See all plans: the plans page lists all three plans and the footer choice
+      goes away"
+  - tap:
+      text: See all plans
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: plan-weekly
+      timeoutMs: 5000
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: choice-lifetime
+      timeoutMs: 5000
+executionPrerequisite: "A debug build is installed and the real UpgradeScreen is
+  open on page 1 with fixture Play prices, via: adb shell am start -n
+  md.vox.android/.VisualStoryActivity --es story 23-paywall-benefit --ez dark
+  false"

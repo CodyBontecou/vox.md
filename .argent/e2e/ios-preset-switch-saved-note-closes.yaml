@@ -1,0 +1,89 @@
+# Switching Routes with a saved live note still works: the open note closes and
+# the tapped Route becomes the selected one (the counterpart of
+# ios-preset-switch-keeps-unsaved-note.yaml, where the note has unsaved words).
+#
+# Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
+#   installed. `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault
+#   and opens today's Meetings note (saved). `-VoxScreenshotReset` wipes the
+#   app's earlier drafts, routes and demo vault first, so every run starts clean.
+# Side effects: appends the seed's "Project sync" entry to today's Meetings
+#   note in the demo vault. Uninstall the app to reset.
+# Selectors: raw `tool: await-ui-element` on ids (live_note_status,
+#   capture_route_pill_selected).
+version: 2
+requires:
+  platform: ios
+steps:
+  # A fresh install raises a notification prompt and a microphone prompt on its
+  # first launch that cover the screen and that no permission grant dismisses:
+  # launch, tap their Allow buttons (on a launched app already past it this lands on empty space),
+  # then launch again so the seed opens clean.
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
+  - wait: 3000
+  - tap:
+      x: 0.684
+      y: 0.593
+  - wait: 1500
+  - tap:
+      x: 0.684
+      y: 0.655
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - -VoxScreenshotReset
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+          - -capture.layout.thumbRail.v1
+          - "NO"
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saved
+      textMatch: equals
+      timeoutMs: 30000
+  - echo: Tap another Route. Expect the note closed (a blank note that saves as you go, not Saved) and no refusal message
+  # The Inbox pill (all pills share an id), from `describe` on an iPhone 17.
+  - tap:
+      x: 0.512
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: live_note_status
+      expectedText: Saves as you go
+      textMatch: equals
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        text: The open note couldn’t be saved yet, so it stays open. Try again once it saves.
+      timeoutMs: 3000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: capture_route_pill_selected
+      expectedText: Inbox
+      textMatch: equals
+      timeoutMs: 5000
+  - tool: screenshot
+    args: {}

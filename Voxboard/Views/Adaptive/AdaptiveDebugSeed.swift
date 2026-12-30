@@ -34,6 +34,10 @@ enum AdaptiveDebugSeed {
     /// The seed itself, also used directly by hosted snapshot tests.
     static func apply(to viewModel: QuickCaptureViewModel, settleDelay: Duration = .seconds(2)) async {
         let defaults = UserDefaults.standard
+        // An earlier -VoxDebugSeedNoteUnwritable run left the folder read-only.
+        if let folder = try? demoVaultFolder() {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path)
+        }
         if !defaults.bool(forKey: seededKey) {
             do {
                 let documents = try FileManager.default.url(
@@ -68,11 +72,20 @@ enum AdaptiveDebugSeed {
             }
             _ = viewModel.selectVox(route.id)
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedAIRoutes") {
+            await seedAIRoutes(viewModel: viewModel)
+        }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedEndpointOnlyRoute") {
             seedEndpointOnlyRoute(viewModel: viewModel)
         }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedUnconfiguredRoute") {
             seedUnconfiguredRoute(viewModel: viewModel)
+        }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedEmojiRoutes") {
+            seedEmojiRoutes(viewModel: viewModel)
+        }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedManyRoutes") {
+            seedManyRoutes(viewModel: viewModel)
         }
         if ProcessInfo.processInfo.arguments.contains("-VoxAdaptiveSeedLibrary") {
             await seedLibrary(viewModel: viewModel)
@@ -89,12 +102,28 @@ enum AdaptiveDebugSeed {
             await seedNoteWithRecording(viewModel: viewModel)
             return
         }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteFileCard") {
+            await seedNoteWithFileCard(viewModel: viewModel)
+            return
+        }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteImage") {
+            await seedNoteWithImage(viewModel: viewModel)
+            return
+        }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteMaps") {
+            await seedNoteWithMaps(viewModel: viewModel)
+            return
+        }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedSpokenNote") {
             await seedNoteWithRecording(viewModel: viewModel, spoken: true)
             return
         }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteDeleted") {
             await seedNoteWithDeletedFile(viewModel: viewModel)
+            return
+        }
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugSeedNoteUnwritable") {
+            await seedNoteInUnwritableVault(viewModel: viewModel)
             return
         }
         if ProcessInfo.processInfo.arguments.contains("-VoxDebugStagePhoto") {
@@ -257,6 +286,42 @@ enum AdaptiveDebugSeed {
         inbox.transition(id: id, to: .discarded)
     }
 
+    /// DEBUG only. `-VoxDebugSeedAIRoutes`: turns Apple Intelligence on for the
+    /// Inbox route (creates a new note per capture) and the Journal route
+    /// (prepends to a rolling note, with Inline Entry Fields). It never writes
+    /// `writesGeneratedMetadata`, so the route-library migration's default and
+    /// any value the user set survive a relaunch (unless
+    /// `-VoxDebugResetGeneratedMetadata` is also passed). Used by the generated
+    /// metadata e2e tests.
+    private static func seedAIRoutes(viewModel: QuickCaptureViewModel) async {
+        let inbox = StarterRoute.inbox.name
+        let journal = StarterRoute.journal.name
+        var flows = CapturePresetStore.loadFlows()
+        // The route-library migration already ran before this seed, so a value
+        // reset to "undecided" is resolved here from the route's destination.
+        var library: CaptureLibraryEnvelope?
+        if let libraryURL = AppConstants.captureLibraryURL {
+            library = try? await CaptureLibraryStore(fileURL: libraryURL).load()
+        }
+        for index in flows.indices where flows[index].name == inbox || flows[index].name == journal {
+            flows[index].captureProcessingEnabled = true
+            flows[index].captureProcessingScope = .both
+            flows[index].postProcessingMode = .clean
+            if flows[index].name == journal { flows[index].metadataScope = .entry }
+            // `-VoxDebugResetGeneratedMetadata` returns the value to
+            // "undecided" so the migration default applies again.
+            if ProcessInfo.processInfo.arguments.contains("-VoxDebugResetGeneratedMetadata") {
+                flows[index].writesGeneratedMetadataSetting = nil
+                if let id = flows[index].captureDestinationID,
+                   let route = library?.destinations.first(where: { $0.id == id }) {
+                    flows[index].resolveGeneratedMetadataDefault(for: route)
+                }
+            }
+        }
+        CapturePresetStore.saveFlows(flows)
+        viewModel.refreshVoxProfiles()
+    }
+
     /// DEBUG only. `-VoxDebugSeedEndpointOnlyRoute`: adds (once) a Route that
     /// delivers to a synthetic URL endpoint and has no destination folder,
     /// with Delivery Mode left at Local + remote, and selects it. Used by the
@@ -275,6 +340,58 @@ enum AdaptiveDebugSeed {
             viewModel.refreshVoxProfiles()
         }
         if let route = viewModel.voxProfiles.first(where: { $0.name == name }) {
+            _ = viewModel.selectVox(route.id)
+        }
+    }
+
+    /// DEBUG only. `-VoxDebugSeedManyRoutes`: adds (once) six Routes after the
+    /// starters, the last named "Catch-all", and selects it (or the Route named by
+    /// `-VoxDebugSelectRoute <name>`), so the thumb rail
+    /// holds more than fits and scrolls. Used by the #502 e2e tests (the
+    /// selected Route rests clear of Speak).
+    private static func seedManyRoutes(viewModel: QuickCaptureViewModel) {
+        let names = ["Ideas", "Reading", "Errands", "Health", "Travel", "Catch-all"]
+        var flows = CapturePresetStore.loadFlows()
+        var added = false
+        for name in names where !flows.contains(where: { $0.name == name }) {
+            var route = CapturePresetStore.makeCustomFlow()
+            route.name = name
+            route.captureDestinationID = nil
+            flows.append(route)
+            added = true
+        }
+        if added {
+            CapturePresetStore.saveFlows(flows)
+            viewModel.refreshVoxProfiles()
+        }
+        // `-VoxDebugSelectRoute <name>` picks another Route to start on.
+        let arguments = ProcessInfo.processInfo.arguments
+        let selected = arguments.firstIndex(of: "-VoxDebugSelectRoute")
+            .flatMap { arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil } ?? "Catch-all"
+        if let route = viewModel.voxProfiles.first(where: { $0.name == selected }) {
+            _ = viewModel.selectVox(route.id)
+        }
+    }
+
+    /// DEBUG only. `-VoxDebugSeedEmojiRoutes`: replaces the Routes with four
+    /// sample ones for the route-tile e2e tests (#521): "Meetings" 🎙 and
+    /// "Memos" 🎤 (same first letter, different emoji), "Plain" (no emoji) and
+    /// one with no name and no emoji. Selects Meetings. Combine with
+    /// `-VoxDebugSeedManyRoutes` (applied after) for a long, scrolling rail.
+    private static func seedEmojiRoutes(viewModel: QuickCaptureViewModel) {
+        let samples: [(name: String, emoji: String?)] = [
+            ("Meetings", "🎙"), ("Memos", "🎤"), ("Plain", nil), ("", nil),
+        ]
+        let routes = samples.map { sample -> CapturePreset in
+            var route = CapturePresetStore.makeCustomFlow()
+            route.name = sample.name
+            route.emoji = sample.emoji
+            route.captureDestinationID = nil
+            return route
+        }
+        CapturePresetStore.saveFlows(routes)
+        viewModel.refreshVoxProfiles()
+        if let route = viewModel.voxProfiles.first(where: { $0.name == "Meetings" }) {
             _ = viewModel.selectVox(route.id)
         }
     }
@@ -349,6 +466,170 @@ enum AdaptiveDebugSeed {
         }
     }
 
+    /// DEBUG only. `-VoxDebugSeedNoteFileCard` (#568): writes "File card.md"
+    /// to the demo vault with a two-page "Quarterly report.pdf" embedded
+    /// (`![[Quarterly report.pdf]]`), then an embed of a PDF that doesn't
+    /// exist and a note transclusion, and opens it.
+    static func seedNoteWithFileCard(viewModel: QuickCaptureViewModel) async {
+        // On a relaunch the routes can still be loading when the seed runs:
+        // wait for the Route and its destination instead of giving up.
+        for _ in 0..<20 where viewModel.selectedDestination == nil {
+            viewModel.refreshVoxProfiles()
+            await viewModel.refreshLibrary()
+            if let route = viewModel.voxProfiles.first(where: { $0.name == StarterRoute.meetingNotes.name }) {
+                _ = viewModel.selectVox(route.id)
+            }
+            if viewModel.selectedDestination == nil { try? await Task.sleep(for: .milliseconds(500)) }
+        }
+        guard let destination = viewModel.selectedDestination else {
+            print("[AdaptiveDebugSeed] file card note: no destination")
+            return
+        }
+        if viewModel.liveNote != nil {
+            await viewModel.startNewNote()
+            viewModel.lastClosedNote = nil
+        }
+        do {
+            let documents = try FileManager.default.url(
+                for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+            )
+            let folder = documents.appendingPathComponent("Vox Notes", isDirectory: true)
+            let attachments = folder.appendingPathComponent("attachments", isDirectory: true)
+            try FileManager.default.createDirectory(at: attachments, withIntermediateDirectories: true)
+            let page = CGRect(x: 0, y: 0, width: 612, height: 792)
+            let data = UIGraphicsPDFRenderer(bounds: page).pdfData { context in
+                for number in 1...2 {
+                    context.beginPage()
+                    ("Quarterly report, page \(number)" as NSString).draw(
+                        at: CGPoint(x: 72, y: 72),
+                        withAttributes: [.font: UIFont.systemFont(ofSize: 28)]
+                    )
+                }
+            }
+            try data.write(to: attachments.appendingPathComponent("Quarterly report.pdf"))
+            try "# File card\n\nThe numbers are attached.\n\n![[Quarterly report.pdf]]\n\n![[Missing contract.pdf]]\n\n![[Meeting notes]]\n"
+                .write(to: folder.appendingPathComponent("File card.md"), atomically: true, encoding: .utf8)
+            await viewModel.openLiveNote(binding: LiveNoteBinding(
+                destinationID: destination.id,
+                relativePath: "File card.md",
+                savedVersion: VaultNoteVersion(sha256: ""),
+                entryRequestID: nil,
+                presetID: viewModel.draft.voxID
+            ))
+        } catch {
+            print("[AdaptiveDebugSeed] file card note: \(error)")
+        }
+    }
+
+    /// DEBUG only. `-VoxDebugSeedNoteImage` (#569): writes "Image memo.md" to
+    /// the demo vault with a picture embedded right under its title (so it sits
+    /// above the capture bar), and opens it.
+    static func seedNoteWithImage(viewModel: QuickCaptureViewModel) async {
+        // On a relaunch the routes can still be loading when the seed runs:
+        // wait for the Route and its destination instead of giving up.
+        for _ in 0..<20 where viewModel.selectedDestination == nil {
+            viewModel.refreshVoxProfiles()
+            await viewModel.refreshLibrary()
+            if let route = viewModel.voxProfiles.first(where: { $0.name == StarterRoute.meetingNotes.name }) {
+                _ = viewModel.selectVox(route.id)
+            }
+            if viewModel.selectedDestination == nil { try? await Task.sleep(for: .milliseconds(500)) }
+        }
+        guard let destination = viewModel.selectedDestination else {
+            print("[AdaptiveDebugSeed] note image: no destination")
+            return
+        }
+        if viewModel.liveNote != nil {
+            await viewModel.startNewNote()
+            viewModel.lastClosedNote = nil
+        }
+        do {
+            let documents = try FileManager.default.url(
+                for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+            )
+            let folder = documents.appendingPathComponent("Vox Notes", isDirectory: true)
+            let attachments = folder.appendingPathComponent("attachments", isDirectory: true)
+            try FileManager.default.createDirectory(at: attachments, withIntermediateDirectories: true)
+            let size = CGSize(width: 800, height: 500)
+            let png = UIGraphicsImageRenderer(size: size).pngData { context in
+                UIColor.systemTeal.setFill()
+                context.fill(CGRect(origin: .zero, size: size))
+                UIColor.white.setFill()
+                context.fill(CGRect(x: 100, y: 100, width: 600, height: 300))
+            }
+            try png.write(to: attachments.appendingPathComponent("Image memo.png"))
+            try "# Image memo\n\n![[Image memo.png]]\n\nA picture to open full screen.\n"
+                .write(to: folder.appendingPathComponent("Image memo.md"), atomically: true, encoding: .utf8)
+            await viewModel.openLiveNote(binding: LiveNoteBinding(
+                destinationID: destination.id,
+                relativePath: "Image memo.md",
+                savedVersion: VaultNoteVersion(sha256: ""),
+                entryRequestID: nil,
+                presetID: viewModel.draft.voxID
+            ))
+        } catch {
+            print("[AdaptiveDebugSeed] note image: \(error)")
+        }
+    }
+
+    /// DEBUG only. `-VoxDebugSeedNoteMaps` (#567): writes "Map memo.md" to the
+    /// demo vault with two places in its frontmatter (a `coordinates` pair and
+    /// a `latitude`/`longitude` pair) and a map link line (as Insert Location
+    /// writes it) under it, and opens it. Add `-VoxDebugMapsOffline` to skip
+    /// the map image, as with no network.
+    static func seedNoteWithMaps(viewModel: QuickCaptureViewModel) async {
+        // On a relaunch the routes can still be loading when the seed runs:
+        // wait for the Route and its destination instead of giving up.
+        for _ in 0..<20 where viewModel.selectedDestination == nil {
+            viewModel.refreshVoxProfiles()
+            await viewModel.refreshLibrary()
+            if let route = viewModel.voxProfiles.first(where: { $0.name == StarterRoute.meetingNotes.name }) {
+                _ = viewModel.selectVox(route.id)
+            }
+            if viewModel.selectedDestination == nil { try? await Task.sleep(for: .milliseconds(500)) }
+        }
+        guard let destination = viewModel.selectedDestination else {
+            print("[AdaptiveDebugSeed] note maps: no destination")
+            return
+        }
+        if viewModel.liveNote != nil {
+            await viewModel.startNewNote()
+            viewModel.lastClosedNote = nil
+        }
+        do {
+            let documents = try FileManager.default.url(
+                for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+            )
+            let folder = documents.appendingPathComponent("Vox Notes", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let note = """
+                ---
+                title: Map memo
+                locations:
+                  - id: "e2e00000-0000-4000-8000-000000000001"
+                    place: Civic Center
+                    coordinates: "37.779300, -122.419200"
+                  - id: "e2e00000-0000-4000-8000-000000000002"
+                    latitude: 37.7955
+                    longitude: -122.3937
+                    city: Ferry Building
+                ---
+
+                [Ferry Building](https://www.google.com/maps?q=37.7955,-122.3937)
+                """
+            try note.write(to: folder.appendingPathComponent("Map memo.md"), atomically: true, encoding: .utf8)
+            await viewModel.openLiveNote(binding: LiveNoteBinding(
+                destinationID: destination.id,
+                relativePath: "Map memo.md",
+                savedVersion: VaultNoteVersion(sha256: ""),
+                entryRequestID: nil,
+                presetID: viewModel.draft.voxID
+            ))
+        } catch {
+            print("[AdaptiveDebugSeed] note maps: \(error)")
+        }
+    }
+
     /// DEBUG only. `-VoxDebugSeedNoteDeleted`: writes "Release plan.md" to the
     /// demo vault, opens it as the live note, then deletes the file and checks
     /// the disk so the "This file was moved or deleted" banner is showing.
@@ -379,6 +660,40 @@ enum AdaptiveDebugSeed {
         } catch {
             print("[AdaptiveDebugSeed] deleted note: \(error)")
         }
+    }
+
+    /// DEBUG only. `-VoxDebugSeedNoteUnwritable`: writes "Release plan.md" to
+    /// the demo vault, opens it as the live note, then makes the vault folder
+    /// read-only, so the next edit can't be saved (as with an unreachable
+    /// vault). `apply` makes the folder writable again on every launch.
+    static func seedNoteInUnwritableVault(viewModel: QuickCaptureViewModel) async {
+        guard let destination = viewModel.selectedDestination else { return }
+        if viewModel.liveNote != nil {
+            await viewModel.startNewNote()
+            viewModel.lastClosedNote = nil
+        }
+        do {
+            let folder = try demoVaultFolder()
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try "# Release plan\n\nPack the sample notes and send Sam the checklist.\n"
+                .write(to: folder.appendingPathComponent("Release plan.md"), atomically: true, encoding: .utf8)
+            await viewModel.openLiveNote(binding: LiveNoteBinding(
+                destinationID: destination.id,
+                relativePath: "Release plan.md",
+                savedVersion: VaultNoteVersion(sha256: ""),
+                entryRequestID: nil,
+                presetID: viewModel.draft.voxID
+            ))
+            try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder.path)
+        } catch {
+            print("[AdaptiveDebugSeed] unwritable note: \(error)")
+        }
+    }
+
+    private static func demoVaultFolder() throws -> URL {
+        try FileManager.default.url(
+            for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+        ).appendingPathComponent("Vox Notes", isDirectory: true)
     }
 
     private static func writeTone(
@@ -545,9 +860,14 @@ enum ScreenshotReset {
         UserDefaults(suiteName: AppConstants.appGroupIdentifier)?
             .removePersistentDomain(forName: AppConstants.appGroupIdentifier)
         if let documents = try? fileManager.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false) {
-            try? fileManager.removeItem(at: documents.appendingPathComponent("Vox Notes", isDirectory: true))
+            let vault = documents.appendingPathComponent("Vox Notes", isDirectory: true)
+            // -VoxDebugSeedNoteUnwritable leaves it read-only.
+            try? fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: vault.path)
+            try? fileManager.removeItem(at: vault)
         }
-        for key in ["vox.debug.adaptiveSeedDemo.v1", "vox.debug.adaptiveSeedLibrary.v1"] {
+        // The raw/formatted Markdown toggle lives in standard defaults (#679).
+        for key in ["vox.debug.adaptiveSeedDemo.v1", "vox.debug.adaptiveSeedLibrary.v1",
+                    "capture.editor.showsRawMarkdown"] {
             UserDefaults.standard.removeObject(forKey: key)
         }
     }

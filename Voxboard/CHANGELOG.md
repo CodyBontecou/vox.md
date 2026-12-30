@@ -20,10 +20,99 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 - Translations go in `CHANGELOG.<lang>.md` next to this file (for example `CHANGELOG.de.md`);
   English is the fallback.
 
+## [3.0.10] - 2026-12-30
+
+### Added
+- On Android, you can now choose Speech, High or Lossless recording quality, in mono or in stereo on phones that support it, and set a different choice for each Route.
+- On Android, you can now share a Route as a link, and preview a Route someone sends you before importing it.
+
+### Fixed
+- On iPhone, the "This file was moved or deleted" banner no longer covers the Settings and raw Markdown buttons in the thumb-rail layout.
+
+## [3.0.9] - 2026-12-25
+
+### Added
+- On iPhone, map links and places saved in a note's properties now appear as maps right in the note.
+- On iPhone, PDFs and documents embedded in a note now show as file cards you can tap to preview.
+- On iPhone, tap an image in a note to open it full screen.
+- On Android, the voice keyboard can now send your dictation straight to a Route instead of typing it into the field.
+- On Android, a new Delete last phrase key on the voice keyboard removes text back to the previous sentence.
+- On Android, you can now switch transcription models right from the voice keyboard.
+- On Android, Custom Vocabulary lets you teach Vox.md the right spelling of names and words that transcription gets wrong.
+- On Android, you can now choose the page size and image quality of document scans, and turn text recognition on or off.
+- Subscribers can now switch to Lifetime, or Family Lifetime on a Family plan, right from Settings on iPhone and Mac.
+- If you have Lifetime on iPhone, iPad or Mac and a subscription is still renewing, Vox.md now lets you know and helps you cancel it.
+- New installs on Android now start with 3 free notes, photos and files included, before you choose a plan.
+
+### Changed
+- The "Destination Not Configured" banner is now easier to read at the largest text sizes.
+- On iPhone, Vox.md now double-checks that a Route you just imported is selected when the import screen closes.
+- If a watch recording keeps failing to transcribe, Vox.md now stops retrying and keeps the audio so you can try again or delete it.
+- Route tiles now show the emoji you picked for a Route instead of its first letter.
+- Settings on iPhone now shows the date your subscription ends when auto-renew is off.
+- After you restore your purchases on iPhone or iPad, the plans page now clearly shows that Vox.md is unlocked.
+
+### Fixed
+- Switching Routes no longer risks losing words that haven't been saved yet: your note stays open and Vox.md lets you know.
+- Image captions that are just a number, like 300, now show up as captions in Obsidian instead of resizing the image.
+- Images with a square bracket in their caption are now recognized properly in your notes.
+- Vault setup now keeps showing your folder's details when its saved link is out of date but the folder still opens.
+- On iPhone, the Hide Keyboard button now stays in view while you scroll through your Routes.
+- Fixed a problem where the iPhone app could crash on every launch while transcribing an hours-long Apple Watch recording.
+- Route tiles on Apple Watch now show the emoji you picked instead of just the first letter.
+
+## [3.0.8] - 2026-12-23
+
+### Added
+- You can now choose how long Autosave waits before it saves a new note: 5, 10 or 30 seconds, or Automatic. Find it in Settings, under Autosave.
+- With a delay chosen, the Save button counts down the seconds, and you can tap it to save right away.
+- New to Vox.md? Your first 3 notes on iPhone and iPad are free, before you pick a plan.
+
+### Changed
+- Leaving the app now saves a new note right away. Routes that add your location save it when you come back.
+- The app's text reads more naturally in all 22 translated languages.
+
+### Fixed
+- If the app closed at the wrong moment during a first save, opening it again could add the whole note to itself. That no longer happens.
+
+## [3.0.7] - 2026-12-18
+
+### Added
+- The document scanner has new settings for page size, image quality and whether scanned text is recognized.
+- On Apple Watch and Mac, Vox.md now tells you when Apple Intelligence skipped a recording, failed or ran out of time, and why.
+- Audio clips in your notes now appear as a player in the formatted view, with play/pause, a scrubber and elapsed time.
+- You can now turn Apple Intelligence titles, tags and categories on or off for each route, and they're off by default for routes that add to an existing note.
+
+### Changed
+- Spatial Audio recordings saved as audio-only files now get the same in-note player.
+- The in-note player replaces the separate Play button in the capture bar, so there's one place to listen.
+- Apple Intelligence no longer makes up titles or tags for very short captures, so a quick note stays exactly as you said it.
+
+### Fixed
+- On Android, buying Lifetime while subscribed now warns you first, then shows a button that takes you to Google Play to cancel the subscription.
+- Adding entries to the top of a note in Clean Prose mode no longer puts an extra blank line after each one.
+
+## [3.0.6] - 2026-12-11
+
+### Added
+- Your Routes now sync between your iPhone, iPad and Mac.
+- You can now open shared Route links on your Mac to import a Route.
+
+### Changed
+- The row of quick actions now fits your screen from the moment it opens and scrolls smoothly when it doesn't all fit.
+- Apple Intelligence now tags and sorts your notes more consistently, whichever way it runs on your device.
+
+### Fixed
+- Fixed a problem where parts of the screen could go missing and buttons stopped responding to taps.
+- Removed the duplicate pins that showed up next to the ••• menu button.
+- Apple Intelligence no longer adds unrelated example tags, like "app-dev", to your notes.
+- On the Capture screen, the selected Route no longer slips behind the Speak button, even after the keyboard or recording controls appear.
+
 ## [3.0.5]
 
 ### Added
 
+- Add generated title, tags & category: a per-route switch under Apple Intelligence. Turn it off to keep the cleanup but write only the route's own fields.
 - Spatial Audio: record High and Lossless audio in Spatial Audio with the iPhone's built-in microphones.
 - Record High and Lossless audio through high-quality AirPods, with an optional Natural sound mode for Mono recordings.
 - Turn off Transcribe Recordings on a route to save the audio only, without a transcript.
@@ -34,6 +123,7 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 
 - The route rail beside the record controls replaces the route pills in the top bar.
 - Stereo and Spatial Audio record from the iPhone's microphones even when AirPods are connected.
+- Apple Intelligence no longer adds a generated title, tags and category on routes that append or prepend to an existing note. Routes that create a new note keep them. Turn "Add generated title, tags & category" on or off per route.
 
 ### Fixed
 

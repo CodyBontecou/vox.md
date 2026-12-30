@@ -10,6 +10,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import md.vox.android.platformservices.AudioCaptureClient
+import md.vox.android.platformservices.deleteRetainedAndKeptAudio
 import md.vox.android.platformservices.RecordingJobPolicy
 import md.vox.android.platformservices.RecordingJobPolicyStore
 import md.vox.android.platformservices.RecordingTranscriptionClient
@@ -40,7 +41,7 @@ class RecordingRetentionWorker(
                         nowEpochMillis = System.currentTimeMillis(),
                     )
                 ) {
-                    audio.deleteRetainedAudio(sessionID)
+                    audio.deleteRetainedAndKeptAudio(applicationContext, sessionID)
                 }
             }
     }.fold(onSuccess = { Result.success() }, onFailure = { Result.retry() })

@@ -16,6 +16,10 @@ struct CapturePresetSettingsView: View {
     @State private var pendingDeletion: CapturePreset?
     @State private var destinations: [UUID: CaptureDestination] = [:]
     @State private var surfacePinRevision = 0
+    /// Describe a Route (#501): the sheet, then the import sheet for its result.
+    @State private var isDescribingRoute = false
+    @State private var describedRoute: RouteImportRequest?
+    @State private var routeImport: RouteImportRequest?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
 
@@ -26,6 +30,10 @@ struct CapturePresetSettingsView: View {
             routeToolsSection
         }
         .listStyle(.grouped)
+        .routeTileGlyphProbe("routes_list_glyphs", entries: flows.map {
+            ($0.accessibilityName,
+             CapturePresetSettingsRouteTile.tileLetter(for: $0).map(SignalRouteTile.glyph(for:)) ?? "icon")
+        })
         .navigationTitle("Routes")
         // Signal header (Routes board): a 44pt circular Back and the "New"
         // pill replace the system bar, as on Library and Activity.
@@ -37,6 +45,18 @@ struct CapturePresetSettingsView: View {
         .background(Geist.bg.ignoresSafeArea())
         .task { await migrateRoutesAndReload() }
         .onAppear { pins.reload() }
+        .sheet(isPresented: $isDescribingRoute, onDismiss: {
+            // Present the import sheet only after the describe sheet is gone.
+            routeImport = describedRoute
+            describedRoute = nil
+        }) {
+            RouteDescribeSheet { describedRoute = $0 }
+        }
+        .sheet(item: $routeImport) { request in
+            RouteImportSheet(request: request) { _ in
+                await migrateRoutesAndReload()
+            }
+        }
         .confirmationDialog(
             "Delete Route",
             isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } }),
@@ -66,6 +86,12 @@ struct CapturePresetSettingsView: View {
                 .buttonStyle(SignalCircleButtonStyle())
                 .accessibilityLabel("Back")
             Spacer()
+            if #available(iOS 26, *) {
+                Button { isDescribingRoute = true } label: { Image(systemName: "sparkles") }
+                    .buttonStyle(SignalCircleButtonStyle())
+                    .accessibilityLabel("Describe a Route")
+                    .accessibilityIdentifier("capture_preset_describe")
+            }
             Button {
                 persistedFlows.wrappedValue.append(CapturePresetStore.makeCustomFlow())
             } label: {
@@ -660,6 +686,15 @@ struct CapturePresetEditorView: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             if usesSignalHeader { signalHeader }
         }
+        #if DEBUG
+        .task {
+            // `-VoxDebugScrollToRouteIdentity`: e2e tests open the editor at the
+            // Identity section, where its position no longer depends on swipes.
+            guard ProcessInfo.processInfo.arguments.contains("-VoxDebugScrollToRouteIdentity") else { return }
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            proxy.scrollTo("route-identity", anchor: .top)
+        }
+        #endif
         .onAppear {
             // Effective pins: Watch and the keyboard list every enabled route
             // until configured, so the editor matches what those surfaces show.
@@ -1209,6 +1244,7 @@ struct CapturePresetEditorView: View {
 
     private var identitySection: some View {
         CapturePresetSettingsIdentitySection(preset: $flow)
+            .id("route-identity")
     }
 
     private var watchOutputSection: some View {
@@ -1374,6 +1410,12 @@ struct CapturePresetEditorView: View {
                 .accessibilityLabel("About Apple Intelligence Processing")
             }
             .id("step-process")
+
+            if flow.captureProcessingEnabled {
+                Toggle("Add generated title, tags & category", isOn: $flow.writesGeneratedMetadata)
+                    .accessibilityIdentifier("writes_generated_metadata")
+                    .tint(Geist.accent)
+            }
 
             ImageAltTextSettings(
                 generateImageAltText: $flow.generateImageAltText,

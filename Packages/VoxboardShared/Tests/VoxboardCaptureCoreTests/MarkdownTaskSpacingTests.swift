@@ -162,7 +162,7 @@ final class MarkdownTaskSpacingTests: XCTestCase {
             )
         }
         XCTAssertEqual(try edit("# Heading", entry: "Prose.", placement: .append), "# Heading\n\nProse.")
-        XCTAssertEqual(try edit("Paragraph.", entry: "More prose.", placement: .prepend), "More prose.\n\nParagraph.")
+        XCTAssertEqual(try edit("Paragraph.", entry: "More prose.", placement: .prepend), "More prose.\nParagraph.")
     }
 
     func test_taskLikeLinesInsideUnclosedCodeFencesOrCommentsAreNotListBoundaries() throws {
@@ -250,7 +250,7 @@ final class MarkdownTaskSpacingTests: XCTestCase {
         let marker = CaptureRequestMarker.text(for: requestID)
         XCTAssertEqual(
             try edit("Existing.", entry: "New.", placement: .prepend, retryProtection: true),
-            "New.\n\n\(marker)\n\nExisting."
+            "New.\n\n\(marker)\nExisting."
         )
         XCTAssertEqual(try edit("", entry: "", placement: .prepend, retryProtection: true), marker)
     }

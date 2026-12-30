@@ -851,9 +851,9 @@ struct LockedSpeakBar: View {
 }
 
 extension UsageTracker {
-    /// True when the trial has ended: the Library stays readable but new
-    /// captures and edits are disabled.
-    var isLibraryReadOnly: Bool { !hasUnlocked }
+    /// True without paid access or free notes left: the Library stays
+    /// readable but new captures and edits are disabled.
+    var isLibraryReadOnly: Bool { isCaptureAtLimit }
 
     /// "Your trial has ended" is only true once paid access actually ended;
     /// a first-run user browsing from the onboarding paywall never had one.

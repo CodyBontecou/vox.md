@@ -138,6 +138,19 @@ internal fun SubscriptionScreen(
                 is SubscriptionStatus.Lifetime -> {
                     SubscriptionPlanCard(status)
                     SubscriptionBillingNotice(billingState)
+                    if (billingState.lifetimeOwnerStillPaying()) {
+                        Text(
+                            voxString("Your subscription will keep renewing until you cancel it in Google Play. Lifetime access is active either way."),
+                            style = SignalType.caption,
+                            color = c.muted,
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                        )
+                        SignalButton(
+                            text = voxString("Cancel subscription"),
+                            onClick = continueToCancel,
+                            modifier = Modifier.testTag("lifetime-cancel-subscription"),
+                        )
+                    }
                     SignalGroup(title = null) { SubscriptionRestoreRow(billingState, restore) }
                     Text(
                         voxString("Your one-time purchase is active for this Google Play account."),

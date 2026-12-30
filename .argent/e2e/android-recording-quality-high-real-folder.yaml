@@ -1,0 +1,102 @@
+# On Android's real storage provider (com.android.externalstorage.documents) a High recording keeps its
+# .m4a name (#584): the app declares every recording as audio/wav when it creates the file, and a
+# provider may rename a file to match its type. TestDocumentsProvider ignores the type, so the other
+# recording-quality tests cannot show this.
+#
+# Contract:
+#  - Setup: Recording Quality = High; the Inbox route saves the audio in Attachments, embeds it and
+#    names it "real-folder-take"; the notes folder is Download/vox-e2e-real-folder, granted in the
+#    system folder picker.
+#  - Record about 4 s with "Send on stop".
+#  - Android's own file browser (the folder picker) lists exactly "real-folder-take.m4a" in Attachments,
+#    and nothing ending in .wav.
+#  - The delivered note embeds Attachments/real-folder-take.m4a: the same name.
+#
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI; an emulator
+#   (silence is fine: the seed adds a faint sample). Setup uses the debug-only link
+#   md.vox.android://debug-e2e-seed?scenario=voice-quality&quality=high&folder=picker
+#   (DebugE2ESeedActivity). It creates the folder, opens the picker in it, and empties it each run.
+# Side effects: Download/vox-e2e-real-folder on shared storage with one note and one recording, the
+#   app's access to that folder, and one recording in the app's container.
+# Keyboard: Capture opens with the keyboard up, which covers New and can push the note path off the
+#   screen, so each wait only needs New to exist. On an emulator Gboard can show its own "Try out your
+#   stylus" sheet instead. when:/await: ignore the keyboard's window, but Capture always shows either
+#   Hide keyboard or Settings; when neither is there, the sheet is up and its Cancel button closes it.
+version: 3
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: Grant the microphone and notification permissions up front so no system dialog covers the app
+  - tool: settings-permissions
+    args: { action: grant, permission: microphone, bundleId: md.vox.android }
+  - tool: settings-permissions
+    args: { action: grant, permission: notifications, bundleId: md.vox.android }
+  - echo: "Setup, not navigation: debug-only seed link. It opens the system folder picker in the test folder"
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=voice-quality&quality=high&folder=picker
+  - await: { text: { in: { id: "com.google.android.documentsui:id/header_title" }, contains: Files in vox-e2e-real-folder }, timeout: 60000 }
+  - await: { idle: true }
+  - tap: { id: "android:id/button1" }
+  - await: { visible: { id: "com.google.android.documentsui:id/alertTitle" }, timeout: 10000 }
+  - tap: { id: "android:id/button1" }
+  - echo: Wait for Capture, close the stylus sheet if it is up, then hide the keyboard
+  - await: { exists: { id: live-note-new }, timeout: 90000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
+  - await: { text: { in: { id: live-note-path }, contains: "/ Inbox /" }, timeout: 30000 }
+  - echo: The composer reopens the last live note; start a blank Inbox note with New
+  - tap: { id: live-note-new }
+  - echo: The blank note takes the keyboard again; hide it
+  - await: { exists: { id: live-note-new }, timeout: 15000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 30000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-speak }
+  - tap: { text: Send on stop }
+  - await: { visible: { id: capture-recording-pause-toggle }, timeout: 20000 }
+  - wait: 4000
+  - tap: { id: capture-recording-stop }
+  - echo: Stay on Capture until the note is delivered; the first transcription after an install loads the model
+  - await: { visible: { text: Capture sent }, timeout: 180000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-files }
+  - await: { visible: { text: ".md / today" }, timeout: 30000 }
+  - echo: Open the delivered note; its embed names the .m4a file
+  - tap: { text: ".md / today" }
+  - await: { text: { in: { id: capture-editor }, matches: '!\[\[Attachments/real-folder-take\.m4a[|\]]' }, timeout: 30000 }
+  - echo: Now the name on disk, read in Android's own folder picker (Settings, Capture Destination)
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - tap: { id: capture-settings }
+  - tap: { text: Capture Destination }
+  - await: { text: { in: { id: "com.google.android.documentsui:id/header_title" }, contains: Files in vox-e2e-real-folder }, timeout: 20000 }
+  - tap: { text: { equals: Attachments } }
+  - await: { text: { in: { id: "com.google.android.documentsui:id/header_title" }, contains: Files in Attachments }, timeout: 10000 }
+  - await: { visible: { text: { equals: real-folder-take.m4a } }, timeout: 10000 }
+  - assert: { hidden: { text: .wav } }

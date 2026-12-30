@@ -60,6 +60,12 @@ public enum TranscriptCaptureAdapter {
         flow: CapturePreset
     ) -> [String: String] {
         var metadata = flow.staticFrontmatter
+        if !flow.writesGeneratedMetadata {
+            if let key = TranscriptPropertyMapping.normalizedKey(flow.transcriptPropertyName) {
+                metadata.removeValue(forKey: key)
+            }
+            return metadata
+        }
         if let title = transcript.title?.trimmingCharacters(in: .whitespacesAndNewlines),
            !title.isEmpty {
             metadata["title"] = title

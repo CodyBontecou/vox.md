@@ -30,6 +30,8 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import md.vox.android.capturedomain.FreeAllowance
+import md.vox.android.platformservices.FreeNotesRegistry
 import md.vox.android.ui.SignalButtonSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,7 +53,9 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -64,8 +68,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import md.vox.android.capturedomain.ActivityStats
-import md.vox.android.platformservices.TranscriptionUsageState
 import md.vox.android.ui.Signal
 import md.vox.android.ui.SignalButton
 import md.vox.android.ui.SignalButtonVariant
@@ -80,9 +82,9 @@ import md.vox.android.ui.signalStatusColors
 @Composable
 internal fun UpgradeScreen(
     billingState: BillingUiState,
-    stats: ActivityStats,
-    transcriptionUsage: TranscriptionUsageState,
-    navigateBack: () -> Unit,
+    freeNotesUsed: Int?,
+    /** Null when the plans replace Capture and there is nothing to go back to. */
+    navigateBack: (() -> Unit)?,
     purchase: (VoxPlan) -> Unit,
     restore: () -> Unit,
     manageSubscriptions: () -> Unit = {},
@@ -90,8 +92,15 @@ internal fun UpgradeScreen(
     initialPage: Int = 0,
     /** Fixed clock for stories and tests; null uses the current time. */
     nowEpochMillis: Long? = null,
+    /** Set with a null [navigateBack]: the saved notes stay readable without a plan. */
+    openLibrary: (() -> Unit)? = null,
+    /** Set for an install that keeps the 10 captures and 15 minutes from before the free notes. */
+    legacyUsage: LegacyFreeUsage? = null,
+    /** Fixed allowance for stories and tests. */
+    allowance: FreeAllowance? = FreeNotesRegistry.allowance,
 ) {
     val c = Signal.colors
+    val freeNotes = billingState.freeNotes(freeNotesUsed, allowance)
     TrialReminderPermissionRequest(billingState.trialReminderPromptPending, onTrialReminderPrompted)
     // Three pages, as in the paywall board: the core benefit, how the free trial works,
     // and the plans. The footer (page dots, summary, purchase, restore) stays put.
@@ -99,11 +108,26 @@ internal fun UpgradeScreen(
     val scope = rememberCoroutineScope()
     val plans = billingState.purchasablePlans
     var selectedName by rememberSaveable { mutableStateOf<String?>(null) }
+    var confirmingLifetime by rememberSaveable { mutableStateOf(false) }
     val selected = plans.firstOrNull { it.plan.name == selectedName } ?: plans.firstOrNull()
     val trialPlan = plans.firstOrNull { it.plan == VoxPlan.YEARLY && it.hasFreeTrial } ?: plans.firstOrNull { it.hasFreeTrial }
+    val quickChoices = paywallQuickChoices(plans)
     Scaffold(
         containerColor = c.bg,
-        topBar = { VoxTopBar(voxUiText("Vox.md Unlimited"), navigateBack) },
+        topBar = {
+            VoxTopBar(voxUiText("Vox.md Unlimited"), navigateBack, actions = {
+                if (openLibrary != null) {
+                    SignalButton(
+                        text = voxString("Library"),
+                        onClick = openLibrary,
+                        variant = SignalButtonVariant.TERTIARY,
+                        size = SignalButtonSize.MEDIUM,
+                        fillWidth = false,
+                        modifier = Modifier.testTag("paywall.library"),
+                    )
+                }
+            })
+        },
         bottomBar = {
             // The footer stays put at default sizes; at large text it is capped and
             // scrolls so purchase and restore remain reachable above the pages.
@@ -121,6 +145,26 @@ internal fun UpgradeScreen(
                 PaywallPageDots(current = pager.currentPage, count = pager.pageCount)
                 billingMessage(billingState)?.let { message ->
                     BillingNotice(message.localized(), billingNoticeStatus(billingState))
+                }
+                // Yearly (with its trial) and Lifetime beside the purchase button before the
+                // plans page, so Lifetime can be bought without a trial or "See all plans".
+                if (pager.currentPage != pager.pageCount - 1 && quickChoices.isNotEmpty() && !billingState.hasUnlimitedAccess) {
+                    val choiceLabel = voxString("Choose your plan")
+                    Column(
+                        Modifier.fillMaxWidth().selectableGroup().semantics { contentDescription = choiceLabel },
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        quickChoices.forEach { option ->
+                            PaywallPlanRow(
+                                option = option,
+                                selected = option == selected,
+                                savingsPercent = null,
+                                enabled = !billingState.isPurchasing,
+                                onSelect = { selectedName = option.plan.name },
+                                tagPrefix = "choice",
+                            )
+                        }
+                    }
                 }
                 if (!billingState.ownsLifetime && selected != null) {
                     Text(
@@ -142,12 +186,18 @@ internal fun UpgradeScreen(
                 }
                 SignalButton(
                     text = purchaseLabel,
-                    onClick = { selected?.let { purchase(it.plan) } },
+                    onClick = {
+                        selected?.let {
+                            // A subscriber buying Lifetime keeps renewing until they cancel: say so first.
+                            if (billingState.lifetimePurchaseNeedsCancelWarning(it.plan)) confirmingLifetime = true else purchase(it.plan)
+                        }
+                    },
                     enabled = billingState.canPurchase() && selected != null &&
                         selected.plan.productID != billingState.activeSubscriptionProductID &&
                         selected.plan.productID != billingState.scheduledSubscriptionProductID,
                     loading = billingState.isPurchasing,
                     variant = SignalButtonVariant.PRIMARY,
+                    modifier = Modifier.testTag("paywall-purchase"),
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
@@ -184,6 +234,26 @@ internal fun UpgradeScreen(
             }
         },
     ) { padding ->
+        if (confirmingLifetime) {
+            AlertDialog(
+                onDismissRequest = { confirmingLifetime = false },
+                title = { Text(voxString("Cancel your subscription too")) },
+                text = {
+                    Text(
+                        voxString("Buying Lifetime does not cancel your subscription. It keeps renewing and charging you until you cancel it in Google Play. After you buy, we will take you there."),
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confirmingLifetime = false
+                        selected?.let { purchase(it.plan) }
+                    }) { Text(voxString("Buy Lifetime")) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmingLifetime = false }) { Text(voxString("Not now")) }
+                },
+            )
+        }
         HorizontalPager(
             state = pager,
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -199,6 +269,7 @@ internal fun UpgradeScreen(
             ) {
                 when (page) {
                     0 -> {
+                        freeNotes.savedNotes?.let { FreeNotesSavedBanner(it, freeNotes.remaining) }
                         Text(
                             voxString(if (billingState.hasUnlimitedAccess) "Unlimited is active" else "Speak it. It lands in your vault."),
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -211,21 +282,23 @@ internal fun UpgradeScreen(
                             BenefitRow(2, voxUiText("Keyboard, widget, Quick Settings, Wear OS"), billingState.hasUnlimitedAccess)
                             BenefitRow(3, voxUiText("Plain Markdown files you own"), billingState.hasUnlimitedAccess)
                         }
-                        Text(
+                        if (billingState.hasUnlimitedAccess || freeNotes.isEligible || legacyUsage != null) Text(
                             when {
                                 billingState.ownsLifetime -> voxString("Your one-time purchase is active for this Google Play account.")
                                 billingState.hasActiveSubscription -> voxString("Unlimited subscription is active.")
-                                else -> voxString("The free tier includes 10 delivered captures and 15 minutes of on-device transcription. A single purchase unlocks both for the lifetime of this app.")
+                                legacyUsage != null -> voxString("The free tier includes 10 delivered captures and 15 minutes of on-device transcription. A single purchase unlocks both for the lifetime of this app.")
+                                else -> voxFormat("Your first %lld notes are free. No account needed.", FreeNotes.LIMIT)
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = c.muted,
                         )
                     }
                     1 -> {
-                        if (trialPlan != null && !billingState.hasUnlimitedAccess) {
+                        if (trialPlan != null && selected?.plan != VoxPlan.LIFETIME && !billingState.hasUnlimitedAccess) {
                             PaywallTrialTimeline(trialPlan, nowEpochMillis ?: System.currentTimeMillis())
                         }
-                        if (!billingState.hasUnlimitedAccess) {
+                        val legacy = legacyUsage.takeIf { !billingState.hasUnlimitedAccess }
+                        if (freeNotes.isEligible || legacy != null) {
                             SignalCard(
                                 modifier = Modifier.fillMaxWidth(),
                                 radius = SignalMetrics.GroupRadius,
@@ -234,25 +307,25 @@ internal fun UpgradeScreen(
                                 padding = androidx.compose.foundation.layout.PaddingValues(0.dp),
                             ) {
                                 Box(Modifier.padding(16.dp)) {
+                                    val limit = if (legacy != null) LegacyFreeUsage.CAPTURE_LIMIT else FreeNotes.LIMIT
+                                    val used = (legacy?.captures ?: freeNotes.used ?: 0).coerceAtMost(limit)
                                     UsageMeter(
                                         voxUiText("Free captures"),
-                                        stats.captureCount.toLong(),
-                                        FREE_CAPTURE_LIMIT.toLong(),
-                                        voxFormat(
-                                            "%lld of %lld used",
-                                            stats.captureCount.coerceAtMost(FREE_CAPTURE_LIMIT),
-                                            FREE_CAPTURE_LIMIT,
-                                        ),
+                                        used.toLong(),
+                                        limit.toLong(),
+                                        voxFormat("%lld of %lld used", used, limit),
                                     )
                                 }
-                                SignalRowDivider()
-                                Box(Modifier.padding(16.dp)) {
-                                    UsageMeter(
-                                        voxUiText("Local transcription"),
-                                        transcriptionUsage.usedMillis,
-                                        transcriptionUsage.limitMillis,
-                                        voxFormat("%@ of 15 min used", formatQuotaMinutes(transcriptionUsage.usedMillis)),
-                                    )
+                                if (legacy != null) {
+                                    SignalRowDivider()
+                                    Box(Modifier.padding(16.dp)) {
+                                        UsageMeter(
+                                            voxUiText("Local transcription"),
+                                            legacy.transcription.usedMillis,
+                                            legacy.transcription.limitMillis,
+                                            voxFormat("%@ of 15 min used", formatQuotaMinutes(legacy.transcription.usedMillis)),
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -313,9 +386,53 @@ internal fun UpgradeScreen(
     }
 }
 
+/** The notes already saved, above the plans they lead to (iOS `freeNotesSavedBanner`). */
+@Composable
+private fun FreeNotesSavedBanner(saved: Int, remaining: Int) {
+    val c = Signal.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(c.successSoft)
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .testTag("paywall.freeNotesSaved")
+            .semantics(mergeDescendants = true) { },
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = c.successText, modifier = Modifier.padding(top = 1.dp).size(18.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                if (saved == 1) voxString("Your first note is saved.") else voxFormat("Your %lld free notes are saved.", saved),
+                style = SignalType.rowTitle,
+                color = c.successText,
+            )
+            Text(
+                when (remaining) {
+                    0 -> voxString("That was the last free note. Start the trial to keep capturing.")
+                    1 -> voxString("1 free note left. Start the trial to keep capturing without a limit.")
+                    else -> voxFormat("%lld free notes left. Start the trial to keep capturing without a limit.", remaining)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.successText,
+            )
+        }
+    }
+}
+
 @Composable
 private fun periodWord(option: VoxPlanOption): String =
     voxString(if (option.plan == VoxPlan.WEEKLY) "per week" else "per year")
+
+/**
+ * The two plans offered beside the purchase button before the plans page: Yearly, then
+ * Lifetime. Empty unless Play priced both, so the footer never offers half a choice.
+ */
+internal fun paywallQuickChoices(plans: List<VoxPlanOption>): List<VoxPlanOption> {
+    val yearly = plans.firstOrNull { it.plan == VoxPlan.YEARLY } ?: return emptyList()
+    val lifetime = plans.firstOrNull { it.plan == VoxPlan.LIFETIME } ?: return emptyList()
+    return listOf(yearly, lifetime)
+}
 
 /** Footer line under the page dots for the selected plan, priced from Play. */
 @Composable
@@ -498,6 +615,7 @@ private fun PaywallPlanRow(
     savingsPercent: Int?,
     enabled: Boolean,
     onSelect: () -> Unit,
+    tagPrefix: String = "plan",
 ) {
     val c = Signal.colors
     val shape = RoundedCornerShape(20.dp)
@@ -521,7 +639,7 @@ private fun PaywallPlanRow(
             .border(if (selected) 2.dp else 1.dp, if (selected) c.accent else c.border, shape)
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect)
             .padding(horizontal = 16.dp, vertical = 12.dp)
-            .testTag("plan-${option.plan.name.lowercase()}"),
+            .testTag("$tagPrefix-${option.plan.name.lowercase()}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -701,9 +819,47 @@ internal fun billingMessage(state: BillingUiState): VoxUiText? = when {
     else -> null
 }
 
-private const val FREE_CAPTURE_LIMIT = 10
-
 private fun formatQuotaMinutes(milliseconds: Long): String {
     val tenths = ((milliseconds.coerceAtLeast(0) / 6_000.0).toInt() / 10.0)
     return if (tenths == tenths.toLong().toDouble()) "${tenths.toLong()} min" else "$tenths min"
+}
+
+/** Shows the cancel notice when [lifetimeCancelNoticeVisible]; shared by the app and its debug stories. */
+@Composable
+internal fun LifetimeCancelNoticeHost(
+    billingState: BillingUiState,
+    noticeSeen: Boolean,
+    cancelSubscription: () -> Unit,
+    dismiss: () -> Unit,
+) {
+    if (lifetimeCancelNoticeVisible(billingState, noticeSeen)) {
+        LifetimeCancelSubscriptionDialog(cancelSubscription, dismiss)
+    }
+}
+
+/**
+ * Tells a Lifetime owner whose subscription still renews to cancel it in Google Play.
+ * Lifetime access is active either way; [cancelSubscription] opens Play's page for Vox.md.
+ */
+@Composable
+internal fun LifetimeCancelSubscriptionDialog(
+    cancelSubscription: () -> Unit,
+    dismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = dismiss,
+        title = { Text(voxString("You own Lifetime. Cancel your subscription")) },
+        text = {
+            Text(
+                voxString("Your Lifetime access is active, but your subscription will keep renewing and charging you until you cancel it in Google Play."),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                cancelSubscription()
+                dismiss()
+            }) { Text(voxString("Cancel subscription")) }
+        },
+        dismissButton = { TextButton(onClick = dismiss) { Text(voxString("Not now")) } },
+    )
 }

@@ -1159,6 +1159,9 @@ private struct MacCapturePresetEditor: View {
                     .help("About Apple Intelligence Processing")
                     .accessibilityLabel("About Apple Intelligence Processing")
                 }
+                if flow.captureProcessingEnabled {
+                    Toggle("Add generated title, tags & category", isOn: $flow.writesGeneratedMetadata)
+                }
                 ImageAltTextSettings(
                     generateImageAltText: $flow.generateImageAltText,
                     processingEnabled: flow.captureProcessingEnabled
@@ -3232,6 +3235,12 @@ private struct MacTranscriptDetailView: View {
                     .foregroundStyle(MacBrand.attention)
             }
 
+            if let note = transcript.enrichmentOutcome?.displayText {
+                Label(note, systemImage: "sparkles")
+                    .font(Geist.caption())
+                    .foregroundStyle(Geist.muted)
+            }
+
             if let tags = transcript.tags, !tags.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Geist.Spacing.two) {
@@ -3667,6 +3676,8 @@ struct MacSettingsView: View {
     @AppStorage(MacAgentAccess.enabledKey, store: AppConstants.sharedDefaults)
     private var agentAccessEnabled = false
     @State private var copiedAgentCommand = false
+    /// Anonymous setup counts (docs/analytics/app-milestones.md).
+    @ObservedObject private var milestones = AppMilestoneRecorder.shared
     @State private var selectedDestination: MacSettingsDestination = .general
     @State private var launchesAtLogin = SMAppService.mainApp.status == .enabled
     @State private var launchAtLoginError: String?
@@ -3681,6 +3692,7 @@ struct MacSettingsView: View {
     @State private var accountRenewal: Date?
     @State private var accountWillRenew = false
     @State private var accountIsFamilyShared = false
+    @State private var showsLifetimeCancelPrompt = false
     @State private var hotKeyFlows = CapturePresetStore.loadFlows()
     @State private var hotKeyDestinations: [CaptureDestination] = []
     @State private var hotKeyBindings: [MacHotKeyTarget: MacHotKeyShortcut] = [:]
@@ -4188,6 +4200,16 @@ struct MacSettingsView: View {
                         }
                     }
                 }
+                if let offer = VoxboardPurchaseProduct.lifetimeSwitchOffer(for: storeManager.currentEntitlementProducts) {
+                    // Lifetime is a one-time purchase, so the App Store's
+                    // subscription page never lists it (#523).
+                    formRow("") {
+                        Button(lifetimeSwitchTitle(for: offer)) {
+                            Task { await switchToLifetime(offer) }
+                        }
+                        .disabled(storeManager.isPurchasing)
+                    }
+                }
                 if let outcome = storeManager.restoreOutcome {
                     // Restore always reports what it found (#307).
                     formRow("") {
@@ -4208,6 +4230,24 @@ struct MacSettingsView: View {
             .padding(.vertical, 28)
         }
         .navigationTitle("Account")
+        .alert("Lifetime Is Active", isPresented: $showsLifetimeCancelPrompt) {
+            Button("Manage Subscription") {
+                if let url = URL(string: "macappstores://apps.apple.com/account/subscriptions") {
+                    NSWorkspace.shared.open(url)
+                }
+            }
+            Button("Not Now", role: .cancel) {}
+        } message: {
+            Text("Your subscription still renews. Cancel it so you are not charged again.")
+        }
+    }
+
+    private func lifetimeSwitchTitle(for offer: VoxboardPurchaseProduct) -> String {
+        let title = offer.grantedAccessLevel == .family
+            ? String(localized: "Switch to Family Lifetime")
+            : String(localized: "Switch to Lifetime")
+        guard let price = storeManager.displayPrice(for: offer) else { return title }
+        return "\(title) · \(price)"
     }
 
     private var planFallbackName: String {
@@ -4225,6 +4265,17 @@ struct MacSettingsView: View {
         if accountIsFamilyShared { return String(localized: "Shared with you through Family Sharing") }
         if usageTracker.accessLevel == .family { return String(localized: "On — shared with your family group") }
         return String(localized: "Off — upgrade to Family to share")
+    }
+
+    /// Buys the Lifetime switch, then asks to cancel a subscription that still renews.
+    private func switchToLifetime(_ offer: VoxboardPurchaseProduct) async {
+        let renewsBefore: Bool? = accountRenewal == nil ? nil : accountWillRenew
+        await storeManager.purchase(offer, context: .settings)
+        await reloadAccountSummary()
+        let ownsLifetime = storeManager.currentEntitlementProducts.contains { !$0.isSubscription }
+        if ownsLifetime, LifetimeCancelPrompt.shouldPrompt(hadSubscription: true, willAutoRenew: renewsBefore) {
+            showsLifetimeCancelPrompt = true
+        }
     }
 
     private func reloadAccountSummary() async {
@@ -4344,6 +4395,21 @@ struct MacSettingsView: View {
                                 .accessibilityIdentifier("agent-access-copy-command")
                             }
                             .disabled(!agentAccessEnabled)
+                        }
+                    }
+                    formRow("Privacy", alignment: .firstTextBaseline) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Toggle("Share anonymous setup counts", isOn: Binding(
+                                get: { milestones.isSharing },
+                                set: { milestones.setSharing($0) }
+                            ))
+                            .toggleStyle(.checkbox)
+                            .tint(MacBrand.accent) // white glyph on indigo, legible in dark
+                            .accessibilityIdentifier("settings.analytics.share")
+                            Text("Counts which setup steps are reached. No personal data or identifiers.")
+                                .font(Geist.caption())
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     if let launchAtLoginError {
@@ -5216,7 +5282,15 @@ struct MacPaywallView: View {
         }
     }
 
+    /// The plans, counted once per install by what opened them (docs/analytics/app-milestones.md).
     private var paywallContent: some View {
+        paywallStack
+            .onAppear {
+                AppMilestoneRecorder.shared.recordAndFlush(.paywallView, AppMilestoneLabels.paywallView(context))
+            }
+    }
+
+    private var paywallStack: some View {
         VStack(spacing: 22) {
             if isAccessGate && historyViewModel != nil {
                 Button("View and Export Your Library", systemImage: "clock") { showsHistory = true }
@@ -5243,7 +5317,7 @@ struct MacPaywallView: View {
 
             purchaseOptions
 
-            Text("Subscriptions renew automatically unless canceled at least 24 hours before the period ends. Eligible subscriptions include a 7-day free trial, then renew at the displayed price. Lifetime is a one-time purchase without a trial. Deleting the app or buying Lifetime does not cancel an existing subscription.")
+            Text("Subscriptions renew automatically unless canceled at least 24 hours before the period ends. Eligible subscriptions include a 7-day free trial, then renew at the displayed price. Lifetime is a one-time purchase without a trial. Deleting the app does not cancel a subscription. If you buy Lifetime while subscribed, the app helps you cancel the subscription.")
                 .font(Geist.caption())
                 .foregroundStyle(Geist.muted)
             HStack {
@@ -5359,8 +5433,15 @@ struct MacPaywallView: View {
                     .font(Geist.caption())
                     .foregroundStyle(Thoughtful.secondary)
             }
+            if storeManager.warnsAboutSubscription(buying: selectedProduct) {
+                Text("You have a subscription that is still renewing. Your Lifetime access starts when you buy, and you’ll need to cancel the subscription so you aren’t charged twice. The app opens the App Store subscriptions page right after you buy.")
+                    .font(Geist.caption())
+                    .foregroundStyle(Thoughtful.secondary)
+                    .frame(maxWidth: 480)
+            }
             Button(purchaseButtonTitle(for: selectedProduct)) {
                 let product = selectedProduct
+                AppMilestoneRecorder.shared.record(.paywallTap, AppMilestoneLabels.plan(product))
                 Task { await storeManager.purchase(product, context: context) }
             }
             .buttonStyle(GeistButtonStyle(variant: .primary))

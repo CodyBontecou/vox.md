@@ -1,0 +1,89 @@
+# ios-analytics-consent-opt-in: anonymous setup counts in an opt-in region
+# (docs/analytics/app-milestones.md).
+#
+# Contract:
+#  - Opt-in region: the first onboarding page shows the one-row prompt
+#    "Share anonymous setup counts to help improve Vox.md?" with No thanks / Allow, and nothing is
+#    recorded until Allow.
+#  - Allow removes the row; the Welcome step is then recorded with consent "explicit" (a Debug build
+#    only logs it: os.Logger subsystem bontecou.Voxboard, category AppMilestones).
+#  - Get started opens the setup page (records onboarding_step "setup").
+#
+# The region comes from the DEBUG-only `-VoxAnalyticsRegion` launch argument (consent state then
+# lives in memory, so every launch starts undecided). `-VoxDebugOriginalAppVersion 5` makes the
+# install a freemium download so the first-run gate (onboarding) shows; simulators report
+# original version "1.0", which would grandfather the install.
+#
+# Prerequisites: a Debug build of Vox.md whose first-run gate is still showing (fresh install, or
+#   any install without Individual access), microphone permission already answered, on an iPhone
+#   with the iPhone 18 Pro Max screen size (see coordinate exceptions).
+# Side effects: none persistent (in-memory consent; leaves the app on the setup page).
+#
+# Waits stay raw `tool: await-ui-element`: the onboarding screen's ids are in the accessibility tree
+# but not in the runner's native hierarchy (the recorder reported this for every wait).
+# Coordinate exceptions: Allow and Get started are not in the runner's native hierarchy either, so
+# `tap: { id: ... }` resolves nothing. The points are the centres of onboarding.analytics.allow and
+# onboarding.continue from `describe` on iPhone 18 Pro Max; the hidden/visible waits after each tap
+# prove it landed on the right control.
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Launch a freemium install (original build 5) with the region forced to
+      opt-in; expect the Welcome page with the consent prompt
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxDebugOriginalAppVersion
+          - "5"
+          - -VoxAnalyticsRegion
+          - opt-in
+          - -AppleLanguages
+          - (en)
+          - -AppleLocale
+          - en_US
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: onboarding.continue
+      timeoutMs: 15000
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: onboarding.analytics.prompt
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: onboarding.analytics.allow
+      timeoutMs: 5000
+  - echo: Tap Allow; expect the prompt row to disappear (explicit consent given)
+  # Coordinate exception: centre of onboarding.analytics.allow (see header).
+  - tap:
+      x: 0.91
+      y: 0.889
+  - tool: await-ui-element
+    args:
+      condition: hidden
+      selector:
+        identifier: onboarding.analytics.prompt
+      timeoutMs: 5000
+  - echo: Tap Get started; expect the setup page (logs onboarding_step setup,
+      consent explicit)
+  # Coordinate exception: centre of onboarding.continue once the prompt row is gone (see header).
+  - tap:
+      x: 0.5
+      y: 0.88
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: onboarding.plans
+      timeoutMs: 5000
+  - await: { idle: true }

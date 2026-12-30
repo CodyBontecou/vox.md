@@ -96,6 +96,6 @@ final class CaptureTaskSpacingPipelineTests: XCTestCase {
         _ = try await CapturePipeline().capture(processed, destination: destination, rootURL: root)
 
         XCTAssertEqual(processed.payloads, [.text("buy milk")])
-        XCTAssertEqual(try String(contentsOf: note, encoding: .utf8), "buy milk\n\n- [ ] Older")
+        XCTAssertEqual(try String(contentsOf: note, encoding: .utf8), "buy milk\n- [ ] Older")
     }
 }

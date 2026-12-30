@@ -28,7 +28,7 @@ The following files are the M0-recorded precedent at commit
 | `docs/architecture/shared-core-m6-rollout-runbook.md` | Per-operation `legacy`/`shadow`/`rust`, durable engine pins, and fail-closed rollback |
 | `docs/architecture/shared-core-m7-protocol-baseline.md` | Transport-independent protocol authority while sockets, credentials, lifecycle, persistence, and side effects remain native |
 | `Packages/contracts/README.md` and `Packages/contracts/manifest.json` | Independently versioned inventories, fixtures, mirrors, provenance, and drift validation |
-| `packages/healthmd-core-rust/Cargo.toml` | Rust workspace/package/lint convention; Rust MSRV 1.85, edition 2024, UniFFI exactly 0.32.0 |
+| `packages/healthmd-core-rust/Cargo.toml` | Rust workspace/package/lint convention; Rust MSRV 1.85, edition 2024, UniFFI exactly 0.33.0 |
 | `packages/healthmd-core-rust/scripts/generate-swift-bindings.sh` | Checked, locked xtask-based Swift binding generation |
 | `packages/healthmd-core-rust/scripts/generate-kotlin-bindings.sh` | Rust 1.88.0 binding toolchain and normalized Kotlin output |
 | `.github/workflows/core-rust-ci.yml` | Rust 1.85 MSRV gate; Rust 1.88 test/clippy/binding generation gate |
@@ -58,7 +58,7 @@ The initial M0 commit records `b50167a` as its parent. Fixture provenance record
 | Apple Watch app and widget | watchOS 10.0 | `Voxboard Watch` shared scheme |
 | `VoxboardShared` Swift package | iOS 17, macOS 14, watchOS 10 | `Packages/VoxboardShared/Package.swift` |
 
-The implementation baseline is validated with Xcode 26.6 (build 17F113) and Swift 6.3.3. Since #309 Apple CI selects Xcode 27.2 (build 27B52) instead, on the owner's Mac mini runner or GitHub's hosted `xcode-27` image (see `docs/apple-ci.md`); changing that pin requires a reviewed baseline update. The governed Rust XCFramework evidence job in `core-rust-ci.yml` still pins Xcode 26.6. Simulator builds disable signing; they do not validate App Groups, distribution profiles, microphone/background behavior, StoreKit accounts, or physical-device execution.
+The implementation baseline is validated with Xcode 26.6 (build 17F113) and Swift 6.3.3. Since #309 Apple CI selects Xcode 27.2 (build 27B52) instead, on the owner's Mac mini runner or GitHub's hosted `xcode-27` image (see `docs/apple-ci.md`); changing that pin requires a reviewed baseline update. The governed Rust XCFramework build script still pins Xcode 26.6; no CI job has run it since the `m2-evidence` job was removed from `core-rust-ci.yml`. Simulator builds disable signing; they do not validate App Groups, distribution profiles, microphone/background behavior, StoreKit accounts, or physical-device execution.
 
 ## M0 verification surfaces
 

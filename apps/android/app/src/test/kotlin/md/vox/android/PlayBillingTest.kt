@@ -133,4 +133,66 @@ class PlayBillingTest {
             ),
         )
     }
+
+    private fun snap(productID: String, autoRenewing: Boolean, suspended: Boolean = false) =
+        PlayPurchaseSnapshot(listOf(productID), Purchase.PurchaseState.PURCHASED, true, suspended, autoRenewing)
+
+    private val lifetimeOwnerRenewing = BillingUiState(
+        entitlement = VoxEntitlement.UNLIMITED,
+        ownsLifetime = true,
+        hasActiveSubscription = true,
+        activeSubscriptionProductID = PlayBillingManager.YEARLY_PRODUCT_ID,
+        renewingSubscriptionProductID = PlayBillingManager.YEARLY_PRODUCT_ID,
+    )
+
+    @Test fun renewingSubscriptionIsFoundOnlyWhenAutoRenewing() {
+        assertEquals(
+            PlayBillingManager.YEARLY_PRODUCT_ID,
+            renewingSubscriptionProductID(listOf(snap(PlayBillingManager.LIFETIME_PRODUCT_ID, true), snap(PlayBillingManager.YEARLY_PRODUCT_ID, true))),
+        )
+        assertEquals(null, renewingSubscriptionProductID(listOf(snap(PlayBillingManager.YEARLY_PRODUCT_ID, false))))
+    }
+
+    @Test fun lifetimeWithRenewingSubscriptionShowsTheNoticeOnceOnLaunch() {
+        assertEquals(true, lifetimeCancelNoticeVisible(lifetimeOwnerRenewing, noticeSeen = false))
+        assertEquals(false, lifetimeCancelNoticeVisible(lifetimeOwnerRenewing, noticeSeen = true))
+        // Right after a purchase or restore it shows even when launch already showed it.
+        assertEquals(true, lifetimeCancelNoticeVisible(lifetimeOwnerRenewing.copy(lifetimeCancelPromptPending = true), noticeSeen = true))
+    }
+
+    @Test fun noNoticeWithoutLifetimeOrWithACancelledSubscription() {
+        assertEquals(false, lifetimeCancelNoticeVisible(lifetimeOwnerRenewing.copy(ownsLifetime = false), noticeSeen = false))
+        assertEquals(false, lifetimeCancelNoticeVisible(lifetimeOwnerRenewing.copy(renewingSubscriptionProductID = null), noticeSeen = false))
+    }
+
+    @Test fun cancelButtonOpensTheRenewingSubscriptionsPlayPage() {
+        assertEquals(PlayBillingManager.YEARLY_PRODUCT_ID, lifetimeOwnerRenewing.subscriptionToCancelProductID())
+        assertEquals(
+            "https://play.google.com/store/account/subscriptions?sku=${PlayBillingManager.YEARLY_PRODUCT_ID}&package=md.vox.android",
+            VoxPlayCatalog.manageSubscriptionsUrl("md.vox.android", lifetimeOwnerRenewing.subscriptionToCancelProductID()),
+        )
+    }
+
+    @Test fun noticeWaitsWhileTheServerIsStoppingRenewal() {
+        val pending = lifetimeOwnerRenewing.copy(lifetimeCancelPromptPending = true, lifetimeAutoCancelInFlight = true)
+        assertEquals(false, lifetimeCancelNoticeVisible(pending, noticeSeen = false))
+    }
+
+    @Test fun successfulAutoCancelClearsThePromptAndFailureKeepsItAsFallback() {
+        val pending = lifetimeOwnerRenewing.copy(lifetimeCancelPromptPending = true, lifetimeAutoCancelInFlight = true)
+        val ok = pending.afterLifetimeAutoCancel(succeeded = true)
+        assertEquals(false, lifetimeCancelNoticeVisible(ok, noticeSeen = false))
+        assertEquals(false, ok.lifetimeAutoCancelInFlight)
+        val failed = pending.afterLifetimeAutoCancel(succeeded = false)
+        assertEquals(true, lifetimeCancelNoticeVisible(failed, noticeSeen = true))
+        assertEquals(PlayBillingManager.YEARLY_PRODUCT_ID, failed.subscriptionToCancelProductID())
+    }
+
+    @Test fun autoCancelRequestCarriesOnlyTheThreeFieldsAndOnly200IsSuccess() {
+        val body = LifetimeAutoCancelNetwork.requestBody("md.vox.android", "sub-token", "life-token")
+        assertEquals("""{"packageName":"md.vox.android","subscriptionToken":"sub-token","lifetimeToken":"life-token"}""", body)
+        assertEquals(true, LifetimeAutoCancelNetwork.succeeded(200))
+        assertEquals(false, LifetimeAutoCancelNetwork.succeeded(502))
+        assertEquals(false, LifetimeAutoCancelNetwork.succeeded(null))
+    }
 }

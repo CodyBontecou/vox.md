@@ -270,12 +270,12 @@
               <tr><td>Trích xuất văn bản</td><td>Có Ghi trang nhật ký và Chọn ảnh nhật ký cho ghi tập trung OCR.</td></tr>
               <tr><td>9 Đời</td><td>Hoàn tác thao tác sửa cuối.</td></tr>
               <tr><td>Định dạng Markdown</td><td>Áp dụng Đậm, Nghiêng, Hashtag hoặc Tiêu đề 1 đến 6.</td></tr>
-              <tr><td>Markdown Link</td><td>Chèn <code>[link text](url)</code> và chọn phần sửa được.</td></tr>
+              <tr><td>Liên kết Markdown</td><td>Chèn <code>[link text](url)</code> và chọn phần sửa được.</td></tr>
               <tr><td>Liên kết nội bộ</td><td>Chèn dạng kiểu Obsidian <code>[[Target]]</code> liên kết wiki.</td></tr>
               <tr><td>2 Ngày định kỳ</td><td>Dùng Hôm nay, Ngày mai hoặc Cuối tuần này; thời gian tùy chọn; chỉnh ±15m, ±30m hoặc ±1h. Chèn <code>(@yyyy-MM-dd)</code> hoặc dạng có giờ.</td></tr>
               <tr><td>Danh sách kiểm</td><td>Áp dụng tiền tố tác vụ Markdown <code>- [ ]</code>.</td></tr>
               <tr><td>Danh sách Bullet</td><td>Áp tiền tố dấu dòng Markdown.</td></tr>
-              <tr><td>Paste</td><td>Dán chữ clipboard vào vùng chọn.</td></tr>
+              <tr><td>Dán</td><td>Dán chữ clipboard vào vùng chọn.</td></tr>
               <tr><td>Phác thảo</td><td>Mở ghi phác PencilKit sửa được.</td></tr>
               <tr><td>Vị trí hiện tại</td><td>Xin một vị trí, chèn liên kết Google Maps.</td></tr>
               <tr><td>Đặt timestamp</td><td>Chèn ngày giờ địa phương dưới dạng <code>h:mm a yyyy-MM-dd</code>.</td></tr>
@@ -292,7 +292,7 @@
           <li>Khi ghi, <strong>Tạm dừng</strong> xuất hiện cạnh nút giọng nói — chạm một lần để tạm dừng, lần nữa để tiếp tục. Ghi chú cuối vẫn là một bản ghi, không tính âm thanh và thời gian tạm dừng. Tạm dừng cũng ngưng xem trước bản chép lời trực tiếp và tự dừng giọng nói cho đến khi tiếp tục.</li>
           <li><strong>Thêm vào bản nháp</strong> nối bản chép hoàn chỉnh. <strong>Gửi ngay</strong> chạy lộ trình đã chọn và đích của nó.</li>
           <li><strong>Mặc định chọn Gửi ngay</strong> trong không gian ghi iOS và Mac. Mở tác vụ giọng nói iOS qua <code>voxboard://capture?action=voice</code> đổi bản ghi đó thành Thêm vào bản nháp.</li>
-          <li>Phần <strong>Audio</strong> giữ bản ghi nguồn như phần nháp khi yêu cầu.</li>
+          <li>Phần <strong>Âm thanh</strong> giữ bản ghi nguồn như phần nháp khi yêu cầu.</li>
           <li><strong>Audio nhập khẩu</strong> nhận tệp âm hoặc phim, dùng cùng quy trình chép cục bộ.</li>
           <li><strong>Xác định Speakers</strong> là bước xử lý giọng nói Lộ trình chủ động bật cho bản ghi và âm thanh nhập. Chuẩn bị mô hình người nói riêng lần đầu, gắn nhãn ẩn danh cục bộ theo khả năng, giữ bản chép thường với lý do hiển thị trong Thư viện khi không chạy được.</li>
           <li>Tự động có thể hiện chữ Apple Speech đã chốt và tạm thời ngay trong trình soạn sửa được khi ghi. Whisper và Parakeet chọn trực tiếp chép sau khi dừng.</li>
@@ -375,7 +375,7 @@
         <p>Mỗi lộ trình có một đích gốc ở kho Obsidian hoặc thư mục Files ghi được.</p>
         <div class="docs-feature-grid docs-feature-grid-three">
           <div><strong>Note mới</strong><p>Tạo Markdown riêng mỗi ghi nhanh bằng token như <code>{timestamp}</code>, <code>{date}</code>, <code>{time}</code>, <code>{year}</code>, <code>{YR}</code>, <code>{month}</code>, <code>{day}</code>, <code>{id8}</code>, và <code>{id}</code>.</p></div>
-          <div><strong>Rolling Note</strong><p>Nối vào ghi chú hằng ngày, hằng tuần, hằng tháng, hằng quý hoặc hằng năm. Đường dẫn còn hỗ trợ <code>{period}</code> và <code>{week}</code>. Mặc định đích mới là <code>Journal/{period}.md</code> với chu kỳ hằng ngày.</p></div>
+          <div><strong>Ghi chú theo kỳ</strong><p>Nối vào ghi chú hằng ngày, hằng tuần, hằng tháng, hằng quý hoặc hằng năm. Đường dẫn còn hỗ trợ <code>{period}</code> và <code>{week}</code>. Mặc định đích mới là <code>Journal/{period}.md</code> với chu kỳ hằng ngày.</p></div>
           <div><strong>Note hiện tại</strong><p>Chọn Markdown đã ở trong kho hay thư mục. Vox.md xác minh đích an toàn trong gốc đó.</p></div>
         </div>
 
@@ -385,7 +385,7 @@
 
         <h3 id="placement-templates">Vị trí chèn, tiêu đề và mẫu</h3>
         <ul>
-          <li><strong>dưới</strong> nối cuối; <strong>Top</strong> chèn đầu; <strong>hướng dẫn</strong> chèn dưới tiêu đề chọn cấp 1 đến 6.</li>
+          <li><strong>dưới</strong> nối cuối; <strong>Trên cùng</strong> chèn đầu; <strong>hướng dẫn</strong> chèn dưới tiêu đề chọn cấp 1 đến 6.</li>
           <li>Nếu thiếu tiêu đề, chọn <strong>Hiển thị lỗi</strong> hoặc <strong>Tạo tiêu đề</strong>.</li>
           <li>Dùng tệp mẫu Markdown trực tiếp từ kho, mẫu mục dùng lại hoặc tiền tố và hậu tố tùy chỉnh.</li>
           <li>Định dạng mục hỗ trợ <code>{date}</code>, <code>{time}</code>, <code>{hour}</code>, <code>{minute}</code>, <code>{second}</code>, <code>{timestamp}</code>, <code>{year}</code>, <code>{YR}</code>, <code>{month}</code>, <code>{day}</code>, <code>{week}</code>, <code>{source}</code>, <code>{id8}</code>, <code>{id}</code>, và <code>{location}</code>.</li>
@@ -409,7 +409,7 @@
       <section class="docs-section" id="models">
         <div class="docs-section-label">04 / Mô hình và chép lời</div>
         <h2>Chọn bộ xử lý hệ thống hay mô hình cục bộ tùy chọn</h2>
-        <p>Mọi chép lời chạy trên thiết bị Apple. Tự động là mặc định iOS. Tệp Whisper và Parakeet tùy chọn chỉ tải khi yêu cầu, chọn được, hủy khi tải hoặc xóa sau.</p>
+        <p>Mọi chép lời chạy trên thiết bị của bạn. Tự động là mặc định iOS. Ứng dụng Android bắt đầu với mô hình Whisper Small đi kèm. Tệp Whisper và Parakeet tùy chọn chỉ tải khi yêu cầu, chọn được, hủy khi tải hoặc xóa sau.</p>
 
         <p><a href="/vi/blog/offline-transcription-iphone-markdown/">Chuẩn bị quy trình chép ngoại tuyến</a> với bộ xử lý cục bộ và đích ghi được.</p>
 
@@ -663,13 +663,13 @@
           <table class="docs-table">
             <thead><tr><th>Mục</th><th>Điều khiển</th></tr></thead>
             <tbody>
-              <tr><td>Vox.md Unlimited</td><td>Trạng thái gói, tùy chọn mua và Khôi phục giao dịch mua.</td></tr>
+              <tr><td>Vox.md Không giới hạn</td><td>Trạng thái gói, tùy chọn mua và Khôi phục giao dịch mua.</td></tr>
               <tr><td>Tùy chỉnh</td><td>Mô hình; Lộ trình; hiển thị và thứ tự tác vụ Thanh ghi nhanh.</td></tr>
               <tr><td>Bàn phím</td><td>Phản hồi xúc giác.</td></tr>
               <tr><td>Màn hình khóa</td><td>Trình theo dõi hoạt động trực tiếp và nút ghi Màn hình khóa.</td></tr>
               <tr><td>Về</td><td>Chép mặc định, Whisper, Parakeet, xử lý trên máy, riêng tư, phiên bản và Apple Intelligence khả dụng.</td></tr>
               <tr><td>Phản hồi</td><td>Tham gia Discord Isolated Tech hoặc soạn thư phản hồi chẩn đoán.</td></tr>
-              <tr><td>Debug</td><td>Xem nhật ký gỡ lỗi cục bộ.</td></tr>
+              <tr><td>Gỡ lỗi</td><td>Xem nhật ký gỡ lỗi cục bộ.</td></tr>
             </tbody>
           </table>
         </div>
@@ -677,11 +677,11 @@
 
         <h3 id="pricing-limits">Gói và giá</h3>
         <ul>
-          <li>Trên iPhone, iPad và Mac, ghi âm, chép lời, đọc chính tả bằng bàn phím, nhập và Capture cần Vox.md Unlimited. Không có gói, bạn vẫn có thể xem, tìm kiếm, sao chép và xuất lịch sử hiện có.</li>
+          <li>Trên iPhone và iPad, một bản cài đặt mới có thể lưu 3 ghi chú miễn phí (giọng nói, gõ hoặc chia sẻ, tạo trong ứng dụng) trước khi chọn gói. Bàn phím, Apple Watch và ứng dụng Mac cần Vox.md Unlimited ngay từ đầu, và khi thời gian dùng thử hoặc gói đăng ký đã kết thúc thì không có ghi chú miễn phí. Không có gói, bạn vẫn có thể xem, tìm kiếm, sao chép và xuất lịch sử hiện có.</li>
           <li>Chọn gói đăng ký hằng tuần hoặc hằng năm, mỗi gói có dùng thử miễn phí 7 ngày cho tài khoản đủ điều kiện, hoặc mua trọn đời một lần. Gói đăng ký tự gia hạn cho đến khi bạn hủy trong cài đặt Tài khoản Apple. Gói trọn đời không có dùng thử hay gia hạn.</li>
           <li>Gói Individual áp dụng cho Tài khoản Apple của bạn. Gói Family dùng Chia sẻ trong gia đình của Apple, và người sở hữu Individual trọn đời có thể nâng cấp lên Family.</li>
           <li>Giá App Store theo khu vực là giá chính thức. Tại Mỹ, Individual có giá $2.99 mỗi tuần, $29.99 mỗi năm hoặc $49.99 trọn đời; Family có giá $4.99 mỗi tuần, $49.99 mỗi năm hoặc $99.99 trọn đời. Nâng cấp lên Family có giá $49.99. Các khu vực khác dùng giá theo sức mua.</li>
-          <li>Trên Android, bản Google Play có miễn phí 15 phút chép lời cục bộ và 10 lần gửi Capture thành công, sau đó cung cấp gói hằng tuần ($2.99) hoặc hằng năm ($29.99) có dùng thử miễn phí 7 ngày cho tài khoản đủ điều kiện, hoặc mua trọn đời ($49.99). Bản chép lời giọng nói đã được tính vào thời gian chép lời sẽ không dùng thêm một lần gửi Capture, và các lần ghi lỗi cũng như thử lại idempotent không dùng lần nào.</li>
+          <li>Trên Android, 3 ghi chú đầu tiên của bạn trong Vox.md được miễn phí trước khi cần một gói. Sau đó, chọn gói hằng tuần ($2.99) hoặc hằng năm ($29.99) có dùng thử miễn phí 7 ngày cho tài khoản đủ điều kiện, hoặc mua trọn đời ($49.99). Mỗi ghi chú bằng giọng nói, gõ hoặc được chia sẻ tính là một; ảnh và tệp thêm vào ghi chú, các lần lưu lỗi và thử lại không bị tính. Các bản cài đặt từ trước khi có ghi chú miễn phí vẫn giữ 15 phút chép lời cục bộ và 10 lần gửi Capture thành công.</li>
           <li>Khôi phục mua lấy lại giao dịch đủ điều kiện. Người dùng bản trả phí cũ đủ điều kiện giữ quyền dùng không giới hạn.</li>
         </ul>
 
@@ -695,7 +695,7 @@
           <li>Sau khi gửi thành công, yêu cầu ghi nhanh có thể khôi phục trở thành biên nhận không chứa nội dung, còn các mục hàng đợi Watch đã hoàn tất chỉ giữ các trường tổng quát về trạng thái gửi cuối cùng. Cả hai đều không giữ tọa độ, nhãn, URL nhà cung cấp, mẫu vị trí hoặc dữ liệu lộ trình.</li>
           <li>Lịch sử hoàn tất lưu siêu dữ liệu gửi, không lưu chữ ghi chú, URL, tọa độ, nhãn hay mẫu vị trí, dấu trang, đường tuyệt đối hoặc tên đính kèm.</li>
           <li>Các mục đang chờ và thất bại chỉ giữ dữ liệu cần cho khôi phục cục bộ, có thể bao gồm bản chụp cấu hình lộ trình cùng vị trí đã điều chỉnh để bảo vệ riêng tư hoặc kết quả không lấy được vị trí của lộ trình đó.</li>
-          <li>Phân tích khởi đầu bản phát hành mặc định tắt. Không có SDK phân tích bên thứ ba, mạng quảng cáo hay theo dõi chéo.</li>
+          <li>Các ứng dụng chỉ gửi số liệu thiết lập ẩn danh, không có mã định danh, bạn có thể tắt trong Cài đặt. Không có SDK phân tích bên thứ ba, mạng quảng cáo hay theo dõi chéo.</li>
           <li>Trình soạn lấy trích dẫn truyền cảm hứng lưu đệm từ ZenQuotes, không gửi nội dung nháp hay mã định danh.</li>
         </ul>
         <p>Để biết đầy đủ xử lý, giữ dữ liệu và dịch vụ bên thứ ba, đọc <a href="/vi/privacy">Chính sách bảo mật</a>.</p>

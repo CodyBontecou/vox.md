@@ -2,7 +2,8 @@
 # border and an X at its top right. Tapping the X hides the banner and the
 # editor keeps taking text. Checks: the banner shows with the dismiss button;
 # the dismiss button reports "Dismiss"; after the tap the banner is hidden and
-# typing into the note changes its text (a "Q" is appended).
+# typing into the note changes its text (a "Q" is appended); the banner stays
+# gone after the next save attempt, and returns when New note is refused.
 #
 # Prerequisites: iOS simulator with a DEBUG build of Vox.md (bontecou.Voxboard)
 #   installed. `-VoxAdaptiveSeedDemo` creates the local "Vox Notes" demo vault;
@@ -86,10 +87,26 @@ steps:
       expectedText: "checklist.\nQ"
       textMatch: contains
       timeoutMs: 5000
-  - echo: The deleted-file banner stays gone while typing
+  - echo: The deleted-file banner stays gone after the save that typing starts
+  - wait: 5000
+  - tool: screenshot
+    args: {}
   - tool: await-ui-element
     args:
       condition: hidden
       selector:
         text: This file was moved or deleted
       timeoutMs: 3000
+  - echo: New note can't close a note whose words are in no file. Expect the
+      note still open, and the banner back to say why
+  # The runner can't see this layout's New note by id: its center with the
+  # keyboard up, from `describe` on an iPhone 18 Pro Max.
+  - tap:
+      x: 0.905
+      y: 0.587
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        text: This file was moved or deleted
+      timeoutMs: 8000

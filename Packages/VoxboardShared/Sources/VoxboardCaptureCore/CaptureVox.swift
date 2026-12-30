@@ -36,6 +36,10 @@ public struct CapturePresetProfile: Identifiable, Codable, Equatable, Sendable {
     public var captureProcessingScope: CapturePresetProcessingScope
     /// Optional local empty-state prompt shown when this preset is active.
     public var capturePrompt: String
+    /// Whether Apple Intelligence may add a generated title, tags and category
+    /// to the capture's metadata. Off keeps the cleanup but writes only
+    /// `staticFrontmatter`. Missing legacy values decode as on.
+    public var writesGeneratedMetadata: Bool
     /// The owned destination inherited by captures using this preset.
     public var captureDestinationID: UUID?
     /// Legacy preset-level overrides folded into the owned route on migration.
@@ -60,6 +64,7 @@ public struct CapturePresetProfile: Identifiable, Codable, Equatable, Sendable {
         generateImageAltText: Bool = false,
         captureProcessingScope: CapturePresetProcessingScope = .both,
         capturePrompt: String = "",
+        writesGeneratedMetadata: Bool = true,
         captureDestinationID: UUID? = nil,
         captureEntryTemplateID: UUID? = nil,
         capturePlacementOverride: CapturePlacement? = nil
@@ -81,6 +86,7 @@ public struct CapturePresetProfile: Identifiable, Codable, Equatable, Sendable {
         self.generateImageAltText = generateImageAltText
         self.captureProcessingScope = captureProcessingScope
         self.capturePrompt = capturePrompt
+        self.writesGeneratedMetadata = writesGeneratedMetadata
         self.captureDestinationID = captureDestinationID
         self.captureEntryTemplateID = captureEntryTemplateID
         self.capturePlacementOverride = capturePlacementOverride
@@ -89,6 +95,12 @@ public struct CapturePresetProfile: Identifiable, Codable, Equatable, Sendable {
     public var visibleName: String? {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? nil : trimmed
+    }
+
+    /// Text for the route's tile: the route's emoji when it has one, else the
+    /// name's first letter (the tile takes the first character).
+    public var routeTileLetter: String {
+        CapturePresetEmoji.normalized(emoji) ?? visibleName ?? "•"
     }
 
     public var accessibilityName: String {
@@ -150,6 +162,7 @@ public struct CapturePresetProfile: Identifiable, Codable, Equatable, Sendable {
         case generateImageAltText
         case captureProcessingScope
         case capturePrompt
+        case writesGeneratedMetadata
         case captureDestinationID
         case captureEntryTemplateID
         case capturePlacementOverride
@@ -176,6 +189,7 @@ public struct CapturePresetProfile: Identifiable, Codable, Equatable, Sendable {
             generateImageAltText: try container.decodeIfPresent(Bool.self, forKey: .generateImageAltText) ?? false,
             captureProcessingScope: try container.decodeIfPresent(CapturePresetProcessingScope.self, forKey: .captureProcessingScope) ?? .both,
             capturePrompt: try container.decodeIfPresent(String.self, forKey: .capturePrompt) ?? "",
+            writesGeneratedMetadata: try container.decodeIfPresent(Bool.self, forKey: .writesGeneratedMetadata) ?? true,
             captureDestinationID: try container.decodeIfPresent(UUID.self, forKey: .captureDestinationID),
             captureEntryTemplateID: try container.decodeIfPresent(UUID.self, forKey: .captureEntryTemplateID),
             capturePlacementOverride: try container.decodeIfPresent(CapturePlacement.self, forKey: .capturePlacementOverride)

@@ -38,4 +38,19 @@ class AutomaticTranscriptionPolicyTest {
         assertFalse(shouldStartAutomaticTranscription(active, null, hasSelectedModel = true))
         assertFalse(shouldStartAutomaticTranscription(RecordingStatus(), null, hasSelectedModel = true))
     }
+
+    @Test
+    fun audioOnlyRouteStartsWithoutAModel() {
+        val completed = RecordingStatus(sessionID = "recording", phase = RecordingPhase.COMPLETED, chunkCount = 1)
+
+        assertTrue(shouldStartAutomaticTranscription(completed, null, hasSelectedModel = false, transcribes = false))
+        assertFalse(
+            shouldStartAutomaticTranscription(
+                completed,
+                RecordingTranscriptionPhase.COMPLETED,
+                hasSelectedModel = false,
+                transcribes = false,
+            ),
+        )
+    }
 }

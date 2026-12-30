@@ -2,6 +2,27 @@ import Observation
 import SwiftUI
 import VoxboardShared
 
+/// Settings → Autosave → Save new notes after (#605): the pause before a new
+/// note is first written to the vault. Raw values are seconds. An open note
+/// keeps saving as you type, whatever this says.
+enum NewNoteSaveDelay: Int, CaseIterable, Identifiable {
+    /// The app picks: a short pause, longer on Routes that use AI, shorter
+    /// after an attachment.
+    case automatic = 0
+    case fiveSeconds = 5
+    case tenSeconds = 10
+    case thirtySeconds = 30
+
+    var id: Int { rawValue }
+
+    /// The chosen pause; nil while the app picks it.
+    var duration: Duration? { self == .automatic ? nil : .seconds(rawValue) }
+
+    static func load(from defaults: UserDefaults = .standard) -> NewNoteSaveDelay {
+        NewNoteSaveDelay(rawValue: defaults.integer(forKey: CapturePreferenceKeys.newNoteSaveDelay)) ?? .automatic
+    }
+}
+
 enum CapturePreferenceKeys {
     /// Completed only after a delivered note; independent of purchase access.
     static let firstNoteSaved = "capture.firstNote.saved.v1"
@@ -10,6 +31,9 @@ enum CapturePreferenceKeys {
     /// Live Notes autosave (iOS): the composer saves into the route's file as
     /// you type. Absent means on. Off is the classic Send-and-clear flow.
     static let autosave = "capture.liveNotes.autosave.v1"
+    /// How long Autosave waits before a new note's first save (#605).
+    /// `NewNoteSaveDelay` raw value; absent means automatic.
+    static let newNoteSaveDelay = "capture.liveNotes.newNoteSaveDelay.v1"
     /// Text captions under the capture screen's bottom-bar buttons (#199).
     /// Absent means on (`CaptureBarButtonLabels.defaultValue`).
     static let showsBarButtonLabels = "capture.bar.showsButtonLabels.v1"
@@ -28,6 +52,11 @@ enum CapturePreferenceKeys {
     /// edge, Speak in the bottom corner, no header. Absent means on
     /// (`CaptureThumbLayout.defaultValue`).
     static let thumbLayout = "capture.layout.thumbRail.v1"
+    /// Document scan output (#352): PDF page size (`DocumentScanPageSize` raw
+    /// value), JPEG quality (0...1) and whether recognized text is added.
+    static let scanPageSize = "capture.scan.pageSize.v1"
+    static let scanJPEGQuality = "capture.scan.jpegQuality.v1"
+    static let scanRecognizesText = "capture.scan.recognizesText.v1"
     /// Order and visibility of the thumb rail's buttons (#384): see
     /// `CaptureThumbRailLayout`. Absent means the default order, all shown.
     static let thumbRailButtons = "capture.layout.thumbRail.buttons.v1"
@@ -844,6 +873,28 @@ struct CaptureToolbarSettingsView: View {
             }
 
             Section {
+                Picker("Page Size", selection: $scanPageSize) {
+                    ForEach(DocumentScanPageSize.allCases) { size in
+                        Text(size.title).tag(size.rawValue)
+                    }
+                }
+                .accessibilityIdentifier("capture_scan_page_size")
+                Picker("JPEG Quality", selection: $scanJPEGQuality) {
+                    ForEach(DocumentScanOptions.jpegQualityChoices, id: \.self) { quality in
+                        Text(verbatim: "\(Int((quality * 100).rounded()))%").tag(quality)
+                    }
+                }
+                .accessibilityIdentifier("capture_scan_jpeg_quality")
+                Toggle("Recognize Text", isOn: $scanRecognizesText)
+                    .tint(Geist.Palette.gray1000)
+                    .accessibilityIdentifier("capture_scan_recognize_text")
+            } header: {
+                Text("Scans")
+            } footer: {
+                Text("Exact Size makes each PDF page match the scanned document with no border; Letter and A4 center it on a page with a margin. Turn off Recognize Text to keep recognized text out of the note.")
+            }
+
+            Section {
                 Button("Reset Quick Actions", role: .destructive) {
                     preferences.reset()
                 }
@@ -921,6 +972,15 @@ struct CaptureToolbarSettingsView: View {
 
     @AppStorage(CapturePreferenceKeys.thumbLayout)
     private var usesThumbLayout = CaptureThumbLayout.defaultValue
+
+    @AppStorage(CapturePreferenceKeys.scanPageSize)
+    private var scanPageSize = DocumentScanPageSize.letter.rawValue
+
+    @AppStorage(CapturePreferenceKeys.scanJPEGQuality)
+    private var scanJPEGQuality = Double(DocumentScanOptions.defaultJPEGQuality)
+
+    @AppStorage(CapturePreferenceKeys.scanRecognizesText)
+    private var scanRecognizesText = true
 
     private var presetSendConfirmationBinding: Binding<Bool> {
         Binding(

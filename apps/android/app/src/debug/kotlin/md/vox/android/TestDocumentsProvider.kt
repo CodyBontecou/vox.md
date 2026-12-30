@@ -17,7 +17,9 @@ class TestDocumentsProvider : DocumentsProvider() {
             add(DocumentsContract.Root.COLUMN_ROOT_ID, ROOT_ID)
             add(DocumentsContract.Root.COLUMN_DOCUMENT_ID, ROOT_ID)
             add(DocumentsContract.Root.COLUMN_TITLE, "Vox Test Documents")
-            add(DocumentsContract.Root.COLUMN_FLAGS, DocumentsContract.Root.FLAG_LOCAL_ONLY or DocumentsContract.Root.FLAG_SUPPORTS_CREATE)
+            add(DocumentsContract.Root.COLUMN_FLAGS, DocumentsContract.Root.FLAG_LOCAL_ONLY or DocumentsContract.Root.FLAG_SUPPORTS_CREATE or
+                // Listed in the system folder picker, so e2e tests can choose a folder in it.
+                DocumentsContract.Root.FLAG_SUPPORTS_IS_CHILD)
             add(DocumentsContract.Root.COLUMN_MIME_TYPES, "*/*")
         }
     }
@@ -32,6 +34,7 @@ class TestDocumentsProvider : DocumentsProvider() {
     ): Cursor {
         val parent = document(parentDocumentId)
         if (!parent.isDirectory) throw FileNotFoundException(parentDocumentId)
+        if (listsSlowly) Thread.sleep(SLOW_LISTING_MILLIS)
         return cursor(projection, DOCUMENT_COLUMNS).also { result ->
             parent.listFiles().orEmpty().sortedBy(File::getName).forEach {
                 includeDocument(result, documentId(it))
@@ -135,6 +138,7 @@ class TestDocumentsProvider : DocumentsProvider() {
         MatrixCursor(projection?.map(String::toString)?.toTypedArray() ?: defaults)
 
     private fun mimeType(name: String): String = when (name.substringAfterLast('.', "").lowercase()) {
+        "jpg", "jpeg" -> "image/jpeg"
         "json" -> "application/json"
         "yaml", "yml" -> "application/yaml"
         "md", "markdown" -> "text/markdown"
@@ -149,6 +153,10 @@ class TestDocumentsProvider : DocumentsProvider() {
     companion object {
         const val AUTHORITY = "md.vox.android.test.documents"
         const val ROOT_ID = "root"
+        private const val SLOW_LISTING_MILLIS = 30_000L
+
+        /** e2e setup: every folder listing is slow, like a huge folder, until this process ends. */
+        @Volatile var listsSlowly = false
         private const val ROOT_DIRECTORY = "vox-test-documents"
         private val ROOT_COLUMNS = arrayOf(
             DocumentsContract.Root.COLUMN_ROOT_ID,

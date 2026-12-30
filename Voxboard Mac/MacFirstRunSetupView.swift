@@ -480,6 +480,7 @@ struct MacFirstRunSetupView: View {
             try await viewModel.saveSelectedPresetDestination(destination)
             didSkipSetup = false
             didFinishSetup = true
+            AppMilestoneRecorder.shared.recordAndFlush(.firstRunSetup, "finished")
             onComplete()
             dismiss()
         } catch {
@@ -492,6 +493,7 @@ struct MacFirstRunSetupView: View {
     private func skip() {
         didSkipSetup = true
         didFinishSetup = true
+        AppMilestoneRecorder.shared.recordAndFlush(.firstRunSetup, "skipped")
         onSkip()
         dismiss()
     }

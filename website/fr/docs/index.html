@@ -385,7 +385,7 @@
 
         <h3 id="placement-templates">Placement, titres et modèles</h3>
         <ul>
-          <li><strong>Bottom</strong> ajoute à la fin ; <strong>Top</strong> ajoute au début ; <strong>Le chef</strong> insère sous un titre choisi de niveau 1 à 6.</li>
+          <li><strong>Bas</strong> ajoute à la fin ; <strong>Haut</strong> ajoute au début ; <strong>Le chef</strong> insère sous un titre choisi de niveau 1 à 6.</li>
           <li>Si un titre manque, choisissez <strong>Afficher l&#x27;erreur</strong> ou <strong>Créer un titre</strong>.</li>
           <li>Utilisez un fichier de modèle Markdown actif du coffre, un modèle d’entrée réutilisable ou un préfixe et suffixe personnalisés.</li>
           <li>Le format d’entrée prend en charge <code>{date}</code>, <code>{time}</code>, <code>{hour}</code>, <code>{minute}</code>, <code>{second}</code>, <code>{timestamp}</code>, <code>{year}</code>, <code>{YR}</code>, <code>{month}</code>, <code>{day}</code>, <code>{week}</code>, <code>{source}</code>, <code>{id8}</code>, <code>{id}</code>, et <code>{location}</code>.</li>
@@ -409,7 +409,7 @@
       <section class="docs-section" id="models">
         <div class="docs-section-label">04 / Modèles et transcription</div>
         <h2>Choisir un moteur système ou un modèle local facultatif</h2>
-        <p>Toute transcription s’exécute sur l’appareil Apple. automatique est le choix iOS par défaut. Les modèles facultatifs Whisper et Parakeet ne se téléchargent qu’à votre demande ; vous pouvez les sélectionner, annuler leur téléchargement ou les supprimer ensuite.</p>
+        <p>Toute transcription s’exécute sur votre appareil. automatique est le choix iOS par défaut. L’app Android démarre avec le modèle Whisper Small inclus. Les modèles facultatifs Whisper et Parakeet ne se téléchargent qu’à votre demande ; vous pouvez les sélectionner, annuler leur téléchargement ou les supprimer ensuite.</p>
 
         <p><a href="/fr/blog/offline-transcription-iphone-markdown/">Préparer un flux de transcription hors ligne</a> avec un moteur local et une destination accessible en écriture.</p>
 
@@ -677,11 +677,11 @@
 
         <h3 id="pricing-limits">Formules et tarifs</h3>
         <ul>
-          <li>Sur iPhone, iPad et Mac, l’enregistrement, la transcription, la dictée au clavier, les imports et Capture nécessitent Vox.md Unlimited. Sans formule, vous pouvez toujours consulter, rechercher, copier et exporter votre historique.</li>
+          <li>Sur iPhone et iPad, une nouvelle installation peut enregistrer 3 notes gratuitement (vocales, saisies ou partagées, créées dans l’app) avant de choisir une formule. Le clavier, l’Apple Watch et l’app Mac nécessitent Vox.md Unlimited dès le départ, et un essai ou un abonnement terminé ne donne aucune note gratuite. Sans formule, vous pouvez toujours consulter, rechercher, copier et exporter votre historique.</li>
           <li>Choisissez un abonnement hebdomadaire ou annuel, chacun avec un essai gratuit de 7 jours pour les comptes admissibles, ou un achat unique à vie. Les abonnements se renouvellent automatiquement jusqu’à leur résiliation dans les réglages de votre compte Apple. L’achat à vie n’a ni essai ni renouvellement.</li>
           <li>Les formules Individual couvrent votre compte Apple. Les formules Family utilisent le Partage familial d’Apple, et les détenteurs de l’achat Individual à vie peuvent passer à Family.</li>
           <li>Le prix localisé de l’App Store fait foi. Aux États-Unis, Individual coûte $2.99 par semaine, $29.99 par an ou $49.99 à vie, et Family $4.99 par semaine, $49.99 par an ou $99.99 à vie. Le passage à Family coûte $49.99. Les autres pays appliquent des prix selon le pouvoir d’achat.</li>
-          <li>Sur Android, la version Google Play inclut gratuitement 15 minutes de transcription locale et 10 livraisons Capture réussies, puis propose un abonnement hebdomadaire ($2.99) ou annuel ($29.99) avec un essai gratuit de 7 jours pour les comptes admissibles, ou un achat à vie ($49.99). Une transcription vocale déjà décomptée du temps de transcription n’utilise pas en plus une livraison Capture, et les écritures échouées et les nouvelles tentatives idempotentes n’en utilisent pas.</li>
+          <li>Sur Android, vos 3 premières notes Vox.md sont gratuites avant qu’une offre soit nécessaire. Ensuite, choisissez un abonnement hebdomadaire ($2.99) ou annuel ($29.99) avec un essai gratuit de 7 jours pour les comptes admissibles, ou un achat à vie ($49.99). Chaque note vocale, saisie ou partagée compte pour une ; les photos et fichiers ajoutés à une note, les enregistrements échoués et les nouvelles tentatives ne comptent pas. Les installations antérieures aux notes gratuites conservent leurs 15 minutes de transcription locale et 10 livraisons Capture réussies.</li>
           <li>Restaurer l’achat récupère un achat éligible. Les utilisateurs d’anciennes versions payantes admissibles conservent l’utilisation illimitée.</li>
         </ul>
 
@@ -695,7 +695,7 @@
           <li>Après réussite, les requêtes Capture récupérables deviennent des reçus sans contenu et la file Watch terminée garde seulement les champs généraux d’état final. Aucun ne conserve coordonnées, libellés, URL de fournisseurs, modèles de position ou contenu de parcours.</li>
           <li>L’historique de Captures terminées stocke les métadonnées d’envoi, pas le texte, URL, coordonnées, libellés ou modèles de position, signets, chemins absolus ni noms de pièces jointes.</li>
           <li>Les éléments échoués et en attente gardent seulement le nécessaire à la récupération locale, dont éventuellement un instantané de parcours et sa position déjà ajustée ou son résultat indisponible.</li>
-          <li>Les analyses d’accueil de production sont désactivées par défaut. L’app ne contient aucun SDK d’analyse tiers, réseau publicitaire ni suivi entre apps.</li>
+          <li>Les apps n’envoient que des décomptes de configuration anonymes, sans identifiant, que vous pouvez désactiver dans Réglages. L’app ne contient aucun SDK d’analyse tiers, réseau publicitaire ni suivi entre apps.</li>
           <li>L’éditeur récupère des citations inspirantes en cache auprès de ZenQuotes sans envoyer de contenu du brouillon ni d’identifiants.</li>
         </ul>
         <p>Pour tous les détails de traitement, de conservation et de services tiers, lisez la <a href="/fr/privacy">Politique de confidentialité</a>.</p>

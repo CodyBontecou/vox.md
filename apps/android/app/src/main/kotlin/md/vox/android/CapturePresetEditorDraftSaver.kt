@@ -34,6 +34,8 @@ private fun CapturePresetEditorDraft.savedDraft(): Bundle = Bundle().apply {
     putString("metadataScope", metadataScope.name)
     putString("metadataText", metadataText)
     putBoolean("speakerDiarizationEnabled", speakerDiarizationEnabled)
+    putBoolean("transcriptionEnabled", transcriptionEnabled)
+    putString("transcriptionModelID", transcriptionModelID)
     putBoolean("processingEnabled", processingEnabled)
     putString("processingMode", processingMode.name)
     putString("processingScope", processingScope.name)
@@ -61,6 +63,7 @@ private fun CapturePresetEditorDraft.savedDraft(): Bundle = Bundle().apply {
     putBundle("urlDelivery", urlDelivery.savedCaptureURLDeliverySettings())
     putString("headingPosition", headingPosition.name)
     putString("audioFilenameTemplate", audioFilenameTemplate)
+    putString("recordingQuality", recordingQuality?.storageValue)
 }
 
 @Suppress("DEPRECATION")
@@ -88,6 +91,8 @@ private fun Bundle.restoreCapturePresetEditorDraft(): CapturePresetEditorDraft =
     metadataScope = CaptureMetadataScope.valueOf(requireNotNull(getString("metadataScope"))),
     metadataText = requireNotNull(getString("metadataText")),
     speakerDiarizationEnabled = getBoolean("speakerDiarizationEnabled"),
+    transcriptionEnabled = getBoolean("transcriptionEnabled", true),
+    transcriptionModelID = getString("transcriptionModelID"),
     processingEnabled = getBoolean("processingEnabled"),
     processingMode = CaptureProcessingMode.valueOf(requireNotNull(getString("processingMode"))),
     processingScope = CaptureProcessingScope.valueOf(requireNotNull(getString("processingScope"))),
@@ -115,6 +120,7 @@ private fun Bundle.restoreCapturePresetEditorDraft(): CapturePresetEditorDraft =
     urlDelivery = requireNotNull(getBundle("urlDelivery")).restoreCaptureURLDeliverySettings(),
     headingPosition = CaptureHeadingPosition.valueOf(requireNotNull(getString("headingPosition"))),
     audioFilenameTemplate = requireNotNull(getString("audioFilenameTemplate")),
+    recordingQuality = md.vox.android.capturedomain.RecordingQuality.fromStorageValue(getString("recordingQuality")),
 )
 
 private fun CaptureDestination.savedCaptureDestination(): Bundle = Bundle().apply {

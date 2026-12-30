@@ -23,6 +23,110 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
   (`play-console/listing/en-US/release-notes/en-US/default.txt`) of each tagged release
   (`android/v*`).
 
+## [3.0.14] - 2026-12-29
+
+### Added
+- Share a Route as a link right from the Route editor, using the same kind of link as Vox.md on iPhone.
+- Import a Route from a link: preview it first, then pick the folder it should save to.
+- Choose your recording quality in Settings: Speech, High or Lossless, with the storage used per minute shown.
+- Record in stereo on phones with microphones that support it.
+- Give any Route its own recording quality, separate from your usual setting.
+
+## [3.0.13] - 2026-12-28
+
+### Changed
+- New installs now start with 3 free notes, with no minute limit on voice notes and no account needed, and show the plans after your first saved note.
+- Photos, files and scans you add to a note no longer use up extra free notes.
+- Already using Vox.md for free? You keep your 10 captures and 15 minutes.
+
+## [3.0.12] - 2026-12-27
+
+### Added
+- Add names and terms to your Custom Vocabulary in Settings, and new transcripts will spell them the way you do.
+- Import and export your vocabulary words, so you can back up your list or bring in one you already have.
+- Turn off Transcribe Recordings for a Route to keep just the audio, with no transcript.
+- Choose a transcription model for each Route, or let it follow your app default.
+- Set the page size and image quality of your document scans, and choose whether their text is recognized.
+
+### Changed
+- Notes now wait for your scan to finish attaching before they send or save, even if you rotate your phone or leave Capture.
+
+## [3.0.11] - 2026-12-26
+
+### Added
+- The Android voice keyboard can now send your dictation to a Route instead of typing it into the field.
+- Switch between "Type here" and "Send to Route" on the voice panel, and Vox.md remembers your choice.
+- Tap the selected Route again to pick from your pinned Routes right in the keyboard.
+- A new Delete last phrase key on the keyboard removes your text back to the previous sentence.
+- Settings now has a Keyboard section under Everywhere that shows your pinned Routes.
+
+### Changed
+- While a keyboard recording is going to a Route, an open Capture screen shows that a recording is running and doesn't add the words to your note.
+- If sending to a Route fails, your recording is kept and the keyboard tells you why.
+
+### Fixed
+- If the app closed in the middle of a keyboard recording for a Route, it now finishes the next time you open Vox.md.
+- After importing a Route, the composer is now more reliably switched to it.
+
+## [3.0.10] - 2026-12-25
+
+### Changed
+- Counts like "1 of 5" now read more naturally in Hindi.
+
+### Fixed
+- The "Just added" label now shows in your own language instead of English.
+
+## [3.0.9] - 2026-12-24
+
+### Fixed
+- Selecting text next to emoji like 👩🏽‍💻 no longer cuts the emoji in half.
+
+## [3.0.8] - 2026-12-22
+
+### Changed
+- Fixed thousands of wrong or nonsensical translations across all 22 app languages, like "Undo", "Due date", "Bold" and "Heading".
+- The Unlimited plan name is now translated into every app language instead of staying in English.
+- Purchase and paywall messages now read naturally in every language, including the "nothing was charged" message.
+- The Google Play page now has a proper title, description and screenshots in all 22 app languages.
+- The Google Play page now shows the latest English description.
+
+## [3.0.7] - 2026-12-20
+
+### Added
+- After you buy or restore Lifetime, Vox.md reminds you to cancel your subscription and takes you straight to the page to do it.
+
+### Changed
+- If you have a subscription, you now get a heads-up before buying Lifetime so you don't keep paying for both.
+
+### Fixed
+- Adding new entries to the top of a note in Clean Prose mode no longer leaves an extra blank line after each one.
+
+## [3.0.6] - 2026-12-19
+
+### Added
+- Photo-only captures on Routes that process text are now described on your device, so the image gets a useful description.
+- Scroll indicators now appear on your Wear OS watch screens, including the Speak to list, recording and saved recordings.
+- Anonymous setup counts help us see where onboarding goes wrong, and you can turn them off in Settings.
+
+### Changed
+- The first upgrade screens now offer Lifetime right next to the free trial, so you can pick it without opening the full plans page.
+
+### Fixed
+- Captures no longer get stuck on "Saving" or "Queued" after the app is force-stopped or closed unexpectedly.
+- Adding to an existing note no longer leaves a stray blank line under its properties, and list items stay together.
+
+## [3.0.5] - 2026-12-17
+
+### Changed
+- Text added to the top or bottom of an existing note no longer leaves a stray blank line under your front matter.
+- List items you add now sit right next to the rest of your list instead of being split apart by blank lines.
+- The Upgrade screen now lets you pick Lifetime right beside the free trial, without paging to all plans.
+- Wear OS screens now show a scroll indicator, so you can see where you are in long lists.
+
+### Fixed
+- Captures that got stuck on Saving or Queued after the app was force-stopped now finish the next time you open Vox.md.
+- The capture screen now updates from Saving to done once your note is in your vault.
+
 ## [3.0.4] - 2026-11-21
 
 ### Changed

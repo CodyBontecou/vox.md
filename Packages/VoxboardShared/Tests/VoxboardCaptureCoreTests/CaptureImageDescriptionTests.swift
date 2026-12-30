@@ -345,6 +345,9 @@ final class CaptureImageDescriptionTests: XCTestCase {
         XCTAssertEqual(CaptureImageDescription.obsidianEmbed(path: "a.png", alias: "  "), "![[a.png]]")
         XCTAssertEqual(CaptureImageDescription.obsidianEmbed(path: "a].png", alias: "x|y]z\nw"),
                        "![[a\\].png|x\\|y\\]z w]]")
+        XCTAssertEqual(CaptureImageDescription.obsidianEmbed(path: "a.png", alias: "300"), "![[a.png|\u{2060}300]]")
+        XCTAssertEqual(CaptureImageDescription.obsidianEmbed(path: "a.png", alias: "300x200"), "![[a.png|\u{2060}300x200]]")
+        XCTAssertEqual(CaptureImageDescription.obsidianEmbed(path: "a.png", alias: "300 px"), "![[a.png|300 px]]")
     }
 }
 

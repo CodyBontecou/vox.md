@@ -1,0 +1,122 @@
+# macos-analytics-consent-settings: anonymous setup counts on the Mac app
+# (docs/analytics/app-milestones.md), Settings > General > Privacy > "Share anonymous setup counts".
+#  - Opt-out region (-VoxAnalyticsRegion opt-out): the switch is on by default; unchecking it turns
+#    sharing off (and deletes the unsent queue).
+#  - Opt-in region (-VoxAnalyticsRegion opt-in): the switch starts off until the person turns it on
+#    (explicit consent).
+#
+# Prerequisites:
+# - A Debug build of Vox.md for Mac (`-VoxAnalyticsRegion` is DEBUG-only; Debug builds never POST
+#   milestones, they log the batch with os.Logger category AppMilestones). Build with
+#   ENABLE_HARDENED_RUNTIME=NO so argent can drive it.
+# - Any access state: the test opens Settings from the menu bar, so it does not need the first-run
+#   gate. (The Mac Welcome-row prompt is covered on iOS by ios-analytics-consent-*; the Mac shares the
+#   same ThoughtfulOnboarding row.)
+# Side effects: none persistent. With -VoxAnalyticsRegion the consent state lives in memory, which is
+#   why the relaunch starts undecided. Leaves the Settings window open.
+#
+# Waits stay raw `tool: await-ui-element` steps (as in macos-agent-access): the Settings window is
+# read through the accessibility tree, and a checkbox's text is "<label> <0|1>".
+version: 2
+requires:
+  platform: macos
+steps:
+  - echo: Restart Vox.md with the region forced to opt-out (sharing on by default);
+      expect the main window
+  - launch:
+      macos:
+        app: bontecou.Voxboard
+        args:
+          - -VoxAnalyticsRegion
+          - opt-out
+          - -AppleLanguages
+          - (en)
+          - -AppleLocale
+          - en_US
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: mac_capture_record
+      timeoutMs: 15000
+  - await: { idle: true }
+  - echo: Open Settings > General; expect Share anonymous setup counts checked
+      (opt-out region default)
+  - tool: menu-bar
+    args:
+      action: choose
+      path:
+        - Vox.md
+        - Settings…
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings.analytics.share
+      timeoutMs: 10000
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings.analytics.share
+      expectedText: Share anonymous setup counts 1
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Uncheck Share anonymous setup counts; expect it unchecked (sharing off,
+      queue deleted)
+  - tap:
+      id: settings.analytics.share
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings.analytics.share
+      expectedText: Share anonymous setup counts 0
+      textMatch: equals
+      timeoutMs: 5000
+  - echo: Relaunch with the region forced to opt-in (state is in memory, so
+      undecided again); expect the switch off until the user turns it on
+  - launch:
+      macos:
+        app: bontecou.Voxboard
+        args:
+          - -VoxAnalyticsRegion
+          - opt-in
+          - -AppleLanguages
+          - (en)
+          - -AppleLocale
+          - en_US
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: mac_capture_record
+      timeoutMs: 15000
+  - await: { idle: true }
+  - tool: menu-bar
+    args:
+      action: choose
+      path:
+        - Vox.md
+        - Settings…
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings.analytics.share
+      expectedText: Share anonymous setup counts 0
+      textMatch: equals
+      timeoutMs: 10000
+  - await: { idle: true }
+  - echo: Check Share anonymous setup counts (explicit consent); expect it checked
+  - tap:
+      id: settings.analytics.share
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: settings.analytics.share
+      expectedText: Share anonymous setup counts 1
+      textMatch: equals
+      timeoutMs: 5000

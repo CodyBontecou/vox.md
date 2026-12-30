@@ -449,20 +449,17 @@ def output_files():
         for locale, cat in catalogs.items():
             target = relative if locale == 'en' else locale.lower() + '/' + relative
             output[SITE / target] = enhance(source, relative, locale, cat['strings'])
+    # English pages only, for now: Google has not indexed the site yet, and the
+    # translations made up 24 of every 25 submitted URLs. Localized pages stay
+    # public and keep their hreflang alternates, language switchers and llms.txt entries.
     ns = 'http://www.sitemaps.org/schemas/sitemap/0.9'
-    xn = 'http://www.w3.org/1999/xhtml'
     ET.register_namespace('', ns)
-    ET.register_namespace('xhtml', xn)
     tree = ET.Element(f'{{{ns}}}urlset')
     for relative in sources_paths():
         if Path(relative).name == '404.html':
             continue
-        url = route(relative)
-        for locale in catalogs:
-            node = ET.SubElement(tree, f'{{{ns}}}url')
-            ET.SubElement(node, f'{{{ns}}}loc').text = HOST + localized(url,locale)
-            for l in list(catalogs) + ['x-default']:
-                ET.SubElement(node, f'{{{xn}}}link', {'rel':'alternate', 'hreflang':l,'href': HOST + localized(url, 'en' if l == 'x-default' else l)})
+        node = ET.SubElement(tree, f'{{{ns}}}url')
+        ET.SubElement(node, f'{{{ns}}}loc').text = HOST + route(relative)
     ET.indent(tree)
     output[SITE / 'sitemap.xml'] = '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(tree, encoding='unicode') + '\n'
     llms = (ROOT / 'website-content/llms.txt').read_text().split('\n## Languages\n')[0]

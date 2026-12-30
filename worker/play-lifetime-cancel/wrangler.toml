@@ -1,0 +1,13 @@
+name = "voxboard-play-lifetime-cancel"
+main = "src/index.mjs"
+compatibility_date = "2026-05-30"
+
+# NOT DEPLOYED. Needs the owner to create the Play service account (see README.md), add
+# `wrangler secret put PLAY_SERVICE_ACCOUNT_JSON`, and route vox.isolated.tech/_i/v1/play-lifetime-cancel to it.
+[vars]
+PLAY_PACKAGE_NAME = "md.vox.android"
+PLAY_LIFETIME_PRODUCT_ID = "vox_unlimited_lifetime"
+PLAY_SUBSCRIPTION_PRODUCT_IDS = "vox_unlimited_weekly,vox_unlimited_yearly"
+
+[observability]
+enabled = false

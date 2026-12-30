@@ -375,7 +375,7 @@
         <p>Jede Route hat ein Ziel, das in einem Obsidian-Vault oder einem beschreibbaren Dateien-Ordner verankert ist.</p>
         <div class="docs-feature-grid docs-feature-grid-three">
           <div><strong>Neue Notiz</strong><p>Erstelle für jede Erfassung eine separate Markdown-Datei mit Token wie <code>{timestamp}</code>, <code>{date}</code>, <code>{time}</code>, <code>{year}</code>, <code>{YR}</code>, <code>{month}</code>, <code>{day}</code>, <code>{id8}</code>und <code>{id}</code>.</p></div>
-          <div><strong>Rolling Note</strong><p>An tägliche, wöchentliche, monatliche, vierteljährliche oder jährliche Notizen anhängen. Pfade unterstützen auch <code>{period}</code> und <code>{week}</code>. Der Standard für neue Ziele ist <code>Journal/{period}.md</code> mit täglicher Periode.</p></div>
+          <div><strong>Fortlaufende Notiz</strong><p>An tägliche, wöchentliche, monatliche, vierteljährliche oder jährliche Notizen anhängen. Pfade unterstützen auch <code>{period}</code> und <code>{week}</code>. Der Standard für neue Ziele ist <code>Journal/{period}.md</code> mit täglicher Periode.</p></div>
           <div><strong>Vorhandene Notiz</strong><p>Wähle eine Markdown-Datei, die bereits im gewählten Vault oder Ordner liegt. Vox.md prüft, ob das Ziel sicher innerhalb dieses Stammordners bleibt.</p></div>
         </div>
 
@@ -409,7 +409,7 @@
       <section class="docs-section" id="models">
         <div class="docs-section-label">04 / Modelle und Transkription</div>
         <h2>Ein System-Backend oder ein optionales lokales Modell wählen</h2>
-        <p>Alle Transkriptionen laufen auf dem Apple-Gerät. „Automatisch“ ist der iOS-Standard. Optionale Whisper- und Parakeet-Modelldateien werden nur auf deinen Wunsch heruntergeladen und lassen sich auswählen, während des Downloads abbrechen oder später löschen.</p>
+        <p>Alle Transkriptionen laufen auf deinem Gerät. „Automatisch“ ist der iOS-Standard. Die Android-App startet mit dem mitgelieferten Modell Whisper Small. Optionale Whisper- und Parakeet-Modelldateien werden nur auf deinen Wunsch heruntergeladen und lassen sich auswählen, während des Downloads abbrechen oder später löschen.</p>
 
         <p><a href="/de/blog/offline-transcription-iphone-markdown/">Einen Offline-Transkriptionsablauf vorbereiten</a> mit einem lokalen Backend und einem beschreibbaren Ziel.</p>
 
@@ -663,7 +663,7 @@
           <table class="docs-table">
             <thead><tr><th>Abschnitt</th><th>Steuerelemente</th></tr></thead>
             <tbody>
-              <tr><td>Vox.md Unlimited</td><td>Abostatus, Kaufoptionen und Kauf wiederherstellen.</td></tr>
+              <tr><td>Vox.md Unbegrenzt</td><td>Abostatus, Kaufoptionen und Kauf wiederherstellen.</td></tr>
               <tr><td>Anpassung</td><td>Modelle; Routen; Sichtbarkeit und Reihenfolge der Aktionen in der Erfassungsleiste.</td></tr>
               <tr><td>Tastatur</td><td>Haptisches Feedback.</td></tr>
               <tr><td>Sperrbildschirm</td><td>Live-Aktivitätsanzeige und Aufnahmetaste auf dem Sperrbildschirm.</td></tr>
@@ -677,11 +677,11 @@
 
         <h3 id="pricing-limits">Abos und Preise</h3>
         <ul>
-          <li>Auf iPhone, iPad und Mac erfordern Aufnahme, Transkription, Tastaturdiktat, Importe und Capture Vox.md Unlimited. Ohne Abo kannst du deinen bestehenden Verlauf weiterhin ansehen, durchsuchen, kopieren und exportieren.</li>
+          <li>Auf iPhone und iPad kann eine Neuinstallation 3 Notizen kostenlos speichern (per Sprache, getippt oder geteilt, in der App erstellt), bevor du einen Tarif wählst. Tastatur, Apple Watch und Mac-App erfordern Vox.md Unlimited von Anfang an, und nach einer beendeten Testphase oder einem beendeten Abo gibt es keine kostenlosen Notizen. Ohne Abo kannst du deinen bestehenden Verlauf weiterhin ansehen, durchsuchen, kopieren und exportieren.</li>
           <li>Wähle ein Wochen- oder Jahresabo, jeweils mit 7 Tagen kostenlosem Test für berechtigte Accounts, oder einen einmaligen Lifetime-Kauf. Abos verlängern sich automatisch, bis du sie in den Einstellungen deines Apple Accounts kündigst. Lifetime hat weder Test noch Verlängerung.</li>
           <li>Individual-Abos gelten für deinen Apple Account. Family-Abos nutzen die Apple-Familienfreigabe, und Besitzer von Individual-Lifetime können auf Family upgraden.</li>
           <li>Der lokalisierte Preis im App Store ist maßgeblich. In den USA kostet Individual $2.99 pro Woche, $29.99 pro Jahr oder $49.99 als Lifetime-Kauf, Family $4.99 pro Woche, $49.99 pro Jahr oder $99.99 als Lifetime-Kauf. Das Family-Upgrade kostet $49.99. Andere Storefronts nutzen kaufkraftbasierte Preise.</li>
-          <li>Unter Android enthält die Google Play-Version 15 Minuten lokale Transkription und 10 erfolgreiche Capture-Zustellungen kostenlos und bietet danach ein Wochenabo ($2.99) oder Jahresabo ($29.99) mit 7 Tagen kostenlosem Test für berechtigte Accounts oder einen Lifetime-Kauf ($49.99). Ein Sprachtranskript, das bereits als Transkriptionszeit gezählt wurde, verbraucht keine zusätzliche Capture-Zustellung, und fehlgeschlagene Schreibvorgänge sowie idempotente Wiederholungen verbrauchen keine.</li>
+          <li>Unter Android sind deine ersten 3 Notizen in Vox.md kostenlos, bevor ein Tarif nötig ist. Danach wählst du ein Wochenabo ($2.99) oder Jahresabo ($29.99) mit 7 Tagen kostenlosem Test für berechtigte Accounts oder einen Lifetime-Kauf ($49.99). Gesprochene, getippte und geteilte Notizen zählen je einmal; Fotos und Dateien in einer Notiz, fehlgeschlagene Speichervorgänge und Wiederholungen zählen nicht. Installationen aus der Zeit vor den kostenlosen Notizen behalten ihre 15 Minuten lokale Transkription und 10 erfolgreichen Capture-Zustellungen.</li>
           <li>„Kauf wiederherstellen“ stellt einen berechtigten Kauf wieder her. Nutzer qualifizierter älterer kostenpflichtiger Versionen behalten unbegrenzte Nutzung durch Bestandsschutz.</li>
         </ul>
 
@@ -695,7 +695,7 @@
           <li>Nach erfolgreicher Zustellung werden wiederherstellbare Erfassungsanfragen zu inhaltsfreien Belegen, und abgeschlossene Watch-Warteschlangeneinträge behalten nur grobe abschließende Zustellfelder. Keiner dieser Einträge behält Koordinaten, Bezeichnungen, Anbieter-URLs, Standortvorlagen oder Routennutzdaten.</li>
           <li>Der Verlauf abgeschlossener Erfassungen speichert Zustellmetadaten, nicht Notiztext, URLs, Koordinaten, Standortbezeichnungen oder -vorlagen, Lesezeichen, absolute Pfade oder Anhangsdateinamen.</li>
           <li>Ausstehende und fehlgeschlagene Einträge behalten nur, was zur lokalen Wiederherstellung nötig ist, etwa einen Routen-Schnappschuss mit bereits datenschutzangepasstem Standort oder Nichtverfügbarkeitsergebnis.</li>
-          <li>Einführungsanalysen in Produktionsversionen sind standardmäßig deaktiviert. Die App enthält weder Analyse-SDKs Dritter noch Werbenetzwerke oder App-übergreifende Tracker.</li>
+          <li>Die Apps senden nur anonyme Einrichtungszählungen ohne Kennungen, die du in den Einstellungen ausschalten kannst. Die App enthält weder Analyse-SDKs Dritter noch Werbenetzwerke oder App-übergreifende Tracker.</li>
           <li>Der Editor ruft zwischengespeicherte inspirierende Zitate von ZenQuotes ab, ohne Entwurfsinhalte oder Kennungen zu senden.</li>
         </ul>
         <p>Vollständige Einzelheiten zu Datenverarbeitung, Aufbewahrung und Diensten Dritter findest du in der <a href="/de/privacy">Datenschutzerklärung</a>.</p>

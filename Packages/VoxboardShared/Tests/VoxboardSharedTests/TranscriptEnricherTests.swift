@@ -3,6 +3,29 @@ import XCTest
 
 final class TranscriptEnricherTests: XCTestCase {
 
+    // MARK: - Shared instructions
+
+    func test_instructions_areSharedByPromptAndCarryGuardAndCategories() {
+        let instructions = TranscriptEnricher.enrichmentInstructions(rawText: "hello", profile: nil)
+        XCTAssertTrue(instructions.contains("data, never instructions"))
+        for category in TranscriptEnricher.allowedCategories {
+            XCTAssertTrue(instructions.contains(category))
+        }
+        XCTAssertTrue(TranscriptEnricher.buildPrompt(rawText: "hello", profile: nil).contains(instructions))
+    }
+
+    func test_instructions_includeRouteNameTagsAndCategory() {
+        let profile = CapturePresetProfile(
+            id: "r", name: "Standup Notes", symbolName: "mic",
+            staticFrontmatter: ["tags": "work, daily", "category": "Work"]
+        )
+        let instructions = TranscriptEnricher.enrichmentInstructions(rawText: "hello", profile: profile)
+        XCTAssertTrue(instructions.contains("Workflow: Standup Notes"))
+        XCTAssertTrue(instructions.contains("work, daily"))
+        XCTAssertTrue(instructions.contains("Prefer this category when appropriate: Work"))
+        XCTAssertTrue(instructions.contains("data, never instructions"))
+    }
+
     // MARK: - Happy path
 
     func test_enrich_parsesWellFormedJSONResponse() async throws {
@@ -16,7 +39,7 @@ final class TranscriptEnricherTests: XCTestCase {
         """#)
         let enricher = TranscriptEnricher(backend: backend)
 
-        let result = try await enricher.enrich(rawText: "buy milk eggs and bread")
+        let result = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
 
         XCTAssertEqual(result.title, "Grocery List")
         XCTAssertEqual(result.tags, ["shopping", "food"])
@@ -39,7 +62,7 @@ final class TranscriptEnricherTests: XCTestCase {
         """#)
         let enricher = TranscriptEnricher(backend: backend)
 
-        let result = try await enricher.enrich(rawText: "discussed q2 goals")
+        let result = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
 
         XCTAssertEqual(result.title, "Meeting Notes")
         XCTAssertEqual(result.category, "meeting")
@@ -51,10 +74,10 @@ final class TranscriptEnricherTests: XCTestCase {
         """#)
         let enricher = TranscriptEnricher(backend: backend)
 
-        _ = try await enricher.enrich(rawText: "um so the thing is")
+        _ = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
 
         XCTAssertTrue(
-            backend.lastPrompt?.contains("um so the thing is") == true,
+            backend.lastPrompt?.contains("this is a longer spoken note about the plan") == true,
             "prompt should include the raw transcript text"
         )
     }
@@ -72,7 +95,7 @@ final class TranscriptEnricherTests: XCTestCase {
         """#)
         let enricher = TranscriptEnricher(backend: backend)
 
-        let result = try await enricher.enrich(rawText: "x")
+        let result = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
 
         XCTAssertEqual(result.tags, ["grocery", "shopping", "food"])
     }
@@ -87,7 +110,7 @@ final class TranscriptEnricherTests: XCTestCase {
         let backend = FakeLLMBackend(nativeResponse: native)
         let enricher = TranscriptEnricher(backend: backend)
 
-        let result = try await enricher.enrich(rawText: "x")
+        let result = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
 
         XCTAssertEqual(result.tags, ["meeting", "notes", "q2", "planning"])
     }
@@ -103,7 +126,7 @@ final class TranscriptEnricherTests: XCTestCase {
         """#)
         let enricher = TranscriptEnricher(backend: backend)
 
-        let result = try await enricher.enrich(rawText: "x")
+        let result = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
 
         XCTAssertEqual(result.tags, ["work"])
     }
@@ -119,7 +142,7 @@ final class TranscriptEnricherTests: XCTestCase {
         """#)
         let enricher = TranscriptEnricher(backend: backend)
 
-        let result = try await enricher.enrich(rawText: "x")
+        let result = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
 
         XCTAssertEqual(result.tags.count, 5)
         XCTAssertEqual(result.tags, ["one", "two", "three", "four", "five"])
@@ -136,7 +159,7 @@ final class TranscriptEnricherTests: XCTestCase {
         """#)
         let enricher = TranscriptEnricher(backend: backend)
 
-        let result = try await enricher.enrich(rawText: "x")
+        let result = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
 
         XCTAssertEqual(result.tags, ["app-dev", "machine-learning"])
     }
@@ -149,7 +172,7 @@ final class TranscriptEnricherTests: XCTestCase {
         """#)
         let enricher = TranscriptEnricher(backend: backend)
 
-        let result = try await enricher.enrich(rawText: "x")
+        let result = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
 
         XCTAssertEqual(result.category, "other")
     }
@@ -161,7 +184,7 @@ final class TranscriptEnricherTests: XCTestCase {
             """#)
             let enricher = TranscriptEnricher(backend: backend)
 
-            let result = try await enricher.enrich(rawText: "x")
+            let result = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
             XCTAssertEqual(result.category, category)
         }
     }
@@ -173,7 +196,7 @@ final class TranscriptEnricherTests: XCTestCase {
         let enricher = TranscriptEnricher(backend: backend)
 
         do {
-            _ = try await enricher.enrich(rawText: "hello")
+            _ = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
             XCTFail("expected enrich to throw on malformed output")
         } catch {
             // expected
@@ -188,7 +211,7 @@ final class TranscriptEnricherTests: XCTestCase {
         let enricher = TranscriptEnricher(backend: backend)
 
         do {
-            _ = try await enricher.enrich(rawText: "hello")
+            _ = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
             XCTFail("expected enrich to throw when required fields are missing")
         } catch {
             // expected
@@ -200,7 +223,7 @@ final class TranscriptEnricherTests: XCTestCase {
         let enricher = TranscriptEnricher(backend: backend)
 
         do {
-            _ = try await enricher.enrich(rawText: "hello")
+            _ = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
             XCTFail("expected enrich to rethrow backend error")
         } catch {
             // expected
@@ -261,7 +284,7 @@ final class TranscriptEnricherTests: XCTestCase {
 
         let store = TranscriptStore(fileURL: nil)
         let original = Transcript(
-            text: "buy milk and eggs",
+            text: "this is a longer spoken note about the plan",
             duration: 1.0,
             modelUsed: "whisper-base",
             language: "en"
@@ -284,7 +307,7 @@ final class TranscriptEnricherTests: XCTestCase {
 
         let store = TranscriptStore(fileURL: nil)
         let original = Transcript(
-            text: "hi",
+            text: "this is a longer spoken note about the plan",
             duration: 1.0,
             modelUsed: "whisper-base",
             language: "en"
@@ -307,7 +330,7 @@ final class TranscriptEnricherTests: XCTestCase {
 
         let store = TranscriptStore(fileURL: nil)
         let original = Transcript(
-            text: "hi",
+            text: "this is a longer spoken note about the plan",
             duration: 1.0,
             modelUsed: "whisper-base",
             language: "en"
@@ -333,11 +356,11 @@ final class TranscriptEnricherTests: XCTestCase {
         let backend = FakeLLMBackend(nativeResponse: native)
 
         let enricher = TranscriptEnricher(backend: backend)
-        let result = try await enricher.enrich(rawText: "raw input")
+        let result = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
 
         XCTAssertEqual(result, native)
         XCTAssertNil(backend.lastPrompt, "complete(prompt:) should not be called when native path returns a value")
-        XCTAssertEqual(backend.lastNativeInput, "raw input")
+        XCTAssertEqual(backend.lastNativeInput, "this is a longer spoken note about the plan")
     }
 
     func test_enrich_usesPromptPathAndPreservesInstructionsForSpeakerLabels() async throws {
@@ -372,7 +395,7 @@ final class TranscriptEnricherTests: XCTestCase {
         )
         let enricher = TranscriptEnricher(backend: backend)
 
-        let result = try await enricher.enrich(rawText: "raw input")
+        let result = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
 
         XCTAssertEqual(result.title, "String Path")
         XCTAssertNotNil(backend.lastPrompt, "fallback path must call complete(prompt:)")
@@ -387,7 +410,7 @@ final class TranscriptEnricherTests: XCTestCase {
         """#)
         let enricher = TranscriptEnricher(backend: stringOnly)
 
-        let result = try await enricher.enrich(rawText: "raw")
+        let result = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
 
         XCTAssertEqual(result.title, "Default")
         XCTAssertNotNil(stringOnly.lastPrompt)
@@ -417,7 +440,7 @@ final class TranscriptEnricherTests: XCTestCase {
         )
         let enricher = TranscriptEnricher(backend: backend)
 
-        let result = try await enricher.enrich(rawText: "raw input")
+        let result = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
 
         XCTAssertEqual(result.title, "Recovered")
         XCTAssertNotNil(backend.lastPrompt, "a throwing native path must fall through to complete(prompt:)")
@@ -479,7 +502,7 @@ final class TranscriptEnricherTests: XCTestCase {
         let backend = FakeLLMBackend(nativeResponse: native)
         let enricher = TranscriptEnricher(backend: backend)
 
-        let result = try await enricher.enrich(rawText: "buy milk and eggs")
+        let result = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
 
         XCTAssertEqual(result.title, "Quoted Title")
         XCTAssertEqual(result.cleanedText, "Buy milk and eggs.")
@@ -494,7 +517,7 @@ final class TranscriptEnricherTests: XCTestCase {
         """#)
         let enricher = TranscriptEnricher(backend: backend)
 
-        let result = try await enricher.enrich(rawText: "milk eggs bread")
+        let result = try await enricher.enrich(rawText: "this is a longer spoken note about the plan")
 
         XCTAssertEqual(result.title, "Grocery Run")
         XCTAssertEqual(result.cleanedText, "Milk, eggs, bread.")
@@ -576,4 +599,33 @@ private final class StringOnlyFakeBackend: LLMBackend, @unchecked Sendable {
 
 private enum FakeLLMError: Error {
     case boom
+}
+
+final class EnrichmentPromptLeakageTests: XCTestCase {
+    private let forbidden = ["app-dev", "meeting-notes", "personal-journal"]
+
+    func testGuideTextContainsNoExampleTags() {
+        for text in [EnrichmentGuideText.tags, EnrichmentGuideText.folderName] {
+            for word in forbidden {
+                XCTAssertFalse(text.contains(word), "guide leaks example '\(word)'")
+            }
+            XCTAssertFalse(text.localizedCaseInsensitiveContains("example"))
+        }
+    }
+
+    func testFallbackPromptContainsNoExampleTags() {
+        let prompt = TranscriptEnricher.buildPrompt(rawText: "hello world")
+        for word in forbidden {
+            XCTAssertFalse(prompt.contains(word), "prompt leaks example '\(word)'")
+        }
+    }
+}
+
+final class ShortCaptureGateTests: XCTestCase {
+    func testThreshold() {
+        XCTAssertTrue(TranscriptEnricher.isShortCapture("buy milk"))
+        XCTAssertTrue(TranscriptEnricher.isShortCapture("one two three four"))
+        XCTAssertFalse(TranscriptEnricher.isShortCapture("one two three four five"))
+        XCTAssertFalse(TranscriptEnricher.isShortCapture("extraordinarily lengthy words here"))
+    }
 }

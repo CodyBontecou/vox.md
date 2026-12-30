@@ -25,7 +25,7 @@ final class OnDeviceProcessingTests: XCTestCase {
         for outcome in [LLMBackendFailure.unavailable, .unsupportedLanguage, .inputTooLarge, .refusal, .busy, .timedOut] {
             let backend = EnrichmentOutcomeFixture(outcome: outcome)
             do {
-                _ = try await TranscriptEnricher(backend: backend).enrich(rawText: "Source")
+                _ = try await TranscriptEnricher(backend: backend).enrich(rawText: "this is a longer spoken note about the plan")
                 XCTFail("Expected the terminal failure")
             } catch { XCTAssertEqual(error as? LLMBackendFailure, outcome) }
             let attempts = await backend.promptAttempts

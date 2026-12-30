@@ -115,6 +115,9 @@ struct RouteImportSheet: View {
             VStack(alignment: .leading, spacing: 12) {
                 summaryRow(kind: String(localized: "Process"), value: processSummary)
                 summaryRow(kind: String(localized: "Deliver"), value: deliverSummary)
+                if let audio = route.route.audioSummary {
+                    summaryRow(kind: String(localized: "Audio"), value: audio)
+                }
                 if let folderHint = folderHintText {
                     summaryRow(kind: String(localized: "Folder"), value: folderHint)
                 }
@@ -123,6 +126,21 @@ struct RouteImportSheet: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Geist.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .accessibilityIdentifier("route_import_summary")
+
+            if !request.notes.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(request.notes, id: \.self) { note in
+                        Label {
+                            Text(verbatim: note).fixedSize(horizontal: false, vertical: true)
+                        } icon: {
+                            Image(systemName: "info.circle")
+                        }
+                        .font(Geist.body(.callout))
+                        .foregroundStyle(Geist.text)
+                    }
+                }
+                .accessibilityIdentifier("route_import_notes")
+            }
 
             if existing != nil {
                 Text("You already have this Route. Replacing it updates its settings and keeps its folder.")
@@ -223,7 +241,7 @@ struct RouteImportSheet: View {
             folderHintLabel
             VStack(spacing: 10) {
                 Button {
-                    isChoosingFolder = true
+                    chooseFolder()
                 } label: {
                     Text(isWorking ? String(localized: "Saving…") : String(localized: "Choose Folder"))
                 }
@@ -279,13 +297,31 @@ struct RouteImportSheet: View {
                 step = .pickFolder(presetID: result.presetID)
                 // The folder picker opens right away; the hint stays on the
                 // sheet behind it and in the confirmation the person just read.
-                isChoosingFolder = true
+                chooseFolder()
             } else {
                 step = .done(folderName: nil)
             }
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    /// Opens the Files folder picker. DEBUG builds launched with
+    /// `-VoxDebugRouteImportFolder` attach a folder inside the app's own
+    /// Documents instead, so e2e tests need no system picker.
+    private func chooseFolder() {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-VoxDebugRouteImportFolder"),
+           let documents = try? FileManager.default.url(
+               for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+           ) {
+            let folder = documents.appendingPathComponent("Route Import QA", isDirectory: true)
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            Task { await attachFolder(folder) }
+            return
+        }
+        #endif
+        isChoosingFolder = true
     }
 
     private func attachFolder(_ url: URL) async {

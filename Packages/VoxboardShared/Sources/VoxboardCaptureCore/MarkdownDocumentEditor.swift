@@ -157,7 +157,13 @@ public struct MarkdownDocumentEditor: Sendable {
         case .append:
             editedBody = joinBlocks([documentParts.body, captureBlock])
         case .prepend:
-            editedBody = joinBlocks([captureBlock, documentParts.body])
+            // A prepended prose entry sits directly above the previous one (one
+            // newline). A list or task entry keeps the list/paragraph boundary
+            // rules so it never turns following content into a lazy continuation.
+            editedBody = joinBlocks(
+                [captureBlock, documentParts.body],
+                separator: listItemMarker(in: firstLine(of: captureBlock)) == nil ? "\n" : nil
+            )
         case .beneathHeading(let selector, let missingHeadingBehavior, let headingPosition):
             editedBody = try inserting(
                 captureBlock,
@@ -593,14 +599,14 @@ public struct MarkdownDocumentEditor: Sendable {
             : block + separator + trimmedBody
     }
 
-    private func joinBlocks(_ blocks: [String]) -> String {
+    private func joinBlocks(_ blocks: [String], separator: String? = nil) -> String {
         let nonEmpty = blocks
             .map(trimBoundaryNewlines)
             .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         guard let first = nonEmpty.first else { return "" }
         var joined = first
         for (before, after) in zip(nonEmpty, nonEmpty.dropFirst()) {
-            joined += blockSeparator(between: before, and: after) + after
+            joined += (separator ?? blockSeparator(between: before, and: after)) + after
         }
         return joined
     }

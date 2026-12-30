@@ -1,5 +1,7 @@
 # Onboarding Analytics
 
+> **Successor (2026-12-12):** anonymous setup counts, with no install ID and a consent rule matching the website, are specified in [`docs/analytics/app-milestones.md`](analytics/app-milestones.md). They do not use this Worker.
+>
 > **Retired 2026-11-26.** iOS/iPadOS 3.0+, macOS 3.0.4+ and Android send no analytics. The Worker now runs the retirement responder in `worker/onboarding-analytics` (204 for legacy uploads, nothing stored). The D1 database below is kept, not deleted, by owner decision. Everything after this note describes the retired system and is kept for history.
 
 Vox.md has an app-side, privacy-safe onboarding analytics engine modeled after the Health.md pricing analytics client.

@@ -1,7 +1,30 @@
 import XCTest
 @testable import VoxboardShared
+import VoxboardCaptureCore
 
 final class TranscriptCaptureDestinationExporterTests: XCTestCase {
+    func test_adapterFrontmatterOmitsGeneratedFieldsWhenRouteTurnsThemOff() {
+        var flow = CapturePresetStore.makeCustomFlow()
+        flow.staticFrontmatter = ["project": "vox"]
+        let transcript = Transcript(text: "raw", duration: 1, modelUsed: "base", language: "en")
+            .withEnrichment(title: "Planning", tags: ["meeting"], category: "work", cleanedText: "Clean")
+
+        XCTAssertEqual(TranscriptCaptureAdapter.frontmatter(transcript: transcript, flow: flow)["title"], "Planning")
+        flow.writesGeneratedMetadata = false
+        XCTAssertEqual(TranscriptCaptureAdapter.frontmatter(transcript: transcript, flow: flow), ["project": "vox"])
+    }
+
+    func test_presetDecodesWithoutSettingAsUndecidedAndRoundTripsExplicitValue() throws {
+        let json = #"{"id":"a","name":"A"}"#.data(using: .utf8)!
+        var preset = try JSONDecoder().decode(CapturePreset.self, from: json)
+        XCTAssertNil(preset.writesGeneratedMetadataSetting)
+        XCTAssertTrue(preset.writesGeneratedMetadata)
+        preset.writesGeneratedMetadata = false
+        let decoded = try JSONDecoder().decode(CapturePreset.self, from: JSONEncoder().encode(preset))
+        XCTAssertEqual(decoded.writesGeneratedMetadataSetting, false)
+        XCTAssertFalse(decoded.captureProfile.writesGeneratedMetadata)
+    }
+
     func test_adapterEmitsPlainEnrichedBodyWithoutLegacyTranscriptDocumentFormatting() throws {
         var flow = CapturePresetStore.makeCustomFlow()
         flow.staticFrontmatter = ["type": "meeting", "project": "vox"]
@@ -100,7 +123,7 @@ final class TranscriptCaptureDestinationExporterTests: XCTestCase {
             language: "en"
         )
 
-        let receipt = try await TranscriptCaptureDestinationExporter().export(
+        let receipt = try await TranscriptCaptureDestinationExporter(pipeline: CapturePipeline()).export(
             transcript: transcript,
             flow: flow,
             destination: destination,
@@ -151,7 +174,7 @@ final class TranscriptCaptureDestinationExporterTests: XCTestCase {
             to: Transcript(text: "buy milk", duration: 1, modelUsed: "base", language: "en")
         )
 
-        _ = try await TranscriptCaptureDestinationExporter().export(
+        _ = try await TranscriptCaptureDestinationExporter(pipeline: CapturePipeline()).export(
             transcript: formatted,
             flow: flow,
             destination: destination,
@@ -188,7 +211,7 @@ final class TranscriptCaptureDestinationExporterTests: XCTestCase {
         flow.audioSaveMode = .alongsideTranscript
         flow.exportSettings.embedAudioInMarkdown = false
 
-        _ = try await TranscriptCaptureDestinationExporter().export(
+        _ = try await TranscriptCaptureDestinationExporter(pipeline: CapturePipeline()).export(
             transcript: Transcript(text: "Private voice", duration: 1, modelUsed: "base", language: "en"),
             flow: flow,
             destination: destination,
@@ -226,7 +249,7 @@ final class TranscriptCaptureDestinationExporterTests: XCTestCase {
         flow.exportSettings.embedAudioInMarkdown = true
         flow.exportSettings.audioEmbedPlacement = .top
 
-        _ = try await TranscriptCaptureDestinationExporter().export(
+        _ = try await TranscriptCaptureDestinationExporter(pipeline: CapturePipeline()).export(
             transcript: Transcript(text: "Spoken body", duration: 1, modelUsed: "base", language: "en"),
             flow: flow,
             destination: destination,
@@ -591,7 +614,7 @@ final class TranscriptCaptureDestinationExporterTests: XCTestCase {
         )
 
         do {
-            _ = try await TranscriptCaptureDestinationExporter().export(
+            _ = try await TranscriptCaptureDestinationExporter(pipeline: CapturePipeline()).export(
                 transcript: transcript,
                 flow: flow,
                 destination: destination,

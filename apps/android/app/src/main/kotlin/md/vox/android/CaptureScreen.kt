@@ -13,7 +13,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.DocumentsContract
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -190,9 +189,9 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.RESULT_FORMAT_JPEG
-import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.RESULT_FORMAT_PDF
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.SCANNER_MODE_FULL
 import md.vox.android.capturedomain.CaptureRouteOverride
+import md.vox.android.capturedomain.forAudioOnlyDelivery
 import md.vox.android.capturedomain.CaptureURLDeliverySettings
 import md.vox.android.capturedomain.normalizedTranscriptProperty
 import md.vox.android.capturedomain.CaptureHeadingPosition
@@ -293,6 +292,8 @@ import md.vox.android.ui.VoxColors
 import md.vox.android.ui.VoxTheme
 import md.vox.android.platformservices.AudioCaptureClient
 import md.vox.android.platformservices.CurrentLocationResolver
+import md.vox.android.platformservices.KeptAudioFiles
+import md.vox.android.platformservices.KeptAudioRecorder
 import md.vox.android.platformservices.CurrentLocationResult
 import md.vox.android.platformservices.LocalTextRecognition
 import md.vox.android.platformservices.LiveSpeechPhase
@@ -355,6 +356,9 @@ internal fun CaptureScreen(
     routePresets: List<CapturePreset> = emptyList(),
     onSelectPreset: (String) -> Unit = {},
     addDraftAttachment: (String, String?, String?, Boolean) -> Unit,
+    /** Attaches the document scanner's pages; the caller owns the work, which outlives this screen. */
+    importDocumentScan: (List<Uri>) -> Unit = {},
+    consumeScannedText: () -> Unit = {},
     removeDraftAttachment: (String) -> Unit,
     presentNotice: (VoxUiText) -> Unit,
     persistLocationUnavailableBehavior: (CapturePreset, CaptureLocationUnavailableBehavior) -> Unit,
@@ -401,6 +405,10 @@ internal fun CaptureScreen(
     resolveEmbed: suspend (String) -> String? = { null },
     /** Phones: Files button in the header (iOS captureHeaderActions). Null when a rail carries it. */
     openFiles: (() -> Unit)? = null,
+    /** True while another screen (camera, picker, scanner, permission dialog) will report back here. */
+    onAwaitsInput: (Boolean) -> Unit = {},
+    /** True while the text of picked images is being read for the composer. */
+    onReadsImageText: (Boolean) -> Unit = {},
 ) {
     val liveNote = state.liveNote
     var editorValue by rememberSaveable(stateSaver = TextFieldValue.Saver) {
@@ -427,7 +435,7 @@ internal fun CaptureScreen(
     var locationDecision by locationState.decision
     fun locationPreflightPending() = isResolvingPresetLocation ||
         pendingLocationSubmission != null || locationDecision != null
-    val sendingCapture = state.isSending || locationPreflightPending()
+    val sendingCapture = state.isSending || state.isProcessingScan || locationPreflightPending()
     val canChangeCaptureRoute = !sendingCapture && !state.isSavingConfiguration
     var pendingCameraPath by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingJournalCameraPath by rememberSaveable { mutableStateOf<String?>(null) }
@@ -448,7 +456,7 @@ internal fun CaptureScreen(
         mediaType: String? = null,
         includeInMarkdown: Boolean = true,
     ) = addDraftAttachment(contentUri, displayName, mediaType, includeInMarkdown)
-    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+    val filePicker = rememberCaptureInputLauncher(ActivityResultContracts.OpenMultipleDocuments(), onAwaitsInput) { uris ->
         uris.forEach { uri -> attach(uri.toString(), mediaType = context.contentResolver.getType(uri)) }
     }
 
@@ -493,10 +501,10 @@ internal fun CaptureScreen(
         keyboardController?.show()
     }
 
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(32)) { uris ->
+    val photoPicker = rememberCaptureInputLauncher(ActivityResultContracts.PickMultipleVisualMedia(32), onAwaitsInput) { uris ->
         uris.forEach { uri -> attach(uri.toString(), mediaType = context.contentResolver.getType(uri)) }
     }
-    val screenshotPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(32)) { uris ->
+    val screenshotPicker = rememberCaptureInputLauncher(ActivityResultContracts.PickMultipleVisualMedia(32), onAwaitsInput) { uris ->
         val screenshots = uris.filter { isScreenshotUri(context, it) }
         screenshots.forEach { uri -> attach(uri.toString(), mediaType = context.contentResolver.getType(uri)) }
         val rejected = uris.size - screenshots.size
@@ -508,7 +516,7 @@ internal fun CaptureScreen(
             })
         }
     }
-    val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { captured ->
+    val cameraLauncher = rememberCaptureInputLauncher(ActivityResultContracts.TakePicture(), onAwaitsInput) { captured ->
         val file = pendingCameraPath?.let(::File)
         pendingCameraPath = null
         if (captured && file != null) {
@@ -517,35 +525,25 @@ internal fun CaptureScreen(
             file?.delete()
         }
     }
-    val documentScannerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
+    val documentScannerLauncher = rememberCaptureInputLauncher(ActivityResultContracts.StartIntentSenderForResult(), onAwaitsInput) { result ->
+        if (result.resultCode != Activity.RESULT_OK) return@rememberCaptureInputLauncher
         val scan = GmsDocumentScanningResult.fromActivityResultIntent(result.data)
         val pageUris = scan?.pages.orEmpty().map { it.imageUri }
-        val assets = documentScanAssetSpecs(
-            pageUris = pageUris.map(Uri::toString),
-            pdfUri = scan?.pdf?.uri?.toString(),
-        )
-        if (assets.isEmpty()) {
+        if (pageUris.isEmpty()) {
             presentNotice(voxUiText("The scanner did not return any pages or a PDF."))
-            return@rememberLauncherForActivityResult
+            return@rememberCaptureInputLauncher
         }
-        assets.forEach { asset ->
-            attach(asset.sourceUri, asset.displayName, asset.mediaType, asset.includeInMarkdown)
-        }
-        if (pageUris.isNotEmpty()) coroutineScope.launch {
-            val recognized = runCatching { textRecognition.recognize(pageUris) }.getOrDefault("")
-            val ocrAsset = runCatching { createScanOcrAsset(context, recognized) }.getOrNull()
-            if (ocrAsset == null) {
-                presentNotice(voxUiText("The scan sources are attached, but no readable text was found."))
-            } else {
-                attach(ocrAsset.uri.toString(), ocrAsset.displayName, ocrAsset.mediaType, ocrAsset.includeInMarkdown)
-                applyCommand(CaptureComposerCommand.ReplaceSelection(recognized))
-            }
-        }
+        importDocumentScan(pageUris)
     }
-    val ocrPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(20)) { uris ->
-        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+    LaunchedEffect(state.scannedText) {
+        val recognized = state.scannedText ?: return@LaunchedEffect
+        applyCommand(CaptureComposerCommand.ReplaceSelection(recognized))
+        consumeScannedText()
+    }
+    val ocrPicker = rememberCaptureInputLauncher(ActivityResultContracts.PickMultipleVisualMedia(20), onAwaitsInput) { uris ->
+        if (uris.isEmpty()) return@rememberCaptureInputLauncher
         uris.forEach { uri -> attach(uri.toString(), mediaType = context.contentResolver.getType(uri)) }
+        onReadsImageText(true)
         coroutineScope.launch {
             val recognized = runCatching { textRecognition.recognize(uris) }.getOrDefault("")
             if (recognized.isBlank()) {
@@ -553,19 +551,21 @@ internal fun CaptureScreen(
             } else {
                 applyCommand(CaptureComposerCommand.ReplaceSelection(recognized))
             }
+            onReadsImageText(false)
         }
     }
 
     // Journal page from the camera: keep the photo, then read its text into the draft.
-    val journalCameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { captured ->
+    val journalCameraLauncher = rememberCaptureInputLauncher(ActivityResultContracts.TakePicture(), onAwaitsInput) { captured ->
         val file = pendingJournalCameraPath?.let(::File)
         pendingJournalCameraPath = null
         if (!captured || file == null) {
             file?.delete()
-            return@rememberLauncherForActivityResult
+            return@rememberCaptureInputLauncher
         }
         val uri = captureImportUri(context, file)
         attach(uri.toString(), "Journal page.jpg", "image/jpeg")
+        onReadsImageText(true)
         coroutineScope.launch {
             val recognized = runCatching { textRecognition.recognize(listOf(uri)) }.getOrDefault("")
             if (recognized.isBlank()) {
@@ -573,6 +573,7 @@ internal fun CaptureScreen(
             } else {
                 applyCommand(CaptureComposerCommand.ReplaceSelection(recognized))
             }
+            onReadsImageText(false)
         }
     }
 
@@ -595,7 +596,7 @@ internal fun CaptureScreen(
             }
         }
     }
-    val locationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+    val locationPermissionLauncher = rememberCaptureInputLauncher(ActivityResultContracts.RequestMultiplePermissions(), onAwaitsInput) { grants ->
         if (grants.values.any { it }) requestCurrentLocation()
         else presentNotice(voxUiText("Location permission was not granted."))
     }
@@ -734,10 +735,8 @@ internal fun CaptureScreen(
             }
         }
     }
-    val presetLocationPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { grants ->
-        val pending = pendingLocationSubmission ?: return@rememberLauncherForActivityResult
+    val presetLocationPermissionLauncher = rememberCaptureInputLauncher(ActivityResultContracts.RequestMultiplePermissions(), onAwaitsInput) { grants ->
+        val pending = pendingLocationSubmission ?: return@rememberCaptureInputLauncher
         pendingLocationSubmission = null
         if (grants.values.any { it }) {
             resolvePresetLocation(pending)
@@ -755,7 +754,7 @@ internal fun CaptureScreen(
         frozenPreset: CapturePreset? = null,
         live: Boolean = false,
     ) {
-        if (state.isSending || locationPreflightPending()) return
+        if (state.isSending || state.isProcessingScan || locationPreflightPending()) return
         nextSubmissionIsLive = live && originRecordingID == null
         val policy = (frozenPreset ?: state.presetCollection?.activePreset)?.locationPolicy
         if (policy?.isEnabled != true) {
@@ -852,7 +851,7 @@ internal fun CaptureScreen(
         val options = GmsDocumentScannerOptions.Builder()
             .setGalleryImportAllowed(true)
             .setPageLimit(20)
-            .setResultFormats(RESULT_FORMAT_JPEG, RESULT_FORMAT_PDF)
+            .setResultFormats(RESULT_FORMAT_JPEG)
             .setScannerMode(SCANNER_MODE_FULL)
             .build()
         val unavailable = voxUiText("The on-device document scanner is unavailable. You can still attach a PDF from Files.")
@@ -931,8 +930,8 @@ internal fun CaptureScreen(
         if (update.text.isEmpty()) capturedURL = null
     }
     // Generate = save: the first words are written to the preset's file after a short idle.
-    LaunchedEffect(editorValue.text, liveNote.isStarted, liveNote.isWriting, state.isSending) {
-        if (liveNote.isStarted || liveNote.isWriting || state.isSending) return@LaunchedEffect
+    LaunchedEffect(editorValue.text, liveNote.isStarted, liveNote.isWriting, state.isSending, state.isProcessingScan) {
+        if (liveNote.isStarted || liveNote.isWriting || state.isSending || state.isProcessingScan) return@LaunchedEffect
         if (editorValue.text.isBlank()) return@LaunchedEffect
         delay(md.vox.android.ui.CaptureViewModel.LIVE_SAVE_DEBOUNCE_MILLIS)
         submitCapture(editorValue.text, capturedURL, live = true)
@@ -1201,8 +1200,8 @@ internal fun CaptureScreen(
                 presentNotice(voxUiText("The recording is no longer available."))
                 return@launch
             }
-            val preset = frozenRecordingPreset(sessionID)
-                ?: state.presetCollection?.activePreset
+            val preset = (frozenRecordingPreset(sessionID) ?: state.presetCollection?.activePreset)
+                ?.let { if (recordingTranscription?.audioOnly == true) it.forAudioOnlyDelivery() else it }
             val retainsAudio = preset?.audioSaveMode != null && preset.audioSaveMode != CaptureAudioSaveMode.OFF
             val audioUri = if (retainsAudio) exportRecordingAudio(sessionID) else null
             if (retainsAudio && audioUri == null) {
@@ -1216,7 +1215,7 @@ internal fun CaptureScreen(
                 capturedURL,
                 originRecordingID = sessionID,
                 audioContentUri = audioUri,
-                audioDisplayName = "Recording-${sessionID.take(8)}.wav",
+                audioDisplayName = recordingAudioDisplayName(sessionID, audioUri),
                 frozenPreset = preset,
             )
         }
@@ -1350,7 +1349,8 @@ internal fun CaptureScreen(
                 // The route being typed into shows its own quick actions when it has them.
                 captureBar = state.captureBar.forRoute(activePreset?.id),
                 hasContent = composerHasContent,
-                isSending = sendingCapture && !liveNote.isStarted,
+                isSending = (sendingCapture && !liveNote.isStarted) || state.isProcessingScan,
+                isProcessingScan = state.isProcessingScan,
                 onSubmit = onNewNote,
                 newNoteLabel = voxString(if (liveNote.binding?.isAppendTarget == true && onCloseOpenedFile == null) "Done" else "New"),
                 recordIntoNewNote = ::recordIntoNewNote,
@@ -2018,6 +2018,8 @@ internal fun CaptureBottomControls(
     captureBar: CaptureBarConfiguration,
     hasContent: Boolean,
     isSending: Boolean,
+    /** A document scan is being attached; Send and New show progress until it is. */
+    isProcessingScan: Boolean = false,
     onSubmit: () -> Unit,
     toggleKeyboard: () -> Unit,
     addLink: () -> Unit,
@@ -2442,7 +2444,7 @@ internal fun CaptureBottomControls(
             if (wideComposer) Spacer(Modifier.weight(1f))
             if (newNoteLabel != null) {
                 val canStartNew = hasContent && !isSending
-                val newDescription = voxString("New note")
+                val newDescription = voxString(if (isProcessingScan) "Processing" else "New note")
                 Row(
                     modifier = Modifier
                         .height(56.dp)
@@ -2457,7 +2459,11 @@ internal fun CaptureBottomControls(
                 ) {
                     val ink = c.accentText.copy(alpha = if (canStartNew) 1f else 0.45f)
                     // Pencil on lines (iOS square.and.pencil), distinct from Speak's record-new-note icon.
-                    Icon(Icons.Outlined.EditNote, contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
+                    if (isProcessingScan) {
+                        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = ink)
+                    } else {
+                        Icon(Icons.Outlined.EditNote, contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
+                    }
                     Text(newNoteLabel, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = ink, maxLines = 1)
                 }
                 return@Row
@@ -2502,6 +2508,7 @@ internal fun RecordingTranscriptCompletionEffect(
     markRecordingAdded: () -> Unit = {},
 ) {
     val preferredTranscript = transcription?.preferredTranscript.orEmpty()
+    val audioOnly = transcription?.audioOnly == true
     LaunchedEffect(
         transcription?.sessionID,
         transcription?.phase,
@@ -2509,14 +2516,15 @@ internal fun RecordingTranscriptCompletionEffect(
         voiceRecordingResult,
         confirmsVoiceNotesBeforeAdding,
         preferredTranscript,
+        audioOnly,
     ) {
         if (
             transcription?.phase == RecordingTranscriptionPhase.COMPLETED &&
             !transcription.addedToDraft &&
-            !confirmsVoiceNotesBeforeAdding &&
-            preferredTranscript.isNotBlank()
+            (audioOnly || (!confirmsVoiceNotesBeforeAdding && preferredTranscript.isNotBlank()))
         ) {
-            when (voiceRecordingResult) {
+            // An audio-only take has nothing to review or add to a draft: it goes straight to its Route.
+            when (if (audioOnly) VoiceRecordingResult.SEND_IMMEDIATELY else voiceRecordingResult) {
                 VoiceRecordingResult.ADD_TO_DRAFT -> addToDraft(preferredTranscript)
                 VoiceRecordingResult.SEND_IMMEDIATELY -> {
                     // Mark consumed up front so the effect cannot re-fire (and
@@ -3035,9 +3043,10 @@ internal fun shouldStartAutomaticTranscription(
     recording: RecordingStatus,
     transcriptionPhase: RecordingTranscriptionPhase?,
     hasSelectedModel: Boolean,
+    transcribes: Boolean = true,
 ): Boolean = recording.sessionID != null &&
     recording.phase == RecordingPhase.COMPLETED &&
-    hasSelectedModel &&
+    (hasSelectedModel || !transcribes) &&
     transcriptionPhase == null
 
 internal fun remotePhaseForTranscription(
@@ -3117,6 +3126,24 @@ internal fun formatRecordingElapsed(milliseconds: Long): String {
     return "%d:%02d".format(seconds / 60, seconds % 60)
 }
 
+/** The name of the audio [exportRecordingForCapture] returned: .m4a or .flac for a kept file, else .wav. */
+internal fun recordingAudioDisplayName(sessionID: String, exportedUri: String?): String {
+    val extension = exportedUri?.substringAfterLast('.', "")?.takeIf { it == "m4a" || it == "flac" } ?: "wav"
+    return "Recording-${sessionID.take(8)}.$extension"
+}
+
+/** The largest audio a note delivery accepts (the capture repository and the transcript exporter share this limit). */
+internal const val MAX_DELIVERED_AUDIO_BYTES = 100L * 1024 * 1024
+
+/**
+ * The finished High or Lossless file of a recording, else null: use the 16 kHz WAV. Lets the encoder finish
+ * writing the container first. A paused recording is still being kept, so it is left alone.
+ */
+internal fun finishedKeptAudio(context: Context, sessionID: String): File? {
+    if (RecordingStatusRegistry.status.value.let { it.sessionID == sessionID && it.isActive }) return null
+    return if (KeptAudioRecorder.awaitFinalized(sessionID)) KeptAudioFiles.find(context, sessionID) else null
+}
+
 internal suspend fun exportRecordingForCapture(
     context: Context,
     client: AudioCaptureClient,
@@ -3126,7 +3153,14 @@ internal suspend fun exportRecordingForCapture(
         return@withContext null
     }
     runCatching {
-        val file = createCaptureImportFile(context, "$sessionID-recording.wav") { output ->
+        // A High or Lossless recording keeps its 48 kHz file; the 16 kHz WAV is the fallback, also when
+        // the kept file is too large to deliver (Lossless reaches the limit long before the WAV does).
+        val kept = finishedKeptAudio(context, sessionID)?.takeIf { it.length() <= MAX_DELIVERED_AUDIO_BYTES }
+        val file = if (kept != null) {
+            createCaptureImportFile(context, "$sessionID-recording.${kept.extension}") { output ->
+                kept.inputStream().use { it.copyTo(output) }
+            }
+        } else createCaptureImportFile(context, "$sessionID-recording.wav") { output ->
             check(client.exportWav(sessionID, output)) { "recordingExportFailed" }
         }
         captureImportUri(context, file).toString()
@@ -3144,7 +3178,7 @@ internal suspend fun configuredTranscriptAudioSource(
     val contentUri = exportRecordingForCapture(context, client, sessionID) ?: return null
     return ConfiguredTranscriptAudioSource(
         contentUri = contentUri,
-        displayName = "Recording-${sessionID.take(8)}.wav",
+        displayName = recordingAudioDisplayName(sessionID, contentUri),
         saveMode = resolvedPreset.audioSaveMode,
         attachmentsFolder = resolvedPreset.attachmentsFolder,
         audioFilenameTemplate = resolvedPreset.audioFilenameTemplate,

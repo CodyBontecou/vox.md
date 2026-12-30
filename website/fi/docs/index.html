@@ -409,7 +409,7 @@
       <section class="docs-section" id="models">
         <div class="docs-section-label">04 / Mallit ja litterointi</div>
         <h2>Valitse järjestelmätaustajärjestelmä tai valinnainen paikallinen malli</h2>
-        <p>Kaikki litterointi tapahtuu Apple-laitteella. Automaattinen on iOS:n oletus. Valinnaiset Whisper- ja Parakeet-mallitiedostot ladataan vain, kun pyydät niitä, ja ne voi valita, perua latauksen aikana tai poistaa myöhemmin.</p>
+        <p>Kaikki litterointi tapahtuu laitteellasi. Automaattinen on iOS:n oletus. Android-sovellus käyttää aluksi mukana tulevaa Whisper Small -mallia. Valinnaiset Whisper- ja Parakeet-mallitiedostot ladataan vain, kun pyydät niitä, ja ne voi valita, perua latauksen aikana tai poistaa myöhemmin.</p>
 
         <p><a href="/fi/blog/offline-transcription-iphone-markdown/">Valmistele offline-litterointityönkulku</a> paikallisella taustajärjestelmällä ja kirjoitettavalla kohteella.</p>
 
@@ -677,11 +677,11 @@
 
         <h3 id="pricing-limits">Tilaukset ja hinnoittelu</h3>
         <ul>
-          <li>iPhonella, iPadilla ja Macilla tallennus, litterointi, näppäimistösanelu, tuonnit ja tallennus vaativat Vox.md Unlimitedin. Ilman tilausta voit silti katsella, hakea, kopioida ja viedä olemassa olevaa historiaasi.</li>
+          <li>iPhonella ja iPadilla uusi asennus voi tallentaa 3 muistiinpanoa ilmaiseksi (äänellä, kirjoittaen tai jaettuna, sovelluksessa tehtynä) ennen tilauksen valintaa. Näppäimistö, Apple Watch ja Mac-sovellus vaativat Vox.md Unlimitedin alusta alkaen, eikä päättyneellä kokeilulla tai tilauksella saa ilmaisia muistiinpanoja. Ilman tilausta voit silti katsella, hakea, kopioida ja viedä olemassa olevaa historiaasi.</li>
           <li>Valitse viikko- tai vuositilaus, johon kuuluu 7 päivän ilmainen kokeilu kelpaaville tileille, tai kertaluonteinen elinikäinen osto. Tilaukset uusiutuvat automaattisesti, kunnes ne peruutetaan Apple-tilisi asetuksissa. Elinikäisessä ei ole kokeilua eikä uusiutumista.</li>
           <li>Yksilötilaukset kattavat Apple-tilisi. Perhetilaukset käyttävät Apple Perhekäyttöä, ja Yksilön elinikäisen oston omistajat voivat päivittää Perhetilaukseen.</li>
           <li>Lokalisoitu App Store -hinta on ratkaiseva. Yhdysvaltain hinnat ovat 2,99 $ viikossa, 29,99 $ vuodessa tai 49,99 $ elinikäinen Yksilölle, ja 4,99 $ viikossa, 49,99 $ vuodessa tai 99,99 $ elinikäinen Perheelle. Perhepäivitys on 49,99 $. Muut kaupat käyttävät ostovoimapariteettihinnoittelua.</li>
-          <li>Androidilla Google Play -versio sisältää 15 minuuttia paikallista litterointia ja 10 onnistunutta tallennustoimitusta ilmaiseksi, minkä jälkeen tarjolla on viikkotilaus (2,99 $) tai vuositilaus (29,99 $) 7 päivän ilmaisella kokeilulla kelpaaville tileille tai elinikäinen osto (49,99 $). Äänilitteraatti, joka on jo veloitettu litterointiajasta, ei käytä lisäksi tallennustoimitusta, eivätkä epäonnistuneet kirjoitukset ja idempotentit uudelleenyritykset käytä sitä.</li>
+          <li>Androidilla 3 ensimmäistä Vox.md-muistiinpanoasi ovat ilmaisia, ennen kuin tilaus tarvitaan. Sen jälkeen valitse viikkotilaus ($2.99) tai vuositilaus ($29.99) 7 päivän ilmaisella kokeilulla kelpaaville tileille tai elinikäinen osto ($49.99). Jokainen puhuttu, kirjoitettu tai jaettu muistiinpano lasketaan yhdeksi; muistiinpanoon lisättyjä kuvia ja tiedostoja, epäonnistuneita tallennuksia ja uudelleenyrityksiä ei lasketa. Ennen ilmaisia muistiinpanoja tehdyt asennukset säilyttävät 15 minuuttia paikallista litterointia ja 10 onnistunutta Capture-toimitusta.</li>
           <li>Palauta osto palauttaa kelvollisen oston. Käyttäjät, joilla on aiemmat oikeuttavat maksulliset versiot, saavat rajattoman käytön siirtymäetuna.</li>
         </ul>
 
@@ -695,7 +695,7 @@
           <li>Onnistuneen toimituksen jälkeen palautettavista tallennuspyynnöistä tulee sisällöttömiä kuitteja, ja valmiit Watch-jonon kohteet säilyttävät vain karkeat päättyneen toimituksen kentät. Kumpikaan ei säilytä koordinaatteja, nimiä, palveluntarjoajan URL-osoitteita, sijaintimallipohjia tai reittisisältöä.</li>
           <li>Valmis tallennushistoria tallentaa toimituksen metatiedot, ei muistiinpanotekstiä, URL-osoitteita, koordinaatteja, sijaintinimiä tai mallipohjia, kirjanmerkkejä, absoluuttisia polkuja tai liitteiden tiedostonimiä.</li>
           <li>Odottavat ja epäonnistuneet kohteet säilyttävät vain paikalliseen palautukseen tarvittavan, mikä voi sisältää reittiotoksen ja sen jo yksityisyyden mukaan säädetyn sijainnin tai ei-saatavuustuloksen.</li>
-          <li>Tuotannon käyttöönoton analytiikka on oletuksena pois käytöstä. Sovellus ei sisällä kolmannen osapuolen analytiikka-SDK:ta, mainosverkkoa tai sovellusten välistä seurantaa.</li>
+          <li>Sovellukset lähettävät vain nimettömiä käyttöönottomääriä ilman tunnisteita, ja voit poistaa ne käytöstä asetuksissa. Sovellus ei sisällä kolmannen osapuolen analytiikka-SDK:ta, mainosverkkoa tai sovellusten välistä seurantaa.</li>
           <li>Kirjoitusikkuna hakee välimuistissa olevia innoittavia lainauksia ZenQuotesista lähettämättä luonnoksen sisältöä tai tunnisteita.</li>
         </ul>
         <p>Täydelliset tiedot tietojen käsittelystä, säilytyksestä ja kolmannen osapuolen palveluista löydät kohdasta <a href="/fi/privacy">Tietosuojakäytäntö</a>.</p>

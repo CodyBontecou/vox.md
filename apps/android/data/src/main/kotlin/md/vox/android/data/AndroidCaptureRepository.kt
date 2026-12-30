@@ -65,7 +65,9 @@ import md.vox.android.capturedomain.CaptureNoteTargetKind
 import md.vox.android.capturedomain.CaptureRollingPeriod
 import md.vox.android.capturedomain.CapturePlacementKind
 import md.vox.android.capturedomain.CaptureMissingHeadingBehavior
+import md.vox.android.capturedomain.CaptureImageOnlyContent
 import md.vox.android.capturedomain.CaptureProcessingMode
+import md.vox.android.capturedomain.describeCaptureImages
 import md.vox.android.capturedomain.CaptureProcessingScope
 import md.vox.android.capturedomain.CapturePresetLocationPolicy
 import md.vox.android.capturedomain.CaptureLocationPrecision
@@ -639,7 +641,8 @@ class AndroidCaptureRepository(
         } else selectedPreset
         val captureSource = draft.captureSource
         val processingResult = draft.originRecordingID?.let { previouslyProcessedRecording(it, normalizedText, preset) }
-            ?: processCaptureText(normalizedText, preset, draft.originRecordingID != null)
+            ?: normalizedText.takeUnless { it.isBlank() && draft.originRecordingID != null }
+                ?.let { processCaptureText(it, preset, draft.originRecordingID != null) }
         if (processingResult != null && !processingAuditStore.save(
                 requestID = requestID,
                 createdAtEpochMillis = clock(),
@@ -669,7 +672,7 @@ class AndroidCaptureRepository(
                     val desired = CaptureAudioFilename.render(preset.audioFilenameTemplate, requireNotNull(draft.originRecordingID),
                         draft.originRecordingCreatedAtEpochMillis ?: draft.updatedAtEpochMillis, preset.name, attachment.displayName, "wav")!!
                     var target = desired
-                    if (target in occupied) target = desired.substringBeforeLast('.') + "-${attachment.id.take(8)}.wav"
+                    if (target in occupied) target = "${desired.substringBeforeLast('.')}-${attachment.id.take(8)}.${desired.substringAfterLast('.')}"
                     require(target !in occupied) { "audioFilenameCollision" }
                     occupied.add(target)
                     attachment.copy(displayName = target, vaultFileName = target)
@@ -677,13 +680,17 @@ class AndroidCaptureRepository(
             }
         } else draft.attachments
         val deliveryAssets = packagedAssets.zip(deliveryAttachments).map { (asset, attachment) -> asset.copy(fileName = attachment.vaultFileName) }
-        val imageDescriptions = if (preset.generateImageAltText) {
-            draft.attachments.zip(packagedAssets).associate { (attachment, asset) ->
-                attachment.id to if (attachment.isImage) {
-                    runCatching { generateImageAltText(asset.bytes, attachment.mediaType) }.getOrNull()
-                } else null
-            }
-        } else emptyMap()
+        // A photo-only capture on a Route that processes text is described even with Image Alt
+        // Text off, so the note says what it holds. A capture sent to a specific note (a photo
+        // added to the open note, or a note picked in the route picker) stays a raw embed.
+        val imageDescriptions = describeCaptureImages(
+            attachments = draft.attachments,
+            preset = preset,
+            isImageOnly = CaptureImageOnlyContent.isImageOnly(normalizedText, normalizedURL, draft.attachments),
+            targetsNote = draft.routeOverride?.relativeNotePath != null,
+            imageBytes = { index -> packagedAssets[index].bytes },
+            describe = generateImageAltText,
+        )
         val processedText = processingResult?.processedText ?: normalizedText
         val propertyName = if (draft.originRecordingID != null) normalizedTranscriptProperty(preset.transcriptPropertyName) else null
         val requestText = composeCaptureRequestText(
@@ -1535,7 +1542,9 @@ class AndroidCaptureRepository(
         put("revision", preset.revision)
         put("rollingPeriod", preset.rollingPeriod.name)
         put("speakerDiarizationEnabled", preset.speakerDiarizationEnabled)
+        put("transcriptionModelID", preset.transcriptionModelID?.let(::JsonPrimitive) ?: JsonNull)
         put("symbol", preset.symbol)
+        put("transcriptionEnabled", preset.transcriptionEnabled)
         put("watchOutputMode", preset.watchOutputMode.name)
     }
 
@@ -1587,6 +1596,8 @@ class AndroidCaptureRepository(
                     retryProtectionEnabled = preset.booleanOr("retryProtectionEnabled", false),
                     metadataScope = preset.enumOr("metadataScope", CaptureMetadataScope.DOCUMENT),
                     speakerDiarizationEnabled = preset.booleanOr("speakerDiarizationEnabled", false),
+                    transcriptionEnabled = preset.booleanOr("transcriptionEnabled", true),
+                    transcriptionModelID = preset.nullableString("transcriptionModelID"),
                     processingEnabled = preset.booleanOr("processingEnabled", false),
                     processingMode = preset.enumOr("processingMode", CaptureProcessingMode.CLEAN),
                     processingScope = preset.enumOr("processingScope", CaptureProcessingScope.BOTH),

@@ -204,7 +204,9 @@ final class ModelDownloadSupportTests: XCTestCase {
             isDirectory: true
         )
 
+        let currentJoint = try XCTUnwrap(model.engine.parakeetJointArtifactAlternatives.first)
         let expectedArtifacts = try XCTUnwrap(model.engine.parakeetExpectedArtifactSizes)
+            .merging(currentJoint, uniquingKeysWith: { current, _ in current })
         for (relativePath, expectedByteCount) in expectedArtifacts {
             let url = repoDirectory.appendingPathComponent(relativePath)
             if URL(fileURLWithPath: relativePath).pathExtension.lowercased() == "json" {

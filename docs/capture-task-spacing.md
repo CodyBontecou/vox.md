@@ -92,3 +92,16 @@ rebaseline v1 output or already-prepared jobs.
   and Retry Protection on/off. No live model is required.
 - Existing Markdown editor, writer, and pipeline tests continue to cover the
   surrounding behavior. These are shared-code tests, not device UI/AI validation.
+
+## Prepend spacing (#506)
+
+A prepended prose entry sits directly above the previous content, joined with a
+single newline regardless of processing mode (As typed, Clean Prose, ...). A
+prepended list or task entry keeps the list/paragraph boundary rules above, so it
+does not absorb following content. Append and beneath-heading placements are
+unchanged.
+
+The shared Rust core (`vox-core` `join_markdown_blocks`, used by Android) applies the
+same rule, and `Packages/contracts/parity/prepend-placement-v1.json` is a byte corpus
+checked by both `MarkdownPrependParityTests` (Swift) and
+`prepend_matches_shared_parity_corpus` (Rust), as ADR-0002 requires.

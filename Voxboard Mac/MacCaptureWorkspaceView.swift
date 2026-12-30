@@ -176,6 +176,7 @@ struct MacCaptureWorkspaceView: View {
             if !hasSavedFirstNote {
                 firstNoteReceipt = receipt
                 hasSavedFirstNote = true
+                AppMilestoneRecorder.shared.recordAndFlush(.firstCapture)
             }
             usageTracker.reload()
             lastRevealedReceiptURL = receipt.noteURL

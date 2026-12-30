@@ -18,7 +18,6 @@ struct CaptureThumbRail: View {
     static let width: CGFloat = 52
     static let tileSize: CGFloat = 36
     static let tileHitHeight: CGFloat = 46
-    static let selectedNameHeight: CGFloat = 14
 
     let profiles: [CapturePresetProfile]
     let selectedID: String?
@@ -40,9 +39,39 @@ struct CaptureThumbRail: View {
 
     #if DEBUG
     @State private var layoutProblems: [String]?
+    @State private var speakProblems: [String]?
     #endif
 
+    /// The corner control is pinned under the scrolling routes, so the
+    /// scroll area itself only clears Speak when nothing is pinned.
+    private var scrollBottomInset: CGFloat { cornerControl == nil ? bottomInset : 0 }
+
     var body: some View {
+        VStack(spacing: Geist.Spacing.two) {
+            routesScroll
+            if let cornerControl {
+                // Outside the scroll view: with many routes, Hide keyboard
+                // must never scroll out of view.
+                cornerControl
+                    .fixedSize(horizontal: false, vertical: true)
+                    .captureThumbRailFrame(.control, "corner control")
+                    .padding(.bottom, bottomInset)
+            }
+        }
+        .overlay(alignment: .bottom) {
+            // The strip Speak covers: the selected route must rest above it,
+            // with or without a pinned corner control.
+            Color.clear
+                .frame(height: bottomInset)
+                .allowsHitTesting(false)
+                .captureThumbRailFrame(.speakClearance, "Speak")
+        }
+        .frame(width: Self.width)
+        .modifier(layoutProbe)
+        .routeTileGlyphProbe("capture_thumb_rail_glyphs", entries: profiles.routeTileGlyphEntries)
+    }
+
+    private var routesScroll: some View {
         ScrollViewReader { scroller in
             ScrollView(.vertical) {
                 VStack(spacing: Geist.Spacing.two) {
@@ -55,49 +84,49 @@ struct CaptureThumbRail: View {
                             .frame(width: 28, height: 1)
                             .accessibilityHidden(true)
                             .captureThumbRailFrame(.divider, "divider")
-                        routeStack(showsName: showsRouteName)
+                        routeStack
                             .routeRailAccessibility(name: selectedName, enabled: routesEnabled)
-                    }
-                    if let cornerControl {
-                        cornerControl
-                            .fixedSize(horizontal: false, vertical: true)
-                            .captureThumbRailFrame(.control, "corner control")
                     }
                 }
                 .frame(maxWidth: .infinity)
                 // A short column rests at the bottom, just above Speak.
-                .frame(minHeight: max(0, viewportHeight - topInset - bottomInset), alignment: .bottom)
+                .frame(minHeight: max(0, viewportHeight - topInset - scrollBottomInset), alignment: .bottom)
             }
             .contentMargins(.top, topInset, for: .scrollContent)
-            .contentMargins(.bottom, bottomInset, for: .scrollContent)
+            .contentMargins(.bottom, scrollBottomInset, for: .scrollContent)
             .defaultScrollAnchor(.bottom)
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.never)
             .scrollBounceBehavior(.basedOnSize)
-            .scrollClipDisabled()
+            // Pinned under a corner control, routes must not draw over it.
+            .scrollClipDisabled(cornerControl == nil)
             .captureThumbRailFrame(.routesViewport, "routes")
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
             .onAppear { scroller.scrollTo(selectedID) }
+            // Speak's top is measured after the first layout and moves with
+            // the keyboard and dock, so the first scroll can land the selected
+            // route under Speak. Bring it clear again once the insets settle.
+            .onChange(of: bottomInset) { _, _ in scroller.scrollTo(selectedID) }
+            .onChange(of: topInset) { _, _ in scroller.scrollTo(selectedID) }
+            .onChange(of: viewportHeight) { _, _ in scroller.scrollTo(selectedID) }
             .onChange(of: selectedID) { _, id in
                 withAnimation(.snappy) { scroller.scrollTo(id) }
             }
         }
-        .frame(width: Self.width)
-        .modifier(layoutProbe)
     }
 
     #if DEBUG
     private var layoutProbe: CaptureThumbRailLayoutProbe {
-        CaptureThumbRailLayoutProbe(problems: $layoutProblems)
+        CaptureThumbRailLayoutProbe(problems: $layoutProblems, speakProblems: $speakProblems)
     }
     #else
     private var layoutProbe: EmptyModifier { EmptyModifier() }
     #endif
 
-    private func routeStack(showsName: Bool) -> some View {
+    private var routeStack: some View {
         VStack(spacing: 0) {
             ForEach(Array(profiles.enumerated()).reversed(), id: \.element.id) { index, profile in
-                tile(profile, index: index, showsName: showsName)
+                tile(profile, index: index)
                     .id(profile.id)
                     .accessibilitySortPriority(Double(profiles.count - index))
             }
@@ -108,7 +137,7 @@ struct CaptureThumbRail: View {
         profiles.first { $0.id == selectedID }?.accessibilityName ?? ""
     }
 
-    private func tile(_ profile: CapturePresetProfile, index: Int, showsName: Bool) -> some View {
+    private func tile(_ profile: CapturePresetProfile, index: Int) -> some View {
         let isOn = profile.id == selectedID
         return Button {
             guard routesEnabled, !isOn else { return }
@@ -124,22 +153,10 @@ struct CaptureThumbRail: View {
                 .padding(3)
                 .background(Geist.bg, in: Circle())
                 .overlay(Circle().stroke(isOn ? Geist.text : Geist.border, lineWidth: isOn ? 2 : 1))
-                if isOn, showsName {
-                    Text(verbatim: profile.accessibilityName)
-                        .font(Geist.label(.caption2).weight(.semibold))
-                        .foregroundStyle(Geist.text)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .truncationMode(.tail)
-                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                        // Within the rail: it sits against the screen edge.
-                        .frame(width: Self.width, height: Self.selectedNameHeight)
-                        .accessibilityHidden(true)
-                }
             }
-            .frame(width: Self.width, height: Self.tileHitHeight + (isOn && showsName ? Self.selectedNameHeight : 0))
+            .frame(width: Self.width, height: Self.tileHitHeight)
             .contentShape(Rectangle())
-            .captureThumbRailFrame(.tile, profile.accessibilityName)
+            .captureThumbRailFrame(isOn ? .selectedTile : .tile, profile.accessibilityName)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: profile.accessibilityName))
@@ -213,6 +230,10 @@ struct CaptureThumbRailFrame: Equatable {
         case caption
         case divider
         case tile
+        /// The selected route's tile (with its name): it rests above Speak.
+        case selectedTile
+        /// The strip at the viewport's foot that Speak covers.
+        case speakClearance
         /// The routes' visible area; a tile is drawn only inside it.
         case routesViewport
     }
@@ -231,6 +252,23 @@ struct CaptureThumbRailFrame: Equatable {
 enum CaptureThumbRailLayoutCheck {
     static let coordinateSpace = "captureThumbRail"
 
+    /// The selected route (tile and name) must not rest in the strip Speak
+    /// covers. Other routes may pass under Speak while the rail scrolls, so
+    /// this is separate from `problems(in:)`.
+    static func selectedRouteUnderSpeak(in frames: [CaptureThumbRailFrame]) -> [String] {
+        let tolerance: CGFloat = 0.5
+        guard let speak = frames.first(where: { $0.kind == .speakClearance })?.rect,
+              speak.height > tolerance else { return [] }
+        // Only what the routes' window still draws counts: a tile scrolled out
+        // of it (clipped above Hide keyboard) is not under Speak.
+        let viewport = frames.first { $0.kind == .routesViewport }?.rect
+        return frames.filter { $0.kind == .selectedTile }.compactMap { frame in
+            let drawn = viewport.map { frame.rect.intersection($0) } ?? frame.rect
+            let under = drawn.intersection(speak)
+            return !under.isNull && under.height > tolerance ? "\(frame.name) tile is under Speak" : nil
+        }
+    }
+
     static func problems(in frames: [CaptureThumbRailFrame]) -> [String] {
         let tolerance: CGFloat = 0.5
         let viewport = frames.first { $0.kind == .routesViewport }?.rect
@@ -238,9 +276,9 @@ enum CaptureThumbRailLayoutCheck {
         var problems: [String] = []
         for frame in frames {
             switch frame.kind {
-            case .routesViewport:
+            case .routesViewport, .speakClearance:
                 continue
-            case .tile:
+            case .tile, .selectedTile:
                 let visible = viewport.map { frame.rect.intersection($0) } ?? frame.rect
                 // Scrolled fully out of the window: not drawn.
                 guard !visible.isNull, visible.height > tolerance else { continue }
@@ -253,7 +291,7 @@ enum CaptureThumbRailLayoutCheck {
             }
         }
         // Routes squeezed to nothing: the rail lost its route switcher.
-        if frames.contains(where: { $0.kind == .tile }), !drawn.contains(where: { $0.kind == .tile }) {
+        if frames.contains(where: { $0.kind == .tile || $0.kind == .selectedTile }), !drawn.contains(where: { $0.kind == .tile }) {
             problems.append("no route tile shows")
         }
         for first in drawn.indices {
@@ -305,12 +343,14 @@ extension View {
 /// the problems found, e.g. "Journal tile is cut off".
 private struct CaptureThumbRailLayoutProbe: ViewModifier {
     @Binding var problems: [String]?
+    @Binding var speakProblems: [String]?
 
     func body(content: Content) -> some View {
         content
             .coordinateSpace(.named(CaptureThumbRailLayoutCheck.coordinateSpace))
             .onPreferenceChange(CaptureThumbRailFramesKey.self) { frames in
                 problems = CaptureThumbRailLayoutCheck.problems(in: frames)
+                speakProblems = CaptureThumbRailLayoutCheck.selectedRouteUnderSpeak(in: frames)
             }
             .overlay(alignment: .top) {
                 Color.clear
@@ -319,6 +359,14 @@ private struct CaptureThumbRailLayoutProbe: ViewModifier {
                     .accessibilityLabel(Text(verbatim: "Rail layout check"))
                     .accessibilityValue(Text(verbatim: problems.map { $0.isEmpty ? "none" : $0.joined(separator: "; ") } ?? "pending"))
                     .accessibilityIdentifier("capture_thumb_rail_layout_check")
+            }
+            .overlay(alignment: .bottom) {
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(verbatim: "Rail Speak check"))
+                    .accessibilityValue(Text(verbatim: speakProblems.map { $0.isEmpty ? "clear" : $0.joined(separator: "; ") } ?? "pending"))
+                    .accessibilityIdentifier("capture_thumb_rail_speak_check")
             }
     }
 }

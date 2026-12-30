@@ -29,6 +29,8 @@ final class StoreManager {
     private(set) var isEntitlementStateReady = false
     /// Verified, unexpired products from the last entitlement sync (Settings' plan row).
     private(set) var currentEntitlementProducts: [VoxboardPurchaseProduct] = []
+    /// False when the subscriber turned auto-renew off (it ends, not renews). Nil if unknown.
+    private(set) var subscriptionWillAutoRenew: Bool?
     var purchasingProductID: String?
     var isRestoring = false
     var errorMessage: String?
@@ -40,7 +42,76 @@ final class StoreManager {
     /// the original paid app. The root view thanks them, then clears it.
     var showsEarlySupporterUnlock = false
 
+    /// A subscription on this Apple Account that will still renew (#519).
+    private(set) var renewingSubscription: RenewingSubscription?
+    /// True while a Lifetime or grandfathered owner holds a current permanent purchase.
+    private(set) var ownsLifetime = false
+    /// Set after a Lifetime purchase or Restore with a subscription still
+    /// renewing: the view opens Apple's cancel flow, then clears it.
+    var requestsSubscriptionCancelFlow = false
+    /// Sticky for the session: the cancel flow was requested. DEBUG e2e markers read it.
+    private(set) var cancelFlowWasRequested = false
+    #if DEBUG
+    /// The DEBUG e2e fixture replaces the App Store, so there is no account for Apple's sheet.
+    var usesDebugFixture: Bool { Self.debugFixture != nil }
+    #endif
+    /// The one-time launch notice for a Lifetime owner with a renewing subscription.
+    var showsLifetimeCancelNotice = false
+    @ObservationIgnored var lifetimeCancelNoticeStore = LifetimeCancelNoticeStore()
+
+    /// The person is about to buy Lifetime with a renewing subscription.
+    func warnsAboutSubscription(buying product: VoxboardPurchaseProduct) -> Bool {
+        LifetimeSubscriptionCancellation.warnsBeforePurchase(buying: product, renewing: renewingSubscription)
+    }
+
+    /// Opens the cancel flow when Lifetime is owned and a subscription still renews.
+    private func offerCancelFlowIfNeeded() {
+        if LifetimeSubscriptionCancellation.offersCancelFlow(ownsLifetime: ownsLifetime, renewing: renewingSubscription) {
+            requestsSubscriptionCancelFlow = true
+            cancelFlowWasRequested = true
+        }
+    }
+
+    /// Shows the notice once per renewal; dismissing it records the renewal date.
+    func evaluateLifetimeCancelNotice() {
+        showsLifetimeCancelNotice = lifetimeCancelNoticeStore.shouldShow(
+            ownsLifetime: ownsLifetime, renewing: renewingSubscription
+        )
+    }
+
+    func dismissLifetimeCancelNotice() {
+        lifetimeCancelNoticeStore.dismiss(renewing: renewingSubscription)
+        showsLifetimeCancelNotice = false
+    }
+
     var isPurchasing: Bool { purchasingProductID != nil }
+
+    /// A price is loaded for this product (a StoreKit product, or the DEBUG fixture's).
+    func hasProduct(_ purchaseProduct: VoxboardPurchaseProduct) -> Bool {
+        #if DEBUG
+        if Self.debugFixture != nil { return Self.debugPrices[purchaseProduct] != nil }
+        #endif
+        return product(for: purchaseProduct) != nil
+    }
+
+    /// The price as a number, for the paywall's savings badge.
+    func price(for purchaseProduct: VoxboardPurchaseProduct) -> Decimal? {
+        #if DEBUG
+        if Self.debugFixture != nil { return Self.debugPrices[purchaseProduct] }
+        #endif
+        return product(for: purchaseProduct)?.price
+    }
+
+    /// A yearly price spread over 52 weeks, in the storefront's currency format.
+    func perWeekDisplayPrice(for purchaseProduct: VoxboardPurchaseProduct) -> String? {
+        #if DEBUG
+        if Self.debugFixture != nil {
+            return Self.debugPrices[purchaseProduct].map { ($0 / 52).formatted(.currency(code: "USD")) }
+        }
+        #endif
+        guard let storeProduct = product(for: purchaseProduct) else { return nil }
+        return (storeProduct.price / 52).formatted(storeProduct.priceFormatStyle)
+    }
     var product: Product? { product(for: .individual) }
     var familyProduct: Product? { product(for: .family) }
     var familyUpgradeProduct: Product? { product(for: .familyUpgrade) }
@@ -66,9 +137,17 @@ final class StoreManager {
     }
 
     func prepareForPurchases() async {
+        #if DEBUG
+        if Self.debugFixture != nil {
+            applyDebugFixture()
+            evaluateLifetimeCancelNotice()
+            return
+        }
+        #endif
         await refreshBetaBuildAccess()
         await verifyAppTransactionIfNeeded()
         await syncCurrentEntitlements()
+        evaluateLifetimeCancelNotice()
         await loadProducts()
     }
 
@@ -84,6 +163,24 @@ final class StoreManager {
     private static let legacyClassificationFlagKey = "v3_verifiedLegacyPaidAccessMigrationDone"
 
     #if DEBUG
+    /// DEBUG-only stand-in for the App Store, for e2e tests (a simulator has no
+    /// StoreKit account outside Xcode). `-VoxDebugEntitlement individual.yearly`
+    /// (any product id after `bontecou.Voxboard.`) gives that entitlement,
+    /// `-VoxDebugAutoRenew NO` turns its auto-renew off, and the Lifetime
+    /// switch buys into the same stand-in. Never reaches StoreKit.
+    struct DebugEntitlementSeed {
+        var products: [VoxboardPurchaseProduct]
+        var willAutoRenew: Bool
+    }
+
+    @ObservationIgnored private var debugEntitlementSeed: DebugEntitlementSeed? = {
+        let defaults = UserDefaults.standard
+        guard let id = defaults.string(forKey: "VoxDebugEntitlement"),
+              let product = VoxboardPurchaseProduct(rawValue: "bontecou.Voxboard." + id) else { return nil }
+        let renews = defaults.object(forKey: "VoxDebugAutoRenew") == nil || defaults.bool(forKey: "VoxDebugAutoRenew")
+        return DebugEntitlementSeed(products: [product], willAutoRenew: renews)
+    }()
+
     /// DEBUG-only stand-in for `AppTransaction.originalAppVersion`, e.g.
     /// `-VoxDebugOriginalAppVersion 4` (paid build) or `5` (freemium).
     /// Sandbox and TestFlight always report `1.0`, so this is the only way to
@@ -232,7 +329,13 @@ final class StoreManager {
     }
 
     func displayPrice(for purchaseProduct: VoxboardPurchaseProduct) -> String? {
-        product(for: purchaseProduct)?.displayPrice
+        #if DEBUG
+        if Self.debugFixture != nil {
+            return Self.debugPrices[purchaseProduct].map { $0.formatted(.currency(code: "USD")) }
+        }
+        if debugEntitlementSeed != nil, !purchaseProduct.isSubscription { return "$49.99" }
+        #endif
+        return product(for: purchaseProduct)?.displayPrice
     }
 
     var displayPrice: String? { displayPrice(for: .individual) }
@@ -246,8 +349,27 @@ final class StoreManager {
         context: PaywallContext = .limit
     ) async {
         guard !isPurchasing, !isRestoring else { return }
+        #if DEBUG
+        if debugEntitlementSeed != nil {
+            // Same eligibility rule as a real purchase, without the App Store.
+            guard purchaseProduct == VoxboardPurchaseProduct.lifetimeSwitchOffer(for: currentEntitlementProducts) else {
+                errorMessage = String(localized: "This purchase is not available for your current access level.")
+                return
+            }
+            usageTracker.applyVerifiedPurchase(purchaseProduct)
+            debugEntitlementSeed = DebugEntitlementSeed(products: [purchaseProduct], willAutoRenew: true)
+            await syncCurrentEntitlements()
+            return
+        }
+        #endif
         purchasingProductID = purchaseProduct.rawValue
         defer { purchasingProductID = nil }
+        #if DEBUG
+        if Self.debugFixture != nil {
+            debugPurchase(purchaseProduct)
+            return
+        }
+        #endif
         // A new purchase replaces the last restore result, so its own errors show.
         restoreOutcome = nil
         // Persisted access can be stale after reinstall, refund, or a Family
@@ -260,7 +382,8 @@ final class StoreManager {
             return
         }
 
-        guard usageTracker.purchaseOptions.contains(purchaseProduct) else {
+        let isLifetimeSwitch = purchaseProduct == VoxboardPurchaseProduct.lifetimeSwitchOffer(for: currentEntitlementProducts)
+        guard isLifetimeSwitch || usageTracker.purchaseOptions.contains(purchaseProduct) else {
             errorMessage = purchaseProduct == .familyUpgrade
                 ? String(localized: "The Family upgrade is available to existing Unlimited owners.")
                 : String(localized: "This purchase is not available for your current access level.")
@@ -288,11 +411,14 @@ final class StoreManager {
                         throw StoreError.failedVerification
                     }
                     usageTracker.applyVerifiedPurchase(verifiedProduct)
+                    AppMilestoneRecorder.shared.record(.purchaseDone, AppMilestoneLabels.plan(verifiedProduct))
                     if transaction.offer?.paymentMode == .freeTrial, let trialEnd = transaction.expirationDate {
+                        AppMilestoneRecorder.shared.record(.trialStart)
                         Task { await TrialReminder.schedule(trialEndsAt: trialEnd) }
                     }
                     await transaction.finish()
                     await syncCurrentEntitlements(including: [verifiedProduct])
+                    offerCancelFlowIfNeeded()
                 } catch {
                     errorMessage = String(localized: "Purchase verification failed")
                 }
@@ -321,18 +447,28 @@ final class StoreManager {
         errorMessage = nil
         restoreOutcome = nil
         defer { isRestoring = false }
+        #if DEBUG
+        if Self.debugFixture != nil {
+            applyDebugFixture()
+            offerCancelFlowIfNeeded()
+            restoreOutcome = .restored
+            return
+        }
+        #endif
 
         do {
             try await AppStore.sync()
             await refreshBetaBuildAccess()
             await verifyAppTransactionIfNeeded(isRestore: true)
             let restoredProducts = await syncCurrentEntitlements()
+            offerCancelFlowIfNeeded()
             let outcome = PurchaseRestoreOutcome.resolve(
                 foundEntitlements: !restoredProducts.isEmpty,
                 hasEntitledAccess: usageTracker.hasEntitledUnlimitedAccess,
                 isLegacyAccessClassificationPending: usageTracker.isLegacyAccessClassificationPending,
                 hasBetaBuildAccess: usageTracker.hasBetaBuildAccess
             )
+            if outcome == .restored { AppMilestoneRecorder.shared.record(.purchaseDone, "restored") }
             switch outcome {
             case .restored, .betaBuild, .failed:
                 errorMessage = nil
@@ -359,9 +495,23 @@ final class StoreManager {
     func syncCurrentEntitlements(
         including additionalProducts: [VoxboardPurchaseProduct] = []
     ) async -> [VoxboardPurchaseProduct] {
+        #if DEBUG
+        if Self.debugFixture != nil { return applyDebugFixture() }
+        if let seed = debugEntitlementSeed {
+            let expiry = seed.products.contains(where: \.isSubscription)
+                ? Date().addingTimeInterval(30 * 86_400) : nil
+            currentEntitlementProducts = seed.products
+            subscriptionWillAutoRenew = seed.products.contains(where: \.isSubscription) ? seed.willAutoRenew : nil
+            usageTracker.reconcileStoreEntitlements(seed.products, expirationDate: expiry)
+            isEntitlementStateReady = true
+            return seed.products
+        }
+        #endif
         var currentProducts = additionalProducts.filter { !$0.isSubscription }
         var expirationDates: [Date] = []
         var observations: [PurchaseEntitlementObservation] = []
+        var renewing: RenewingSubscription?
+        var willAutoRenew: Bool?
 
         for await result in Transaction.currentEntitlements {
             switch result {
@@ -380,8 +530,20 @@ final class StoreManager {
                       transaction.expirationDate.map({ $0 > Date() }) ?? true,
                       let product else { continue }
                 if let expiration = transaction.expirationDate { expirationDates.append(expiration) }
+                if product.isSubscription {
+                    var renews = transaction.expirationDate != nil
+                    if let status = try? await self.product(for: product)?.subscription?.status.first,
+                       case .verified(let info) = status.renewalInfo {
+                        renews = info.willAutoRenew
+                    }
+                    willAutoRenew = (willAutoRenew ?? false) || renews
+                }
                 if !currentProducts.contains(product) {
                     currentProducts.append(product)
+                }
+                if let candidate = await LifetimeSubscriptionCancellation.renewingSubscription(for: transaction),
+                   (candidate.renewalDate ?? .distantPast) >= (renewing?.renewalDate ?? .distantPast) {
+                    renewing = candidate
                 }
                 await transaction.finish()
             case .unverified(let transaction, let error):
@@ -399,7 +561,10 @@ final class StoreManager {
         }
 
         lastEntitlementObservations = observations
+        renewingSubscription = renewing
+        ownsLifetime = currentProducts.contains { !$0.isSubscription } || usageTracker.hasGrandfatheredAccess
         currentEntitlementProducts = currentProducts
+        subscriptionWillAutoRenew = willAutoRenew
         usageTracker.reconcileStoreEntitlements(currentProducts, expirationDate: expirationDates.max())
         if !usageTracker.hasUnlocked, !usageTracker.hasHadUnlimitedAccess,
            await Self.hasEndedSubscription() {
@@ -482,6 +647,68 @@ final class StoreManager {
             }
         }
     }
+
+    #if DEBUG
+    // MARK: - Debug store fixture
+
+    /// DEBUG-only stand-in for the App Store, for e2e tests: a simulator app launched outside
+    /// Xcode has no StoreKit catalog or account. `-VoxDebugStoreFixture subscriber` owns Yearly
+    /// (renewing); `lifetimeRenewing` owns Yearly (renewing) and Lifetime. Purchases made on the
+    /// paywall are recorded in memory only. `-VoxDebugResetLifetimeCancelNotice` forgets that the
+    /// launch notice was dismissed.
+    enum DebugFixture: String {
+        case subscriber
+        case lifetimeRenewing
+    }
+
+    static let debugFixture: DebugFixture? = {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-VoxDebugStoreFixture"),
+              arguments.indices.contains(index + 1) else { return nil }
+        return DebugFixture(rawValue: arguments[index + 1])
+    }()
+
+    static let debugPrices: [VoxboardPurchaseProduct: Decimal] = [
+        .individualWeekly: 2.99, .individualYearly: 29.99, .individual: 49.99,
+    ]
+
+    /// Fixed and far in the future, so the dismissed notice is not "renewed again" on relaunch.
+    private static let debugRenewalDate = Date(timeIntervalSince1970: 4_070_908_800)
+    @ObservationIgnored private var debugOwnedProducts: Set<VoxboardPurchaseProduct>?
+
+    @discardableResult
+    private func applyDebugFixture() -> [VoxboardPurchaseProduct] {
+        if debugOwnedProducts == nil {
+            if ProcessInfo.processInfo.arguments.contains("-VoxDebugResetLifetimeCancelNotice") {
+                lifetimeCancelNoticeStore.reset()
+            }
+            debugOwnedProducts = Self.debugFixture == .lifetimeRenewing ? [.individualYearly, .individual] : [.individualYearly]
+        }
+        let owned = debugOwnedProducts ?? []
+        let products = VoxboardPurchaseProduct.allCases.filter { owned.contains($0) }
+        renewingSubscription = owned.contains(.individualYearly)
+            ? RenewingSubscription(productID: VoxboardPurchaseProduct.individualYearly.rawValue, renewalDate: Self.debugRenewalDate)
+            : nil
+        ownsLifetime = owned.contains(.individual)
+        currentEntitlementProducts = products
+        usageTracker.reconcileStoreEntitlements(products, expirationDate: Self.debugRenewalDate)
+        hasVerifiedAppTransaction = true
+        isEntitlementStateReady = true
+        return products
+    }
+
+    private func debugPurchase(_ purchaseProduct: VoxboardPurchaseProduct) {
+        applyDebugFixture()
+        guard usageTracker.purchaseOptions.contains(purchaseProduct) else {
+            errorMessage = String(localized: "This purchase is not available for your current access level.")
+            return
+        }
+        errorMessage = nil
+        debugOwnedProducts?.insert(purchaseProduct)
+        applyDebugFixture()
+        offerCancelFlowIfNeeded()
+    }
+    #endif
 
     // MARK: - Verification
 

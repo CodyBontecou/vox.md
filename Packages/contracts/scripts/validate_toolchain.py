@@ -87,8 +87,8 @@ def main(argv=None):
     if manifest["rust"] != expected_rust:
         fail("Rust pins differ")
     if manifest["uniffi"] != {
-        "bindgenVersion": "0.32.0", "cliVersion": "0.32.0",
-        "libraryVersion": "0.32.0",
+        "bindgenVersion": "0.33.0", "cliVersion": "0.33.0",
+        "libraryVersion": "0.33.0",
     }:
         fail("UniFFI pins differ")
     targets = [
@@ -150,7 +150,7 @@ def main(argv=None):
             "mlkitTextRecognition": "16.0.1",
             "navigationCompose": "2.9.8", "room": "2.8.4",
             "serialization": "1.11.0", "sherpaOnnx": "1.13.4", "vosk": "0.3.75",
-            "wearCompose": "1.6.2", "wearOngoing": "1.1.0", "wearProtoLayout": "1.4.2",
+            "wearCompose": "1.6.2", "wearOngoing": "1.1.1", "wearProtoLayout": "1.4.2",
             "wearTiles": "1.6.2", "wearWatchface": "1.3.0",
             "wearable": "20.0.1", "workManager": "2.11.2",
         },
@@ -263,12 +263,12 @@ def main(argv=None):
             fail(f"rust-toolchain drift: {needle}")
     for needle in [
         'resolver = "3"', 'edition = "2024"', 'rust-version = "1.87.0"',
-        'version = "=0.32.0"',
+        'version = "=0.33.0"',
     ]:
         if needle not in cargo:
             fail(f"Cargo drift: {needle}")
-    if 'name = "uniffi_bindgen"\nversion = "0.32.0"' not in lock:
-        fail("UniFFI bindgen 0.32.0 absent from lock")
+    if 'name = "uniffi_bindgen"\nversion = "0.33.0"' not in lock:
+        fail("UniFFI bindgen 0.33.0 absent from lock")
 
     android = expected_android["configurationPaths"]
     wrapper = (root / android["wrapperProperties"]).read_text()
@@ -297,7 +297,7 @@ def main(argv=None):
         "lifecycle": "2.11.0",
         "navigation": "2.9.8", "room": "2.8.4", "datastore": "1.2.1",
         "work": "2.11.2", "concurrent": "1.3.0", "wear-compose": "1.6.2",
-        "wearable": "20.0.1", "wear-ongoing": "1.1.0", "wear-tiles": "1.6.2", "wear-protolayout": "1.4.2",
+        "wearable": "20.0.1", "wear-ongoing": "1.1.1", "wear-tiles": "1.6.2", "wear-protolayout": "1.4.2",
         "wear-watchface": "1.3.0", "hilt": "2.60.1", "androidx-hilt": "1.4.0",
         "coroutines": "1.11.0", "serialization": "1.11.0", "jna": "5.17.0",
         "mlkit-text-recognition": "16.0.1", "mlkit-document-scanner": "16.0.0",
@@ -802,7 +802,7 @@ def main(argv=None):
             fail(f"Android visual evidence release gate drift: {needle}")
     print(
         "Toolchain validation passed: "
-        "UniFFI 0.32.0 bindings, "
+        "UniFFI 0.33.0 bindings, "
         "Gradle 9.3.1/AGP 9.1.1/Kotlin 2.4.10/API 37 application pins, "
         "4 Android API-28 native and 3 iOS-17.6 targets."
     )

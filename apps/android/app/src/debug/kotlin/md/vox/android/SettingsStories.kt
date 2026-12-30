@@ -9,7 +9,6 @@ import md.vox.android.capturedomain.CaptureBarAction
 import md.vox.android.capturedomain.CaptureBarConfiguration
 import md.vox.android.capturedomain.CaptureRailSide
 import md.vox.android.capturedomain.VoiceRecordingResult
-import md.vox.android.platformservices.TranscriptionUsageState
 
 /**
  * Signal redesign stories for the settings area. Story ids use the
@@ -24,6 +23,9 @@ internal fun SettingsStories(story: String): Boolean {
         "settings-free" -> SettingsStateStory(BillingUiState(BillingConnectionPhase.READY, VoxEntitlement.FREE, "$9.99", true))
         "settings-unlimited" -> SettingsStateStory(BillingUiState(BillingConnectionPhase.READY, VoxEntitlement.UNLIMITED, "$9.99", true))
         "settings-price-loading" -> SettingsStateStory(BillingUiState(BillingConnectionPhase.CONNECTING, VoxEntitlement.FREE, null, false))
+
+        // Scanner
+        "settings-scan-output" -> ScanOutputStory()
 
         // Stats
         "settings-stats-empty" -> StatsScreen(stats = ActivityStats.Empty, navigateBack = {})
@@ -203,14 +205,14 @@ private fun storySubscriber(productID: String, offer: VoxYearlySwitchOffer?) =
     )
 
 @Composable
-private fun UpgradeStateStory(billingState: BillingUiState, captureCount: Int = 6, usedMillis: Long = 7 * 60_000L) {
+private fun UpgradeStateStory(billingState: BillingUiState, freeNotesUsed: Int = 2) {
     UpgradeScreen(
         billingState = billingState,
-        stats = settingsStoryStats.copy(captureCount = captureCount),
-        transcriptionUsage = TranscriptionUsageState(usedMillis = usedMillis),
+        freeNotesUsed = freeNotesUsed,
         navigateBack = {},
         purchase = {},
         restore = {},
+        allowance = md.vox.android.capturedomain.FreeAllowance.THREE_NOTES,
     )
 }
 
@@ -270,5 +272,5 @@ private val settingsStoryLog = """
 internal fun storySubscriptionPlans(trial: Boolean): List<VoxPlanOption> = listOf(
     VoxPlanOption(VoxPlan.YEARLY, "$29.99", 29_990_000L, "USD", "P1Y", if (trial) "P1W" else null, "story-yearly"),
     VoxPlanOption(VoxPlan.WEEKLY, "$2.99", 2_990_000L, "USD", "P1W", if (trial) "P1W" else null, "story-weekly"),
-    VoxPlanOption(VoxPlan.LIFETIME, "$79.99", 79_990_000L, "USD", null, null, "story-lifetime"),
+    VoxPlanOption(VoxPlan.LIFETIME, "$49.99", 49_990_000L, "USD", null, null, "story-lifetime"),
 )

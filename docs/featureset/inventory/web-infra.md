@@ -141,8 +141,8 @@ Scope: Cloudflare workers, website, App Store metadata via fastlane, `.strings` 
 
 ### F-WI-11 App Store Privacy Declaration (app-store-privacy.json)
 - Surface: App Store Connect App Privacy, root `app-store-privacy.json`.
-- Summary: Post-retirement declaration (2026-11-26): Other Data Types → App Functionality → Not Linked to You, covering ordinary connection metadata received by optional model and quote providers. Not used for tracking. The earlier analytics declarations (Product Interaction, Purchase History, User ID) were removed after the analytics Worker was retired. Do not mark audio, transcripts, keystrokes, contacts, location, diagnostics, or user content as collected.
-- Details: one declared category, App Functionality / Not Linked; no identifiers.
+- Summary: Other Data Types → App Functionality → Not Linked to You, covering ordinary connection metadata received by optional model and quote providers; and (2026-12-12, anonymous setup counts, `docs/analytics/app-milestones.md`) Product Interaction → Analytics → Not Linked to You. Neither is used for tracking. The retired analytics declarations (Purchase History, User ID) stay removed. Do not mark audio, transcripts, keystrokes, contacts, location, diagnostics, or user content as collected.
+- Details: two declared categories, both Not Linked; no identifiers. `Voxboard App Shared/PrivacyInfo.xcprivacy` declares the same two data types for both apps.
 - Constraints: must match what the apps and their services actually receive.
 - Evidence: `app-store-privacy.json`; mirrored in `docs/onboarding-analytics.md` ("Website and App Store privacy notes").
 - Status: shipped

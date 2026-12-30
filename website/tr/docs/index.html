@@ -385,7 +385,7 @@
 
         <h3 id="placement-templates">Yerleşim, başlıklar ve şablonlar</h3>
         <ul>
-          <li><strong>Altında</strong> sona ekler; <strong>Top</strong> başa ekler; <strong>Başlık</strong> 1 ile 6 arasındaki seçili başlık düzeyinin altına ekler.</li>
+          <li><strong>Altında</strong> sona ekler; <strong>Üst</strong> başa ekler; <strong>Başlık</strong> 1 ile 6 arasındaki seçili başlık düzeyinin altına ekler.</li>
           <li>Başlık eksikse şunu seçin: <strong>hata göstermek</strong> veya <strong>Başlık Oluştur</strong>.</li>
           <li>Kasadan canlı Markdown şablon dosyası, yeniden kullanılabilir Girdi Şablonu veya özel önek ve sonek metni kullanın.</li>
           <li>Girdi biçimlendirmesi şunları destekler: <code>{date}</code>, <code>{time}</code>, <code>{hour}</code>, <code>{minute}</code>, <code>{second}</code>, <code>{timestamp}</code>, <code>{year}</code>, <code>{YR}</code>, <code>{month}</code>, <code>{day}</code>, <code>{week}</code>, <code>{source}</code>, <code>{id8}</code>, <code>{id}</code>, ve <code>{location}</code>.</li>
@@ -409,7 +409,7 @@
       <section class="docs-section" id="models">
         <div class="docs-section-label">04 / Modeller ve Ses Dökümü</div>
         <h2>Sistem arka ucu veya isteğe bağlı yerel model seçin</h2>
-        <p>Tüm ses dökümü Apple cihazında çalışır. iOS varsayılanı Otomatik&#x27;tir. İsteğe bağlı Whisper ve Parakeet model dosyaları yalnızca talep ettiğinizde indirilir; seçilebilir, indirme sırasında iptal edilebilir veya sonradan silinebilir.</p>
+        <p>Tüm ses dökümü cihazınızda çalışır. iOS varsayılanı Otomatik&#x27;tir. Android uygulaması, birlikte gelen Whisper Small modeliyle başlar. İsteğe bağlı Whisper ve Parakeet model dosyaları yalnızca talep ettiğinizde indirilir; seçilebilir, indirme sırasında iptal edilebilir veya sonradan silinebilir.</p>
 
         <p><a href="/tr/blog/offline-transcription-iphone-markdown/">Çevrimdışı döküm iş akışı hazırlayın</a> yerel arka uç ve yazılabilir hedefle.</p>
 
@@ -677,11 +677,11 @@
 
         <h3 id="pricing-limits">Planlar ve fiyatlar</h3>
         <ul>
-          <li>iPhone, iPad ve Mac’te kayıt, ses dökümü, klavyeyle dikte, içe aktarma ve Capture için Vox.md Unlimited gerekir. Plan olmadan da mevcut geçmişinizi görüntüleyebilir, arayabilir, kopyalayabilir ve dışa aktarabilirsiniz.</li>
+          <li>iPhone ve iPad’te yeni bir kurulum, bir plan seçmeden önce 3 notu ücretsiz kaydedebilir (uygulamada oluşturulan sesli, yazılı veya paylaşılan notlar). Klavye, Apple Watch ve Mac uygulaması en baştan Vox.md Unlimited gerektirir; süresi dolmuş bir deneme veya abonelik ücretsiz not hakkı vermez. Plan olmadan da mevcut geçmişinizi görüntüleyebilir, arayabilir, kopyalayabilir ve dışa aktarabilirsiniz.</li>
           <li>Uygun hesaplar için her biri 7 günlük ücretsiz denemeli haftalık veya yıllık bir abonelik ya da tek seferlik ömür boyu satın alma seçin. Abonelikler, Apple Hesabı ayarlarınızdan iptal edilene kadar otomatik yenilenir. Ömür boyu satın almada deneme veya yenileme yoktur.</li>
           <li>Individual planlar Apple Hesabınızı kapsar. Family planlar Apple Aile Paylaşımı’nı kullanır ve ömür boyu Individual sahipleri Family’ye yükseltebilir.</li>
           <li>Geçerli olan, App Store’daki yerel fiyattır. ABD’de Individual haftalık $2.99, yıllık $29.99 veya ömür boyu $49.99; Family haftalık $4.99, yıllık $49.99 veya ömür boyu $99.99’dur. Family yükseltmesi $49.99’dur. Diğer mağazalar satın alma gücüne göre fiyatlandırma kullanır.</li>
-          <li>Android’de Google Play sürümü 15 dakikalık yerel ses dökümünü ve 10 başarılı Capture teslimini ücretsiz sunar, ardından uygun hesaplar için 7 günlük ücretsiz denemeli haftalık ($2.99) veya yıllık ($29.99) plan ya da ömür boyu satın alma ($49.99) önerir. Döküm süresinden zaten düşülmüş bir sesli döküm ayrıca bir Capture teslimi kullanmaz; başarısız yazmalar ve idempotent yeniden denemeler de hiç kullanmaz.</li>
+          <li>Android’de, bir plan gerekmeden önce Vox.md’deki ilk 3 notunuz ücretsizdir. Ardından uygun hesaplar için 7 günlük ücretsiz denemeli haftalık ($2.99) veya yıllık ($29.99) planı ya da ömür boyu satın almayı ($49.99) seçin. Her sesli, yazılan veya paylaşılan not bir not sayılır; nota eklenen fotoğraflar ve dosyalar, başarısız kayıtlar ve yeniden denemeler sayılmaz. Ücretsiz notlardan önceki kurulumlar 15 dakikalık yerel ses dökümünü ve 10 başarılı Capture teslimini korur.</li>
           <li>Satın Alımı Geri Yükle, uygun satın alımı kurtarır. Koşulları karşılayan eski ücretli sürümlerin kullanıcıları sınırsız kullanımı korur.</li>
         </ul>
 
@@ -695,7 +695,7 @@
           <li>Başarılı teslimattan sonra kurtarılabilir Yakalama istekleri içeriksiz alındılara dönüşür; tamamlanmış Watch kuyruk öğeleri yalnızca genel nihai teslimat alanlarını tutar. İkisi de koordinat, etiket, sağlayıcı URL&#x27;si, konum şablonu veya rota içeriği saklamaz.</li>
           <li>Tamamlanmış Yakalama geçmişi teslimat meta verilerini saklar; not metni, URL, koordinat, konum etiketi veya şablonu, yer imi, mutlak yol ya da ek dosya adı saklamaz.</li>
           <li>Bekleyen ve başarısız öğeler yalnızca yerel kurtarma için gerekenleri saklar; rota anlık görüntüsü ile gizlilik ayarlı konumu veya kullanılamama sonucu dahil olabilir.</li>
-          <li>Üretim ilk kullanım analizleri varsayılan olarak kapalıdır. Uygulama üçüncü taraf analiz SDK&#x27;sı, reklam ağı veya uygulamalar arası izleyici içermez.</li>
+          <li>Uygulamalar yalnızca tanımlayıcı içermeyen ve Ayarlar&#x27;dan kapatabileceğiniz anonim kurulum sayımları gönderir. Uygulama üçüncü taraf analiz SDK&#x27;sı, reklam ağı veya uygulamalar arası izleyici içermez.</li>
           <li>Düzenleyici, taslak içeriği veya tanımlayıcı göndermeden ZenQuotes&#x27;tan önbelleğe alınmış ilham verici alıntılar getirir.</li>
         </ul>
         <p>Veri işleme, saklama ve üçüncü taraf hizmetlerinin tüm ayrıntıları için şunu okuyun: <a href="/tr/privacy">Gizlilik Politikası</a>.</p>

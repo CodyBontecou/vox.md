@@ -1,6 +1,6 @@
 # Vox.md
 
-The unpublished candidate removes custom in-app analytics, installation-linked event uploads, and advertising attribution. Upgrades erase retired local analytics state. Essential purchase, scheduling, provider and user-requested services remain; myself.md purchase claims stay disabled. Earlier released versions and retained server data require a separate approved retirement. Website measurement is a separate surface and is not removed by this app change.
+The apps send no installation-linked analytics or advertising attribution; upgrades erase retired local analytics state. The iPhone/iPad, Mac and Android apps send only anonymous setup counts with consent matching the website (`docs/analytics/app-milestones.md`). Essential purchase, scheduling, provider and user-requested services remain; myself.md purchase claims stay disabled. Earlier released versions and retained server data require a separate approved retirement. Website measurement is a separate surface and is not removed by this app change.
 
 > **Open source, local-first quick capture for Obsidian and Markdown on iPhone, iPad, Mac, and Apple Watch.**
 
@@ -125,13 +125,17 @@ The Mac drains the same durable retry inbox as iOS and can reroute failed captur
 
 ## Pricing
 
-The subscription-enabled source requires paid access for new Capture deliveries and transcription. Choose Individual or Apple Family Sharing, with weekly, yearly, or Lifetime options. Eligible subscriptions include a 7-day free trial, then renew automatically at Apple's displayed price and interval. Lifetime is a one-time purchase with no trial. There is no resettable free-minute or Capture allowance in this source.
+The subscription-enabled source requires paid access for new Capture deliveries and transcription. Choose Individual or Apple Family Sharing, with weekly, yearly, or Lifetime options. Eligible subscriptions include a 7-day free trial, then renew automatically at Apple's displayed price and interval. Lifetime is a one-time purchase with no trial.
+
+On iPhone and iPad, an install that never had paid access can save **3 free notes** (voice, typed or shared, made in the app) before choosing a plan. The plans are offered once after the first note is saved, and become required when the free notes are used. The keyboard, the Watch and the Mac app need paid access from the start, and an ended trial or subscription gets no free notes. The count lives in the app's local data, so deleting the app starts a fresh allowance.
+
+On Android the same 3 free notes apply to new installs: voice, typed and shared notes made in the app each use one, photos and files added to a note and retries use none, the plans are offered once after the first saved note, and paid access is required afterwards. The keyboard's voice typing and Wear OS capture need paid access; a Wear OS recording stays on the phone until then. An Android install from before the free notes keeps its 10 successful Capture deliveries and 15 minutes of transcription, keyboard and Wear OS included.
 
 Existing lifetime/Family purchases and qualifying original paid-app ownership remain valid. Without active access, you can read, search, copy, export, and delete existing history. New Capture, transcription, editing, and queued retries require access. Family Sharing shares app access, not private notes or destinations.
 
 Manage or cancel subscriptions in Apple Account settings at least 24 hours before the trial or period ends. Deleting Vox.md or buying Lifetime does not cancel a subscription. Restore Purchases restores access, not deleted content. Subscriptions alone do not qualify for the discounted Family Lifetime upgrade.
 
-The four Apple subscriptions are approved. iOS 2.14 (58) is developer-withdrawn; Mac 2.14 (58) remains waiting for review. No subscription-enabled app release has occurred. Vox Android subscriptions are deferred and retain their existing offer; this rollout targets Apple platforms. Earlier distributed builds can still show the former free allowances. Current US prices (lifetime prices lowered 2026-11-30): Individual $2.99/week, $29.99/year, $49.99 lifetime; Family $4.99/week, $49.99/year, $99.99 lifetime; Family Upgrade $49.99; Google Play $2.99/week, $29.99/year, $49.99 lifetime. See [transition status](docs/subscription-transition-20261029.md) and the [launch runbook](docs/launch/hard-paywall/README.md). Apple controls current localized prices and eligibility.
+The four Apple subscriptions are approved. iOS 2.14 (58) is developer-withdrawn; Mac 2.14 (58) remains waiting for review. No subscription-enabled app release has occurred. This rollout targets Apple platforms. Earlier distributed builds can still show the former free allowances. Current US prices (lifetime prices lowered 2026-11-30): Individual $2.99/week, $29.99/year, $49.99 lifetime; Family $4.99/week, $49.99/year, $99.99 lifetime; Family Upgrade $49.99; Google Play $2.99/week, $29.99/year, $49.99 lifetime. See [transition status](docs/subscription-transition-20261029.md) and the [launch runbook](docs/launch/hard-paywall/README.md). Apple controls current localized prices and eligibility.
 
 ## Tech Stack
 
@@ -270,10 +274,14 @@ Contributions are welcome — bug reports, feature ideas, docs fixes, accessibil
 
 If you want to chat about the project, design decisions, or what to build next, join the [Isolated Tech Discord](https://discord.gg/RaQYS4t6gn) or open a thread in [GitHub Discussions](https://github.com/CodyBontecou/Voxboard/discussions).
 
+## Support Vox.md
+
+Vox.md is open source. If it's useful to you, you can support its development through [GitHub Sponsors](https://github.com/sponsors/CodyBontecou) or [Ko-fi](https://ko-fi.com/codybontecou).
+
 ## License
 
 Vox.md is licensed under the [GNU Affero General Public License v3.0](LICENSE). The AGPL ensures that any modified version of Vox.md — including ones run as a hosted service — must also be open source. This protects the privacy-first promise: nobody can take Vox.md, bolt on invasive tracking or cloud transcription, and ship it as a closed product.
 
 ### Legacy quota provenance
 
-Earlier Apple releases offered 15 minutes of free transcription and 10 successful Capture deliveries. In that policy, Failed writes and retries do not consume a Capture; voice transcripts routed to Markdown use only the transcription allowance. Users who purchased the original paid app build are automatically grandfathered after verified ownership. These phrases identify the historical M0 quota baseline and the deferred Android work; the Apple candidate now requires paid access for new work, with eligible seven-day subscription trials.
+Earlier Apple releases offered 15 minutes of free transcription and 10 successful Capture deliveries. In that policy, Failed writes and retries do not consume a Capture; voice transcripts routed to Markdown use only the transcription allowance. Users who purchased the original paid app build are automatically grandfathered after verified ownership. These phrases identify the historical M0 quota baseline, which Android installs from before the 3 free notes keep; the Apple candidate now requires paid access for new work, with eligible seven-day subscription trials.
