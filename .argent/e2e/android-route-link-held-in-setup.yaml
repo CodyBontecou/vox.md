@@ -1,0 +1,56 @@
+# Issue #583: a Route link opened during first run waits until setup is finished.
+#
+# Contract:
+#  - Opened on Welcome, the link shows no import sheet there, nor on Setup.
+#  - After Start capturing, the import sheet for that link appears by itself.
+#
+# Prerequisites: a debug build of md.vox.android, freshly installed or not; English UI. The debug-only
+#   link md.vox.android://debug-e2e-seed?scenario=fresh-install (DebugE2ESeedActivity) clears the
+#   app's data, so every run starts on Welcome.
+# Side effects: clears the debug app's data, then finishes first run with the starter Routes and the
+#   debug provider's "Vox Test Documents" folder, which is inside the app's own container.
+# Selectors: ids or fixed text. No coordinate taps.
+version: 3
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: Setup, not navigation; clear the app's data, which also stops the app
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=fresh-install
+  - wait: 3000
+  - launch: md.vox.android
+  - await: { visible: { id: onboarding.continue }, timeout: 45000 }
+  - await: { idle: true, timeout: 15000 }
+  - echo: On Welcome, open the Route link; expect Welcome to stay, without an import sheet
+  - tool: open-url
+    args:
+      url: voxboard://route-import?d=eyJkZXN0aW5hdGlvbiI6eyJhdHRhY2htZW50c0ZvbGRlck5hbWUiOiJhdHRhY2htZW50cyIsImVudHJ5UHJlZml4IjoiIiwiZW50cnlTdWZmaXgiOiIiLCJub3RlVGFyZ2V0Ijp7ImtpbmQiOiJuZXdOb3RlIiwicGF0aFRlbXBsYXRlIjoiSW5ib3gve3RpdGxlfS5tZCJ9LCJwbGFjZW1lbnQiOnsia2luZCI6ImFwcGVuZCJ9LCJyZXRyeVByb3RlY3Rpb25FbmFibGVkIjpmYWxzZX0sImZvbGRlckhpbnQiOiJSb3V0ZSBJbXBvcnQgUUEiLCJvcmlnaW5JRCI6ImV4YW1wbGUtY2F0Y2gtYWxsIiwicm91dGUiOnsiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJhdWRpb0VtYmVkUGxhY2VtZW50IjoiYm90dG9tIiwiYXVkaW9GaWxlbmFtZVRlbXBsYXRlIjoiIiwiYXVkaW9TYXZlTW9kZSI6Im9mZiIsImNhcHR1cmVQcm9jZXNzaW5nRW5hYmxlZCI6ZmFsc2UsImNhcHR1cmVQcm9jZXNzaW5nU2NvcGUiOiJib3RoIiwiY2FwdHVyZVByb21wdCI6IiIsImN1c3RvbVBvc3RQcm9jZXNzaW5nSW5zdHJ1Y3Rpb24iOiIiLCJlbWJlZEF1ZGlvSW5NYXJrZG93biI6ZmFsc2UsImVtb2ppIjoi8J-TpSIsImdlbmVyYXRlSW1hZ2VBbHRUZXh0IjpmYWxzZSwiaW5jbHVkZVRyYW5zY3JpcHRJbkJvZHkiOnRydWUsIm1ldGFkYXRhU2NvcGUiOiJkb2N1bWVudCIsIm5hbWUiOiJDYXRjaC1hbGwiLCJwb3N0UHJvY2Vzc2luZ01vZGUiOiJjbGVhbiIsInNwZWFrZXJEaWFyaXphdGlvbkVuYWJsZWQiOmZhbHNlLCJzdGF0aWNGcm9udG1hdHRlciI6eyJ0eXBlIjoiaW5ib3gifSwic3ltYm9sTmFtZSI6InRyYXkiLCJ0cmFuc2NyaXB0UHJvcGVydHlOYW1lIjoiIiwidHJhbnNjcmlwdGlvbkVuYWJsZWQiOnRydWUsInlhbWxQcm9wZXJ0aWVzIjpbXX0sInNjaGVtYVZlcnNpb24iOjF9
+  - await: { idle: true, stableFor: 2000, timeout: 15000 }
+  - assert: { visible: { id: onboarding.continue } }
+  - assert: { hidden: { text: Shared Route } }
+  - echo: Get started, then pick the sample folder in Android's folder picker
+  - tap: { id: onboarding.continue }
+  - await: { visible: { id: onboarding.folder }, timeout: 10000 }
+  - await: { idle: true }
+  - assert: { hidden: { text: Shared Route } }
+  - tap: { id: onboarding.folder }
+  - await: { visible: { text: Show roots }, timeout: 15000 }
+  - await: { idle: true }
+  - tap: { text: Show roots }
+  - await: { visible: { text: Open from }, timeout: 10000 }
+  - await: { idle: true }
+  - tap: { text: Vox Test Documents, within: { id: "com.google.android.documentsui:id/roots_list" } }
+  - await: { visible: { text: No items }, timeout: 10000 }
+  - tap: { id: "android:id/button1" }
+  - await: { visible: { id: "com.google.android.documentsui:id/alertTitle" }, timeout: 10000 }
+  - tap: { id: "android:id/button1" }
+  - await: { text: { in: { id: onboarding.folder }, contains: Change }, timeout: 15000 }
+  - await: { idle: true }
+  - assert: { hidden: { text: Shared Route } }
+  - echo: Start capturing; expect the held link's import sheet
+  - tap: { id: onboarding.start }
+  - await: { visible: { text: Shared Route }, timeout: 30000 }
+  - assert: { visible: { text: Catch-all } }
+  - assert: { visible: { text: Add Route } }

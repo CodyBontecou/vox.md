@@ -18,9 +18,12 @@
             </intent-filter>
         </activity>
         <!-- e2e setup (debug only): <applicationId>://debug-e2e-seed?scenario=image-only-capture
-             Shell-only (DUMP), not BROWSABLE: only `adb shell am start` can seed, not web pages or other apps. -->
+             Shell-only (DUMP), not BROWSABLE: only `adb shell am start` can seed, not web pages or other apps.
+             Every link starts its own task, so one left open in the folder picker can't swallow the next. -->
         <activity
             android:name="md.vox.android.DebugE2ESeedActivity"
+            android:documentLaunchMode="always"
+            android:excludeFromRecents="true"
             android:exported="true"
             android:permission="android.permission.DUMP"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
@@ -28,6 +31,18 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="${applicationId}" android:host="debug-e2e-seed" />
+            </intent-filter>
+        </activity>
+        <!-- Core binding QA (debug only): <applicationId>://debug-core-probe
+             Shell-only (DUMP) like the seed link. Runs the generated UniFFI core once and shows the results. -->
+        <activity
+            android:name="md.vox.android.DebugCoreProbeActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="${applicationId}" android:host="debug-core-probe" />
             </intent-filter>
         </activity>
         <activity android:name="md.vox.android.PhysicalQualificationActivity"

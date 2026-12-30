@@ -865,7 +865,9 @@ enum ScreenshotReset {
             try? fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: vault.path)
             try? fileManager.removeItem(at: vault)
         }
-        for key in ["vox.debug.adaptiveSeedDemo.v1", "vox.debug.adaptiveSeedLibrary.v1"] {
+        // The raw/formatted Markdown toggle lives in standard defaults (#679).
+        for key in ["vox.debug.adaptiveSeedDemo.v1", "vox.debug.adaptiveSeedLibrary.v1",
+                    "capture.editor.showsRawMarkdown"] {
             UserDefaults.standard.removeObject(forKey: key)
         }
     }

@@ -49,8 +49,8 @@ android {
         // Setup links for ScrawlKit (debug builds): `scrawl link --scheme voxscrawl`.
         manifestPlaceholders["scrawlScheme"] = "voxscrawl"
         applicationId = "md.vox.android"
-        versionCode = 19
-        versionName = "3.0.13"
+        versionCode = 20
+        versionName = "3.0.14"
         // The Android Play release workflow sets the version from its inputs
         // (-PvoxVersionCode / -PvoxVersionName) instead of a bump commit. Unset, the committed
         // values above apply, so local and tag-release builds are unchanged.
@@ -94,6 +94,9 @@ android {
     }
     sourceSets.getByName("androidTest").assets.srcDir(rootProject.projectDir.parentFile.parentFile.resolve("evaluations/local-intelligence/v1"))
     sourceSets.getByName("debug").assets.directories.add(layout.buildDirectory.dir("generated/physical-provenance").get().asFile.path)
+    // Debug-only core probe (DebugCoreProbeActivity) reads the governed contract fixtures.
+    sourceSets.getByName("debug").assets.directories.add(rootProject.projectDir.parentFile.parentFile.resolve("Packages/contracts/fixtures/core-api").path)
+    sourceSets.getByName("debug").assets.directories.add(rootProject.projectDir.parentFile.parentFile.resolve("Packages/contracts/fixtures/capture-preparation-input").path)
     sourceSets.getByName("main").jniLibs.srcDir(layout.buildDirectory.dir("generated/intelligence-jni").get().asFile)
     sourceSets.getByName("main").assets.directories.add("build/generated/assets/changelog")
     sourceSets.getByName("debug").assets.directories.add("build/generated/assets/changelogFixture")

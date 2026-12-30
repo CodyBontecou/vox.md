@@ -1,0 +1,50 @@
+# Issue #583: the Route editor offers Share only when the Route fits in a link, so the button never
+# does nothing. A link holds a custom instruction of up to 2,000 characters; Android stores more.
+# iOS hides the button in the same case.
+#
+# Contract:
+#  - A Route that fits shows Share, and tapping it opens the system share sheet with its link.
+#  - A Route whose custom instruction is 2,001 characters shows no Share button; the rest of the
+#    editor's header (Done) is there.
+#
+# Prerequisites: a debug build of md.vox.android, freshly installed or not; English UI. The debug-only
+#   link md.vox.android://debug-e2e-seed?scenario=route-links (DebugE2ESeedActivity) finishes
+#   onboarding and leaves the Routes Default, Inbox and "Long Instruction". It makes no captures, so the
+#   free capture limit does not matter.
+# Side effects: replaces the debug app's Routes, draft and notes with sample data. Nothing is shared:
+#   the share sheet is the last step.
+# Selectors: ids or fixed text. No coordinate taps.
+version: 2
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: Setup, not navigation; expect the button that says the sample data is ready
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=route-links
+  - await: { visible: { text: Route links sample ready }, timeout: 45000 }
+  - tap: { text: Route links sample ready }
+  - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" }, timeout: 45000 }
+  - await: { idle: true, timeout: 15000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - echo: Settings, Routes
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
+  - tap: { id: capture-settings }
+  - await: { visible: { text: Capture Bar }, timeout: 10000 }
+  - tap: { text: Routes }
+  - await: { visible: { id: capture_presets_new }, timeout: 10000 }
+  - echo: Open Long Instruction; expect the editor without Share
+  - tap: { text: Long Instruction }
+  - await: { visible: { id: capture_preset_editor_done }, timeout: 10000 }
+  - await: { idle: true }
+  - assert: { hidden: { id: route_share } }
+  - tap: { text: Back }
+  - await: { visible: { id: capture_presets_new }, timeout: 10000 }
+  - echo: Open Inbox, which fits; expect Share to open the share sheet with the link
+  - tap: { text: Inbox }
+  - await: { visible: { id: route_share }, timeout: 10000 }
+  - tap: { id: route_share }
+  - await: { visible: { text: "https://vox.isolated.tech/r#" }, timeout: 15000 }
