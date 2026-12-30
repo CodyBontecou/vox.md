@@ -5,6 +5,9 @@ import VoxboardShared
 struct RouteImportRequest: Identifiable, Equatable {
     let id = UUID()
     let route: PortableRoute
+    /// Things to read before adding: what describing a Route had to correct,
+    /// and which folder to pick (#501). Empty for Route links.
+    var notes: [String] = []
 }
 
 enum RouteImportError: LocalizedError, Equatable {

@@ -115,6 +115,9 @@ struct RouteImportSheet: View {
             VStack(alignment: .leading, spacing: 12) {
                 summaryRow(kind: String(localized: "Process"), value: processSummary)
                 summaryRow(kind: String(localized: "Deliver"), value: deliverSummary)
+                if let audio = route.route.audioSummary {
+                    summaryRow(kind: String(localized: "Audio"), value: audio)
+                }
                 if let folderHint = folderHintText {
                     summaryRow(kind: String(localized: "Folder"), value: folderHint)
                 }
@@ -123,6 +126,21 @@ struct RouteImportSheet: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Geist.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .accessibilityIdentifier("route_import_summary")
+
+            if !request.notes.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(request.notes, id: \.self) { note in
+                        Label {
+                            Text(verbatim: note).fixedSize(horizontal: false, vertical: true)
+                        } icon: {
+                            Image(systemName: "info.circle")
+                        }
+                        .font(Geist.body(.callout))
+                        .foregroundStyle(Geist.text)
+                    }
+                }
+                .accessibilityIdentifier("route_import_notes")
+            }
 
             if existing != nil {
                 Text("You already have this Route. Replacing it updates its settings and keeps its folder.")

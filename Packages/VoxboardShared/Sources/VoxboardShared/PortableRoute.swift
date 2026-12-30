@@ -557,6 +557,7 @@ public enum PortableRouteLink {
 ///   replaces instead of copying.
 public enum PortableRouteImportStore {
     public static let pendingPayloadKey = "pendingRouteImportPayload"
+    public static let pendingNotesKey = "pendingRouteImportNotes"
     public static let pendingDestinationsKey = "pendingRouteImportDestinations"
     public static let importedOriginsKey = "importedRouteOrigins"
 
@@ -570,9 +571,14 @@ public enum PortableRouteImportStore {
         }
     }
 
+    /// Posted when a payload is stored, so an app that is already in front
+    /// picks it up at once instead of waiting for the next activation (#501).
+    public static let pendingPayloadDidChange = Notification.Name("PortableRouteImportStore.pendingPayloadDidChange")
+
     public static func setPendingPayload(_ payload: String?, defaults: UserDefaults? = AppConstants.sharedDefaults) {
         if let payload {
             defaults?.set(payload, forKey: pendingPayloadKey)
+            NotificationCenter.default.post(name: pendingPayloadDidChange, object: nil)
         } else {
             defaults?.removeObject(forKey: pendingPayloadKey)
         }
@@ -580,6 +586,33 @@ public enum PortableRouteImportStore {
 
     public static func pendingPayload(defaults: UserDefaults? = AppConstants.sharedDefaults) -> String? {
         defaults?.string(forKey: pendingPayloadKey)
+    }
+
+    /// Notes for a described Route (#501) waiting with its payload: what
+    /// generation corrected and which folder to pick. Tied to the payload so
+    /// they never show on a different Route.
+    public static func setPendingNotes(
+        _ notes: [String],
+        forPayload payload: String,
+        defaults: UserDefaults? = AppConstants.sharedDefaults
+    ) {
+        guard let defaults else { return }
+        if notes.isEmpty {
+            defaults.removeObject(forKey: pendingNotesKey)
+        } else {
+            defaults.set(["payload": payload, "notes": notes] as [String: Any], forKey: pendingNotesKey)
+        }
+    }
+
+    /// The notes saved for `payload`, which are cleared by reading them.
+    public static func takePendingNotes(
+        forPayload payload: String,
+        defaults: UserDefaults? = AppConstants.sharedDefaults
+    ) -> [String] {
+        guard let defaults, let stored = defaults.dictionary(forKey: pendingNotesKey) else { return [] }
+        defaults.removeObject(forKey: pendingNotesKey)
+        guard stored["payload"] as? String == payload else { return [] }
+        return stored["notes"] as? [String] ?? []
     }
 
     public static func pendingDestination(
