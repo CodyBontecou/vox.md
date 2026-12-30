@@ -106,7 +106,7 @@
   <article class="legal-content">
     <div class="page-eyebrow">Yasal · Gizlilik</div>
     <h1 class="page-title">Gizlilik Politikası</h1>
-    <p class="page-meta">Yürürlük: 9 Şubat 2026 · Son güncelleme: 12 Aralık 2026</p>
+    <p class="page-meta">Yürürlük: 9 Şubat 2026 · Son güncelleme: 30 Aralık 2026</p>
 
     <div class="callout" role="note" aria-label="Kısaca">
       <span class="callout-label">Kısaca</span>
@@ -139,7 +139,7 @@
     <p><strong>Önceki sürümler</strong> kuruluma bağlı ilk kurulum ve satın alma akışı olayları gönderebiliyordu; örneğin ilk kurulum adımları, izin ve model kurulumu durumu, ödeme ekranı görüntülemeleri ve satın alma ya da geri yükleme sonuçları. Bunlar anonim sayımlar değil, takma adlı kayıtlardı ve hiçbir zaman ses, transkript, tuş vuruşları, dosya yolları veya girdiğiniz başka içerikleri içermedi. Uygulamayı güncellemek veya silmek, hizmetin daha önce aldığı kayıtları silmez. Saklanan kayıtlar için bizimle iletişime geçin.</p>
 
     <h2 id="on-device-processing">Cihazda işleme</h2>
-    <p>Tüm sesin metne dökümü tamamen cihazınızda yapılır. Desteklenen iOS 26 cihazlarında Otomatik, Apple&#x27;ın sistemce yönetilen Speech çatısını kullanır. Yerel Whisper veya Parakeet modellerini indirmeyi de seçebilirsiniz. Android&#x27;de döküm, cihaza indirdiğiniz konuşma modellerini kullanır. Mikrofondan yakalanan ses, seçili cihaz içi arka uç tarafından işlenir ve asla ağ bağlantısıyla iletilmez.</p>
+    <p>Tüm sesin metne dökümü tamamen cihazınızda yapılır. Desteklenen iOS 26 cihazlarında Otomatik, Apple&#x27;ın sistemce yönetilen Speech çatısını kullanır. Yerel Whisper veya Parakeet modellerini indirmeyi de seçebilirsiniz. Android&#x27;de döküm, uygulamayla birlikte gelen Whisper Small modelini veya indirmeyi seçtiğiniz başka bir konuşma modelini kullanır. Mikrofondan yakalanan ses, seçili cihaz içi arka uç tarafından işlenir ve asla ağ bağlantısıyla iletilmez.</p>
     <p>Bir Rota için Yakalama Metni işlemeyi açıkça etkinleştirirseniz uygun yazılı metin, cihazdaki OCR ve ses dökümleri Apple Intelligence ile veya Android&#x27;de cihaza indirilen isteğe bağlı bir dil modeliyle yerelde temizlenebilir veya biçimlendirilebilir. Cihazdaki zekâ kullanılamadığında işleme öngörülebilir biçimlendirmeye veya orijinal metne geri döner. Vox.md yakalanan metni sunucularına veya üçüncü taraf yapay zekâ API&#x27;lerine göndermez.</p>
     <p>Ses dökümü sonuçları, yakalama taslakları ve yeniden deneme istekleri uygulamanın yalıtılmış kapsayıcısında ve paylaşılan App Group&#x27;ta yerelde saklanır. Bu verilere yalnızca uygulama, klavye, araç takımları ve paylaşım uzantısı gibi imzalı Vox.md bileşenleri erişebilir. Hiçbir Vox.md hizmeti veya sunucusu erişemez.</p>
 
@@ -154,7 +154,7 @@
     <h2 id="microphone-usage">Mikrofon kullanımı</h2>
     <p>Vox.md ses dökümü için ses yakalamak üzere mikrofon erişimi ister. Mikrofon sesi:</p>
     <ul>
-      <li>Apple Speech veya isteğe bağlı indirilmiş bir konuşma modeliyle yerelde işlenir</li>
+      <li>Apple Speech, Android uygulamasıyla birlikte gelen Whisper Small modeli veya isteğe bağlı indirilmiş bir konuşma modeliyle yerelde işlenir</li>
       <li>Yalnızca yerel ses dökümü dosya gerektirdiğinde geçici olarak yazılır</li>
       <li>Hiçbir sunucuya, API&#x27;ye veya üçüncü taraf hizmete asla iletilmez</li>
       <li>Bir Rotayı sesi saklayacak şekilde açıkça yapılandırmadığınız veya yakalama taslağına ses kaydı eklemediğiniz sürece dökümden sonra kaldırılır</li>
@@ -168,7 +168,7 @@
     <p>Yapılandırma örnekleri ve yakalama kaynağı davranışı için bkz. <a href="/tr/docs/location/">Mevcut konum, <code>{location}</code>, ve Meta Veri</a>.</p>
 
     <h2 id="speech-models">Konuşma modelleri</h2>
-    <p>Vox.md konuşma modeli ağırlıklarını paketinde içermez. Apple&#x27;ın desteklenen dil varlıkları iOS tarafından yönetilir. İsteğe bağlı konuşma, konuşma duraklaması ve metin temizleme modeli indirmeleri yalnızca siz seçtikten sonra başlar; cihazınızda yerel olarak saklanır. Model hazırlamak veya indirmek için hesap veya kişisel bilgi gerekmez.</p>
+    <p>Apple uygulamaları konuşma modeli ağırlıklarını paketinde içermez. Android uygulaması Whisper Small modelini içerir. Apple&#x27;ın desteklenen dil varlıkları iOS tarafından yönetilir. İsteğe bağlı konuşma, konuşma duraklaması ve metin temizleme modeli indirmeleri yalnızca siz seçtikten sonra başlar; cihazınızda yerel olarak saklanır. Model hazırlamak veya indirmek için hesap veya kişisel bilgi gerekmez.</p>
 
     <h2 id="third-party-services">Üçüncü taraf hizmetler</h2>
     <p>Vox.md üçüncü taraf analiz SDK&#x27;ları, reklam ağları, çökme raporlama SDK&#x27;ları veya uygulamalar arası izleme hizmetleriyle entegre olmaz. Kullanıcının başlattığı model indirmeleri, doğrudan veya FluidAudio üzerinden Hugging Face&#x27;in barındırdığı model dağıtım altyapısına, Android&#x27;de ise Vosk konuşma modelleri için Alpha Cephei&#x27;ye bağlanır. Model istekleri yakalama taslağı, yazılı metin, ses, döküm, ek, dosya yolu veya konum asla içermez; ancak sağlayıcı kendi koşulları kapsamında olağan HTTPS bağlantı verilerini ve istenen model tanımlayıcısını alabilir.</p>

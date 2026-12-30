@@ -40,7 +40,7 @@
   "description": "Aktivieren Sie die Spracheingabe in Gboard oder der Samsung-Tastatur, sehen Sie nach, was jede Seite zur Offline-Nutzung sagt, und vergleichen Sie sie dann mit der Vox.md-Android-Tastatur und Routes, die auf dem Gerät transkribieren und in Markdown-Notizen speichern.",
   "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
   "datePublished": "2026-12-11",
-  "dateModified": "2026-12-11",
+  "dateModified": "2026-12-30",
   "mainEntityOfPage": "https://vox.isolated.tech/de/blog/speech-to-text-android/",
   "author": {
     "@type": "Person",
@@ -146,7 +146,7 @@
       <aside class="meta-card" aria-label="Über diese Anleitung">
         <dl>
           <div><dt>Von</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
-          <div><dt>Aktualisiert</dt><dd><time datetime="2026-12-11">11. Dezember 2026</time></dd></div>
+          <div><dt>Aktualisiert</dt><dd><time datetime="2026-12-30">30. Dezember 2026</time></dd></div>
           <div><dt>Erfordert</dt><dd>Vox.md: Android 9 oder neuer über Google Play; Wear OS 3+ für die Uhr-Begleit-App. Die Verfügbarkeit der Gboard-Spracheingabe hängt von Gerät, Android-Version und Sprache ab.</dd></div>
         </dl>
       </aside>
@@ -155,7 +155,7 @@
   <article aria-label="So nutzen Sie Sprache zu Text unter Android, mit einer privaten lokalen Option">
     <div class="article-container article-body">
 <div class="answer-box" id="short-answer"><div class="label">Die kurze Antwort</div>
-        <p>Öffnen Sie ein beliebiges Textfeld, tippen Sie oben auf der Gboard-Tastatur auf das Mikrofon und sprechen Sie; fehlt das Mikrofon, öffnen Sie die Gboard-Einstellungen und aktivieren Sie Voice typing. Als private, lokale Option transkribieren die Vox.md-Android-Tastatur und Vox.md-Routes mit heruntergeladenen Modellen auf dem Telefon, und eine Route kann das Transkript in einer Markdown- oder Obsidian-Notiz speichern. Auf einem Samsung Galaxy mit Samsung-Tastatur tippen Sie auf das Mikrofonsymbol in der Tastatur-Symbolleiste.</p>
+        <p>Öffnen Sie ein beliebiges Textfeld, tippen Sie oben auf der Gboard-Tastatur auf das Mikrofon und sprechen Sie; fehlt das Mikrofon, öffnen Sie die Gboard-Einstellungen und aktivieren Sie Voice typing. Als private, lokale Option transkribieren die Vox.md-Android-Tastatur und Vox.md-Routes mit dem enthaltenen Modell Whisper Small oder einem anderen Modell, das Sie herunterladen, auf dem Telefon, und eine Route kann das Transkript in einer Markdown- oder Obsidian-Notiz speichern. Auf einem Samsung Galaxy mit Samsung-Tastatur tippen Sie auf das Mikrofonsymbol in der Tastatur-Symbolleiste.</p>
       </div>
       <p>Die folgenden Google-Schritte stammen aus der Gboard-Hilfe: <a href="https://support.google.com/gboard/answer/2781851">Mit der Stimme tippen</a>. Die Samsung-Schritte stammen von Samsungs Supportseite <a href="https://www.samsung.com/us/support/answer/ANS10001592/">Tastatureinstellungen auf Ihrem Galaxy-Smartphone oder -Tablet anpassen</a>. Ich habe beide am 11. Dezember 2026 gelesen. Googles Seite konnte ich nur teilweise lesen; dieser Leitfaden zitiert daher nur, was ich dort bestätigen konnte, und verlinkt für den Rest auf die Seite. Menünamen unterscheiden sich je nach Android-Version und Gerätehersteller, prüfen Sie also die Seiten für Ihr Gerät. Die Fakten zu Vox.md stammen aus der <a href="/de/docs/#platform-availability">Plattformverfügbarkeit</a> Tabelle, die <a href="/de/docs/#pricing-limits">Abos und Preise</a> Dokumentation, die <a href="/de/privacy">Datenschutzerklärung</a> und die <a href="https://github.com/codybontecou/vox.md#readme">öffentliche README</a>. Nutzen Sie Apple-Geräte? Siehe <a href="/de/blog/speech-to-text-iphone/">iPhone</a>, <a href="/de/blog/speech-to-text-ipad/">iPad</a> oder <a href="/de/blog/dictation-on-mac/">Mac</a>.</p>
       <nav class="toc" aria-label="In dieser Anleitung"><div class="toc-title">In dieser Anleitung</div><ol>
@@ -198,7 +198,7 @@
       <p>Die eigene Seite von Whisper Notes sagt, dass es keine Android-Version gibt; wie andere Offline-Transkriptions-Apps im Vergleich abschneiden, siehe <a href="/de/compare/whisper-notes-alternative/">Whisper-Notes-Alternativen im Vergleich</a>.</p>
       <h2 id="offline">Funktioniert Sprache zu Text unter Android offline?</h2>
       <p>Das hängt von Tastatur und Sprache ab. Samsungs Seite oben zeigt einen Bereich Offline voice input, in dem Sie eine Sprache wählen oder ein Offline-Sprachpaket installieren können; die Samsung-Spracheingabe kann also heruntergeladene Sprachen nutzen. Bei Gboard sagt Googles Seite, dass die Spracheingabe nicht mit allen Sprachen funktioniert; den Wortlaut zur Offline-Nutzung konnte ich nicht lesen. Sehen Sie deshalb in den Voice-typing-Einstellungen Ihres Telefons und auf Googles Seite nach, welche Sprachen offline verfügbar sind. Wenn Sie wissen müssen, wohin Ihr Audio gelangt, lesen Sie die Datenschutzbedingungen des Sprachdienstes, den Sie verwenden.</p>
-      <p>Vox.md ist bewusst anders. Seine <a href="/de/privacy">Datenschutzerklärung</a> sagt, dass die Transkription auf Android Sprachmodelle nutzt, die Sie auf das Gerät herunterladen, und dass vom Mikrofon aufgenommenes Audio nie über eine Netzwerkverbindung übertragen wird. Das Herunterladen eines Modells erfordert eine Netzwerkverbindung, und laut Richtlinie enthalten Modellanfragen nie Audio, Transkripte oder getippten Text. Zur Modellwahl siehe <a href="/de/compare/whisper-vs-parakeet/">Whisper vs. Parakeet</a>.</p>
+      <p>Vox.md ist bewusst anders. Seine <a href="/de/privacy">Datenschutzerklärung</a> sagt, dass die Transkription auf Android das in der App enthaltene Modell Whisper Small oder ein anderes Sprachmodell nutzt, das Sie herunterladen möchten, und dass vom Mikrofon aufgenommenes Audio nie über eine Netzwerkverbindung übertragen wird. Das Herunterladen eines weiteren Modells erfordert eine Netzwerkverbindung, und laut Richtlinie enthalten Modellanfragen nie Audio, Transkripte oder getippten Text. Zur Modellwahl siehe <a href="/de/compare/whisper-vs-parakeet/">Whisper vs. Parakeet</a>.</p>
       <p>Wenn Sie Untertitel eines Gesprächs statt Text in einem Feld möchten, beschreibt Googles <a href="https://www.android.com/accessibility/live-transcribe/">Live Transcribe (Live-Transkription)</a> -Seite beschreibt es als sofortige Sprache-zu-Text-Untertitel.</p>
 
       <h2 id="which-to-use">Gboard, die Vox.md-Tastatur oder eine Vox.md-Route</h2>
@@ -210,7 +210,7 @@
           <thead><tr><th scope="col">&nbsp;</th><th scope="col">Gboard-Spracheingabe</th><th scope="col">Vox.md-Tastatur</th><th scope="col">Vox.md-Route</th></tr></thead>
           <tbody>
             <tr><th scope="row">Wohin der Text geht</th><td>In das Textfeld, in dem du gerade bist</td><td>In das Textfeld, in dem Sie sich befinden, in jeder App, sobald die Tastatur aktiviert ist</td><td>Eine Notiz oder Markdown-Datei, wie es deine Route festlegt</td></tr>
-            <tr><th scope="row">Was das Audio verarbeitet</th><td>Googles Spracheingabe; Offline-Sprachen siehe Googles Seite</td><td>Transkription auf dem Gerät mit auf das Telefon heruntergeladenen Modellen</td><td>Transkription auf dem Gerät mit auf das Telefon heruntergeladenen Modellen</td></tr>
+            <tr><th scope="row">Was das Audio verarbeitet</th><td>Googles Spracheingabe; Offline-Sprachen siehe Googles Seite</td><td>Transkription auf dem Gerät mit dem enthaltenen Modell Whisper Small oder einem anderen Modell, das Sie herunterladen</td><td>Transkription auf dem Gerät mit dem enthaltenen Modell Whisper Small oder einem anderen Modell, das Sie herunterladen</td></tr>
             <tr><th scope="row">Schreibt eine Notizdatei</th><td>Nein</td><td>Nein, es tippt in das Feld</td><td>Ja, in den Vault oder Ordner, die Notiz und die Überschrift Ihrer Wahl</td></tr>
             <tr><th scope="row">Einrichtung</th><td>Auf das Mikrofon der Tastatur tippen</td><td>Über Google Play installieren und die Eingabemethode in den Systemeinstellungen aktivieren</td><td>Über Google Play installieren, eine Route erstellen oder auswählen</td></tr>
             <tr><th scope="row">Kosten</th><td>Teil von Android auf unterstützten Geräten</td><td>Siehe <a href="#pricing">Preise</a></td><td>Siehe <a href="#pricing">Preise</a></td></tr>
@@ -236,7 +236,7 @@
       </section>
 
       <h2 id="privacy">Was auf dem Telefon bleibt</h2>
-      <p>Laut <a href="/de/privacy">Datenschutzerklärung</a>: Auf Android nutzt die Transkription auf das Gerät heruntergeladene Modelle, und Audio wird nie über ein Netzwerk gesendet. Ein optionales, auf das Gerät heruntergeladenes Sprachmodell kann Capture-Text verarbeiten, wenn Sie es für eine Route aktivieren. Zugangsdaten für Endpunkte werden mit dem Android Keystore verschlüsselt. Vox.md sendet keine Capture-Inhalte an Vox.md-Server. Landet eine Notiz in einem Ordner, der über einen anderen Dienst synchronisiert wird, behandelt dieser Dienst die Datei nach seinen eigenen Bedingungen.</p>
+      <p>Laut <a href="/de/privacy">Datenschutzerklärung</a>: Auf Android nutzt die Transkription das in der App enthaltene Modell Whisper Small oder ein anderes Sprachmodell, das Sie herunterladen möchten, und Audio wird nie über ein Netzwerk gesendet. Ein optionales, auf das Gerät heruntergeladenes Sprachmodell kann Capture-Text verarbeiten, wenn Sie es für eine Route aktivieren. Zugangsdaten für Endpunkte werden mit dem Android Keystore verschlüsselt. Vox.md sendet keine Capture-Inhalte an Vox.md-Server. Landet eine Notiz in einem Ordner, der über einen anderen Dienst synchronisiert wird, behandelt dieser Dienst die Datei nach seinen eigenen Bedingungen.</p>
 
       <h2 id="pricing">Was unter Android kostenlos ist</h2>
       <p>Die Dokumentation sagt: „Unter Android sind deine ersten 3 Notizen in Vox.md kostenlos, bevor ein Tarif nötig ist. Danach wählst du ein Wochenabo ($2.99) oder Jahresabo ($29.99) mit 7 Tagen kostenlosem Test für berechtigte Accounts oder einen Lifetime-Kauf ($49.99).“ Google Play zeigt den Preis für Ihr Land an. Siehe <a href="/de/docs/#pricing-limits">Abos und Preise</a>.</p>
@@ -252,7 +252,7 @@
       <h3>Vox.md prüft</h3>
       <ul>
         <li><strong>Die Tastatur wird nicht angeboten.</strong> Aktivieren Sie die Vox.md-Eingabemethode in den Android-Systemeinstellungen.</li>
-        <li><strong>Kein Transkript.</strong> Prüfen Sie, ob in Vox.md ein Modell heruntergeladen und ausgewählt ist.</li>
+        <li><strong>Kein Transkript.</strong> Whisper Small ist in der App enthalten. Wenn Sie ein anderes Modell gewählt haben, prüfen Sie, ob es in Vox.md heruntergeladen und ausgewählt ist.</li>
       </ul>
       <p>Mehr in der <a href="/de/docs/#troubleshooting">Vox.md-Dokumentation zur Fehlerbehebung</a>.</p>
 
@@ -266,7 +266,7 @@
       <h3>Kann Samsung Sprache zu Text?</h3>
       <p>Ja. Nutzen Sie das Mikrofonsymbol in der Symbolleiste der Samsung-Tastatur; siehe <a href="#samsung">die Samsung-Schritte</a>.</p>
       <h3>Funktioniert es offline?</h3>
-      <p>Samsung bietet Offline-Sprachpakete für die Spracheingabe an. Bei Gboard sehen Sie auf Googles Seite und in Ihren Voice-typing-Einstellungen nach. Sobald ein Modell heruntergeladen ist, transkribiert Vox.md auf dem Telefon; zum Herunterladen von Modellen ist eine Netzwerkverbindung nötig.</p>
+      <p>Samsung bietet Offline-Sprachpakete für die Spracheingabe an. Bei Gboard sehen Sie auf Googles Seite und in Ihren Voice-typing-Einstellungen nach. Vox.md transkribiert auf dem Telefon mit dem enthaltenen Modell Whisper Small, ein Modell-Download ist also nicht nötig. Zum Herunterladen eines anderen Modells ist eine Netzwerkverbindung nötig.</p>
       <h3>Kann ich unter Android in Obsidian diktieren?</h3>
       <p>Ja, mit einer Vox.md-Route, die in eine Notiz in einem Vault oder Ordner Ihrer Wahl liefert. Siehe <a href="#dictate-to-notes">oben</a>.</p>
 

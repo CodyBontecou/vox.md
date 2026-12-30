@@ -106,7 +106,7 @@
   <article class="legal-content">
     <div class="page-eyebrow">Juridique · Confidentialité</div>
     <h1 class="page-title">Politique de confidentialité</h1>
-    <p class="page-meta">Entrée en vigueur : 9 février 2026 · Dernière mise à jour : 12 décembre 2026</p>
+    <p class="page-meta">Entrée en vigueur : 9 février 2026 · Dernière mise à jour : 30 décembre 2026</p>
 
     <div class="callout" role="note" aria-label="En bref">
       <span class="callout-label">En bref</span>
@@ -139,7 +139,7 @@
     <p><strong>Versions antérieures</strong> pouvaient envoyer des événements d&#x27;onboarding et de parcours d&#x27;achat liés à l&#x27;installation, comme les étapes d&#x27;onboarding, l&#x27;état des autorisations et de la configuration du modèle, les affichages du paywall et les résultats d&#x27;achat ou de restauration. Il s&#x27;agissait d&#x27;enregistrements pseudonymes, et non de décomptes anonymes, qui n&#x27;ont jamais inclus d&#x27;audio, de transcriptions, de frappes au clavier, de chemins de fichiers ni d&#x27;autre contenu que vous avez saisi. Mettre à jour ou supprimer l&#x27;app ne supprime pas les enregistrements déjà reçus par le service. Contactez-nous au sujet des enregistrements conservés.</p>
 
     <h2 id="on-device-processing">Traitement sur l’appareil</h2>
-    <p>Toute transcription vocale s’effectue intégralement sur votre appareil. Sur iOS 26 compatible, automatique utilise le framework Speech géré par Apple. Vous pouvez aussi télécharger des modèles locaux Whisper ou Parakeet. Sur Android, la transcription utilise des modèles vocaux que vous téléchargez sur l’appareil. L’audio du micro est traité par le moteur local choisi et n’est jamais transmis sur le réseau.</p>
+    <p>Toute transcription vocale s’effectue intégralement sur votre appareil. Sur iOS 26 compatible, automatique utilise le framework Speech géré par Apple. Vous pouvez aussi télécharger des modèles locaux Whisper ou Parakeet. Sur Android, la transcription utilise le modèle Whisper Small inclus dans l’app, ou un autre modèle vocal que vous choisissez de télécharger. L’audio du micro est traité par le moteur local choisi et n’est jamais transmis sur le réseau.</p>
     <p>Si vous activez explicitement le traitement du texte Capture d’un Parcours, saisie éligible, OCR local et transcriptions se nettoient ou se formatent localement avec Apple Intelligence ou, sur Android, avec un modèle de langage facultatif téléchargé sur l’appareil. Si indisponible, le traitement utilise un format déterministe ou le texte original. Vox.md n’envoie pas le texte capturé à ses serveurs ni aux API IA tierces.</p>
     <p>Résultats de transcription, brouillons et nouvelles tentatives sont stockés localement dans le conteneur isolé de l’app et l’App Group partagé. Seuls les composants signés Vox.md, comme l’app, le clavier, les widgets et l’extension de partage, y accèdent. Aucun service ni serveur Vox.md ne peut y accéder.</p>
 
@@ -154,7 +154,7 @@
     <h2 id="microphone-usage">Utilisation du micro</h2>
     <p>Vox.md demande le micro pour capturer l’audio à transcrire. Cet audio est :</p>
     <ul>
-      <li>Traité localement par Apple Speech ou un modèle vocal facultativement téléchargé</li>
+      <li>Traité localement par Apple Speech, le modèle Whisper Small inclus dans l’app Android ou un modèle vocal facultativement téléchargé</li>
       <li>Écrit temporairement uniquement si la transcription locale nécessite un fichier</li>
       <li>Jamais transmis à aucun serveur, API ou service tiers</li>
       <li>Supprimé après transcription sauf si vous configurez explicitement un Parcours pour conserver l’audio ou insérez un enregistrement vocal dans un brouillon de capture</li>
@@ -168,7 +168,7 @@
     <p>Pour des exemples de configuration et le comportement des sources de capture, consultez <a href="/fr/docs/location/">Localisation actuelle, <code>{location}</code>, et Métaphysique</a>.</p>
 
     <h2 id="speech-models">Modèles vocaux</h2>
-    <p>Vox.md n’inclut pas les poids des modèles vocaux. iOS gère les ressources linguistiques Apple compatibles. Les téléchargements facultatifs de modèles vocaux, de pause vocale et de nettoyage de texte démarrent seulement après votre choix et sont stockés localement. Aucun compte ni renseignement personnel n’est nécessaire pour préparer ou télécharger un modèle.</p>
+    <p>Les apps Apple n’incluent pas les poids des modèles vocaux. L’app Android inclut le modèle Whisper Small. iOS gère les ressources linguistiques Apple compatibles. Les téléchargements facultatifs de modèles vocaux, de pause vocale et de nettoyage de texte démarrent seulement après votre choix et sont stockés localement. Aucun compte ni renseignement personnel n’est nécessaire pour préparer ou télécharger un modèle.</p>
 
     <h2 id="third-party-services">Services tiers</h2>
     <p>Vox.md n’intègre ni SDK d’analyse ou de rapports de plantage tiers, ni réseaux publicitaires, ni suivi entre apps. Les téléchargements de modèles initiés par l’utilisateur contactent l’infrastructure Hugging Face, directement ou via FluidAudio, ou sur Android Alpha Cephei pour les modèles vocaux Vosk. Les requêtes n’incluent jamais brouillons, texte, audio, transcriptions, pièces jointes, chemins ni position, mais le fournisseur peut recevoir les données HTTPS ordinaires et l’identifiant demandé selon ses conditions.</p>
