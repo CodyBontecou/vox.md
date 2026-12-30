@@ -293,7 +293,7 @@ def main(argv=None):
     catalog_text = (root / android["versionCatalog"]).read_text()
     expected_versions = {
         "agp": "9.1.1", "kotlin": "2.4.10", "compose-bom": "2026.08.00",
-        "core": "1.19.0", "activity": "1.13.0", "appcompat": "1.8.0",
+        "core": "1.19.0", "core-splashscreen": "1.2.0", "activity": "1.13.0", "appcompat": "1.8.0",
         "lifecycle": "2.11.0",
         "navigation": "2.9.8", "room": "2.8.4", "datastore": "1.2.1",
         "work": "2.11.2", "concurrent": "1.3.0", "wear-compose": "1.6.2",
