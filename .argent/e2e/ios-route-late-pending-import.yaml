@@ -1,0 +1,72 @@
+# SAFE ONLY ON A SIMULATOR OR A TEST DEVICE: the launch passes -VoxScreenshotReset, which
+# WIPES the app's data, and -VoxAdaptiveSeedDemo seeds demo notes. Never run it on a
+# personal phone.
+#
+# Issue #501, bug A: a described Route that arrives late. The Create Route shortcut stores
+# its pending import seconds after the app is already in front. The sheet must open at
+# once, even with Settings > Routes open. `-VoxDebugLatePendingRoute <payload>` stores the
+# pending import 8 seconds after launch (DEBUG only); the test is already inside
+# Settings > Routes by then and expects the review sheet without leaving the app.
+#
+# Prerequisites: iOS 26+ simulator with a DEBUG build of Vox.md (bontecou.Voxboard).
+# Side effects: resets the app's data; nothing is saved (the sheet is not confirmed).
+version: 2
+requires:
+  platform: ios
+steps:
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - --localization-screenshot
+          - 01-quick-capture
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveNoAutofocus
+          - -VoxDebugRouteImportFolder
+          - -VoxScreenshotReset
+          - -VoxAdaptiveSeedDemo
+          - -VoxDebugLatePendingRoute
+          - eyJzY2hlbWFWZXJzaW9uIjoxLCJvcmlnaW5JRCI6ImN1c3RvbS1lMmUtZGVzY3JpYmUtZWRpdCIsImZvbGRlckhpbnQiOiJSb3V0ZSBJbXBvcnQgUUEiLCJyb3V0ZSI6eyJuYW1lIjoiTm90ZXMgTG9nIiwic3ltYm9sTmFtZSI6InRyYXkiLCJzdGF0aWNGcm9udG1hdHRlciI6e30sInRyYW5zY3JpcHRQcm9wZXJ0eU5hbWUiOiIiLCJpbmNsdWRlVHJhbnNjcmlwdEluQm9keSI6dHJ1ZSwibWV0YWRhdGFTY29wZSI6ImVudHJ5IiwicG9zdFByb2Nlc3NpbmdNb2RlIjoiY2xlYW4iLCJjdXN0b21Qb3N0UHJvY2Vzc2luZ0luc3RydWN0aW9uIjoiIiwic3BlYWtlckRpYXJpemF0aW9uRW5hYmxlZCI6ZmFsc2UsImNhcHR1cmVQcm9jZXNzaW5nRW5hYmxlZCI6ZmFsc2UsImdlbmVyYXRlSW1hZ2VBbHRUZXh0IjpmYWxzZSwiY2FwdHVyZVByb2Nlc3NpbmdTY29wZSI6ImJvdGgiLCJjYXB0dXJlUHJvbXB0IjoiIiwiYXVkaW9TYXZlTW9kZSI6Im9mZiIsImF1ZGlvRmlsZW5hbWVUZW1wbGF0ZSI6IiIsImF0dGFjaG1lbnRzRm9sZGVyTmFtZSI6ImF0dGFjaG1lbnRzIiwidHJhbnNjcmlwdGlvbkVuYWJsZWQiOnRydWUsInlhbWxQcm9wZXJ0aWVzIjpbImRhdGUiLCJkdXJhdGlvbiJdLCJlbWJlZEF1ZGlvSW5NYXJrZG93biI6ZmFsc2UsImF1ZGlvRW1iZWRQbGFjZW1lbnQiOiJib3R0b20ifSwiZGVzdGluYXRpb24iOnsibm90ZVRhcmdldCI6eyJraW5kIjoibmV3Tm90ZSIsInBhdGhUZW1wbGF0ZSI6Ik1lZXRpbmdzL3t5ZWFyfS97bW9udGh9L3tkYXRlfS5tZCJ9LCJwbGFjZW1lbnQiOnsia2luZCI6ImJlbmVhdGhIZWFkaW5nIiwic2VsZWN0b3IiOnsidGl0bGUiOiJOb3RlcyIsImxldmVsIjoyfSwibWlzc2luZ0hlYWRpbmdCZWhhdmlvciI6ImNyZWF0ZSIsImhlYWRpbmdQb3NpdGlvbiI6InRvcCJ9LCJlbnRyeVByZWZpeCI6IiMjIyB7dGltZX1cbiIsImVudHJ5U3VmZml4IjoiIiwiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJyZXRyeVByb3RlY3Rpb25FbmFibGVkIjpmYWxzZX19
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_settings
+      timeoutMs: 15000
+  - await: { idle: true }
+  - echo: Open Settings > Routes before the payload arrives
+  - tool: gesture-tap
+    args:
+      x: 0.8955
+      y: 0.105
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: settings_routes
+      timeoutMs: 10000
+  - await: { idle: true }
+  - tool: gesture-tap
+    args:
+      x: 0.5
+      y: 0.3575
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_preset_describe
+      timeoutMs: 10000
+  - echo: The late payload opens the review sheet while Routes is open
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_import_add
+      timeoutMs: 30000

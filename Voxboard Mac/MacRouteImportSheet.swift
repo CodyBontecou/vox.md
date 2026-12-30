@@ -7,6 +7,8 @@ import VoxboardShared
 /// the shared `RouteImporter`; only the UI and the NSOpenPanel live here.
 struct MacRouteImportSheet: View {
     let route: PortableRoute
+    /// What describing a Route corrected, and which folder to pick (#501).
+    var notes: [String] = []
     var onRouteChanged: (String) async -> Void = { _ in }
     var onClose: () -> Void
 
@@ -84,6 +86,9 @@ struct MacRouteImportSheet: View {
             VStack(alignment: .leading, spacing: 12) {
                 summaryRow(kind: String(localized: "Process"), value: processSummary)
                 summaryRow(kind: String(localized: "Deliver"), value: deliverSummary)
+                if let audio = route.route.audioSummary {
+                    summaryRow(kind: String(localized: "Audio"), value: audio)
+                }
                 if let folderHint {
                     summaryRow(kind: String(localized: "Folder"), value: folderHint)
                 }
@@ -92,6 +97,21 @@ struct MacRouteImportSheet: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Geist.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .accessibilityIdentifier("route_import_summary")
+
+            if !notes.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(notes, id: \.self) { note in
+                        Label {
+                            Text(verbatim: note).fixedSize(horizontal: false, vertical: true)
+                        } icon: {
+                            Image(systemName: "info.circle")
+                        }
+                        .font(Geist.body(.callout))
+                        .foregroundStyle(Geist.text)
+                    }
+                }
+                .accessibilityIdentifier("route_import_notes")
+            }
 
             if existing != nil {
                 Text("You already have this Route. Replacing it updates its settings and keeps its folder.")
@@ -282,14 +302,18 @@ final class MacRouteImportWindowController {
     private var window: NSWindow?
     private var presentedRoute: PortableRoute?
 
-    func present(_ route: PortableRoute, onRouteChanged: @escaping (String) async -> Void) {
+    func present(
+        _ route: PortableRoute,
+        notes: [String] = [],
+        onRouteChanged: @escaping (String) async -> Void
+    ) {
         if let window, presentedRoute == route {
             NSApp.activate(ignoringOtherApps: true)
             window.makeKeyAndOrderFront(nil)
             return
         }
         window?.close()
-        let view = MacRouteImportSheet(route: route, onRouteChanged: onRouteChanged) { [weak self] in
+        let view = MacRouteImportSheet(route: route, notes: notes, onRouteChanged: onRouteChanged) { [weak self] in
             self?.close()
         }
         let hosting = NSHostingController(rootView: view)

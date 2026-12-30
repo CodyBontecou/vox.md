@@ -226,6 +226,10 @@ struct VoxboardApp: App {
         .voxboardReleaseNotesSheet {
             defersCaptureInputFocusForReleaseNotes = false
         }
+        .onReceive(NotificationCenter.default.publisher(for: PortableRouteImportStore.pendingPayloadDidChange)) { _ in
+            // A described Route (Shortcuts, #501) arrives after the app is already in front.
+            consumePendingRouteImportIfNeeded()
+        }
         .sheet(item: $routeImport, onDismiss: {
             Task { await quickCaptureViewModel.handleImportSheetDismissed() }
         }) { request in
@@ -405,6 +409,16 @@ struct VoxboardApp: App {
             try? await Task.sleep(nanoseconds: 1_500_000_000)
             handleURL(url)
         }
+        .task {
+            // `-VoxDebugLatePendingRoute <payload>`: stores a pending Route import
+            // 8 seconds after launch, while the app is active, as the Create Route
+            // shortcut does when the model finishes (#501 e2e).
+            let arguments = ProcessInfo.processInfo.arguments
+            guard let index = arguments.firstIndex(of: "-VoxDebugLatePendingRoute"),
+                  arguments.indices.contains(index + 1) else { return }
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            PortableRouteImportStore.setPendingPayload(arguments[index + 1])
+        }
         #endif
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
             // Universal link: https://vox.isolated.tech/r#<payload> (#300).
@@ -536,14 +550,14 @@ struct VoxboardApp: App {
         guard !showsPurchaseGate, let payload = PortableRouteImportStore.pendingPayload() else { return }
         PortableRouteImportStore.setPendingPayload(nil)
         guard let route = try? PortableRouteCodec.decode(payload) else { return }
-        presentRouteImport(route)
+        presentRouteImport(route, notes: PortableRouteImportStore.takePendingNotes(forPayload: payload))
     }
 
     /// The composer's keyboard would otherwise stay up over the sheet and
     /// cover Add Route.
-    private func presentRouteImport(_ route: PortableRoute) {
+    private func presentRouteImport(_ route: PortableRoute, notes: [String] = []) {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        routeImport = RouteImportRequest(route: route)
+        routeImport = RouteImportRequest(route: route, notes: notes)
     }
 
     // MARK: - Capture Navigation
