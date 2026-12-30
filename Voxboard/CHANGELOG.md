@@ -20,6 +20,15 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 - Translations go in `CHANGELOG.<lang>.md` next to this file (for example `CHANGELOG.de.md`);
   English is the fallback.
 
+## [3.0.10] - 2026-12-30
+
+### Added
+- On Android, you can now choose Speech, High or Lossless recording quality, in mono or in stereo on phones that support it, and set a different choice for each Route.
+- On Android, you can now share a Route as a link, and preview a Route someone sends you before importing it.
+
+### Fixed
+- On iPhone, the "This file was moved or deleted" banner no longer covers the Settings and raw Markdown buttons in the thumb-rail layout.
+
 ## [3.0.9] - 2026-12-25
 
 ### Added
