@@ -1,0 +1,27 @@
+# Cold start of the Vox.md Wear OS app (#711, Play rejection: "Missing app icon in splash screen").
+# The launcher activity starts in Theme.Vox.Wear.Starting (core-splashscreen: black background,
+# 48dp icon) and hands over to Theme.Vox.Wear. This test cold starts the Wear debug build on fresh
+# app data and checks the hand-over lands on the first screen (Speak to…) with the recorder
+# controls, i.e. installSplashScreen() and postSplashScreenTheme do not break or blank the launch.
+#
+# Prerequisites: Wear debug APK installed (./gradlew -p apps/android :wear:assembleDebug) on an
+#   Android device or emulator with RECORD_AUDIO and POST_NOTIFICATIONS granted.
+# Side effects: none beyond a cold start; the app is force-stopped first.
+# Not covered: the splash frame itself (48dp icon on #000000, unclipped on API 30 and API 31+,
+#   small and large round watches). The splash lasts a few hundred ms and argent cannot capture it,
+#   so the pixels need a manual check on a round Wear emulator. The job emulator is a 1080x2400
+#   API 35 phone image, so API 30 and round displays were not available.
+version: 1
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - await:
+      visible:
+        text: Speak to…
+      timeout: 15000
+  - await: { idle: true }
+  - echo: First screen reached after the splash. The recorder controls are present
+  - assert:
+      visible:
+        text: Start Watch recording
