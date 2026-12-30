@@ -106,7 +106,7 @@
   <article class="legal-content">
     <div class="page-eyebrow">法律 · 隐私</div>
     <h1 class="page-title">隐私政策</h1>
-    <p class="page-meta">生效：2026 年 2 月 9 日 · 最后更新：2026 年 12 月 12 日</p>
+    <p class="page-meta">生效：2026 年 2 月 9 日 · 最后更新：2026 年 12 月 30 日</p>
 
     <div class="callout" role="note" aria-label="简而言之">
       <span class="callout-label">简而言之</span>
@@ -139,7 +139,7 @@
     <p><strong>早期版本</strong> 可能会发送与安装关联的引导和购买流程事件，例如引导步骤、权限和模型设置状态、付费墙浏览以及购买或恢复结果。这些是假名化记录，而非匿名统计，且从未包含音频、转写文本、按键、文件路径或你输入的其他内容。更新或删除 App 不会删除该服务已收到的记录。如需了解保留的记录，请联系我们。</p>
 
     <h2 id="on-device-processing">设备端处理</h2>
-    <p>所有语音转文字完全在设备上进行。在受支持的 iOS 26 设备上，自动模式使用 Apple 系统管理的 Speech 框架。你也可主动下载本地 Whisper 或 Parakeet 模型。在 Android 上，转录使用你下载到设备的语音模型。麦克风采集的音频由所选设备端后端处理，绝不通过网络连接传输。</p>
+    <p>所有语音转文字完全在设备上进行。在受支持的 iOS 26 设备上，自动模式使用 Apple 系统管理的 Speech 框架。你也可主动下载本地 Whisper 或 Parakeet 模型。在 Android 上，转录使用应用内置的 Whisper Small 模型，或你选择下载的其他语音模型。麦克风采集的音频由所选设备端后端处理，绝不通过网络连接传输。</p>
     <p>如果明确为路由启用采集文本处理，符合条件的键入文本、设备端 OCR 和语音转录可通过 Apple Intelligence，或在 Android 上通过下载到设备的可选语言模型，在本地整理或格式化。设备端智能不可用时，处理回退到确定性格式或原始文本。Vox.md 不会将采集文本发送至自身服务器或第三方 AI API。</p>
     <p>转录结果、采集草稿和重试请求在本地存储于应用沙盒容器及共享 App Group 中。只有签名的 Vox.md 组件，如应用、键盘、小组件和共享扩展可访问这些数据。任何 Vox.md 服务或服务器都无法访问。</p>
 
@@ -154,7 +154,7 @@
     <h2 id="microphone-usage">麦克风使用</h2>
     <p>Vox.md 请求麦克风权限，以采集音频进行语音转录。麦克风音频：</p>
     <ul>
-      <li>由 Apple Speech 或可选下载的语音模型在本地处理</li>
+      <li>由 Apple Speech、Android 应用内置的 Whisper Small 模型或可选下载的语音模型在本地处理</li>
       <li>仅在本地转录需要文件时临时写入</li>
       <li>绝不传输至任何服务器、API 或第三方服务</li>
       <li>转录后移除，除非你明确配置路由保留音频，或将语音录音插入采集草稿</li>
@@ -168,7 +168,7 @@
     <p>配置示例和采集来源行为请参阅 <a href="/zh-hans/docs/location/">目前位置、 <code>{location}</code>，以及元数据</a>.</p>
 
     <h2 id="speech-models">语音模型</h2>
-    <p>Vox.md 不捆绑语音模型权重。Apple 支持的语言资源由 iOS 管理。可选的语音、语音停顿和文本整理模型仅在你选择后开始下载，并存储于设备本地。准备或下载模型无需账户或个人信息。</p>
+    <p>Apple 平台的应用不捆绑语音模型权重。Android 应用包含 Whisper Small 模型。Apple 支持的语言资源由 iOS 管理。可选的语音、语音停顿和文本整理模型仅在你选择后开始下载，并存储于设备本地。准备或下载模型无需账户或个人信息。</p>
 
     <h2 id="third-party-services">第三方服务</h2>
     <p>Vox.md 不集成第三方分析 SDK、广告网络、崩溃报告 SDK 或跨应用跟踪服务。用户主动发起的模型下载会直接或通过 FluidAudio 连接 Hugging Face 托管的模型分发设施；在 Android 上，Vosk 语音模型从 Alpha Cephei 下载。模型请求绝不包含采集草稿、键入文本、音频、转录、附件、文件路径或位置，但提供商可能按自身条款接收普通 HTTPS 连接数据及请求的模型标识符。</p>

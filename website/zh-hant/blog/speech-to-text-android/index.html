@@ -40,7 +40,7 @@
   "description": "在 Gboard 或 Samsung Keyboard 中開啟語音輸入，查看各頁面對離線使用的說明，然後與 Vox.md Android 鍵盤和 Route 比較，後者在裝置上轉錄並儲存為 Markdown 筆記。",
   "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
   "datePublished": "2026-12-11",
-  "dateModified": "2026-12-11",
+  "dateModified": "2026-12-30",
   "mainEntityOfPage": "https://vox.isolated.tech/zh-hant/blog/speech-to-text-android/",
   "author": {
     "@type": "Person",
@@ -146,7 +146,7 @@
       <aside class="meta-card" aria-label="關於本指南">
         <dl>
           <div><dt>作者：</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
-          <div><dt>更新於</dt><dd><time datetime="2026-12-11">2026年12月11日</time></dd></div>
+          <div><dt>更新於</dt><dd><time datetime="2026-12-30">2026年12月30日</time></dd></div>
           <div><dt>需要</dt><dd>Vox.md：需要 Android 9 或以上版本，從 Google Play 取得；手錶配套 App 需要 Wear OS 3+。Gboard 語音輸入是否可用取決於你的裝置、Android 版本和語言。</dd></div>
         </dl>
       </aside>
@@ -155,7 +155,7 @@
   <article aria-label="如何在 Android 上使用語音轉文字，附帶私密的本機選項">
     <div class="article-container article-body">
 <div class="answer-box" id="short-answer"><div class="label">簡短回答</div>
-        <p>開啟任何文字欄位，點一下 Gboard 鍵盤頂端的麥克風並說話；如果找不到麥克風，請開啟 Gboard 設定並開啟 Voice typing。若想要私密的本機選項，Vox.md Android 鍵盤和 Vox.md Route 會以下載的模型在手機上轉錄，Route 還可以將逐字稿儲存為 Markdown 或 Obsidian 筆記。在使用 Samsung Keyboard 的三星 Galaxy 上，請點一下鍵盤工具列上的麥克風圖示。</p>
+        <p>開啟任何文字欄位，點一下 Gboard 鍵盤頂端的麥克風並說話；如果找不到麥克風，請開啟 Gboard 設定並開啟 Voice typing。若想要私密的本機選項，Vox.md Android 鍵盤和 Vox.md Route 會以內建的 Whisper Small 模型或你下載的其他模型在手機上轉錄，Route 還可以將逐字稿儲存為 Markdown 或 Obsidian 筆記。在使用 Samsung Keyboard 的三星 Galaxy 上，請點一下鍵盤工具列上的麥克風圖示。</p>
       </div>
       <p>以下 Google 的步驟來自 Gboard 說明： <a href="https://support.google.com/gboard/answer/2781851">用語音輸入</a>。三星的步驟來自三星支援頁面 <a href="https://www.samsung.com/us/support/answer/ANS10001592/">調整 Galaxy 手機或平板的鍵盤設定</a>。我於 2026年12月11日 閱讀了這兩個頁面。Google 的頁面我只能讀到一部分，因此本指南只引用我能確認的內容，其餘請透過連結查看該頁面。選單名稱因 Android 版本和手機廠商而異，請對照你裝置的頁面查核。Vox.md 的相關事實來自 <a href="/zh-hant/docs/#platform-availability">平台支援情況</a> 表格、 <a href="/zh-hant/docs/#pricing-limits">方案與價格</a> 文件、 <a href="/zh-hant/privacy">隱私權政策</a> 以及 <a href="https://github.com/codybontecou/vox.md#readme">公開 README</a>。使用 Apple 裝置？請參閱 <a href="/zh-hant/blog/speech-to-text-iphone/">iPhone</a>, <a href="/zh-hant/blog/speech-to-text-ipad/">iPad</a> 或 <a href="/zh-hant/blog/dictation-on-mac/">Mac</a>.</p>
       <nav class="toc" aria-label="本指南中"><div class="toc-title">本指南中</div><ol>
@@ -198,7 +198,7 @@
       <p>Whisper Notes 自己的頁面說明它沒有 Android 版本；想了解其他離線轉錄 App 的比較，請參閱 <a href="/zh-hant/compare/whisper-notes-alternative/">Whisper Notes 替代品比較</a>.</p>
       <h2 id="offline">Android 語音轉文字可以離線使用嗎？</h2>
       <p>這取決於鍵盤和語言。上述三星頁面中有一個 Offline voice input 區段，你可以在其中選擇語言或安裝離線語言包，因此三星語音輸入可以使用已下載的語言。對於 Gboard，Google 的頁面指出語音輸入並不支援所有語言；我無法讀到其中關於離線的說明，所以請查看手機上的 Voice typing 設定和 Google 的頁面，了解哪些語言可離線使用。如果你需要知道音訊的去向，請閱讀你所用語音服務的隱私條款。</p>
-      <p>Vox.md 在設計上有所不同。它的 <a href="/zh-hant/privacy">隱私權政策</a> 指出，在 Android 上，轉錄使用你下載到裝置上的語音模型，麥克風擷取的音訊絕不會透過網路連線傳輸。下載模型確實需要網路連線，而且政策表示模型請求從不包含音訊、逐字稿或輸入的文字。關於如何選擇模型，請參閱 <a href="/zh-hant/compare/whisper-vs-parakeet/">Whisper 與 Parakeet</a>.</p>
+      <p>Vox.md 在設計上有所不同。它的 <a href="/zh-hant/privacy">隱私權政策</a> 指出，在 Android 上，轉錄使用App內建的 Whisper Small 模型，或你選擇下載的其他語音模型，麥克風擷取的音訊絕不會透過網路連線傳輸。下載其他模型確實需要網路連線，而且政策表示模型請求從不包含音訊、逐字稿或輸入的文字。關於如何選擇模型，請參閱 <a href="/zh-hant/compare/whisper-vs-parakeet/">Whisper 與 Parakeet</a>.</p>
       <p>如果你想要的是對話的字幕，而不是欄位中的文字，Google 的 <a href="https://www.android.com/accessibility/live-transcribe/">即時轉錄</a> 頁面將其描述為即時語音轉文字字幕。</p>
 
       <h2 id="which-to-use">Gboard、Vox.md 鍵盤或 Vox.md Route</h2>
@@ -210,7 +210,7 @@
           <thead><tr><th scope="col">&nbsp;</th><th scope="col">Gboard 語音輸入</th><th scope="col">Vox.md 鍵盤</th><th scope="col">Vox.md 路線</th></tr></thead>
           <tbody>
             <tr><th scope="row">文字去向</th><td>進入你所在的文字欄位</td><td>在你所處任何 App 的文字欄位中，只要鍵盤已開啟</td><td>一則筆記或 Markdown 檔案，取決於你的路線設定</td></tr>
-            <tr><th scope="row">由什麼處理音訊</th><td>Google 的語音輸入；離線語言請參閱 Google 的頁面</td><td>使用下載到手機上的模型進行裝置端轉錄</td><td>使用下載到手機上的模型進行裝置端轉錄</td></tr>
+            <tr><th scope="row">由什麼處理音訊</th><td>Google 的語音輸入；離線語言請參閱 Google 的頁面</td><td>使用內建的 Whisper Small 模型或你下載的其他模型進行裝置端轉錄</td><td>使用內建的 Whisper Small 模型或你下載的其他模型進行裝置端轉錄</td></tr>
             <tr><th scope="row">寫入筆記檔案</th><td>否</td><td>不是；它直接輸入到文字欄位中</td><td>是，寫入你選擇的資料庫或資料夾、筆記和標題</td></tr>
             <tr><th scope="row">設定</th><td>點一下鍵盤上的麥克風</td><td>從 Google Play 安裝，並在系統設定中開啟該輸入法</td><td>從 Google Play 安裝，建立或選擇一個 Route</td></tr>
             <tr><th scope="row">費用</th><td>受支援裝置上的 Android 內建功能</td><td>參閱 <a href="#pricing">價格</a></td><td>參閱 <a href="#pricing">價格</a></td></tr>
@@ -236,7 +236,7 @@
       </section>
 
       <h2 id="privacy">留在手機上的內容</h2>
-      <p>依據 <a href="/zh-hant/privacy">隱私權政策</a>：在 Android 上，轉錄使用下載到裝置上的模型，音訊絕不會透過網路傳送。如果你為某個 Route 開啟，下載到裝置上的選用語言模型可以處理 Capture 文字。端點憑證由 Android Keystore 加密。Vox.md 不會把 Capture 內容傳送到 Vox.md 伺服器。如果筆記落在透過其他服務同步的資料夾中，該服務將依其自身條款處理該檔案。</p>
+      <p>依據 <a href="/zh-hant/privacy">隱私權政策</a>：在 Android 上，轉錄使用App內建的 Whisper Small 模型，或你選擇下載的其他語音模型，音訊絕不會透過網路傳送。如果你為某個 Route 開啟，下載到裝置上的選用語言模型可以處理 Capture 文字。端點憑證由 Android Keystore 加密。Vox.md 不會把 Capture 內容傳送到 Vox.md 伺服器。如果筆記落在透過其他服務同步的資料夾中，該服務將依其自身條款處理該檔案。</p>
 
       <h2 id="pricing">Android 上哪些是免費的</h2>
       <p>文件寫道：在 Android 上，Vox.md 的前 3 則筆記免費，之後才需要方案。之後可選擇按週（$2.99）或按年（$29.99）方案，符合資格的帳號可享 7 天免費試用，也可選擇終身購買（$49.99）。Google Play 會顯示你所在國家或地區的價格。請參閱 <a href="/zh-hant/docs/#pricing-limits">方案與價格</a>.</p>
@@ -252,7 +252,7 @@
       <h3>Vox.md 檢查</h3>
       <ul>
         <li><strong>未提供該鍵盤。</strong> 在 Android 系統設定中開啟 Vox.md 輸入法。</li>
-        <li><strong>沒有轉錄文字。</strong> 請確認已在 Vox.md 中下載並選取模型。</li>
+        <li><strong>沒有轉錄文字。</strong> Whisper Small 已包含在App中。如果你選擇了其他模型，請確認已在 Vox.md 中下載並選取該模型。</li>
       </ul>
       <p>更多內容見 <a href="/zh-hant/docs/#troubleshooting">Vox.md 疑難排解文件</a>.</p>
 
@@ -266,7 +266,7 @@
       <h3>三星能做語音轉文字嗎？</h3>
       <p>可以。使用 Samsung Keyboard 工具列上的麥克風圖示；請參閱 <a href="#samsung">三星的步驟</a>.</p>
       <h3>可以離線使用嗎？</h3>
-      <p>三星提供用於語音輸入的離線語言包。對於 Gboard，請查看 Google 的頁面與你的 Voice typing 設定。模型下載完成後，Vox.md 會在手機上轉錄；下載模型需要網路連線。</p>
+      <p>三星提供用於語音輸入的離線語言包。對於 Gboard，請查看 Google 的頁面與你的 Voice typing 設定。Vox.md 使用內建的 Whisper Small 模型在手機上轉錄，因此無需下載模型。下載其他模型需要網路連線。</p>
       <h3>我可以在 Android 上向 Obsidian 語音輸入嗎？</h3>
       <p>可以，透過一個將內容傳送到你所選資料庫或資料夾中筆記的 Vox.md Route。請參閱 <a href="#dictate-to-notes">上文</a>.</p>
 

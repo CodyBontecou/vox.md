@@ -40,7 +40,7 @@
   "description": "Gboard または Samsung Keyboard で音声入力をオンにし、各ページのオフライン利用に関する記載を確認してから、デバイス上で文字起こしして Markdown ノートに保存する Vox.md の Android キーボードや Route と比べます。",
   "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
   "datePublished": "2026-12-11",
-  "dateModified": "2026-12-11",
+  "dateModified": "2026-12-30",
   "mainEntityOfPage": "https://vox.isolated.tech/ja/blog/speech-to-text-android/",
   "author": {
     "@type": "Person",
@@ -146,7 +146,7 @@
       <aside class="meta-card" aria-label="このガイドについて">
         <dl>
           <div><dt>作成者</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
-          <div><dt>更新日</dt><dd><time datetime="2026-12-11">2026年12月11日</time></dd></div>
+          <div><dt>更新日</dt><dd><time datetime="2026-12-30">2026年12月30日</time></dd></div>
           <div><dt>必要条件</dt><dd>Vox.md:Google Play から Android 9 以降、ウォッチ用コンパニオンは Wear OS 3+。Gboard の音声入力の利用可否は、デバイス、Android のバージョン、言語によります。</dd></div>
         </dl>
       </aside>
@@ -155,7 +155,7 @@
   <article aria-label="Android で音声文字変換を使う方法と、プライベートなローカルの選択肢">
     <div class="article-container article-body">
 <div class="answer-box" id="short-answer"><div class="label">短く答えると</div>
-        <p>文字を入力できる欄を開き、Gboard キーボード上部のマイクをタップして話します。マイクが表示されない場合は Gboard の設定を開いて Voice typing をオンにしてください。プライベートなローカルの選択肢としては、Vox.md の Android キーボードと Vox.md の Route がダウンロードしたモデルでスマートフォン上で文字起こしし、Route は文字起こしを Markdown または Obsidian のノートに保存できます。Samsung Keyboard を使う Samsung Galaxy では、キーボードのツールバーにあるマイクアイコンをタップします。</p>
+        <p>文字を入力できる欄を開き、Gboard キーボード上部のマイクをタップして話します。マイクが表示されない場合は Gboard の設定を開いて Voice typing をオンにしてください。プライベートなローカルの選択肢としては、Vox.md の Android キーボードと Vox.md の Route が同梱の Whisper Small モデル、またはダウンロードした別のモデルを使ってスマートフォン上で文字起こしし、Route は文字起こしを Markdown または Obsidian のノートに保存できます。Samsung Keyboard を使う Samsung Galaxy では、キーボードのツールバーにあるマイクアイコンをタップします。</p>
       </div>
       <p>以下の Google の手順は Gboard Help によるものです: <a href="https://support.google.com/gboard/answer/2781851">声で入力する</a>。Samsung の手順は Samsung のサポートページによるものです: <a href="https://www.samsung.com/us/support/answer/ANS10001592/">Galaxy のスマートフォンまたはタブレットのキーボード設定を調整する</a>。どちらも 2026年12月11日に確認しました。Google のページは一部しか読めなかったため、このガイドでは確認できた内容だけを引用し、残りはページへのリンクで示しています。メニュー名は Android のバージョンや端末メーカーによって異なるため、お使いのデバイス向けのページをご確認ください。Vox.md に関する事実は次によります: <a href="/ja/docs/#platform-availability">プラットフォーム対応状況</a> 表、 <a href="/ja/docs/#pricing-limits">プランと価格</a> ドキュメント、 <a href="/ja/privacy">プライバシーポリシー</a> および <a href="https://github.com/codybontecou/vox.md#readme">公開 README</a>。Apple のデバイスをお使いですか?こちらをご覧ください: <a href="/ja/blog/speech-to-text-iphone/">iPhone</a>, <a href="/ja/blog/speech-to-text-ipad/">iPad</a> または <a href="/ja/blog/dictation-on-mac/">Mac</a>.</p>
       <nav class="toc" aria-label="このガイドの内容"><div class="toc-title">このガイドの内容</div><ol>
@@ -198,7 +198,7 @@
       <p>Whisper Notes 自身のページには Android 版はないと書かれています。他のオフライン文字起こしアプリとの比較は、次を参照してください: <a href="/ja/compare/whisper-notes-alternative/">Whisper Notes の代替アプリを比較</a>.</p>
       <h2 id="offline">Android の音声文字変換はオフラインで使えますか?</h2>
       <p>キーボードと言語によって異なります。上の Samsung のページには Offline voice input のセクションがあり、言語を選んだりオフライン言語パックをインストールしたりできるため、Samsung の音声入力はダウンロード済みの言語を使えます。Gboard については、Google のページに音声入力はすべての言語で動作するわけではないとありますが、オフラインに関する記述は読めませんでした。オフラインで使える言語は、お使いのスマートフォンの Voice typing 設定と Google のページで確認してください。音声の送信先が気になる場合は、利用する音声サービスのプライバシー条件をお読みください。</p>
-      <p>Vox.md は設計が異なります。その <a href="/ja/privacy">プライバシーポリシー</a> には、Android では文字起こしにデバイスへダウンロードした音声モデルを使い、マイクで取得した音声はネットワーク接続で送信されることはないと記載されています。モデルのダウンロードにはネットワーク接続が必要ですが、モデルのリクエストに音声、文字起こし、入力したテキストが含まれることはないとポリシーに明記されています。モデルの選び方は次をご覧ください: <a href="/ja/compare/whisper-vs-parakeet/">Whisper と Parakeet の比較</a>.</p>
+      <p>Vox.md は設計が異なります。その <a href="/ja/privacy">プライバシーポリシー</a> には、Android では文字起こしにアプリに含まれる Whisper Small モデル、または利用者が選んでダウンロードした別の音声モデルを使い、マイクで取得した音声はネットワーク接続で送信されることはないと記載されています。別のモデルのダウンロードにはネットワーク接続が必要ですが、モデルのリクエストに音声、文字起こし、入力したテキストが含まれることはないとポリシーに明記されています。モデルの選び方は次をご覧ください: <a href="/ja/compare/whisper-vs-parakeet/">Whisper と Parakeet の比較</a>.</p>
       <p>入力欄のテキストではなく会話の字幕が欲しい場合は、Google の <a href="https://www.android.com/accessibility/live-transcribe/">「Live Transcribe」</a> ページでは、瞬時に音声を文字にして表示する字幕機能と説明されています。</p>
 
       <h2 id="which-to-use">Gboard、Vox.md キーボード、または Vox.md の Route</h2>
@@ -210,7 +210,7 @@
           <thead><tr><th scope="col">&nbsp;</th><th scope="col">Gboard の音声入力</th><th scope="col">Vox.md キーボード</th><th scope="col">Vox.md ルート</th></tr></thead>
           <tbody>
             <tr><th scope="row">テキストの行き先</th><td>いま入力中のテキストフィールドへ</td><td>キーボードをオンにしていれば、どのアプリでも、いま操作している入力欄に入力されます</td><td>Route の設定に従い、ノートまたは Markdown ファイル</td></tr>
-            <tr><th scope="row">音声を処理するもの</th><td>Google の音声入力。オフライン言語は Google のページを参照</td><td>スマートフォンにダウンロードしたモデルによる端末内文字起こし</td><td>スマートフォンにダウンロードしたモデルによる端末内文字起こし</td></tr>
+            <tr><th scope="row">音声を処理するもの</th><td>Google の音声入力。オフライン言語は Google のページを参照</td><td>同梱の Whisper Small モデル、またはダウンロードした別のモデルによる端末内文字起こし</td><td>同梱の Whisper Small モデル、またはダウンロードした別のモデルによる端末内文字起こし</td></tr>
             <tr><th scope="row">ノートファイルを書き出す</th><td>いいえ</td><td>いいえ。入力欄に文字を入力します</td><td>はい。選んだボールトまたはフォルダ、ノート、見出しに書き込みます</td></tr>
             <tr><th scope="row">設定</th><td>キーボードのマイクをタップ</td><td>Google Play からインストールし、システム設定で入力方法をオンにします</td><td>Google Play からインストールし、Route を作成または選択します</td></tr>
             <tr><th scope="row">費用</th><td>対応デバイスでは Android の一部</td><td>参照先： <a href="#pricing">料金</a></td><td>参照先： <a href="#pricing">料金</a></td></tr>
@@ -236,7 +236,7 @@
       </section>
 
       <h2 id="privacy">端末に残るもの</h2>
-      <p>出典: <a href="/ja/privacy">プライバシーポリシー</a>:Android では、文字起こしにデバイスへダウンロードしたモデルを使い、音声がネットワークで送信されることはありません。Route でオンにすると、デバイスにダウンロードした任意の言語モデルで Capture のテキストを処理できます。エンドポイントの認証情報は Android Keystore で暗号化されます。Vox.md がキャプチャの内容を Vox.md のサーバーに送信することはありません。ノートが別のサービスで同期されるフォルダに保存される場合、そのファイルはそのサービス自身の規約に従って扱われます。</p>
+      <p>出典: <a href="/ja/privacy">プライバシーポリシー</a>:Android では、文字起こしにアプリに含まれる Whisper Small モデル、または利用者が選んでダウンロードした別の音声モデルを使い、音声がネットワークで送信されることはありません。Route でオンにすると、デバイスにダウンロードした任意の言語モデルで Capture のテキストを処理できます。エンドポイントの認証情報は Android Keystore で暗号化されます。Vox.md がキャプチャの内容を Vox.md のサーバーに送信することはありません。ノートが別のサービスで同期されるフォルダに保存される場合、そのファイルはそのサービス自身の規約に従って扱われます。</p>
 
       <h2 id="pricing">Android で無料で使える範囲</h2>
       <p>ドキュメントには次のとおり記載されています。「Android では、プランが必要になる前に Vox.md の最初の3件のノートを無料で保存できます。その後は、対象のアカウント向けに7日間の無料トライアル付きの週額（$2.99）または年額（$29.99）、または永久ライセンス（$49.99）を選べます。」Google Play にはお住まいの国の価格が表示されます。次をご覧ください: <a href="/ja/docs/#pricing-limits">プランと価格</a>.</p>
@@ -252,7 +252,7 @@
       <h3>Vox.md の確認事項</h3>
       <ul>
         <li><strong>キーボードが表示されない。</strong> Android のシステム設定で Vox.md の入力方法をオンにします。</li>
-        <li><strong>文字起こしが出ない。</strong> Vox.md でモデルがダウンロードされ、選択されていることを確認してください。</li>
+        <li><strong>文字起こしが出ない。</strong> Whisper Small はアプリに含まれています。別のモデルを選んだ場合は、Vox.md でダウンロードされ、選択されていることを確認してください。</li>
       </ul>
       <p>詳しくは次を参照 <a href="/ja/docs/#troubleshooting">Vox.md のトラブルシューティングドキュメント</a>.</p>
 
@@ -266,7 +266,7 @@
       <h3>Samsung で音声文字変換はできますか?</h3>
       <p>はい。Samsung Keyboard のツールバーにあるマイクアイコンを使います。次をご覧ください: <a href="#samsung">Samsung の手順</a>.</p>
       <h3>オフラインで使えますか?</h3>
-      <p>Samsung は音声入力用のオフライン言語パックを提供しています。Gboard については、Google のページと Voice typing の設定を確認してください。モデルをダウンロードした後は、Vox.md はスマートフォン上で文字起こしします。モデルのダウンロードにはネットワーク接続が必要です。</p>
+      <p>Samsung は音声入力用のオフライン言語パックを提供しています。Gboard については、Google のページと Voice typing の設定を確認してください。Vox.md は同梱の Whisper Small モデルを使ってスマートフォン上で文字起こしするため、モデルのダウンロードは不要です。別のモデルのダウンロードにはネットワーク接続が必要です。</p>
       <h3>Android で Obsidian に音声入力できますか?</h3>
       <p>はい。選んだボールトまたはフォルダのノートに配信する Vox.md の Route を使います。次をご覧ください: <a href="#dictate-to-notes">上記</a>.</p>
 

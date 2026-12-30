@@ -106,7 +106,7 @@
   <article class="legal-content">
     <div class="page-eyebrow">Juridisch · Privacy</div>
     <h1 class="page-title">Privacybeleid</h1>
-    <p class="page-meta">Ingangsdatum: 9 februari 2026 · Laatst bijgewerkt: 12 december 2026</p>
+    <p class="page-meta">Ingangsdatum: 9 februari 2026 · Laatst bijgewerkt: 30 december 2026</p>
 
     <div class="callout" role="note" aria-label="In het kort">
       <span class="callout-label">In het kort</span>
@@ -139,7 +139,7 @@
     <p><strong>Eerdere versies</strong> konden installatiegebonden gebeurtenissen over onboarding en het aankoopproces versturen, zoals onboardingstappen, de status van toestemmingen en modelinstelling, paywallweergaven en uitkomsten van aankopen of herstel. Dit waren gepseudonimiseerde gegevens, geen anonieme tellingen, en ze bevatten nooit audio, transcripties, toetsaanslagen, bestandspaden of andere inhoud die je invoerde. Het bijwerken of verwijderen van de app verwijdert geen gegevens die de dienst al heeft ontvangen. Neem contact met ons op over bewaarde gegevens.</p>
 
     <h2 id="on-device-processing">Verwerking op het apparaat</h2>
-    <p>Alle spraak-naar-teksttranscriptie vindt volledig op je apparaat plaats. Op ondersteunde iOS 26-apparaten gebruikt Automatisch Apples systeembeheerde Speech-framework. Je kunt ook kiezen voor lokale Whisper- of Parakeet-modeldownloads. Op Android gebruikt transcriptie spraakmodellen die je naar het apparaat downloadt. Microfoonaudio wordt verwerkt door de geselecteerde backend op het apparaat en nooit via een netwerkverbinding verstuurd.</p>
+    <p>Alle spraak-naar-teksttranscriptie vindt volledig op je apparaat plaats. Op ondersteunde iOS 26-apparaten gebruikt Automatisch Apples systeembeheerde Speech-framework. Je kunt ook kiezen voor lokale Whisper- of Parakeet-modeldownloads. Op Android gebruikt transcriptie het Whisper Small-model dat bij de app is inbegrepen, of een ander spraakmodel dat je zelf downloadt. Microfoonaudio wordt verwerkt door de geselecteerde backend op het apparaat en nooit via een netwerkverbinding verstuurd.</p>
     <p>Als je verwerking van vastlegtekst expliciet voor een route inschakelt, kunnen geschikte getypte tekst, OCR op het apparaat en spraaktranscripten lokaal met Apple Intelligence, of op Android met een optioneel naar het apparaat gedownload taalmodel, worden opgeschoond of opgemaakt. Verwerking valt terug op deterministische opmaak of originele tekst als lokale intelligentie niet beschikbaar is. Vox.md verstuurt vastgelegde tekst niet naar zijn servers of AI-API&#x27;s van derden.</p>
     <p>Transcriptieresultaten, vastlegconcepten en herhaalaanvragen worden lokaal opgeslagen in de afgeschermde appcontainer en gedeelde App Group. Alleen ondertekende Vox.md-appcomponenten zoals app, toetsenbord, widgets en deelextensie hebben toegang tot deze gegevens. Geen Vox.md-dienst of -server kan erbij.</p>
 
@@ -154,7 +154,7 @@
     <h2 id="microphone-usage">Microfoongebruik</h2>
     <p>Vox.md vraagt microfoontoegang om audio voor spraaktranscriptie vast te leggen. Microfoonaudio wordt:</p>
     <ul>
-      <li>Lokaal verwerkt door Apple Speech of een optioneel gedownload spraakmodel</li>
+      <li>Lokaal verwerkt door Apple Speech, het Whisper Small-model dat bij de Android-app is inbegrepen, of een optioneel gedownload spraakmodel</li>
       <li>Alleen tijdelijk geschreven wanneer lokale transcriptie een bestand vereist</li>
       <li>Nooit naar een server, API of dienst van derden verzonden</li>
       <li>Na transcriptie verwijderd, tenzij je expliciet een route instelt om audio te bewaren of een spraakopname in een vastlegconcept invoegt</li>
@@ -168,7 +168,7 @@
     <p>Zie voor configuratievoorbeelden en gedrag per vastlegbron <a href="/nl/docs/location/">Huidige locatie, <code>{location}</code>en metagegevens</a>.</p>
 
     <h2 id="speech-models">Spraakmodellen</h2>
-    <p>Vox.md levert geen spraakmodelgewichten mee. Ondersteunde Apple-taalonderdelen worden door iOS beheerd. Optionele downloads van spraak-, spraakpauze- en tekstopschoningsmodellen beginnen pas wanneer jij ze kiest en worden lokaal op je apparaat opgeslagen. Voor een model voorbereiden of downloaden is geen account of persoonlijke informatie nodig.</p>
+    <p>De Apple-apps leveren geen spraakmodelgewichten mee. De Android-app bevat het Whisper Small-model. Ondersteunde Apple-taalonderdelen worden door iOS beheerd. Optionele downloads van spraak-, spraakpauze- en tekstopschoningsmodellen beginnen pas wanneer jij ze kiest en worden lokaal op je apparaat opgeslagen. Voor een model voorbereiden of downloaden is geen account of persoonlijke informatie nodig.</p>
 
     <h2 id="third-party-services">Diensten van derden</h2>
     <p>Vox.md integreert niet met analyse-SDK&#x27;s van derden, advertentienetwerken, crashrapportage-SDK&#x27;s of trackingdiensten tussen apps. Door gebruikers gestarte modeldownloads verbinden rechtstreeks of via FluidAudio met modeldistributie-infrastructuur bij Hugging Face, of op Android met Alpha Cephei voor Vosk-spraakmodellen. Modelaanvragen bevatten nooit vastlegconcepten, getypte tekst, audio, transcripten, bijlagen, bestandspaden of locatie, maar de aanbieder kan gewone HTTPS-verbindingsgegevens en de gevraagde model-ID ontvangen onder eigen voorwaarden.</p>

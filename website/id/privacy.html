@@ -106,7 +106,7 @@
   <article class="legal-content">
     <div class="page-eyebrow">Hukum · Privasi</div>
     <h1 class="page-title">Kebijakan Privasi</h1>
-    <p class="page-meta">Berlaku: 9 Februari 2026 · Terakhir diperbarui: 12 Desember 2026</p>
+    <p class="page-meta">Berlaku: 9 Februari 2026 · Terakhir diperbarui: 30 Desember 2026</p>
 
     <div class="callout" role="note" aria-label="Singkatnya">
       <span class="callout-label">Singkatnya</span>
@@ -139,7 +139,7 @@
     <p><strong>Versi sebelumnya</strong> dapat mengirim peristiwa onboarding dan alur pembelian yang terkait dengan instalasi, seperti langkah onboarding, status izin dan penyiapan model, tampilan paywall, serta hasil pembelian atau pemulihan. Ini adalah catatan pseudonim, bukan hitungan anonim, dan tidak pernah menyertakan audio, transkrip, ketukan tombol, jalur file, atau konten lain yang Anda masukkan. Memperbarui atau menghapus aplikasi tidak menghapus catatan yang sudah diterima layanan. Hubungi kami mengenai catatan yang disimpan.</p>
 
     <h2 id="on-device-processing">Pemrosesan di perangkat</h2>
-    <p>Semua transkripsi suara-ke-teks dilakukan sepenuhnya di perangkat. Pada perangkat iOS 26 yang didukung, Otomatis memakai kerangka Speech kelolaan sistem Apple. Anda juga dapat memilih unduhan model Whisper atau Parakeet lokal. Di Android, transkripsi memakai model ucapan yang Anda unduh ke perangkat. Audio dari mikrofon diproses backend pilihan di perangkat dan tidak pernah ditransmisikan melalui koneksi jaringan.</p>
+    <p>Semua transkripsi suara-ke-teks dilakukan sepenuhnya di perangkat. Pada perangkat iOS 26 yang didukung, Otomatis memakai kerangka Speech kelolaan sistem Apple. Anda juga dapat memilih unduhan model Whisper atau Parakeet lokal. Di Android, transkripsi memakai model Whisper Small yang disertakan dalam aplikasi, atau model ucapan lain yang Anda pilih untuk diunduh. Audio dari mikrofon diproses backend pilihan di perangkat dan tidak pernah ditransmisikan melalui koneksi jaringan.</p>
     <p>Jika secara eksplisit mengaktifkan pemrosesan Teks Tangkapan untuk Rute, teks ketikan yang memenuhi syarat, OCR di perangkat, dan transkrip suara dapat dirapikan atau diformat lokal dengan Apple Intelligence atau, di Android, dengan model bahasa opsional yang diunduh ke perangkat. Pemrosesan beralih ke pemformatan deterministik atau teks asli saat kecerdasan di perangkat tidak tersedia. Vox.md tidak mengirim teks tangkapan ke servernya atau API AI pihak ketiga.</p>
     <p>Hasil transkripsi, draf tangkapan, dan permintaan percobaan ulang disimpan lokal dalam kontainer sandbox aplikasi dan App Group bersama. Data ini hanya dapat diakses komponen aplikasi Vox.md bertanda tangan seperti aplikasi, papan ketik, widget, dan ekstensi berbagi. Tidak ada layanan atau server Vox.md yang dapat mengaksesnya.</p>
 
@@ -154,7 +154,7 @@
     <h2 id="microphone-usage">Penggunaan mikrofon</h2>
     <p>Vox.md meminta akses mikrofon untuk merekam audio bagi transkripsi suara. Audio mikrofon:</p>
     <ul>
-      <li>Diproses lokal oleh Apple Speech atau model ucapan opsional yang diunduh</li>
+      <li>Diproses lokal oleh Apple Speech, model Whisper Small yang disertakan dalam aplikasi Android, atau model ucapan opsional yang diunduh</li>
       <li>Ditulis sementara hanya jika transkripsi lokal memerlukan berkas</li>
       <li>Tidak pernah dikirim ke server, API, atau layanan pihak ketiga mana pun</li>
       <li>Dihapus setelah transkripsi kecuali Anda secara eksplisit mengatur Rute untuk menyimpan audio atau menyisipkan rekaman suara ke draf tangkapan</li>
@@ -168,7 +168,7 @@
     <p>Untuk contoh konfigurasi dan perilaku sumber tangkapan, lihat <a href="/id/docs/location/">Lokasi saat ini, <code>{location}</code>, dan Metadata</a>.</p>
 
     <h2 id="speech-models">Model ucapan</h2>
-    <p>Vox.md tidak membundel bobot model ucapan. Aset bahasa Apple yang didukung dikelola iOS. Unduhan model ucapan, jeda suara, dan perapian teks opsional baru dimulai setelah Anda memilihnya dan disimpan lokal di perangkat. Tidak perlu akun atau informasi pribadi untuk menyiapkan atau mengunduh model.</p>
+    <p>Aplikasi Apple tidak membundel bobot model ucapan. Aplikasi Android menyertakan model Whisper Small. Aset bahasa Apple yang didukung dikelola iOS. Unduhan model ucapan, jeda suara, dan perapian teks opsional baru dimulai setelah Anda memilihnya dan disimpan lokal di perangkat. Tidak perlu akun atau informasi pribadi untuk menyiapkan atau mengunduh model.</p>
 
     <h2 id="third-party-services">Layanan pihak ketiga</h2>
     <p>Vox.md tidak terintegrasi dengan SDK analitik pihak ketiga, jaringan iklan, SDK pelaporan crash, atau layanan pelacakan lintas aplikasi. Unduhan model atas pilihan pengguna terhubung ke infrastruktur distribusi model di Hugging Face, langsung atau melalui FluidAudio, atau di Android ke Alpha Cephei untuk model ucapan Vosk. Permintaan model tidak pernah menyertakan draf tangkapan, teks ketikan, audio, transkrip, lampiran, jalur berkas, atau lokasi, tetapi penyedia mungkin menerima data koneksi HTTPS biasa dan pengenal model yang diminta menurut ketentuannya.</p>

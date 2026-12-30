@@ -6,11 +6,11 @@
   "eyebrow": "Android · Speech to text · Local transcription",
   "requirements": "Vox.md: Android 9 or later from Google Play; Wear OS 3+ for the watch companion. Gboard voice typing availability depends on your device, Android version and language.",
   "published": "2026-12-11",
-  "modified": "2026-12-11",
+  "modified": "2026-12-30",
   "image": "/screenshots/00-capture-light.png"
 }-->
 <div class="answer-box" id="short-answer"><div class="label">The short answer</div>
-        <p>Open any text field, tap the microphone at the top of the Gboard keyboard and speak; if the microphone is missing, open Gboard settings and turn on Voice typing. For a private, local option, the Vox.md Android keyboard and Vox.md Routes transcribe on the phone with downloaded models, and a Route can save the transcript to a Markdown or Obsidian note. On a Samsung Galaxy with Samsung Keyboard, tap the microphone icon on the keyboard toolbar.</p>
+        <p>Open any text field, tap the microphone at the top of the Gboard keyboard and speak; if the microphone is missing, open Gboard settings and turn on Voice typing. For a private, local option, the Vox.md Android keyboard and Vox.md Routes transcribe on the phone with the included Whisper Small model or another model you download, and a Route can save the transcript to a Markdown or Obsidian note. On a Samsung Galaxy with Samsung Keyboard, tap the microphone icon on the keyboard toolbar.</p>
       </div>
       <p>The Google steps below come from Gboard Help: <a href="https://support.google.com/gboard/answer/2781851">Type with your voice</a>. The Samsung steps come from Samsung’s support page <a href="https://www.samsung.com/us/support/answer/ANS10001592/">Adjust keyboard settings on your Galaxy phone or tablet</a>. I read both on December 11, 2026. Google’s page was only partly readable to me, so this guide quotes only what I could confirm on it and links to the page for the rest. Menu names differ between Android versions and phone makers, so check the pages for your device. The Vox.md facts come from the <a href="../../docs/#platform-availability">platform availability</a> table, the <a href="../../docs/#pricing-limits">plans and pricing</a> docs, the <a href="../../privacy.html">privacy policy</a> and the <a href="https://github.com/codybontecou/vox.md#readme">public README</a>. On Apple devices? See <a href="../speech-to-text-iphone/">iPhone</a>, <a href="../speech-to-text-ipad/">iPad</a> or <a href="../dictation-on-mac/">Mac</a>.</p>
       <nav class="toc" aria-label="In this guide"><div class="toc-title">In this guide</div><ol>
@@ -53,7 +53,7 @@
       <p>Whisper Notes’ own page says it has no Android version; for how other offline transcription apps compare, see <a href="../../compare/whisper-notes-alternative/">Whisper Notes alternatives compared</a>.</p>
       <h2 id="offline">Does Android speech to text work offline?</h2>
       <p>It depends on the keyboard and language. Samsung’s page above shows an Offline voice input section where you pick a language or install an offline language pack, so Samsung voice input can use downloaded languages. For Gboard, Google’s page says voice typing does not work with all languages; I could not read its offline wording, so look at the Voice typing settings on your phone and Google’s page for which languages are available offline. If you need to know where your audio goes, read the privacy terms of the voice service you use.</p>
-      <p>Vox.md is different by design. Its <a href="../../privacy.html">privacy policy</a> says that on Android, transcription uses speech models you download to the device, and audio captured by the microphone is never transmitted over a network connection. Downloading a model does need a network connection, and the policy says model requests never include audio, transcripts or typed text. For a model choice, see <a href="../../compare/whisper-vs-parakeet/">Whisper vs Parakeet</a>.</p>
+      <p>Vox.md is different by design. Its <a href="../../privacy.html">privacy policy</a> says that on Android, transcription uses the Whisper Small model included with the app, or another speech model you choose to download, and audio captured by the microphone is never transmitted over a network connection. Downloading another model does need a network connection, and the policy says model requests never include audio, transcripts or typed text. For a model choice, see <a href="../../compare/whisper-vs-parakeet/">Whisper vs Parakeet</a>.</p>
       <p>If you want captions of a conversation rather than text in a field, Google’s <a href="https://www.android.com/accessibility/live-transcribe/">Live Transcribe</a> page describes it as instant speech-to-text captions.</p>
 
       <h2 id="which-to-use">Gboard, the Vox.md keyboard, or a Vox.md Route</h2>
@@ -65,7 +65,7 @@
           <thead><tr><th scope="col">&nbsp;</th><th scope="col">Gboard voice typing</th><th scope="col">Vox.md keyboard</th><th scope="col">Vox.md Route</th></tr></thead>
           <tbody>
             <tr><th scope="row">Where the text goes</th><td>Into the text field you are in</td><td>Into the text field you are in, in any app, once the keyboard is turned on</td><td>A note or Markdown file, as your Route says</td></tr>
-            <tr><th scope="row">What processes the audio</th><td>Google’s voice typing; see Google’s page for offline languages</td><td>On-device transcription with models downloaded to the phone</td><td>On-device transcription with models downloaded to the phone</td></tr>
+            <tr><th scope="row">What processes the audio</th><td>Google’s voice typing; see Google’s page for offline languages</td><td>On-device transcription with the included Whisper Small model or another model you download</td><td>On-device transcription with the included Whisper Small model or another model you download</td></tr>
             <tr><th scope="row">Writes a note file</th><td>No</td><td>No; it types into the field</td><td>Yes, to the vault or folder, note and heading you choose</td></tr>
             <tr><th scope="row">Setup</th><td>Tap the microphone on the keyboard</td><td>Install from Google Play and turn the input method on in system settings</td><td>Install from Google Play, create or pick a Route</td></tr>
             <tr><th scope="row">Cost</th><td>Part of Android on supported devices</td><td>See <a href="#pricing">pricing</a></td><td>See <a href="#pricing">pricing</a></td></tr>
@@ -91,7 +91,7 @@
       </section>
 
       <h2 id="privacy">What stays on the phone</h2>
-      <p>Per the <a href="../../privacy.html">privacy policy</a>: on Android, transcription uses models downloaded to the device, and audio is never sent over a network. An optional language model downloaded to the device can process Capture text if you turn it on for a Route. Endpoint credentials are encrypted with the Android Keystore. Vox.md does not send capture content to Vox.md servers. If a note lands in a folder that syncs through another service, that service handles the file under its own terms.</p>
+      <p>Per the <a href="../../privacy.html">privacy policy</a>: on Android, transcription uses the Whisper Small model included with the app, or another speech model you choose to download, and audio is never sent over a network. An optional language model downloaded to the device can process Capture text if you turn it on for a Route. Endpoint credentials are encrypted with the Android Keystore. Vox.md does not send capture content to Vox.md servers. If a note lands in a folder that syncs through another service, that service handles the file under its own terms.</p>
 
       <h2 id="pricing">What is free on Android</h2>
       <p>The docs say: “On Android, your first 3 Vox.md notes are free before a plan is needed. After that, choose weekly ($2.99) or yearly ($29.99) with a 7-day free trial for eligible accounts, or lifetime ($49.99).” Google Play shows the price for your country. See <a href="../../docs/#pricing-limits">plans and pricing</a>.</p>
@@ -107,7 +107,7 @@
       <h3>Vox.md checks</h3>
       <ul>
         <li><strong>The keyboard is not offered.</strong> Turn the Vox.md input method on in Android system settings.</li>
-        <li><strong>No transcript.</strong> Make sure a model is downloaded and selected in Vox.md.</li>
+        <li><strong>No transcript.</strong> Whisper Small is included with the app. If you chose another model, make sure it is downloaded and selected in Vox.md.</li>
       </ul>
       <p>More in the <a href="../../docs/#troubleshooting">Vox.md troubleshooting docs</a>.</p>
 
@@ -121,7 +121,7 @@
       <h3>Can Samsung do speech to text?</h3>
       <p>Yes. Use the microphone icon on Samsung Keyboard’s toolbar; see <a href="#samsung">the Samsung steps</a>.</p>
       <h3>Does it work offline?</h3>
-      <p>Samsung offers offline language packs for voice input. For Gboard, check Google’s page and your Voice typing settings. Once a model is downloaded, Vox.md transcribes on the phone; downloading models needs a network connection.</p>
+      <p>Samsung offers offline language packs for voice input. For Gboard, check Google’s page and your Voice typing settings. Vox.md transcribes on the phone with the included Whisper Small model, so no model download is needed. Downloading another model needs a network connection.</p>
       <h3>Can I dictate into Obsidian on Android?</h3>
       <p>Yes, with a Vox.md Route that delivers to a note in a vault or folder you choose. See <a href="#dictate-to-notes">above</a>.</p>
 

@@ -40,7 +40,7 @@
   "description": "Gboard 또는 Samsung Keyboard에서 음성 입력을 켜고, 각 페이지가 오프라인 사용에 대해 어떻게 안내하는지 확인한 뒤, 기기에서 전사하고 Markdown 노트로 저장하는 Vox.md Android 키보드 및 Route와 비교해 보세요.",
   "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
   "datePublished": "2026-12-11",
-  "dateModified": "2026-12-11",
+  "dateModified": "2026-12-30",
   "mainEntityOfPage": "https://vox.isolated.tech/ko/blog/speech-to-text-android/",
   "author": {
     "@type": "Person",
@@ -146,7 +146,7 @@
       <aside class="meta-card" aria-label="이 가이드 소개">
         <dl>
           <div><dt>작성자</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
-          <div><dt>업데이트</dt><dd><time datetime="2026-12-11">2026년 12월 11일</time></dd></div>
+          <div><dt>업데이트</dt><dd><time datetime="2026-12-30">2026년 12월 30일</time></dd></div>
           <div><dt>필요 조건</dt><dd>Vox.md: Google Play의 Android 9 이상, 워치 컴패니언은 Wear OS 3+. Gboard 음성 입력의 사용 가능 여부는 기기, Android 버전, 언어에 따라 다릅니다.</dd></div>
         </dl>
       </aside>
@@ -155,7 +155,7 @@
   <article aria-label="Android에서 음성 인식을 사용하는 방법, 그리고 프라이빗한 로컬 옵션">
     <div class="article-container article-body">
 <div class="answer-box" id="short-answer"><div class="label">짧은 답변</div>
-        <p>아무 입력란이나 열고 Gboard 키보드 상단의 마이크를 탭한 뒤 말하세요. 마이크가 보이지 않으면 Gboard 설정을 열어 Voice typing을 켜세요. 프라이빗한 로컬 옵션으로는 Vox.md Android 키보드와 Vox.md Route가 내려받은 모델로 휴대전화에서 전사하며, Route는 전사 내용을 Markdown 또는 Obsidian 노트로 저장할 수 있습니다. Samsung Keyboard를 쓰는 Samsung Galaxy에서는 키보드 도구 모음의 마이크 아이콘을 탭하세요.</p>
+        <p>아무 입력란이나 열고 Gboard 키보드 상단의 마이크를 탭한 뒤 말하세요. 마이크가 보이지 않으면 Gboard 설정을 열어 Voice typing을 켜세요. 프라이빗한 로컬 옵션으로는 Vox.md Android 키보드와 Vox.md Route가 기본 포함된 Whisper Small 모델이나 내려받은 다른 모델로 휴대전화에서 전사하며, Route는 전사 내용을 Markdown 또는 Obsidian 노트로 저장할 수 있습니다. Samsung Keyboard를 쓰는 Samsung Galaxy에서는 키보드 도구 모음의 마이크 아이콘을 탭하세요.</p>
       </div>
       <p>아래 Google 단계는 Gboard Help에서 가져왔습니다: <a href="https://support.google.com/gboard/answer/2781851">음성으로 입력하기</a>. Samsung 단계는 Samsung 지원 페이지에서 가져왔습니다: <a href="https://www.samsung.com/us/support/answer/ANS10001592/">Galaxy 휴대전화 또는 태블릿의 키보드 설정 조정하기</a>. 두 페이지 모두 2026년 12월 11일에 읽었습니다. Google 페이지는 일부만 읽을 수 있었기 때문에, 이 가이드는 그곳에서 확인한 내용만 인용하고 나머지는 페이지 링크로 안내합니다. 메뉴 이름은 Android 버전과 제조사에 따라 다르므로 사용 중인 기기의 페이지를 확인하세요. Vox.md에 관한 사실은 다음에서 가져왔습니다: <a href="/ko/docs/#platform-availability">플랫폼 지원 현황</a> 표, <a href="/ko/docs/#pricing-limits">요금제 및 가격</a> 문서, <a href="/ko/privacy">개인정보 처리방침</a> 및 다음을 <a href="https://github.com/codybontecou/vox.md#readme">공개 README</a>. Apple 기기를 쓰시나요? 다음을 참고하세요: <a href="/ko/blog/speech-to-text-iphone/">iPhone</a>, <a href="/ko/blog/speech-to-text-ipad/">iPad</a> 또는 <a href="/ko/blog/dictation-on-mac/">Mac</a>.</p>
       <nav class="toc" aria-label="이 가이드에서"><div class="toc-title">이 가이드에서</div><ol>
@@ -198,7 +198,7 @@
       <p>Whisper Notes 자체 페이지에는 Android 버전이 없다고 나와 있습니다. 다른 오프라인 전사 앱과의 비교는 다음을 참조하세요: <a href="/ko/compare/whisper-notes-alternative/">Whisper Notes 대안 비교</a>.</p>
       <h2 id="offline">Android 음성 인식은 오프라인에서도 작동하나요?</h2>
       <p>키보드와 언어에 따라 다릅니다. 위의 Samsung 페이지에는 언어를 고르거나 오프라인 언어 팩을 설치할 수 있는 Offline voice input 섹션이 있어서, Samsung 음성 입력은 내려받은 언어를 사용할 수 있습니다. Gboard는 Google 페이지에 음성 입력이 모든 언어에서 작동하지는 않는다고 되어 있으나, 오프라인 관련 문구는 읽을 수 없었습니다. 어떤 언어를 오프라인으로 쓸 수 있는지는 휴대전화의 Voice typing 설정과 Google 페이지에서 확인하세요. 오디오가 어디로 전송되는지 알아야 한다면 사용하는 음성 서비스의 개인정보 약관을 읽어 보세요.</p>
-      <p>Vox.md는 설계부터 다릅니다. 그 <a href="/ko/privacy">개인정보 처리방침</a> 에는 Android에서 전사가 기기에 내려받은 음성 모델을 사용하며, 마이크로 캡처한 오디오는 네트워크 연결로 전송되지 않는다고 나와 있습니다. 모델을 내려받으려면 네트워크 연결이 필요하며, 정책에 따르면 모델 요청에는 오디오, 전사본, 입력한 텍스트가 포함되지 않습니다. 모델 선택은 다음을 참고하세요: <a href="/ko/compare/whisper-vs-parakeet/">Whisper 대 Parakeet</a>.</p>
+      <p>Vox.md는 설계부터 다릅니다. 그 <a href="/ko/privacy">개인정보 처리방침</a> 에는 Android에서 전사가 앱에 포함된 Whisper Small 모델이나 사용자가 선택해 내려받은 다른 음성 모델을 사용하며, 마이크로 캡처한 오디오는 네트워크 연결로 전송되지 않는다고 나와 있습니다. 다른 모델을 내려받으려면 네트워크 연결이 필요하며, 정책에 따르면 모델 요청에는 오디오, 전사본, 입력한 텍스트가 포함되지 않습니다. 모델 선택은 다음을 참고하세요: <a href="/ko/compare/whisper-vs-parakeet/">Whisper 대 Parakeet</a>.</p>
       <p>입력란의 텍스트가 아니라 대화의 자막을 원한다면 Google의 <a href="https://www.android.com/accessibility/live-transcribe/">“Live Transcribe”</a> 페이지에서는 이를 즉시 음성을 텍스트 자막으로 보여 주는 기능이라고 설명합니다.</p>
 
       <h2 id="which-to-use">Gboard, Vox.md 키보드 또는 Vox.md Route</h2>
@@ -210,7 +210,7 @@
           <thead><tr><th scope="col">&nbsp;</th><th scope="col">Gboard 음성 입력</th><th scope="col">Vox.md 키보드</th><th scope="col">Vox.md 루트</th></tr></thead>
           <tbody>
             <tr><th scope="row">텍스트가 가는 곳</th><td>현재 입력 중인 텍스트 필드로</td><td>키보드를 켜 두면 어떤 앱에서든 지금 있는 입력란에 입력됩니다</td><td>Route에 따라 노트 또는 Markdown 파일</td></tr>
-            <tr><th scope="row">오디오를 처리하는 주체</th><td>Google 음성 입력. 오프라인 언어는 Google 페이지 참고</td><td>휴대전화에 내려받은 모델로 기기에서 전사</td><td>휴대전화에 내려받은 모델로 기기에서 전사</td></tr>
+            <tr><th scope="row">오디오를 처리하는 주체</th><td>Google 음성 입력. 오프라인 언어는 Google 페이지 참고</td><td>기본 포함된 Whisper Small 모델이나 내려받은 다른 모델로 기기에서 전사</td><td>기본 포함된 Whisper Small 모델이나 내려받은 다른 모델로 기기에서 전사</td></tr>
             <tr><th scope="row">노트 파일을 작성</th><td>아니요</td><td>아니요. 입력란에 글자를 입력합니다</td><td>예. 선택한 볼트나 폴더, 노트, 제목에 기록합니다</td></tr>
             <tr><th scope="row">설정</th><td>키보드의 마이크를 탭</td><td>Google Play에서 설치하고 시스템 설정에서 입력 방법을 켭니다</td><td>Google Play에서 설치하고 Route를 만들거나 선택합니다</td></tr>
             <tr><th scope="row">비용</th><td>지원 기기에서 Android의 일부</td><td>참조: <a href="#pricing">요금</a></td><td>참조: <a href="#pricing">요금</a></td></tr>
@@ -236,7 +236,7 @@
       </section>
 
       <h2 id="privacy">휴대전화에 남는 것</h2>
-      <p>출처: <a href="/ko/privacy">개인정보 처리방침</a>: Android에서 전사는 기기에 내려받은 모델을 사용하며 오디오는 네트워크로 전송되지 않습니다. Route에서 켜면 기기에 내려받은 선택형 언어 모델이 Capture 텍스트를 처리할 수 있습니다. 엔드포인트 자격 증명은 Android Keystore로 암호화됩니다. Vox.md는 캡처 내용을 Vox.md 서버로 보내지 않습니다. 노트가 다른 서비스로 동기화되는 폴더에 저장되면, 그 파일은 해당 서비스의 약관에 따라 처리됩니다.</p>
+      <p>출처: <a href="/ko/privacy">개인정보 처리방침</a>: Android에서 전사는 앱에 포함된 Whisper Small 모델이나 사용자가 선택해 내려받은 다른 음성 모델을 사용하며 오디오는 네트워크로 전송되지 않습니다. Route에서 켜면 기기에 내려받은 선택형 언어 모델이 Capture 텍스트를 처리할 수 있습니다. 엔드포인트 자격 증명은 Android Keystore로 암호화됩니다. Vox.md는 캡처 내용을 Vox.md 서버로 보내지 않습니다. 노트가 다른 서비스로 동기화되는 폴더에 저장되면, 그 파일은 해당 서비스의 약관에 따라 처리됩니다.</p>
 
       <h2 id="pricing">Android에서 무료인 것</h2>
       <p>문서에는 이렇게 나와 있습니다. “Android에서는 플랜이 필요해지기 전까지 Vox.md의 첫 메모 3개가 무료입니다. 그 뒤에는 대상 계정에 7일 무료 체험이 제공되는 주간($2.99) 또는 연간($29.99) 요금제, 또는 평생 이용권($49.99)을 선택합니다.” Google Play에는 사용 중인 국가의 가격이 표시됩니다. 다음을 참고하세요: <a href="/ko/docs/#pricing-limits">요금제 및 가격</a>.</p>
@@ -252,7 +252,7 @@
       <h3>Vox.md 확인 사항</h3>
       <ul>
         <li><strong>키보드가 표시되지 않습니다.</strong> Android 시스템 설정에서 Vox.md 입력 방법을 켜세요.</li>
-        <li><strong>전사 결과가 없음.</strong> Vox.md에서 모델이 내려받아지고 선택되어 있는지 확인하세요.</li>
+        <li><strong>전사 결과가 없음.</strong> Whisper Small은 앱에 포함되어 있습니다. 다른 모델을 선택했다면 Vox.md에서 그 모델이 내려받아지고 선택되어 있는지 확인하세요.</li>
       </ul>
       <p>더 보기 <a href="/ko/docs/#troubleshooting">Vox.md 문제 해결 문서</a>.</p>
 
@@ -266,7 +266,7 @@
       <h3>Samsung에서 음성 인식을 쓸 수 있나요?</h3>
       <p>예. Samsung Keyboard 도구 모음의 마이크 아이콘을 사용하세요. 다음을 참고하세요: <a href="#samsung">Samsung 단계</a>.</p>
       <h3>오프라인에서도 작동하나요?</h3>
-      <p>Samsung은 음성 입력용 오프라인 언어 팩을 제공합니다. Gboard는 Google 페이지와 Voice typing 설정을 확인하세요. 모델을 내려받은 뒤에는 Vox.md가 휴대전화에서 전사하며, 모델을 내려받으려면 네트워크 연결이 필요합니다.</p>
+      <p>Samsung은 음성 입력용 오프라인 언어 팩을 제공합니다. Gboard는 Google 페이지와 Voice typing 설정을 확인하세요. Vox.md는 기본 포함된 Whisper Small 모델로 휴대전화에서 전사하므로 모델을 내려받을 필요가 없습니다. 다른 모델을 내려받으려면 네트워크 연결이 필요합니다.</p>
       <h3>Android에서 Obsidian에 음성으로 받아쓸 수 있나요?</h3>
       <p>예. 선택한 볼트나 폴더의 노트로 전달하는 Vox.md Route를 사용하세요. 다음을 참고하세요: <a href="#dictate-to-notes">위</a>.</p>
 

@@ -106,7 +106,7 @@
   <article class="legal-content">
     <div class="page-eyebrow">Rechtliches · Datenschutz</div>
     <h1 class="page-title">Datenschutzerklärung</h1>
-    <p class="page-meta">Gültig ab: 9. Februar 2026 · Zuletzt aktualisiert: 12. Dezember 2026</p>
+    <p class="page-meta">Gültig ab: 9. Februar 2026 · Zuletzt aktualisiert: 30. Dezember 2026</p>
 
     <div class="callout" role="note" aria-label="Kurz gesagt">
       <span class="callout-label">Kurz gesagt</span>
@@ -139,7 +139,7 @@
     <p><strong>Frühere Versionen</strong> konnten installationsbezogene Ereignisse zu Onboarding und Kaufablauf senden, etwa Onboarding-Schritte, den Status von Berechtigungen und Modelleinrichtung, Paywall-Aufrufe sowie Kauf- oder Wiederherstellungsergebnisse. Dies waren pseudonyme Datensätze, keine anonymen Zählungen, und sie enthielten nie Audio, Transkripte, Tastenanschläge, Dateipfade oder andere von dir eingegebene Inhalte. Das Aktualisieren oder Löschen der App löscht keine Datensätze, die der Dienst bereits erhalten hat. Kontaktiere uns zu gespeicherten Datensätzen.</p>
 
     <h2 id="on-device-processing">Verarbeitung auf dem Gerät</h2>
-    <p>Jede Sprachtranskription erfolgt vollständig auf deinem Gerät. Auf unterstützten iOS 26-Geräten verwendet „Automatisch“ Apples systemverwaltetes Speech-Framework. Du kannst auch lokale Whisper- oder Parakeet-Modelldownloads aktivieren. Auf Android verwendet die Transkription Sprachmodelle, die du auf das Gerät herunterlädst. Vom Mikrofon erfasstes Audio wird durch das gewählte Backend auf dem Gerät verarbeitet und niemals über eine Netzwerkverbindung übertragen.</p>
+    <p>Jede Sprachtranskription erfolgt vollständig auf deinem Gerät. Auf unterstützten iOS 26-Geräten verwendet „Automatisch“ Apples systemverwaltetes Speech-Framework. Du kannst auch lokale Whisper- oder Parakeet-Modelldownloads aktivieren. Auf Android verwendet die Transkription das in der App enthaltene Modell Whisper Small oder ein anderes Sprachmodell, das du herunterladen möchtest. Vom Mikrofon erfasstes Audio wird durch das gewählte Backend auf dem Gerät verarbeitet und niemals über eine Netzwerkverbindung übertragen.</p>
     <p>Wenn du die Verarbeitung von Erfassungstext für eine Route ausdrücklich aktivierst, können geeigneter getippter Text, OCR auf dem Gerät und Sprachtranskripte lokal mit Apple Intelligence oder auf Android mit einem optionalen, auf das Gerät heruntergeladenen Sprachmodell überarbeitet oder formatiert werden. Ist die Intelligenz auf dem Gerät nicht verfügbar, greift die Verarbeitung auf deterministische Formatierung oder Originaltext zurück. Vox.md sendet erfassten Text weder an seine Server noch an KI-APIs Dritter.</p>
     <p>Transkriptionsergebnisse, Erfassungsentwürfe und Wiederholungsanfragen werden lokal im Sandbox-Container der App und in der gemeinsamen App Group gespeichert. Nur signierte Vox.md-App-Komponenten wie App, Tastatur, Widgets und Teilen-Erweiterung können darauf zugreifen. Kein Vox.md-Dienst oder -Server hat Zugriff darauf.</p>
 
@@ -154,7 +154,7 @@
     <h2 id="microphone-usage">Mikrofonnutzung</h2>
     <p>Vox.md fordert Mikrofonzugriff an, um Audio zur Sprachtranskription zu erfassen. Mikrofonaudio wird:</p>
     <ul>
-      <li>Lokal durch Apple Speech oder ein optional heruntergeladenes Sprachmodell verarbeitet</li>
+      <li>Lokal durch Apple Speech, das in der Android-App enthaltene Modell Whisper Small oder ein optional heruntergeladenes Sprachmodell verarbeitet</li>
       <li>Nur vorübergehend geschrieben, wenn die lokale Transkription eine Datei benötigt</li>
       <li>Niemals an Server, APIs oder Dienste Dritter übertragen</li>
       <li>Nach der Transkription entfernt, sofern du nicht ausdrücklich eine Route zum Behalten von Audio konfigurierst oder eine Sprachaufnahme in einen Erfassungsentwurf einfügst</li>
@@ -168,7 +168,7 @@
     <p>Konfigurationsbeispiele und Verhalten je Erfassungsquelle findest du unter <a href="/de/docs/location/">Aktueller Standort, <code>{location}</code>und Metadaten</a>.</p>
 
     <h2 id="speech-models">Sprachmodelle</h2>
-    <p>Vox.md enthält keine Sprachmodellgewichte. Apples unterstützte Sprachressourcen werden von iOS verwaltet. Optionale Downloads von Sprach-, Sprachpausen- und Textbereinigungsmodellen beginnen erst nach deiner Auswahl und werden lokal auf deinem Gerät gespeichert. Zum Vorbereiten oder Herunterladen eines Modells sind weder Konto noch personenbezogene Informationen erforderlich.</p>
+    <p>Die Apple-Apps enthalten keine Sprachmodellgewichte. Die Android-App enthält das Modell Whisper Small. Apples unterstützte Sprachressourcen werden von iOS verwaltet. Optionale Downloads von Sprach-, Sprachpausen- und Textbereinigungsmodellen beginnen erst nach deiner Auswahl und werden lokal auf deinem Gerät gespeichert. Zum Vorbereiten oder Herunterladen eines Modells sind weder Konto noch personenbezogene Informationen erforderlich.</p>
 
     <h2 id="third-party-services">Dienste Dritter</h2>
     <p>Vox.md integriert weder Analyse-SDKs Dritter, Werbenetzwerke, Absturzbericht-SDKs noch App-übergreifende Trackingdienste. Vom Nutzer gestartete Modelldownloads verbinden sich direkt oder über FluidAudio mit der von Hugging Face gehosteten Modellverteilungsinfrastruktur, auf Android für Vosk-Sprachmodelle auch mit Alpha Cephei. Modellanfragen enthalten niemals Erfassungsentwürfe, getippten Text, Audio, Transkripte, Anhänge, Dateipfade oder Standort; der Anbieter kann jedoch normale HTTPS-Verbindungsdaten und die angeforderte Modellkennung nach seinen eigenen Bedingungen erhalten.</p>
