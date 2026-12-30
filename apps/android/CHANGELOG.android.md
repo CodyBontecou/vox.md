@@ -23,6 +23,11 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
   (`play-console/listing/en-US/release-notes/en-US/default.txt`) of each tagged release
   (`android/v*`).
 
+## [3.0.15] - 2026-12-30
+
+### Changed
+- Opening Vox.md on your Wear OS watch now shows the app icon on a clean black launch screen.
+
 ## [3.0.14] - 2026-12-29
 
 ### Added
