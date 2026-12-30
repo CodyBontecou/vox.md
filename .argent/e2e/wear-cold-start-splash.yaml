@@ -7,10 +7,9 @@
 # Prerequisites: Wear debug APK installed (./gradlew -p apps/android :wear:assembleDebug) on an
 #   Android device or emulator with RECORD_AUDIO and POST_NOTIFICATIONS granted.
 # Side effects: none beyond a cold start; the app is force-stopped first.
-# Not covered: the splash frame itself (48dp icon on #000000, unclipped on API 30 and API 31+,
-#   small and large round watches). The splash lasts a few hundred ms and argent cannot capture it,
-#   so the pixels need a manual check on a round Wear emulator. The job emulator is a 1080x2400
-#   API 35 phone image, so API 30 and round displays were not available.
+# Not covered: the splash frame itself, which lasts a few hundred ms. Checked by hand from a screen
+#   recording on vox-wear-os5-large-round (API 34, 454x454) on 2026-12-30: icon centred on #000000,
+#   not clipped, no white flash.
 version: 1
 requires:
   platform: android

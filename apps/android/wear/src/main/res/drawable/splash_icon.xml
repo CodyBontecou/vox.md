@@ -1,21 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The launcher icon at 48dp, centred. The foreground bitmap is a 108dp adaptive canvas with the
-     artwork in its central 66dp, so a 78.5dp canvas renders the artwork at 48dp. -->
+<!-- The launcher icon at 48dp, centred: the size Google Play's Wear quality guidelines ask for. Same as
+     https://developer.android.com/training/wearables/apps/splash-screen -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:width="48dp"
         android:height="48dp"
-        android:gravity="center">
-        <shape android:shape="rectangle">
-            <solid android:color="@color/ic_launcher_background" />
-        </shape>
-    </item>
-    <item
-        android:width="78.5dp"
-        android:height="78.5dp"
-        android:gravity="center">
-        <bitmap
-            android:gravity="fill"
-            android:src="@mipmap/ic_launcher_foreground" />
-    </item>
+        android:drawable="@mipmap/ic_launcher"
+        android:gravity="center" />
 </layer-list>
