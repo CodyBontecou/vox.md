@@ -40,20 +40,25 @@ public enum CapturePathValidation {
         path.split(separator: "/", omittingEmptySubsequences: false).contains { $0.hasPrefix(".") }
     }
 
-    /// Extensions a capture may write to when a note path is not an
-    /// extensionless or Markdown path. Plain-text notes only.
-    private static let writableNoteExtensions: Set<String> = ["md", "markdown", "txt", "text"]
+    /// Executable and configuration extensions a capture never writes to, so
+    /// a destination cannot target scripts, plugin code or settings files.
+    private static let blockedNoteExtensions: Set<String> = [
+        "js", "mjs", "cjs", "jsx", "ts", "json", "css", "html", "htm", "svg",
+        "sh", "bash", "zsh", "command", "py", "rb", "pl", "php", "plist",
+        "yml", "yaml", "toml", "ini", "conf", "cfg", "xml", "app", "exe", "bat",
+    ]
 
     /// Extra checks for a note path a capture is about to write: no hidden
-    /// folders or files, and only Markdown or plain-text extensions, so a
-    /// destination can never target vault configuration or plugin code.
+    /// folders or files, and no executable or configuration file types. Other
+    /// extensions (including dots from date tokens, as in `2026.12.31`) are
+    /// left alone so Routes users already have keep working.
     public static func validateWritableNotePath(_ path: String) throws {
         try validateRelativePath(path)
         guard !containsHiddenComponent(path) else {
             throw CaptureModelError.invalidRelativePath(path)
         }
         let ext = (path as NSString).pathExtension.lowercased()
-        guard ext.isEmpty || writableNoteExtensions.contains(ext) else {
+        guard !blockedNoteExtensions.contains(ext) else {
             throw CaptureModelError.invalidRelativePath(path)
         }
     }
