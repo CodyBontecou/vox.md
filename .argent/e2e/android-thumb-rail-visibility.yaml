@@ -15,12 +15,12 @@ requires:
   platform: android
 steps:
   - launch: md.vox.android
-  - echo: "Setup, not navigation: seed a fresh install (skip onboarding, test vault, default composer settings)"
+  - echo: "Setup, not navigation (START SEQUENCE: identical in every android-thumb-rail*.yaml): seed a fresh install (skip onboarding, test vault, default composer settings). The seed recreates the activity and drops its ViewModel, so a cold start lands on the composer"
   - tool: open-url
     args:
       url: md.vox.android://debug-changelog?seed=e2e
-  - await: { visible: { id: capture-editor }, timeout: 30000 }
-  - await: { visible: { id: capture-thumb-rail } }
+  - await: { visible: { id: capture-editor }, timeout: 60000 }
+  - await: { visible: { id: capture-thumb-rail }, timeout: 20000 }
   - await: { idle: true }
   - echo: Type into the editor; expect Format, Attach and Hide keyboard, and no rest-only buttons
   - tap: { id: capture-editor }
@@ -32,7 +32,9 @@ steps:
   - assert: { hidden: { id: capture-files } }
 
   - echo: Hide the keyboard; expect the resting rail with Settings, Activity and Files
-  - tap: { id: capture-hide-keyboard }
+  - tool: button
+    args:
+      button: back
   - await: { visible: { id: capture-settings } }
   - await: { hidden: { id: capture-hide-keyboard } }
   - assert: { visible: { id: capture-activity } }

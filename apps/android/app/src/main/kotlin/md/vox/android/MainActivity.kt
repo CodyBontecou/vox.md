@@ -319,8 +319,13 @@ class MainActivity : AppCompatActivity() {
         val overrides = VoxReleaseNotes.debugOverrides(this, intent) ?: return
         VoxReleaseNotes.applyDebugOverrides(this, overrides)
         if (overrides.seed == DebugE2eSeed.VALUE && DebugE2eSeed.apply(this, application as VoxApplication)) {
-            // Running screens hold the old state; start over on the seeded one.
-            if (window.decorView.isAttachedToWindow) recreate()
+            // Running screens hold the old state, and recreate() keeps the ViewModel (it still
+            // says "no destination", so a cold start stayed on first-run setup and never showed
+            // the composer). Drop the ViewModels so the new activity loads the seeded state.
+            if (window.decorView.isAttachedToWindow) {
+                viewModelStore.clear()
+                recreate()
+            }
         }
         overrides.appearance?.let { forcedAppearance = it.takeIf { value -> value == "light" || value == "dark" } }
         changelogRefreshToken++
