@@ -34,6 +34,48 @@ public enum CapturePathValidation {
         }
     }
 
+    /// Whether any component of an already-valid relative path is hidden
+    /// (starts with "."), such as `.obsidian` or `.trash`.
+    public static func containsHiddenComponent(_ path: String) -> Bool {
+        path.split(separator: "/", omittingEmptySubsequences: false).contains { $0.hasPrefix(".") }
+    }
+
+    /// Extensions a capture may write to when a note path is not an
+    /// extensionless or Markdown path. Plain-text notes only.
+    private static let writableNoteExtensions: Set<String> = ["md", "markdown", "txt", "text"]
+
+    /// Extra checks for a note path a capture is about to write: no hidden
+    /// folders or files, and only Markdown or plain-text extensions, so a
+    /// destination can never target vault configuration or plugin code.
+    public static func validateWritableNotePath(_ path: String) throws {
+        try validateRelativePath(path)
+        guard !containsHiddenComponent(path) else {
+            throw CaptureModelError.invalidRelativePath(path)
+        }
+        let ext = (path as NSString).pathExtension.lowercased()
+        guard ext.isEmpty || writableNoteExtensions.contains(ext) else {
+            throw CaptureModelError.invalidRelativePath(path)
+        }
+    }
+
+    /// Stricter rule for note paths imported from a shared Route link: no
+    /// hidden components, and the final component is extensionless or `.md`.
+    /// `template` may contain tokens such as `{title}`; the extension is judged
+    /// with tokens replaced by a plain word.
+    public static func validateImportedNotePath(_ template: String) throws {
+        try validateRelativePath(template)
+        guard !containsHiddenComponent(template) else {
+            throw CaptureModelError.invalidRelativePath(template)
+        }
+        let judged = template
+            .replacingOccurrences(of: "{title}", with: "title")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let ext = (judged as NSString).pathExtension.lowercased()
+        guard ext.isEmpty || ext == "md" else {
+            throw CaptureModelError.invalidRelativePath(template)
+        }
+    }
+
     /// Returns a safe path relative to `rootURL` for an existing file selected
     /// through a document picker. File providers can vend a different URL spelling
     /// for a child than the one produced by resolving the root bookmark, so this

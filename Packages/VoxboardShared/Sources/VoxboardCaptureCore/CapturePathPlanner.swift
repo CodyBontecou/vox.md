@@ -19,7 +19,7 @@ public struct CapturePathPlanner: Sendable {
         case .rollingNote(let pathTemplate, let period):
             return try renderedMarkdownPath(pathTemplate, request: request, rollingPeriod: period)
         case .existingNote(let relativePath):
-            try CapturePathValidation.validateRelativePath(relativePath)
+            try CapturePathValidation.validateWritableNotePath(relativePath)
             return relativePath
         }
     }
@@ -120,7 +120,7 @@ public struct CapturePathPlanner: Sendable {
 
         let trimmed = rendered.trimmingCharacters(in: .whitespacesAndNewlines)
         let path = needsMarkdownExtension ? trimmed + ".md" : trimmed
-        try CapturePathValidation.validateRelativePath(path)
+        try CapturePathValidation.validateWritableNotePath(path)
         return path
     }
 
