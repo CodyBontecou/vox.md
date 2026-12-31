@@ -43,6 +43,7 @@ public enum CaptureImageDescription {
             return "![[\(path)]]"
         }
         let escaped = alias
+            .replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "|", with: "\\|")
             .replacingOccurrences(of: "]", with: "\\]")
             .replacingOccurrences(of: "\n", with: " ")

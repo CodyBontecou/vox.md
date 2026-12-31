@@ -37,7 +37,7 @@ internal object LivePreview {
     private val audio = setOf("wav", "m4a", "mp3", "aac", "ogg", "flac", "caf")
     private val image = setOf("png", "jpg", "jpeg", "gif", "heic", "webp")
     private val video = setOf("mp4", "mov", "m4v", "webm")
-    private val wikiEmbed = Regex("^!\\[\\[([^\\]|#]+)(?:[|#][^\\]]*)?]]$")
+    private val wikiEmbed = Regex("^!\\[\\[([^\\]|#]+)(?:[|#](?:\\\\.|[^\\]\\\\])*)?]]$")
     private val markdownEmbed = Regex("^!\\[[^\\]]*]\\((<[^>]+>|[^)\\s]+)(?:\\s+\"[^\"]*\")?\\)$")
 
     fun kindOf(target: String): EmbedKind? {
