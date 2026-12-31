@@ -23,10 +23,15 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
   (`play-console/listing/en-US/release-notes/en-US/default.txt`) of each tagged release
   (`android/v*`).
 
+## [3.0.15] - 2026-12-30
+
+### Changed
+- Opening Vox.md on your Wear OS watch now shows the app icon on a clean black launch screen.
+
 ## [3.0.14] - 2026-12-29
 
 ### Added
-- Share a Route as a link right from the Route editor, using the same kind of link as Vox.md on iPhone.
+- Share a Route as a link right from the Route editor. The link opens in Vox.md on your other devices too.
 - Import a Route from a link: preview it first, then pick the folder it should save to.
 - Choose your recording quality in Settings: Speech, High or Lossless, with the storage used per minute shown.
 - Record in stereo on phones with microphones that support it.

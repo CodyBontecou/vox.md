@@ -111,6 +111,7 @@ dependencies {
 
     implementation(platform(libs.compose.bom))
     implementation(libs.core.ktx)
+    implementation(libs.core.splashscreen)
     implementation(libs.concurrent.futures)
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.compose)

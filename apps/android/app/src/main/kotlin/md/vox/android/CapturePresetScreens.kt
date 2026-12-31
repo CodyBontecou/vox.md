@@ -2025,7 +2025,7 @@ internal fun CapturePresetDestinationEditor(
                 isError = CapturePresetPaths.folder(attachmentsFolder, allowEmpty = true) == null,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(voxString("Attachments folder")) },
-                supportingText = { Text(voxString("Leave empty to store files beside the note.")) },
+                supportingText = { Text(voxString("Leave empty to store files in the top-level folder of the vault.")) },
                 textStyle = presetMonoFieldStyle(),
                 singleLine = true,
                 shape = SignalFieldShape,
