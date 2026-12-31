@@ -58,6 +58,14 @@ class LivePreviewTest {
         assertEquals("My Photo.jpg", embeds[1].fileName)
     }
 
+    @Test fun anEmbedAliasMayContainEscapedBracketsAndBackslashes() {
+        for (alias in listOf("a\\]b", "end\\\\", "x\\|y")) {
+            val line = "![[pic.png|$alias]]"
+            val embeds = LivePreview.blocks(line).filterIsInstance<EmbedBlock>()
+            assertEquals(line, listOf("pic.png"), embeds.map { it.target })
+        }
+    }
+
     @Test fun classificationCoversTheSupportedFormats() {
         for (name in listOf("a.wav", "a.m4a", "a.mp3", "a.aac", "a.ogg", "a.flac", "a.caf")) assertEquals(name, EmbedKind.AUDIO, LivePreview.kindOf(name))
         for (name in listOf("a.png", "a.JPG", "a.jpeg", "a.gif", "a.heic", "a.webp")) assertEquals(name, EmbedKind.IMAGE, LivePreview.kindOf(name))
