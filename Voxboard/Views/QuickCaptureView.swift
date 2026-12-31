@@ -1430,9 +1430,7 @@ struct QuickCaptureView: View {
                     Task { await presentSentToast(for: receipt) }
                     offerPlansAfterFirstFreeNote()
                 }
-                .onChange(of: releaseNotesArePresented) { _, presented in
-                    if !presented { presentPendingFreeNoteOffer() }
-                }
+                .task(id: freeNoteOfferTrigger) { await presentPendingFreeNoteOffer() }
                 .onChange(of: selectedPhotos) { _, items in
                     guard !items.isEmpty else { return }
                     Task { await importPhotos(items, prefix: "photo") }
@@ -5312,22 +5310,64 @@ struct QuickCaptureView: View {
         guard usageTracker.isEligibleForFreeNotes, usageTracker.hasFreeNotesRemaining,
               usageTracker.successfulCapturesUsed > 0, !hasOfferedPlansAfterFreeNote else { return }
         freeNoteOfferPending = true
-        presentPendingFreeNoteOffer()
     }
 
-    /// Shows the pending offer once What's New is gone. It counts as offered only
-    /// when it is presented: a note saved behind What's New still gets it.
-    private func presentPendingFreeNoteOffer() {
-        guard freeNoteOfferPending, !releaseNotesArePresented else { return }
-        Task { @MainActor in
-            // Let the "Sent" confirmation (or the What's New dismissal) finish first.
-            try? await Task.sleep(for: .seconds(1.2))
-            guard freeNoteOfferPending, !releaseNotesArePresented, !showsPaywall,
-                  !hasOfferedPlansAfterFreeNote else { return }
-            freeNoteOfferPending = false
-            hasOfferedPlansAfterFreeNote = true
-            presentPaywall(context: .onboarding)
-        }
+    private var freeNoteOfferRules: FreeNoteOfferRules {
+        FreeNoteOfferRules(
+            keyboardUp: composerIsFocused,
+            hasText: viewModel.hasDurableCaptureContent,
+            recording: viewModel.isRecordingIntoComposer,
+            transcribing: viewModel.hasLiveRecordedTranscriptPreview,
+            saving: viewModel.isSubmitting || viewModel.isAutoFirstSaveInFlight,
+            sheetOpen: releaseNotesArePresented || showsPaywall || anyPickerOrSheetIsOpen
+        )
+    }
+
+    private var anyPickerOrSheetIsOpen: Bool {
+        let flags: [Bool] = [
+            showsPhotoPicker, showsScreenshotPicker, showsOCRPhotoPicker, showsCamera,
+            showsFileImporter, showsScanner, showsJournalPageCapture, showsSketch,
+            showsCaptureHistory, showsVaultFiles, showsWatchRecordingQueue, showsRoutePicker,
+            showsDueDate, showsQuickActionsEditor, showsInternalLinks, showsAudioImporter,
+            showsFirstNoteFolderPicker, showsAttachSheet, showsVaultRegrantPicker,
+            showsWhiteboardScanner, showsWhiteboardCamera, firstNoteDocument != nil,
+        ]
+        return flags.contains(true)
+    }
+
+    /// One value the offer task restarts on: the pending flag, the quiet
+    /// moment and the text, so typing restarts the short delay.
+    private struct FreeNoteOfferTrigger: Hashable {
+        var pending: Bool
+        var quiet: Bool
+        var text: String
+    }
+
+    private var freeNoteOfferTrigger: FreeNoteOfferTrigger {
+        FreeNoteOfferTrigger(
+            pending: freeNoteOfferPending,
+            quiet: freeNoteOfferRules.isQuiet,
+            text: viewModel.draft.text
+        )
+    }
+
+    /// Presents the pending offer after a quiet moment. It counts as offered
+    /// only when it is presented: a note saved behind What's New, a keyboard
+    /// or a recording still gets it later.
+    private func presentPendingFreeNoteOffer() async {
+        guard freeNoteOfferRules.shouldPresent(
+            pending: freeNoteOfferPending, alreadyShown: hasOfferedPlansAfterFreeNote
+        ) else { return }
+        // Let the "Sent" confirmation (or a dismissal) finish first.
+        try? await Task.sleep(for: .seconds(1.2))
+        guard !Task.isCancelled,
+              freeNoteOfferRules.shouldPresent(
+                pending: freeNoteOfferPending, alreadyShown: hasOfferedPlansAfterFreeNote),
+              usageTracker.isEligibleForFreeNotes, usageTracker.hasFreeNotesRemaining
+        else { return }
+        freeNoteOfferPending = false
+        hasOfferedPlansAfterFreeNote = true
+        presentPaywall(context: .onboarding)
     }
 
     private func handleCaptureNeedsUnlock(_ needsUnlock: Bool) {

@@ -902,4 +902,80 @@ final class HardPaywallStoreKitTests: XCTestCase {
         print("[LifetimeCancel] READY")
         try await Task.sleep(for: .seconds(hold ?? 0))
     }
+
+    // MARK: - Free notes gate and one-time offer
+
+    private func gate(_ edit: (inout FreeNotesGate) -> Void = { _ in }) -> FreeNotesGate {
+        var gate = FreeNotesGate(hasFreeNotesRemaining: false)
+        edit(&gate)
+        return gate
+    }
+
+    func testGateShowsWhenNoFreeNotesAndEmptyComposer() {
+        XCTAssertTrue(gate().showsGate)
+    }
+
+    func testGateWaitsForOpenNoteFirstSaveRecordingAttachmentAndDraft() {
+        XCTAssertFalse(gate { $0.liveNoteIsOpen = true }.showsGate)
+        XCTAssertFalse(gate { $0.firstSaveInFlight = true }.showsGate)
+        XCTAssertFalse(gate { $0.recordingOrTranscriptPending = true }.showsGate)
+        XCTAssertFalse(gate { $0.attachmentFlowOpen = true }.showsGate)
+        XCTAssertFalse(gate { $0.draftStartedWithFreeNote = true }.showsGate)
+    }
+
+    func testGateAppearsAfterTheNoteClosesAndFreeNotesRemainOpenApp() {
+        var held = gate { $0.liveNoteIsOpen = true }
+        XCTAssertFalse(held.showsGate)
+        held.liveNoteIsOpen = false
+        XCTAssertTrue(held.showsGate)
+        XCTAssertFalse(gate { $0.hasFreeNotesRemaining = true }.showsGate)
+    }
+
+    func testGateKeepsUnfinishedOnboardingEndedAccessAndPaidAsBefore() {
+        XCTAssertTrue(gate { $0.introductionCompleted = false; $0.liveNoteIsOpen = true }.showsGate)
+        XCTAssertTrue(gate { $0.introductionCompleted = false; $0.hasFreeNotesRemaining = true }.showsGate)
+        XCTAssertFalse(gate { $0.hasAccessEnded = true }.showsGate)
+        XCTAssertFalse(gate { $0.hasUnlocked = true }.showsGate)
+    }
+
+    func testRelaunchShowsNeutralUntilRestoreThenDecides() {
+        XCTAssertTrue(gate().showsNeutralWhileRestoring(restoreFinished: false))
+        XCTAssertFalse(gate().showsNeutralWhileRestoring(restoreFinished: true))
+        XCTAssertFalse(gate { $0.hasFreeNotesRemaining = true }.showsNeutralWhileRestoring(restoreFinished: false))
+        XCTAssertFalse(gate { $0.introductionCompleted = false }.showsNeutralWhileRestoring(restoreFinished: false))
+        XCTAssertFalse(gate { $0.hasUnlocked = true }.showsNeutralWhileRestoring(restoreFinished: false))
+        // Restored note holds the app open; nothing restored shows the gate.
+        XCTAssertFalse(gate { $0.liveNoteIsOpen = true }.showsGate)
+        XCTAssertTrue(gate().showsGate)
+    }
+
+    func testOfferHeldWhileTypingThenPresentedAfterKeyboardHidesAndNeverMarkedWhileHeld() {
+        var rules = FreeNoteOfferRules(keyboardUp: true, hasText: true)
+        XCTAssertFalse(rules.shouldPresent(pending: true, alreadyShown: false))
+        rules.keyboardUp = false
+        XCTAssertTrue(rules.shouldPresent(pending: true, alreadyShown: false))
+        XCTAssertFalse(rules.shouldPresent(pending: true, alreadyShown: true))
+        XCTAssertFalse(rules.shouldPresent(pending: false, alreadyShown: false))
+    }
+
+    func testOfferWaitsForAnotherSheetToCloseThenPresentsOnce() {
+        var rules = FreeNoteOfferRules()
+        var pending = true
+        var shown = false
+        func tick() -> Bool {
+            guard rules.shouldPresent(pending: pending, alreadyShown: shown) else { return false }
+            pending = false
+            shown = true
+            return true
+        }
+        rules.sheetOpen = true
+        XCTAssertFalse(tick())
+        XCTAssertTrue(pending && !shown)
+        rules.sheetOpen = false
+        XCTAssertTrue(tick())
+        XCTAssertFalse(tick())
+        for held in [FreeNoteOfferRules(recording: true), FreeNoteOfferRules(transcribing: true), FreeNoteOfferRules(saving: true)] {
+            XCTAssertFalse(held.isQuiet)
+        }
+    }
 }

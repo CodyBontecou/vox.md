@@ -18,6 +18,10 @@ struct VoxboardApp: App {
     @State private var watchRecordingPipeline: WatchRecordingPipeline
     @State private var usageTracker = UsageTracker()
     @AppStorage(Thoughtful.introductionKey) private var introductionCompleted = false
+    /// The composer's first load has finished (it may restore an open note).
+    @State private var composerRestoreFinished = false
+    /// The composer holds a draft that was started while a free note was left.
+    @State private var draftStartedWithFreeNote = false
     @State private var storeManager: StoreManager
     @State private var quickCaptureViewModel: QuickCaptureViewModel
     @State private var rootDestination: RootDestination = .capture
@@ -198,21 +202,47 @@ struct VoxboardApp: App {
         // the app once the free notes are used. After a trial or subscription
         // ends, the app opens read-only instead: the Library stays readable,
         // Speak is locked, "See plans" opens the paywall (EmptyStates C).
-        if showsPurchaseGate {
+        if freeNotesGate.showsNeutralWhileRestoring(restoreFinished: composerRestoreFinished) && !gateIsDisabledForScreenshots {
+            // Relaunch with no free notes left: restore an open note before deciding.
+            Color.clear
+                .task {
+                    await quickCaptureViewModel.load()
+                    composerRestoreFinished = true
+                }
+        } else if showsPurchaseGate {
             PaywallView(context: .onboarding, isAccessGate: true, historyViewModel: quickCaptureViewModel, includesOnboarding: true)
         } else {
             unlockedRootContent
         }
     }
 
-    private var showsPurchaseGate: Bool {
+    private var gateIsDisabledForScreenshots: Bool {
         #if DEBUG
         // Screenshot launches render the workspace without granting or persisting
         // purchase access. Release builds always use the real entitlement gate.
-        if RootDestination.localizationScreenshotStory != nil { return false }
+        return RootDestination.localizationScreenshotStory != nil
+        #else
+        return false
         #endif
-        return !usageTracker.hasUnlocked && !usageTracker.hasAccessEnded
-            && (!introductionCompleted || !usageTracker.hasFreeNotesRemaining)
+    }
+
+    private var freeNotesGate: FreeNotesGate {
+        let model = quickCaptureViewModel
+        return FreeNotesGate(
+            hasUnlocked: usageTracker.hasUnlocked,
+            hasAccessEnded: usageTracker.hasAccessEnded,
+            introductionCompleted: introductionCompleted,
+            hasFreeNotesRemaining: usageTracker.hasFreeNotesRemaining,
+            liveNoteIsOpen: model.liveNote != nil,
+            firstSaveInFlight: model.isSubmitting || model.isAutoFirstSaveInFlight,
+            recordingOrTranscriptPending: model.isRecordingIntoComposer || model.hasLiveRecordedTranscriptPreview,
+            attachmentFlowOpen: false,
+            draftStartedWithFreeNote: draftStartedWithFreeNote
+        )
+    }
+
+    private var showsPurchaseGate: Bool {
+        !gateIsDisabledForScreenshots && freeNotesGate.showsGate
     }
 
     private var unlockedRootContent: some View {
@@ -321,6 +351,10 @@ struct VoxboardApp: App {
         rootContent
         // `onboarding_done`: the first-run access gate opened (purchase, restore or beta access).
         // Finishing onboarding into the free notes also opens it, but isn't that milestone.
+        .onChange(of: quickCaptureViewModel.hasDurableCaptureContent) { _, hasContent in
+            // Started while a free note was left: keep the note open past the last one.
+            draftStartedWithFreeNote = hasContent && usageTracker.hasFreeNotesRemaining
+        }
         .onChange(of: showsPurchaseGate) { wasGated, isGated in
             guard wasGated && !isGated else { return }
             if usageTracker.hasUnlocked { AppMilestoneRecorder.shared.recordAndFlush(.onboardingDone) }

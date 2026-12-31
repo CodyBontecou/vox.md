@@ -26,6 +26,33 @@ final class CaptureDeliveryUsageStoreTests: XCTestCase {
         }
     }
 
+    func test_furtherEditsToTheOpenLastNoteUseNoFreeNoteAndOneMoreNewNoteIsRefused() async throws {
+        let fixture = try makeFixture()
+        defer { fixture.cleanup() }
+        let store = CaptureDeliveryUsageStore(
+            ledgerURL: fixture.ledgerURL,
+            coordinator: fixture.coordinator,
+            isUnlocked: { false },
+            isEligibleForFreeNotes: { true },
+            mirrorSuccessfulCount: { _ in }
+        )
+        for index in 0..<3 {
+            let reservation = try await store.reserve(for: makeRequest(index: index))
+            try await store.commit(reservation)
+        }
+        // The open last note is saved again (same request): counted already, never refused.
+        let again = try await store.reserve(for: makeRequest(index: 2))
+        XCTAssertEqual(again, .alreadyCounted(requestID: makeRequest(index: 2).id))
+        let snapshot = try await store.snapshot()
+        XCTAssertEqual(snapshot.successfulCapturesUsed, 3)
+        do {
+            _ = try await store.reserve(for: makeRequest(index: 3))
+            XCTFail("One more new note needs a plan")
+        } catch let error as CaptureDeliveryQuotaError {
+            XCTAssertEqual(error, .limitReached(limit: 3))
+        }
+    }
+
     func test_endedPaidAccessGetsNoFreeNotes() async throws {
         let fixture = try makeFixture(isEligibleForFreeNotes: false)
         defer { fixture.cleanup() }
