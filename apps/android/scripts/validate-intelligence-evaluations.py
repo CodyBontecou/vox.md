@@ -7,7 +7,6 @@ import itertools
 import json
 import math
 import re
-import subprocess
 from pathlib import Path
 import wave
 
@@ -17,7 +16,9 @@ REPORTS = ROOT / "artifacts/validation/local-intelligence-2026-11-01"
 CASE_IDS = ["sorted-people", "formal-request", "spanish-extraction", "factual-summary", "link-preservation", "speaker-ownership"]
 MODEL_SHA256 = "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
 
-# Receipts bind the implementation, not just a mutable branch name or a model filename.
+# Receipts bind the implementation by content: a receipt holds while every file below is byte-identical to the one
+# the model suite ran on. `sourceRevision` records where that was, but needn't be in this history: PRs are
+# squash-merged, which drops the branch commit a PR's own receipt names.
 EVALUATION_INPUTS = (
     "apps/android/platform-services/src/main/kotlin/md/vox/android/platformservices/LocalIntelligence.kt",
     "apps/android/platform-services/src/main/kotlin/md/vox/android/platformservices/InstructionModelManager.kt",
@@ -112,10 +113,6 @@ def validate_reports(corpus, reports):
     require(not changed, "evaluation implementation changed; rerun the full model gate: " + ", ".join(changed))
     require(receipt.get("sourceTreeClean") is True, "model suite must run from a clean implementation commit")
     require(re.fullmatch(r"[0-9a-f]{40}", receipt["sourceRevision"]) is not None, "model suite source identity missing")
-    require(subprocess.run(["git", "cat-file", "-e", receipt["sourceRevision"] + "^{commit}"], cwd=ROOT, capture_output=True).returncode == 0,
-            "model suite source revision is not a real commit")
-    require(subprocess.run(["git", "merge-base", "--is-ancestor", receipt["sourceRevision"], "HEAD"], cwd=ROOT, capture_output=True).returncode == 0,
-            "model suite source revision is not an ancestor of HEAD")
     return {"androidInstructionCases": 6, "appleInstructionCases": 6,
             "androidSpeakerError": android["attributionError"], "appleSpeakerError": apple["attributionError"],
             "fourMandatoryModelTests": 4, "phoneTests": sum(receipt["counts"].values())}

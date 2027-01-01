@@ -49,6 +49,19 @@ class LocalIntelligenceEvaluationTests(unittest.TestCase):
         self.assertTrue(network.network_state_matches(ready,True))
         self.assertFalse(network.network_state_matches(ready,False))
 
+    def test_receipt_survives_a_squash_merge_while_the_implementation_is_unchanged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            reports=Path(directory)
+            for report in VALIDATOR.REPORTS.glob("*.json"):(reports/report.name).write_bytes(report.read_bytes())
+            receipt=json.loads((reports/"receipt.json").read_text())
+            # A branch commit the squash merge dropped: the hashes still match, so the run still counts.
+            (reports/"receipt.json").write_text(json.dumps({**receipt,"sourceRevision":"1"*40}))
+            VALIDATOR.validate_reports(self.corpus,reports)
+            (reports/"receipt.json").write_text(json.dumps({**receipt,"sourceRevision":"main"}))
+            with self.assertRaisesRegex(ValueError,"source identity"):VALIDATOR.validate_reports(self.corpus,reports)
+            (reports/"receipt.json").write_text(json.dumps({**receipt,"sourceTreeClean":False}))
+            with self.assertRaisesRegex(ValueError,"clean"):VALIDATOR.validate_reports(self.corpus,reports)
+
     def test_stale_receipt_identifies_the_changed_implementation(self):
         receipt=json.loads((VALIDATOR.REPORTS/"receipt.json").read_text())
         current=receipt["implementationHashes"].copy()
