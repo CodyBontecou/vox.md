@@ -23,6 +23,12 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
   (`play-console/listing/en-US/release-notes/en-US/default.txt`) of each tagged release
   (`android/v*`).
 
+## [3.0.16] - 2027-01-01
+
+### Fixed
+- Images whose descriptions contain square brackets or backslashes are now recognized in the live preview.
+- The Attachments folder hint now correctly says that leaving it empty saves files in the top-level folder of your vault.
+
 ## [3.0.15] - 2026-12-30
 
 ### Changed
