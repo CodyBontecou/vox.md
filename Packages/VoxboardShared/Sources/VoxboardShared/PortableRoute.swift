@@ -415,9 +415,9 @@ public enum PortableRouteCodec {
         guard let destination = route.destination else { return }
         switch destination.noteTarget {
         case .newNote(let template), .rollingNote(let template, _):
-            try checkRelativePath(template, "destination.noteTarget")
+            try checkRelativePath(template, "destination.noteTarget", isNote: true)
         case .existingNote(let path):
-            try checkRelativePath(path, "destination.noteTarget")
+            try checkRelativePath(path, "destination.noteTarget", isNote: true)
         }
         if case .beneathHeading(let selector, _, _) = destination.placement {
             try check(selector.title, "destination.placement", max: maximumNameLength, allowsEmpty: false)
@@ -450,10 +450,18 @@ public enum PortableRouteCodec {
         guard !forbidden else { throw PortableRouteError.invalidField(field) }
     }
 
-    private static func checkRelativePath(_ path: String, _ field: String) throws {
+    private static func checkRelativePath(_ path: String, _ field: String, isNote: Bool = false) throws {
         try check(path, field, max: maximumPathLength, allowsEmpty: false)
         do {
-            try CapturePathValidation.validateRelativePath(path)
+            if isNote {
+                try CapturePathValidation.validateImportedNotePath(path)
+            } else {
+                try CapturePathValidation.validateRelativePath(path)
+                // Imported links never point at hidden folders or files.
+                guard !CapturePathValidation.containsHiddenComponent(path) else {
+                    throw CaptureModelError.invalidRelativePath(path)
+                }
+            }
         } catch {
             throw PortableRouteError.invalidField(field)
         }

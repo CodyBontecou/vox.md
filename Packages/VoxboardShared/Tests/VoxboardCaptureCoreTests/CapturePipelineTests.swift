@@ -280,6 +280,27 @@ final class CapturePipelineTests: XCTestCase {
         XCTAssertEqual(Set(receipts.map { $0.noteURL.lastPathComponent }), Set(["capture.md", "capture-2.md"]))
     }
 
+    func test_destinationInsideHiddenFolderIsRefusedAndFileUnchanged() async throws {
+        let root = try temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let plugin = root.appendingPathComponent(".obsidian/plugins/x")
+        try FileManager.default.createDirectory(at: plugin, withIntermediateDirectories: true)
+        let file = plugin.appendingPathComponent("main.js")
+        try "original".write(to: file, atomically: true, encoding: .utf8)
+        let destination = destination(target: .existingNote(relativePath: ".obsidian/plugins/x/main.js"))
+        let request = CaptureRequest(
+            source: .app,
+            destinationID: destination.id,
+            payloads: [.text("hello")]
+        )
+
+        await XCTAssertThrowsErrorAsync(
+            try await CapturePipeline().capture(request, destination: destination, rootURL: root)
+        )
+
+        XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "original")
+    }
+
     func test_notePathCannotEscapeVaultThroughSymlinkedParent() async throws {
         let root = try temporaryFolder()
         let outside = try temporaryFolder()

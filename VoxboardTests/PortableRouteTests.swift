@@ -215,6 +215,44 @@ final class PortableRouteTests: XCTestCase {
         }
     }
 
+    func testDecoderRejectsHiddenAndNonMarkdownNoteTargets() throws {
+        let rejected: [[String: Any]] = [
+            ["kind": "existingNote", "relativePath": ".obsidian/plugins/x/main.js"],
+            ["kind": "newNote", "pathTemplate": "a/b.js"],
+            ["kind": "rollingNote", "pathTemplate": ".trash/{date}.md", "period": "daily"],
+            ["kind": "newNote", "pathTemplate": "Inbox/{title}.json"],
+        ]
+        for target in rejected {
+            var object = try validObject()
+            var destination = try XCTUnwrap(object["destination"] as? [String: Any])
+            destination["noteTarget"] = target
+            object["destination"] = destination
+            XCTAssertThrowsError(try PortableRouteCodec.decode(try payload(object)), "\(target)") { error in
+                XCTAssertEqual(error as? PortableRouteError, .invalidField("destination.noteTarget"))
+            }
+        }
+        var object = try validObject()
+        var destination = try XCTUnwrap(object["destination"] as? [String: Any])
+        destination["attachmentsFolderName"] = ".obsidian"
+        object["destination"] = destination
+        XCTAssertThrowsError(try PortableRouteCodec.decode(try payload(object))) { error in
+            XCTAssertEqual(error as? PortableRouteError, .invalidField("destination.attachmentsFolderName"))
+        }
+
+        let accepted: [[String: Any]] = [
+            ["kind": "newNote", "pathTemplate": "Meetings/{date}.md"],
+            ["kind": "newNote", "pathTemplate": "Inbox/{title}"],
+            ["kind": "existingNote", "relativePath": "Tasks.md"],
+        ]
+        for target in accepted {
+            var object = try validObject()
+            var destination = try XCTUnwrap(object["destination"] as? [String: Any])
+            destination["noteTarget"] = target
+            object["destination"] = destination
+            XCTAssertNoThrow(try PortableRouteCodec.decode(try payload(object)), "\(target)")
+        }
+    }
+
     func testEncoderRefusesRoutesOverTheLimits() {
         var (preset, destination, _) = configuredPreset()
         preset.customPostProcessingInstruction = String(
