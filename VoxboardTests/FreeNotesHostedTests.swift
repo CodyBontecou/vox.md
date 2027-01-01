@@ -224,7 +224,10 @@ final class FreeNotesHostedTests: XCTestCase {
     }
 
     private func diagnostics(_ h: Harness) -> String {
-        "liveNote=\(h.model.liveNote != nil) text='\(h.model.draft.text)' blocked=\(h.model.liveNoteFirstSaveBlocked) "
+        "enabled=\(h.model.liveNotesEnabled) canSubmit=\(h.model.canSubmit) hasContent=\(h.model.draft.hasCaptureContent) "
+            + "durable=\(h.model.hasDurableCaptureContent) remoteOnly=\(h.model.selectedRouteIsRemoteOnly) "
+            + "preview=\(h.model.hasLiveRecordedTranscriptPreview) "
+            + "liveNote=\(h.model.liveNote != nil) text='\(h.model.draft.text)' blocked=\(h.model.liveNoteFirstSaveBlocked) "
             + "submitting=\(h.model.isSubmitting) error=\(h.model.errorMessage ?? "nil") inputs=\(h.coordinator.inputs)"
     }
 
@@ -395,7 +398,7 @@ final class FreeNotesHostedTests: XCTestCase {
         let h = mount(fixture, freeNotesUsed: 0)   // no changelog: Capture focuses the composer
         await wait(15, "the keyboard is up (the view reports it)") { h.coordinator.inputs.keyboardVisible }
 
-        XCTAssertTrue(typeIntoFocusedEditor(h, "Typing my first note"), "a focused editor to type into")
+        typeNewNote(h, "Typing my first note")
         await wait(20, "first note saved \(diagnostics(h))") { h.model.liveNote != nil }
         await settle(h, 1.0)
         XCTAssertTrue(h.coordinator.inputs.keyboardVisible)
