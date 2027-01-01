@@ -477,12 +477,16 @@ final class QuickCaptureViewModel {
         }
     }
 
+    /// The first load ended, successfully or not (an open note is restored by then).
+    private(set) var initialLoadFinished = false
+
     func load() async {
-        if hasLoaded { return }
+        if hasLoaded { initialLoadFinished = true; return }
         if let initialLoadTask {
             // Any waiter may resume first. Publish the barrier result here too,
             // rather than relying on the task creator's continuation ordering.
             hasLoaded = await initialLoadTask.value
+            initialLoadFinished = true
             return
         }
         let task = Task { @MainActor [self] in
@@ -491,6 +495,7 @@ final class QuickCaptureViewModel {
         initialLoadTask = task
         let didLoad = await task.value
         hasLoaded = didLoad
+        initialLoadFinished = true
         initialLoadTask = nil
     }
 

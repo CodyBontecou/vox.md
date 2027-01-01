@@ -36,6 +36,13 @@ struct FreeNotesGate: Equatable {
         return !holdsOpenNote
     }
 
+    /// Unfinished onboarding replaces the app, exactly as before.
+    var replacesApp: Bool { wouldGate && !introductionCompleted }
+
+    /// Onboarding is done and no free note is left: the plans are a layer over
+    /// Capture, once no note is being written.
+    var coversCapture: Bool { showsGate && introductionCompleted }
+
     /// Relaunch: neutral content until the composer has restored an open note,
     /// only where the gate would otherwise replace Capture.
     func showsNeutralWhileRestoring(restoreFinished: Bool) -> Bool {

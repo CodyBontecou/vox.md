@@ -18,8 +18,8 @@ struct VoxboardApp: App {
     @State private var watchRecordingPipeline: WatchRecordingPipeline
     @State private var usageTracker = UsageTracker()
     @AppStorage(Thoughtful.introductionKey) private var introductionCompleted = false
-    /// The composer's first load has finished (it may restore an open note).
-    @State private var composerRestoreFinished = false
+    /// Backstop so the relaunch cover can't stay up if Capture's load never reports.
+    @State private var restoreTimedOut = false
     /// The composer holds a draft that was started while a free note was left.
     @State private var draftStartedWithFreeNote = false
     @State private var storeManager: StoreManager
@@ -202,17 +202,51 @@ struct VoxboardApp: App {
         // the app once the free notes are used. After a trial or subscription
         // ends, the app opens read-only instead: the Library stays readable,
         // Speak is locked, "See plans" opens the paywall (EmptyStates C).
-        if freeNotesGate.showsNeutralWhileRestoring(restoreFinished: composerRestoreFinished) && !gateIsDisabledForScreenshots {
-            // Relaunch with no free notes left: restore an open note before deciding.
-            Color.clear
-                .task {
-                    await quickCaptureViewModel.load()
-                    composerRestoreFinished = true
-                }
-        } else if showsPurchaseGate {
+        if gateIsDisabledForScreenshots {
+            unlockedRootContent
+        } else if freeNotesGate.replacesApp {
+            // Unfinished onboarding, as on the default branch.
             PaywallView(context: .onboarding, isAccessGate: true, historyViewModel: quickCaptureViewModel, includesOnboarding: true)
         } else {
-            unlockedRootContent
+            // Capture stays mounted and owns its load; with no free notes left the
+            // required plans are a layer over it, only once no note is being written.
+            ZStack {
+                unlockedRootContent
+                    .allowsHitTesting(!coversCapture)
+                    .accessibilityHidden(coversCapture)
+                if coversCapture { freeNotesCoverLayer }
+            }
+            .onChange(of: coversCapture) { _, covered in
+                if covered {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                }
+            }
+        }
+    }
+
+    private var composerRestoreFinished: Bool {
+        quickCaptureViewModel.initialLoadFinished || restoreTimedOut
+    }
+
+    private var coversCapture: Bool {
+        freeNotesGate.showsNeutralWhileRestoring(restoreFinished: composerRestoreFinished)
+            || freeNotesGate.coversCapture
+    }
+
+    @ViewBuilder
+    private var freeNotesCoverLayer: some View {
+        if freeNotesGate.showsNeutralWhileRestoring(restoreFinished: composerRestoreFinished) {
+            // Relaunch with no free notes left: wait for Capture's load to restore an open note.
+            Color(uiColor: .systemBackground)
+                .ignoresSafeArea()
+                .task {
+                    // A load that never reports must not leave this up for good.
+                    try? await Task.sleep(for: .seconds(8))
+                    restoreTimedOut = true
+                }
+        } else {
+            PaywallView(context: .onboarding, isAccessGate: true, historyViewModel: quickCaptureViewModel, includesOnboarding: true)
+                .background(Color(uiColor: .systemBackground).ignoresSafeArea())
         }
     }
 
