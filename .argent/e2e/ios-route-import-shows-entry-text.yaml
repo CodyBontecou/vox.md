@@ -1,0 +1,83 @@
+# A shared Route whose entry prefix and suffix are not empty shows them on the import sheet.
+# Checks: "Adds before each entry" and "Adds after each entry" rows carry the prefix and suffix text.
+#
+# Prerequisites: iOS simulator (iPhone 17 size) with a DEBUG build of Vox.md
+#   (bontecou.Voxboard) installed. `--localization-screenshot` skips the first-run paywall and
+#   `-VoxAdaptiveSeedDemo` installs the demo vault and starter routes.
+# Payload: a synthetic Route ("Shared Standup") as base64url JSON, schema
+#   version 1, with entryPrefix "<!-- before -->" and entrySuffix "<!-- after -->".
+# Side effects: grants the microphone to Vox.md on the simulator; nothing persists: the Route is never added:
+#   the sheet is only read. Nothing is written to a vault.
+# Selectors: the import sheet and the system "Open in Vox.md?" alert are outside
+#   the runner's directive tree, so checks are raw `tool: await-ui-element` steps
+#   on accessibility ids; the one tap is the alert's Open button (iPhone 17).
+version: 2
+requires:
+  platform: ios
+steps:
+  - echo: Grant the microphone first (a system alert would hide the app's tree)
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: bontecou.Voxboard
+  - echo: Launch Vox.md (DEBUG, reset, unlocked, demo routes). Expect the composer
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - --disable-release-notes
+          - --localization-screenshot
+          - 01-quick-capture
+          - -VoxScreenshotUnlocked
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: capture_route_pill_selected
+      timeoutMs: 20000
+  - await: { idle: true }
+  - echo: Composer shown. Open a shared "Shared Standup" Route link
+      (voxboard://route-import, synthetic route, folder hint Team Notes). Expect
+      iOS to ask to open it in Vox.md
+  - tool: open-url
+    args:
+      url: voxboard://route-import?d=eyJzY2hlbWFWZXJzaW9uIjoxLCJvcmlnaW5JRCI6ImN1c3RvbS1lMmUtaW9zLXJvdXRlLWltcG9ydC1zaG93cy1lbnRyeS10ZXh0IiwiZm9sZGVySGludCI6IlRlYW0gTm90ZXMiLCJyb3V0ZSI6eyJuYW1lIjoiU2hhcmVkIFN0YW5kdXAiLCJzeW1ib2xOYW1lIjoicGVyc29uLjIiLCJzdGF0aWNGcm9udG1hdHRlciI6eyJ0eXBlIjoic3RhbmR1cCJ9LCJ0cmFuc2NyaXB0UHJvcGVydHlOYW1lIjoiIiwiaW5jbHVkZVRyYW5zY3JpcHRJbkJvZHkiOnRydWUsIm1ldGFkYXRhU2NvcGUiOiJkb2N1bWVudCIsInBvc3RQcm9jZXNzaW5nTW9kZSI6ImNsZWFuIiwiY3VzdG9tUG9zdFByb2Nlc3NpbmdJbnN0cnVjdGlvbiI6IiIsInNwZWFrZXJEaWFyaXphdGlvbkVuYWJsZWQiOmZhbHNlLCJjYXB0dXJlUHJvY2Vzc2luZ0VuYWJsZWQiOmZhbHNlLCJnZW5lcmF0ZUltYWdlQWx0VGV4dCI6ZmFsc2UsImNhcHR1cmVQcm9jZXNzaW5nU2NvcGUiOiJib3RoIiwiY2FwdHVyZVByb21wdCI6IiIsImF1ZGlvU2F2ZU1vZGUiOiJvZmYiLCJhdWRpb0ZpbGVuYW1lVGVtcGxhdGUiOiIiLCJhdHRhY2htZW50c0ZvbGRlck5hbWUiOiJhdHRhY2htZW50cyIsInRyYW5zY3JpcHRpb25FbmFibGVkIjp0cnVlLCJ5YW1sUHJvcGVydGllcyI6W10sImVtYmVkQXVkaW9Jbk1hcmtkb3duIjpmYWxzZSwiYXVkaW9FbWJlZFBsYWNlbWVudCI6ImJvdHRvbSJ9LCJkZXN0aW5hdGlvbiI6eyJub3RlVGFyZ2V0Ijp7ImtpbmQiOiJyb2xsaW5nTm90ZSIsInBhdGhUZW1wbGF0ZSI6IlN0YW5kdXBzL3twZXJpb2R9Lm1kIiwicGVyaW9kIjoiZGFpbHkifSwicGxhY2VtZW50Ijp7ImtpbmQiOiJhcHBlbmQifSwiZW50cnlQcmVmaXgiOiI8IS0tIGJlZm9yZSAtLT4iLCJlbnRyeVN1ZmZpeCI6IjwhLS0gYWZ0ZXIgLS0-IiwiYXR0YWNobWVudHNGb2xkZXJOYW1lIjoiYXR0YWNobWVudHMiLCJyZXRyeVByb3RlY3Rpb25FbmFibGVkIjpmYWxzZX19
+  # "Open" in the system "Open in “Vox.md”?" alert (no id; outside the app's tree).
+  - tool: gesture-tap
+    args:
+      x: 0.684
+      y: 0.5425
+  - tool: await-ui-element
+    args:
+      condition: visible
+      selector:
+        identifier: route_import_add
+      timeoutMs: 10000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        identifier: route_import_name
+      expectedText: Shared Standup
+      timeoutMs: 5000
+  - await: { idle: true }
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        text: Adds before each entry
+      expectedText: "<!-- before -->"
+      textMatch: contains
+      timeoutMs: 5000
+  - tool: await-ui-element
+    args:
+      condition: text
+      selector:
+        text: Adds after each entry
+      expectedText: "<!-- after -->"
+      textMatch: contains
+      timeoutMs: 5000

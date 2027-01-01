@@ -115,6 +115,12 @@ struct RouteImportSheet: View {
             VStack(alignment: .leading, spacing: 12) {
                 summaryRow(kind: String(localized: "Process"), value: processSummary)
                 summaryRow(kind: String(localized: "Deliver"), value: deliverSummary)
+                if let prefix = route.destination?.entryPrefix, !prefix.isEmpty {
+                    summaryRow(kind: String(localized: "Adds before each entry"), value: prefix)
+                }
+                if let suffix = route.destination?.entrySuffix, !suffix.isEmpty {
+                    summaryRow(kind: String(localized: "Adds after each entry"), value: suffix)
+                }
                 if let audio = route.route.audioSummary {
                     summaryRow(kind: String(localized: "Audio"), value: audio)
                 }
