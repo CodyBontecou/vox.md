@@ -15,18 +15,16 @@ requires:
   platform: android
 steps:
   - launch: md.vox.android
-  - echo: "Setup, not navigation (START SEQUENCE: identical in every android-thumb-rail*.yaml): seed a fresh install (skip onboarding, test vault, default composer settings). The seed recreates the activity and drops its ViewModel, so a cold start lands on the composer"
+  - echo: "Setup, not navigation (START SEQUENCE, kept identical in every android-thumb-rail*.yaml by scripts/check-thumb-rail-e2e-start.py): wait for the app's first screen (its root marker, whichever screen that is: onboarding on a fresh install, the composer otherwise), then seed a fresh install (skip onboarding, test vault, default composer settings). The seed restarts the content on fresh ViewModels, so the composer loads the seeded state"
+  - await: { visible: { id: vox-app-root }, timeout: 60000 }
   - tool: open-url
     args:
       url: md.vox.android://debug-changelog?seed=e2e
   - await: { visible: { id: capture-editor }, timeout: 60000 }
-  - await: { visible: { id: capture-thumb-rail }, timeout: 20000 }
   - await: { idle: true }
   - tap: { id: capture-editor }
-  - await: { visible: { id: capture-hide-keyboard } }
-  - tool: button
-    args:
-      button: back
+  - await: { visible: { id: capture-hide-keyboard }, timeout: 15000 }
+  - tap: { id: capture-hide-keyboard }
   - await: { visible: { id: capture-files } }
 
   - echo: Hold Files; choose Remove from rail; Files leaves the rail
@@ -40,7 +38,10 @@ steps:
   - launch: md.vox.android
   - await: { visible: { id: capture-thumb-rail }, timeout: 20000 }
   - await: { idle: true }
-  - await: { visible: { id: capture-settings } }
+  - echo: The relaunched composer opens focused; hide the keyboard for the resting rail
+  - await: { visible: { id: capture-hide-keyboard }, timeout: 15000 }
+  - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 15000 }
   - assert: { hidden: { id: capture-files } }
 
   - echo: Settings > Capture Bar > Removed Rail Buttons; restore Files
@@ -62,4 +63,7 @@ steps:
   - launch: md.vox.android
   - await: { visible: { id: capture-thumb-rail }, timeout: 20000 }
   - await: { idle: true }
+  - await: { visible: { id: capture-hide-keyboard }, timeout: 15000 }
+  - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-files }, timeout: 15000 }
   - assert: { visible: { id: capture-files } }

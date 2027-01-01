@@ -154,6 +154,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -308,6 +309,8 @@ class MainActivity : AppCompatActivity() {
     private var changelogRefreshToken by mutableIntStateOf(0)
     /** Bumped when a Route link arrives; the payload waits in [PortableRouteImportStore] until first run is over. */
     private var routeLinkToken by mutableIntStateOf(0)
+    /** Bumped when the debug e2e seed rewrote the stores: the content restarts on new ViewModels. */
+    private var seedToken by mutableIntStateOf(0)
 
     private fun acceptRouteLink(intent: Intent?) {
         val payload = RouteLinks.payload(intent) ?: return
@@ -319,13 +322,11 @@ class MainActivity : AppCompatActivity() {
         val overrides = VoxReleaseNotes.debugOverrides(this, intent) ?: return
         VoxReleaseNotes.applyDebugOverrides(this, overrides)
         if (overrides.seed == DebugE2eSeed.VALUE && DebugE2eSeed.apply(this, application as VoxApplication)) {
-            // Running screens hold the old state, and recreate() keeps the ViewModel (it still
-            // says "no destination", so a cold start stayed on first-run setup and never showed
-            // the composer). Drop the ViewModels so the new activity loads the seeded state.
-            if (window.decorView.isAttachedToWindow) {
-                viewModelStore.clear()
-                recreate()
-            }
+            // Running screens hold the old state, and so does their ViewModel (it still says "no
+            // destination", so a cold start stayed on first-run setup and never showed the composer).
+            // Start the content over on fresh ViewModels. Not recreate(): a keyboard open across it
+            // is never reported to the new window's insets, so the composer ignored it.
+            seedToken++
         }
         overrides.appearance?.let { forcedAppearance = it.takeIf { value -> value == "light" || value == "dark" } }
         changelogRefreshToken++
@@ -367,7 +368,8 @@ class MainActivity : AppCompatActivity() {
             }
             VoxTheme(darkTheme = darkTheme) {
                 Box(Modifier.semantics { testTagsAsResourceId = true }) {
-                    val model: CaptureViewModel = viewModel(factory = CaptureViewModel.factory(root.captureRepository, root.liveNoteStore, root.liveNoteStore, root.liveNoteStore))
+                  key(seedToken) {
+                    val model: CaptureViewModel = viewModel(key = "capture-$seedToken", factory = CaptureViewModel.factory(root.captureRepository, root.liveNoteStore, root.liveNoteStore, root.liveNoteStore))
                     VoxApp(
                         model = model,
                         billingManager = root.billingManager,
@@ -378,6 +380,10 @@ class MainActivity : AppCompatActivity() {
                         changelogRefreshToken = changelogRefreshToken,
                         routeLinkToken = routeLinkToken,
                     )
+                    // Debug e2e marker: the app's first screen is composed, whichever screen that is. A tiny
+                    // box mid-screen, so neither the status bar nor an open keyboard covers it.
+                    Box(Modifier.align(Alignment.CenterStart).size(4.dp).testTag("vox-app-root"))
+                  }
                 }
             }
         }

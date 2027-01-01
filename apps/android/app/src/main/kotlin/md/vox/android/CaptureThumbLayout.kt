@@ -929,6 +929,8 @@ internal fun CaptureThumbRailContent(
     val c = Signal.colors
     val typing = WindowInsets.isImeVisible && !isRecording
     val layout = CaptureThumbRailButtons.layout()
+    // Back with the keyboard open closes the keyboard only (some keyboards leave Back to the app).
+    androidx.activity.compose.BackHandler(enabled = typing, onBack = hideKeyboard)
     @Composable
     fun caption(label: CaptureButtonLabel): String? = if (labels.showsCaption(label, typing)) label.localizedTitle() else null
     CaptureThumbRail(

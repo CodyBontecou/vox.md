@@ -15,16 +15,22 @@ requires:
   platform: android
 steps:
   - launch: md.vox.android
-  - echo: "Setup, not navigation (START SEQUENCE: identical in every android-thumb-rail*.yaml): seed a fresh install (skip onboarding, test vault, default composer settings). The seed recreates the activity and drops its ViewModel, so a cold start lands on the composer"
+  - echo: "Setup, not navigation (START SEQUENCE, kept identical in every android-thumb-rail*.yaml by scripts/check-thumb-rail-e2e-start.py): wait for the app's first screen (its root marker, whichever screen that is: onboarding on a fresh install, the composer otherwise), then seed a fresh install (skip onboarding, test vault, default composer settings). The seed restarts the content on fresh ViewModels, so the composer loads the seeded state"
+  - await: { visible: { id: vox-app-root }, timeout: 60000 }
   - tool: open-url
     args:
       url: md.vox.android://debug-changelog?seed=e2e
   - await: { visible: { id: capture-editor }, timeout: 60000 }
-  - await: { visible: { id: capture-thumb-rail }, timeout: 20000 }
   - await: { idle: true }
+  - echo: Grant the microphone permission up front so no system dialog covers the app
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: md.vox.android
   - echo: Type into the editor; expect Format, Attach and Hide keyboard, and no rest-only buttons
   - tap: { id: capture-editor }
-  - await: { visible: { id: capture-hide-keyboard } }
+  - await: { visible: { id: capture-hide-keyboard }, timeout: 15000 }
   - await: { visible: { id: markdown-mode-toggle } }
   - await: { visible: { id: capture-add-media } }
   - assert: { hidden: { id: capture-settings } }
@@ -32,9 +38,7 @@ steps:
   - assert: { hidden: { id: capture-files } }
 
   - echo: Hide the keyboard; expect the resting rail with Settings, Activity and Files
-  - tool: button
-    args:
-      button: back
+  - tap: { id: capture-hide-keyboard }
   - await: { visible: { id: capture-settings } }
   - await: { hidden: { id: capture-hide-keyboard } }
   - assert: { visible: { id: capture-activity } }
