@@ -234,6 +234,18 @@ final class FreeNotesHostedTests: XCTestCase {
         h.model.scheduleAutoFirstSave(after: .milliseconds(150))
     }
 
+    /// Types through the focused text view, as the keyboard does.
+    private func typeIntoFocusedEditor(_ h: Harness, _ text: String) -> Bool {
+        func find(_ view: UIView) -> UITextView? {
+            if let textView = view as? UITextView, textView.isFirstResponder { return textView }
+            for sub in view.subviews { if let found = find(sub) { return found } }
+            return nil
+        }
+        guard let textView = find(h.window) else { return false }
+        textView.insertText(text)
+        return true
+    }
+
     private func noteURL(_ h: Harness) throws -> URL {
         h.vault.appendingPathComponent(try XCTUnwrap(h.model.liveNoteRelativePath))
     }
@@ -383,8 +395,8 @@ final class FreeNotesHostedTests: XCTestCase {
         let h = mount(fixture, freeNotesUsed: 0)   // no changelog: Capture focuses the composer
         await wait(15, "the keyboard is up (the view reports it)") { h.coordinator.inputs.keyboardVisible }
 
-        typeNewNote(h, "Typing my first note")
-        await wait(15, "first note saved \(diagnostics(h))") { h.model.liveNote != nil }
+        XCTAssertTrue(typeIntoFocusedEditor(h, "Typing my first note"), "a focused editor to type into")
+        await wait(20, "first note saved \(diagnostics(h))") { h.model.liveNote != nil }
         await settle(h, 1.0)
         XCTAssertTrue(h.coordinator.inputs.keyboardVisible)
         XCTAssertTrue(h.coordinator.offerPending)
