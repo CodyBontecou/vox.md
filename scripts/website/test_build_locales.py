@@ -222,6 +222,22 @@ class RenderingTests(unittest.TestCase):
         self.assertIn('<html lang="da" dir="ltr"',home)
         self.assertIn('hreflang="da" href="https://vox.isolated.tech/da/"',home)
 
+    def test_swedish_and_norwegian_bokmal_are_offered_ltr_everywhere(self):
+        names = {'sv':'Svenska','nb':'Norsk bokmål'}
+        for code,name in names.items():
+            self.assertEqual(locales.LANGUAGES[code],name)
+            self.assertNotIn(code,locales.RTL)
+            self.assertEqual(locales.localized(locales.route('docs/index.html'),code),f'/{code}/docs/')
+            self.assertEqual(locales.validate(code)['metadata']['locale'],code)
+            home = (locales.ROOT/f'website/{code}/index.html').read_text()
+            self.assertIn(f'<html lang="{code}" dir="ltr"',home)
+            self.assertIn(f'<link rel="canonical" href="https://vox.isolated.tech/{code}/">',home)
+            self.assertIn(f'<a href="/{code}/" lang="{code}" hreflang="{code}" aria-current="page">{name}</a>',home)
+            english = (locales.ROOT/'website/index.html').read_text()
+            self.assertIn(f'hreflang="{code}" href="https://vox.isolated.tech/{code}/"',english)
+            self.assertIn(f'### {name} ({code})',(locales.ROOT/'website/llms.txt').read_text())
+            self.assertNotIn(f'/{code}/',(locales.ROOT/'website/sitemap.xml').read_text())
+
     def test_finnish_is_offered_ltr(self):
         self.assertEqual(locales.LANGUAGES['fi'],'Suomi')
         self.assertEqual(locales.localized(locales.route('docs/index.html'),'fi'),'/fi/docs/')
