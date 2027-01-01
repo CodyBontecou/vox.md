@@ -411,9 +411,16 @@ final class FreeNotesHostedTests: XCTestCase {
         XCTAssertFalse(h.coordinator.offerShown)
         XCTAssertTrue(marks.values.isEmpty, "not marked as shown while held")
 
-        // The keyboard goes away (here: the first save re-creates the editor, which drops its focus,
-        // and the view reports it). The offer is presented once, after the delay.
+        // The autosave lands while the person is still typing: still held.
         await h.model.saveNewLiveNoteNow()
+        await wait(20, "first note saved \(diagnostics(h))") { h.model.liveNote != nil }
+        await settle(h, 1.0)
+        XCTAssertTrue(h.coordinator.offerPending)
+        XCTAssertFalse(presentedSheet(h), "still held: the keyboard is up on a note with text")
+        XCTAssertTrue(marks.values.isEmpty)
+
+        // Hiding the keyboard releases it, after the short delay.
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         await wait(20, "the offer is presented once the keyboard is down \(diagnostics(h))") { self.presentedSheet(h) }
         XCTAssertEqual(marks.values, [true], "marked shown only when presented")
         await settle(h, 0.8)
