@@ -13,6 +13,17 @@ const env = { ASSETS: { async fetch(request) {
 } } };
 const request = (path, accept = '*/*', method = 'GET') => new Request('https://vox.isolated.tech' + path, { method, headers: { Accept: accept } });
 
+test('serves Android assetlinks.json', async () => {
+  const response = await fetch(request('/.well-known/assetlinks.json'), env);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Content-Type'), 'application/json');
+  assert.equal(response.redirected, false);
+  const [statement] = await response.json();
+  assert.deepEqual(statement.relation, ['delegate_permission/common.handle_all_urls']);
+  assert.equal(statement.target.package_name, 'md.vox.android');
+  assert.deepEqual(statement.target.sha256_cert_fingerprints, ['05:31:F3:C3:C5:22:4F:9D:43:D7:05:39:F5:8E:74:B9:AD:E6:E0:A1:4F:D1:3A:D6:72:78:AD:11:AB:71:1E:5E']);
+});
+
 test('negotiates explicit Markdown and honors media quality', () => {
   assert.equal(prefersMarkdown('text/markdown'), true);
   assert.equal(prefersMarkdown('text/html;q=0.5, text/markdown;q=1'), true);
