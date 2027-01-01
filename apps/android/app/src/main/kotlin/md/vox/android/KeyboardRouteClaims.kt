@@ -1,7 +1,12 @@
 package md.vox.android
 
 import android.content.Context
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import md.vox.android.platformservices.AudioCaptureClient
@@ -22,19 +27,34 @@ internal class KeyboardRouteClaims private constructor(context: Context) {
     private val preferences =
         appContext.getSharedPreferences(VoxInputMethodService.SETTINGS_FILE, Context.MODE_PRIVATE)
     private val mutableSessionIDs = MutableStateFlow(preferences.getStringSet(KEY, null).orEmpty().toSet())
-    val sessionIDs: StateFlow<Set<String>> = mutableSessionIDs.asStateFlow()
+    private val mutableTypeHereIDs = MutableStateFlow(preferences.getStringSet(TYPE_HERE_KEY, null).orEmpty().toSet())
+
+    /** Every take the keyboard owns: Route takes and "Type here" takes. Capture must not touch them. */
+    val sessionIDs: StateFlow<Set<String>> = combine(mutableSessionIDs, mutableTypeHereIDs) { route, typeHere ->
+        route + typeHere
+    }.stateIn(CoroutineScope(Dispatchers.Unconfined), SharingStarted.Eagerly, mutableSessionIDs.value + mutableTypeHereIDs.value)
 
     fun claim(sessionID: String) = store { it + sessionID }
 
-    fun release(sessionID: String) = store { it - sessionID }
+    /** A "Type here" take: the keyboard commits its text itself, so Capture must not add it again. */
+    fun claimTypeHere(sessionID: String) = storeTypeHere { it + sessionID }
+
+    fun release(sessionID: String) {
+        store { it - sessionID }
+        storeTypeHere { it - sessionID }
+    }
 
     /** Delivers takes whose keyboard went away before handing them over, and forgets settled ones. */
     fun resume() {
         if (sessionIDs.value.isEmpty()) return
+        // Only this process's keyboard can commit a "Type here" take, and it is gone after a restart.
+        val recordingNow = RecordingStatusRegistry.status.value.takeIf { it.isActive }?.sessionID
+        mutableTypeHereIDs.value.filter { it != recordingNow }.forEach { storeTypeHere { ids -> ids - it } }
+        if (mutableSessionIDs.value.isEmpty()) return
         val recordings = AudioCaptureClient(appContext).recordings().mapNotNull { it.sessionID }.toSet()
         val transcriptions = RecordingTranscriptionClient.get(appContext).states.value
         val recording = RecordingStatusRegistry.status.value.takeIf { it.isActive }?.sessionID
-        for (sessionID in sessionIDs.value) when {
+        for (sessionID in mutableSessionIDs.value) when {
             sessionID == recording -> Unit
             sessionID !in recordings || transcriptions[sessionID]?.addedToDraft == true -> release(sessionID)
             else -> KeyboardRouteDeliveryWorker.enqueue(appContext, sessionID)
@@ -50,8 +70,17 @@ internal class KeyboardRouteClaims private constructor(context: Context) {
         mutableSessionIDs.value = next
     }
 
+    @Synchronized
+    private fun storeTypeHere(change: (Set<String>) -> Set<String>) {
+        val next = change(mutableTypeHereIDs.value)
+        if (next == mutableTypeHereIDs.value) return
+        preferences.edit().putStringSet(TYPE_HERE_KEY, next).commit()
+        mutableTypeHereIDs.value = next
+    }
+
     companion object {
         private const val KEY = "keyboard.voice.routeTakes.v1"
+        private const val TYPE_HERE_KEY = "keyboard.voice.typeHereTakes.v1"
 
         @Volatile private var shared: KeyboardRouteClaims? = null
 

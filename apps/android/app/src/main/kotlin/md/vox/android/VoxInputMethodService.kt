@@ -183,6 +183,7 @@ class VoxInputMethodService : InputMethodService() {
         if (isListening) audioCapture.stop()
         // The keyboard is closing, but a take meant for a Route still has to reach it.
         activeSessionID?.takeIf { activeRouteName != null }?.let { KeyboardRouteDeliveryWorker.enqueue(this, it) }
+        if (activeRouteName == null) activeSessionID?.let { KeyboardRouteClaims.get(this).release(it) }
         serviceScope.cancel()
         super.onDestroy()
     }
@@ -293,7 +294,10 @@ class VoxInputMethodService : InputMethodService() {
             activeSessionID = status.sessionID
             waitingForSession = false
             // Before the take can finish, so an open Capture screen never uses it as its own.
-            if (activeRouteName != null) status.sessionID?.let(KeyboardRouteClaims.get(this)::claim)
+            status.sessionID?.let {
+                val claims = KeyboardRouteClaims.get(this)
+                if (activeRouteName != null) claims.claim(it) else claims.claimTypeHere(it)
+            }
         }
         val sessionID = activeSessionID ?: return
         if (status.sessionID != sessionID) return
@@ -370,6 +374,8 @@ class VoxInputMethodService : InputMethodService() {
     }
 
     private fun clearVoiceSession() {
+        // A "Type here" take is the keyboard's only until its text is committed or it is retained.
+        if (activeRouteName == null) activeSessionID?.let { KeyboardRouteClaims.get(this).release(it) }
         isListening = false
         waitingForSession = false
         transcriptionRequested = false
