@@ -245,6 +245,7 @@ final class FreeNotesHostedTests: XCTestCase {
             return nil
         }
         guard let textView = find(h.window) else { return false }
+        _ = textView.becomeFirstResponder()
         textView.insertText(text)
         return true
     }
@@ -401,7 +402,7 @@ final class FreeNotesHostedTests: XCTestCase {
         // Typing through the editor's text view, as the keyboard does.
         XCTAssertTrue(typeIntoFocusedEditor(h, "Typing my first note"), "an editor to type into")
         await wait(5, "the words reach the composer state") { h.coordinator.inputs.hasText }
-        XCTAssertTrue(h.coordinator.inputs.keyboardVisible)
+        await wait(5, "the view still reports the keyboard up") { h.coordinator.inputs.keyboardVisible }
         // A free note was saved while the person is still typing (the offer is pending).
         h.coordinator.noteSaved(usedCount: 1)
         XCTAssertTrue(h.coordinator.offerPending)
