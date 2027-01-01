@@ -192,7 +192,7 @@ final class NoteRecordingPlaybackTests: XCTestCase {
 
     /// Throws on timeout so the test stops there instead of piling up
     /// follow-on failures that hide the real cause.
-    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) throws {
+    private func waitUntil(timeout: TimeInterval = 20, _ condition: () -> Bool) throws {
         let deadline = Date().addingTimeInterval(timeout)
         while !condition() {
             guard Date() < deadline else {

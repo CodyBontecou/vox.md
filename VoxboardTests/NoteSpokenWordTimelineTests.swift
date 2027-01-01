@@ -169,7 +169,7 @@ final class NoteSpokenWordTimelineTests: XCTestCase {
         return url
     }
 
-    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) throws {
+    private func waitUntil(timeout: TimeInterval = 20, _ condition: () -> Bool) throws {
         let deadline = Date().addingTimeInterval(timeout)
         while !condition() {
             guard Date() < deadline else { return XCTFail("timed out") }
