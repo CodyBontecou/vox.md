@@ -3,6 +3,7 @@ package md.vox.android
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 
 /**
  * Debug builds only: puts a fresh install into a known state for argent e2e tests, through
@@ -13,6 +14,7 @@ import kotlinx.coroutines.runBlocking
  */
 internal object DebugE2eSeed {
     const val VALUE = "e2e"
+    private const val SAVE_TIMEOUT_MILLIS = 4_000L
 
     /** Returns true when the seed ran. Release builds ignore it. */
     fun apply(context: Context, app: VoxApplication): Boolean {
@@ -21,7 +23,11 @@ internal object DebugE2eSeed {
         OnboardingPreferences.markCompleted(context)
         VoxReleaseNotes.markSeen(context, VoxReleaseNotes.currentVersion(context))
         val tree = "content://${context.packageName}.test.documents/tree/root"
-        runBlocking { app.compositionRoot.captureRepository.saveDestination(tree, "Vox Test Documents") }
+        // Blocks on purpose: the stores must be written before the caller restarts the content on them.
+        // Debug builds only (checked above), one local write, and bounded so it can't hang the app.
+        runBlocking {
+            withTimeout(SAVE_TIMEOUT_MILLIS) { app.compositionRoot.captureRepository.saveDestination(tree, "Vox Test Documents") }
+        }
         return true
     }
 }

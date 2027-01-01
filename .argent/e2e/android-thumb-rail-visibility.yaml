@@ -68,7 +68,7 @@ steps:
   - echo: Discard the recording; the editor takes focus again when a recording ends, so expect the typing rail
   - tap: { id: capture-recording-discard }
   - await: { visible: { text: "Discard this recording?" } }
-  - tap: { text: { equals: Discard Recording } }
+  - tap: { text: Discard Recording }
   - await: { hidden: { id: capture-recording-discard }, timeout: 8000 }
   - await: { idle: true, stableFor: 1500, timeout: 20000 }
   - when: { hidden: { id: capture-hide-keyboard } }
