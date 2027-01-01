@@ -56,6 +56,20 @@ export const appleAppSiteAssociation = {
   },
 };
 
+// Android App Links (#682). Fingerprint is the Google Play app-signing key
+// (Play Console > App integrity), not the upload key.
+export const ANDROID_PACKAGE = 'md.vox.android';
+export const ANDROID_PLAY_SIGNING_SHA256 = '05:31:F3:C3:C5:22:4F:9D:43:D7:05:39:F5:8E:74:B9:AD:E6:E0:A1:4F:D1:3A:D6:72:78:AD:11:AB:71:1E:5E';
+
+export const androidAssetLinks = [{
+  relation: ['delegate_permission/common.handle_all_urls'],
+  target: {
+    namespace: 'android_app',
+    package_name: ANDROID_PACKAGE,
+    sha256_cert_fingerprints: [ANDROID_PLAY_SIGNING_SHA256],
+  },
+}];
+
 export const routeLinkPage = `<!doctype html>
 <html lang="en">
 <head>
@@ -174,6 +188,11 @@ code { font: 15px ui-monospace, SFMono-Regular, Menlo, monospace; background:var
 function routeLinkResponse(request, pathname) {
   if (pathname === '/.well-known/apple-app-site-association' || pathname === '/apple-app-site-association') {
     return negotiated(Response.json(appleAppSiteAssociation, { headers: {
+      'Cache-Control': 'public, max-age=3600',
+    } }), request, 'application/json');
+  }
+  if (pathname === '/.well-known/assetlinks.json') {
+    return negotiated(Response.json(androidAssetLinks, { headers: {
       'Cache-Control': 'public, max-age=3600',
     } }), request, 'application/json');
   }

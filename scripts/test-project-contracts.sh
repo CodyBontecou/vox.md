@@ -328,7 +328,8 @@ for plist_path, catalog_path, key in location_purpose_contracts:
     catalog = json.loads(catalog_path.read_text())
     entry = catalog.get('strings', {}).get(key, {})
     localizations = entry.get('localizations', {})
-    if set(localizations) != expected_location_locales:
+    # Every shipped language is required; isobot's nightly translations may already have added further ones.
+    if not expected_location_locales <= set(localizations):
         errors.append(f'{catalog_path.relative_to(root)} lacks complete location purpose locale coverage')
     english_unit = localizations.get('en', {}).get('stringUnit', {})
     if english_unit.get('value') != english_value:
