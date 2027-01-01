@@ -398,7 +398,10 @@ final class FreeNotesHostedTests: XCTestCase {
         let h = mount(fixture, freeNotesUsed: 0)   // no changelog: Capture focuses the composer
         await wait(15, "the keyboard is up (the view reports it)") { h.coordinator.inputs.keyboardVisible }
 
-        typeNewNote(h, "Typing my first note")
+        h.model.draft.text = "Typing my first note"
+        h.model.liveNoteTextDidChange()
+        // The Save button's path: the test host has no real keyboard to pause typing on.
+        await h.model.saveNewLiveNoteNow()
         await wait(20, "first note saved \(diagnostics(h))") { h.model.liveNote != nil }
         await settle(h, 1.0)
         XCTAssertTrue(h.coordinator.inputs.keyboardVisible)
