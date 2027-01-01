@@ -12,6 +12,9 @@
 # no speech or Files picker is needed. Starter routes are switched off on onboarding page 2 so it
 # doesn't require choosing a folder.
 #
+# Case 2 (last steps) types through the first autosave on a second fresh install state: the plans
+#   offer must wait while the keyboard is up on a note with words, then appear once it hides.
+#
 # Prerequisites: a fresh install of the Debug build (the onboarding flag lives in standard defaults,
 #   which -VoxScreenshotReset does not clear), e.g.:
 #     xcrun simctl uninstall <udid> bontecou.Voxboard && xcrun simctl install <udid> Voxboard.app
@@ -79,3 +82,54 @@ steps:
   - await:
       visible:
         id: capture_voice_recording
+  - echo: "Case 2: a fresh free install; type through the first autosave. Expect the
+      editor to stay, no plans while the keyboard is up, the offer once it hides"
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxScreenshotReset
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - when:
+      visible:
+        id: onboarding.continue
+    steps:
+      - tap:
+          id: onboarding.continue
+      - tap:
+          id: onboarding.starter.inbox
+      - tap:
+          id: onboarding.starter.meetingNotes
+      - tap:
+          id: onboarding.starter.tasks
+      - tap:
+          id: onboarding.plans
+  - when:
+      visible:
+        id: changelog.continue
+    steps:
+      - tap:
+          id: changelog.continue
+  - await: { visible: { id: capture_settings }, timeout: 20000 }
+  - tap: { x: 0.3, y: 0.18 }
+  - tool: keyboard
+    args: { text: Typing before the first autosave }
+  - wait: 7000
+  - tool: keyboard
+    args: { text: " and after it" }
+  - assert: { visible: { id: quick_capture_text } }
+  - assert: { text: { in: { id: quick_capture_text }, contains: after it } }
+  - assert: { hidden: { id: paywall.freeNotesSaved } }
+  - tap: { id: capture_hide_keyboard }
+  - await:
+      visible:
+        text: 2 free notes left
+        id: paywall.freeNotesSaved
+      timeout: 10000
+  - tap:
+      id: xmark
+  - await:
+      hidden:
+        id: paywall.freeNotesSaved

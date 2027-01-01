@@ -18,6 +18,8 @@ struct VoxboardApp: App {
     @State private var watchRecordingPipeline: WatchRecordingPipeline
     @State private var usageTracker = UsageTracker()
     @AppStorage(Thoughtful.introductionKey) private var introductionCompleted = false
+    /// Decides the required plans and the one-time offer; views feed it inputs.
+    @State private var freeNotes: FreeNotesCoordinator
     @State private var storeManager: StoreManager
     @State private var quickCaptureViewModel: QuickCaptureViewModel
     @State private var rootDestination: RootDestination = .capture
@@ -102,6 +104,20 @@ struct VoxboardApp: App {
         captureViewModel.liveNotesEnabled =
             UserDefaults.standard.object(forKey: CapturePreferenceKeys.autosave) as? Bool ?? true
         _quickCaptureViewModel = State(initialValue: captureViewModel)
+        let coordinator = FreeNotesCoordinator(
+            offerShown: AppConstants.sharedDefaults?.bool(forKey: Self.freeNotesOfferShownKey) ?? false,
+            markShown: { AppConstants.sharedDefaults?.set($0, forKey: Self.freeNotesOfferShownKey) }
+        )
+        // Decided from the first frame, so a relaunch never flashes Capture before the cover.
+        coordinator.update {
+            $0.applyApp(FreeNotesInputs.app(
+                usage: usage,
+                introductionCompleted: UserDefaults.standard.bool(forKey: Thoughtful.introductionKey),
+                model: captureViewModel, draftStartedWithFreeNote: false,
+                releaseNotesOpen: VoxboardReleaseNotes.shouldPresentCurrentVersion
+            ))
+        }
+        _freeNotes = State(initialValue: coordinator)
 
         #if DEBUG
         ReviewPromptManager.shared.applyDebugSeedIfRequested()
@@ -198,21 +214,33 @@ struct VoxboardApp: App {
         // the app once the free notes are used. After a trial or subscription
         // ends, the app opens read-only instead: the Library stays readable,
         // Speak is locked, "See plans" opens the paywall (EmptyStates C).
-        if showsPurchaseGate {
-            PaywallView(context: .onboarding, isAccessGate: true, historyViewModel: quickCaptureViewModel, includesOnboarding: true)
-        } else {
+        if gateIsDisabledForScreenshots {
             unlockedRootContent
+        } else {
+            FreeNotesRootView(
+                coordinator: freeNotes, usage: usageTracker, model: quickCaptureViewModel,
+                introductionCompleted: introductionCompleted,
+                releaseNotesOpen: defersCaptureInputFocusForReleaseNotes,
+                content: { unlockedRootContent },
+                plans: { PaywallView(context: .onboarding, isAccessGate: true, historyViewModel: quickCaptureViewModel, includesOnboarding: true) }
+            )
         }
     }
 
-    private var showsPurchaseGate: Bool {
+    private static let freeNotesOfferShownKey = "vox.freeNotesOfferShown.v1"
+
+    private var gateIsDisabledForScreenshots: Bool {
         #if DEBUG
         // Screenshot launches render the workspace without granting or persisting
         // purchase access. Release builds always use the real entitlement gate.
-        if RootDestination.localizationScreenshotStory != nil { return false }
+        return RootDestination.localizationScreenshotStory != nil
+        #else
+        return false
         #endif
-        return !usageTracker.hasUnlocked && !usageTracker.hasAccessEnded
-            && (!introductionCompleted || !usageTracker.hasFreeNotesRemaining)
+    }
+
+    private var showsPurchaseGate: Bool {
+        !gateIsDisabledForScreenshots && (freeNotes.replacesApp || freeNotes.showsRequiredPlans)
     }
 
     private var unlockedRootContent: some View {
@@ -353,8 +381,6 @@ struct VoxboardApp: App {
                 .environment(storeManager)
         }
         #endif
-        // Unlike the focus flag above, DEBUG screenshot arguments never force this one.
-        .environment(\.releaseNotesArePresented, defersCaptureInputFocusForReleaseNotes)
         .onAppear {
             #if DEBUG
             AdaptiveLayout.requestDebugLandscapeIfNeeded()

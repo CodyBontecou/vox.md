@@ -93,7 +93,6 @@ struct QuickCaptureView: View {
     @Environment(StoreManager.self) private var storeManager
     @Environment(WatchRecordingPipeline.self) private var watchRecordingPipeline
     @Environment(\.defersCaptureInputFocusForReleaseNotes) private var defersCaptureInputFocusForReleaseNotes
-    @Environment(\.releaseNotesArePresented) private var releaseNotesArePresented
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.requestReview) private var requestReview
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -165,11 +164,8 @@ struct QuickCaptureView: View {
     @State private var firstNoteDocument: FirstNoteDocument?
     @AppStorage(CapturePreferenceKeys.firstNoteSaved, store: AppConstants.sharedDefaults)
     private var hasSavedFirstNote = false
-    /// The plans are offered once, right after the first free note is saved.
-    @AppStorage("vox.freeNotesOfferShown.v1", store: AppConstants.sharedDefaults)
-    private var hasOfferedPlansAfterFreeNote = false
-    /// Waiting to offer the plans until nothing else (What's New) covers the screen.
-    @State private var freeNoteOfferPending = false
+    /// The gate and the one-time plans offer are decided there; this view feeds inputs.
+    @Environment(\.freeNotesCoordinator) private var freeNotes
     @State private var setupChoseFolder = false
     @State private var keyboardLaunchPhase: KeyboardLaunchPhase?
     @State private var keyboardReturnGuidance: KeyboardReturnGuidance?
@@ -1428,10 +1424,16 @@ struct QuickCaptureView: View {
                     }
                     usageTracker.reload()
                     Task { await presentSentToast(for: receipt) }
-                    offerPlansAfterFirstFreeNote()
+                    freeNotes?.noteSaved(usedCount: usageTracker.successfulCapturesUsed)
                 }
-                .onChange(of: releaseNotesArePresented) { _, presented in
-                    if !presented { presentPendingFreeNoteOffer() }
+                .onAppear {
+                    freeNotes?.presentOffer = { presentPaywall(context: .onboarding) }
+                    freeNotes?.update { $0.applyView(freeNotesViewInputs) }
+                    // An offer the app closed before showing waits for the next quiet moment here.
+                    freeNotes?.noteSaved(usedCount: usageTracker.successfulCapturesUsed)
+                }
+                .onChange(of: freeNotesViewInputs) { _, inputs in
+                    freeNotes?.update { $0.applyView(inputs) }
                 }
                 .onChange(of: selectedPhotos) { _, items in
                     guard !items.isEmpty else { return }
@@ -3446,7 +3448,7 @@ struct QuickCaptureView: View {
     /// regular Speak path (permission prompt, paywall, Live Activity).
     private func recordNewNote() {
         guard microphonePermissionTask == nil, persistentRecorder.canStartAppRecording else { return }
-        if usageTracker.isAtLimit {
+        if recordingNeedsPlans {
             presentPaywall(context: .recording)
             return
         }
@@ -5211,7 +5213,7 @@ struct QuickCaptureView: View {
         guard routeIsAvailable,
               selectedFlow.id == viewModel.draft.voxID,
               CapturePresetStore.loadFlows().contains(where: { $0.id == selectedFlow.id && $0.isEnabled }) else { return }
-        if usageTracker.isAtLimit {
+        if recordingNeedsPlans {
             presentPaywall(context: .recording)
             return
         }
@@ -5283,7 +5285,7 @@ struct QuickCaptureView: View {
             guard let url = urls.first, viewModel.requireCaptureRouteAvailable(),
                   selectedFlow.id == viewModel.draft.voxID,
                   CapturePresetStore.loadFlows().contains(where: { $0.id == selectedFlow.id && $0.isEnabled }) else { return }
-            if usageTracker.isAtLimit {
+            if recordingNeedsPlans {
                 presentPaywall(context: .recording)
                 return
             }
@@ -5300,34 +5302,38 @@ struct QuickCaptureView: View {
         }
     }
 
+    /// Starting a recording with no free note left opens the plans as a closable sheet.
+    private var recordingNeedsPlans: Bool {
+        freeNotes?.recordingOpensPlansSheet ?? usageTracker.isAtLimit
+    }
+
     private func presentPaywall(context: PaywallContext) {
         paywallContext = context
         showsPaywall = true
     }
 
-    /// After the first free note lands, offer the plans once (closable): the
-    /// offer follows a note that already worked, as Health.md's first export
-    /// and Whereday's first place do. The last free note gates the app instead.
-    private func offerPlansAfterFirstFreeNote() {
-        guard usageTracker.isEligibleForFreeNotes, usageTracker.hasFreeNotesRemaining,
-              usageTracker.successfulCapturesUsed > 0, !hasOfferedPlansAfterFreeNote else { return }
-        freeNoteOfferPending = true
-        presentPendingFreeNoteOffer()
-    }
-
-    /// Shows the pending offer once What's New is gone. It counts as offered only
-    /// when it is presented: a note saved behind What's New still gets it.
-    private func presentPendingFreeNoteOffer() {
-        guard freeNoteOfferPending, !releaseNotesArePresented else { return }
-        Task { @MainActor in
-            // Let the "Sent" confirmation (or the What's New dismissal) finish first.
-            try? await Task.sleep(for: .seconds(1.2))
-            guard freeNoteOfferPending, !releaseNotesArePresented, !showsPaywall,
-                  !hasOfferedPlansAfterFreeNote else { return }
-            freeNoteOfferPending = false
-            hasOfferedPlansAfterFreeNote = true
-            presentPaywall(context: .onboarding)
-        }
+    /// What only this view knows: keyboard, sheets and pickers, and attachments
+    /// still landing in the note. A picker counts from before it is presented
+    /// until its result is in the note (or it is cancelled), as the flags and
+    /// the composer's pending attachment work clear by themselves.
+    private var freeNotesViewInputs: FreeNotesInputs {
+        var inputs = FreeNotesInputs()
+        inputs.keyboardVisible = composerIsFocused
+        inputs.attachmentFlowOpen = [
+            showsPhotoPicker, showsScreenshotPicker, showsOCRPhotoPicker, showsCamera,
+            showsFileImporter, showsScanner, showsJournalPageCapture, showsSketch,
+            showsAudioImporter, showsWhiteboardScanner, showsWhiteboardCamera,
+            !selectedPhotos.isEmpty, !selectedScreenshots.isEmpty, !selectedOCRPhotos.isEmpty,
+            viewModel.attachmentWorkIsPending,
+        ].contains(true)
+        inputs.otherSheetOpen = [
+            showsPaywall, showsCaptureHistory, showsVaultFiles, showsWatchRecordingQueue,
+            showsRoutePicker, showsDueDate, showsQuickActionsEditor, showsInternalLinks,
+            showsFirstNoteFolderPicker, showsAttachSheet, showsVaultRegrantPicker,
+            showsMicrophoneSettings, showsVoiceCaptureDetails, showsLinkPrompt,
+            firstNoteDocument != nil,
+        ].contains(true)
+        return inputs
     }
 
     private func handleCaptureNeedsUnlock(_ needsUnlock: Bool) {
