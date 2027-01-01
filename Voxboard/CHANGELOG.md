@@ -29,10 +29,14 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 
 ### Changed
 - Vox.md on Wear OS now opens with the app icon on a clean black screen.
+- When you import a Route from a link, you now see any text it will add before or after each entry.
+- Routes can no longer save into hidden folders, and imported Routes can only write to regular notes, so a shared link can't touch your vault's settings.
 
 ### Fixed
 - On iPhone, the "This file was moved or deleted" banner no longer covers the Settings and raw Markdown buttons in the thumb-rail layout.
 - On Android, the Attachments folder hint now correctly says that leaving it empty saves files in your vault's top-level folder.
+- Image descriptions that end in a backslash no longer break the image embed in your note.
+- On Android, images whose descriptions contain square brackets or backslashes are now recognized in the live preview.
 
 ## [3.0.9] - 2026-12-25
 
