@@ -3654,7 +3654,7 @@ extension QuickCaptureViewModel {
     }
 
     /// Short-lived work that holds the route while an attachment lands.
-    private var attachmentWorkIsPending: Bool {
+    var attachmentWorkIsPending: Bool {
         isProcessingMedia || isDescribingImages || isResolvingLocation || !routeOperationIDs.isEmpty
     }
 
