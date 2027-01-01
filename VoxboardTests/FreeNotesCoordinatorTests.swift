@@ -125,7 +125,7 @@ struct FreeNotesCoordinatorTests {
         let model = fixture.model, coordinator = FreeNotesCoordinator()
         await openEarlierNote(fixture)
         feed(coordinator, model)
-        #expect(coordinator.opensPlansSheetForRecording, "the plans open as a sheet over the note")
+        #expect(coordinator.recordingOpensPlansSheet, "the plans open as a sheet over the note")
         #expect(!coordinator.showsRequiredPlans, "not as the required layer")
         #expect(model.liveNote != nil)
     }

@@ -20,8 +20,6 @@ struct VoxboardApp: App {
     @AppStorage(Thoughtful.introductionKey) private var introductionCompleted = false
     /// Decides the required plans and the one-time offer; views feed it inputs.
     @State private var freeNotes: FreeNotesCoordinator
-    /// The composer holds a draft that was started while a free note was left.
-    @State private var draftStartedWithFreeNote = false
     @State private var storeManager: StoreManager
     @State private var quickCaptureViewModel: QuickCaptureViewModel
     @State private var rootDestination: RootDestination = .capture
@@ -218,35 +216,14 @@ struct VoxboardApp: App {
         // Speak is locked, "See plans" opens the paywall (EmptyStates C).
         if gateIsDisabledForScreenshots {
             unlockedRootContent
-        } else if freeNotes.replacesApp {
-            // Unfinished onboarding, as on the default branch.
-            PaywallView(context: .onboarding, isAccessGate: true, historyViewModel: quickCaptureViewModel, includesOnboarding: true)
         } else {
-            // Capture stays mounted and owns its load; with no free notes left the
-            // required plans are a layer over it, only once no note is being written.
-            ZStack {
-                unlockedRootContent
-                    .allowsHitTesting(!freeNotes.coversCapture)
-                    .accessibilityHidden(freeNotes.coversCapture)
-                if freeNotes.showsNeutral {
-                    // Relaunch with no free notes left: wait for Capture's load to restore an open note.
-                    Color(uiColor: .systemBackground)
-                        .ignoresSafeArea()
-                        .task {
-                            // A load that never reports must not leave this up for good.
-                            try? await Task.sleep(for: .seconds(8))
-                            freeNotes.update { $0.initialLoadFinished = true }
-                        }
-                } else if freeNotes.showsRequiredPlans {
-                    PaywallView(context: .onboarding, isAccessGate: true, historyViewModel: quickCaptureViewModel, includesOnboarding: true)
-                        .background(Color(uiColor: .systemBackground).ignoresSafeArea())
-                }
-            }
-            .onChange(of: freeNotes.coversCapture) { _, covered in
-                if covered {
-                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                }
-            }
+            FreeNotesRootView(
+                coordinator: freeNotes, usage: usageTracker, model: quickCaptureViewModel,
+                introductionCompleted: introductionCompleted,
+                releaseNotesOpen: defersCaptureInputFocusForReleaseNotes,
+                content: { unlockedRootContent },
+                plans: { PaywallView(context: .onboarding, isAccessGate: true, historyViewModel: quickCaptureViewModel, includesOnboarding: true) }
+            )
         }
     }
 
@@ -260,15 +237,6 @@ struct VoxboardApp: App {
         #else
         return false
         #endif
-    }
-
-    /// The app-owned inputs of the free-notes decisions, read fresh from their sources.
-    private var freeNotesAppInputs: FreeNotesInputs {
-        .app(
-            usage: usageTracker, introductionCompleted: introductionCompleted,
-            model: quickCaptureViewModel, draftStartedWithFreeNote: draftStartedWithFreeNote,
-            releaseNotesOpen: defersCaptureInputFocusForReleaseNotes
-        )
     }
 
     private var showsPurchaseGate: Bool {
@@ -381,17 +349,6 @@ struct VoxboardApp: App {
         rootContent
         // `onboarding_done`: the first-run access gate opened (purchase, restore or beta access).
         // Finishing onboarding into the free notes also opens it, but isn't that milestone.
-        .onAppear { freeNotes.update { $0.applyApp(freeNotesAppInputs) } }
-        .onChange(of: freeNotesAppInputs) { _, inputs in freeNotes.update { $0.applyApp(inputs) } }
-        .onChange(of: scenePhase) { _, phase in
-            // Foregrounding re-checks a held offer.
-            if phase == .active { freeNotes.reevaluateOffer() }
-        }
-        .environment(\.freeNotesCoordinator, freeNotes)
-        .onChange(of: quickCaptureViewModel.hasDurableCaptureContent) { _, hasContent in
-            // Started while a free note was left: keep the note open past the last one.
-            draftStartedWithFreeNote = hasContent && usageTracker.hasFreeNotesRemaining
-        }
         .onChange(of: showsPurchaseGate) { wasGated, isGated in
             guard wasGated && !isGated else { return }
             if usageTracker.hasUnlocked { AppMilestoneRecorder.shared.recordAndFlush(.onboardingDone) }
@@ -424,8 +381,6 @@ struct VoxboardApp: App {
                 .environment(storeManager)
         }
         #endif
-        // Unlike the focus flag above, DEBUG screenshot arguments never force this one.
-        .environment(\.releaseNotesArePresented, defersCaptureInputFocusForReleaseNotes)
         .onAppear {
             #if DEBUG
             AdaptiveLayout.requestDebugLandscapeIfNeeded()

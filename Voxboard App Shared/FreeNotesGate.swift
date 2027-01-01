@@ -192,8 +192,9 @@ final class FreeNotesCoordinator {
     var showsRequiredPlans: Bool { !showsNeutral && gate.coversCapture }
     /// Something covers Capture (neutral or plans).
     var coversCapture: Bool { showsNeutral || showsRequiredPlans }
-    /// Starting another recording with none left: a closable sheet over the open note.
-    var opensPlansSheetForRecording: Bool { gate.wouldGate && gate.holdsOpenNote }
+    /// Starting a recording with no free note left opens the plans as a closable
+    /// sheet (over the open note, which stays open). Same rule as `UsageTracker.isAtLimit`.
+    var recordingOpensPlansSheet: Bool { !inputs.hasUnlocked && !inputs.hasFreeNotesRemaining }
 
     var offerRules: FreeNoteOfferRules {
         FreeNoteOfferRules(

@@ -93,7 +93,6 @@ struct QuickCaptureView: View {
     @Environment(StoreManager.self) private var storeManager
     @Environment(WatchRecordingPipeline.self) private var watchRecordingPipeline
     @Environment(\.defersCaptureInputFocusForReleaseNotes) private var defersCaptureInputFocusForReleaseNotes
-    @Environment(\.releaseNotesArePresented) private var releaseNotesArePresented
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.requestReview) private var requestReview
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -3449,7 +3448,7 @@ struct QuickCaptureView: View {
     /// regular Speak path (permission prompt, paywall, Live Activity).
     private func recordNewNote() {
         guard microphonePermissionTask == nil, persistentRecorder.canStartAppRecording else { return }
-        if usageTracker.isAtLimit {
+        if recordingNeedsPlans {
             presentPaywall(context: .recording)
             return
         }
@@ -5214,7 +5213,7 @@ struct QuickCaptureView: View {
         guard routeIsAvailable,
               selectedFlow.id == viewModel.draft.voxID,
               CapturePresetStore.loadFlows().contains(where: { $0.id == selectedFlow.id && $0.isEnabled }) else { return }
-        if usageTracker.isAtLimit {
+        if recordingNeedsPlans {
             presentPaywall(context: .recording)
             return
         }
@@ -5286,7 +5285,7 @@ struct QuickCaptureView: View {
             guard let url = urls.first, viewModel.requireCaptureRouteAvailable(),
                   selectedFlow.id == viewModel.draft.voxID,
                   CapturePresetStore.loadFlows().contains(where: { $0.id == selectedFlow.id && $0.isEnabled }) else { return }
-            if usageTracker.isAtLimit {
+            if recordingNeedsPlans {
                 presentPaywall(context: .recording)
                 return
             }
@@ -5301,6 +5300,11 @@ struct QuickCaptureView: View {
         case .failure(let error):
             persistentRecorder.lastError = error.localizedDescription
         }
+    }
+
+    /// Starting a recording with no free note left opens the plans as a closable sheet.
+    private var recordingNeedsPlans: Bool {
+        freeNotes?.recordingOpensPlansSheet ?? usageTracker.isAtLimit
     }
 
     private func presentPaywall(context: PaywallContext) {
