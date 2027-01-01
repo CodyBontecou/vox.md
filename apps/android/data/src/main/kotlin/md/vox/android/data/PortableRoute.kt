@@ -549,6 +549,8 @@ object PortableRouteCodec {
     private fun checkRelativePath(path: String, field: String) {
         check(path, field, max = MAXIMUM_PATH_LENGTH, allowsEmpty = false)
         if (!isValidRelativePath(path)) throw PortableRouteError.InvalidField(field)
+        // Imported links never point at hidden folders or files (e.g. `.obsidian`).
+        if (path.split('/').any { it.startsWith(".") }) throw PortableRouteError.InvalidField(field)
     }
 
     /** Mirrors iOS `CapturePathValidation.validateRelativePath`. */

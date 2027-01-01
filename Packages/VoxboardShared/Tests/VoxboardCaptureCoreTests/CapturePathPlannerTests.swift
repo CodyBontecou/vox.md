@@ -30,6 +30,18 @@ final class CapturePathPlannerTests: XCTestCase {
         XCTAssertEqual(path, "Daily/02-01-24.md")
     }
 
+    func test_dottedDateTemplateStillRendersAndExecutableTargetsAreRefused() throws {
+        let dotted = makeDestination(target: .newNote(pathTemplate: "Journal/{year}.{month}.{day}"))
+        XCTAssertEqual(try planner().relativePath(for: makeRequest(), destination: dotted), "Journal/2024.01.02")
+
+        for path in ["notes/data.json", "scripts/run.SH", ".obsidian/plugins/x/main.js"] {
+            let destination = makeDestination(target: .existingNote(relativePath: path))
+            XCTAssertThrowsError(try planner().relativePath(for: makeRequest(), destination: destination), path)
+        }
+        let org = makeDestination(target: .existingNote(relativePath: "notes/todo.org"))
+        XCTAssertEqual(try planner().relativePath(for: makeRequest(), destination: org), "notes/todo.org")
+    }
+
     func test_rollingDailyNote_isStableWithinDay() throws {
         let destination = makeDestination(target: .rollingNote(pathTemplate: "Daily/{date}.md", period: .daily))
         let morning = makeRequest(date: date)
