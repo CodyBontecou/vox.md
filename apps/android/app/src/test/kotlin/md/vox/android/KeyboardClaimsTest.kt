@@ -36,7 +36,6 @@ class KeyboardClaimsTest {
         assertEquals(setOf("typed"), storage.values[KeyboardRouteClaims.TYPE_HERE_KEY])
         // Claiming a "Type here" take does not rewrite the Route claims.
         assertEquals(listOf(KeyboardRouteClaims.KEY, KeyboardRouteClaims.TYPE_HERE_KEY), storage.writes)
-        assertEquals(setOf("route", "typed"), KeyboardRouteClaims(storage).sessionIDs.value)
     }
 
     @Test
@@ -92,25 +91,25 @@ class KeyboardClaimsTest {
     }
 
     @Test
-    fun resumeDropsLeftoverTypeHereClaimsButNotRouteClaimsOrATakeInProgress() {
+    fun resumeLeavesATypeHereTakeAloneWhileTheKeyboardStillTranscribesIt() {
+        // The recording has stopped (nothing is recording) but the keyboard has not typed its words yet.
         claims.claim("route")
         claims.claim("settled")
-        claims.claimTypeHere("left-over")
-        claims.claimTypeHere("live")
-        takes = KeyboardTakes(recordings = setOf("route", "live", "left-over"), addedToDraft = setOf("settled"), recording = "live")
+        claims.claimTypeHere("typed")
+        takes = KeyboardTakes(recordings = setOf("route", "typed"), addedToDraft = setOf("settled"))
         claims.resume()
-        assertEquals(setOf("route", "live"), claims.sessionIDs.value)
-        assertEquals(setOf("live"), storage.values[KeyboardRouteClaims.TYPE_HERE_KEY])
+        assertEquals(setOf("route", "typed"), claims.sessionIDs.value)
+        assertEquals(setOf("typed"), storage.values[KeyboardRouteClaims.TYPE_HERE_KEY])
         assertEquals(listOf("route"), delivered)
         assertEquals(setOf("route"), storage.values[KeyboardRouteClaims.KEY])
     }
 
     @Test
-    fun aRestartedProcessStartsWithoutTheOldTypeHereClaimsAfterResume() {
-        FakeStorage(mapOf(KeyboardRouteClaims.TYPE_HERE_KEY to setOf("old"), KeyboardRouteClaims.KEY to setOf("route"))).let {
-            val restarted = KeyboardRouteClaims(it, delivered::add) { KeyboardTakes(recordings = setOf("route", "old")) }
-            restarted.resume()
-            assertEquals(setOf("route"), restarted.sessionIDs.value)
-        }
+    fun aRestartedProcessStartsWithoutTheOldTypeHereClaimsButKeepsRouteClaims() {
+        val old = FakeStorage(mapOf(KeyboardRouteClaims.TYPE_HERE_KEY to setOf("old"), KeyboardRouteClaims.KEY to setOf("route")))
+        val restarted = KeyboardRouteClaims(old, delivered::add) { KeyboardTakes(recordings = setOf("route", "old")) }
+        assertEquals(setOf("route"), restarted.sessionIDs.value)
+        assertEquals(emptySet<String>(), old.values[KeyboardRouteClaims.TYPE_HERE_KEY])
+        assertEquals(setOf("route"), old.values[KeyboardRouteClaims.KEY])
     }
 }

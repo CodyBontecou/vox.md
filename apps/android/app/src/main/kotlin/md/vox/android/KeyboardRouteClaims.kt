@@ -37,7 +37,8 @@ private class PreferencesClaimStorage(context: Context) : KeyboardClaimStorage {
  * claim an open Capture screen would take the finished transcript as its own and add or send the
  * same words a second time. A Route claim is released only when nothing was queued, and survives the
  * process so [resume] can finish the take. A "Type here" claim has no one to finish it once the
- * process is gone, so [resume] drops it.
+ * process is gone, so a new process starts without them. [resume] runs whenever a recording changes
+ * phase, also while the keyboard is still transcribing, so it must leave them alone.
  */
 internal class KeyboardRouteClaims internal constructor(
     private val storage: KeyboardClaimStorage,
@@ -45,7 +46,8 @@ internal class KeyboardRouteClaims internal constructor(
     private val takes: () -> KeyboardTakes = { KeyboardTakes() },
 ) {
     private var route = storage.read(KEY)
-    private var typeHere = storage.read(TYPE_HERE_KEY)
+    // A "Type here" take needs the keyboard of this process to finish it, so none outlives the process.
+    private var typeHere = emptySet<String>().also { if (storage.read(TYPE_HERE_KEY).isNotEmpty()) storage.write(TYPE_HERE_KEY, it) }
     private val mutableSessionIDs = MutableStateFlow(route + typeHere)
 
     /** Every take the keyboard owns: Route takes and "Type here" takes. Capture must not touch them. */
@@ -75,14 +77,10 @@ internal class KeyboardRouteClaims internal constructor(
         typeHere = typeHere - sessionID
     }
 
-    /** Drops the "Type here" claims the process restart left behind, but not a take still recording. */
-    fun releaseLeftoverTypeHere(recording: String?) = update { typeHere = typeHere.filterTo(mutableSetOf()) { it == recording } }
-
     /** Delivers takes whose keyboard went away before handing them over, and forgets settled ones. */
     fun resume() {
         if (sessionIDs.value.isEmpty()) return
         val current = takes()
-        releaseLeftoverTypeHere(current.recording)
         for (sessionID in route) when {
             sessionID == current.recording -> Unit
             sessionID !in current.recordings || sessionID in current.addedToDraft -> release(sessionID)
