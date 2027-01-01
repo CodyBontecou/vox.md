@@ -1,0 +1,79 @@
+# Free notes: the last free note can be finished before the plans appear (#710).
+# Contract:
+#  - With one free note left, typing a new note and pausing autosaves it (the last free note).
+#  - The editor stays after that autosave, and more typing still lands in the same file.
+#  - New note closes the note and only then shows the required plans.
+#
+# Setup is the first-note-offer flow's: a fresh free install with the DEBUG `-VoxAdaptiveSeedDemo`
+# seed (its saved note is free note 1, and the offer is closed), then one more note (free note 2),
+# leaving one. The editor shows the whole saved file, so its text is what the file holds.
+# Prerequisites: a fresh install of the Debug build (see ios-free-notes-first-note-offer.yaml).
+# Coordinate exception: the tap at (0.3, 0.18) opens the keyboard at the top of an empty editor,
+#   as in ios-new-note-save-delay.yaml.
+# Side effects: uses all 3 free notes. Reinstall before running again.
+version: 3
+requires:
+  platform: ios
+steps:
+  - launch:
+      native: bontecou.Voxboard
+      ios:
+        app: bontecou.Voxboard
+        args:
+          - -VoxScreenshotReset
+          - -VoxAdaptiveSeedDemo
+          - -VoxAdaptiveNoAutofocus
+  - when:
+      visible:
+        text: Would Like to Send You Notifications
+    steps:
+      - tap:
+          text: Allow
+  - when:
+      visible:
+        id: kTCCServiceMicrophone-alert
+    steps:
+      - tap:
+          id: kTCCServiceMicrophone-allow-button
+  - await: { visible: { id: onboarding.continue }, timeout: 20000 }
+  - tap: { id: onboarding.continue }
+  - tap: { id: onboarding.starter.inbox }
+  - tap: { id: onboarding.starter.meetingNotes }
+  - tap: { id: onboarding.starter.tasks }
+  - tap: { id: onboarding.plans }
+  - await: { visible: { id: changelog.continue }, timeout: 15000 }
+  - tap: { id: changelog.continue }
+  - echo: First free note is the seed's. Close the offer
+  - await: { visible: { id: paywall.freeNotesSaved }, timeout: 10000 }
+  - tap: { id: xmark }
+  - await: { hidden: { id: paywall.freeNotesSaved } }
+  - echo: Second free note
+  - await: { visible: { id: capture_new_note }, timeout: 20000 }
+  - tap: { id: capture_new_note }
+  - tap: { x: 0.3, y: 0.18 }
+  - tool: keyboard
+    args: { text: Second free note }
+  - await: { visible: { id: live_note_save_now } }
+  - await: { hidden: { id: live_note_save_now }, timeout: 20000 }
+  - echo: Third and last free note. Type, wait for the autosave, keep typing
+  - tap: { id: capture_hide_keyboard }
+  - tap: { id: capture_new_note }
+  - tap: { x: 0.3, y: 0.18 }
+  - tool: keyboard
+    args: { text: Last free note starts here }
+  - await: { visible: { id: live_note_save_now } }
+  - await: { hidden: { id: live_note_save_now }, timeout: 20000 }
+  - wait: 2500
+  - assert: { visible: { id: quick_capture_text } }
+  - assert: { hidden: { id: paywall.title } }
+  - tool: keyboard
+    args: { text: " and it keeps going" }
+  - wait: 1500
+  - assert: { visible: { id: quick_capture_text } }
+  - assert: { hidden: { id: paywall.title } }
+  - assert: { text: { in: { id: quick_capture_text }, contains: Last free note starts here } }
+  - assert: { text: { in: { id: quick_capture_text }, contains: and it keeps going } }
+  - echo: New note closes it. Expect the required plans
+  - tap: { id: capture_hide_keyboard }
+  - tap: { id: capture_new_note }
+  - await: { visible: { id: paywall.title }, timeout: 10000 }
