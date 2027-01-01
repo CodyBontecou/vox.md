@@ -18,7 +18,7 @@ requires:
 steps:
   - launch: md.vox.android
   - echo: "Setup, not navigation (START SEQUENCE, kept identical in every android-thumb-rail*.yaml by scripts/check-thumb-rail-e2e-start.py): wait for the app's first screen (its root marker, whichever screen that is: onboarding on a fresh install, the composer otherwise), then seed a fresh install (skip onboarding, test vault, default composer settings). The seed restarts the content on fresh ViewModels, so the composer loads the seeded state"
-  - await: { visible: { id: vox-app-root }, timeout: 60000 }
+  - await: { exists: { id: vox-app-root }, timeout: 60000 }
   - tool: open-url
     args:
       url: md.vox.android://debug-changelog?seed=e2e
