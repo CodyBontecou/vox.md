@@ -222,9 +222,10 @@ struct FreeNotesCoordinatorTests {
         let fixture = try await makeFixture()
         defer { fixture.tearDown() }
         let coordinator = FreeNotesCoordinator()
-        feed(coordinator, fixture.model) { $0.initialLoadFinished = true; $0.attachmentFlowOpen = true }
+        feed(coordinator, fixture.model) { $0.initialLoadFinished = true }
+        coordinator.update { $0.attachmentFlowOpen = true }   // fed by the Capture view
         #expect(!coordinator.showsRequiredPlans)
-        feed(coordinator, fixture.model) { $0.initialLoadFinished = true; $0.attachmentFlowOpen = false }
+        coordinator.update { $0.attachmentFlowOpen = false }
         #expect(coordinator.showsRequiredPlans, "it can't stay held once the result is delivered or cancelled")
     }
 
