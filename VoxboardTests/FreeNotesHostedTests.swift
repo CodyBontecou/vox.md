@@ -292,7 +292,7 @@ final class FreeNotesHostedTests: XCTestCase {
         XCTAssertFalse(h.state.plansMounted)
 
         await h.model.startNewNote()
-        await wait(10, "the plans appear after New note") { h.state.plansMounted }
+        await wait(10, "the plans appear after New note \(diagnostics(h)) neutral=\(h.coordinator.showsNeutral) plans=\(h.coordinator.showsRequiredPlans)") { h.state.plansMounted }
         XCTAssertNil(h.model.liveNote)
         XCTAssertTrue(h.coordinator.showsRequiredPlans)
     }
