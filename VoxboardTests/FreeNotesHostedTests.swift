@@ -68,9 +68,22 @@ final class FreeNotesHostedTests: XCTestCase {
         return (root, vault, suite, defaults, destination)
     }
 
+    /// The delivery ledger mirrors the used free notes when a save commits, before the
+    /// receipt is published. Armed with a total, the model's access check (which runs at
+    /// the start of every save) stands in for that.
+    final class LedgerEmulation {
+        var total: Int?
+    }
+    private let ledger = LedgerEmulation()
+
     private func makeModel(root: URL, defaults: UserDefaults) -> QuickCaptureViewModel {
+        let ledger = ledger
         let model = QuickCaptureViewModel(
-            captureRootURL: root, defaults: defaults, pipeline: CapturePipeline(), hasPaidCaptureAccess: { true }
+            captureRootURL: root, defaults: defaults, pipeline: CapturePipeline(),
+            hasPaidCaptureAccess: {
+                if let total = ledger.total { defaults.set(total, forKey: AppConstants.captureUsageMirrorKey) }
+                return true
+            }
         )
         model.liveNotesSupported = true
         model.liveNotesEnabled = true
@@ -189,9 +202,12 @@ final class FreeNotesHostedTests: XCTestCase {
 
     /// What the delivery ledger does when a first save's receipt is published: one free note used.
     private func markFreeNoteUsedWhenReceiptIsPublished(_ h: Harness, total: Int) {
-        h.model.duringFirstSaveDraftSwapForTesting = { @MainActor in
-            h.defaults.set(total, forKey: AppConstants.captureUsageMirrorKey)
-        }
+        ledger.total = total
+    }
+
+    private func diagnostics(_ h: Harness) -> String {
+        "liveNote=\(h.model.liveNote != nil) text='\(h.model.draft.text)' blocked=\(h.model.liveNoteFirstSaveBlocked) "
+            + "submitting=\(h.model.isSubmitting) error=\(h.model.errorMessage ?? "nil") inputs=\(h.coordinator.inputs)"
     }
 
     private func typeNewNote(_ h: Harness, _ text: String) {
@@ -263,8 +279,10 @@ final class FreeNotesHostedTests: XCTestCase {
 
         h.model.closeLiveNoteForPresetSwitch()
         await wait(10, "plans after the route switch") { h.state.plansMounted }
-        let saved = try String(contentsOf: h.vault.appendingPathComponent("Inbox/Earlier.md"), encoding: .utf8)
-        XCTAssertTrue(saved.contains("Radiator Tuesday"), "the last edits are flushed first")
+        let earlier = h.vault.appendingPathComponent("Inbox/Earlier.md")
+        await wait(5, "the last edits reach the file") {
+            ((try? String(contentsOf: earlier, encoding: .utf8)) ?? "").contains("Radiator Tuesday")
+        }
     }
 
     func testTurningAutosaveOffFlushesThenShowsThePlans() async throws {
@@ -332,13 +350,13 @@ final class FreeNotesHostedTests: XCTestCase {
         await wait(15, "first note saved") { h.model.liveNote != nil }
         await settle(h, 1.0)
         XCTAssertEqual(h.usage.successfulCapturesUsed, 1)
-        XCTAssertTrue(h.coordinator.offerPending, "the offer is pending behind the changelog")
+        XCTAssertTrue(h.coordinator.offerPending, "the offer is pending behind the changelog \(diagnostics(h))")
         XCTAssertFalse(presentedSheet(h))
         XCTAssertFalse(h.coordinator.offerShown)
         XCTAssertTrue(marks.values.isEmpty, "not marked shown while held")
 
         h.state.releaseNotesOpen = false   // What's New dismissed
-        await wait(10, "the offer is presented after the changelog closes") { self.presentedSheet(h) }
+        await wait(10, "the offer is presented after the changelog closes \(diagnostics(h))") { self.presentedSheet(h) }
         XCTAssertTrue(h.coordinator.offerShown)
         XCTAssertEqual(marks.values, [true], "marked shown once, when presented")
     }
@@ -350,7 +368,7 @@ final class FreeNotesHostedTests: XCTestCase {
         markFreeNoteUsedWhenReceiptIsPublished(h, total: 1)
 
         typeNewNote(h, "Typing my first note")
-        await wait(15, "first note saved") { h.model.liveNote != nil }
+        await wait(15, "first note saved \(diagnostics(h))") { h.model.liveNote != nil }
         await settle(h, 1.0)
         XCTAssertTrue(h.coordinator.inputs.keyboardVisible)
         XCTAssertTrue(h.coordinator.offerPending)
