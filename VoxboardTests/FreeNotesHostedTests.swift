@@ -68,22 +68,43 @@ final class FreeNotesHostedTests: XCTestCase {
         return (root, vault, suite, defaults, destination)
     }
 
-    /// The delivery ledger mirrors the used free notes when a save commits, before the
-    /// receipt is published. Armed with a total, the model's access check (which runs at
-    /// the start of every save) stands in for that.
-    final class LedgerEmulation {
-        var total: Int?
+    /// The free-note accounting the pipeline uses: reserves and commits by request, refuses the
+    /// fourth new note and mirrors the used count into the isolated usage store on commit (before the
+    /// receipt is published), as the production ledger does.
+    final class TestLedger: CaptureDeliveryAccounting, @unchecked Sendable {
+        private let lock = NSLock()
+        private var counted = Set<UUID>()
+        var used = 0
+        let limit = 3
+        var defaults: UserDefaults?
+        private(set) var commits = 0
+
+        func reserve(for request: CaptureRequest) async throws -> CaptureDeliveryReservation {
+            lock.lock(); defer { lock.unlock() }
+            if counted.contains(request.id) { return .alreadyCounted(requestID: request.id) }
+            if used >= limit { throw CaptureDeliveryQuotaError.limitReached(limit: limit) }
+            return .reserved(requestID: request.id, token: UUID())
+        }
+
+        func commit(_ reservation: CaptureDeliveryReservation) async throws {
+            guard case .reserved(let id, _) = reservation else { return }
+            lock.lock()
+            if counted.insert(id).inserted { used += 1; commits += 1 }
+            let total = used
+            lock.unlock()
+            defaults?.set(total, forKey: AppConstants.captureUsageMirrorKey)
+        }
+
+        func release(_ reservation: CaptureDeliveryReservation) async {}
     }
-    private let ledger = LedgerEmulation()
+    private let ledger = TestLedger()
 
     private func makeModel(root: URL, defaults: UserDefaults) -> QuickCaptureViewModel {
-        let ledger = ledger
+        ledger.defaults = defaults
         let model = QuickCaptureViewModel(
-            captureRootURL: root, defaults: defaults, pipeline: CapturePipeline(),
-            hasPaidCaptureAccess: {
-                if let total = ledger.total { defaults.set(total, forKey: AppConstants.captureUsageMirrorKey) }
-                return true
-            }
+            captureRootURL: root, defaults: defaults,
+            pipeline: CapturePipeline(deliveryAccounting: ledger),
+            hasPaidCaptureAccess: { true }
         )
         model.liveNotesSupported = true
         model.liveNotesEnabled = true
@@ -99,6 +120,8 @@ final class FreeNotesHostedTests: XCTestCase {
         offerShown: Bool = false
     ) -> Harness {
         fixture.defaults.set(freeNotesUsed, forKey: AppConstants.captureUsageMirrorKey)
+        ledger.used = freeNotesUsed
+        ledger.defaults = fixture.defaults
         let usage = UsageTracker(defaults: fixture.defaults)
         let model = model ?? makeModel(root: fixture.root, defaults: fixture.defaults)
         let state = HostState()
@@ -200,11 +223,6 @@ final class FreeNotesHostedTests: XCTestCase {
         }
     }
 
-    /// What the delivery ledger does when a first save's receipt is published: one free note used.
-    private func markFreeNoteUsedWhenReceiptIsPublished(_ h: Harness, total: Int) {
-        ledger.total = total
-    }
-
     private func diagnostics(_ h: Harness) -> String {
         "liveNote=\(h.model.liveNote != nil) text='\(h.model.draft.text)' blocked=\(h.model.liveNoteFirstSaveBlocked) "
             + "submitting=\(h.model.isSubmitting) error=\(h.model.errorMessage ?? "nil") inputs=\(h.coordinator.inputs)"
@@ -234,7 +252,6 @@ final class FreeNotesHostedTests: XCTestCase {
         let h = mount(fixture, freeNotesUsed: 2, releaseNotesOpen: true)
         await wait(10, "Capture loaded") { h.model.initialLoadFinished }
         XCTAssertEqual(h.usage.freeNotesRemaining, 1)
-        markFreeNoteUsedWhenReceiptIsPublished(h, total: 3)
 
         typeNewNote(h, "Last free note starts here")
         await wait(15, "autosave bound the note") { h.model.liveNote != nil }
@@ -255,6 +272,7 @@ final class FreeNotesHostedTests: XCTestCase {
         XCTAssertTrue(saved.contains("Last free note starts here"), saved)
         XCTAssertTrue(saved.contains("and it keeps going"), saved)
         XCTAssertEqual(h.defaults.integer(forKey: AppConstants.captureUsageMirrorKey), 3, "no extra free note")
+        XCTAssertEqual(ledger.commits, 1, "only the autosave used a free note")
         XCTAssertEqual(h.state.contentUnmounts, 0)
         XCTAssertFalse(h.state.plansMounted)
 
@@ -344,7 +362,6 @@ final class FreeNotesHostedTests: XCTestCase {
         let fixture = try await vaultFixture()
         let h = mount(fixture, freeNotesUsed: 0, releaseNotesOpen: true)
         await wait(10, "Capture loaded") { h.model.initialLoadFinished }
-        markFreeNoteUsedWhenReceiptIsPublished(h, total: 1)
 
         typeNewNote(h, "My first note")
         await wait(15, "first note saved") { h.model.liveNote != nil }
@@ -365,7 +382,6 @@ final class FreeNotesHostedTests: XCTestCase {
         let fixture = try await vaultFixture()
         let h = mount(fixture, freeNotesUsed: 0)   // no changelog: Capture focuses the composer
         await wait(15, "the keyboard is up (the view reports it)") { h.coordinator.inputs.keyboardVisible }
-        markFreeNoteUsedWhenReceiptIsPublished(h, total: 1)
 
         typeNewNote(h, "Typing my first note")
         await wait(15, "first note saved \(diagnostics(h))") { h.model.liveNote != nil }
