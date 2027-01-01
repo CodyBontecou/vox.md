@@ -10,6 +10,9 @@
 #   container and resets composer settings to defaults (DebugE2eSeed). Sample data only.
 # Side effects: starts a recording and discards it; resets composer settings; no note is saved.
 # Coordinate exceptions: none.
+# Gboard: an emulator reports injected taps as a stylus, so a fresh Gboard covers the app once with
+#   its own "Try out your stylus" sheet, on any later keyboard open. The composer always shows Hide
+#   keyboard or Settings; when neither is visible the sheet is up, and its Cancel button closes it.
 version: 2
 requires:
   platform: android
@@ -20,8 +23,16 @@ steps:
   - tool: open-url
     args:
       url: md.vox.android://debug-changelog?seed=e2e
-  - await: { visible: { id: capture-editor }, timeout: 60000 }
-  - await: { idle: true }
+  - await: { exists: { id: capture-editor }, timeout: 60000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - await: { visible: { id: capture-editor } }
+  - echo: End of START SEQUENCE
   - echo: Grant the microphone permission up front so no system dialog covers the app
   - tool: settings-permissions
     args:
@@ -54,9 +65,27 @@ steps:
   - assert: { hidden: { id: capture-files } }
   - assert: { hidden: { id: markdown-mode-toggle } }
 
-  - echo: Discard the recording; expect the resting rail back
+  - echo: Discard the recording; the editor takes focus again when a recording ends, so expect the typing rail
   - tap: { id: capture-recording-discard }
-  - tap: { text: Discard Recording }
+  - await: { visible: { text: "Discard this recording?" } }
+  - tap: { text: { equals: Discard Recording } }
   - await: { hidden: { id: capture-recording-discard }, timeout: 8000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - await: { visible: { id: capture-hide-keyboard }, timeout: 15000 }
+  - assert: { visible: { id: markdown-mode-toggle } }
+  - assert: { visible: { id: capture-add-media } }
+  - assert: { hidden: { id: capture-settings } }
+  - assert: { hidden: { id: capture-files } }
+
+  - echo: Hide the keyboard; expect the resting rail back
+  - tap: { id: capture-hide-keyboard }
   - await: { visible: { id: capture-settings } }
+  - await: { hidden: { id: capture-hide-keyboard } }
+  - assert: { visible: { id: capture-activity } }
   - assert: { visible: { id: capture-files } }

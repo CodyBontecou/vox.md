@@ -10,6 +10,9 @@
 #   container and resets composer settings to defaults (DebugE2eSeed). Sample data only.
 # Side effects: none beyond the seeded test state (Files is restored at the end).
 # Coordinate exceptions: none.
+# Gboard: an emulator reports injected taps as a stylus, so a fresh Gboard covers the app once with
+#   its own "Try out your stylus" sheet, on any later keyboard open. The composer always shows Hide
+#   keyboard or Settings; when neither is visible the sheet is up, and its Cancel button closes it.
 version: 2
 requires:
   platform: android
@@ -20,8 +23,16 @@ steps:
   - tool: open-url
     args:
       url: md.vox.android://debug-changelog?seed=e2e
-  - await: { visible: { id: capture-editor }, timeout: 60000 }
-  - await: { idle: true }
+  - await: { exists: { id: capture-editor }, timeout: 60000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - await: { visible: { id: capture-editor } }
+  - echo: End of START SEQUENCE
   - tap: { id: capture-editor }
   - await: { visible: { id: capture-hide-keyboard }, timeout: 15000 }
   - tap: { id: capture-hide-keyboard }
@@ -36,8 +47,15 @@ steps:
 
   - echo: Relaunch; the removal persists
   - launch: md.vox.android
-  - await: { visible: { id: capture-thumb-rail }, timeout: 20000 }
-  - await: { idle: true }
+  - await: { exists: { id: capture-thumb-rail }, timeout: 20000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - await: { visible: { id: capture-thumb-rail } }
   - echo: The relaunched composer opens focused; hide the keyboard for the resting rail
   - await: { visible: { id: capture-hide-keyboard }, timeout: 15000 }
   - tap: { id: capture-hide-keyboard }
@@ -61,8 +79,15 @@ steps:
 
   - echo: Relaunch; the restored Files stays on the rail
   - launch: md.vox.android
-  - await: { visible: { id: capture-thumb-rail }, timeout: 20000 }
-  - await: { idle: true }
+  - await: { exists: { id: capture-thumb-rail }, timeout: 20000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - await: { visible: { id: capture-thumb-rail } }
   - await: { visible: { id: capture-hide-keyboard }, timeout: 15000 }
   - tap: { id: capture-hide-keyboard }
   - await: { visible: { id: capture-files }, timeout: 15000 }

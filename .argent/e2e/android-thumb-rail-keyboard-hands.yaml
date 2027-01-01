@@ -7,6 +7,9 @@
 #   composer settings). Sample data only.
 # Side effects: none beyond the seeded test state.
 # Coordinate exceptions: none.
+# Gboard: an emulator reports injected taps as a stylus, so a fresh Gboard covers the app once with
+#   its own "Try out your stylus" sheet, on any later keyboard open. The composer always shows Hide
+#   keyboard or Settings; when neither is visible the sheet is up, and its Cancel button closes it.
 version: 2
 requires:
   platform: android
@@ -17,8 +20,16 @@ steps:
   - tool: open-url
     args:
       url: md.vox.android://debug-changelog?seed=e2e
-  - await: { visible: { id: capture-editor }, timeout: 60000 }
-  - await: { idle: true }
+  - await: { exists: { id: capture-editor }, timeout: 60000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - await: { visible: { id: capture-editor } }
+  - echo: End of START SEQUENCE
   - echo: Right hand
   - tap: { id: capture-editor }
   - await: { visible: { id: capture-hide-keyboard }, timeout: 15000 }
@@ -42,6 +53,13 @@ steps:
   - await: { idle: true }
   - echo: Left hand
   - tap: { id: capture-editor }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
   - await: { visible: { id: capture-hide-keyboard }, timeout: 15000 }
   - assert: { visible: { id: capture-bottom-bar-strip } }
   - tap: { id: capture-hide-keyboard }
