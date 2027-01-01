@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="sv" dir="ltr" data-search-section="Avsnitt" data-search-guide="Guide" data-search-empty="Inga träffar för ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian Templater-fusklapp: installation, syntax och färdiga exempel | Vox.md</title>
+  <meta name="description" content="Hur du konfigurerar Obsidian-insticksmodulen Templater, vad &lt;% %&gt; och &lt;%* %&gt; betyder, en fusklapp med kommandon som folk använder, åtta kopieringsklara mallar med sina utdata, och Templater mot kärnmodulen Mallar.">
+  <link rel="canonical" href="https://vox.isolated.tech/sv/blog/obsidian-templater/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation om språkmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Obsidian Templater-fusklapp: installation, syntax och kopieringsklara exempel">
+  <meta property="og:description" content="Hur du konfigurerar Obsidian-insticksmodulen Templater, vad &lt;% %&gt; och &lt;%* %&gt; betyder, en fusklapp med kommandon som folk använder, åtta kopieringsklara mallar med sina utdata, och Templater mot kärnmodulen Mallar.">
+  <meta property="og:url" content="https://vox.isolated.tech/sv/blog/obsidian-templater/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-11-28">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Obsidian Templater-fusklapp: installation, syntax och kopieringsklara exempel">
+  <meta name="twitter:description" content="Hur du konfigurerar Obsidian-insticksmodulen Templater, vad &lt;% %&gt; och &lt;%* %&gt; betyder, en fusklapp med kommandon som folk använder, åtta kopieringsklara mallar med sina utdata, och Templater mot kärnmodulen Mallar.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Obsidian Templater-fusklapp: installation, syntax och kopieringsklara exempel",
+  "description": "Hur du konfigurerar Obsidian-insticksmodulen Templater, vad \u003c% %> och \u003c%* %> betyder, en fusklapp med kommandon som folk använder, åtta kopieringsklara mallar med sina utdata, och Templater mot kärnmodulen Mallar.",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-11-28",
+  "dateModified": "2026-11-28",
+  "mainEntityOfPage": "https://vox.isolated.tech/sv/blog/obsidian-templater/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "sv",
+  "name": "Obsidian Templater-fusklapp: installation, syntax och färdiga exempel | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/sv/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/sv/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Obsidian Templater-fusklapp: installation, syntax och kopieringsklara exempel",
+      "item": "https://vox.isolated.tech/sv/blog/obsidian-templater/"
+    }
+  ],
+  "inLanguage": "sv",
+  "name": "Obsidian Templater-fusklapp: installation, syntax och färdiga exempel | Vox.md",
+  "description": "Hur du konfigurerar Obsidian-insticksmodulen Templater, vad \u003c% %> och \u003c%* %> betyder, en fusklapp med kommandon som folk använder, åtta kopieringsklara mallar med sina utdata, och Templater mot kärnmodulen Mallar."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-templater/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-templater/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/obsidian-templater/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-templater/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-templater/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/obsidian-templater/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-templater/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-templater/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-templater/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-templater/">
+<link rel="alternate" hreflang="nb" href="https://vox.isolated.tech/nb/blog/obsidian-templater/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-templater/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-templater/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-templater/">
+<link rel="alternate" hreflang="sv" href="https://vox.isolated.tech/sv/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-templater/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-templater/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-templater/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-templater/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-templater/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-templater/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-templater/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-templater/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-templater/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Hoppa till guiden</a>
+<nav aria-label="Huvudnavigering">
+  <div class="nav-inner">
+    <a href="/sv/" class="logo" aria-label="Vox.md startsida">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/sv/#how">Så fungerar det</a></li>
+      <li><a href="/sv/docs/">Dokumentation</a></li>
+      <li><a href="/sv/blog/">Guider</a></li>
+      <li><a href="/sv/compare/">Jämför</a></li>
+      <li><a href="/sv/privacy">Integritet</a></li>
+      <li><a href="/sv/terms">Villkor</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_sv_b49036d26c5d">Ladda ned Vox.md</a>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/obsidian-templater/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-templater/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-templater/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-templater/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-templater/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-templater/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-templater/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/obsidian-templater/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-templater/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-templater/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-templater/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-templater/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-templater/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/obsidian-templater/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/blog/obsidian-templater/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-templater/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-templater/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-templater/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/obsidian-templater/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/blog/obsidian-templater/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-templater/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-templater/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-templater/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-templater/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-templater/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-templater/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-templater/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Obsidian · Templater · Guide</div>
+        <h1 class="hero-title">Obsidian Templater-fusklapp: installation, syntax och kopieringsklara exempel</h1>
+        <p class="hero-subtitle">Installera och konfigurera Templater, läs dess syntax och kopiera åtta mallar kontrollerade mot dokumentationen för dags-, mötes-, vecko- och andra anteckningar.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om den här guiden">
+        <dl>
+          <div><dt>Av</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Uppdaterad</dt><dd><time datetime="2026-11-28">28 november 2026</time></dd></div>
+          <div><dt>Kräver</dt><dd>Obsidian med community-pluginet Templater. Valfritt: Vox.md för iPhone, iPad eller Mac för att lägga till fångster i de anteckningar som dina mallar skapar.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Obsidian Templater-fusklapp: installation, syntax och kopieringsklara exempel">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Det korta svaret</div>
+        <p><strong>Templater</strong> är ett community-plugin för Obsidian, separat från kärnpluginet Mallar. Det har två sorters taggar: <code>&lt;% %&gt;</code> infogar resultatet av ett uttryck, och <code>&lt;%* %&gt;</code> kör JavaScript. Tre inställningar orsakar de flesta problemen: <strong><code>Template folder location</code></strong>, <strong><code>Trigger Templater on new file creation</code></strong>, och mappmallar. Om en anteckning fortfarande visar rå <code>&lt;% %&gt;</code> text, så Templater bearbetade den inte.</p>
+      </div>
+      <p>Den här sidan följer den officiella <a href="https://silentvoid13.github.io/Templater/introduction.html" target="_blank" rel="noopener">Templater-dokumentation</a>. Varje funktion, argument och inställning nedan är en som dokumentationen listar. Datumen i exemplen förutsätter en anteckning som skapades 2026-11-28.</p>
+      <nav class="toc" aria-label="I den här guiden"><div class="toc-title">I den här guiden</div><ol>
+        <li><a href="#install">Installera och ställ in tillägget</a></li>
+        <li><a href="#syntax">Taggar och syntax</a></li>
+        <li><a href="#cheat-sheet">Fusklapp</a></li>
+        <li><a href="#examples">Åtta kopieringsklara exempel</a></li>
+        <li><a href="#core-vs-templater">Core Templates jämfört med Templater</a></li>
+        <li><a href="#troubleshooting">Felsökning</a></li>
+        <li><a href="#capture">Lägg till fångster i Templater-anteckningar från iPhone eller Mac</a></li>
+        <li><a href="#faq">Frågor</a></li>
+      </ol></nav>
+
+      <h2 id="install">1. Installera och ställ in pluginet</h2>
+      <p>Installera Templater från Community plugins i Obsidians inställningar och slå på den. Den <a href="https://github.com/SilentVoid13/Templater" target="_blank" rel="noopener">Templater-arkiv</a> länkar till hela dokumentationen. Öppna sedan pluginets inställningar; <a href="https://silentvoid13.github.io/Templater/settings.html" target="_blank" rel="noopener">inställningssida</a> beskriver varje alternativ.</p>
+      <ol>
+        <li><strong><code>Template folder location</code>.</strong> Templater hämtar sina mallar från den här mappen. Lägg dina mallfiler där, till exempel i en mapp som heter <code>Templates</code>.</li>
+        <li><strong><code>Trigger Templater on new file creation</code>.</strong> När detta är på bearbetar Templater kommandona i nya filer. Utan det behåller en ny anteckning sina <code>&lt;% %&gt;</code> text tills du själv infogar en mall. Dokumentationen varnar för att detta kan vara farligt med osäkert innehåll, så se <a href="#troubleshooting">säkerhet</a>.</li>
+        <li><strong><code>Template matching mode</code>.</strong> Alternativen är Ingen, Mappmallar och Filmallar med reguljära uttryck. Med <strong><code>Folder templates</code></strong> du kopplar en mapp till en mallfil, så att varje ny anteckning i den mappen får mallen. När flera regler matchar vinner den djupaste matchande mappen. <strong><code>Only trigger for files matching a template rule</code></strong> begränsar bearbetningen till nya filer som matchar någon av dina regler.</li>
+        <li><strong><code>Automatic jump to cursor</code>.</strong> Kör markörkommandot efter att en mall har infogats, vilket är det som gör att <code>tp.file.cursor</code> användbar (se <a href="#cursor">exempel 6</a>).</li>
+      </ol>
+      <p>För att infoga en mall i den aktuella anteckningen, använd kommandot <code>Templater: Open insert template modal</code> från kommandopaletten.</p>
+
+      <h2 id="syntax">2. Taggar och syntax</h2>
+      <p>Ett Templater-kommando behöver en öppnande och en avslutande tagg <code>%&gt;</code>. Den <a href="https://silentvoid13.github.io/Templater/commands/overview.html" target="_blank" rel="noopener">kommandoöversikt</a> listar två sorter, som skiljs åt av öppningstaggen:</p>
+      <ul>
+        <li><code>&lt;% %&gt;</code> är en <strong>interpolationskommando</strong>. Den matar ut resultatet av uttrycket inuti, till exempel <code>&lt;% tp.date.now() %&gt;</code>.</li>
+        <li><code>&lt;%* %&gt;</code> är en <strong>kommando för JavaScript-exekvering</strong>. Den kör JavaScriptet i den och ger ingen utdata som standard.</li>
+      </ul>
+      <pre class="guide-code"><code>&lt;% tp.date.now("YYYY-MM-DD") %&gt;
+
+&lt;%* const name = await tp.system.prompt("Name"); -%&gt;
+Hello &lt;% name %&gt;</code></pre>
+      <p>I ett körkommando kan du använda <code>tp</code> objektet, variabler du definierar och globala objekt som <code>app</code> och <code>moment</code>. Vissa funktioner är asynkrona, så anropa dem med <code>await</code>; den <a href="https://silentvoid13.github.io/Templater/commands/execution-command.html" target="_blank" rel="noopener">sida för exekveringskommandot</a> anteckningar som <code>tp.system.prompt()</code> och <code>tp.system.suggester()</code> behöver <code>await</code> för att spara deras värde i en variabel.</p>
+      <p>Utdata från ett körningskommando lagras i en variabel som heter <code>tR</code>. Lägg till i den för att skriva text från JavaScript:</p>
+      <pre class="guide-code"><code>&lt;%* tR += "test" -%&gt;</code></pre>
+      <p>Det skriver <code>test</code> i anteckningen.</p>
+      <p><strong>Blanksteg.</strong> Som standard tar Templater inte bort några radbrytningar, så körkommandon kan lämna tomma rader. Lägg ett tecken på taggen för att trimma: <code>&lt;%-</code> tar bort en radbrytning före kommandot, <code>-%&gt;</code> tar bort ett radbyte efter sig, och ett understreck (<code>&lt;%_</code> eller <code>_%&gt;</code>) tar bort alla blanksteg före eller efter. Se <a href="https://silentvoid13.github.io/Templater/commands/whitespace-control.html" target="_blank" rel="noopener">blankstegskontroll</a>.</p>
+      <pre class="guide-code"><code>&lt;%* if (tp.file.title.startsWith("Meeting")) { -%&gt;
+This is a meeting.
+&lt;%* } else { -%&gt;
+This is not a meeting.
+&lt;%* } -%&gt;</code></pre>
+      <p>Med <code>-%&gt;</code> på varje körtagg, en anteckning med titeln <code>Meeting notes</code> får bara raden <code>This is a meeting.</code>, utan tomma rader runt den.</p>
+
+      <h2 id="cheat-sheet">3. Fusklapp</h2>
+      <p>Det här är kommandona som de flesta mallar använder. Vart och ett länkar till sin dokumentationssida. Formatsträngar använder Moment.js-token.</p>
+      <table class="docs-table">
+        <thead><tr><th>Kommando</th><th>Vad den gör</th><th>Dokumentation</th></tr></thead>
+        <tbody>
+          <tr><td><code>tp.date.now(format, offset, reference, reference_format)</code></td><td>Dagens datum. <code>format</code> har som standard <code>"YYYY-MM-DD"</code>. Ett tal <code>offset</code> lägger till dagar; en sträng använder ISO 8601-varaktighetsnotation, till exempel <code>"P-1M"</code>. <code>reference</code> är ett datum som ska användas i stället för dagens, till exempel anteckningens titel, och <code>reference_format</code> är det datumets format.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">datummodul</a></td></tr>
+          <tr><td><code>tp.date.tomorrow(format)</code><br><code>tp.date.yesterday(format)</code></td><td>Morgondagens eller gårdagens datum. <code>format</code> har som standard <code>"YYYY-MM-DD"</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">datummodul</a></td></tr>
+          <tr><td><code>tp.date.weekday(format, weekday, reference, reference_format)</code></td><td>En veckodag relativt språkområdets första dag i veckan. Med måndag först, <code>0</code> är måndag och <code>-7</code> är måndagen förra veckan.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">datummodul</a></td></tr>
+          <tr><td><code>tp.file.title</code></td><td>Filens titel.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">filmodul</a></td></tr>
+          <tr><td><code>tp.file.creation_date(format)</code></td><td>Filens skapandedatum. <code>format</code> har som standard <code>"YYYY-MM-DD HH:mm"</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">filmodul</a></td></tr>
+          <tr><td><code>tp.file.cursor(order)</code></td><td>Placerar markören här när mallen har infogats. <code>order</code> anger hoppordningen, och samma ordning två gånger ger flera markörer.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">filmodul</a></td></tr>
+          <tr><td><code>tp.file.rename(new_title)</code></td><td>Byter namn på filen och behåller dess filändelse. Använd <code>await</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">filmodul</a></td></tr>
+          <tr><td><code>tp.file.move(new_path)</code></td><td>Flyttar filen. Sökvägen är relativ till valvet, innehåller mappen och filnamnet och saknar filändelse. Använd <code>await</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">filmodul</a></td></tr>
+          <tr><td><code>tp.file.include(include_link)</code></td><td>Inkluderar innehållet i en annan fil, till exempel <code>"[[MyFile]]"</code>. Mallar i det inkluderade innehållet löses upp. Avsnitt (<code>"[[MyFile#Section1]]"</code>) och block fungerar också. Använd <code>await</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/file-module.html" target="_blank" rel="noopener">filmodul</a></td></tr>
+          <tr><td><code>tp.system.prompt(prompt_text, default_value, throw_on_cancel, multiline, select_default_value)</code></td><td>Frågar efter text. Som standard returnerar den <code>null</code> om du avbryter, <code>throw_on_cancel</code> gör att den kastar ett fel i stället. Använd <code>await</code> för att spara svaret.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/system-module.html" target="_blank" rel="noopener">systemmodul</a></td></tr>
+          <tr><td><code>tp.system.suggester(text_items, items, throw_on_cancel, placeholder, limit, default_value)</code></td><td>Visar en lista att välja från. <code>text_items</code> är vad du ser och <code>items</code> innehåller värdena i samma ordning. Använd <code>await</code> för att spara valet.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/system-module.html" target="_blank" rel="noopener">systemmodul</a></td></tr>
+          <tr><td><code>tp.frontmatter.&lt;key&gt;</code></td><td>Värdet på en frontmatter-variabel i filen. För ett namn med mellanslag, använd <code>tp.frontmatter["note type"]</code>.</td><td><a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/frontmatter-module.html" target="_blank" rel="noopener">frontmatter-modul</a></td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="examples">4. Åtta exempel att kopiera</h2>
+      <p>Varje exempel visar mallen och sedan vad den ger. Spara en mall som en fil i din mallmapp, eller använd den som mappmall.</p>
+
+      <h3 id="daily">1. En daglig anteckning med länkar till föregående och nästa dag</h3>
+      <p>Namnge anteckningen med datumet, till exempel <code>2026-11-28</code>. Datumkommandona läser titeln som referens, så länkarna följer anteckningens egen dag även om du skapar den en annan dag. Det sista argumentet måste stämma med formatet på ditt filnamn. <a href="/sv/blog/obsidian-daily-note-template/">generator för mallar till dagliga anteckningar</a> bygger en fylligare version.</p>
+      <pre class="guide-code"><code>---
+date: &lt;% tp.file.title %&gt;
+---
+# &lt;% tp.date.now("dddd, MMMM D, YYYY", 0, tp.file.title, "YYYY-MM-DD") %&gt;
+
+[[&lt;% tp.date.now("YYYY-MM-DD", -1, tp.file.title, "YYYY-MM-DD") %&gt;]] | [[&lt;% tp.date.now("YYYY-MM-DD", 1, tp.file.title, "YYYY-MM-DD") %&gt;]]</code></pre>
+      <p>Utdata för en anteckning med titeln <code>2026-11-28</code>:</p>
+      <pre class="guide-code"><code>---
+date: 2026-11-28
+---
+# Saturday, November 28, 2026
+
+[[2026-11-27]] | [[2026-11-29]]</code></pre>
+
+      <h3 id="meeting">2. En mötesanteckning som frågar efter deltagarna</h3>
+      <p>Templater frågar efter deltagarna när mallen körs och skriver svaret i egenskaperna. <a href="/sv/blog/obsidian-meeting-notes-template/">generator för mötesanteckningsmallar</a> lägger till avsnitt för dagordning och åtgärdspunkter.</p>
+      <pre class="guide-code"><code>&lt;%* const attendees = await tp.system.prompt("Attendees, separated by commas"); -%&gt;
+---
+date: &lt;% tp.date.now("YYYY-MM-DD") %&gt;
+attendees: &lt;% attendees %&gt;
+---
+# &lt;% tp.file.title %&gt;
+
+## Notes</code></pre>
+      <p>Utdata för en anteckning med titeln <code>Design review</code>, som svarar <code>Ana, Ben</code>:</p>
+      <pre class="guide-code"><code>---
+date: 2026-11-28
+attendees: Ana, Ben
+---
+# Design review
+
+## Notes</code></pre>
+
+      <h3 id="rename-move">3. En anteckning som byter namn själv utifrån en prompt och flyttas till en mapp</h3>
+      <p>Sökvägarna är relativa till valvet, utan filändelse. Den här skissen flyttar en ny anteckning till <code>Projects</code>.</p>
+      <pre class="guide-code"><code>&lt;%* const name = await tp.system.prompt("Note name");
+await tp.file.rename(name);
+await tp.file.move("/Projects/" + name); -%&gt;
+# &lt;% name %&gt;</code></pre>
+      <p>Svar <code>Project kickoff</code> ger en fil på <code>Projects/Project kickoff.md</code> med det här innehållet:</p>
+      <pre class="guide-code"><code>Projects/Project kickoff.md
+
+# Project kickoff</code></pre>
+
+      <h3 id="suggester">4. En väljare för att välja anteckningstyp</h3>
+      <p>Den första listan är det du ser, och den andra är värdet som sparas. Värdet hamnar i en egenskap som du kan filtrera på senare.</p>
+      <pre class="guide-code"><code>&lt;%* const type = await tp.system.suggester(["Meeting", "Idea", "Book"], ["meeting", "idea", "book"]); -%&gt;
+---
+type: &lt;% type %&gt;
+---
+# &lt;% tp.file.title %&gt;</code></pre>
+      <p>Välja <strong><code>Idea</code></strong> i en ny anteckning:</p>
+      <pre class="guide-code"><code>---
+type: idea
+---
+# Untitled</code></pre>
+
+      <h3 id="properties">5. Egenskaper som Templater fyller i</h3>
+      <p>Templater skriver texten i frontmatter, och Obsidian läser den som egenskaper. Sätt citattecken runt varje länkvärde, som i <code>"[[Name]]"</code>. Se <a href="/sv/blog/obsidian-properties-generator/">egenskapsgeneratorn</a> för giltig YAML.</p>
+      <pre class="guide-code"><code>---
+created: &lt;% tp.date.now("YYYY-MM-DD") %&gt;
+title: &lt;% tp.file.title %&gt;
+status: draft
+---</code></pre>
+      <p>Utdata för en anteckning med titeln <code>Reading list</code>:</p>
+      <pre class="guide-code"><code>---
+created: 2026-11-28
+title: Reading list
+status: draft
+---</code></pre>
+      <p>För att läsa egenskaper som redan finns i en fil, använd <code>tp.frontmatter</code>:</p>
+      <pre class="guide-code"><code>---
+alias: Ana
+note type: person
+---
+&lt;% tp.frontmatter.alias %&gt; is a &lt;% tp.frontmatter["note type"] %&gt;.</code></pre>
+      <p>Vilket ger:</p>
+      <pre class="guide-code"><code>---
+alias: Ana
+note type: person
+---
+Ana is a person.</code></pre>
+      <p>När dina anteckningar har de här egenskaperna, filtrera på dem med en bas: <a href="/sv/blog/obsidian-bases-generator/">Obsidian Bases-generator</a> bygger filtren och vyerna.</p>
+
+      <h3 id="cursor">6. Markörplacering</h3>
+      <p><code>tp.file.cursor</code> skriver ingen text. Den markerar var markören hamnar efter infogningen, och du hoppar mellan markeringar med snabbtangenten du ställer in i Obsidians inställningar. Med <strong><code>Automatic jump to cursor</code></strong> påslaget kör Templater markörkommandot efter att mallen infogats.</p>
+      <pre class="guide-code"><code># &lt;% tp.file.title %&gt;
+
+## Summary
+&lt;% tp.file.cursor(1) %&gt;
+
+## Next steps
+&lt;% tp.file.cursor(2) %&gt;</code></pre>
+      <p>Utdata för en anteckning med titeln <code>Weekly review</code>, med markören (visas här som <code>|</code>) vid första markeringen:</p>
+      <pre class="guide-code"><code># Weekly review
+
+## Summary
+|
+
+## Next steps</code></pre>
+
+      <h3 id="include">7. Ett återanvändbart kodavsnitt med <code>tp.file.include</code></h3>
+      <p>Lägg kodstycket i en egen anteckning, här kallad <code>Footer snippet</code>:</p>
+      <pre class="guide-code"><code>---
+Created on &lt;% tp.date.now("YYYY-MM-DD") %&gt;</code></pre>
+      <p>Inkludera den sedan i andra mallar. Mallar i det inkluderade innehållet löses också upp.</p>
+      <pre class="guide-code"><code># &lt;% tp.file.title %&gt;
+
+&lt;% await tp.file.include("[[Footer snippet]]") %&gt;</code></pre>
+      <p>Utdata för en anteckning med titeln <code>Project plan</code>:</p>
+      <pre class="guide-code"><code># Project plan
+
+---
+Created on 2026-11-28</code></pre>
+
+      <h3 id="weekly">8. En veckoanteckning</h3>
+      <p>Döp anteckningen efter valfritt datum i veckan, till exempel <code>2026-11-28</code>. Med måndag som första dag i veckan, <code>0</code> är veckans måndag, och <code>-7</code> och <code>7</code> är måndagarna före och efter.</p>
+      <pre class="guide-code"><code>---
+week_start: &lt;% tp.date.weekday("YYYY-MM-DD", 0, tp.file.title, "YYYY-MM-DD") %&gt;
+---
+# Week of &lt;% tp.date.weekday("YYYY-MM-DD", 0, tp.file.title, "YYYY-MM-DD") %&gt;
+
+Previous: [[&lt;% tp.date.weekday("YYYY-MM-DD", -7, tp.file.title, "YYYY-MM-DD") %&gt;]]
+Next: [[&lt;% tp.date.weekday("YYYY-MM-DD", 7, tp.file.title, "YYYY-MM-DD") %&gt;]]</code></pre>
+      <p>Utdata för en anteckning med titeln <code>2026-11-28</code>:</p>
+      <pre class="guide-code"><code>---
+week_start: 2026-11-23
+---
+# Week of 2026-11-23
+
+Previous: [[2026-11-16]]
+Next: [[2026-11-30]]</code></pre>
+      <p>Veckodagsnumret räknas från första dagen i veckan enligt din språkinställning, så en annan språkinställning kan ge en annan måndag.</p>
+
+      <h2 id="core-vs-templater">5. Core Templates eller Templater</h2>
+      <p>Core Templates är pluginet som följer med Obsidian. Dess <a href="https://obsidian.md/help/plugins/templates" target="_blank" rel="noopener">hjälpsida</a> dokumenterar variablerna <code>{{title}}</code>, <code>{{date}}</code> och <code>{{time}}</code>. Templater är ett community-plugin med ett större språk.</p>
+      <table class="docs-table">
+        <thead><tr><th></th><th>Kärnmallar</th><th>Templater</th></tr></thead>
+        <tbody>
+          <tr><td>Datumtecken</td><td><code>{{date}}</code> och <code>{{time}}</code>, med ett Moment.js-format efter ett kolon, till exempel <code>{{date:YYYY-MM-DD}}</code></td><td><code>tp.date.now</code>, <code>tp.date.tomorrow</code>, <code>tp.date.yesterday</code> och <code>tp.date.weekday</code>, med Moment.js-format</td></tr>
+          <tr><td>Förskjutningar</td><td>Hjälpsidan dokumenterar ingen</td><td>Ja: ett antal dagar, eller en ISO 8601-varaktighet, plus ett valfritt referensdatum</td></tr>
+          <tr><td>Prompter</td><td>Hjälpsidan dokumenterar ingen</td><td><code>tp.system.prompt</code> och <code>tp.system.suggester</code></td></tr>
+          <tr><td>Skript</td><td>Hjälpsidan dokumenterar ingen</td><td>Ja, med <code>&lt;%* %&gt;</code></td></tr>
+          <tr><td>Mobilstöd</td><td>Hjälpsidan nämner det inte</td><td>Dokumentationen har en <strong><code>Syntax Highlighting on Mobile</code></strong> inställning men ingen lista över vad som fungerar på mobil</td></tr>
+          <tr><td>Säkerhet</td><td>Ersätter de variabler den listar</td><td>Kör JavaScript, så använd bara mallar du litar på</td></tr>
+        </tbody>
+      </table>
+      <p>För en daglig anteckning, <a href="https://obsidian.md/help/plugins/daily-notes" target="_blank" rel="noopener">Dagsanteckningar</a> kan använda en kärnmall via dess <strong>Plats för mallfil</strong> inställning. Om du behöver länkar till föregående och nästa dag som läses från titeln behöver du Templater; <a href="/sv/blog/obsidian-daily-note-template/">generator för mallar till dagliga anteckningar</a> skriver båda versionerna.</p>
+      <p><strong>Säkerhet.</strong> Templater kan köra godtycklig JavaScript, och repositoryt varnar för att det också kan köra systemkommandon. Använd bara mallar och kodavsnitt som du förstår och litar på, och var försiktig med <strong><code>Trigger Templater on new file creation</code></strong>: det bearbetar kommandon i nya filer, så en anteckning från en okänd källa som innehåller <code>&lt;%* %&gt;</code> -kod kunde köras. Den <strong><code>Only trigger for files matching a template rule</code></strong> alternativet begränsar detta.</p>
+
+      <h2 id="troubleshooting">6. Felsökning</h2>
+      <h3>Kommandon förblir råtext</h3>
+      <p>Templater bearbetade inte anteckningen. Kontrollera att pluginet är på, att <strong><code>Trigger Templater on new file creation</code></strong> är på, och att anteckningen ligger i en mapp med en mappmall (eller infoga mallen med <code>Templater: Open insert template modal</code>). Om en anteckning skapades av något annat, infoga mallen manuellt. Kontrollera också att mallen ligger i din <strong><code>Template folder location</code></strong>.</p>
+      <h3>Fel datum i dagliga anteckningar</h3>
+      <p><code>tp.date.now()</code> ger ensamt dagens datum. För att få anteckningens datum, ange referensdatumet från titeln: <code>tp.date.now("YYYY-MM-DD", 0, tp.file.title, "YYYY-MM-DD")</code>. Det sista argumentet måste matcha formatet på dina filnamn.</p>
+      <h3>Extra tomma rader</h3>
+      <p>Körkommandon lämnar kvar en radbrytning. Avsluta taggen med <code>-%&gt;</code> för att klippa den. Se <a href="#syntax">blankstegskontroll</a> och <a href="https://silentvoid13.github.io/Templater/commands/whitespace-control.html" target="_blank" rel="noopener">officiell sida</a>.</p>
+      <h3>Mallar på mobilen</h3>
+      <p>Dokumentationen jag kontrollerade säger inte vilka Templater-funktioner som fungerar på mobil, utöver en inställning för syntaxmarkering på mobil som den varnar kan störa liveförhandsgranskningen. Prova en liten mall på din egen enhet innan du förlitar dig på den.</p>
+      <h3>En prompt returnerar <code>null</code></h3>
+      <p>Avbryter <code>tp.system.prompt</code> returnerar <code>null</code> om du inte anger <code>throw_on_cancel</code>. Hantera det i ett exekveringskommando om resten av mallen behöver ett värde.</p>
+
+      <p>Skriver du en mallkropp? Då <a href="/sv/blog/obsidian-markdown-cheat-sheet/">Fusklapp för Obsidian Markdown</a> listar den Markdown du kan lägga i den.</p>
+
+      <h2 id="capture">7. Lägg till fångster i Templater-anteckningar från iPhone eller Mac</h2>
+      <p>En mall ger en anteckning dess form. Vox.md kan sedan lägga till text eller röst i den från iPhone, iPad eller Mac. Rösten transkriberas på enheten och texten läggs till i en befintlig Markdown-anteckning: en löpande daglig anteckning, eller under en vald rubrik. En Route kan också använda en mallfil från ditt valv, en Entry Template, eller prefix- och suffixtext med Vox.md-tokens som <code>{location}</code>. Den <a href="/sv/docs/#presets">Routes-referens</a> listar alternativen.</p>
+      <p><strong>Vox.md skriver ren Markdown. Den kör inga Templater-kommandon.</strong> Om Vox.md skapar en fil som innehåller <code>&lt;% %&gt;</code> -kommandon kör Vox.md dem inte, och den här sidan påstår inte att Templater bearbetar filer som Vox.md skriver. Ett säkert upplägg är att låta Obsidian och Templater skapa den dagliga anteckningen och sedan peka Vox.md-Routen mot den befintliga anteckningen och rubriken, till exempel <code>## Inbox</code>.</p>
+      <p>Den <a href="/sv/blog/append-to-obsidian-daily-note-iphone/">guide för dagliga anteckningar</a> täcker Route-konfigurationen, och <a href="/sv/blog/obsidian-capture-templates/">Capture-mallar</a> täcker Vox.md-tokens. Inspelnings- och transkriberingsfunktionerna kräver Vox.md Obegränsad, som har en 7 dagars gratis provperiod för berättigade konton.</p>
+      <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_sv_b49036d26c5d">Lägg till röst- och textcaptures i din dagliga Templater-anteckning från iPhone eller Mac.</a></p>
+
+      <h2 id="faq">8. Frågor</h2>
+      <h3>Är Templater säkert?</h3>
+      <p>Det är lika säkert som mallarna du kör. Templater kan köra JavaScript, och dess repository varnar för att det kan köra systemkommandon. Använd mallar som du har skrivit eller förstår, och begränsa utlösaren för nya filer till mappregler som du styr över.</p>
+      <h3>Fungerar Templater på mobilen?</h3>
+      <p>Dokumentationen jag kontrollerade har en inställning som heter <strong><code>Syntax Highlighting on Mobile</code></strong> men listar inte vilka funktioner som fungerar där. Testa din mall på den enhet du kommer att använda.</p>
+      <h3>Templater eller Core Templates för dagliga anteckningar?</h3>
+      <p>Core Templates räcker för en titel, ett datum och en tid. Välj Templater om du vill ha länkar till föregående och nästa dag, frågor eller mappmallar. Den <a href="#core-vs-templater">jämförelsetabell</a> visar skillnaderna, och <a href="/sv/blog/obsidian-daily-note-template/">generator för mallar till dagliga anteckningar</a> bygger båda.</p>
+      <h3>Vad är skillnaden mellan <code>&lt;% %&gt;</code> och <code>&lt;%* %&gt;</code>?</h3>
+      <p><code>&lt;% %&gt;</code> skriver ut resultatet av ett uttryck. <code>&lt;%* %&gt;</code> kör JavaScript och skriver inget om du inte lägger till i <code>tR</code>.</p>
+      <nav class="toc" aria-label="Relaterade guider" id="related"><div class="toc-title">Fortsätt med din konfigurering</div><ul>
+        <li><a href="/sv/blog/obsidian-daily-note-template/">Generator för dagsanteckningsmall</a></li>
+        <li><a href="/sv/blog/obsidian-meeting-notes-template/">Generator för mötesanteckningsmall</a></li>
+        <li><a href="/sv/blog/obsidian-properties-generator/">Egenskapsgenerator och kontroll</a></li>
+        <li><a href="/sv/blog/obsidian-bases-generator/">Obsidian Bases-generator</a></li>
+        <li><a href="/sv/blog/obsidian-capture-templates/">Capture-mallar för Vox.md</a></li>
+        <li><a href="/sv/blog/append-to-obsidian-daily-note-iphone/">Lägg till sist i en Obsidian-dagsanteckning</a></li>
+        <li><a href="/sv/docs/#presets">Routes-referens</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/sv/">Hem</a></li>
+        <li><a href="/sv/docs/">Dokumentation</a></li>
+        <li><a href="/sv/blog/">Guider</a></li>
+        <li><a href="/sv/compare/">Jämför</a></li>
+        <li><a href="/sv/privacy">Integritet</a></li>
+        <li><a href="/sv/terms">Villkor</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_sv_b49036d26c5d">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Snabbfångst för lokala anteckningar · Inga innehållsuppladdningar.</div>
+    </div>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/obsidian-templater/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-templater/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-templater/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-templater/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-templater/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-templater/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-templater/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/obsidian-templater/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-templater/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-templater/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-templater/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-templater/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-templater/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/obsidian-templater/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/blog/obsidian-templater/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-templater/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-templater/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-templater/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/obsidian-templater/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/blog/obsidian-templater/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-templater/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-templater/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-templater/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-templater/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-templater/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-templater/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-templater/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

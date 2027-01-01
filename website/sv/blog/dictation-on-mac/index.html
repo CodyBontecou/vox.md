@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="sv" dir="ltr" data-search-section="Avsnitt" data-search-guide="Guide" data-search-empty="Inga träffar för ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Så dikterar du på en Mac, och ett privat lokalt alternativ | Vox.md</title>
+  <meta name="description" content="Slå på Apple Diktering i Systeminställningar, lär dig kortkommandot samt språk- och mikrofonalternativen och jämför sedan med ett globalt kortkommando i Vox.md som transkriberar på din Mac med Whisper eller Parakeet och kopierar texten.">
+  <link rel="canonical" href="https://vox.isolated.tech/sv/blog/dictation-on-mac/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation om språkmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Så dikterar du på en Mac, och ett privat lokalt alternativ">
+  <meta property="og:description" content="Slå på Apple Diktering i Systeminställningar, lär dig kortkommandot samt språk- och mikrofonalternativen och jämför sedan med ett globalt kortkommando i Vox.md som transkriberar på din Mac med Whisper eller Parakeet och kopierar texten.">
+  <meta property="og:url" content="https://vox.isolated.tech/sv/blog/dictation-on-mac/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-11-22">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Så dikterar du på en Mac, och ett privat lokalt alternativ">
+  <meta name="twitter:description" content="Slå på Apple Diktering i Systeminställningar, lär dig kortkommandot samt språk- och mikrofonalternativen och jämför sedan med ett globalt kortkommando i Vox.md som transkriberar på din Mac med Whisper eller Parakeet och kopierar texten.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Så dikterar du på en Mac, och ett privat lokalt alternativ",
+  "description": "Slå på Apple Diktering i Systeminställningar, lär dig kortkommandot samt språk- och mikrofonalternativen och jämför sedan med ett globalt kortkommando i Vox.md som transkriberar på din Mac med Whisper eller Parakeet och kopierar texten.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-11-22",
+  "dateModified": "2026-11-22",
+  "mainEntityOfPage": "https://vox.isolated.tech/sv/blog/dictation-on-mac/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "sv",
+  "name": "Så dikterar du på en Mac, och ett privat lokalt alternativ | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/sv/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/sv/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Så dikterar du på en Mac, och ett privat lokalt alternativ",
+      "item": "https://vox.isolated.tech/sv/blog/dictation-on-mac/"
+    }
+  ],
+  "inLanguage": "sv",
+  "name": "Så dikterar du på en Mac, och ett privat lokalt alternativ | Vox.md",
+  "description": "Slå på Apple Diktering i Systeminställningar, lär dig kortkommandot samt språk- och mikrofonalternativen och jämför sedan med ett globalt kortkommando i Vox.md som transkriberar på din Mac med Whisper eller Parakeet och kopierar texten."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="nb" href="https://vox.isolated.tech/nb/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="sv" href="https://vox.isolated.tech/sv/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/dictation-on-mac/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/dictation-on-mac/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Hoppa till guiden</a>
+<nav aria-label="Huvudnavigering">
+  <div class="nav-inner">
+    <a href="/sv/" class="logo" aria-label="Vox.md startsida">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/sv/#how">Så fungerar det</a></li>
+      <li><a href="/sv/docs/">Dokumentation</a></li>
+      <li><a href="/sv/blog/">Guider</a></li>
+      <li><a href="/sv/compare/">Jämför</a></li>
+      <li><a href="/sv/privacy">Integritet</a></li>
+      <li><a href="/sv/terms">Villkor</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_sv_a0e7bb45fc7a">Ladda ned Vox.md</a>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/dictation-on-mac/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/dictation-on-mac/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/dictation-on-mac/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/dictation-on-mac/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/dictation-on-mac/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/dictation-on-mac/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/dictation-on-mac/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/dictation-on-mac/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/dictation-on-mac/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/dictation-on-mac/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/dictation-on-mac/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/dictation-on-mac/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/dictation-on-mac/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/dictation-on-mac/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/blog/dictation-on-mac/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/dictation-on-mac/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/dictation-on-mac/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/dictation-on-mac/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/dictation-on-mac/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/blog/dictation-on-mac/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/dictation-on-mac/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/dictation-on-mac/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/dictation-on-mac/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/dictation-on-mac/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/dictation-on-mac/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/dictation-on-mac/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/dictation-on-mac/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Mac · Diktering · Lokal transkribering</div>
+        <h1 class="hero-title">Så dikterar du på en Mac, och ett privat lokalt alternativ</h1>
+        <p class="hero-subtitle">Ställ in Dictation i några steg, åtgärda det om det inte fungerar och avgör om du hellre vill ha en lokal modell eller en Markdown-anteckning.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om den här guiden">
+        <dl>
+          <div><dt>Av</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Uppdaterad</dt><dd><time datetime="2026-11-22">22 november 2026</time></dd></div>
+          <div><dt>Kräver</dt><dd>Vox.md: macOS 14 eller senare. Tillgängligheten för Apple Dictation beror på din Mac, macOS-version och ditt språk.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Så dikterar du på en Mac, och ett privat lokalt alternativ">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Det korta svaret</div>
+        <p>Slå på Apple Diktering i Systeminställningar &gt; Tangentbord och tryck på dikteringsgenvägen i ett textfält. Om du vill välja en lokal Whisper- eller Parakeet-modell, eller skicka diktering till Markdown-anteckningar, tilldela en global Vox.md-genväg.</p>
+      </div>
+      <p>Apples steg nedan är hämtade från Apple Supports sida <a href="https://support.apple.com/guide/mac-help/use-dictation-mh40584/mac">Använd Dictation på Mac</a>, läst den 22 november 2026. Menynamn kan skilja sig mellan macOS-versioner, så kontrollera den sidan för din. Stegen för Vox.md följer <a href="/sv/docs/#mac-keybinds">globala kortkommandon</a> och <a href="/sv/docs/#models">modeller</a> dokumentationen.</p>
+      <nav class="toc" aria-label="I den här guiden"><div class="toc-title">I den här guiden</div><ol>
+        <li><a href="#apple-dictation">Så slår du på diktering på en Mac</a></li>
+        <li><a href="#which-to-use">Apples dikteringsfunktion eller en lokal dikteringsapp</a></li>
+        <li><a href="#transcribe-to-clipboard">Diktera i vilken Mac-app som helst med Vox.md</a></li>
+        <li><a href="#dictate-to-notes">Diktera i en Obsidian-anteckning eller Markdown-fil</a></li>
+        <li><a href="#privacy">Vad som stannar på Macen</a></li>
+        <li><a href="#troubleshooting">Diktering på Mac fungerar inte</a></li>
+        <li><a href="#faq">Frågor</a></li>
+      </ol></nav>
+
+      <h2 id="apple-dictation">Så slår du på diktering på en Mac</h2>
+      <ol>
+        <li>Välj <strong>Apple-menyn &gt; Systeminställningar</strong>, klicka sedan på <strong>Tangentbord</strong> i sidofältet.</li>
+        <li>Gå till <strong>Diktering</strong> och slå på det.</li>
+        <li><strong>Genväg:</strong> på samma plats, klicka på <strong>Genväg</strong> -popupmenyn och välj en genväg för att starta diktering. Apples sida nämner ingen standard, så titta på vad som är inställt på din Mac.</li>
+        <li><strong>Språk:</strong> klicka <strong>Redigera</strong> bredvid Språk, välj sedan ett språk och en region. Under diktering kan du byta genom att klicka på språket bredvid markören, eller genom att trycka på Globe-tangenten om ditt tangentbord har en.</li>
+        <li><strong>Mikrofon:</strong> använd <strong>Mikrofonkälla</strong> popupmenyn för att välja mikrofon för diktering. Med Automatiskt lyssnar din Mac enligt Apple på den enhet du mest sannolikt använder.</li>
+        <li><strong>Börja diktera:</strong> klicka i ett textfält och tryck sedan på mikrofontangenten om din funktionsrad har en, använd kortkommandot för diktering eller välj <strong>Edit &gt; Start Dictation</strong>.</li>
+        <li><strong>Stopp:</strong> tryck på Escape, Mikrofon-tangenten (om den finns) eller kortkommandot för Diktering.</li>
+      </ol>
+      <p><strong>Vad Apple säger om bearbetning och begränsningar.</strong> Apple säger att du kan kontrollera tangentbordsinställningarna för att se om allmän textdiktering ”processed on your device and not sent to Siri servers.” Sidan säger inte att diktering fungerar offline. Apple säger också att du kan diktera text av valfri längd utan tidsgräns, och att diktering stoppas automatiskt när inget tal upptäcks på 30 sekunder. Att dela ljudinspelningar med Apple är frivilligt (<strong>Dela ljudinspelningar</strong>). Apple noterar att Diktering inte finns på alla språk eller i alla regioner och att funktioner kan variera; se Apples <a href="https://support.apple.com/guide/mac-help/use-dictation-mh40584/mac">Sidan om diktering</a> och sidan om funktionstillgänglighet i macOS som den länkar till. När Röststyrning är på säger Apple att vanlig diktering i macOS inte är tillgänglig.</p>
+
+      <h2 id="which-to-use">Apples dikteringsfunktion eller en lokal dikteringsapp</h2>
+      <p>Apple Dictation finns redan på din Mac och räcker för många. Välj något annat när du vill välja taligenkänningsmodell, medvetet hålla en transkription borta från Apples servrar eller spara tal som Markdown. Tabellen jämför tre uppsättningar så som de är dokumenterade, utan påståenden om noggrannhet eller hastighet.</p>
+      <p class="guide-table-hint">På en liten skärm, svep tabellen i sidled.</p>
+      <div class="guide-comparison" role="region" aria-label="Jämförelse av dikteringsalternativ; scrolla i sidled på små skärmar" tabindex="0">
+        <table class="comparison">
+          <caption>Diktering på Mac, kontrollerat 22 november 2026</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Apple Dikteringsfunktion</th><th scope="col">Vox.md Transcribe to Clipboard</th><th scope="col">Genväg för Vox.md-Route</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Vart texten tar vägen</th><td>In i textfältet du befinner dig i</td><td>Urklipp; du klistrar in med Command-V</td><td>En anteckning eller Markdown-fil, enligt din Route</td></tr>
+            <tr><th scope="row">Var talet bearbetas</th><td>Enligt Apple beror det på dina inställningar, kontrollera tangentbordsinställningarna</td><td>På din Mac</td><td>På din Mac</td></tr>
+            <tr><th scope="row">Modellval</th><td>Ingen; du väljer språk och mikrofon</td><td>Whisper- eller Parakeet-modell som du laddar ned</td><td>Whisper- eller Parakeet-modell som du laddar ned</td></tr>
+            <tr><th scope="row">Live eller när du stoppar</th><td>Tas inte upp på Apples sida; testa på din Mac</td><td>Efter att du stoppat</td><td>Efter att du stoppat</td></tr>
+            <tr><th scope="row">Kräver ett konto</th><td>Anges inte på Apples sida</td><td>Nej</td><td>Nej</td></tr>
+            <tr><th scope="row">Kostnad</th><td>Del av macOS</td><td>Prenumeration per vecka eller år med 7 dagars gratis provperiod, eller ett engångsköp på livstid</td><td>Prenumeration per vecka eller år med 7 dagars gratis provperiod, eller ett engångsköp på livstid</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Om du bara behöver tala in i ett e-postmeddelande eller ett dokument då och då räcker den inbyggda dikteringen. En Vox.md-genväg är värd att prova när du vill ha en viss lokal modell eller vill att orden ska hamna i dina anteckningar.</p>
+
+      <h2 id="transcribe-to-clipboard">Diktera i vilken Mac-app som helst med Vox.md</h2>
+      <p><strong>Transkribera till urklipp</strong> är ett globalt kortkommando. Du trycker på det, talar och trycker på det igen. Vox.md transkriberar på din Mac och lägger texten i urklipp, och du klistrar in den med Command-V. Den skriver inte in i appen längst fram av sig själv. Den skapar ingen anteckning och inget objekt i Bibliotek, och den sparar inget ljud.</p>
+      <ol>
+        <li><strong>Installera och ladda ned en modell.</strong> Installera Vox.md för Mac (macOS 14 eller senare). På <strong>Modeller</strong> -skärmen, ladda ned en modell: Whisper från Tiny (75 MB) upp till Large v3 Turbo (1,6 GB), Parakeet v2 för engelska eller Parakeet v3 för 25 språk (cirka 800 MB vardera). Du startar varje nedladdning själv, och du kan ta bort en modell senare. Whisper använder Metal-acceleration på Mac-datorer som stöds. Välj transkriberingsspråk på samma skärm. Se <a href="/sv/compare/whisper-vs-parakeet/">Whisper eller Parakeet</a> för hur du väljer.</li>
+        <li><strong>Tilldela kortkommandot.</strong> Öppna <strong>Settings &gt; Global Keybinds</strong> och tilldela <strong>Transkribera till urklipp</strong>. Kortkommandon är avstängda som standard. Ett kortkommando behöver en tangent som inte är en modifierare plus Control, Option eller Command, kan även innehålla Shift, och Vox.md avvisar kortkommandon som krockar.</li>
+        <li><strong>Spela in.</strong> Klicka på stället där du vill ha texten, tryck på kortkommandot och tala.</li>
+        <li><strong>Stoppa.</strong> Tryck på samma kortkommando igen. Vänta tills menyraden visar att transkriberingen är klar.</li>
+        <li><strong>Klistra in.</strong> Tryck Command-V.</li>
+      </ol>
+      <p>Använder du MacWhisper? Se <a href="/sv/compare/macwhisper-alternative/">MacWhisper-alternativ</a> jämförelse av vad var och en gör på en Mac. Kommer du från en molnbaserad dikteringsapp? <a href="/sv/compare/wispr-flow-alternative/">Wispr Flow-alternativ jämförda</a> ställer Wispr och andra lokala och molnbaserade dikteringsappar sida vid sida, med varje leverantörs egna sidor som källor. Använder du Superwhisper? Se <a href="/sv/compare/superwhisper-alternative/">Superwhisper-alternativ</a> jämförelse.</p>
+      <p>Om du behöver texten igen, välj <strong>Kopiera senaste transkription</strong> från Vox.md-menyraden. Menyradens åtgärder listas i <a href="/sv/docs/#mac-menu-bar">dokumentation för menyraden</a>. Motsvarigheten på iPhone är ett tangentbord, se <a href="/sv/blog/best-voice-to-text-keyboard-iphone/">röst-till-text-appar för iPhone jämförda</a> och <a href="/sv/blog/speech-to-text-iphone/">hur du använder tal till text på iPhone</a> eller <a href="/sv/blog/speech-to-text-ipad/">på iPad</a>. På Android, se <a href="/sv/blog/speech-to-text-android/">tal till text på Android</a>.</p>
+
+      <h2 id="dictate-to-notes">Diktera i en Obsidian-anteckning eller Markdown-fil</h2>
+      <p>Välj det här när orden hör hemma i en anteckning snarare än i en annan app. I <strong>Settings &gt; Global Keybinds</strong>, tilldela ett kortkommando till <strong>Vald Route</strong> eller till en specifik Route. Transkriptionen följer sedan den Routen: den dagliga anteckningen, rubrikplaceringen och bearbetningsläget som du ställde in där. Det här är ingen inklistring; Vox.md levererar texten till Routens mål. Konfigurera en Route i <a href="/sv/blog/obsidian-daily-note-template/">guiden för mallar för dagliga anteckningar</a> och <a href="/sv/blog/obsidian-capture-templates/">guiden om capture-mallar</a>. För att spela in samtal i stället för diktering, se <a href="/sv/blog/transcribe-meetings-mac-obsidian/">Mac-möten till Obsidian</a>. Kvalificerade konton får en gratis provperiod på 7 dagar.</p>
+      <p>Diktering är också ett snabbt sätt att öva ett föredrag högt: diktera en genomgång, notera hur lång tid det tog och klistra sedan in texten och tiden i <a href="/sv/blog/speech-time-calculator/">kalkylator för taltid</a> för att hitta ditt verkliga tempo.</p>
+
+      <h2 id="privacy">Vad som stannar på Macen</h2>
+      <p>Vox.md skickar inte capture-innehåll till Vox.md:s servrar. Transkriberingen körs på din Mac. Den enda nätverksanvändningen är den modellnedladdning du själv startar, som använder Hugging Face eller FluidAudio-infrastruktur. Själva transkriberingen körs på Macen. Om en anteckning hamnar i en mapp som synkas via iCloud eller en annan tjänst hanterar den tjänsten filen enligt sina egna villkor. Se <a href="/sv/privacy">integritetspolicy</a> och <a href="/sv/blog/offline-transcription-iphone-markdown/">inställning för offlinetranskribering</a>. Vox.md använder <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a> för Whisper och <a href="https://github.com/FluidInference/FluidAudio">FluidAudio</a> för Parakeet.</p>
+
+      <h2 id="troubleshooting">Diktering på Mac fungerar inte</h2>
+      <h3>Kontroller för Apple Dictation</h3>
+      <p>Apples sida <a href="https://support.apple.com/guide/mac-help/if-dictation-on-mac-doesnt-work-as-expected-mchlc480652b/27/mac/27">Om Diktering på Mac inte fungerar som väntat</a> listar dessa:</p>
+      <ul>
+        <li>Kontrollera att Diktering är aktiverad i tangentbordsinställningarna.</li>
+        <li>Välj rätt språk och region. Diktering finns inte på alla språk eller i alla regioner.</li>
+        <li>Se till att du använder rätt kortkommando för diktering. Om ett annat kortkommando använder samma tangenter, ändra kortkommandot för diktering i Keyboard &gt; Dictation.</li>
+        <li>Om din Mac saknar inbyggd mikrofon, se till att en extern mikrofon är ansluten och vald i ljud- eller tangentbordsinställningarna och att dess ingångsvolym räcker.</li>
+        <li>Se till att mikrofonen inte är skymd, tala tydligt med en volym som varken är för svag eller för stark, och undvik bakgrundsbrus.</li>
+        <li>Du kan behöva en internetanslutning; kontrollera tangentbordsinställningarna för att se om dikteringen bearbetas på din enhet.</li>
+      </ul>
+      <h3>Vox.md kontrollerar</h3>
+      <ul>
+        <li><strong>Kortkommandot gör ingenting.</strong> Kortkommandon är avstängda som standard. Tilldela ett i Inställningar &gt; Globala kortkommandon. Vox.md avvisar kortkommandon som krockar, så välj en annan tangentkombination.</li>
+        <li><strong>Ingen transkription.</strong> Kontrollera att en modell är nedladdad på skärmen Modeller och vald.</li>
+        <li><strong>Fel språk.</strong> Välj språk på skärmen Modeller.</li>
+        <li><strong>Inget att klistra in.</strong> Vänta tills menyraden visar att transkriberingen är klar, tryck sedan på Command-V eller välj Kopiera senaste transkription.</li>
+      </ul>
+
+      <h2 id="faq">Frågor</h2>
+      <h3>Fungerar Mac-diktering offline?</h3>
+      <p>Apples sida Använd diktering säger inte att den gör det. Där står att du kan kontrollera tangentbordsinställningarna för att se om allmän textdiktering bearbetas på din enhet och inte skickas till Siri-servrar. Felsökningssidan säger att du kan behöva en internetanslutning. När du har laddat ner en modell transkriberar Vox.md på din Mac.</p>
+      <h3>Finns det en tidsgräns?</h3>
+      <p>Apple säger att du kan diktera text av valfri längd utan tidsgräns, och att Diktering stoppas efter 30 sekunder utan tal. För Vox.md kräver diktering Vox.md Obegränsad; berättigade konton får en 7 dagars gratis provperiod.</p>
+      <h3>Kan jag ändra kortkommandot?</h3>
+      <p>Ja, i båda. För Apple Dictation använder du snabbmenyn Genväg i Systeminställningar &gt; Tangentbord &gt; Diktering. För Vox.md tilldelar du den i Inställningar &gt; Global Keybinds, med en tangent som inte är en modifierare plus Control, Option eller Command.</p>
+      <h3>Behöver Vox.md ett konto?</h3>
+      <p>Nej.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Diktera på din Mac med en lokal modell.</h2>
+        <p>Inspelning, transkribering och Capture kräver Vox.md Obegränsad: en veckovis eller årlig prenumeration med en gratis provperiod på 7 dagar för kvalificerade konton, eller ett engångsköp på livstid. App Store visar ditt lokala pris.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_sv_a0e7bb45fc7a">Ladda ner Vox.md gratis</a></p>
+      </section>
+      <nav class="toc" aria-label="Relaterade guider" id="related"><div class="toc-title">Fortsätt</div><ul>
+        <li><a href="/sv/docs/#mac-keybinds">Globala tangentbindningar i dokumentationen</a></li>
+        <li><a href="/sv/compare/macwhisper-alternative/">Alternativ till MacWhisper för iPhone och Obsidian</a></li>
+        <li><a href="/sv/compare/wispr-flow-alternative/">Wispr Flow-alternativ jämförda</a></li>
+        <li><a href="/sv/blog/transcribe-audio-file-mac/">Transkribera en ljudfil på Mac</a></li>
+        <li><a href="/sv/blog/record-audio-on-mac/">Spela in ljud på en Mac: din röst eller en apps ljud</a></li>
+        <li><a href="/sv/blog/transcribe-meetings-mac-obsidian/">Transkribera Mac-möten lokalt till Obsidian</a></li>
+        <li><a href="/sv/blog/best-voice-to-text-keyboard-iphone/">Appar för röst till text för iPhone jämförda</a></li>
+        <li><a href="/sv/blog/obsidian-daily-note-template/">Generator för Obsidian-mallar för dagliga anteckningar</a></li>
+        <li><a href="/sv/blog/obsidian-capture-templates/">Obsidian capture-mallar</a></li>
+        <li><a href="/sv/blog/offline-transcription-iphone-markdown/">Transkribera ljud till Markdown offline på iPhone</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/sv/">Hem</a></li>
+        <li><a href="/sv/docs/">Dokumentation</a></li>
+        <li><a href="/sv/blog/">Guider</a></li>
+        <li><a href="/sv/compare/">Jämför</a></li>
+        <li><a href="/sv/privacy">Integritet</a></li>
+        <li><a href="/sv/terms">Villkor</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_sv_a0e7bb45fc7a">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Snabbfångst för lokala anteckningar · Inga innehållsuppladdningar.</div>
+    </div>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/dictation-on-mac/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/dictation-on-mac/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/dictation-on-mac/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/dictation-on-mac/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/dictation-on-mac/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/dictation-on-mac/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/dictation-on-mac/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/dictation-on-mac/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/dictation-on-mac/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/dictation-on-mac/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/dictation-on-mac/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/dictation-on-mac/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/dictation-on-mac/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/dictation-on-mac/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/blog/dictation-on-mac/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/dictation-on-mac/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/dictation-on-mac/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/dictation-on-mac/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/dictation-on-mac/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/blog/dictation-on-mac/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/dictation-on-mac/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/dictation-on-mac/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/dictation-on-mac/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/dictation-on-mac/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/dictation-on-mac/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/dictation-on-mac/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/dictation-on-mac/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

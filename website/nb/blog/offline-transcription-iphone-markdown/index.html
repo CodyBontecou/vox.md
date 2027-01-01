@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="nb" dir="ltr" data-search-section="Del" data-search-guide="Guide" data-search-empty="Ingen treff for «{query}»">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transkriber lyd til Markdown frakoblet på iPhone | Vox.md</title>
+  <meta name="description" content="Forbered lokal transkripsjon i Vox.md, ta opp eller importer lyd og lagre Markdown på iPhone. Forstå modellnedlastinger, mappetilgjengelighet og offline-sjekker.">
+  <link rel="canonical" href="https://vox.isolated.tech/nb/blog/offline-transcription-iphone-markdown/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentasjon om språkmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Transkriber lyd til Markdown offline på iPhone">
+  <meta property="og:description" content="Forbered lokal transkripsjon i Vox.md, ta opp eller importer lyd og lagre Markdown på iPhone. Forstå modellnedlastinger, mappetilgjengelighet og offline-sjekker.">
+  <meta property="og:url" content="https://vox.isolated.tech/nb/blog/offline-transcription-iphone-markdown/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-10-26">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Transkriber lyd til Markdown offline på iPhone">
+  <meta name="twitter:description" content="Forbered lokal transkripsjon i Vox.md, ta opp eller importer lyd og lagre Markdown på iPhone. Forstå modellnedlastinger, mappetilgjengelighet og offline-sjekker.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Transkriber lyd til Markdown offline på iPhone",
+  "description": "Forbered lokal transkripsjon i Vox.md, ta opp eller importer lyd og lagre Markdown på iPhone. Forstå modellnedlastinger, mappetilgjengelighet og offline-sjekker.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-10-26",
+  "dateModified": "2026-11-08",
+  "mainEntityOfPage": "https://vox.isolated.tech/nb/blog/offline-transcription-iphone-markdown/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "nb",
+  "name": "Transkriber lyd til Markdown frakoblet på iPhone | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/nb/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/nb/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Transkriber lyd til Markdown offline på iPhone",
+      "item": "https://vox.isolated.tech/nb/blog/offline-transcription-iphone-markdown/"
+    }
+  ],
+  "inLanguage": "nb",
+  "name": "Transkriber lyd til Markdown frakoblet på iPhone | Vox.md",
+  "description": "Forbered lokal transkripsjon i Vox.md, ta opp eller importer lyd og lagre Markdown på iPhone. Forstå modellnedlastinger, mappetilgjengelighet og offline-sjekker."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="nb" href="https://vox.isolated.tech/nb/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="sv" href="https://vox.isolated.tech/sv/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/offline-transcription-iphone-markdown/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/offline-transcription-iphone-markdown/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Hopp til veiledningen</a>
+<nav aria-label="Hovednavigasjon">
+  <div class="nav-inner">
+    <a href="/nb/" class="logo" aria-label="Vox.md forside">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/nb/#how">Slik fungerer det</a></li>
+      <li><a href="/nb/docs/">Dokumentasjon</a></li>
+      <li><a href="/nb/blog/">Guider</a></li>
+      <li><a href="/nb/compare/">Sammenlign</a></li>
+      <li><a href="/nb/privacy">Personvern</a></li>
+      <li><a href="/nb/terms">Vilkår</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_nb_1483aca5c728">Last ned Vox.md</a>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/offline-transcription-iphone-markdown/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/offline-transcription-iphone-markdown/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/offline-transcription-iphone-markdown/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/offline-transcription-iphone-markdown/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/offline-transcription-iphone-markdown/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/offline-transcription-iphone-markdown/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/offline-transcription-iphone-markdown/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/offline-transcription-iphone-markdown/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/offline-transcription-iphone-markdown/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/offline-transcription-iphone-markdown/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/offline-transcription-iphone-markdown/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/offline-transcription-iphone-markdown/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/offline-transcription-iphone-markdown/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/offline-transcription-iphone-markdown/" lang="nb" hreflang="nb" aria-current="page">Norsk bokmål</a></li><li><a href="/nl/blog/offline-transcription-iphone-markdown/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/offline-transcription-iphone-markdown/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/offline-transcription-iphone-markdown/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/offline-transcription-iphone-markdown/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/offline-transcription-iphone-markdown/" lang="sv" hreflang="sv">Svenska</a></li><li><a href="/ta/blog/offline-transcription-iphone-markdown/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/offline-transcription-iphone-markdown/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/offline-transcription-iphone-markdown/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/offline-transcription-iphone-markdown/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/offline-transcription-iphone-markdown/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/offline-transcription-iphone-markdown/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/offline-transcription-iphone-markdown/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/offline-transcription-iphone-markdown/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">iPhone · Lokal transkribering · Markdown</div>
+        <h1 class="hero-title">Transkriber lyd til Markdown offline på iPhone</h1>
+        <p class="hero-subtitle">Klargjør talemotoren og et lokalt mål før du trenger dem. Behandle transkribering og filsynkronisering som separate valg.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om denne guiden">
+        <dl>
+          <div><dt>Av</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Oppdatert</dt><dd><time datetime="2026-11-08">8. november 2026</time></dd></div>
+          <div><dt>Krever</dt><dd>Klargjort motor · skrivbar mappe</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Transkriber lyd til Markdown offline på iPhone">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Det korte svaret</div>
+      <p>Sammenligner du apper først? Se <a href="/nb/compare/offline-transcription-apps-iphone/">frakoblede transkripsjonsapper for iPhone sammenlignet</a>.</p>
+        <p>Vox.md transkriberer på enheten din med en tilgjengelig Apple Speech-motor eller en eksplisitt nedlastet Whisper- eller Parakeet-modell. For å lagre transkripsjonen som Markdown frakoblet trenger du også en lokalt tilgjengelig mappe med skrivetilgang. Forbered begge før du kobler fra.</p>
+      </div>
+      <p>“Lokal transkribering” beskriver hvor gjenkjenningen kjører. Det lover ikke at en modell allerede er installert, at alle språk støttes eller at en skybasert mappe er tilgjengelig uten nett. Denne guiden forklarer oppsettet og en sjekk du kan gjøre på din egen telefon; den er ikke en rapport fra en test i flymodus på alle støttede enheter.</p>
+      <nav class="toc" aria-label="I denne veiledningen"><div class="toc-title">I denne veiledningen</div><ol>
+        <li><a href="#prepare">Klargjør en talebackend</a></li>
+        <li><a href="#destination">Velg Markdown-målet</a></li>
+        <li><a href="#transcribe">Ta opp eller importer lyd</a></li>
+        <li><a href="#offline-check">Sjekk hele arbeidsflyten uten nett</a></li>
+        <li><a href="#limitations">Forstå begrensninger for personvern og tilgjengelighet</a></li>
+      </ol></nav>
+
+      <h2 id="prepare">1. Forbered en talebackend mens du er tilkoblet</h2>
+      <p>Åpne modellinnstillingene i Vox.md og velg en motor som er tilgjengelig for enheten og språket ditt. Automatisk foretrekker Apple Speech på enheter og språk med støtte for iOS 26. Valgfrie Whisper- og Parakeet-modeller lastes ned når du velger dem.</p>
+      <p>Fullfør all modellnedlasting eller klargjøring av systemspråk før du går offline. Automatisk laster ikke stille ned en reservemodell for Whisper eller Parakeet; den kan bare bruke en reservemodell du allerede har valgt å laste ned. Hvis ingen motor er klar, gjør det ikke at en blir tilgjengelig å koble fra.</p>
+      <p>Eksplisitte valg av Whisper og Parakeet transkriberer etter at opptaket stopper. Live Apple Speech kan vise foreløpig og endelig tekst på støttede enheter. En direkteforhåndsvisning er ikke nødvendig for å få en Markdown-transkripsjon.</p>
+      <figure class="guide-figure">
+        <img src="/screenshots/optimized/05-settings-local-360.webp" alt="Vox.md-innstillinger for lokale talemodeller og behandling" width="1206" height="2622" loading="lazy" decoding="async">
+        <figcaption>Velg og klargjør en lokal backend mens du er tilkoblet. Tilgjengelige modeller og innstillinger avhenger av installert versjon og enhet.</figcaption>
+      </figure>
+      <p>Modellvalget påvirker lagringsplass, behandlingstid, språkdekning og gjenkjenningskvalitet. Sjekk <a href="/nb/docs/#models">modellreferanse</a> i stedet for å anta at en større modell støttes eller at ett alternativ gjenkjenner alle språk. Usikker på hvilken du skal laste ned? <a href="/nb/compare/whisper-vs-parakeet/">Sammenlign Whisper og Parakeet</a> og test begge på din egen lyd.</p>
+
+      <h2 id="destination">2. Velg Markdown-målet</h2>
+      <p>Opprett eller velg et Capture Preset og koble det til en mappe via Filer. Bruk et New Note-mål for den første testen, så utdata er lett å kjenne igjen. Keep Original er et godt utgangspunkt når du vil ha transkripsjonen uten en valgfri omskriving.</p>
+      <p>Sørg for at målet er tilgjengelig lokalt og tillater skriving. At et mappenavn vises i Filer betyr ikke nødvendigvis at innholdet er lastet ned. Hvis du velger et Obsidian-hvelv, må Vox.md kunne nå det gjennom velgeren; Vox.md kobler seg ikke direkte til Obsidian Sync-tjenesten. Usikker på hvilken synkroniseringsmetode som holder hvelvet ditt i en mappe velgeren kan se? Se <a href="/nb/blog/obsidian-sync-iphone/">hvordan du synkroniserer Obsidian på iPhone</a>.</p>
+      <p>For detaljert mappeoppsett, følg <a href="/nb/blog/voice-notes-to-obsidian-iphone/">lagre taleopptak fra iPhone i Obsidian</a>. En vanlig skrivbar Markdown-mappe fungerer også; Obsidian trengs ikke for transkribering.</p>
+      <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_nb_1483aca5c728">Last ned Vox.md gratis</a></p>
+      <p>På iPhone og iPad er de tre første notatene dine gratis. Etter det krever opptak, transkribering og Capture Vox.md Ubegrenset: et ukeabonnement eller årsabonnement med en gratis prøveperiode på 7 dager for kvalifiserte kontoer, eller et engangskjøp av Livstid. App Store viser prisen din lokalt. Sett opp kjøp eller modellklargjøring mens du er på nett, i stedet for å regne med at et nytt oppsett kan fullføres uten nett.</p>
+
+      <p>Begynner du med Apple Stemmememoer? Følg <a href="/nb/blog/transcribe-voice-memos-iphone/">Velger for transkripsjon og lydeksport i Taleopptak</a> før du importerer opptaket.</p>
+<h2 id="transcribe">3. Ta opp eller importer lyd</h2>
+      <ol>
+        <li>Åpne Quick Capture og velg forhåndsinnstillingen med det klargjorte målet ditt. Velg <strong>Legg til i utkast</strong> i stemmekontrollene før du starter slik at du kan gå gjennom den første transkripsjonen.</li>
+        <li>Ta opp et kort talenotat, eller bruk <strong>Importer lyd eller video</strong> i stemmekontrollene for å velge en eksisterende fil som støttes. For en video, se <a href="/nb/blog/transcribe-video-to-text/">transkribere en video til tekst</a>.</li>
+        <li>La den valgte backenden fullføre gjenkjenningen, se gjennom transkripsjonen i utkastet, og trykk deretter på Send.</li>
+        <li>Sjekk at leveringen ble fullført, og åpne deretter Markdown-filen på målstedet.</li>
+      </ol>
+      <p>Et kort opptak kan gi denne illustrerende notatteksten:</p>
+      <pre class="guide-code"><code>Review the outline before the next meeting.</code></pre>
+      <p>Selve ordlyden og tegnsettingen avhenger av gjenkjenning og behandling. Behold kildelyden når du trenger en referanse, og sjekk viktige transkripsjoner mot den. Valgfri opprydding har egne enhetskrav og reserveløsninger; transkripsjon på enheten betyr ikke at Apple Intelligence-behandling er tilgjengelig på alle telefoner som støttes.</p>
+
+      <h2 id="offline-check">Sjekk hele arbeidsflyten uten nett</h2>
+      <p>Etter en vellykket capture med tilkobling, gjenta en liten test uten tilkobling. Hvis du bruker flymodus, bekreft at Wi-Fi også er av.</p>
+      <ol>
+        <li>Bekreft at den valgte backenden ble klargjort og at målet er lokalt tilgjengelig.</li>
+        <li>Koble fra, ta et nytt kort opptak og vent på transkribering.</li>
+        <li>Se gjennom og send transkripsjonen. Sjekk den ferdige Markdown-filen mens du fortsatt er frakoblet.</li>
+        <li>Koble til igjen når du er klar, og sjekk separat all synkronisering til en annen enhet.</li>
+      </ol>
+      <p>For et importert opptak, forbered også kildefilen: last den ned mens du er tilkoblet, og bekreft deretter at den åpnes frakoblet. Gjenta kontrollen av import og lagring med en kort, ikke-sensitiv prøve; et vellykket nytt opptak tester ikke tilgang til en eksisterende fil.</p>
+      <p>Vellykket betyr at både gjenkjenningen og den lokale skrivingen ble fullført. En transkripsjon som vises i et utkast, viser at gjenkjenningen fungerte; en fangst i kø viser ennå ikke at skrivingen til målet fungerte. Hvis leveringen mislykkes, behold den gjenopprettbare fangsten og prøv på nytt etter at mappetilgangen er gjenopprettet, i stedet for å lage en ny kopi av opptaket.</p>
+
+      <h2 id="limitations">Forstå begrensninger for personvern og tilgjengelighet</h2>
+      <p>Vox.md laster ikke opp lyd for transkribering. Hvis du bevisst lagrer den resulterende transkripsjonen eller beholdt lyd i en skybasert mappe, kan den leverandøren håndtere synkroniseringen etter sine egne vilkår. Hold målet lokalt hvis du ikke vil at filen skal synkroniseres via en leverandør.</p>
+      <p>Lange opptak, tilgjengelig lagringsplass, lydkvalitet og modellstøtte påvirker de praktiske resultatene. Denne veiledningen gir ingen generelle påstander om transkriberingshastighet eller nøyaktighet. Gå gjennom sensitive eller viktige formuleringer før du bruker dem.</p>
+      <p>På en Mac? Følg <a href="/nb/blog/transcribe-meetings-mac-obsidian/">transkriber Mac-møter lokalt til Obsidian</a> for å ta opp en samtaleapp og mikrofonen din som separate spor.</p>
+      <p>For samtaler, se hvordan du <a href="/nb/blog/transcribe-meetings-mac-obsidian/">transkribere et møte på Macen din uten å laste opp lyden</a>, inkludert hvordan du tester at det blir lokalt.</p>
+      <p>For opptak fra Watch, <a href="/nb/blog/apple-watch-obsidian-voice-notes/">den sammenkoblede iPhone utfører fortsatt transkribering og levering</a>. Å beholde et opptak på Watch mens telefonen ikke er tilgjengelig er forsinket levering, ikke selvstendig transkribering på Watch.</p>
+      <p>For å sammenligne dette med Obsidian-utvidelser som kjører en modell på enheten din eller kaller et sky-API, se <a href="/nb/blog/obsidian-transcribe-audio/">transkribere lyd i Obsidian, privat</a>.</p>
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Forbered den én gang.<br>Sjekk det før du kobler fra.</h2>
+        <p>Start med et kort opptak og en tilgjengelig lokal mappe, og sjekk deretter hele Markdown-resultatet.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_nb_1483aca5c728">Last ned Vox.md gratis</a></p>
+      </section>
+      <p>Bruker du Android? Se <a href="/nb/blog/speech-to-text-android/">tale til tekst på Android, med et privat lokalt alternativ</a>.</p>
+      <nav class="toc" aria-label="Relaterte veiledninger"><div class="toc-title">Fortsett oppsettet</div><ul>
+        <li><a href="/nb/blog/voice-notes-to-obsidian-iphone/">Talenotater på iPhone til Obsidian</a></li>
+        <li><a href="/nb/blog/obsidian-capture-templates/">Formater innboks-, dagbok- og oppgaveoppføringer</a></li>
+        <li><a href="/nb/blog/transcribe-interview/">Transkriber et intervju privat, med talermerking</a></li>
+        <li><a href="/nb/docs/#models">Backend-krav og språkvalg</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/nb/">Hjem</a></li>
+        <li><a href="/nb/docs/">Dokumentasjon</a></li>
+        <li><a href="/nb/blog/">Guider</a></li>
+        <li><a href="/nb/compare/">Sammenlign</a></li>
+        <li><a href="/nb/privacy">Personvern</a></li>
+        <li><a href="/nb/terms">Vilkår</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Støtte</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_nb_1483aca5c728">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Hurtigfangst for lokale notater · Ingen opplasting av innhold.</div>
+    </div>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/offline-transcription-iphone-markdown/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/offline-transcription-iphone-markdown/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/offline-transcription-iphone-markdown/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/offline-transcription-iphone-markdown/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/offline-transcription-iphone-markdown/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/offline-transcription-iphone-markdown/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/offline-transcription-iphone-markdown/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/offline-transcription-iphone-markdown/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/offline-transcription-iphone-markdown/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/offline-transcription-iphone-markdown/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/offline-transcription-iphone-markdown/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/offline-transcription-iphone-markdown/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/offline-transcription-iphone-markdown/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/offline-transcription-iphone-markdown/" lang="nb" hreflang="nb" aria-current="page">Norsk bokmål</a></li><li><a href="/nl/blog/offline-transcription-iphone-markdown/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/offline-transcription-iphone-markdown/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/offline-transcription-iphone-markdown/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/offline-transcription-iphone-markdown/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/offline-transcription-iphone-markdown/" lang="sv" hreflang="sv">Svenska</a></li><li><a href="/ta/blog/offline-transcription-iphone-markdown/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/offline-transcription-iphone-markdown/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/offline-transcription-iphone-markdown/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/offline-transcription-iphone-markdown/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/offline-transcription-iphone-markdown/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/offline-transcription-iphone-markdown/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/offline-transcription-iphone-markdown/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/offline-transcription-iphone-markdown/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

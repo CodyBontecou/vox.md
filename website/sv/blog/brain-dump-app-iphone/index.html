@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="sv" dir="ltr" data-search-section="Avsnitt" data-search-guide="Guide" data-search-empty="Inga träffar för ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brain dump-app för iPhone: prata av dig och få en uppgiftslista i Markdown | Vox.md</title>
+  <meta name="description" content="Gör en hjärntömning med rösten på iPhone och spara den som Markdown-kryssrutor i Obsidian eller en mapp i Filer. En metod på 10 minuter, plus en Vox.md-Route som transkriberar på enheten.">
+  <link rel="canonical" href="https://vox.isolated.tech/sv/blog/brain-dump-app-iphone/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation om språkmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Hjärntömningsapp för iPhone: prata av dig, få en Markdown-uppgiftslista">
+  <meta property="og:description" content="Gör en hjärntömning med rösten på iPhone och spara den som Markdown-kryssrutor i Obsidian eller en mapp i Filer. En metod på 10 minuter, plus en Vox.md-Route som transkriberar på enheten.">
+  <meta property="og:url" content="https://vox.isolated.tech/sv/blog/brain-dump-app-iphone/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-11-27">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hjärntömningsapp för iPhone: prata av dig, få en Markdown-uppgiftslista">
+  <meta name="twitter:description" content="Gör en hjärntömning med rösten på iPhone och spara den som Markdown-kryssrutor i Obsidian eller en mapp i Filer. En metod på 10 minuter, plus en Vox.md-Route som transkriberar på enheten.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Hjärntömningsapp för iPhone: prata av dig, få en Markdown-uppgiftslista",
+  "description": "Gör en hjärntömning med rösten på iPhone och spara den som Markdown-kryssrutor i Obsidian eller en mapp i Filer. En metod på 10 minuter, plus en Vox.md-Route som transkriberar på enheten.",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-11-27",
+  "dateModified": "2026-11-27",
+  "mainEntityOfPage": "https://vox.isolated.tech/sv/blog/brain-dump-app-iphone/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "sv",
+  "name": "Brain dump-app för iPhone: prata av dig och få en uppgiftslista i Markdown | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/sv/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/sv/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Hjärntömningsapp för iPhone: prata av dig, få en Markdown-uppgiftslista",
+      "item": "https://vox.isolated.tech/sv/blog/brain-dump-app-iphone/"
+    }
+  ],
+  "inLanguage": "sv",
+  "name": "Brain dump-app för iPhone: prata av dig och få en uppgiftslista i Markdown | Vox.md",
+  "description": "Gör en hjärntömning med rösten på iPhone och spara den som Markdown-kryssrutor i Obsidian eller en mapp i Filer. En metod på 10 minuter, plus en Vox.md-Route som transkriberar på enheten."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="nb" href="https://vox.isolated.tech/nb/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="sv" href="https://vox.isolated.tech/sv/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/brain-dump-app-iphone/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/brain-dump-app-iphone/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Hoppa till guiden</a>
+<nav aria-label="Huvudnavigering">
+  <div class="nav-inner">
+    <a href="/sv/" class="logo" aria-label="Vox.md startsida">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/sv/#how">Så fungerar det</a></li>
+      <li><a href="/sv/docs/">Dokumentation</a></li>
+      <li><a href="/sv/blog/">Guider</a></li>
+      <li><a href="/sv/compare/">Jämför</a></li>
+      <li><a href="/sv/privacy">Integritet</a></li>
+      <li><a href="/sv/terms">Villkor</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_sv_97e7b78f1b80">Ladda ned Vox.md</a>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/brain-dump-app-iphone/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/brain-dump-app-iphone/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/brain-dump-app-iphone/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/brain-dump-app-iphone/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/brain-dump-app-iphone/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/brain-dump-app-iphone/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/brain-dump-app-iphone/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/brain-dump-app-iphone/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/brain-dump-app-iphone/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/brain-dump-app-iphone/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/brain-dump-app-iphone/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/brain-dump-app-iphone/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/brain-dump-app-iphone/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/brain-dump-app-iphone/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/blog/brain-dump-app-iphone/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/brain-dump-app-iphone/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/brain-dump-app-iphone/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/brain-dump-app-iphone/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/brain-dump-app-iphone/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/blog/brain-dump-app-iphone/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/brain-dump-app-iphone/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/brain-dump-app-iphone/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/brain-dump-app-iphone/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/brain-dump-app-iphone/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/brain-dump-app-iphone/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/brain-dump-app-iphone/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/brain-dump-app-iphone/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Guide</div>
+        <h1 class="hero-title">Hjärntömningsapp för iPhone: prata av dig, få en Markdown-uppgiftslista</h1>
+        <p class="hero-subtitle">En metod som fungerar med vilken app som helst, och sedan en uppsättning som förvandlar det du säger till - [ ] uppgifter i filer du äger, utan konto.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om den här guiden">
+        <dl>
+          <div><dt>Av</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Uppdaterad</dt><dd><time datetime="2026-11-27">27 november 2026</time></dd></div>
+          <div><dt>Kräver</dt><dd>iPhone eller iPad med iOS/iPadOS 17.6+ · ett Obsidian-valv eller en Filer-mapp · valfritt: Apple Intelligence-hårdvara med iOS 26</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Hjärntömningsapp för iPhone: prata av dig, få en Markdown-uppgiftslista">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Det korta svaret</div>
+        <p>Att tömma huvudet betyder att skriva ner allt du tänker på utan att sortera det, och sortera det efteråt. Med Vox.md på iPhone kan du säga det högt. Vox.md transkriberar på enheten och skriver resultatet till en Markdown-anteckning i ditt valv, som <code>- [ ]</code> uppgifter om du använder <strong>Att göra-lista</strong> läge. Inget konto, och inget skickas till Vox.md-servrar.</p>
+      </div>
+      <p>Stegen för Vox.md följer <a href="/sv/docs/#processing-modes">dokumentation</a> och appens levererade beteende; de spårades genom dokumentation och källkod, inte utförda i en genomgång på en ny enhet.</p>
+      <nav class="toc" aria-label="I den här guiden"><div class="toc-title">I den här guiden</div><ol>
+        <li><a href="#what-is-a-brain-dump">Vad en tömning av huvudet är, och varför man ska göra det högt</a></li>
+        <li><a href="#method">En metod för 10 minuters tömning av huvudet</a></li>
+        <li><a href="#what-to-look-for">Vad du ska leta efter i en app för att tömma huvudet</a></li>
+        <li><a href="#set-up-vox-md">Ställ in en Route för hjärntömning i Vox.md</a></li>
+        <li><a href="#start-fast">Starta en brain dump med ett tryck</a></li>
+        <li><a href="#sort-in-obsidian">Sortera tömningen i Obsidian</a></li>
+        <li><a href="#limits">Begränsningar</a></li>
+        <li><a href="#faq">Vanliga frågor</a></li>
+      </ol></nav>
+
+      <h2 id="what-is-a-brain-dump">Vad en tömning av huvudet är, och varför man ska göra det högt</h2>
+      <p>Att tömma huvudet har två separata steg. Först fångar du allt som finns i tankarna, ofiltrerat: uppgifter, bekymmer, ärenden, halvfärdiga idéer. Sedan, senare, sorterar du det. Poängen är att hålla stegen isär: du avgör inte vad som är viktigt medan du fortfarande minns.</p>
+      <p>Att prata passar första steget. I en studie av textinmatning på mobil var taligenkänning ungefär tre gånger snabbare än att skriva på ett telefontangentbord för engelska (<a href="https://arxiv.org/abs/1608.07323" target="_blank" rel="noopener">Ruan et al., ”Speech Is 3x Faster than Typing for English and Mandarin Text Entry on Mobile Devices”</a>). Det är en studie med en igenkänningsmotor, så se det som en anledning att testa, inte som ett löfte. Vissa med ADHD säger att de använder brain dumps; det är en metod som användare själva berättar om, och den här guiden är inte medicinsk rådgivning.</p>
+
+      <h2 id="method">En hjärndumpsmetod på 10 minuter (fungerar med vilken app som helst)</h2>
+      <ol>
+        <li><strong>Ställ en timer på 10 minuter.</strong> Ett fast slut gör det lätt att komma igång.</li>
+        <li><strong>Töm allt.</strong> Om du kör fast, gå igenom kategorier: jobb, hem, människor, pengar, bekymmer, idéer.</li>
+        <li><strong>Redigera inte medan du pratar på.</strong> Upprepningar, fragment och halva meningar går bra.</li>
+        <li><strong>Sortera efteråt.</strong> Lägg varje post i en av fyra hinkar: <em>gör</em> (snart, av dig), <em>schema</em> (kräver ett datum), <em>delegera</em> (någon annan), <em>släpp</em> (att inte göra det).</li>
+        <li><strong>Välj en till tre för i dag.</strong> Lämna resten där du hittar dem.</li>
+      </ol>
+      <p><strong>Exempeltömning</strong> (vad du kan säga):</p>
+      <blockquote><p>Måste mejla hyresvärden om värmaren, köpa havremjölk, kvartalsrapporten ska in nästa vecka, ringa Sam om lördag, jag oroar mig hela tiden för förnyelsen av bilförsäkringen, kanske en idé till ett nyhetsbrev om anteckningar.</p></blockquote>
+      <p><strong>Sorterat resultat</strong> (görs för hand, efter dumpen):</p>
+      <ul>
+        <li>Gör i dag: mejla hyresvärden om elementet; köp havremjölk</li>
+        <li>Schema: kvartalsrapporten (förfaller nästa vecka); ring Sam om lördag</li>
+        <li>Delegat: ingen den här gången</li>
+        <li>Släpp eller parkera: nyhetsbrevsidén (flytta den till en idéanteckning); oron för bilförsäkringen blir en enda uppgift, “kontrollera förnyelsedatum”, att schemalägga</li>
+      </ul>
+
+      <h2 id="what-to-look-for">Vad du ska leta efter i en app för att tömma huvudet</h2>
+      <ul>
+        <li><strong>Fångsthastighet.</strong> Hur många tryck från låsskärmen, åtgärdsknappen eller en widget till en inspelning som pågår?</li>
+        <li><strong>Rösttranskribering, och var den körs.</strong> På enheten, eller på någon annans server?</li>
+        <li><strong>Där anteckningarna finns.</strong> I appen, eller i filer som du äger och kan öppna i andra verktyg.</li>
+        <li><strong>Exportera.</strong> Kan du få ut allt som ren text utan att kopiera för hand?</li>
+        <li><strong>Prismodellen.</strong> En månadsgräns för dumpningar beter sig annorlunda än en plan utan gräns. Läs vad gränsen räknar.</li>
+      </ul>
+
+      <h2 id="set-up-vox-md">Ställ in en Route för hjärntömning i Vox.md</h2>
+      <p>En Route lagrar hur en fångst bearbetas och var den skrivs (se <a href="/sv/docs/#presets">Routes i dokumentationen</a>).</p>
+      <ol>
+        <li><strong>Skapa din Route.</strong> Öppna <strong>Inställningar → Routes</strong> och skapa en ny route, till exempel “Brain dump”.</li>
+        <li><strong>Välj bearbetningsläge.</strong> Välj <strong>Att göra-lista</strong>, vilket ger <code>- [ ]</code> uppgiftsobjekt. Enligt <a href="/sv/docs/#processing-modes">bearbetningslägen</a> referens: med <strong>Använd Apple Intelligence</strong> på (kompatibel iOS 26-maskinvara) bearbetas läget på enheten. Med det av får rösttranskriptioner ändå den deterministiska checklisteformateraren.</li>
+        <li><strong>Sätt Gäller för till Endast röst,</strong> så att skriven Markdown inte skrivs om.</li>
+        <li><strong>Välj målet.</strong> Välj ditt Obsidian-valv eller en mapp i Filer, och sedan en <strong>rullande daglig anteckning</strong> eller en fast befintlig anteckning som <code>Inbox.md</code> (se <a href="/sv/docs/#destinations">mål</a>).</li>
+        <li><strong>Välj placering.</strong> Använd <strong>Rubrik</strong> och ange en rubrik som <code>## Brain dump</code>, och sätt en saknad rubrik till <strong>Skapa rubrik</strong> (se <a href="/sv/docs/#placement-templates">placering och rubriker</a>).</li>
+        <li><strong>Valfri metadata.</strong> Lägg till <code>tags: [braindump]</code> som en statisk metadatarad (se <a href="/sv/docs/#preset-metadata">metadata</a>).</li>
+        <li><strong>Välj en transkriberingsmotor.</strong> Automatiskt föredrar Apple Speech på en enhet och ett språk som stöds med iOS 26; annars laddar du först ned en Whisper- eller Parakeet-modell (se <a href="/sv/docs/#models">modeller</a> och <a href="/sv/blog/offline-transcription-iphone-markdown/">offlinetranskribering</a>).</li>
+      </ol>
+      <section class="cta" aria-labelledby="guide-cta-mid">
+        <h2 id="guide-cta-mid">Konfigurera en Brain dump-Route och säg allt du har i huvudet.</h2>
+        <p>Ladda ned Vox.md för att transkribera på din iPhone och behålla dumpen som Markdown.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_sv_97e7b78f1b80">Ladda ned Vox.md</a></p>
+      </section>
+
+      <h2 id="start-fast">Starta en brain dump med ett tryck</h2>
+      <p>Slutför först installationen av mikrofon, backend och mål, och testa en kort inspelning. Vad dokumentationen listar som tillgängligt:</p>
+      <ul>
+        <li><strong>Kontrollcenter och låsskärmen.</strong> Vox.md-reglage för fångst och inspelning; reglage i Kontrollcenter kräver iOS 18. Apple förklarar hur du lägger till reglage i <a href="https://support.apple.com/guide/iphone/use-and-customize-control-center-iph59095ec58/ios" target="_blank" rel="noopener">Använda och anpassa Kontrollcenter på iPhone</a>. Beroende på iOS och appversion kan inspelningen öppna appen.</li>
+        <li><strong>Widgets.</strong> Widgets för Quick Capture och Quick Record på hemskärmen och låsskärmen.</li>
+        <li><strong>Genvägar.</strong> Routes finns i Genvägar, med åtgärden Spela in en Capture. Se <a href="/sv/docs/#shortcuts">Genvägar och App Intents</a>.</li>
+        <li><strong>Apple Watch.</strong> Spela in på klockan; inspelningen levereras via iPhone-kön och den route du väljer. Se <a href="/sv/blog/apple-watch-obsidian-voice-notes/">Apple Watch till Obsidian</a>.</li>
+        <li><strong>Röst direkt i Quick Capture.</strong> Tryck på röstknappen, prata och välj <strong>Skicka direkt</strong> för att köra Routen, eller <strong>Lägg till i utkast</strong> för att granska först. Se <a href="/sv/docs/#inline-voice">röstkontroller i raden</a>.</li>
+      </ul>
+
+      <h2 id="sort-in-obsidian">Sortera tömningen i Obsidian</h2>
+      <p>Med Routen ovan kan exempeltömningen hamna i din dagsanteckning så här (en illustration: hur texten delas upp i punkter beror på transkriptionen):</p>
+      <pre class="guide-code"><code>## Brain dump
+- [ ] Email the landlord about the heater
+- [ ] Buy oat milk
+- [ ] The quarterly report is due next week
+- [ ] Call Sam about Saturday
+- [ ] Car insurance renewal
+- [ ] Newsletter idea about note-taking
+</code></pre>
+      <p>För att lista de öppna uppgifterna från den anteckningen på ett ställe, använd <a href="/sv/blog/obsidian-tasks-query-builder/">Frågebyggare för Obsidian Tasks</a> bygger en <code>tasks</code> fråga som <code>not done</code> med <code>path includes</code> din antecknings namn.</p>
+      <p>Sortera sedan för hand: bocka av det som är klart (<code>- [x]</code>), lägg till förfallodatum ( <a href="/sv/blog/markdown-checklist-maker/">Skapare av Markdown-checklistor</a> kan lägga till dem i Tasks-, Dataview- eller Reminder-format) och flytta poster till projektanteckningar. Obsidian dokumenterar syntaxen under <a href="https://obsidian.md/help/syntax" target="_blank" rel="noopener">Uppgiftslistor</a> och beteendet för dagliga anteckningar i <a href="https://obsidian.md/help/plugins/daily-notes" target="_blank" rel="noopener">Dagsanteckningar</a>. För att lista öppna uppgifter över anteckningar kan community-plugins från tredje part, som Tasks eller Dataview, söka efter dem; de är separata från Obsidian och Vox.md. För en konfiguration med rullande anteckning, se <a href="/sv/blog/append-to-obsidian-daily-note-iphone/">lägg till i en Obsidian-dagsanteckning</a> och <a href="/sv/blog/obsidian-daily-note-template/">mallen för daglig anteckning</a>; för ett avsnitt för inkorg, se <a href="/sv/blog/obsidian-capture-templates/">Obsidian capture-mallar</a>.</p>
+
+      <p>Kommer du från AudioPens rensning av talade tankar? <a href="/sv/compare/audiopen-alternative/">Alternativ till AudioPen jämförda</a> ställer det bredvid Voicenotes, Letterly, Cleft Notes, Superwhisper och Vox.md:s Route för Clean Prose på enheten.</p>
+
+      <h2 id="limits">Begränsningar</h2>
+      <ul>
+        <li>Vox.md schemalägger inte uppgifter, uppskattar inte tid, skickar inga påminnelser och sorterar inte objekt i kategorier åt dig. Sorteringen förblir din.</li>
+        <li>Uppdelningen i checklista beror på transkriptionen och på om Apple Intelligence är tillgängligt. Granska den.</li>
+        <li>På iPhone och iPad är dina första 3 anteckningar gratis. Därefter kräver inspelning, transkribering och Capture Vox.md Obegränsad: en veckovis eller årlig prenumeration med 7 dagars gratis provperiod för berättigade konton, eller ett engångsköp på livstid. Priser: se App Store. Se <a href="/sv/docs/#history-settings">dokumentationen</a>.</li>
+        <li>Transkribering körs på din enhet och ljudet skickas inte till Vox.md:s servrar. Att ladda ned en Whisper- eller Parakeet-modell kontaktar Hugging Face. Om ditt valv synkas synkar dess leverantör filen enligt sina egna villkor.</li>
+      </ul>
+
+      <h2 id="faq">Vanliga frågor</h2>
+      <h3>Är en brain dump detsamma som journalföring?</h3>
+      <p>Nej. En journal är reflekterande skrivande; en hjärnstorm är osorterad fångst följd av sortering. Se <a href="/sv/blog/private-voice-journal-iphone/">föra en privat röstdagbok</a> för dagboksupplägget.</p>
+      <h3>Kan jag göra det offline?</h3>
+      <p>Ja, efter att en transkriberingsmodell har laddats ned. Se <a href="/sv/blog/offline-transcription-iphone-markdown/">offlinetranskribering på iPhone</a>.</p>
+      <h3>Fungerar det på Mac?</h3>
+      <p>Ja. Mac-appen kan tilldela globala kortkommandon till en Route (Inställningar → Global Keybinds) och transkriberar sedan till din Routes mål. Se <a href="/sv/blog/dictation-on-mac/">diktering på en Mac</a>.</p>
+      <h3>Kan jag skriva i stället för att tala?</h3>
+      <p>Ja, i Quick Capture. Todo Checklist tillämpas på skriven text bara om Apply To är Voice &amp; Text och Use Apple Intelligence är på. För allmän diktering, se <a href="/sv/blog/speech-to-text-iphone/">tal till text på iPhone</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Konfigurera en Brain dump-Route och säg allt du har i huvudet.</h2>
+        <p>Ladda ned Vox.md för att transkribera på din iPhone och behålla dumpen som Markdown.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_sv_97e7b78f1b80">Hämta Vox.md</a></p>
+      </section>
+      <nav class="toc" aria-label="Relaterade guider" id="related"><div class="toc-title">Fortsätt</div><ul>
+        <li><a href="/sv/blog/markdown-checklist-maker/">Skapare av Markdown-checklistor</a></li>
+        <li><a href="/sv/blog/append-to-obsidian-daily-note-iphone/">Lägg till sist i en Obsidian-dagsanteckning</a></li>
+        <li><a href="/sv/blog/obsidian-daily-note-template/">Mall för dagliga anteckningar i Obsidian</a></li>
+        <li><a href="/sv/blog/private-voice-journal-iphone/">För en privat röstdagbok</a></li>
+        <li><a href="/sv/blog/apple-watch-obsidian-voice-notes/">Röstanteckningar från Apple Watch till Obsidian</a></li>
+        <li><a href="/sv/docs/#processing-modes">Bearbetningslägen</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/sv/">Hem</a></li>
+        <li><a href="/sv/docs/">Dokumentation</a></li>
+        <li><a href="/sv/blog/">Guider</a></li>
+        <li><a href="/sv/compare/">Jämför</a></li>
+        <li><a href="/sv/privacy">Integritet</a></li>
+        <li><a href="/sv/terms">Villkor</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_sv_97e7b78f1b80">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Snabbfångst för lokala anteckningar · Inga innehållsuppladdningar.</div>
+    </div>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/brain-dump-app-iphone/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/brain-dump-app-iphone/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/brain-dump-app-iphone/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/brain-dump-app-iphone/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/brain-dump-app-iphone/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/brain-dump-app-iphone/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/brain-dump-app-iphone/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/brain-dump-app-iphone/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/brain-dump-app-iphone/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/brain-dump-app-iphone/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/brain-dump-app-iphone/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/brain-dump-app-iphone/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/brain-dump-app-iphone/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/brain-dump-app-iphone/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/blog/brain-dump-app-iphone/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/brain-dump-app-iphone/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/brain-dump-app-iphone/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/brain-dump-app-iphone/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/brain-dump-app-iphone/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/blog/brain-dump-app-iphone/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/brain-dump-app-iphone/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/brain-dump-app-iphone/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/brain-dump-app-iphone/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/brain-dump-app-iphone/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/brain-dump-app-iphone/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/brain-dump-app-iphone/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/brain-dump-app-iphone/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

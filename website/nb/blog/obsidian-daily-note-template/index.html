@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="nb" dir="ltr" data-search-section="Del" data-search-guide="Guide" data-search-empty="Ingen treff for «{query}»">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Malgenerator for daglige notater i Obsidian | Vox.md</title>
+  <meta name="description" content="Bygg en mal for daglig Obsidian-notat i nettleseren for Core Templates eller Templater, forhåndsvis filnavnet og mappen datoformatet ditt gir, og kopier den eller last den ned som .md.">
+  <link rel="canonical" href="https://vox.isolated.tech/nb/blog/obsidian-daily-note-template/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentasjon om språkmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Generator for Obsidian-maler for daglige notater">
+  <meta property="og:description" content="Bygg en mal for daglig Obsidian-notat i nettleseren for Core Templates eller Templater, forhåndsvis filnavnet og mappen datoformatet ditt gir, og kopier den eller last den ned som .md.">
+  <meta property="og:url" content="https://vox.isolated.tech/nb/blog/obsidian-daily-note-template/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-11-22">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Generator for Obsidian-maler for daglige notater">
+  <meta name="twitter:description" content="Bygg en mal for daglig Obsidian-notat i nettleseren for Core Templates eller Templater, forhåndsvis filnavnet og mappen datoformatet ditt gir, og kopier den eller last den ned som .md.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Generator for Obsidian-maler for daglige notater",
+  "description": "Bygg en mal for daglig Obsidian-notat i nettleseren for Core Templates eller Templater, forhåndsvis filnavnet og mappen datoformatet ditt gir, og kopier den eller last den ned som .md.",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-11-22",
+  "dateModified": "2026-11-22",
+  "mainEntityOfPage": "https://vox.isolated.tech/nb/blog/obsidian-daily-note-template/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "nb",
+  "name": "Malgenerator for daglige notater i Obsidian | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/nb/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/nb/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Generator for Obsidian-maler for daglige notater",
+      "item": "https://vox.isolated.tech/nb/blog/obsidian-daily-note-template/"
+    }
+  ],
+  "inLanguage": "nb",
+  "name": "Malgenerator for daglige notater i Obsidian | Vox.md",
+  "description": "Bygg en mal for daglig Obsidian-notat i nettleseren for Core Templates eller Templater, forhåndsvis filnavnet og mappen datoformatet ditt gir, og kopier den eller last den ned som .md."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="nb" href="https://vox.isolated.tech/nb/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="sv" href="https://vox.isolated.tech/sv/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-daily-note-template/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-daily-note-template/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Hopp til veiledningen</a>
+<nav aria-label="Hovednavigasjon">
+  <div class="nav-inner">
+    <a href="/nb/" class="logo" aria-label="Vox.md forside">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/nb/#how">Slik fungerer det</a></li>
+      <li><a href="/nb/docs/">Dokumentasjon</a></li>
+      <li><a href="/nb/blog/">Guider</a></li>
+      <li><a href="/nb/compare/">Sammenlign</a></li>
+      <li><a href="/nb/privacy">Personvern</a></li>
+      <li><a href="/nb/terms">Vilkår</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_nb_de230f3c515d">Last ned Vox.md</a>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/obsidian-daily-note-template/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-daily-note-template/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-daily-note-template/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-daily-note-template/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-daily-note-template/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-daily-note-template/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-daily-note-template/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/obsidian-daily-note-template/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-daily-note-template/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-daily-note-template/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-daily-note-template/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-daily-note-template/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-daily-note-template/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/obsidian-daily-note-template/" lang="nb" hreflang="nb" aria-current="page">Norsk bokmål</a></li><li><a href="/nl/blog/obsidian-daily-note-template/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-daily-note-template/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-daily-note-template/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-daily-note-template/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/obsidian-daily-note-template/" lang="sv" hreflang="sv">Svenska</a></li><li><a href="/ta/blog/obsidian-daily-note-template/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-daily-note-template/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-daily-note-template/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-daily-note-template/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-daily-note-template/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-daily-note-template/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-daily-note-template/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-daily-note-template/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Gratisverktøy</div>
+        <h1 class="hero-title">Generator for Obsidian-maler for daglige notater</h1>
+        <p class="hero-subtitle">Velg egenskaper og seksjoner, angi datoformat og mappe, og kopier en mal skrevet i syntaksen til pluginen du bruker.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om denne guiden">
+        <dl>
+          <div><dt>Av</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Oppdatert</dt><dd><time datetime="2026-11-22">22. november 2026</time></dd></div>
+          <div><dt>Krever</dt><dd>Obsidian (hvilken som helst plattform). Valgfritt: Vox.md for iPhone eller Mac for å legge til i dagens notat fra telefonen.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Generator for Obsidian-maler for daglige notater">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Det korte svaret</div>
+        <p>Lagre dette som <code>Daily.md</code> i malmappen din, åpne deretter Innstillinger → Daglige notater og angi <strong>Plassering av malfil</strong> til det notatet. Obsidian bruker den neste gang det oppretter et daglig notat. Den bruker syntaks fra Core Templates, så dato og tittel fylles ut når notatet opprettes.</p>
+      </div>
+      <pre class="guide-code" id="default-template"><code>---
+date: {{date:YYYY-MM-DD}}
+weekday: {{date:dddd}}
+tags:
+  - daily
+---
+# {{title}}
+
+## Top 3
+- [ ]&#32;
+- [ ]&#32;
+- [ ]&#32;
+
+## Tasks
+- [ ]&#32;
+
+## Journal
+
+
+## Inbox
+-&#32;
+</code></pre>
+      <p>Bruker du Templater, et annet datoformat eller andre seksjoner? Generatoren nedenfor skriver malen og viser innstillingene for Daglige notater som hører til. Den kjører helt på denne siden: ingenting du velger sendes noe sted. For å legge til tekst i det daglige notatet fra en Snarvei eller en lenke, se <a href="/nb/blog/obsidian-uri-builder/">Obsidian URI-bygger</a>.</p>
+      <nav class="toc" aria-label="I denne veiledningen"><div class="toc-title">I denne veiledningen</div><ol>
+        <li><a href="#generator">Lag malen din</a></li>
+        <li><a href="#settings">La daglige notater bruke den</a></li>
+        <li><a href="#date-format">Datoformater og mapper</a></li>
+        <li><a href="#templater">Core Templates mot Templater</a></li>
+        <li><a href="#capture">Legg til i dagens notat fra iPhone eller Mac</a></li>
+        <li><a href="#faq">Spørsmål</a></li>
+      </ol></nav>
+
+      <h2 id="generator">1. Lag malen din</h2>
+      <p class="mt-nojs" id="mt-nojs">Generatoren trenger JavaScript. Uten det fungerer standardmalen ovenfor som den er.</p>
+      <form class="mt-tool" id="mt-tool" aria-label="Generator for mal til daglig notat">
+        <fieldset class="mt-group">
+          <legend>Malsystem</legend>
+          <label class="mt-option"><input type="radio" name="system" value="core" checked> <span>Obsidians kjerneplugin Templates</span></label>
+          <label class="mt-option"><input type="radio" name="system" value="templater"> <span>Templater-fellesskapsplugin</span></label>
+          <label class="mt-option"><input type="radio" name="system" value="plain"> <span>Vanlig Markdown (ingenting fylt ut)</span></label>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Egenskaper (YAML-frontmatter)</legend>
+          <label class="mt-option"><input type="checkbox" name="prop" value="date" checked> <span>Dato</span></label>
+          <label class="mt-option"><input type="checkbox" name="prop" value="weekday" checked> <span>Ukedag</span></label>
+          <label class="mt-option"><input type="checkbox" name="prop" value="tags" checked> <span>Tagger</span></label>
+          <label class="mt-option"><input type="checkbox" name="prop" value="mood"> <span>Humør (tomt)</span></label>
+          <label class="mt-option"><input type="checkbox" name="prop" value="energy"> <span>Energi (tom)</span></label>
+          <label class="mt-field" for="mt-tag">Taggnavn <input type="text" id="mt-tag" name="tag" value="daily" autocomplete="off" spellcheck="false"></label>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Seksjoner</legend>
+          <p class="mt-hint" id="mt-order-hint">Bruk knappene Opp og Ned for å endre rekkefølgen.</p>
+          <ol class="mt-sections" id="mt-sections" aria-describedby="mt-order-hint">
+            <li data-section="focus"><label class="mt-option"><input type="checkbox" name="section" value="focus" checked> <span>Topp 3 / Fokus</span></label></li>
+            <li data-section="tasks"><label class="mt-option"><input type="checkbox" name="section" value="tasks" checked> <span>Tasks</span></label></li>
+            <li data-section="journal"><label class="mt-option"><input type="checkbox" name="section" value="journal" checked> <span>Dagbok / notater</span></label></li>
+            <li data-section="inbox"><label class="mt-option"><input type="checkbox" name="section" value="inbox" checked> <span>Innboks (for fangster)</span></label></li>
+            <li data-section="meetings"><label class="mt-option"><input type="checkbox" name="section" value="meetings"> <span>Møter</span></label></li>
+            <li data-section="gratitude"><label class="mt-option"><input type="checkbox" name="section" value="gratitude"> <span>Takknemlighet</span></label></li>
+            <li data-section="log"><label class="mt-option"><input type="checkbox" name="section" value="log"> <span>Logg / Tidslinje</span></label></li>
+            <li data-section="review"><label class="mt-option"><input type="checkbox" name="section" value="review"> <span>Gjennomgang på slutten av dagen</span></label></li>
+          </ol>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Datoer og lenker</legend>
+          <label class="mt-option"><input type="checkbox" name="nav" value="nav"> <span>Lenker til forrige og neste dag</span></label>
+          <label class="mt-option"><input type="checkbox" name="titledate" value="titledate"> <span>Les datoen fra filnavnet</span></label>
+          <p class="mt-hint" data-system-note="core">Lenker til forrige og neste dag og det å lese datoen fra filnavnet krever Templater. Siden om Core Templates dokumenterer ingen datoforskyvninger, så disse alternativene er slått av for Core Templates.</p>
+          <p class="mt-hint" data-system-note="templater" hidden>Med Templater kan datoegenskapene komme fra notatets filnavn i stedet for dagen du oppretter notatet. Begge alternativene forutsetter at filnavnet samsvarer med datoformatet nedenfor.</p>
+          <p class="mt-hint" data-system-note="plain" hidden>Vanlig Markdown har ingen variabler, så disse alternativene er av og datoegenskapene står tomme for deg å fylle ut.</p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Datoformat og mappe</legend>
+          <label class="mt-field" for="mt-format">Datoformat (Moment-tokens) <input type="text" id="mt-format" name="dateformat" value="YYYY-MM-DD" autocomplete="off" spellcheck="false"></label>
+          <label class="mt-field" for="mt-folder">Plassering for ny fil (valgfritt) <input type="text" id="mt-folder" name="folder" value="" placeholder="Journal" autocomplete="off" spellcheck="false"></label>
+          <label class="mt-field" for="mt-preview-date">Forhåndsvis dato <input type="date" id="mt-preview-date" name="previewdate"></label>
+        </fieldset>
+      </form>
+      <div class="mt-output-head">
+        <h3 id="mt-output-title">Malen din</h3>
+        <div class="mt-actions" id="mt-actions" hidden>
+          <button type="button" class="btn-primary" id="mt-copy">Kopier</button>
+          <button type="button" class="btn-secondary" id="mt-download">Last ned .md</button>
+          <button type="button" class="btn-secondary" id="mt-reset">Tilbakestill</button>
+        </div>
+      </div>
+      <p class="mt-status" id="mt-status" role="status"></p>
+      <pre class="guide-code" id="mt-output" aria-labelledby="mt-output-title" aria-live="polite" tabindex="0"><code id="mt-output-code">---
+date: {{date:YYYY-MM-DD}}
+weekday: {{date:dddd}}
+tags:
+  - daily
+---
+# {{title}}
+
+## Top 3
+- [ ]&#32;
+- [ ]&#32;
+- [ ]&#32;
+
+## Tasks
+- [ ]&#32;
+
+## Journal
+
+
+## Inbox
+-&#32;
+</code></pre>
+      <div class="mt-notes">
+        <p data-system-note="core"><strong>Utvidelsen Core Templates:</strong> <code>{{date}}</code> og <code>{{title}}</code> fylles ut når malen brukes, med dagen du oppretter notatet. Datoformatet etter et kolon bruker Moment.js-tokens.</p>
+        <p data-system-note="templater" hidden><strong>Templater-plugin:</strong> den <code>&lt;% %&gt;</code> kommandoer kjøres når Templater behandler notatet. Kjernepluginen Templates kjører dem ikke, så bruk Templaters egen malmappe, eller slå på Templaters utløser ved opprettelse av ny fil, for notater som opprettes av Daglige notater.</p>
+        <p data-system-note="plain" hidden><strong>Ren Markdown:</strong> bare overskrifter og tomme egenskaper. Ingenting fylles ut automatisk.</p>
+        <p class="mt-hint" id="mt-warning" role="status" hidden></p>
+      </div>
+      <dl class="mt-filenames">
+        <div><dt>Forhåndsvisning av stien til det daglige notatet</dt><dd><code id="mt-path">2026-11-22.md</code></dd></div>
+        <div><dt>Daglige notater → Datoformat</dt><dd><code id="mt-out-format">YYYY-MM-DD</code></dd></div>
+        <div><dt>Dagsnotater → Ny filplassering</dt><dd id="mt-out-folder">Ikke satt her</dd></div>
+        <div><dt>Daglige notater → Plassering av malfil</dt><dd>Notatet du lagrer malen som, for eksempel <code>Templates/Daily</code></dd></div>
+        <div><dt>Sti for Vox.md Rolling Note (daglig periode)</dt><dd id="mt-out-vox"><code>{period}.md</code></dd></div>
+      </dl>
+      <p class="mt-hint" id="mt-vox-hint" hidden>Datoformatet ditt er ikke vanlig <code>YYYY-MM-DD</code>. Et rullerende Vox.md-notat med daglig periode blir <code>{period}</code> til en dato som <code>2026-11-21</code>, så banen må peke til samme fil som Obsidian oppretter. Det enkleste er å beholde <code>YYYY-MM-DD</code> filnavn. Ellers, sjekk hvilke sti-tokens som støttes i <a href="/nb/docs/#presets">Dokumentasjon for Routes</a> før du stoler på et annet format.</p>
+      <div hidden id="mt-messages">
+        <span data-message="copied">Malen er kopiert til utklippstavlen.</span>
+        <span data-message="copy-failed">Kopieringen mislyktes. Marker malen og kopier den selv.</span>
+        <span data-message="downloaded">Lastet ned daily-template.md.</span>
+        <span data-message="reset">Valgene tilbakestilles til standardmalen.</span>
+        <span data-message="moved-up">Flyttet {section} opp.</span>
+        <span data-message="moved-down">Flyttet {section} ned.</span>
+        <span data-message="up">Flytt {section} opp</span>
+        <span data-message="down">Flytt {section} ned</span>
+        <span data-message="up-text">Opp</span>
+        <span data-message="down-text">Ned</span>
+        <span data-message="not-previewed">Forhåndsvises ikke her: {tokens}. Sjekk dem i dokumentasjonen for Moment.js-format.</span>
+        <span data-message="bad-chars">Disse tegnene er ikke tillatt i filnavn på alle systemer: {chars}</span>
+        <span data-message="subfolders">Skråstrekene i datoformatet oppretter undermapper.</span>
+        <span data-message="folder-none">Ikke satt her</span>
+        <span data-message="vox-differs">Ikke den samme filen som Obsidian lager. Se merknaden nedenfor.</span>
+      </div>
+
+      <h2 id="settings">2. La daglige notater bruke den</h2>
+      <p>Lagre den genererte teksten som et notat i malmappen din, for eksempel <code>Templates/Daily.md</code>. Åpne deretter <strong>Innstillinger → Daglige notater</strong> og sett tre ting under tilleggets innstillinger:</p>
+      <ol>
+        <li><strong>Datoformat</strong>: hvordan Obsidian navngir daglige notater og bygger stien deres. Kopier verdien som vises over forhåndsvisningen.</li>
+        <li><strong>Plassering av nye filer</strong>: mappen der Obsidian oppretter nye daglige notater, hvis du vil ha dem atskilt fra andre notater.</li>
+        <li><strong>Plassering av malfil</strong>: notatet du nettopp lagret.</li>
+      </ol>
+      <p>Obsidian bruker malen bare når det opprettes et nytt daglig notat etter at du har angitt den, så eksisterende notater endres ikke. For å teste den, åpne en dag som ikke har noe notat ennå. Se <a href="https://obsidian.md/help/plugins/daily-notes" target="_blank" rel="noopener">Daglige notater</a> i Obsidians hjelp.</p>
+      <p>Datoen, ukedagen og taggene mellom <code>---</code> linjer blir notategenskaper; se <a href="https://obsidian.md/help/properties" target="_blank" rel="noopener">Egenskaper</a>. Humør og energi er tomme slik at du kan fylle dem ut som tekst. For å liste de daglige notatene dine etter disse egenskapene kan du spørre dem med en base: se <a href="/nb/blog/obsidian-bases-generator/">Obsidian Bases-generator</a> bygger en. For å sjekke eller bygge andre egenskaper, bruk <a href="/nb/blog/obsidian-properties-generator/">generator og kontroll for egenskaper</a>. For å fylle Tasks-delen fra en liste du allerede har, bruk <a href="/nb/blog/markdown-checklist-maker/">Lager for Markdown-sjekklister</a>.</p>
+
+      <h2 id="date-format">3. Datoformater og mapper</h2>
+      <p>Datoformatet bruker <a href="https://momentjs.com/docs/#/displaying/format/" target="_blank" rel="noopener">Formatsymboler i Moment.js</a>. Generatoren forhåndsviser disse vanlige, på engelsk:</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>Token</th><th>Betydning</th><th>Eksempel</th></tr></thead>
+          <tbody>
+            <tr><td><code>YYYY</code></td><td>Firesifret år</td><td>2026</td></tr>
+            <tr><td><code>YY</code></td><td>Tosifret år</td><td>26</td></tr>
+            <tr><td><code>MM</code></td><td>Månedsnummer, to sifre</td><td>11</td></tr>
+            <tr><td><code>M</code></td><td>Månedsnummer</td><td>11</td></tr>
+            <tr><td><code>MMM</code></td><td>Kort månedsnavn</td><td>nov.</td></tr>
+            <tr><td><code>MMMM</code></td><td>Fullt navn på måneden</td><td>november</td></tr>
+            <tr><td><code>DD</code></td><td>Dag i måneden, to sifre</td><td>21</td></tr>
+            <tr><td><code>D</code></td><td>Dag i måneden</td><td>21</td></tr>
+            <tr><td><code>ddd</code></td><td>Kort ukedagsnavn</td><td>lør</td></tr>
+            <tr><td><code>dddd</code></td><td>Fullt navn på ukedagen</td><td>Lørdag</td></tr>
+            <tr><td><code>ww</code></td><td>Ukenummer, to sifre (engelske ukeregler: uker starter på søndag og uke 1 inneholder 1. januar)</td><td>47</td></tr>
+            <tr><td><code>Q</code></td><td>Kvartal</td><td>4</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Tekst i hakeparenteser, som <code>[Week]</code>, skrives som det er. Andre Moment-tokens forhåndsvises ikke; generatoren lister dem, og Moment.js-dokumentasjonen dekker dem.</p>
+      <p>En skråstrek i datoformatet oppretter undermapper. Obsidians eget eksempel er <code>YYYY/MMMM/YYYY-MMM-DD</code>, som gir notater som <code>2023/January/2023-Jan-01</code>: årsmappen, månedsmappen og så filnavnet. Hvis du også angir en Ny filplassering, havner datomappene inni den, så <code>Journal</code> med <code>YYYY/MM/YYYY-MM-DD</code> gir <code>Journal/2026/11/2026-11-21.md</code>.</p>
+      <p>Dag- og månedsnavn er engelske i forhåndsvisningen. Obsidian kan vise dem på språket ditt, og ukenumre kan følge ukereglene for regionen din.</p>
+
+      <h2 id="templater">4. Kjernemaler mot Templater</h2>
+      <p><strong>Kjernemaler</strong> følger med Obsidian. Det støtter <code>{{title}}</code>, <code>{{date}}</code> og <code>{{time}}</code>, og et format etter et kolon, for eksempel <code>{{date:YYYY-MM-DD}}</code>. <code>{{date}}</code> er datoen malen settes inn, ikke en dato lest fra notatets navn. Den <a href="https://obsidian.md/help/plugins/templates" target="_blank" rel="noopener">hjelpesiden om maler</a> dokumenterer ingen datoforskyvninger, så lenker til forrige og neste dag lages ikke for Core Templates.</p>
+      <p><strong>Templater</strong> er et fellesskapsplugin. Dens <code>tp.date.now</code> tar et format, en valgfri forskyvning i dager, en valgfri referansedato som notatets tittel, og formatet som brukes til å lese referansen. Generatorens lenker til forrige og neste dag bruker den formen:</p>
+      <pre class="guide-code"><code>[[&lt;% tp.date.now("YYYY-MM-DD", -1, tp.file.title, "YYYY-MM-DD") %&gt;]]
+[[&lt;% tp.date.now("YYYY-MM-DD", 1, tp.file.title, "YYYY-MM-DD") %&gt;]]</code></pre>
+      <p>Fordi de leser filnavnet, samsvarer de med notatets dag, selv om du oppretter det for en annen dag. Formatet i det siste argumentet må samsvare med formatet på filnavnet ditt. Hvis datoformatet har skråstreker, bruker generatoren delen etter siste skråstrek, som er filnavnet. Se Templater <a href="https://silentvoid13.github.io/Templater/internal-functions/internal-modules/date-module.html" target="_blank" rel="noopener">datomodul</a>. For oppsett, hele kommandolisten og flere eksempler, les <a href="/nb/blog/obsidian-templater/">Obsidian Templater-jukselapp</a>.</p>
+
+      <h2 id="capture">5. Legg til i dagens notat fra iPhone eller Mac</h2>
+      <p>En mal gir notatet form. Vox.md kan legge til i det gjennom dagen: si eller skriv en tanke, så lagres den i dagens notat. Tale transkriberes på enheten din. Velg i en Capture Preset en <strong>Rullerende notat</strong> med <strong>Daglig</strong> punktum og en sti som <code>Journal/{period}.md</code>. Med en daglig periode, <code>{period}</code> blir til en dato som <code>2026-11-21</code>.</p>
+      <p>Velg <strong>Overskrift</strong> plassering og overskriften fra malen din, for eksempel <code>## Inbox</code>, og nye innlegg havner under den. Hvis overskriften mangler, velg <strong>Vis feil</strong> eller <strong>Opprett overskrift</strong>. Legg til et oppføringsprefiks som <code>- </code> for å gjøre hvert opptak til et listeelement; Inbox-delen i generatoren bruker samme punkt.</p>
+      <p>Vox.md bruker ikke Obsidian-malen din når den skriver til en fil. Hvis du vil ha malen, åpne dagens notat i Obsidian først, og send deretter captures. Stien må peke på filen Obsidian bruker, så behold <code>YYYY-MM-DD</code> filnavn med mindre du har sjekket treffet. <a href="/nb/blog/append-to-obsidian-daily-note-iphone/">Legg til tekst og stemme i et daglig Obsidian-notat</a> dekker hele oppsettet, og <a href="/nb/docs/#presets">Routes-referanse</a> lister alternativene.</p>
+      <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_nb_de230f3c515d">Legg til i dagens notat fra telefonen din</a></p>
+
+      <h2 id="faq">6. Spørsmål</h2>
+      <h3>Hvorfor ble ikke malen min brukt?</h3>
+      <p>Obsidian bruker malen bare når det opprettes et nytt daglig notat, så notater som allerede finnes, endres ikke. Sjekk at <strong>Plassering av malfil</strong> i Innstillinger → Daglige notater peker på riktig notat. Hvis malen har <code>&lt;% %&gt;</code> kommandoer som blir stående som tekst, er Templater-kommandoer: bruk Templaters mappemal for mappen med daglige notater, eller lag versjonen for Core Templates.</p>
+      <h3>Hvorfor havner det daglige notatet mitt i feil mappe?</h3>
+      <p>To innstillinger avgjør veien: <strong>Plassering av nye filer</strong> og skråstreker i <strong>Datoformat</strong>. Forhåndsvisningen ovenfor viser begge sammen. Hvis et format som <code>YYYY/MM/YYYY-MM-DD</code> lager år- og månedsmapper du ikke ønsket, bruk et enkelt format og angi bare mappen.</p>
+      <h3>Kan jeg bruke Dataview?</h3>
+      <p>Malen er vanlig Markdown, så du kan legge til en kodeblokk for et hvilket som helst tillegg for hånd etter at du har limt den inn. Generatoren skriver ikke tilleggskode for deg.</p>
+      <h3>Sender generatoren valgene mine noe sted?</h3>
+      <p>Nei. Malen bygges av et skript på denne siden. Den lagrer de siste valgene dine i nettleserens lokale lagring, så de er der neste gang, og Tilbakestill sletter dem.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Fyll notatet hele dagen.</h2>
+        <p>Fang en tanke med stemme eller tekst, så legger Vox.md den til i dagens Markdown-notat.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_nb_de230f3c515d">Legg til i dagens notat fra telefonen din</a></p>
+      </section>
+      <nav class="toc" aria-label="Relaterte veiledninger" id="related"><div class="toc-title">Fortsett oppsettet</div><ul>
+        <li><a href="/nb/blog/append-to-obsidian-daily-note-iphone/">Legg til sist i et Obsidian-dagsnotat</a></li>
+        <li><a href="/nb/blog/obsidian-capture-templates/">Oppskrifter for stier og maler</a></li>
+        <li><a href="/nb/blog/obsidian-meeting-notes-template/">Generator for mal til møtenotater i Obsidian</a></li>
+        <li><a href="/nb/blog/private-voice-journal-iphone/">Før en privat talejournal på iPhone</a></li>
+        <li><a href="/nb/blog/voice-notes-to-obsidian-iphone/">Lagre talenotater fra iPhone i Obsidian</a></li>
+        <li><a href="/nb/docs/#presets">Routes-referanse</a></li>
+      </ul></nav>
+<script>
+/* Daily note template generator. Runs locally: no network requests. */
+(function () {
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var TOKEN = /\[[^\]]*\]|Do|DDDD|DDD|Mo|Qo|wo|YYYY|YY|MMMM|MMM|MM|M|DD|D|dddd|ddd|ww|Q|[A-Za-z]+/g;
+
+  function pad(n, len) { var s = String(n); while (s.length < len) s = '0' + s; return s; }
+  function parseDate(value) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3], 12);
+    return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3] ? d : null;
+  }
+  function isoDate(d) { return pad(d.getFullYear(), 4) + '-' + pad(d.getMonth() + 1, 2) + '-' + pad(d.getDate(), 2); }
+  /* English (US) week rules: weeks start on Sunday and week 1 contains January 1. */
+  function weekOfYear(d) {
+    var saturday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (6 - d.getDay()), 12);
+    var days = Math.round((Date.UTC(saturday.getFullYear(), saturday.getMonth(), saturday.getDate()) - Date.UTC(saturday.getFullYear(), 0, 1)) / 86400000);
+    return Math.floor(days / 7) + 1;
+  }
+  function formatMoment(format, d) {
+    var unsupported = [];
+    var text = format.replace(TOKEN, function (token) {
+      switch (token) {
+        case 'YYYY': return pad(d.getFullYear(), 4);
+        case 'YY': return pad(d.getFullYear() % 100, 2);
+        case 'MMMM': return MONTHS[d.getMonth()];
+        case 'MMM': return MONTHS[d.getMonth()].slice(0, 3);
+        case 'MM': return pad(d.getMonth() + 1, 2);
+        case 'M': return String(d.getMonth() + 1);
+        case 'DD': return pad(d.getDate(), 2);
+        case 'D': return String(d.getDate());
+        case 'dddd': return DAYS[d.getDay()];
+        case 'ddd': return DAYS[d.getDay()].slice(0, 3);
+        case 'ww': return pad(weekOfYear(d), 2);
+        case 'Q': return String(Math.floor(d.getMonth() / 3) + 1);
+      }
+      if (token.charAt(0) === '[' && token.charAt(token.length - 1) === ']') return token.slice(1, -1);
+      if (unsupported.indexOf(token) === -1) unsupported.push(token);
+      return token;
+    });
+    return { text: text, unsupported: unsupported };
+  }
+  function cleanFolder(value) { return value.trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, ''); }
+  function fileTitleFormat(format) { var parts = format.split('/'); return parts[parts.length - 1]; }
+  function previewPath(folder, format, d) {
+    var name = formatMoment(format, d).text;
+    var dir = cleanFolder(folder);
+    return (dir ? dir + '/' : '') + name + '.md';
+  }
+  function cleanTag(value) {
+    var tag = value.trim().replace(/^#+/, '').replace(/\s+/g, '-').replace(/[^\w\/-]/g, '');
+    return tag || 'daily';
+  }
+  function quote(value) { return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"'); }
+
+  var HEADINGS = {
+    focus: ['## Top 3', '- [ ] \n- [ ] \n- [ ] '],
+    tasks: ['## Tasks', '- [ ] '],
+    journal: ['## Journal', ''],
+    inbox: ['## Inbox', '- '],
+    meetings: ['## Meetings', '- '],
+    gratitude: ['## Gratitude', '- '],
+    log: ['## Log', '- '],
+    review: ['## End-of-day review', '- Went well: \n- To change: \n- Tomorrow: ']
+  };
+
+  function build(state) {
+    var system = state.system;
+    var fromTitle = system === 'templater' && state.titledate;
+    var titleFormat = quote(fileTitleFormat(state.format || 'YYYY-MM-DD'));
+    function dateExpr(fmt) {
+      if (system === 'core') return '{{date:' + fmt + '}}';
+      if (system === 'plain') return '';
+      return fromTitle
+        ? '<% tp.date.now("' + fmt + '", 0, tp.file.title, "' + titleFormat + '") %>'
+        : '<% tp.date.now("' + fmt + '") %>';
+    }
+    var lines = [];
+    if (state.props.length) {
+      lines.push('---');
+      ['date', 'weekday', 'tags', 'mood', 'energy'].forEach(function (p) {
+        if (state.props.indexOf(p) === -1) return;
+        if (p === 'date') lines.push('date: ' + dateExpr('YYYY-MM-DD'));
+        if (p === 'weekday') lines.push('weekday: ' + dateExpr('dddd'));
+        if (p === 'tags') { lines.push('tags:'); lines.push('  - ' + cleanTag(state.tag)); }
+        if (p === 'mood') lines.push('mood: ');
+        if (p === 'energy') lines.push('energy: ');
+      });
+      lines.push('---');
+    }
+    lines.push(system === 'core' ? '# {{title}}' : system === 'templater' ? '# <% tp.file.title %>' : '# Daily note');
+    if (system === 'templater' && state.nav) {
+      var link = function (n) {
+        return '[[<% tp.date.now("' + titleFormat + '", ' + n + ', tp.file.title, "' + titleFormat + '") %>]]';
+      };
+      lines.push('');
+      lines.push('Previous: ' + link(-1) + ' | Next: ' + link(1));
+    }
+    state.order.forEach(function (id) {
+      if (state.sections.indexOf(id) === -1) return;
+      lines.push('');
+      lines.push(HEADINGS[id][0]);
+      lines.push(HEADINGS[id][1]);
+    });
+    while (lines.length && lines[lines.length - 1] === '') lines.pop();
+    return lines.join('\n') + '\n';
+  }
+
+  if (typeof window !== 'undefined') {
+    window.voxDailyTemplate = { formatMoment: formatMoment, previewPath: previewPath, build: build, weekOfYear: weekOfYear, parseDate: parseDate, fileTitleFormat: fileTitleFormat };
+  }
+
+  var form = document.getElementById('mt-tool');
+  if (!form) return;
+  var STORAGE_KEY = 'vox-daily-template-v1';
+  var list = document.getElementById('mt-sections');
+  var code = document.getElementById('mt-output-code');
+  var status = document.getElementById('mt-status');
+  var tagInput = document.getElementById('mt-tag');
+  var formatInput = document.getElementById('mt-format');
+  var folderInput = document.getElementById('mt-folder');
+  var previewInput = document.getElementById('mt-preview-date');
+  var navBox = form.elements.nav;
+  var titleBox = form.elements.titledate;
+  var defaultOrder = Array.prototype.map.call(list.children, function (li) { return li.getAttribute('data-section'); });
+  previewInput.value = isoDate(new Date());
+  var defaults = snapshot();
+
+  function message(name, fill) {
+    var el = document.querySelector('#mt-messages [data-message="' + name + '"]');
+    var text = el ? el.textContent : '';
+    if (fill) Object.keys(fill).forEach(function (key) { text = text.split('{' + key + '}').join(fill[key]); });
+    return text;
+  }
+  function sectionName(li) { return li.querySelector('label span').textContent; }
+  function checked(name) {
+    return Array.prototype.filter.call(form.elements[name], function (i) { return i.checked; }).map(function (i) { return i.value; });
+  }
+  function radio(name) { return checked(name)[0]; }
+
+  function snapshot() {
+    return {
+      system: radio('system'), props: checked('prop'), tag: tagInput.value,
+      sections: checked('section'), nav: navBox.checked, titledate: titleBox.checked,
+      format: formatInput.value, folder: folderInput.value,
+      order: Array.prototype.map.call(list.children, function (li) { return li.getAttribute('data-section'); })
+    };
+  }
+  function apply(state) {
+    Array.prototype.forEach.call(form.elements.system, function (i) { i.checked = i.value === state.system; });
+    Array.prototype.forEach.call(form.elements.prop, function (i) { i.checked = state.props.indexOf(i.value) !== -1; });
+    Array.prototype.forEach.call(form.elements.section, function (i) { i.checked = state.sections.indexOf(i.value) !== -1; });
+    navBox.checked = state.nav;
+    titleBox.checked = state.titledate;
+    tagInput.value = state.tag;
+    formatInput.value = state.format;
+    folderInput.value = state.folder;
+    state.order.forEach(function (id) {
+      var li = list.querySelector('[data-section="' + id + '"]');
+      if (li) list.appendChild(li);
+    });
+  }
+  function valid(state) {
+    return state && (state.system === 'core' || state.system === 'templater' || state.system === 'plain') &&
+      Array.isArray(state.props) && Array.isArray(state.sections) && typeof state.tag === 'string' &&
+      typeof state.format === 'string' && typeof state.folder === 'string' &&
+      typeof state.nav === 'boolean' && typeof state.titledate === 'boolean' &&
+      Array.isArray(state.order) && state.order.length === defaultOrder.length &&
+      defaultOrder.every(function (id) { return state.order.indexOf(id) !== -1; });
+  }
+  function save(state) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+  }
+
+  function update(store) {
+    var state = snapshot();
+    var format = state.format.trim() || 'YYYY-MM-DD';
+    state.format = format;
+    var templater = state.system === 'templater';
+    navBox.disabled = !templater;
+    titleBox.disabled = !templater;
+    code.textContent = build(state);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-system-note]'), function (p) {
+      p.hidden = p.getAttribute('data-system-note') !== state.system;
+    });
+
+    var day = parseDate(previewInput.value) || new Date();
+    var result = formatMoment(format, day);
+    document.getElementById('mt-path').textContent = previewPath(state.folder, format, day);
+    document.getElementById('mt-out-format').textContent = format;
+    var folder = cleanFolder(state.folder);
+    var folderCell = document.getElementById('mt-out-folder');
+    folderCell.textContent = '';
+    if (folder) {
+      var folderCode = document.createElement('code');
+      folderCode.textContent = folder;
+      folderCell.appendChild(folderCode);
+    } else {
+      folderCell.textContent = message('folder-none');
+    }
+    var plainFormat = format === 'YYYY-MM-DD';
+    var voxCell = document.getElementById('mt-out-vox');
+    voxCell.textContent = '';
+    if (plainFormat) {
+      var voxCode = document.createElement('code');
+      voxCode.textContent = (folder ? folder + '/' : '') + '{period}.md';
+      voxCell.appendChild(voxCode);
+    } else {
+      voxCell.textContent = message('vox-differs');
+    }
+    document.getElementById('mt-vox-hint').hidden = plainFormat;
+
+    var warnings = [];
+    if (result.unsupported.length) warnings.push(message('not-previewed', { tokens: result.unsupported.join(', ') }));
+    var bad = format.replace(/\[[^\]]*\]/g, '').match(/[\\:*?"<>|]/g);
+    if (bad) warnings.push(message('bad-chars', { chars: bad.filter(function (c, i) { return bad.indexOf(c) === i; }).join(' ') }));
+    if (format.indexOf('/') !== -1) warnings.push(message('subfolders'));
+    var warning = document.getElementById('mt-warning');
+    warning.textContent = warnings.join(' ');
+    warning.hidden = !warnings.length;
+
+    Array.prototype.forEach.call(list.children, function (li, index) {
+      var name = sectionName(li);
+      var up = li.querySelector('.mt-up');
+      var down = li.querySelector('.mt-down');
+      up.setAttribute('aria-label', message('up', { section: name }));
+      down.setAttribute('aria-label', message('down', { section: name }));
+      up.disabled = index === 0;
+      down.disabled = index === list.children.length - 1;
+    });
+    if (store) save(snapshot());
+  }
+  function say(text) {
+    status.textContent = '';
+    window.setTimeout(function () { status.textContent = text; }, 30);
+  }
+
+  Array.prototype.forEach.call(list.children, function (li) {
+    var controls = document.createElement('span');
+    controls.className = 'mt-move';
+    [['mt-up', 'up-text', -1], ['mt-down', 'down-text', 1]].forEach(function (spec) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'mt-move-button ' + spec[0];
+      button.textContent = message(spec[1]);
+      button.addEventListener('click', function () {
+        var sibling = spec[2] < 0 ? li.previousElementSibling : li.nextElementSibling;
+        if (!sibling) return;
+        list.insertBefore(li, spec[2] < 0 ? sibling : sibling.nextElementSibling);
+        update(true);
+        var target = button.disabled ? li.querySelector(spec[2] < 0 ? '.mt-down' : '.mt-up') : button;
+        target.focus();
+        say(message(spec[2] < 0 ? 'moved-up' : 'moved-down', { section: sectionName(li) }));
+      });
+      controls.appendChild(button);
+    });
+    li.appendChild(controls);
+  });
+
+  try {
+    var stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (valid(stored)) apply(stored);
+  } catch (e) { /* ignore unreadable saved choices */ }
+
+  form.addEventListener('change', function () { update(true); });
+  form.addEventListener('input', function () { update(true); });
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+
+  document.getElementById('mt-copy').addEventListener('click', function () {
+    var text = code.textContent;
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      say(message(ok ? 'copied' : 'copy-failed'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+  document.getElementById('mt-download').addEventListener('click', function () {
+    var blob = new Blob([code.textContent], { type: 'text/markdown;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'daily-template.md';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say(message('downloaded'));
+  });
+  document.getElementById('mt-reset').addEventListener('click', function () {
+    apply(defaults);
+    previewInput.value = isoDate(new Date());
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* storage unavailable */ }
+    update(false);
+    say(message('reset'));
+  });
+
+  document.getElementById('mt-nojs').hidden = true;
+  document.getElementById('mt-actions').hidden = false;
+  form.classList.add('is-ready');
+  update(false);
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/nb/">Hjem</a></li>
+        <li><a href="/nb/docs/">Dokumentasjon</a></li>
+        <li><a href="/nb/blog/">Guider</a></li>
+        <li><a href="/nb/compare/">Sammenlign</a></li>
+        <li><a href="/nb/privacy">Personvern</a></li>
+        <li><a href="/nb/terms">Vilkår</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Støtte</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_nb_de230f3c515d">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Hurtigfangst for lokale notater · Ingen opplasting av innhold.</div>
+    </div>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/obsidian-daily-note-template/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-daily-note-template/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-daily-note-template/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-daily-note-template/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-daily-note-template/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-daily-note-template/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-daily-note-template/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/obsidian-daily-note-template/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-daily-note-template/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-daily-note-template/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-daily-note-template/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-daily-note-template/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-daily-note-template/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/obsidian-daily-note-template/" lang="nb" hreflang="nb" aria-current="page">Norsk bokmål</a></li><li><a href="/nl/blog/obsidian-daily-note-template/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-daily-note-template/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-daily-note-template/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-daily-note-template/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/obsidian-daily-note-template/" lang="sv" hreflang="sv">Svenska</a></li><li><a href="/ta/blog/obsidian-daily-note-template/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-daily-note-template/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-daily-note-template/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-daily-note-template/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-daily-note-template/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-daily-note-template/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-daily-note-template/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-daily-note-template/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

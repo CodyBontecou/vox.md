@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="sv" dir="ltr" data-search-section="Avsnitt" data-search-guide="Guide" data-search-empty="Inga träffar för ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vox.md-bloggen: Snabbfångst, Obsidian och lokala anteckningar</title>
+  <meta name="description" content="Guider och produktnyheter om snabbfångst, arbetsflöden i Obsidian, lokal Markdown och privat transkribering av röst på enheten.">
+  <link rel="canonical" href="https://vox.isolated.tech/sv/blog/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation om språkmodeller">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Vox.md-bloggen: Quick Capture och lokal Markdown">
+  <meta property="og:description" content="Praktiska tips om att få in text, länkar, media och röst i Obsidian eller lokala Markdown-filer.">
+  <meta property="og:url" content="https://vox.isolated.tech/sv/blog/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Vox.md-bloggen: Snabbfångst och lokala anteckningar">
+  <meta name="twitter:description" content="Obsidian-arbetsflöden, Markdown-fångst, produktuppdateringar och privata röstverktyg.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  "name": "Vox.md-bloggen",
+  "description": "Guider och produktnoteringar om snabb fångst, Obsidian-arbetsflöden, lokal Markdown och privata röstverktyg.",
+  "url": "https://vox.isolated.tech/sv/blog/",
+  "publisher": {
+    "@type": "Person",
+    "name": "Cody Bontecou"
+  },
+  "blogPost": [
+    {
+      "@type": "BlogPosting",
+      "headline": "Obsidian Dataview-frågebyggare: TABLE, LIST, TASK och CALENDAR",
+      "url": "https://vox.isolated.tech/sv/blog/obsidian-dataview-query-builder/",
+      "datePublished": "2026-12-01"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Obsidian Tasks frågebyggare: filter, datum, sortering och gruppering",
+      "url": "https://vox.isolated.tech/sv/blog/obsidian-tasks-query-builder/",
+      "datePublished": "2026-11-29"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Obsidian Templater-fusklapp: installation, syntax och kopieringsklara exempel",
+      "url": "https://vox.isolated.tech/sv/blog/obsidian-templater/",
+      "datePublished": "2026-11-28"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Obsidian Bases-generator: filter, vyer och formler",
+      "url": "https://vox.isolated.tech/sv/blog/obsidian-bases-generator/",
+      "datePublished": "2026-11-28"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Hjärntömningsapp för iPhone: prata av dig, få en Markdown-uppgiftslista",
+      "url": "https://vox.isolated.tech/sv/blog/brain-dump-app-iphone/",
+      "datePublished": "2026-11-27"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Obsidian URI-byggare och -kontroll: open-, new-, append- och dagliga länkar",
+      "url": "https://vox.isolated.tech/sv/blog/obsidian-uri-builder/",
+      "datePublished": "2026-12-03"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Generator för Obsidian-callouts: alla typer, alias och vikningsalternativ",
+      "url": "https://vox.isolated.tech/sv/blog/obsidian-callout-generator/",
+      "datePublished": "2026-11-27"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Hur du spelar in ett telefonsamtal på iPhone och transkriberar det privat",
+      "url": "https://vox.isolated.tech/sv/blog/record-phone-call-iphone/",
+      "datePublished": "2026-11-27"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Så spelar du in och transkriberar föreläsningar på iPhone, iPad eller Mac",
+      "url": "https://vox.isolated.tech/sv/blog/record-and-transcribe-lectures/",
+      "datePublished": "2026-11-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Så spelar du in ljud på en Mac: din röst eller en apps ljud",
+      "url": "https://vox.isolated.tech/sv/blog/record-audio-on-mac/",
+      "datePublished": "2026-11-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "M4A till text: transkribera en ljudfil på iPhone eller Mac, utan att ladda upp den",
+      "url": "https://vox.isolated.tech/sv/blog/m4a-to-text/",
+      "datePublished": "2026-12-19"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Transkribera en video till text på iPhone eller Mac, utan att ladda upp den",
+      "url": "https://vox.isolated.tech/sv/blog/transcribe-video-to-text/",
+      "datePublished": "2026-11-25"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Talidskalkylator: ord till minuter, och ditt verkliga tempo",
+      "url": "https://vox.isolated.tech/sv/blog/speech-time-calculator/",
+      "datePublished": "2026-11-25"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Så transkriberar du en intervju privat, med talaretiketter",
+      "url": "https://vox.isolated.tech/sv/blog/transcribe-interview/",
+      "datePublished": "2026-11-24"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Markdown-tabellverktyg för Obsidian: klistra in från Excel, Sheets eller CSV",
+      "url": "https://vox.isolated.tech/sv/blog/markdown-table-maker/",
+      "datePublished": "2026-11-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Markdown-checklistverktyg: gör vilken lista som helst till uppgifter, med förfallodatum",
+      "url": "https://vox.isolated.tech/sv/blog/markdown-checklist-maker/",
+      "datePublished": "2026-11-24"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Så använder du tal till text på Android, med ett privat lokalt alternativ",
+      "url": "https://vox.isolated.tech/sv/blog/speech-to-text-android/",
+      "datePublished": "2026-12-11"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Så använder du tal till text på iPad, med ett privat lokalt alternativ",
+      "url": "https://vox.isolated.tech/sv/blog/speech-to-text-ipad/",
+      "datePublished": "2026-11-24"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Konverterare från SRT och VTT till text eller Markdown",
+      "url": "https://vox.isolated.tech/sv/blog/srt-vtt-to-text-markdown/",
+      "datePublished": "2026-11-23"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Så använder du tal till text på iPhone, med ett privat lokalt alternativ",
+      "url": "https://vox.isolated.tech/sv/blog/speech-to-text-iphone/",
+      "datePublished": "2026-11-23"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Generator och kontroll för Obsidian-anteckningsegenskaper (YAML-frontmatter)",
+      "url": "https://vox.isolated.tech/sv/blog/obsidian-properties-generator/",
+      "datePublished": "2026-11-22"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Fusklapp för Obsidian Markdown: all syntax med kopieringsknappar",
+      "url": "https://vox.isolated.tech/sv/blog/obsidian-markdown-cheat-sheet/",
+      "datePublished": "2026-12-04"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Synkronisera Obsidian på iPhone: iCloud, Obsidian Sync eller Git (och var ditt valv finns)",
+      "url": "https://vox.isolated.tech/sv/blog/obsidian-sync-iphone/",
+      "datePublished": "2026-12-04"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Transkribera ljud i Obsidian, privat: inspelare, plugins eller på enheten",
+      "url": "https://vox.isolated.tech/sv/blog/obsidian-transcribe-audio/",
+      "datePublished": "2026-12-01"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Transkribera en ljudfil på Mac, lokalt, till Markdown",
+      "url": "https://vox.isolated.tech/sv/blog/transcribe-audio-file-mac/",
+      "datePublished": "2026-11-22"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Så dikterar du på en Mac, och ett privat lokalt alternativ",
+      "url": "https://vox.isolated.tech/sv/blog/dictation-on-mac/",
+      "datePublished": "2026-11-22"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Generator för Obsidian-mallar för dagliga anteckningar",
+      "url": "https://vox.isolated.tech/sv/blog/obsidian-daily-note-template/",
+      "datePublished": "2026-11-22"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Handskrivna anteckningar till Obsidian från iPhone (som Markdown-text)",
+      "url": "https://vox.isolated.tech/sv/blog/handwritten-notes-to-obsidian-iphone/",
+      "datePublished": "2026-11-20"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Skriv en privat röstjournal på iPhone (sparad som Markdown)",
+      "url": "https://vox.isolated.tech/sv/blog/private-voice-journal-iphone/",
+      "datePublished": "2026-11-20"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Granola-alternativ som transkriberar möten på din Mac: Vox.md jämfört",
+      "url": "https://vox.isolated.tech/sv/compare/granola-alternative/",
+      "datePublished": "2026-12-06"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "AudioPen-alternativ jämförda: röstanteckningsappar på enheten och i molnet (2026)",
+      "url": "https://vox.isolated.tech/sv/compare/audiopen-alternative/",
+      "datePublished": "2026-12-03"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Alternativ till Just Press Record som sparar till Markdown och Obsidian: Vox.md jämfört",
+      "url": "https://vox.isolated.tech/sv/compare/just-press-record-alternative/",
+      "datePublished": "2026-12-02"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Otter.ai-alternativ som transkriberar på din enhet: Vox.md jämförs",
+      "url": "https://vox.isolated.tech/sv/compare/otter-ai-alternative/",
+      "datePublished": "2026-12-01"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Superwhisper-alternativ jämförda: lokala och molnbaserade dikteringsappar (2026)",
+      "url": "https://vox.isolated.tech/sv/compare/superwhisper-alternative/",
+      "datePublished": "2026-11-30"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Röstanteckningar i Obsidian: appar och insticksmoduler jämförda (2026)",
+      "url": "https://vox.isolated.tech/sv/compare/obsidian-voice-notes-apps/",
+      "datePublished": "2026-12-06"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Appar för snabbfångst till Obsidian på iPhone, jämförda (2026)",
+      "url": "https://vox.isolated.tech/sv/compare/obsidian-quick-capture-apps/",
+      "datePublished": "2026-12-09"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Transkriberingsappar för iPhone som fungerar offline, jämförda (2026)",
+      "url": "https://vox.isolated.tech/sv/compare/offline-transcription-apps-iphone/",
+      "datePublished": "2026-12-10"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Alternativ till Whisper Notes jämförda: offlineappar för transkribering på iPhone, Mac och Android (2026)",
+      "url": "https://vox.isolated.tech/sv/compare/whisper-notes-alternative/",
+      "datePublished": "2026-12-19"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Appar som gör röstanteckningar till Markdown, jämförda (2026)",
+      "url": "https://vox.isolated.tech/sv/compare/voice-notes-to-markdown-apps/",
+      "datePublished": "2026-12-10"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "MacWhisper-alternativ för iPhone och Obsidian: Vox.md jämförs",
+      "url": "https://vox.isolated.tech/sv/compare/macwhisper-alternative/",
+      "datePublished": "2026-11-29"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Wispr Flow-alternativ jämförda: lokala och molnbaserade dikteringsappar (2026)",
+      "url": "https://vox.isolated.tech/sv/compare/wispr-flow-alternative/",
+      "datePublished": "2026-11-28",
+      "dateModified": "2026-12-07"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Whisper eller Parakeet på iPhone och Mac: vilken lokal modell?",
+      "url": "https://vox.isolated.tech/sv/compare/whisper-vs-parakeet/",
+      "datePublished": "2026-11-20"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Generator för mötesanteckningsmall i Obsidian",
+      "url": "https://vox.isolated.tech/sv/blog/obsidian-meeting-notes-template/",
+      "datePublished": "2026-11-19"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Transkribera Mac-möten utan att ladda upp ljudet",
+      "url": "https://vox.isolated.tech/sv/blog/transcribe-meetings-mac-obsidian/",
+      "datePublished": "2026-11-18"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Så transkriberar du röstmemon på iPhone till text",
+      "url": "https://vox.isolated.tech/sv/blog/transcribe-voice-memos-iphone/",
+      "datePublished": "2026-10-30"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Snabbfångst i Obsidian på iPhone: välj en metod",
+      "url": "https://vox.isolated.tech/sv/blog/obsidian-quick-capture-iphone/",
+      "datePublished": "2026-10-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Så sparar du röstanteckningar från iPhone i Obsidian",
+      "url": "https://vox.isolated.tech/sv/blog/voice-notes-to-obsidian-iphone/",
+      "datePublished": "2026-10-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Skicka röstanteckningar från Apple Watch till Obsidian",
+      "url": "https://vox.isolated.tech/sv/blog/apple-watch-obsidian-voice-notes/",
+      "datePublished": "2026-10-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Lägg till text och röst i en daglig Obsidian-anteckning på iPhone",
+      "url": "https://vox.isolated.tech/sv/blog/append-to-obsidian-daily-note-iphone/",
+      "datePublished": "2026-10-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Bästa appar för tal till text på iPhone: tangentbord jämförda (2026)",
+      "url": "https://vox.isolated.tech/sv/blog/best-voice-to-text-keyboard-iphone/",
+      "datePublished": "2026-06-13"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Transkribera ljud till Markdown offline på iPhone",
+      "url": "https://vox.isolated.tech/sv/blog/offline-transcription-iphone-markdown/",
+      "datePublished": "2026-10-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Spara länkar, foton och skanningar i Obsidian från iPhone",
+      "url": "https://vox.isolated.tech/sv/blog/save-links-photos-obsidian-iphone/",
+      "datePublished": "2026-10-26"
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Fångstmallar för Obsidian för inkorg, dagbok och uppgiftslista",
+      "url": "https://vox.isolated.tech/sv/blog/obsidian-capture-templates/",
+      "datePublished": "2026-10-26"
+    }
+  ],
+  "inLanguage": "sv"
+}
+</script>
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/geist.css">
+  <link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json" title="Vox.md Public Information API">
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/">
+<link rel="alternate" hreflang="nb" href="https://vox.isolated.tech/nb/blog/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/">
+<link rel="alternate" hreflang="sv" href="https://vox.isolated.tech/sv/blog/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/">
+</head>
+<body>
+
+<nav aria-label="Huvudnavigering">
+  <div class="nav-inner">
+    <a href="/sv/" class="logo" aria-label="Vox.md startsida">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/sv/#how">Så fungerar det</a></li>
+      <li><a href="/sv/docs/">Dokumentation</a></li>
+      <li><a href="/sv/blog/" aria-current="page">Blogg</a></li>
+      <li><a href="/sv/privacy">Integritet</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_sv_68a120ac7e20">Ladda ned Vox.md</a>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/blog/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/blog/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+<main>
+  <section class="blog-hero" aria-labelledby="blog-title">
+    <div class="wrap">
+      <p class="hero-label">Vox.md-anteckningar · Obsidian-arbetsflöden · Produktuppdateringar</p>
+      <h1 class="hero-title" id="blog-title">Anteckningar om snabbare fångst</h1>
+      <p class="hero-subtitle">Produktanteckningar och praktiska guider för att få in idéer i lokal Markdown med mindre sortering, tryckande och appbyten.</p>
+      <p class="mono-note"><strong>Välj ditt fångstflöde.</strong> Välj mellan inbyggd Obsidian, Genvägar och Vox.md och följ sedan en installationsguide för iPhone-röst, Watch-inspelningar eller dagsanteckningsrouting.</p>
+    </div>
+  </section>
+
+  <section class="blog-section" aria-labelledby="latest-posts">
+    <div class="wrap" style="display: flex; flex-direction: column; gap: 56px; padding-top: 16px; padding-bottom: 96px">
+      <div class="section-head">
+        <p class="section-label">01 / Guider</p>
+        <h2 class="section-title" id="latest-posts">Arbetsflöden för fångst börjar här</h2>
+        <p class="section-kicker">Guider för att använda Vox.md med Obsidian, lokala Markdown-mappar, systemverktyg för capture och privat röst på enheten.</p>
+      </div>
+
+      <div class="post-grid">
+        <article class="post-card">
+          <p class="post-meta">Gratis verktyg · <time datetime="2026-12-03">3 dec 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/obsidian-uri-builder/">Obsidian URI-byggare och -kontroll: open-, new-, append- och dagliga länkar</a></h3>
+          <p class="post-desc">Bygg obsidian://-länkar för open, new, append och den dagliga anteckningen med alla värden kodade, och kontrollera inklistrade länkar efter fel. Ingenting laddas upp.</p>
+          <span class="post-more" aria-hidden="true">Bygg din länk →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Gratis verktyg · <time datetime="2026-12-01">1 dec 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/obsidian-dataview-query-builder/">Obsidian Dataview-frågebyggare: TABLE, LIST, TASK och CALENDAR</a></h3>
+          <p class="post-desc">Bygg en Dataview-fråga från ett formulär: frågetyp, FROM, WHERE, SORT, GROUP BY och LIMIT. Kontrollera ordningen och kopiera sedan kodblocket. Inget laddas upp.</p>
+          <span class="post-more" aria-hidden="true">Bygg din fråga →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Gratis verktyg · <time datetime="2026-11-29">29 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/obsidian-tasks-query-builder/">Obsidian Tasks frågebyggare: filter, datum, sortering och gruppering</a></h3>
+          <p class="post-desc">Bygg en fråga för Tasks-pluginet med kontroller: status, datum, plats, prioritet, sortering och gruppering. Kontrollera den efter fel och kopiera sedan kodblocket. Inget laddas upp.</p>
+          <span class="post-more" aria-hidden="true">Bygg din fråga →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Guide · <time datetime="2026-11-28">28 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/obsidian-templater/">Obsidian Templater-fusklapp: installation, syntax och kopieringsklara exempel</a></h3>
+          <p class="post-desc">Ställ in Templater-pluginet, läs dess taggar och kopiera åtta mallar med deras utdata: dagliga, möte, veckovisa, prompter, markör och inkluderingar.</p>
+          <span class="post-more" aria-hidden="true">Använd Templater →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Gratis verktyg · <time datetime="2026-11-28">28 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/obsidian-bases-generator/">Obsidian Bases-generator: filter, vyer och formler</a></h3>
+          <p class="post-desc">Bygg giltig YAML för Obsidian Bases med filter, formler, vyer och sammanfattningar, och kopiera sedan en .base-fil eller ett base-kodblock. Inget laddas upp.</p>
+          <span class="post-more" aria-hidden="true">Bygg din bas →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Guide · <time datetime="2026-11-27">27 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/brain-dump-app-iphone/">Hjärntömningsapp för iPhone: prata av dig, få en Markdown-uppgiftslista</a></h3>
+          <p class="post-desc">En brain dump-metod på 10 minuter som fungerar med vilken app som helst, sedan en Vox.md Route som gör din röst till Markdown-kryssrutor i Obsidian eller en mapp i Filer.</p>
+          <span class="post-more" aria-hidden="true">Brain dump med rösten →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Gratis verktyg · <time datetime="2026-11-27">27 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/obsidian-callout-generator/">Generator för Obsidian-callouts: alla typer, alias och vikningsalternativ</a></h3>
+          <p class="post-desc">Välj typ, rubrik, brödtext, vikning och kapsling och kopiera en giltig &gt; [!type]-callout. Listar alla inbyggda typer och alias. Inget laddas upp.</p>
+          <span class="post-more" aria-hidden="true">Skapa din callout →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">iPhone · <time datetime="2026-11-27">27 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/record-phone-call-iphone/">Hur du spelar in ett telefonsamtal på iPhone och transkriberar det privat</a></h3>
+          <p class="post-desc">Apples inbyggda samtalsinspelning, steg för steg, och sedan hur du sparar ljudet från Anteckningar och transkriberar det på din iPhone med Vox.md som en Markdown-anteckning.</p>
+          <span class="post-more" aria-hidden="true">Spela in ett telefonsamtal →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Studenter · <time datetime="2026-11-26">26 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/record-and-transcribe-lectures/">Så spelar du in och transkriberar föreläsningar på iPhone, iPad eller Mac</a></h3>
+          <p class="post-desc">Kontrollera att du får spela in, få användbart ljud från en föreläsningssal och förvandla transkriptionen till en Markdown-studieanteckning. Vox.md transkriberar på din enhet.</p>
+          <span class="post-more" aria-hidden="true">Spela in och transkribera föreläsningar →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Gratis verktyg · <time datetime="2026-11-26">26 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/markdown-table-maker/">Markdown-tabellverktyg för Obsidian: klistra in från Excel, Sheets eller CSV</a></h3>
+          <p class="post-desc">Klistra in kalkylbladsceller, CSV eller TSV och kopiera en giltig Markdown-tabell, med wikilänkars alias och bildstorleksstreck skyddade för Obsidian och radbrytningar i celler hanterade. Inget laddas upp.</p>
+          <span class="post-more" aria-hidden="true">Skapa din tabell →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Mac · <time datetime="2026-11-26">26 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/record-audio-on-mac/">Så spelar du in ljud på en Mac: din röst eller en apps ljud</a></h3>
+          <p class="post-desc">Spela in med QuickTime Player, Röstmemon eller Shift-Command-5, fånga sedan en apps ljud plus din mikrofon lokalt och behåll ljudet bredvid en Markdown-anteckning.</p>
+          <span class="post-more" aria-hidden="true">Spela in ljud på en Mac →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Ljud · <time datetime="2026-12-19">19 dec 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/m4a-to-text/">M4A till text: transkribera en ljudfil på iPhone eller Mac, utan att ladda upp den</a></h3>
+          <p class="post-desc">Importera en M4A eller MP3 till Vox.md, transkribera den på din enhet och få en Markdown-anteckning som du äger. Börjar med Apples gratisalternativ och vad de inte dokumenterar.</p>
+          <span class="post-more" aria-hidden="true">M4A till text →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Video · <time datetime="2026-11-25">25 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/transcribe-video-to-text/">Transkribera en video till text på iPhone eller Mac, utan att ladda upp den</a></h3>
+          <p class="post-desc">Importera en MP4 eller MOV till Vox.md, transkribera den på din enhet och få en Markdown-anteckning som du äger. Inkluderar vad du gör med videor i Bilder.</p>
+          <span class="post-more" aria-hidden="true">Transkribera en video →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Gratis verktyg · <time datetime="2026-11-25">25 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/speech-time-calculator/">Talidskalkylator: ord till minuter, och ditt verkliga tempo</a></h3>
+          <p class="post-desc">Gör om ett manus till minuter, minuter till ord, eller mät ditt eget tempo utifrån en transkription av en övning. Markdown-medveten ordräkning; inget laddas upp.</p>
+          <span class="post-more" aria-hidden="true">Beräkna din talartid →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Intervjuer · <time datetime="2026-11-24">24 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/transcribe-interview/">Så transkriberar du en intervju privat, med talaretiketter</a></h3>
+          <p class="post-desc">En metod för samtycke, inspelning, ordagrann eller ren text och granskning, sedan en Route på enheten med valfria anonyma talaretiketter och en Markdown-anteckning som du äger.</p>
+          <span class="post-more" aria-hidden="true">Transkribera en intervju →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Diktering på Android · <time datetime="2026-12-11">11 dec 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/speech-to-text-android/">Så använder du tal till text på Android, med ett privat lokalt alternativ</a></h3>
+          <p class="post-desc">Slå på röstinmatning i Gboard eller Samsung Keyboard, åtgärda den när den misslyckas och jämför den sedan med Vox.md-tangentbordet och Routes som transkriberar på telefonen.</p>
+          <span class="post-more" aria-hidden="true">Ställ in diktering på Android →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Gratis verktyg · <time datetime="2026-11-24">24 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/markdown-checklist-maker/">Markdown-checklistverktyg: gör vilken lista som helst till uppgifter, med förfallodatum</a></h3>
+          <p class="post-desc">Klistra in en lista och kopiera giltiga - [ ] uppgifter för Obsidian eller GitHub, med kapslingen bevarad och valfria förfallodatum för Tasks, Dataview eller Reminder. Inget laddas upp.</p>
+          <span class="post-more" aria-hidden="true">Gör din checklista →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Diktering på iPad · <time datetime="2026-11-24">24 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/speech-to-text-ipad/">Så använder du tal till text på iPad, med ett privat lokalt alternativ</a></h3>
+          <p class="post-desc">Slå på diktering, diktera med ett Magic Keyboard, åtgärda problem när det inte fungerar och jämför sedan med Vox.md-tangentbordet och Routes som använder lokala modeller.</p>
+          <span class="post-more" aria-hidden="true">Ställ in diktering på iPad →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Gratis verktyg · <time datetime="2026-11-23">23 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/srt-vtt-to-text-markdown/">Konverterare från SRT och VTT till text eller Markdown</a></h3>
+          <p class="post-desc">Gör om en textningsfil från Zoom, Teams eller YouTube till ren text eller en Markdown-transkription med talarbyten, eller konvertera mellan SRT och VTT. Inget laddas upp.</p>
+          <span class="post-more" aria-hidden="true">Öppna konverteraren →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Diktering på iPhone · <time datetime="2026-11-23">23 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/speech-to-text-iphone/">Så använder du tal till text på iPhone, med ett privat lokalt alternativ</a></h3>
+          <p class="post-desc">Slå på Diktering steg för steg, åtgärda den när den misslyckas och jämför den sedan med Vox.md-tangentbordet och Routes som använder lokala modeller och sparar i anteckningar.</p>
+          <span class="post-more" aria-hidden="true">Ställ in diktering på iPhone →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Gratis verktyg · <time datetime="2026-11-22">22 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/obsidian-properties-generator/">Generator och kontroll för Obsidian-anteckningsegenskaper (YAML-frontmatter)</a></h3>
+          <p class="post-desc">Bygg giltiga egenskaper för alla typer, eller klistra in frontmatter och få radnumrerade rättelser baserade på reglerna i Obsidian Help.</p>
+          <span class="post-more" aria-hidden="true">Öppna verktyget →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Obsidian Markdown · <time datetime="2026-12-04">4 dec 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/obsidian-markdown-cheat-sheet/">Fusklapp för Obsidian Markdown: all syntax med kopieringsknappar</a></h3>
+          <p class="post-desc">En tabell för fetstil, markering, wikilänkar, inbäddningar, fotnoter, kommentarer, matte och mer, markerad som enbart Obsidian eller standard-Markdown, med lösningar för det som inte visas.</p>
+          <span class="post-more" aria-hidden="true">Öppna fusklappen →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Obsidian-synk · <time datetime="2026-12-04">4 dec 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/obsidian-sync-iphone/">Synkronisera Obsidian på iPhone: iCloud, Obsidian Sync eller Git (och var ditt valv finns)</a></h3>
+          <p class="post-desc">En beslutstabell från Obsidian Help, där valvet ligger i Filer-appen för varje metod, lösningar när ett valv saknas och hur andra appar lägger till anteckningar i det.</p>
+          <span class="post-more" aria-hidden="true">Välj en synkmetod →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Obsidian-transkribering · <time datetime="2026-12-01">1 dec 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/obsidian-transcribe-audio/">Transkribera ljud i Obsidian, privat: inspelare, plugins eller på enheten</a></h3>
+          <p class="post-desc">Vad den inbyggda ljudinspelaren gör, plus tillägg med moln-API, lokala tillägg och en app på enheten, sorterade efter vart ditt ljud tar vägen.</p>
+          <span class="post-more" aria-hidden="true">Jämför alternativen →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Ljudfiler på Mac · <time datetime="2026-11-22">22 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/transcribe-audio-file-mac/">Transkribera en ljudfil på Mac, lokalt, till Markdown</a></h3>
+          <p class="post-desc">Se de gratis alternativen i Röstmemon och Anteckningar, importera sedan en fil till Vox.md och spara en lokal transkription som Markdown-anteckning.</p>
+          <span class="post-more" aria-hidden="true">Transkribera en fil →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Diktering på Mac · <time datetime="2026-11-22">22 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/dictation-on-mac/">Så dikterar du på en Mac, och ett privat lokalt alternativ</a></h3>
+          <p class="post-desc">Slå på Apples diktering steg för steg, åtgärda den när den misslyckas och jämför den sedan med en Vox.md-genväg som transkriberar lokalt och kopierar texten.</p>
+          <span class="post-more" aria-hidden="true">Ställ in diktering på Mac →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Gratis verktyg · <time datetime="2026-11-22">22 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/obsidian-daily-note-template/">Generator för Obsidian-mallar för dagliga anteckningar</a></h3>
+          <p class="post-desc">Bygg en mall för daglig anteckning för Core Templates eller Templater och förhandsgranska filnamnet och mappen som ditt datumformat ger.</p>
+          <span class="post-more" aria-hidden="true">Bygg din mall →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Pappersanteckningar · <time datetime="2026-11-20">20 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/handwritten-notes-to-obsidian-iphone/">Handskrivna anteckningar till Obsidian från iPhone (som Markdown-text)</a></h3>
+          <p class="post-desc">Fotografera papperssidor, granska textigenkänningen på enheten och skicka texten till den Obsidian-anteckning du väljer. Behåll sidbilden med Skanna dokument.</p>
+          <span class="post-more" aria-hidden="true">Digitalisera dina anteckningar →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Röstdagbok · <time datetime="2026-11-20">20 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/private-voice-journal-iphone/">Skriv en privat röstjournal på iPhone (sparad som Markdown)</a></h3>
+          <p class="post-desc">Jämför sätt att föra en röstdagbok, transkribera sedan på din iPhone och lägg till varje inlägg i en daterad Markdown-fil som du äger.</p>
+          <span class="post-more" aria-hidden="true">Ställ in en röstjournal →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Jämförelse · <time datetime="2026-12-06">6 dec 2026</time></p>
+          <h3 class="post-title"><a href="/sv/compare/granola-alternative/">Granola-alternativ som transkriberar möten på din Mac: Vox.md jämfört</a></h3>
+          <p class="post-desc">Granolas egna sidor om transkriberingsleverantörer, ljud och molnlagring, en beslutstabell och vem som bör stanna. Vox.md transkriberar ett Mac-samtal på enheten och skriver Markdown.</p>
+          <span class="post-more" aria-hidden="true">Läs jämförelsen →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Jämförelse · <time datetime="2026-12-03">3 dec 2026</time></p>
+          <h3 class="post-title"><a href="/sv/compare/audiopen-alternative/">AudioPen-alternativ jämförda: röstanteckningsappar på enheten och i molnet (2026)</a></h3>
+          <p class="post-desc">Röstanteckningsappar jämförda sida vid sida: var var och en transkriberar och skriver om, plattformar, sparande i Markdown och Obsidian, och pris, från varje leverantörs egna sidor. Publicerad av Vox.md.</p>
+          <span class="post-more" aria-hidden="true">Läs jämförelsen →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Jämförelse · <time datetime="2026-12-02">2 dec 2026</time></p>
+          <h3 class="post-title"><a href="/sv/compare/just-press-record-alternative/">Alternativ till Just Press Record som sparar till Markdown och Obsidian: Vox.md jämfört</a></h3>
+          <p class="post-desc">Just Press Records egna sidor om överföring från klockan, var transkriptioner lagras och export, en beslutstabell, och när Vox.md:s Markdown-anteckningar passar och när du bör stanna kvar.</p>
+          <span class="post-more" aria-hidden="true">Läs jämförelsen →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Jämförelse · <time datetime="2026-12-01">1 dec 2026</time></p>
+          <h3 class="post-title"><a href="/sv/compare/otter-ai-alternative/">Otter.ai-alternativ som transkriberar på din enhet: Vox.md jämförs</a></h3>
+          <p class="post-desc">Otters egna sidor om gränser, mötesboten och molnbearbetning, en beslutstabell, och när Vox.md:s Markdown-anteckningar på enheten passar och när du bör stanna kvar hos Otter.</p>
+          <span class="post-more" aria-hidden="true">Läs jämförelsen →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Jämförelse · <time datetime="2026-11-30">30 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/compare/superwhisper-alternative/">Superwhisper-alternativ jämförda: lokala och molnbaserade dikteringsappar (2026)</a></h3>
+          <p class="post-desc">Nio dikteringsappar sorterade efter var transkriberingen körs, med plattformar, prismodell och om de sparar till anteckningar, alla med källa från tillverkarens egna sidor.</p>
+          <span class="post-more" aria-hidden="true">Läs jämförelsen →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Jämförelse · <time datetime="2026-12-06">6 dec 2026</time></p>
+          <h3 class="post-title"><a href="/sv/compare/obsidian-voice-notes-apps/">Röstanteckningar i Obsidian: appar och insticksmoduler jämförda (2026)</a></h3>
+          <p class="post-desc">Inbyggd Quick Capture, community-insticksmoduler och synkappar sorterade efter vart ditt ljud går, med källa och kontrolldatum för var och en.</p>
+          <span class="post-more" aria-hidden="true">Läs jämförelsen →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Jämförelse · <time datetime="2026-12-09">9 dec 2026</time></p>
+          <h3 class="post-title"><a href="/sv/compare/obsidian-quick-capture-apps/">Appar för snabbfångst till Obsidian på iPhone, jämförda (2026)</a></h3>
+          <p class="post-desc">Inbyggd Quick Capture, dedikerade appar, Drafts, Genvägar och Vox.md sorterade efter hur var och en når ditt valv, med källa och kontrolldatum för varje.</p>
+          <span class="post-more" aria-hidden="true">Läs jämförelsen →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Jämförelse · <time datetime="2026-12-10">10 dec 2026</time></p>
+          <h3 class="post-title"><a href="/sv/compare/offline-transcription-apps-iphone/">Transkriberingsappar för iPhone som fungerar offline, jämförda (2026)</a></h3>
+          <p class="post-desc">Röstmemon, Anteckningar, Diktering, Whisper Notes, Aiko, Superwhisper och Vox.md sorterade efter vad offline betyder, med källa och kontrolldatum för varje.</p>
+          <span class="post-more" aria-hidden="true">Läs jämförelsen →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Jämförelse · <time datetime="2026-12-19">19 dec 2026</time></p>
+          <h3 class="post-title"><a href="/sv/compare/whisper-notes-alternative/">Alternativ till Whisper Notes jämförda: offlineappar för transkribering på iPhone, Mac och Android (2026)</a></h3>
+          <p class="post-desc">Vilken “Whisper Notes” som är vilken, sedan sju appar sorterade efter plattform, var ljudet bearbetas och utdata, med källa och kontrolldatum för var och en.</p>
+          <span class="post-more" aria-hidden="true">Läs jämförelsen →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Jämförelse · <time datetime="2026-12-10">10 dec 2026</time></p>
+          <h3 class="post-title"><a href="/sv/compare/voice-notes-to-markdown-apps/">Appar som gör röstanteckningar till Markdown, jämförda (2026)</a></h3>
+          <p class="post-desc">Elva appar sorterade efter utdata (en fil du äger, en export eller text som stannar i appen) och efter var ljudet bearbetas, med källa och kontrolldatum för varje.</p>
+          <span class="post-more" aria-hidden="true">Läs jämförelsen →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Jämförelse · <time datetime="2026-11-29">29 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/compare/macwhisper-alternative/">MacWhisper-alternativ för iPhone och Obsidian: Vox.md jämförs</a></h3>
+          <p class="post-desc">Båda kör Whisper på din enhet. Se vad MacWhispers egna sidor säger, var den är det bättre valet och hur Vox.md fångar röst till Markdown-anteckningar.</p>
+          <span class="post-more" aria-hidden="true">Läs jämförelsen →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Jämförelse · <time datetime="2026-11-28">28 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/compare/wispr-flow-alternative/">Wispr Flow-alternativ jämförda: lokala och molnbaserade dikteringsappar (2026)</a></h3>
+          <p class="post-desc">Nio dikteringsappar i en tabell, sorterade efter vart ljudet går, med varje leverantörs egna sidor som källor och daterade. Publicerad av Vox.md, som är en av dem.</p>
+          <span class="post-more" aria-hidden="true">Läs jämförelsen →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Jämförelse · <time datetime="2026-11-20">20 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/compare/whisper-vs-parakeet/">Whisper eller Parakeet på iPhone och Mac: vilken lokal modell?</a></h3>
+          <p class="post-desc">Apple Speech, Whisper eller Parakeet? Jämför storlekar, språk och live mot batch, och testa sedan två modeller på ditt eget ljud.</p>
+          <span class="post-more" aria-hidden="true">Läs jämförelsen →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Gratis verktyg · <time datetime="2026-11-19">19 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/obsidian-meeting-notes-template/">Generator för mötesanteckningsmall i Obsidian</a></h3>
+          <p class="post-desc">Välj egenskaper och avsnitt och kopiera sedan en mall för mötesanteckningar för Core Templates, Templater eller vanlig Markdown. Åtgärdspunkter blir uppgifter.</p>
+          <span class="post-more" aria-hidden="true">Bygg din mall →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Mac-möten · <time datetime="2026-11-18">18 nov 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/transcribe-meetings-mac-obsidian/">Transkribera Mac-möten utan att ladda upp ljudet</a></h3>
+          <p class="post-desc">Transkribera ett samtal på din Mac med en lokal modell och utan mötesbot. Jämför Vox.md, MacWhisper, Superwhisper, Röstmemon och whisper.cpp och spara sedan en Markdown-anteckning.</p>
+          <span class="post-more" aria-hidden="true">Följ guiden för möten på Mac →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Befintliga inspelningar · <time datetime="2026-10-30">30 okt 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/transcribe-voice-memos-iphone/">Så transkriberar du röstmemon på iPhone till text</a></h3>
+          <p class="post-desc">Använd Apples Visa transkription på iPhone 12 eller senare, kontrollera vad du gör när den saknas, eller importera memot till Vox.md för en privat Markdown-anteckning.</p>
+          <span class="post-more" aria-hidden="true">Följ importguiden →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Börja här · <time datetime="2026-10-26">26 okt 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/obsidian-quick-capture-iphone/">Snabbfångst i Obsidian på iPhone: välj en metod</a></h3>
+          <p class="post-desc">Jämför inbyggd capture, Genvägar och Vox.md, och välj sedan en detaljerad installationsguide för anteckningen du vill spara.</p>
+          <span class="post-more" aria-hidden="true">Välj en capture-metod →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Jämförelse · <time datetime="2026-10-26">26 okt 2026</time></p>
+          <h3 class="post-title"><a href="/sv/compare/vox-md-vs-obsidian-quick-capture/">Vox.md kontra Obsidian Quick Capture</a></h3>
+          <p class="post-desc">När det inbyggda alternativet räcker, var Vox.md passar in och vilken konfiguration varje arbetsflöde kräver.</p>
+          <span class="post-more" aria-hidden="true">Läs jämförelsen →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Obsidian-arbetsflöde · <time datetime="2026-10-26">26 okt 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/voice-notes-to-obsidian-iphone/">Så sparar du röstanteckningar från iPhone i Obsidian</a></h3>
+          <p class="post-desc">Anslut ditt valv, välj lokal transkribering och skicka en inspelning till en ny anteckning eller daglig anteckning. Med exempel på Markdown, begränsningar i installationen och Obsidians inbyggda alternativ.</p>
+          <span class="post-more" aria-hidden="true">Läs guiden om röstanteckningar →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Obsidian-arbetsflöde · <time datetime="2026-10-26">26 okt 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/apple-watch-obsidian-voice-notes/">Skicka röstanteckningar från Apple Watch till Obsidian</a></h3>
+          <p class="post-desc">Spela in på Apple Watch och skicka röstanteckningar till Obsidian via din iPhone. Konfigurera en Capture Preset, förstå kön och felsök leveransen.</p>
+          <span class="post-more" aria-hidden="true">Läs guiden →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Obsidian-arbetsflöde · <time datetime="2026-10-26">26 okt 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/append-to-obsidian-daily-note-iphone/">Lägg till text och röst i en daglig Obsidian-anteckning på iPhone</a></h3>
+          <p class="post-desc">Ställ in en Vox.md-preset för att lägga till text eller röst i en daglig Obsidian-anteckning. Matcha filnamn, infoga under rubriker och formatera uppgifter utan dubbla prefix.</p>
+          <span class="post-more" aria-hidden="true">Läs guiden →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Privat transkribering · <time datetime="2026-10-26">26 okt 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/offline-transcription-iphone-markdown/">Transkribera ljud till Markdown offline på iPhone</a></h3>
+          <p class="post-desc">Förbered lokal transkribering i Vox.md, spela in eller importera ljud och spara Markdown på iPhone. Förstå modellnedladdningar, mapptillgänglighet och offlinekontroller.</p>
+          <span class="post-more" aria-hidden="true">Läs guiden →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Mediafångst · <time datetime="2026-10-26">26 okt 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/save-links-photos-obsidian-iphone/">Spara länkar, foton och skanningar i Obsidian från iPhone</a></h3>
+          <p class="post-desc">Fånga webbadresser, foton, filer och dokumentskanningar i ett Obsidian-valv med Vox.md. Förstå Markdown-länkar, sökvägar till bilagor, OCR och åtkomst till filleverantörer.</p>
+          <span class="post-more" aria-hidden="true">Läs guiden →</span>
+        </article>
+        <article class="post-card">
+          <p class="post-meta">Mallar · <time datetime="2026-10-26">26 okt 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/obsidian-capture-templates/">Fångstmallar för Obsidian för inkorg, dagbok och uppgiftslista</a></h3>
+          <p class="post-desc">Kopiera Markdown-strukturer och konfigurera Vox.md-prefix för en Obsidian-inkorg, daglig journal och uppgiftslista. Inkluderar sökvägsrecept, tidsstämpeltokens och utdataexempel.</p>
+          <span class="post-more" aria-hidden="true">Läs guiden →</span>
+        </article>
+
+        <article class="post-card">
+          <dl class="post-preview" aria-label="Exempel på capture-Route">
+            <div><dt>Route</dt><dd>Daily Inbox</dd></div>
+            <div><dt>Anteckning</dt><dd>Journal/{period}.md</dd></div>
+            <div><dt>Rubrik</dt><dd>## Inbox</dd></div>
+          </dl>
+          <p class="post-meta">Arbetsflödesguide · <time datetime="2026-10-25">25 okt 2026</time></p>
+          <h3 class="post-title"><a href="/sv/blog/obsidian-daily-note-iphone/">Fånga till en daglig Obsidian-anteckning från iPhone</a></h3>
+          <p class="post-desc">Konfigurera en Route, välj en daglig anteckning och rubrik, verifiera den sparade Markdown-texten och återställ misslyckade leveranser.</p>
+          <span class="post-more" aria-hidden="true">Läs guiden om dagliga anteckningar →</span>
+        </article>
+
+        <article class="post-card">
+          <div class="post-preview post-preview-rec" aria-hidden="true">
+            <span class="rec-dot"></span>
+            <span class="rec-text">och den uppdaterade förinställningslistan…</span>
+          </div>
+          <p class="post-meta">Guide · <time datetime="2026-06-13">13 juni 2026</time> · 6 min läsning</p>
+          <h3 class="post-title"><a href="/sv/blog/best-voice-to-text-keyboard-iphone/">Bästa appar för tal till text på iPhone: tangentbord jämförda (2026)</a></h3>
+          <p class="post-desc">Röst-till-text-appar och tangentbord för iPhone jämförda efter offlineanvändning, Full Access, pris och iOS-version, med en källa för varje. Publicerad av Vox.md.</p>
+          <span class="post-more" aria-hidden="true">Läs guiden →</span>
+        </article>
+      </div>
+
+      <div class="start-here">
+        <div>
+          <p class="section-label">Börja här</p>
+          <h2>Läs produkt- och integritetsanteckningarna</h2>
+          <p>Startsidan och de juridiska sidorna förklarar hur Vox.md hanterar capture-utkast, Markdown-mål, bilagor, lokal transkribering och synkronisering via filleverantörer.</p>
+        </div>
+        <div class="btn-row" aria-label="Startlänkar">
+          <a class="btn-secondary" href="/sv/docs/">Funktionsdokumentation</a>
+          <a class="btn-secondary" href="/sv/#how">Produktrundtur</a>
+          <a class="btn-secondary" href="/sv/privacy">Integritetspolicy</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/sv/developers">Utvecklare</a></li>
+        <li><a href="/sv/about">Om</a></li>
+        <li><a href="/sv/contact">Kontakt</a></li>
+        <li><a href="/sv/">Hem</a></li>
+        <li><a href="/sv/docs/">Dokumentation</a></li>
+        <li><a href="/sv/blog/" aria-current="page">Blogg</a></li>
+        <li><a href="/sv/privacy">Integritet</a></li>
+        <li><a href="/sv/terms">Villkor</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_sv_68a120ac7e20">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Inga innehållsuppladdningar</div>
+    </div>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/blog/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/blog/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  function checkAnalyticsGate() {
+    fetch('https://img-host.costream.workers.dev/analytics-gate', {
+      cache: 'no-store',
+      priority: 'low',
+      mode: 'cors',
+      credentials: 'omit'
+    })
+      .then(function (response) {
+        return response.ok ? response.json() : { track: false };
+      })
+      .then(function (gate) {
+        if (gate && gate.track) {
+          loadCloudflareBeacon();
+        }
+      })
+      .catch(function () {
+        // Fail closed so excluded IPs are not accidentally tracked.
+      });
+  }
+
+  // Analytics must not compete with the content visitors came to read.
+  function scheduleAnalytics() {
+    requestAnimationFrame(function () {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(checkAnalyticsGate, { timeout: 2000 });
+      } else {
+        setTimeout(checkAnalyticsGate, 0);
+      }
+    });
+  }
+
+  if (document.readyState === 'complete') {
+    scheduleAnalytics();
+  } else {
+    window.addEventListener('load', scheduleAnalytics, { once: true });
+  }
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

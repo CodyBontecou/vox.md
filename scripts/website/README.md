@@ -58,7 +58,7 @@ sample code stay shared. Plain-link nav/footer switchers target the equivalent
 page; canonical, reciprocal hreflang, social metadata, JSON-LD language
 and the deployment builder's Markdown/documents routes agree.
 The sitemap lists only the English pages for now, because Google has not indexed
-the site and translations were 24 of every 25 submitted URLs. Localized pages stay
+the site and translations were 26 of every 27 submitted URLs. Localized pages stay
 public, with their hreflang alternates, switchers and `llms.txt` entries.
 Arabic, Hebrew and Urdu are RTL; code and literal file examples remain LTR.
 
@@ -70,7 +70,7 @@ tokens) before rebuilding:
 python3 scripts/website/build_locales.py --sync-campaigns
 ```
 
-Normal production builds require all 25 catalogs; missing translations never
+Normal production builds require all 27 catalogs; missing translations never
 fall back to English. During initial development only,
 `VOX_WEBSITE_PILOT=ja npm run website:build` and the same environment on checks
 render an isolated English/Japanese pilot. Do not deploy pilot output. A full
@@ -156,7 +156,7 @@ layout were checked; the QR disclosure is hidden on phones.
 The deployment script also runs `scripts/build-website.py`, preserving the inline
 CSS, Markdown negotiation and read-only discovery API introduced on main. The
 site check covers extensionless public pages and excludes the noindex 404 page
-from sitemap requirements. Full localization covers 1,650 HTML pages (66 per language); the sitemap lists
+from sitemap requirements. Full localization covers 1,782 HTML pages (66 per language); the sitemap lists
 the 65 indexable English ones. The noindex 404 pages are excluded.
 
 

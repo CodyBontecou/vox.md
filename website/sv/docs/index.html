@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="sv" dir="ltr" data-search-section="Avsnitt" data-search-guide="Guide" data-search-empty="Inga träffar för ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vox.md-dokumentation: Komplett funktionsguide</title>
+  <meta name="description" content="Komplett dokumentation för Vox.md Quick Capture, Routes, Markdown-mål, iOS-tangentbordet, lokala transkriptionsmodeller, widgets, Genvägar, Apple Watch och Mac.">
+  <link rel="canonical" href="https://vox.isolated.tech/sv/docs/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation om språkmodeller">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Vox.md-dokumentation: Komplett funktionsguide">
+  <meta property="og:description" content="Lär dig varje levererad Vox.md-funktion, från varaktig Markdown-fångst och Routes till lokala talmodeller, tangentbordet, Apple Watch och Mac.">
+  <meta property="og:url" content="https://vox.isolated.tech/sv/docs/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Vox.md-dokumentation">
+  <meta name="twitter:description" content="Den kompletta guiden till Vox.md: capture, routing, transkribering och systemintegrationer.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Komplett funktionsguide för Vox.md",
+  "description": "Dokumentation för varje levererad funktion i Vox.md: capture, routing, transkribering, tangentbord, systemintegration, Apple Watch och Mac.",
+  "dateModified": "2026-10-26",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Cody Bontecou"
+  },
+  "mainEntityOfPage": "https://vox.isolated.tech/sv/docs/",
+  "inLanguage": "sv",
+  "name": "Vox.md-dokumentation: Komplett funktionsguide"
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/sv/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Dokumentation",
+      "item": "https://vox.isolated.tech/sv/docs/"
+    }
+  ],
+  "inLanguage": "sv",
+  "name": "Vox.md-dokumentation: Komplett funktionsguide",
+  "description": "Komplett dokumentation för Vox.md Quick Capture, Routes, Markdown-mål, iOS-tangentbordet, lokala transkriptionsmodeller, widgets, Genvägar, Apple Watch och Mac."
+}
+</script>
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/geist.css">
+  <link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json" title="Vox.md Public Information API">
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/docs/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/docs/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/docs/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/docs/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/docs/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/docs/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/docs/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/docs/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/docs/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/docs/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/docs/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/docs/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/docs/">
+<link rel="alternate" hreflang="nb" href="https://vox.isolated.tech/nb/docs/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/docs/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/docs/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/docs/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/docs/">
+<link rel="alternate" hreflang="sv" href="https://vox.isolated.tech/sv/docs/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/docs/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/docs/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/docs/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/docs/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/docs/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/docs/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/docs/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/docs/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/docs/">
+</head>
+<body>
+
+<header class="docs-header">
+<nav aria-label="Huvudnavigering">
+  <div class="nav-inner docs-header-inner">
+    <a href="/sv/" class="logo" aria-label="Vox.md startsida">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md <span class="logo-sub">/ dokumentation</span></span>
+    </a>
+    <form class="docs-search" role="search" action="./" onsubmit="return false">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="docs-search-input" type="search" placeholder="Sök i dokumentationen" aria-label="Sök i dokumentationen" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="docs-search-results" aria-keyshortcuts="/">
+      <kbd aria-hidden="true">/</kbd>
+      <ul class="docs-search-results" id="docs-search-results" role="listbox" aria-label="Sökresultat" hidden></ul>
+    </form>
+    <ul class="docs-header-links">
+      <li><a href="/sv/blog/">Blogg</a></li>
+      <li><a href="/sv/privacy">Integritet</a></li>
+      <li><a class="mono" href="/llms.txt">llms.txt</a></li>
+    </ul>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/docs/" lang="en" hreflang="en">English</a></li><li><a href="/ar/docs/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/docs/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/docs/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/docs/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/docs/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/docs/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/docs/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/docs/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/docs/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/docs/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/docs/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/docs/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/docs/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/docs/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/docs/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/docs/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/docs/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/docs/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/docs/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/docs/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/docs/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/docs/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/docs/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/docs/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/docs/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+</header>
+
+<main>
+
+
+  <div class="docs-shell">
+    <aside class="docs-sidebar" aria-label="På den här sidan">
+      <div class="docs-sidebar-title">På den här sidan</div>
+      <ol>
+        <li><a href="#getting-started">Kom igång</a></li>
+        <li><a href="#quick-capture">Quick Capture</a></li>
+        <li><a href="#presets">Routes</a></li>
+        <li><a href="/sv/docs/location/">Nuvarande plats &amp; {location}</a></li>
+        <li><a href="#models">Modeller och transkribering</a></li>
+        <li><a href="#keyboard">iOS-tangentbord</a></li>
+        <li><a href="#system-integrations">Systemintegrationer</a></li>
+        <li><a href="#apple-watch">Apple Watch</a></li>
+        <li><a href="#mac">Mac-följeslagare</a></li>
+        <li><a href="#history-settings">Bibliotek, Inställningar och Integritet</a></li>
+        <li><a href="#troubleshooting">Felsökning</a></li>
+      </ol>
+    </aside>
+
+    <div class="docs-main">
+      <header class="docs-intro" aria-labelledby="docs-title">
+      <div class="page-eyebrow">Dokumentation · Aktuell produktguide</div>
+      <h1 class="page-title" id="docs-title">Allt du kan göra med Vox.md</h1>
+      <p class="docs-hero-copy">En komplett guide till capture, Routes, Markdown-routing, röstangentbordet, lokala modeller, Apples systemintegrationer, Apple Watch, Mac, historik, inställningar och sekretess.</p>
+      <div class="docs-meta-row" aria-label="Fakta ur dokumentationen">
+        <span>Uppdaterad 26 okt 2026</span>
+        <span>iOS 17.6+</span>
+        <span>macOS 14+</span>
+        <span>watchOS 10+</span>
+      </div>
+      </header>
+
+      <section class="docs-directory" aria-labelledby="browse-docs">
+      <h2 class="visually-hidden" id="browse-docs">Bläddra efter kategori</h2>
+      <div class="docs-category-grid">
+        <a class="docs-category-card" href="#getting-started"><span>01</span><strong>Kom igång</strong><small>Plattformar, installation, behörigheter och första fångsten</small></a>
+        <a class="docs-category-card" href="#quick-capture"><span>02</span><strong>Quick Capture</strong><small>Komposer, media, röst, Capture-fält och utkast</small></a>
+        <a class="docs-category-card" href="#presets"><span>03</span><strong>Routes</strong><small>Bearbetning, metadata, mål och mallar</small></a>
+        <a class="docs-category-card is-guide" href="/sv/docs/location/"><span>Guide</span><strong>Aktuell plats &amp; <code>{location}</code></strong><small>Länkar med enbart token, valfri metadata, precision, integritet och migrering</small></a>
+        <a class="docs-category-card" href="#models"><span>04</span><strong>Modeller</strong><small>Automatisk, Apple Speech, Whisper och Parakeet</small></a>
+        <a class="docs-category-card" href="#keyboard"><span>05</span><strong>Tangentbord</strong><small>Installation, diktering, infogning, haptik och autostopp</small></a>
+        <a class="docs-category-card" href="#system-integrations"><span>06</span><strong>Systemintegrationer</strong><small>Widgets, delningsmeny, Genvägar och djuplänkar</small></a>
+        <a class="docs-category-card" href="#apple-watch"><span>07</span><strong>Apple Watch</strong><small>Inspelning, Route-synkronisering, kö och komplikationer</small></a>
+        <a class="docs-category-card" href="#mac"><span>08</span><strong>Mac</strong><small>Mötesinspelning, arbetsyta, menyrad och globala tangentbindningar</small></a>
+        <a class="docs-category-card" href="#history-settings"><span>09</span><strong>Bibliotek och Inställningar</strong><small>Återställning, statistik, integritet, gränser, köp och support</small></a>
+      </div>
+      </section>
+
+
+    <article class="docs-content">
+      <section class="docs-section" id="getting-started">
+        <div class="docs-section-label">01 / Kom igång</div>
+        <h2>Fånga till Markdown utan att bygga ett nytt anteckningssilo</h2>
+        <p>Vox.md är en app för snabb capture med lokal prioritet. Den skriver vanlig Markdown och bilagor till ett Obsidian-valv eller en annan skrivbar mapp som du väljer via Filer. Inget Vox.md-konto, tillägg eller värdbaserad anteckningsdatabas krävs.</p>
+
+        <p>För ett komplett röstarbetsflöde, <a href="/sv/blog/voice-notes-to-obsidian-iphone/">följ guiden för röstanteckningar från iPhone till Obsidian</a>, från att välja en mapp till att kontrollera den resulterande Markdown-filen.</p>
+
+        <p>Väljer du metod för fångst? Läs <a href="/sv/blog/obsidian-quick-capture-iphone/">Beslutsguide för fångst på iPhone</a> eller <a href="/sv/compare/vox-md-vs-obsidian-quick-capture/">jämför Vox.md med Obsidian i grundutförande</a>.</p>
+
+        <div class="docs-table-wrap" id="platform-availability">
+          <table class="docs-table">
+            <thead><tr><th>Plattform</th><th>Krav</th><th>Vad som finns</th></tr></thead>
+            <tbody>
+              <tr><td>iPhone och iPad</td><td class="req">iOS/iPadOS 17.6+</td><td>Quick Capture, tangentbord, delningsmeny, widgets, Genvägar, Live Activities, historik och inställningar</td></tr>
+              <tr><td>Mac</td><td class="req">macOS 14+</td><td>Capture-arbetsyta, inspelning och import, Routes, modeller, historik, menyrad och globala tangentbindningar</td></tr>
+              <tr><td>Apple Watch</td><td class="req">watchOS 10+</td><td>Lokal inspelning, Route-val, synkkö, leverans endast som inspelning och komplikation</td></tr>
+              <tr><td>Android-telefoner och surfplattor</td><td class="req">Android 9+, från <a href="https://play.google.com/store/apps/details?id=md.vox.android">Google Play</a></td><td>Fångst, routes, transkribering på enheten, tangentbord (inmatningsmetod), delningsmeny, widgets, ruta i snabbinställningar och historik</td></tr>
+              <tr><td>Wear OS</td><td class="req">Wear OS 3+, ihopparad med Android-appen</td><td>Lokal inspelning, val av Route, ruta, komplikation och synkning till telefonen</td></tr>
+              <tr><td>Reglage i Kontrollcenter</td><td class="req">iOS 18+</td><td>Quick Capture och Route-medvetna inspelningsreglage</td></tr>
+              <tr><td>Motorn Automatisk för Apple Speech</td><td class="req">Enhet med stöd för iOS 26 och språk som stöds</td><td>Systemhanterad live- och batchtranskribering på enheten</td></tr>
+              <tr><td>Apple Intelligence-bearbetning</td><td class="req">Kompatibel iOS/macOS 26-enhet</td><td>Rensning på enheten, strukturerad utdata och anpassade instruktioner med reservlösningar</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="docs-callout">
+          <p><strong>Det grundläggande arbetsflödet.</strong> Välj en Route, anslut dess mål, skriv eller lägg till innehåll i Quick Capture och tryck sedan på Skicka. Route avgör hur innehållet bearbetas, formateras och placeras i dina anteckningar.</p>
+        </div>
+
+
+        <h3 id="first-capture">Gör din första capture</h3>
+        <ol class="docs-steps">
+          <li><strong>Öppna Vox.md.</strong><span>Appen öppnas direkt i den beständiga Markdown-skrivytan.</span></li>
+          <li><strong>Välj en Route.</strong><span>Den inbyggda standardrouten kan inte raderas men kan inaktiveras. Låt minst en route vara aktiverad och ge den ett mål.</span></li>
+          <li><strong>Ställ in dess mål.</strong><span>Tryck <em>Ställ in mål</em>, välj ett Obsidian-valv eller en mapp i Filer, och välj sedan en ny, rullande eller befintlig anteckning.</span></li>
+          <li><strong>Lägg till innehåll.</strong><span>Skriv Markdown eller lägg till en länk, ett foto, en fil, en skanning, en skiss, en plats eller en röstinspelning.</span></li>
+          <li><strong>Tryck på Skicka.</strong><span>Vox.md sparar i den valda Routen och rapporterar <em>Capture skickad</em>. Misslyckat eller köat arbete finns kvar för återställning.</span></li>
+        </ol>
+
+        <h3 id="permissions">Behörigheter och systemåtkomst</h3>
+        <ul>
+          <li><strong>Mikrofon:</strong> röstinspelning, lokal transkribering, tangentbordslyssning och ljudfångst. Quick Capture kan visa den här förfrågan när arbetsytan först öppnas, innan du startar en inspelning.</li>
+          <li><strong>Taligenkänning:</strong> Apple Speech på system som stöds.</li>
+          <li><strong>Åtkomst till Filer-mappen:</strong> mål, mallar, importer och utdata med enbart inspelning från klockan.</li>
+          <li><strong>Kamera och valda foton:</strong> endast när du lägger till media, skärmbilder, dagboksfoton eller skanningar.</li>
+          <li><strong>Plats vid användning:</strong> endast för det fristående kommandot Aktuell plats i Capture-fältet eller när en Route som har valt det behöver sin enda plats vid ursprungstillfället. Vox.md spårar aldrig plats kontinuerligt eller i bakgrunden.</li>
+          <li><strong>Aviseringar:</strong> valfri leveransstatus, inklusive obevakade fel på Apple Watch.</li>
+          <li><strong>Tangentbordets Tillåt full åtkomst:</strong> krävs för att Vox.md-tangentbordet ska kunna använda sitt delade arbetsflöde på enheten. Se <a href="#keyboard-setup">Tangentbordsinstallation</a>.</li>
+        </ul>
+      </section>
+
+      <section class="docs-section" id="quick-capture">
+        <div class="docs-section-label">02 / Quick Capture</div>
+        <h2>En hållbar composer för text, media, filer och röst</h2>
+        <p>Quick Capture är den huvudsakliga arbetsytan i iOS och iPadOS. Route-menyn ändrar det aktuella arbetsflödet; målmenyn förhandsgranskar eller åsidosätter tillfälligt vart det här utkastet levereras. Det nedre fältet öppnar också Bibliotek och Inställningar och kan visa eller dölja programvarutangentbordet.</p>
+
+        <h3 id="durable-drafts">Beständiga utkast och säker leverans</h3>
+        <ul>
+          <li>Text, bilagor, vald route, målöverskrivningar och fångstkälla finns kvar efter avbrott och omstart.</li>
+          <li>Ändringar sparas efter en kort fördröjning, och när appen flyttas till bakgrunden sparas de direkt.</li>
+          <li>Om du fortsätter redigera medan ett skickande pågår bevaras de nyare ändringarna i ett nytt utkast i stället för att kastas.</li>
+          <li>Ett mål måste vara konfigurerat före leverans. Skrivfältet visar <em>Målet är inte konfigurerat</em> med en Konfigurera-åtgärd vid behov.</li>
+          <li>Capture-begäranden som är säkra att försöka igen journalförs lokalt så att ett fel med behörighet, filleverantör eller synkronisering kan försökas om.</li>
+          <li>En tom skrivyta visar ett cachat inspirerande citat tills du lägger till text, även efter att du har valt en Route eller bifogat en fil; citatförfrågningar innehåller aldrig ditt utkast.</li>
+        </ul>
+
+        <p>För en uppgiftsinriktad genomgång, se <a href="/sv/blog/save-links-photos-obsidian-iphone/">spara länkar, foton och skanningar i Obsidian</a>.</p>
+
+        <h3 id="capture-types">Typer av fångst</h3>
+        <div class="docs-feature-grid">
+          <div><strong>Text och Markdown</strong><p>Skriv direkt i en Markdown-redigerare som förstår markeringar, klistra in befintlig text och kombinera text med andra innehållstyper.</p></div>
+          <div><strong>Webblänkar</strong><p>Lägg till en HTTP- eller HTTPS-URL med Markdown-länkformat.</p></div>
+          <div><strong>Foton och kamera</strong><p>Välj foton eller skärmdumpar, eller ta ett nytt foto. Bilderna förbereds och bäddas in i den levererade anteckningen.</p></div>
+          <div><strong>Filer</strong><p>Markera flera objekt i Filer. Bilder blir inbäddningar, ljud förblir ljudinnehåll och andra filer använder länkar i Obsidian-stil.</p></div>
+          <div><strong>Dokumentskanningar</strong><p>Skanna sidor med VisionKit. Vox.md bevarar sidbilderna, skapar en PDF och inkluderar OCR på enheten efter bästa förmåga.</p></div>
+          <div><strong>Journal-OCR</strong><p>Fånga upp till 10 dagboksidor med manuell slutare eller välj dagboksfoton. Noggrann Vision OCR använder automatisk språkigenkänning. Se <a href="/sv/blog/handwritten-notes-to-obsidian-iphone/">handskrivna anteckningar i Obsidian</a>.</p></div>
+          <div><strong>Skisser</strong><p>Rita på en vit PencilKit-yta med en svart penna. Vox.md lagrar redigerbara ritdata och en PNG-förhandsvisning.</p></div>
+          <div><strong>Åtgärden Aktuell plats</strong><p>Hämta en plats och infoga en validerad Google Maps-länk i Markdown i utkastet. Den här fristående åtgärden i Capture Bar ändrar inte någon av platsinställningarna per Route.</p></div>
+          <div><strong>Röst och importerat ljud</strong><p>Spela in från skrivfältet eller importera ljud/video, transkribera lokalt och lägg till resultatet i utkastet eller skicka det direkt.</p></div>
+        </div>
+        <p class="docs-note">Tillgänglighet: OCR visar en förloppsbanner “Extraherar text på den här enheten”, och VoiceOver meddelar OCR-förlopp och slutförande, “Capture skickad” och “Transkription tillagd i Capture” i alla fångstflöden.</p>
+
+        <h3 id="capture-bar">Capture-fältet</h3>
+        <p>Inställningar → Capture Bar låter dig ordna om eller dölja åtgärder. Alla åtgärder syns som standard.</p>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Åtgärd</th><th>Beteende</th></tr></thead>
+            <tbody>
+              <tr><td>Lägg till media</td><td>Öppnar valen Skiss, Kamera, Foto, Skärmbild och Webblänk.</td></tr>
+              <tr><td>Lägg till filer</td><td>Väljer flera filer från Filer och lägger dem med utkastet.</td></tr>
+              <tr><td>Skanna dokument</td><td>Fångar en flersidig skanning, PDF, sidbilder och OCR efter bästa förmåga.</td></tr>
+              <tr><td>Extrahera text</td><td>Erbjuder Capture Journal Pages och Choose Journal Photos för OCR-inriktad fångst.</td></tr>
+              <tr><td>Ångra</td><td>Ångrar den senaste redigeringsåtgärden.</td></tr>
+              <tr><td>Formatera Markdown</td><td>Tillämpar Fet, Kursiv, Hashtag eller Rubrik 1 till Rubrik 6.</td></tr>
+              <tr><td>Markdown-länk</td><td>Infogar <code>[link text](url)</code> och markerar den redigerbara delen.</td></tr>
+              <tr><td>Intern länk</td><td>Infogar en Obsidian-stil <code>[[Target]]</code> wikilänk.</td></tr>
+              <tr><td>Ange förfallodatum</td><td>Använder Idag, Imorgon eller Den här helgen; valfri tid; och justeringar på ±15m, ±30m eller ±1h. Infogar <code>(@yyyy-MM-dd)</code> eller en tidsstyrd form.</td></tr>
+              <tr><td>Checklista</td><td>Tillämpar Markdown-prefixet för uppgifter <code>- [ ]</code>.</td></tr>
+              <tr><td>Punktlista</td><td>Tillämpar ett Markdown-punktprefix.</td></tr>
+              <tr><td>Klistra in</td><td>Klistrar in text från urklipp i den aktuella markeringen.</td></tr>
+              <tr><td>Skiss</td><td>Öppnar den redigerbara PencilKit-skissfångsten.</td></tr>
+              <tr><td>Aktuell plats</td><td>Begär en plats och infogar en Google Maps-länk.</td></tr>
+              <tr><td>Infoga tidsstämpel</td><td>Infogar lokal tid och datum som <code>h:mm a yyyy-MM-dd</code>.</td></tr>
+              <tr><td>Infoga datum</td><td>Infogar <code>yyyy-MM-dd</code>.</td></tr>
+              <tr><td>Ändra skiftläge</td><td>Erbjuder Lowercase, Uppercase, Sentence case, Capitalize case och Slugify case.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="docs-note">Formateringen respekterar den aktuella markeringen, normaliserar radslut, begränsar ogiltiga markeringsintervall och undviker att dela sammansatta tecken som emoji.</p>
+
+        <h3 id="inline-voice">Röstkontroller i texten</h3>
+        <ul>
+          <li>Tryck på röstknappen för att starta eller stoppa. Tryck och håll i cirka 0,45 sekunder för att visa detaljerade kontroller.</li>
+          <li>Under inspelning visas en <strong>Paus</strong> -knappen visas bredvid röstknappen – ett tryck pausar, ett tryck återupptar. Den färdiga anteckningen förblir en enda inspelning där pausat ljud och pausad tid räknas bort. Pausen stänger också av förhandsvisningen av livetranskriptionen och röststyrd autostopp tills du återupptar.</li>
+          <li><strong>Lägg till i utkast</strong> lägger till den färdiga transkriptionen. <strong>Skicka direkt</strong> kör den valda routen och dess mål.</li>
+          <li><strong>Skicka direkt är valt som standard</strong> i fångstytorna för iOS och Mac. Att öppna iOS-röståtgärden via <code>voxboard://capture?action=voice</code> växlar den inspelningen till Lägg till i utkast.</li>
+          <li>Den <strong>Ljud</strong> alternativet behåller källinspelningen som en del av ett utkast när det begärs.</li>
+          <li><strong>Importera ljud</strong> accepterar ljud- eller filmfiler och använder samma lokala transkriberingsflöde.</li>
+          <li><strong>Identifiera talare</strong> är ett valfritt röstbearbetningssteg i en Route för inspelningar och importerat ljud. Det förbereder en separat talarmodell vid första användningen, lägger lokalt till anonyma etiketter efter bästa förmåga och bevarar den vanliga transkriptionen med en synlig orsak i Bibliotek när det inte kan köras.</li>
+          <li>Automatisk kan visa färdig och preliminär Apple Speech-text direkt i den redigerbara skrivytan medan du spelar in. Uttryckligt valda Whisper- och Parakeet-modeller transkriberar efter att inspelningen har stoppats.</li>
+          <li>En misslyckad transkribering förstör inte källinspelningen; den går att återställa.</li>
+          <li>Beständig tangentbordslyssning finns kvar mellan starter bara när den uttryckligen aktiveras. En engångsinspelning i appen återför ljudsessionen till vilande läge.</li>
+        </ul>
+
+        <h3 id="capture-limits">Gränser för Capture-indata</h3>
+        <div class="docs-callout docs-callout-neutral">
+          <p>En begäran kan innehålla upp till <strong>100 000 tecken</strong> av delad text, <strong>10 delade objekt</strong>och <strong>250 MB</strong> av sammanlagda mellanlagrade tillgångar. Foto- och skärmbildsväljarna accepterar upp till 10 objekt; dagboksfångst accepterar upp till 10 sidor. Vox.md avvisar överskott i stället för att tyst släppa objekt.</p>
+        </div>
+      </section>
+
+      <section class="docs-section" id="presets">
+        <div class="docs-section-label">03 / Routes</div>
+        <h2>Spara hela arbetsflödet, inte bara en mapp</h2>
+        <p>En Route lagrar vad en fångst betyder, om text bearbetas, hur metadata och ljud hanteras och exakt var Markdown skrivs. Routes gäller för skriven text, länkar, media, skanningar, filer, skisser, röst, Genvägar, widgets, delningsmenyn, klockan och Mac.</p>
+
+        <h3 id="preset-management">Skapa och hantera Routes</h3>
+        <ul>
+          <li>Öppna Inställningar → Routes för att skapa, byta namn på, aktivera, inaktivera, välja ikon för eller ta bort en anpassad route.</li>
+          <li>Den sökbara ikonväljaren grupperar symboler under Skrivande, Röst, Uppgifter, Personligt och Arbete.</li>
+          <li>Inaktiverade Routes döljs i vanliga väljare. Den inbyggda standardrouten kan inte tas bort.</li>
+          <li>Den inbyggda standardroutens använder vågformssymbolen, prompten <em>Fånga en idé, uppgift, länk, fil, skanning eller inspelning.</em>, <code>type: capture</code> metadata, Ren prosa-bearbetning med <strong>Använd Apple Intelligence</strong> av, och ljudsparande av.</li>
+          <li>En ny anpassad Route börjar som <em>Egen Route</em>, använder reglageikonen och <em>Vad vill du fånga?</em> prompt, och startar med Custom Instruction vald men <strong>Använd Apple Intelligence</strong> av.</li>
+        </ul>
+
+        <h3 id="processing-modes">Bearbetningslägen</h3>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Läge</th><th>Resultat</th><th>Reservbeteende</th></tr></thead>
+            <tbody>
+              <tr><td>Behåll original</td><td>Bevarar fångad text utan AI-omskrivning.</td><td>Originaltexten levereras.</td></tr>
+              <tr><td>Ren text</td><td>Rensar versaler och skiljetecken och bevarar innebörd och Markdown.</td><td>Originaltext när berikning på enheten inte är tillgänglig.</td></tr>
+              <tr><td>Att göra-lista</td><td>Producerar Markdown <code>- [ ]</code> uppgiftsposter.</td><td>En deterministisk checklisteformaterare.</td></tr>
+              <tr><td>Mötesanteckningar</td><td>Skapar en <code>## Notes</code> avsnitt och, när det finns, <code>## Action Items</code>.</td><td>Deterministisk mötesanteckningsstruktur för rösttranskriptioner; fångad text levereras oförändrad.</td></tr>
+              <tr><td>Egen instruktion</td><td>Följer din instruktion med Apple Intelligence på enheten när det finns.</td><td>Originaltext när instruktionen inte kan köras lokalt.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>För att lägga till rubriker för agenda, deltagare och beslut runt utdata från Mötesanteckningar, <a href="/sv/blog/obsidian-meeting-notes-template/">generera en mall för mötesanteckningar i Obsidian</a>. För att göra en befintlig lista till <code>- [ ]</code> uppgifter, använd <a href="/sv/blog/markdown-checklist-maker/">Skapare av Markdown-checklistor</a>.</p>
+        <p><strong>Använd Apple Intelligence</strong>, av som standard, slår på routens bearbetningsläge. <strong>Tillämpa på</strong> väljer sedan vad som bearbetas: <strong>Röst och text</strong> (standard), <strong>Endast röst</strong> eller <strong>Endast text</strong>. Text innebär skriven Markdown, text som hämtats från foton eller skanningar och andra textbärande captures; välj <strong>Endast röst</strong> för att hindra att skriven Markdown skrivs om. Med reglaget av får röstinspelningar fortfarande den deterministiska strukturen för uppgiftslista och mötesanteckningar, och fångad text levereras oförändrad. Den exakta bearbetade begäran sparas före leverans, så nya försök kör inte bearbetningen på nytt mot ändrade inställningar.</p>
+
+        <h3 id="preset-metadata">Metadata</h3>
+        <ul>
+          <li>Ange statisk metadata som en <code>key: value</code> par per rad, till exempel <code>tags: [journal, idea]</code>. För att bygga giltig frontmatter för Note Frontmatter, använd <a href="/sv/blog/obsidian-properties-generator/">egenskapsgenerator</a>.</li>
+          <li><strong>Anteckningens frontmatter</strong> skriver metadata på dokumentnivå.</li>
+          <li><strong>Fält för inlägg i löpande text</strong> skriver <code>key:: value</code> fält bredvid varje post i en löpande anteckning.</li>
+          <li>När det är tillgängligt kan berikning på enheten lägga till en titel, taggar, kategori och rensad text tillsammans med statisk route-metadata.</li>
+        </ul>
+
+        <h3 id="preset-location">Valfri plats</h3>
+        <p>Aktuell plats är av som standard och hör till varje Route. När den är på begär Vox.md en plats vid fångstens ursprung: vid Skicka för iOS/iPadOS, delningsmenyn, djuplänk/inmatning, Mac och systemåtgärder som öppnar inmatningen, under anropet för textavsikter, länkavsikter och filavsikter som köas direkt, eller när en omedelbar röstinspelning, en tangentbordsstyrd Route-inspelning, en widget- eller reglageinspelning eller en Apple Watch-inspelning som går via vanlig Capture-leverans stoppas. Endast klockinspelning är en rå ljudexport till Filer utan någon Markdown-yta för plats och begär ingen plats. Vox.md övervakar aldrig platsen kontinuerligt och kör aldrig platsspårning i bakgrunden.</p>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Inställning</th><th>Beteende</th></tr></thead>
+            <tbody>
+              <tr><td>Använd nuvarande plats</td><td>Begär en plats vid ursprungstillfället för den här Route och driver <code>{location}</code>. Den skriver inte metadata automatiskt.</td></tr>
+              <tr><td>Exakt (standard)</td><td>Behåller den integritetsjusterade ursprungspositionen och kan inkludera en intressepunktsetikett när vald metadata behöver en.</td></tr>
+              <tr><td>Stad</td><td>Avrundar latitud och longitud till två decimaler och utelämnar etiketter för intressepunkter. Alla härledda fält och länkar använder de avrundade koordinaterna.</td></tr>
+              <tr><td>Skriv platsmetadata</td><td>Väljer separat strukturerad eller avancerad metadata utöver eventuell <code>{location}</code> länk för inläggsmall.</td></tr>
+              <tr><td>Strukturerade fält</td><td>Markera och byt namn på koordinater, latitud, longitud, plats, stad, region, land, Apple Maps, Google Maps, OpenStreetMap, <code>geo:</code> URI, noggrannhet, tidsstämpel, källa och Capture-ID.</td></tr>
+              <tr><td>Avancerad YAML-mall</td><td>Använder validerad, begränsad YAML för Note Frontmatter. Den kan inte ersätta orelaterad frontmatter och är inte tillgänglig för inbäddade inmatningsfält.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>När Skriv platsmetadata är på lägger dokumentomfånget till varje resultat i den konfigurerade frontmatter-samlingen, nycklad efter Capture-ID. En anteckning kan behålla flera platser, medan ett idempotent nytt försök inte kan lägga till samma plats två gånger. Inläggsomfånget renderar i stället valda strukturerade fält som <code>key:: value</code> bredvid den captureade posten.</p>
+        <p>Plats, stad, region och land använder Apples omvända geokodare i systemet endast när aktiverade metadatafält behöver dem. Token-baserad plats hoppar över omvänd geokodning. Tjänsten är gratis och kräver ingen API-nyckel, men kan använda en nätverksanslutning; om uppslagningen misslyckas fortsätter Capture med metadata med enbart koordinater. Postprefix, postsuffix och Markdown-mallar i valvet kan använda <code>{location}</code> för att infoga en klickbar Google Maps-länk från Route:ns tillgängliga, integritetsjusterade platsuppgift utan att slå på metadatautdata; token är tom när Aktuell plats är av eller inte finns. Att skapa en leverantörslänk kontaktar varken Apple, Google eller OpenStreetMap. När du öppnar en får leverantören reda på samma exakta eller avrundade koordinater som finns lagrade i länken.</p>
+        <p>Nya och tidigare inaktiverade routes har båda kontrollerna avstängda. Routes som redan skrev platsmetadata har båda kontrollerna påslagna efter uppgraderingen, så att deras befintliga utdata bevaras.</p>
+        <div class="docs-callout">
+          <strong>Komplett guide till Current Location</strong>
+          <p>Se <a href="/sv/docs/location/">Aktuell plats, <code>{location}</code>, och Metadata</a> för installationsmönster, exempel, timing för capture-källor, migreringsbeteende, integritet och felsökning.</p>
+        </div>
+        <div class="docs-callout docs-callout-neutral">
+          <strong>Otillgänglig plats</strong>
+          <p>Interaktiva ytor kan försöka igen, avbryta, skicka en gång utan plats eller välja <em>Skicka alltid utan plats</em> för den routen. Återställ det sparade valet i routens platsinställningar. En obevakad <em>Fråga</em> capture behåller sitt otillgängliga utfall från ursprungstillfället tills du bestämmer dig; nya försök och återställning hämtar aldrig en senare plats.</p>
+        </div>
+
+        <h3 id="destinations">Markdown-mål</h3>
+        <p>Varje Route har ett mål med rot i ett Obsidian-valv eller en skrivbar Filer-mapp.</p>
+        <div class="docs-feature-grid docs-feature-grid-three">
+          <div><strong>Ny anteckning</strong><p>Skapa en separat Markdown-fil för varje capture med tokens som <code>{timestamp}</code>, <code>{date}</code>, <code>{time}</code>, <code>{year}</code>, <code>{YR}</code>, <code>{month}</code>, <code>{day}</code>, <code>{id8}</code>och <code>{id}</code>.</p></div>
+          <div><strong>Rullande anteckning</strong><p>Lägg till i dagliga, veckovisa, månatliga, kvartalsvisa eller årliga anteckningar. Sökvägar stöder också <code>{period}</code> och <code>{week}</code>. Standardvärdet för nya mål är <code>Journal/{period}.md</code> med daglig period.</p></div>
+          <div><strong>Befintlig anteckning</strong><p>Välj en Markdown-fil som redan finns i det valda valvet eller den valda mappen. Vox.md verifierar att målet säkert ligger kvar inom den roten.</p></div>
+        </div>
+
+        <p>För ett komplett route-recept, se <a href="/sv/blog/append-to-obsidian-daily-note-iphone/">lägga till text och röst i en daglig Obsidian-anteckning</a>.</p>
+
+        <p><a href="/sv/blog/obsidian-capture-templates/">Använd ett recept för inkorg, journal eller uppgiftsmall</a> för att hålla postformateringen förutsägbar.</p>
+
+        <h3 id="placement-templates">Placering, rubriker och mallar</h3>
+        <ul>
+          <li><strong>Längst ned</strong> lägger till sist; <strong>Överst</strong> lägger till först; <strong>Rubrik</strong> infogar under en vald rubrik från nivå 1 till 6.</li>
+          <li>Om en rubrik saknas, välj <strong>Visa fel</strong> eller <strong>Skapa rubrik</strong>.</li>
+          <li>Använd en levande Markdown-mallfil från valvet, en återanvändbar postmall eller egen prefix- och suffixtext.</li>
+          <li>Postformateringen stöder <code>{date}</code>, <code>{time}</code>, <code>{hour}</code>, <code>{minute}</code>, <code>{second}</code>, <code>{timestamp}</code>, <code>{year}</code>, <code>{YR}</code>, <code>{month}</code>, <code>{day}</code>, <code>{week}</code>, <code>{source}</code>, <code>{id8}</code>, <code>{id}</code>och <code>{location}</code>.</li>
+          <li>Standardundermappen för bilagor är <code>attachments</code>.</li>
+          <li><strong>Skydd mot omförsök</strong>, avstängd som standard, skriver en synlig <code>vox-capture</code> HTML-kommentar så att dubbla omförsök kan upptäckas.</li>
+          <li>Vox.md avvisar absoluta sökvägar, omvända snedstreck, traversering, osäkra namn och symlänkflykter.</li>
+        </ul>
+
+        <h3 id="capture-overrides">Åsidosättningar för en fångst</h3>
+        <p>Målkontrollen kan använda Route-standard, placera den här fångsten Överst eller Nederst, tillämpa en engångs-Inläggsmall eller välja en annan anteckning i samma valv. <strong>Använd Routens standardmål</strong> tar bort åsidosättningen. Dessa val påverkar bara det aktuella utkastet och ändrar aldrig routen.</p>
+
+        <h3 id="audio-export">Ljudlagring och kompatibilitetsexport</h3>
+        <ul>
+          <li>Lägen för att spara ljud är <strong>Av</strong>, <strong>Bredvid anteckningen</strong>, eller <strong>Bilagemapp</strong>.</li>
+          <li>Markdown kan bädda in sparat ljud överst eller nederst med Obsidian-syntax som <code>![[recording.m4a]]</code>.</li>
+          <li>För äldre direktröstkonfigurationer utan ett enhetligt Markdown-mål, <strong>Spara anteckningar i Filer</strong> stöder TXT, MD, JSON och YAML; Ny fil eller Lägg till; filnamnstokens inklusive modell och språk; Markdown-mallar; alternativ för Obsidian Bases (för att söka i dina anteckningar med en bas, se <a href="/sv/blog/obsidian-bases-generator/">Obsidian Bases-generator</a>); valbara YAML-egenskaper; och valfri <code>.md</code> tillägg för YAML.</li>
+          <li>Exportinställningar för kompatibilitet gäller bara direkta röstkörningar när routen inte har ett enhetligt Capture-mål.</li>
+        </ul>
+      </section>
+
+      <section class="docs-section" id="models">
+        <div class="docs-section-label">04 / Modeller och transkribering</div>
+        <h2>Välj en systembackend eller en valfri lokal modell</h2>
+        <p>All transkribering körs på din enhet. Automatiskt är standard på iOS. Android-appen startar med den medföljande modellen Whisper Small. Valfria Whisper- och Parakeet-modellfiler laddas bara ned när du ber om det och kan väljas, avbrytas under nedladdningen eller raderas senare.</p>
+
+        <p><a href="/sv/blog/offline-transcription-iphone-markdown/">Förbered ett transkriberingsflöde offline</a> med ett lokalt backend och ett skrivbart mål.</p>
+
+        <h3 id="model-options">Tillgängliga transkriberingsalternativ</h3>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Option</th><th>Ungefärlig storlek</th><th>Bäst lämpad</th></tr></thead>
+            <tbody>
+              <tr><td>Automatisk</td><td>Systemhanterad</td><td>Föredrar Apple Speech på en iOS 26-enhet och ett språk som stöds; faller bara tillbaka på en lokal modell som du uttryckligen har laddat ned.</td></tr>
+              <tr><td>Whisper Tiny</td><td>75 MB</td><td>Minsta nedladdningen och snabbaste Whisper-alternativet.</td></tr>
+              <tr><td>Whisper Base</td><td>142 MB</td><td>Balanserad liten lokal modell; tidigare standard på Mac.</td></tr>
+              <tr><td>Whisper Small</td><td>466 MB</td><td>Bättre noggrannhet mot större lagrings- och bearbetningskostnad.</td></tr>
+              <tr><td>Whisper Medium</td><td>1.5 GB</td><td>Större flerspråkig Whisper-modell.</td></tr>
+              <tr><td>Whisper Large v3 Turbo</td><td>1.6 GB</td><td>Största tillgängliga Whisper-alternativet.</td></tr>
+              <tr><td>Parakeet v2</td><td>~800 MB</td><td>Core ML/FluidAudio-modell optimerad för engelska.</td></tr>
+              <tr><td>Parakeet v3</td><td>~800 MB</td><td>Core ML/FluidAudio-modell som stöder 25 språk.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Osäker på vilken modell du ska ladda ned? <a href="/sv/compare/whisper-vs-parakeet/">Jämför Whisper och Parakeet</a> och testa båda på ditt eget ljud.</p>
+
+        <h3 id="automatic-model">Så fungerar Automatiskt</h3>
+        <ul>
+          <li>På en iOS 26-enhet som stöds kontrollerar Automatic Apples systemhanterade taligenkänning för det valda språket och förbereder dess språkresurs vid behov.</li>
+          <li><strong>Systemspråk</strong> följer enhetens språk. Välj ett specifikt språk när inspelningen är på ett annat språk.</li>
+          <li>Automatiskt laddar aldrig ner en reserv med Whisper eller Parakeet i det tysta. Det kan bara använda en modell som du tidigare valt att ladda ner.</li>
+          <li>Live Apple Speech skiljer på slutgiltig text som är säker att infoga och preliminär text som fortfarande kan ändras.</li>
+          <li>Uttryckliga val av Whisper och Parakeet använder batchtranskribering efter att segmentet är slut.</li>
+        </ul>
+
+        <h3 id="model-languages">Språk</h3>
+        <ul>
+          <li><strong>Whisper:</strong> Automatisk identifiering, engelska, spanska, franska, tyska, italienska, portugisiska, nederländska, polska, ryska, kinesiska, japanska, koreanska, arabiska, hindi, turkiska, vietnamesiska, thailändska, ukrainska, svenska, danska, norska och finska.</li>
+          <li><strong>Automatiskt:</strong> Systemspråk plus de uttryckliga språk som anges för Whisper när Apple stöder den språkinställningen.</li>
+          <li><strong>Parakeet v2:</strong> Engelska.</li>
+          <li><strong>Parakeet v3:</strong> bulgariska, kroatiska, tjeckiska, danska, nederländska, engelska, estniska, finska, franska, tyska, grekiska, ungerska, italienska, lettiska, litauiska, maltesiska, polska, portugisiska, rumänska, slovakiska, slovenska, spanska, svenska, ryska och ukrainska. Språket identifieras automatiskt i Parakeet-arbetsflödet.</li>
+        </ul>
+
+        <h3 id="parakeet-autostop">Automatiskt stopp i Parakeet-tangentbordet</h3>
+        <p>En valfri cirka 1 MB <strong>Röstpausdetektering</strong> modellen kan stoppa en uttrycklig Parakeet v2- eller v3-tangentbordsinspelning efter tystnad. Aktivera <strong>Stoppa Parakeet efter en paus</strong> och välj ungefär 0,5, 0,75, 1, 1,5 eller 2 sekunder. Standard är påslaget med 0,75 sekunders paus när följeslagarmodellen är tillgänglig. Automatisk och Whisper förblir arbetsflöden med manuellt stopp.</p>
+
+        <h3 id="audio-pipeline">Hur lokalt ljud hanteras</h3>
+        <ul>
+          <li>Whisper-indata normaliseras till 16 kHz mono, 16-bitars ljud.</li>
+          <li>Ihållande lyssning i iOS använder en cirkulär buffert på 10 minuter och inkluderar en förinspelning på två sekunder när ett segment börjar.</li>
+          <li>Whisper använder <code>whisper.cpp</code>; Parakeet använder FluidAudio och Core ML. Whisper använder Metal-acceleration på Mac.</li>
+          <li>Modellnedladdningar kräver en nätverksanslutning, men transkriberingen körs lokalt när den valda motorn är redo.</li>
+        </ul>
+      </section>
+
+      <section class="docs-section" id="keyboard">
+        <div class="docs-section-label">05 / iOS-tangentbord</div>
+        <h2>Diktera i textfältet du redan redigerar</h2>
+        <p>Vox.md-tangentbordet fungerar i appar som Meddelanden, Anteckningar, Mail, Safari, Slack och alla andra appar som accepterar ett vanligt iOS-tangentbord. Ett röstfält sitter ovanför KeyboardKit-layouten och kommunicerar med huvudappen Vox.md via den privata delade App Group.</p>
+
+        <h3 id="keyboard-setup">Ställ in tangentbordet</h3>
+        <ol class="docs-steps">
+          <li><strong>Förbered transkribering i Vox.md.</strong><span>Behåll Automatic valt på en enhet som stöds, eller ladda ned och välj Whisper eller Parakeet i Inställningar → Modeller.</span></li>
+          <li><strong>Lägg till tangentbordet.</strong><span>Öppna iOS Settings → General → Keyboard → Keyboards → Add New Keyboard och välj Vox.md.</span></li>
+          <li><strong>Aktivera Tillåt full åtkomst.</strong><span>Det nuvarande tangentbordsflödet kräver det för att använda delat App Group-tillstånd och samordna inspelning med huvudappen.</span></li>
+          <li><strong>Byt tangentbord.</strong><span>Öppna ett textfält, använd jordklotstangenten för att välja Vox.md och tryck sedan på mikrofonen.</span></li>
+        </ol>
+        <div class="docs-callout">
+          <strong>Vad Full åtkomst gör här</strong>
+          <p>iOS ger behörigheten en bred benämning. Vox.md använder den för sitt arbetsflöde med app och tangentbord på enheten, delat tillstånd och valfri haptik. Vox.md laddar inte upp tangenttryckningar, dikterad text, transkriptioner eller mikrofonljud till Vox.md:s servrar. Se <a href="/sv/privacy">Integritetspolicy</a>.</p>
+        </div>
+
+        <h3 id="keyboard-workflow">Verktygsfält för röst och infogning</h3>
+        <ul>
+          <li>Verktygsfältet visar aktuell backend, status, inspelningslängd, levande vågform och mikrofon-/stoppåtgärd.</li>
+          <li>Knapparna för föregående och nästa bläddrar bland tillgängliga nedladdade motorer.</li>
+          <li>Om lyssning inte är aktiv öppnar tangentbordet Vox.md en gång, startar lyssningen och kan ta dig tillbaka till det ursprungliga textfältet.</li>
+          <li>Med Automatisk infogas färdiga transkriptionsändringar medan du talar; preliminära ord visas bara tills Apple slutför dem.</li>
+          <li>Med Whisper eller Parakeet infogas den färdiga transkriptionen när du stoppar segmentet eller det stoppas automatiskt.</li>
+          <li>Om infogningen avbryts eller pausas sparas den väntande texten och försöks igen nästa gång tangentbordet visas.</li>
+          <li>Verktygsfältet visar tillstånd som <em>Öppna Vox.md</em>, <em>Transkriberar…</em>och <em>Aktivera full åtkomst</em>.</li>
+        </ul>
+
+        <h3 id="keyboard-customization">Anpassning av tangentbordet</h3>
+        <ul>
+          <li><strong>Haptisk återkoppling</strong> är aktiverat som standard och kan ändras i Vox.md-inställningarna.</li>
+          <li>Alternativa tecken vid långtryck finns för engelska, tyska, spanska, franska, italienska, portugisiska, nederländska, svenska, danska och norska.</li>
+          <li>Användare som uttryckligen väljer Parakeet kan lägga till automatiskt stopp vid paus under Inställningar → Modeller.</li>
+          <li>Tangentbordsdiktering kräver Vox.md Obegränsad, precis som appinspelningar och importer.</li>
+        </ul>
+      </section>
+
+      <section class="docs-section" id="system-integrations">
+        <div class="docs-section-label">06 / Systemintegrationer</div>
+        <h2>Starta en capture från delningsmenyn, hemskärmen, låsskärmen eller Genvägar</h2>
+
+        <h3 id="share-extension">Delningstillägg</h3>
+        <p>Åtgärden i delningsmenyn på iOS heter <strong>Fånga till Vox.md</strong>. Den tar emot text, HTTP/HTTPS-webbadresser, bilder, filer och filmer, upp till de gemensamma gränserna för objekt och resurser. Välj en Route och ett mål, lägg till en valfri anteckning och tryck sedan på Skicka. Om den routen använder Current Location begär Share sin engångsplats från ursprungstillfället vid den här sändningen, oavsett om metadatautdata är aktiverat. Innehållet mellanlagras i den privata App Group, köas varaktigt och öppnas i Vox.md för leverans. Om leveransen kräver huvudappen, använd <strong>Öppna Vox.md</strong>.</p>
+
+        <h3 id="widgets">Widgets för hemskärm och låsskärm</h3>
+        <div class="docs-feature-grid docs-feature-grid-three">
+          <div><strong>Quick Capture</strong><p>Öppnar ett varaktigt Markdown-utkast. Medelstora och stora widgets visar åtgärderna Anteckning, Foto, Skärmbild, Kamera, Fil, Länk, Skanning, Skiss och Röst.</p></div>
+          <div><strong>Quick Record</strong><p>Startar det konfigurerade inspelningsflödet och visar tillståndet redo, lyssnar eller inaktiverad i widgetfamiljer som stöds på hemskärmen och låsskärmen.</p></div>
+          <div><strong>Säkerhetsinställning för widget</strong><p>Stäng av inspelningsknappen på låsskärmen i Inställningar för att visa ett avstängt läge i stället för att starta inspelningen direkt.</p></div>
+        </div>
+
+        <h3 id="control-center-live-activities">Kontrollcenter, Live Activities och Dynamic Island</h3>
+        <ul>
+          <li>På iOS 18+ kan du lägga till tillgängliga Vox.md-kontroller för fångst och inspelning från Kontrollcenter. Konfigurera Route och de alternativ som din installerade version erbjuder.</li>
+          <li>Slutför konfigurationen av mikrofon, modell och mål i Vox.md innan du använder en inspelningskontroll. Beroende på iOS och den installerade appversionen kan inspelningen öppna appen. Verifiera en kort inspelning på din enhet innan du förlitar dig på fångst i bakgrunden.</li>
+          <li>Den <strong>Live Activity-övervakare</strong> inställningen styr inspelningsstatus och åtgärderna Spela in/Stoppa på låsskärmen och i Dynamic Island.</li>
+          <li>Tillstånden för Live Activity är Spelar in, timer, Bearbetar, Redo, Spela in och Stopp.</li>
+          <li>Live Activities finns från iOS 17; kontroller i Kontrollcenter kräver iOS 18.</li>
+        </ul>
+
+        <h3 id="shortcuts">Genvägar och App Intents</h3>
+        <p>Routes visas som valbara entiteter i Genvägar och kontroller som stöds. Med Använd aktuell plats aktiverat begär direktköade text-, länk- och filintentioner plats under anropet; åtgärder som öppnar Quick Capture begär den vid Skicka; och inspelningsåtgärder begär den när inspelningen stoppas. Metadatautdata ändrar inte den tidpunkten. Om en obevakad <em>Fråga</em> begäran inte kan hämta plats behålls dess resultat om otillgänglig plats vid ursprungstillfället för ett senare beslut i stället för att hämtas på nytt. Använd de åtgärder som finns i din installerade version av Vox.md. Capture-åtgärder omfattar:</p>
+        <ul class="docs-columns">
+          <li>Öppna Quick Capture</li>
+          <li>Spela in en Capture</li>
+          <li>Fånga en skärmbild</li>
+          <li>Capture Text to Markdown</li>
+          <li>Capture Link to Markdown</li>
+          <li>Capture fil till Markdown</li>
+        </ul>
+
+        <h3 id="action-button-recording">Installation av inspelning med åtgärdsknappen</h3>
+        <p>Öppna Vox.md en gång för att ge mikrofonbehörighet, förbereda din transkriberingsbackend och koppla en Route till ett mål. Lägg till en tillgänglig Vox.md-fångståtgärd i Genvägar och välj din Route. Kör genvägen medan telefonen är upplåst för att bekräfta att den sparar i rätt anteckning innan du tilldelar den under Inställningar → Åtgärdsknapp → Genväg.</p>
+        <p class="docs-note">Tillgängliga åtgärder och bakgrundsinspelning beror på din installerade version och iOS. Använd åtgärderna som visas i Genvägar på din enhet. Om inspelningen kräver att appen är öppen, öppna Vox.md för att spela in. Att en genväg visas i väljaren garanterar inte inspelning från en låst telefon.</p>
+
+        <h3 id="deep-links">Djuplänkar</h3>
+        <p>Vox.md registrerar <code>voxboard://</code> URL-schema. Använd URL-kodning för frågevärden.</p>
+        <div class="docs-table-wrap">
+          <table class="docs-table docs-code-table">
+            <thead><tr><th>URL</th><th>Beteende</th></tr></thead>
+            <tbody>
+              <tr><td><code>voxboard://capture</code></td><td>Öppna den beständiga Quick Capture-komponisten.</td></tr>
+              <tr><td><code>voxboard://capture?action=photos</code></td><td>Öppna fotoväljaren. Andra åtgärder: <code>screenshots</code>, <code>camera</code>, <code>files</code>, <code>scan</code>, <code>sketch</code>, <code>link</code>och <code>voice</code>.</td></tr>
+              <tr><td><code>voxboard://capture?text=...</code></td><td>Öppna ett utkast med begränsad text.</td></tr>
+              <tr><td><code>voxboard://capture?url=https%3A%2F%2F...</code></td><td>Öppna ett utkast med en HTTP/HTTPS-länk.</td></tr>
+              <tr><td><code>voxboard://capture?route=...</code></td><td>Välj en aktiverad Route. Den kan kombineras med en åtgärd, text eller URL som stöds.</td></tr>
+              <tr><td><code>voxboard://capture-request?id=...</code></td><td>Gör anspråk på en varaktig begäran som skapats av ett systemtillägg eller en intent.</td></tr>
+              <tr><td><code>voxboard://listen</code></td><td>Starta flödet för att starta tangentbordslyssning.</td></tr>
+              <tr><td><code>voxboard://record</code></td><td>Äldre ingång för inspelning som omdirigeras till lyssning.</td></tr>
+              <tr><td><code>voxboard://widget-record</code></td><td>Äldre startpunkt för widgetinspelning.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="docs-note">Okända eller dubbla parametrar, felaktiga UUID:er, osäkra route-identifierare, icke-HTTP-URL:er och text som överskrider den gemensamma gränsen avvisas.</p>
+      </section>
+
+      <section class="docs-section" id="apple-watch">
+        <div class="docs-section-label">07 / Apple Watch</div>
+        <h2>Spela in lokalt på klockan och leverera via iPhone</h2>
+
+        <p><a href="/sv/blog/apple-watch-obsidian-voice-notes/">Följ guiden för att koppla Apple Watch till Obsidian</a> för val av route, överföring och leveranskontroller.</p>
+
+        <h3 id="watch-recording">Inspelningsflöde</h3>
+        <ul>
+          <li>Watch-appen visar tillstånden Redo, Spelar in, Pausad, Synkar, I kö, Transkriberar, Sparar, Skickad och Behöver åtgärd.</li>
+          <li>Använd Spela in, Paus/Fortsätt, Stopp, Avbryt, Synka och Uppdatera. Paus ger dig en stund att samla tankarna utan att dela anteckningen — pausad tid fryser timern och räknas inte med i inspelningen. Avbryt raderar uttryckligen den lokala inspelningen i stället för att synka den.</li>
+          <li>Inspelningar journalförs lokalt och återställs efter avbrott eller krascher.</li>
+          <li>En inspelning stannar på Watch tills iPhone bekräftar leverans eller kassering.</li>
+          <li>För en Route med Använd aktuell plats aktiverat och som går via vanlig Capture-leverans begär Watch en platsuppgift med Watch som ursprung när inspelningen stoppas och överför det integritetsjusterade resultatet tillsammans med Route-ögonblicksbilden. iPhone ersätter aldrig med sin egen plats. Endast inspelning hoppar över plats eftersom den exporterar rått ljud utan Markdown-yta.</li>
+        </ul>
+
+        <h3 id="watch-presets">Routes på Watch</h3>
+        <p>Välj en aktiverad iPhone-Route från Watch <strong>Route</strong> kort. Vox.md överför en säker ögonblicksbild tillsammans med inspelningen. Om iPhone inte är tillgänglig förblir det begärda valet väntande och den senast bekräftade Route förblir aktiv.</p>
+
+        <h3 id="watch-queue">Kön Watch Recordings på iPhone</h3>
+        <p>Kön på iPhone visar inspelningstid, längd, Route, bearbetningsstatus och leveransåtgärder. Misslyckade objekt kan försökas igen, tilldelas en annan Route, kasseras eller fångas utan transkription. Kassera tar bort sparat ljud och köad leverans.</p>
+
+        <h3 id="watch-recording-only">Enbart inspelning som utdata</h3>
+        <ul>
+          <li>Ställ in en routes Output på <strong>Endast inspelning</strong> för att kopiera M4A-ljud till en Filer-mapp utan transkribering, AI-bearbetning eller förbrukning av transkriberingskvot.</li>
+          <li>Standardmallen för filnamn är <code>recording-{timestamp}-{id8}</code>.</li>
+          <li>Välj inspelningsmappen en gång på iPhone innan du använder Routen.</li>
+          <li>Bakgrundsleverans kan fördröjas av iOS. Om du tvångsavslutar Vox.md hindras leverans tills appen öppnas igen.</li>
+        </ul>
+
+        <h3 id="watch-complication">Komplikation och widget</h3>
+        <p>Den <strong>Spela in röstanteckning</strong> komplikationen stöder de cirkulära, rektangulära, infogade och hörnformerna. Den öppnar eller växlar lokal inspelning på Watch och visar etiketter med timer eller tillstånd.</p>
+      </section>
+
+      <section class="docs-section" id="mac">
+        <div class="docs-section-label">08 / Mac-följeslagare</div>
+        <h2>Använd samma capture-system från macOS</h2>
+        <p>Mac-appen har målen Capture, Bibliotek och Inställningar och delar den lokala arkitekturen för modeller, Routes, export och nya försök som används av iOS.</p>
+
+        <h3 id="mac-workspace">Capture-arbetsyta</h3>
+        <ul>
+          <li>Skriv och redigera Markdown, klistra in eller dra och släpp filer, bilder och ljud.</li>
+          <li>Använd kameraingång från inbyggda och externa kameror eller Continuity Camera-enheter.</li>
+          <li>Importera en skanning eller PDF, skapa en skiss med mus, styrplatta eller ansluten ritplatta, och lägg till länkar, wikilänkar, förfallodatum och texttransformeringar.</li>
+          <li>Spela in med <strong>Lägg till i utkast</strong> eller <strong>Skicka direkt</strong>; behåll valfritt Ljud i utkastläge.</li>
+          <li><strong>Paus</strong> och <strong>Återuppta</strong> en mikrofoninspelning från statusfältet. Pausat ljud utesluts, så en färdig anteckning kan spelas in i delar. Mötesfångst pausar inte.</li>
+          <li>Importera ljud eller video för lokal transkribering.</li>
+          <li>Tryck Command-Return för att skicka Capture. En route med Använd aktuell plats aktiverat begär en Mac-baserad plats vid Skicka eller när inspelningen stoppas, oavsett om metadata som utdata är aktiverat.</li>
+          <li>En installationsbanderoll för mål och en route-inspektör visar den valda routens lösta anteckning och placering.</li>
+        </ul>
+        <p>För en steg-för-steg-guide, se <a href="/sv/blog/transcribe-audio-file-mac/">transkribera en ljudfil på Mac, lokalt, till Markdown</a>, eller <a href="/sv/blog/record-audio-on-mac/">hur du spelar in ljud på en Mac</a>.</p>
+
+        <h3 id="mac-meeting">Mötesfångst med separata spår</h3>
+        <p>För en steg-för-steg-installation, <a href="/sv/blog/transcribe-meetings-mac-obsidian/">transkribera Mac-möten lokalt till Obsidian</a>.</p>
+        <p>Växla inmatningsläge från <strong>Mikrofon</strong> till <strong>Möte</strong> för att spela in det ett program spelar upp på din Mac och din egen mikrofon som två rent åtskilda ljudspår. Vox.md använder ScreenCaptureKit i enapplikationsläge, så du väljer exakt en app och Vox.md själv fångas aldrig.</p>
+        <ul>
+          <li>Under inspelning visar statusfältet nivåmätare i realtid för system och mikrofon, status per källa och eventuella capture-varningar.</li>
+          <li>Båda stammarna skrivs i hållbara delar med ett återställningsmanifest, så ett avbrott — en stoppad ström, en urkopplad mikrofon eller en tvångsavslutning — slutförs säkert och mötet kan fortfarande transkriberas. Avbrutna sessioner återställs automatiskt nästa gång inspelningskön återupptas.</li>
+          <li>När du stoppar transkriberas varje spår separat på enheten och resultaten vävs ihop på en gemensam tidslinje: din mikrofon visas som <strong>Du</strong>, och programspåret märks som en fjärrtalare. Valfri talaridentifiering kan dessutom skilja flera fjärrröster åt.</li>
+          <li>En uppspelningsmix av båda spåren sparas som inspelningens ljud, och den färdiga transkriptionen följer din Route, inställningarna Add to Draft eller Send Immediately och urklipp som vilken annan inspelning som helst.</li>
+        </ul>
+
+        <h3 id="mac-keybinds">Globala kortkommandon</h3>
+        <p>För en steg-för-steg-guide, se <a href="/sv/blog/dictation-on-mac/">diktera på en Mac, privat med ett lokalt alternativ</a>.</p>
+        <p>Inställningar → Globala kortkommandon kan tilldela genvägar till <strong>Transkribera till urklipp</strong>, <strong>Vald Route</strong>, eller vilken aktiverad Route som helst. Kortkommandon är avstängda som standard, kräver en tangent som inte är modifierare plus Control, Option eller Command, kan också inkludera Shift, och avvisar konflikter. Tryck på det aktiva kortkommandot igen för att stoppa inspelningen.</p>
+        <div class="docs-callout docs-callout-neutral">
+          <p><strong>Transkribera till urklipp</strong> skapar ingen anteckning, inget bibliotekobjekt och inget sparat ljud. Den är avsedd för snabb diktering i valfri Mac-app.</p>
+        </div>
+
+        <h3 id="mac-menu-bar">Menyrad och appens synlighet</h3>
+        <ul>
+          <li>Synlighetsalternativen är <strong>Dock + menyrad</strong> (standard), <strong>Endast menyrad</strong>, <strong>Endast Dock</strong>och <strong>Dold</strong>.</li>
+          <li>Menyraden visar status för inspelning, transkribering och export.</li>
+          <li>Menyåtgärder är Start Recording, Stop + Transcribe, Import Audio…, Copy Last Transcript, Reveal Last Export, val av Route, Show Capture, Show Library, Reveal Data Folder och Quit Vox.md.</li>
+          <li>Tryck på Control-B i Mac-appen för att visa tangentbordstips över klickbara kontroller.</li>
+        </ul>
+
+        <h3 id="mac-history">Mac-historik och modeller</h3>
+        <p>Sök, ladda om, rensa, kopiera eller radera lokal historik; öppna detaljer om rensad och rå transkription; och visa en levererad anteckning i Finder. Skärmen Modeller laddar ned, väljer och raderar Whisper- eller Parakeet-modeller och ändrar transkriberingsspråk. Whisper använder Metal-acceleration på Mac-datorer som stöds.</p>
+      </section>
+
+      <section class="docs-section" id="history-settings">
+        <div class="docs-section-label">09 / Bibliotek, Inställningar &amp; Integritet</div>
+        <h2>Återskapa arbete, styr lokal data och lås upp obegränsad användning</h2>
+
+        <h3 id="history">Enhetligt bibliotek på iOS</h3>
+        <ul>
+          <li>Biblioteket samlar lokala rösttranskriptioner och Capture-leveransposter i en sökbar lista.</li>
+          <li>Sök i råtext, rensad text, titlar, taggar och kategorier; dra för att uppdatera.</li>
+          <li>Kopiera rensad eller rå transkriptionstext, redigera transkriptionens metadata och text, eller exportera en Markdown-kopia via delningsmenyn.</li>
+          <li>Ta bort en transkription eller rensa all lokal historik. Att rensa historiken tar inte bort Markdown-anteckningar eller bilagor som redan skrivits till ditt mål.</li>
+          <li>Försök igen med köade fångster och granska grov källa, route, mål, anteckningssökväg, antal bilagor, tid, utfall och felkategori.</li>
+          <li>Transkriptionsredigering omfattar Titel, Taggar, Kategori, Rensad text och Rå transkription.</li>
+        </ul>
+
+        <h3 id="stats">Privat aktivitetsstatistik</h3>
+        <p>Öppna Inställningar → Aktivitet → Statistik för en översikt över all din användning: totalt antal inspelningar och fångster, inspelad tid och antal bilagor, plus ett diagram för de senaste sju dagarna och en fördelning av var fångsterna kom ifrån (appen, tangentbordet, delningsmenyn, widgets, Genvägar, Apple Watch, Mac, djuplänkar, filimport och röst).</p>
+        <ul>
+          <li>Statistiken räknar bara levererade fångster; dra för att uppdatera efter ny aktivitet.</li>
+          <li>Registret stannar på din enhet och lagrar inget fångat innehåll, inga filnamn eller mål.</li>
+        </ul>
+
+        <h3 id="settings-map">Inställningskarta</h3>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Avsnitt</th><th>Kontroller</th></tr></thead>
+            <tbody>
+              <tr><td>Vox.md Obegränsad</td><td>Planstatus, köpalternativ och Återställ köp.</td></tr>
+              <tr><td>Anpassning</td><td>Modeller; Routes; synlighet och ordning för åtgärder i Capture Bar.</td></tr>
+              <tr><td>Tangentbord</td><td>Haptisk återkoppling.</td></tr>
+              <tr><td>Låsskärm</td><td>Live Activity-övervakare och inspelningsknapp på låsskärmen.</td></tr>
+              <tr><td>Om</td><td>Standardtranskribering, Whisper, Parakeet, bearbetning på enheten, integritet, appversion och tillgång till Apple Intelligence.</td></tr>
+              <tr><td>Feedback</td><td>Gå med i Isolated Techs Discord eller skriv ett e-postmeddelande med diagnostik.</td></tr>
+              <tr><td>Felsökning</td><td>Visa den lokala felsökningsloggen.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Versionsanteckningar kan visas efter en uppdatering och beskriver aktuella funktioner som Watch-synkronisering, globala kortkommandon på Mac, Route-ikoner, kontroller på låsskärmen, Route-routing, ljudregler och efterbearbetning.</p>
+
+        <h3 id="pricing-limits">Planer och priser</h3>
+        <ul>
+          <li>På iPhone och iPad kan en ny installation spara 3 anteckningar gratis (röst, skrivna eller delade, gjorda i appen) innan du väljer en plan. Tangentbordet, Apple Watch och Mac-appen kräver Vox.md Obegränsad från början, och en avslutad provperiod eller prenumeration ger inga gratisanteckningar. Utan en plan kan du fortfarande visa, söka i, kopiera och exportera din befintliga historik.</li>
+          <li>Välj en veckoprenumeration eller årsprenumeration, båda med en gratis provperiod på 7 dagar för kvalificerade konton, eller ett engångsköp av Livstid. Prenumerationer förnyas automatiskt tills de sägs upp i inställningarna för ditt Apple-konto. Livstid har ingen provperiod och förnyas inte.</li>
+          <li>Individuella planer gäller ditt Apple-konto. Familjeplaner använder Apple Family Sharing, och den som har en individuell livstidslicens kan uppgradera till Familj.</li>
+          <li>Det lokaliserade priset i App Store gäller. Priserna i USA är 2,99 USD per vecka, 29,99 USD per år eller 49,99 USD för livstid för Individuell, och 4,99 USD per vecka, 49,99 USD per år eller 99,99 USD för livstid för Familj. Familjeuppgraderingen kostar 49,99 USD. Andra butiker använder prissättning efter köpkraft.</li>
+          <li>På Android är dina första 3 Vox.md-anteckningar gratis innan en plan behövs. Därefter väljer du vecka ($2.99) eller år ($29.99) med en 7 dagars gratis provperiod för berättigade konton, eller livstid ($49.99). Röstanteckningar, skrivna och delade anteckningar förbrukar en var; foton och filer som läggs till i en anteckning, misslyckade sparningar och nya försök gör det inte. Installationer från före de gratis anteckningarna behåller sina 15 minuter lokal transkribering och 10 lyckade Capture-leveranser.</li>
+          <li>Återställ köp återställer ett berättigat köp. Användare från äldre betalda versioner som kvalificerar sig får obegränsad användning kvar.</li>
+        </ul>
+
+        <h3 id="privacy-data">Vad som stannar lokalt</h3>
+        <div class="docs-feature-grid docs-feature-grid-three">
+          <div><strong>Fångstinnehåll</strong><p>Utkast, text, länkar, mallar, Routes, bilagor, ljud, OCR och transkriptioner skickas inte till Vox.md-servrar.</p></div>
+          <div><strong>Bearbetning</strong><p>Apple Speech, Whisper, Parakeet, Vision OCR och bearbetning med Apple Intelligence som stöds körs på enheten.</p></div>
+          <div><strong>Ditt mål</strong><p>Färdiga filer går bara till mappen du valde. En filleverantör från tredje part kan synka dem enligt sina egna villkor.</p></div>
+        </div>
+        <ul>
+          <li>Efter lyckad leverans blir återställningsbara Capture-förfrågningar innehållsfria kvitton, och slutförda poster i Watch-kön behåller bara grova slutliga leveransfält. Ingen av dem behåller koordinater, etiketter, leverantörs-URL:er, platsmallar eller Route-nyttolaster.</li>
+          <li>Historiken för slutförda captures lagrar leveransmetadata, inte anteckningstext, URL:er, koordinater, platsetiketter eller mallar, bokmärken, absoluta sökvägar eller bilagornas filnamn.</li>
+          <li>Väntande och misslyckade objekt behåller bara det som behövs för lokal återställning, vilket kan inkludera en Route-ögonblicksbild och dess redan integritetsjusterade plats eller utfallet otillgänglig.</li>
+          <li>Apparna skickar bara anonyma konfigurationsräknare, utan identifierare, som du kan stänga av i Inställningar. Appen innehåller ingen analys-SDK från tredje part, inget annonsnätverk och ingen spårare mellan appar.</li>
+          <li>Redigeraren hämtar cachade inspirerande citat från ZenQuotes utan att skicka utkastets innehåll eller identifierare.</li>
+        </ul>
+        <p>Fullständig information om datahantering, lagring och tredjepartstjänster finns i <a href="/sv/privacy">Integritetspolicy</a>.</p>
+      </section>
+
+      <section class="docs-section" id="troubleshooting">
+        <div class="docs-section-label">10 / Felsökning</div>
+        <h2>Vanliga problem med installation och leverans</h2>
+        <div class="docs-troubleshooting">
+          <details open>
+            <summary>En fångst kan inte skicka</summary>
+            <p>Öppna målkontrollen och konfigurera den valda Route. Om mappen har flyttats eller åtkomsten har gått ut, välj valvet eller mappen igen. Köat arbete finns kvar i Bibliotek.</p>
+          </details>
+          <details>
+            <summary>Tangentbordet säger Enable Full Access</summary>
+            <p>Öppna iOS Inställningar → Allmänt → Tangentbord → Tangentbord → Vox.md och aktivera Tillåt full åtkomst. Gå tillbaka till appen en gång så att Vox.md kan återuppta det delade lyssningsflödet.</p>
+          </details>
+          <details>
+            <summary>Automatiskt är inte tillgängligt</summary>
+            <p>Apple Speech Automatiskt kräver en iOS 26-enhet och ett språk som stöds. Välj och ladda ned en Whisper- eller Parakeet-modell och välj den sedan uttryckligen eller gå tillbaka till Automatiskt så att den kan fungera som den användargodkända reservlösningen.</p>
+          </details>
+          <details>
+            <summary>Transkriberingen misslyckades</summary>
+            <p>Bekräfta att den valda modellen är helt nedladdad och att språket passar. Vox.md bevarar återställningsbart källjud när det går så att du kan välja en annan modell och försöka igen.</p>
+          </details>
+          <details>
+            <summary>En rubrik-Route misslyckas</summary>
+            <p>Redigera routens mål och bekräfta rubriktexten och nivån. Välj Create Heading om leveransen ska skapa en saknad rubrik i stället för att stoppa.</p>
+          </details>
+          <details>
+            <summary>En Watch-inspelning köas</summary>
+            <p>Öppna Vox.md på iPhone och öppna sedan Klockinspelningar. Uppdatera eller försök igen, välj en giltig route när du blir ombedd, och låt appen vara installerad och tillgänglig för överlämning i bakgrunden. Om du tvingar appen att avsluta blockeras leverans i bakgrunden tills du öppnar den igen.</p>
+          </details>
+          <details>
+            <summary><code>{location}</code> visas tomt</summary>
+            <p>Slå på Använd aktuell plats för den levererande routen; för upptäckta postprefix, postsuffix och återanvändbara postmallar gör redigerarens enklicksåtgärd detta utan att metadata aktiveras. Levande mallfiler i valvet kräver manuell routeinställning. Om behörighet saknas eller fångsten fortsätter utan plats renderas token avsiktligt tom. Se <a href="/sv/docs/location/">fullständig platsguide</a>.</p>
+          </details>
+          <details>
+            <summary>Route-platsen är inte tillgänglig</summary>
+            <p>Använd Försök igen bara medan du fortfarande löser den ursprungliga interaktiva sändningen. Du kan i stället avbryta, skicka en gång utan plats, eller alltid skicka utan plats för den Route. Återställ ett sparat val i Route:ns platsinställningar. En köad obevakad begäran behåller sitt ursprungliga resultat om otillgänglig plats och hämtar ingen nyare plats.</p>
+          </details>
+        </div>
+        <div class="docs-callout docs-support-callout">
+          <strong>Har du fortfarande problem?</strong>
+          <p>Öppna Inställningar → Visa felsökningslogg och använd sedan Skicka feedback så att appversion, plattform, operativsystem och enhetsuppgifter kan inkluderas. Du kan också gå med i <a href="https://discord.gg/RaQYS4t6gn">Isolerad teknisk Discord</a>.</p>
+        </div>
+      </section>
+    </article>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/sv/developers">Utvecklare</a></li>
+        <li><a href="/sv/about">Om</a></li>
+        <li><a href="/sv/contact">Kontakt</a></li>
+        <li><a href="/sv/">Hem</a></li>
+        <li><a href="/sv/docs/" aria-current="page">Dokumentation</a></li>
+        <li><a href="/sv/blog/">Blogg</a></li>
+        <li><a href="/sv/privacy">Integritet</a></li>
+        <li><a href="/sv/terms">Villkor</a></li>
+        <li><a href="/llms.txt">llms.txt</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_sv_60877eba17c1">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Fullständig funktionsdokumentation · Lokal-först-fångst.</div>
+    </div>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/docs/" lang="en" hreflang="en">English</a></li><li><a href="/ar/docs/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/docs/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/docs/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/docs/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/docs/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/docs/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/docs/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/docs/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/docs/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/docs/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/docs/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/docs/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/docs/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/docs/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/docs/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/docs/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/docs/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/docs/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/docs/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/docs/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/docs/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/docs/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/docs/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/docs/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/docs/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+
+<script src="/site.js" defer></script>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  function checkAnalyticsGate() {
+    fetch('https://img-host.costream.workers.dev/analytics-gate', {
+      cache: 'no-store',
+      priority: 'low',
+      mode: 'cors',
+      credentials: 'omit'
+    })
+      .then(function (response) {
+        return response.ok ? response.json() : { track: false };
+      })
+      .then(function (gate) {
+        if (gate && gate.track) {
+          loadCloudflareBeacon();
+        }
+      })
+      .catch(function () {
+        // Fail closed so excluded IPs are not accidentally tracked.
+      });
+  }
+
+  // Analytics must not compete with the content visitors came to read.
+  function scheduleAnalytics() {
+    requestAnimationFrame(function () {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(checkAnalyticsGate, { timeout: 2000 });
+      } else {
+        setTimeout(checkAnalyticsGate, 0);
+      }
+    });
+  }
+
+  if (document.readyState === 'complete') {
+    scheduleAnalytics();
+  } else {
+    window.addEventListener('load', scheduleAnalytics, { once: true });
+  }
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>
