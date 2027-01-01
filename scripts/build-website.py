@@ -9,6 +9,8 @@ import re
 import shutil
 
 ROOT = Path(__file__).resolve().parent.parent
+# Safari on iPhone and iPad draws Apple's Smart App Banner from this tag.
+APP_BANNER = '<meta name="apple-itunes-app" content="app-id=6758967337">'
 
 
 def build(destination: Path) -> None:
@@ -59,7 +61,9 @@ def build(destination: Path) -> None:
         )
         if count != 1:
             raise SystemExit(f'Expected one shared stylesheet in {page}')
-        page.write_text(html)
+        if '</head>' not in html:
+            raise SystemExit(f'Page has no </head>: {page}')
+        page.write_text(html.replace('</head>', APP_BANNER + '\n</head>', 1))
     worker = (ROOT / 'worker/website/index.mjs').read_text()
     worker = worker.replace('/* @generated-markdown-routes */ {}', json.dumps(markdown_routes, sort_keys=True))
     worker = worker.replace('/* @generated-public-data */ {}', json.dumps({'product': product, 'documents': sorted(documents, key=lambda item: item['url'])}, sort_keys=True))
