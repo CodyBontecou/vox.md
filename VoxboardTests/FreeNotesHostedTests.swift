@@ -240,7 +240,7 @@ final class FreeNotesHostedTests: XCTestCase {
     /// Types through the focused text view, as the keyboard does.
     private func typeIntoFocusedEditor(_ h: Harness, _ text: String) -> Bool {
         func find(_ view: UIView) -> UITextView? {
-            if let textView = view as? UITextView, textView.isFirstResponder { return textView }
+            if let textView = view as? UITextView, textView.isEditable { return textView }
             for sub in view.subviews { if let found = find(sub) { return found } }
             return nil
         }
@@ -398,8 +398,8 @@ final class FreeNotesHostedTests: XCTestCase {
         let h = mount(fixture, freeNotesUsed: 0)   // no changelog: Capture focuses the composer
         await wait(15, "the keyboard is up (the view reports it)") { h.coordinator.inputs.keyboardVisible }
 
-        h.model.draft.text = "Typing my first note"
-        h.model.liveNoteTextDidChange()
+        XCTAssertTrue(typeIntoFocusedEditor(h, "Typing my first note"), "an editor to type into")
+        XCTAssertEqual(h.model.draft.text, "Typing my first note", "typing reached the composer")
         // The Save button's path: the test host has no real keyboard to pause typing on.
         await h.model.saveNewLiveNoteNow()
         await wait(20, "first note saved \(diagnostics(h))") { h.model.liveNote != nil }
