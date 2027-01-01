@@ -197,7 +197,7 @@ class CaptureThumbLayoutInstrumentationTest {
     fun leftHandMirrorsTheRailAndSpeak() {
         compose.runOnUiThread { CaptureRouteRail.set(context, CaptureRouteRailPlacement.LEFT) }
         render()
-        assertTrue(centreX("capture-thumb-rail") < screenMiddle)
+        assertTrue(centreX("capture-thumb-rail-left") < screenMiddle)
         assertTrue(centreX("capture-speak") < screenMiddle)
         assertTrue(centreX("capture-speak-record-new-note") > centreX("capture-speak"))
     }
@@ -285,6 +285,7 @@ class CaptureThumbLayoutInstrumentationTest {
         compose.runOnUiThread { CaptureThumbLayout.set(context, false) }
         render()
         compose.onNodeWithTag("capture-thumb-rail").assertDoesNotExist()
+        compose.onNodeWithTag("capture-thumb-rail-left").assertDoesNotExist()
         compose.onNodeWithTag("capture-preset-selector").assertExists()
         compose.onNodeWithTag("capture-quick-actions-more").assertExists()
     }
