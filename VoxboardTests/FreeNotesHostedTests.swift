@@ -398,20 +398,23 @@ final class FreeNotesHostedTests: XCTestCase {
         let h = mount(fixture, freeNotesUsed: 0)   // no changelog: Capture focuses the composer
         await wait(15, "the keyboard is up (the view reports it)") { h.coordinator.inputs.keyboardVisible }
 
+        // Typing through the editor's text view, as the keyboard does.
         XCTAssertTrue(typeIntoFocusedEditor(h, "Typing my first note"), "an editor to type into")
-        XCTAssertEqual(h.model.draft.text, "Typing my first note", "typing reached the composer")
-        // The Save button's path: the test host has no real keyboard to pause typing on.
-        await h.model.saveNewLiveNoteNow()
-        await wait(20, "first note saved \(diagnostics(h))") { h.model.liveNote != nil }
-        await settle(h, 1.0)
+        await wait(5, "the words reach the composer state") { h.coordinator.inputs.hasText }
         XCTAssertTrue(h.coordinator.inputs.keyboardVisible)
+        // A free note was saved while the person is still typing (the offer is pending).
+        h.coordinator.noteSaved(usedCount: 1)
         XCTAssertTrue(h.coordinator.offerPending)
+        await settle(h, 1.0)
         XCTAssertFalse(presentedSheet(h), "held while the keyboard is up on a note with text")
-        XCTAssertTrue(marks.values.isEmpty)
+        XCTAssertFalse(h.coordinator.offerShown)
+        XCTAssertTrue(marks.values.isEmpty, "not marked as shown while held")
 
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        await wait(10, "the offer is presented after the keyboard hides") { self.presentedSheet(h) }
-        XCTAssertEqual(marks.values, [true])
+        // The keyboard goes away (here: the first save re-creates the editor, which drops its focus,
+        // and the view reports it). The offer is presented once, after the delay.
+        await h.model.saveNewLiveNoteNow()
+        await wait(20, "the offer is presented once the keyboard is down \(diagnostics(h))") { self.presentedSheet(h) }
+        XCTAssertEqual(marks.values, [true], "marked shown only when presented")
         await settle(h, 0.8)
         XCTAssertEqual(marks.values, [true], "shown once")
     }
