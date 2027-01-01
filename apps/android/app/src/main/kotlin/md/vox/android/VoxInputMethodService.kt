@@ -326,18 +326,22 @@ class VoxInputMethodService : InputMethodService() {
     private fun completeVoiceResult(sessionID: String, text: String) {
         if (text.isBlank()) return retainFailedVoiceRecording()
         val generation = activeVoiceGeneration
-        val inserted = KeyboardVoiceCommitPolicy.commitOrPreserve(
-            context = this,
-            audioCapture = audioCapture,
-            transcription = transcription,
-            sessionID = sessionID,
-            text = text,
-        ) {
-            generation == editorGeneration && currentInputConnection?.commitText(it, 1) == true
+        val inserted = KeyboardVoiceCommitPolicy.finishTypeHereTake(KeyboardRouteClaims.get(this), sessionID) {
+            KeyboardVoiceCommitPolicy.commitOrPreserve(
+                context = this,
+                audioCapture = audioCapture,
+                transcription = transcription,
+                sessionID = sessionID,
+                text = text,
+            ) {
+                generation == editorGeneration && currentInputConnection?.commitText(it, 1) == true
+            }
         }
         pendingText = if (inserted) null else text
         if (inserted) lastInsertedPhrase = text
-        resetVoiceSession()
+        // Text that could not be typed stays claimed: it is kept for the keyboard, and Capture
+        // adding the same transcript from the recording would write the words twice.
+        resetVoiceSession(keepClaim = !inserted)
     }
 
     private fun deliverToRoute(sessionID: String, routeName: String) {
@@ -373,9 +377,11 @@ class VoxInputMethodService : InputMethodService() {
         updateVoiceState(problem, listening = false, mode = KeyboardVoiceMode.ERROR)
     }
 
-    private fun clearVoiceSession() {
+    private fun clearVoiceSession(keepClaim: Boolean = false) {
         // A "Type here" take is the keyboard's only until its text is committed or it is retained.
-        if (activeRouteName == null) activeSessionID?.let { KeyboardRouteClaims.get(this).release(it) }
+        if (!keepClaim && activeRouteName == null) {
+            activeSessionID?.let { KeyboardRouteClaims.get(this).release(it) }
+        }
         isListening = false
         waitingForSession = false
         transcriptionRequested = false
@@ -384,8 +390,8 @@ class VoxInputMethodService : InputMethodService() {
         activeRouteName = null
     }
 
-    private fun resetVoiceSession() {
-        clearVoiceSession()
+    private fun resetVoiceSession(keepClaim: Boolean = false) {
+        clearVoiceSession(keepClaim)
         audioCapture.dismissResult()
         updateIdleVoiceState()
     }
@@ -857,6 +863,17 @@ internal fun isSensitiveEditorInput(inputType: Int): Boolean {
 }
 
 internal object KeyboardVoiceCommitPolicy {
+    /**
+     * Runs [commitOrPreserve] for a "Type here" take and lets Capture have the recording only once
+     * its words are in the field. Text that could not be typed is kept by the keyboard, so the take
+     * stays claimed: Capture would add the same words from the recording a second time.
+     */
+    fun finishTypeHereTake(claims: KeyboardRouteClaims, sessionID: String, commitOrPreserve: () -> Boolean): Boolean {
+        val inserted = commitOrPreserve()
+        if (inserted) claims.release(sessionID)
+        return inserted
+    }
+
     fun commitOrPreserve(
         context: Context,
         audioCapture: AudioCaptureClient,
