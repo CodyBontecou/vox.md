@@ -115,9 +115,13 @@ final class NoteSpokenWordTimelineTests: XCTestCase {
             recordings: [(url: url, embed: embedRange("![[tone.wav]]", in: text))],
             queued: player.queuedURLs
         )
-        try waitUntil { player.spokenWordRange == NSRange(location: 0, length: 5) }
-        try waitUntil { player.spokenWordRange == NSRange(location: 6, length: 5) }
+        // Paused and moved by seeking: a CI host's audio output can take longer
+        // than any sensible timeout to start (#677).
         player.pause()
+        player.seek(to: 0.5)
+        try waitUntil { player.spokenWordRange == NSRange(location: 0, length: 5) }
+        player.seek(to: 1.5)
+        try waitUntil { player.spokenWordRange == NSRange(location: 6, length: 5) }
         XCTAssertNotNil(player.spokenWordRange, "pausing keeps the place")
         player.stop()
         XCTAssertNil(player.spokenWordRange)

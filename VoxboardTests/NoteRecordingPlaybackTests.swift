@@ -137,21 +137,25 @@ final class NoteRecordingPlaybackTests: XCTestCase {
     }
 
     func testPauseKeepsThePositionAndResumeContinues() throws {
-        let url = try makeTone(seconds: 3)
+        let url = try makeTone(seconds: 30)
         let player = NoteRecordingPlayer()
         XCTAssertTrue(player.play([url]))
-        // A cold hosted CI simulator can take several seconds to start audio
-        // output (Apple CI run 47735020520 timed out at 5 s).
-        try waitUntil(timeout: 20) { player.currentTime > 0.3 }
         XCTAssertTrue(player.toggle(urls: []), "Pause")
         XCTAssertFalse(player.isPlaying)
         XCTAssertTrue(player.hasSession, "paused, not stopped")
-        let pausedAt = player.currentTime
-        XCTAssertGreaterThan(pausedAt, 0.3)
+        // Seek instead of playing up to a position: a CI host's audio output
+        // can take longer than any sensible timeout to start (#677).
+        player.seek(to: 1)
+        try waitUntil(timeout: 20) { player.currentTime >= 1 }
         // Resume continues from there; it does not ask for the files again.
         XCTAssertTrue(player.toggle(urls: { XCTFail("resume must not restart"); return [] }()))
         XCTAssertTrue(player.isPlaying)
-        XCTAssertGreaterThanOrEqual(player.currentTime, pausedAt)
+        XCTAssertGreaterThanOrEqual(player.currentTime, 1)
+        // Pausing during playback keeps the position too.
+        XCTAssertTrue(player.toggle(urls: []), "Pause")
+        XCTAssertFalse(player.isPlaying)
+        XCTAssertTrue(player.hasSession, "paused, not stopped")
+        XCTAssertGreaterThanOrEqual(player.currentTime, 1)
         player.stop()
     }
 
@@ -192,7 +196,7 @@ final class NoteRecordingPlaybackTests: XCTestCase {
 
     /// Throws on timeout so the test stops there instead of piling up
     /// follow-on failures that hide the real cause.
-    private func waitUntil(timeout: TimeInterval = 20, _ condition: () -> Bool) throws {
+    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) throws {
         let deadline = Date().addingTimeInterval(timeout)
         while !condition() {
             guard Date() < deadline else {
