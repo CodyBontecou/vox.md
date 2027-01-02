@@ -27,6 +27,7 @@ import md.vox.android.ui.VoxTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.security.MessageDigest
@@ -47,8 +48,16 @@ class LiveNoteComposerInstrumentationTest {
     private val viewModels = ViewModelStore()
     private val session = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
 
+    // Undo is a pinned action, which the thumb layout draws only while the keyboard is up.
+    @Before fun classicLayout() = setThumbLayout(false)
+
     @After fun tearDown() {
+        setThumbLayout(CaptureThumbLayout.DEFAULT_VALUE)
         InstrumentationRegistry.getInstrumentation().runOnMainSync { viewModels.clear() }
+    }
+
+    private fun setThumbLayout(value: Boolean) = InstrumentationRegistry.getInstrumentation().run {
+        runOnMainSync { CaptureThumbLayout.set(targetContext, value) }
     }
 
     @Test fun liveTranscriptIsWrittenIntoTheBoundFileAndRemovedAgainOnCancel() {

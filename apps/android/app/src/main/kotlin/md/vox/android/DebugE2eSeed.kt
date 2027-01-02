@@ -20,6 +20,11 @@ internal object DebugE2eSeed {
     fun apply(context: Context, app: VoxApplication): Boolean {
         if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) return false
         context.getSharedPreferences(COMPOSER_PREFERENCES, Context.MODE_PRIVATE).edit().clear().commit()
+        // A composer already on screen has read these into memory, and each keeps its first read.
+        CaptureThumbLayout.set(context, CaptureThumbLayout.DEFAULT_VALUE)
+        CaptureThumbRailButtons.set(context, CaptureThumbRailLayout.DEFAULT)
+        CaptureButtonLabels.set(context, CaptureButtonLabelSettings())
+        CaptureRouteRail.set(context, CaptureRouteRailPlacement.OFF)
         OnboardingPreferences.markCompleted(context)
         VoxReleaseNotes.markSeen(context, VoxReleaseNotes.currentVersion(context))
         val tree = "content://${context.packageName}.test.documents/tree/root"
