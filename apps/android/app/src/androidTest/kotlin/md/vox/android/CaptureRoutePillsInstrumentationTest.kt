@@ -59,11 +59,15 @@ class CaptureRoutePillsInstrumentationTest {
     private val sessionID = "99999999-9999-4999-8999-999999999999"
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
 
-    // The rail is a device preference; every test starts and ends with it off.
+    // The rail and the thumb layout are device preferences; these tests cover the classic
+    // header and bottom bar, so every test starts and ends with both off.
     @Before
     @After
     fun railOff() {
-        compose.runOnUiThread { CaptureRouteRail.set(context, CaptureRouteRailPlacement.OFF) }
+        compose.runOnUiThread {
+            CaptureRouteRail.set(context, CaptureRouteRailPlacement.OFF)
+            CaptureThumbLayout.set(context, false)
+        }
     }
 
     private fun render(

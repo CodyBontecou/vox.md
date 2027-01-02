@@ -2,6 +2,7 @@ package md.vox.android
 
 import android.app.Activity
 import android.app.ActivityManager
+import android.content.ContentValues
 import android.content.Intent
 import android.database.sqlite.SQLiteDatabase
 import android.graphics.Color
@@ -9,6 +10,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.provider.DocumentsContract
+import android.provider.MediaStore
 import android.view.Gravity
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.Button
@@ -55,12 +57,17 @@ import md.vox.android.platformservices.RecordingQualityStore
  * folder once it is granted (any other pick is refused). The audio is then named [PICKED_AUDIO_NAME],
  * so a test can compare the name on disk with the name in the note.
  *
+ * Every scenario turns the phone thumb layout off, in storage and in the running app.
+ *
  * Then it restarts [MainActivity] so it loads that state. It is not in release builds.
  */
 class DebugE2ESeedActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val scenario = intent?.data?.getQueryParameter("scenario")
+        // These tests read the classic header (path line, save status, route pills) and its pinned actions.
+        // The thumb layout has its own tests, which turn it back on (DebugE2eSeed).
+        if (scenario != null) CaptureThumbLayout.set(this, false)
         if (scenario == VOICE_QUALITY) {
             val quality = RecordingQuality.fromStorageValue(intent?.data?.getQueryParameter("quality")) ?: RecordingQuality.DEFAULT
             useEarlierAllowance()
@@ -145,11 +152,14 @@ class DebugE2ESeedActivity : Activity() {
             OnboardingPreferences.markCompleted(this)
             VoxReleaseNotes.markSeen(this, VoxReleaseNotes.currentVersion(this))
         }
-        if (scenario == ROUTE_LINKS) {
+        if (scenario == ROUTE_LINKS || scenario == SAMPLE_PHOTO) {
             // Off the main thread: on a busy emulator the seed can take over 5 s, and Android then
             // puts "Vox.md isn't responding" over the test.
             thread {
-                runBlocking { seedRouteLinks() }
+                runBlocking { seedRouteLinks(altText = scenario == SAMPLE_PHOTO) }
+                if (scenario == SAMPLE_PHOTO) {
+                    seedSamplePhoto(if (intent?.data?.getQueryParameter("photo") == "text") TEXT_PHOTO_NAME else FIXTURE_NAME)
+                }
                 OnboardingPreferences.markCompleted(this)
                 // On a new install the one-time plans offer would cover Capture after the first saved note.
                 FreeNotesOfferPreferences.markShown(this)
@@ -362,6 +372,8 @@ encoding=pcm16le
         File(documents, VAULT).mkdirs()
         val tree = DocumentsContract.buildTreeDocumentUri(TestDocumentsProvider.AUTHORITY, VAULT)
         repository.saveDestination(tree.toString(), "Vox QA Notes")
+        // A note an earlier test left open is gone with the folder's contents.
+        repository.saveLiveNoteSession(LiveNoteSession())
         return documents
     }
 
@@ -458,19 +470,36 @@ encoding=pcm16le
      * all free captures left, and a Route named "Long Instruction" whose custom instruction (2,001 characters) is one over
      * what a Route link can hold. Every other Route but the undeletable default one is removed.
      */
-    private suspend fun seedRouteLinks() {
+    private suspend fun seedRouteLinks(altText: Boolean) {
         val repository: CaptureRepository = (application as VoxApplication).compositionRoot.captureRepository
         File(seedVault(repository), "$VAULT/Team Notes").mkdirs()
         val previous = repository.capturePresets().presets
-        val inbox = StarterRoute.INBOX.preset("Inbox")
+        val inbox = StarterRoute.INBOX.preset("Inbox").copy(generateImageAltText = altText)
         repository.saveCapturePreset(inbox)
         repository.saveCapturePreset(StarterRoute.INBOX.preset("Long Instruction").copy(customProcessingInstruction = "a".repeat(2_001)))
         repository.selectCapturePreset(inbox.id)
         previous.forEach { route -> runCatching { repository.deleteCapturePreset(route.id) } }
         repository.currentDraft().attachments.forEach { repository.removeDraftAttachment(it.id) }
-        repository.saveLiveNoteSession(LiveNoteSession())
         repository.saveDraft("", null)
         resetFreeCaptures()
+    }
+
+    /**
+     * `sample-photo&photo=label|text`: the `route-links` setup with Image Alt Text on for Inbox, and that
+     * bundled sample as the newest photo on the device. Samples this app added earlier are removed.
+     */
+    private fun seedSamplePhoto(name: String) {
+        val images = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        contentResolver.delete(images, "${MediaStore.MediaColumns.RELATIVE_PATH} = ?", arrayOf(PHOTO_FOLDER))
+        val photo = contentResolver.insert(
+            images,
+            ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                put(MediaStore.MediaColumns.MIME_TYPE, if (name.endsWith(".png")) "image/png" else "image/jpeg")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, PHOTO_FOLDER)
+            },
+        )
+        contentResolver.openOutputStream(checkNotNull(photo))!!.use { output -> assets.open(name).use { it.copyTo(output) } }
     }
 
     /**
@@ -536,6 +565,9 @@ encoding=pcm16le
         /** Clears the app's data, as on a fresh install. */
         const val FRESH_INSTALL = "fresh-install"
         const val ROUTE_LINKS = "route-links"
+        const val SAMPLE_PHOTO = "sample-photo"
+        const val TEXT_PHOTO_NAME = "vox-ocr-sample.png"
+        const val PHOTO_FOLDER = "Pictures/VoxSampleQA/"
         const val ROUTE_LINKS_READY = "Route links sample ready"
         const val KEYBOARD_ROUTES = "keyboard-routes"
         const val FREE_NOTES = "free-notes"

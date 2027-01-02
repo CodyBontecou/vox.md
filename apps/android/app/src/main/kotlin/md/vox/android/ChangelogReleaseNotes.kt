@@ -109,8 +109,10 @@ internal object VoxReleaseNotes {
         val appearance: String?,
         val media: String? = null,
         val fixture: String? = null,
+        /** `e2e`: first-run skipped, test vault and default composer settings (see DebugE2eSeed). */
+        val seed: String? = null,
     ) {
-        val isEmpty get() = appVersion == null && lastSeen == null && appearance == null && media == null && fixture == null
+        val isEmpty get() = appVersion == null && lastSeen == null && appearance == null && media == null && fixture == null && seed == null
     }
 
     fun debugOverrides(context: Context, intent: Intent?): DebugOverrides? {
@@ -127,6 +129,7 @@ internal object VoxReleaseNotes {
             appearance = value("force-appearance", "appearance"),
             media = value("changelog-media", "media"),
             fixture = value("changelog-fixture", "fixture"),
+            seed = value("seed", "seed"),
         ).takeUnless { it.isEmpty }
     }
 }

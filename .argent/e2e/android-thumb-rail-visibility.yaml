@@ -1,0 +1,97 @@
+# Android thumb rail visibility on a phone with default settings: at rest the rail shows
+# Format, Settings, Activity, Files and Attach; while typing only Format and Attach, with Hide
+# keyboard at its foot; while recording only Attach. After a discard the typing rail returns, and
+# hiding the keyboard restores the resting rail.
+#
+# Prerequisites: Android phone-size emulator (width < 600dp) with a debug build of
+#   md.vox.android installed (a fresh install is fine, with microphone permission granted),
+#   English UI. Nothing else: the test seeds itself. It opens the debug-only link
+#   md.vox.android://debug-changelog?seed=e2e (launch: cannot pass intent extras), which skips
+#   first-run setup, points the vault at the debug test-documents folder inside the app
+#   container and resets composer settings to defaults (DebugE2eSeed). Sample data only.
+# Side effects: starts a recording and discards it; resets composer settings; no note is saved.
+# Coordinate exceptions: none.
+# Gboard: an emulator reports injected taps as a stylus, so a fresh Gboard covers the app once with
+#   its own "Try out your stylus" sheet, on any later keyboard open. The composer always shows Hide
+#   keyboard or Settings; when neither is visible the sheet is up, and its Cancel button closes it.
+version: 2
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: "Setup, not navigation (START SEQUENCE, kept identical in every android-thumb-rail*.yaml by scripts/check-thumb-rail-e2e-start.py): wait for the app's first screen (its root marker, whichever screen that is: onboarding on a fresh install, the composer otherwise), then seed a fresh install (skip onboarding, test vault, default composer settings). The seed restarts the content on fresh ViewModels, so the composer loads the seeded state"
+  - await: { exists: { id: vox-app-root }, timeout: 60000 }
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-changelog?seed=e2e
+  - await: { exists: { id: capture-editor }, timeout: 60000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - await: { visible: { id: capture-editor } }
+  - echo: End of START SEQUENCE
+  - echo: Grant the microphone permission up front so no system dialog covers the app
+  - tool: settings-permissions
+    args:
+      action: grant
+      permission: microphone
+      bundleId: md.vox.android
+  - echo: Type into the editor; expect Format, Attach and Hide keyboard, and no rest-only buttons
+  - tap: { id: capture-editor }
+  - await: { visible: { id: capture-hide-keyboard }, timeout: 15000 }
+  - await: { visible: { id: markdown-mode-toggle } }
+  - await: { visible: { id: capture-add-media } }
+  - assert: { hidden: { id: capture-settings } }
+  - assert: { hidden: { id: capture-activity } }
+  - assert: { hidden: { id: capture-files } }
+
+  - echo: Hide the keyboard; expect the resting rail with Settings, Activity and Files
+  - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings } }
+  - await: { hidden: { id: capture-hide-keyboard } }
+  - assert: { visible: { id: markdown-mode-toggle } }
+  - assert: { visible: { id: capture-add-media } }
+  - assert: { visible: { id: capture-activity } }
+  - assert: { visible: { id: capture-files } }
+
+  - echo: Start speaking; expect only Attach on the rail
+  - tap: { id: capture-speak }
+  - await: { visible: { id: capture-recording-discard }, timeout: 10000 }
+  - await: { idle: true }
+  - await: { visible: { id: capture-add-media } }
+  - assert: { hidden: { id: capture-settings } }
+  - assert: { hidden: { id: capture-activity } }
+  - assert: { hidden: { id: capture-files } }
+  - assert: { hidden: { id: markdown-mode-toggle } }
+
+  - echo: Discard the recording; the editor takes focus again when a recording ends, so expect the typing rail
+  - tap: { id: capture-recording-discard }
+  - await: { visible: { text: "Discard this recording?" } }
+  - tap: { text: Discard Recording }
+  - await: { hidden: { id: capture-recording-discard }, timeout: 8000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - await: { visible: { id: capture-hide-keyboard }, timeout: 15000 }
+  - assert: { visible: { id: markdown-mode-toggle } }
+  - assert: { visible: { id: capture-add-media } }
+  - assert: { hidden: { id: capture-settings } }
+  - assert: { hidden: { id: capture-activity } }
+  - assert: { hidden: { id: capture-files } }
+
+  - echo: Hide the keyboard; expect the resting rail back
+  - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings } }
+  - await: { hidden: { id: capture-hide-keyboard } }
+  - assert: { visible: { id: markdown-mode-toggle } }
+  - assert: { visible: { id: capture-add-media } }
+  - assert: { visible: { id: capture-activity } }
+  - assert: { visible: { id: capture-files } }

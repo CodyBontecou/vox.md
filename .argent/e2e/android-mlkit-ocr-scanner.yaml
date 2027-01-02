@@ -5,47 +5,54 @@
 # instrumentation check (MlKitOnDeviceInstrumentationTest).
 #
 # Contract:
-#  - Extract text from journal images -> photo picker -> Albums -> VoxOcrQA -> the staged
+#  - Extract text from journal images -> photo picker -> the newest photo, the staged
 #    sample's text ("VOX MARKDOWN") lands in the composer via on-device OCR.
 #  - Scan document leaves the composer for Play services; Back returns to it with the
 #    OCR text intact (no crash). On an emulator without the scanner module, Play services
 #    shows its module installer ("Something went wrong") instead of the scanner; Back
 #    covers both.
 #
-# Prerequisites: debug md.vox.android with onboarding finished (any folder); Inbox is the
-#   selected route (it writes a new note per capture, so the OCR check only sees this run's
-#   text) and the composer is on a blank Inbox note; English UI. The sample alone in its own
-#   album, so the pick doesn't depend on which photo is newest:
-#     adb shell mkdir -p /sdcard/Pictures/VoxOcrQA
-#     adb push .argent/e2e/fixtures/vox-ocr-sample.png /sdcard/Pictures/VoxOcrQA/
-#     adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
-#       -d file:///sdcard/Pictures/VoxOcrQA/vox-ocr-sample.png
-# Side effects: writes a new Inbox/<timestamp>.md note with the OCR text and copies the image
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI. Setup uses the
+#   debug-only link md.vox.android://debug-e2e-seed?scenario=sample-photo&photo=text (DebugE2ESeedActivity): it
+#   finishes onboarding, uses a folder inside the app's container, selects Inbox with Image Alt Text
+#   on, and makes the bundled sample the newest photo on the device. Use an emulator without newer photos.
+# Keyboard: on an emulator Gboard can cover Capture with its own "Try out your stylus" sheet. Capture
+#   always shows Hide keyboard or Settings; when neither is visible the sheet is up, and Cancel closes it.
+# Side effects: replaces the debug app's Routes, draft and notes with sample data, leaves one sample
+#   photo in the device's Pictures, writes a new Inbox/<timestamp>.md note with the OCR text and copies the image
 #   into the chosen folder's Attachments/, then closes the note with New.
 version: 2
 requires:
   platform: android
 steps:
-  - echo: Restart Vox.md; expect the capture composer on a blank Inbox note
   - launch: md.vox.android
-  - await: { visible: { id: capture-editor }, timeout: 15000 }
-  - await: { idle: true }
+  - echo: Setup, not navigation; expect the button that says the sample data is ready
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=sample-photo&photo=text
+  - await: { visible: { text: Route links sample ready }, timeout: 45000 }
+  - tap: { text: Route links sample ready }
+  - echo: Expect the capture composer on a blank Inbox note; hide the keyboard
+  - await: { exists: { id: live-note-new }, timeout: 45000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
   - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" } }
   - echo: Composer open; tap Extract text from journal images; expect the system
       photo picker
   - tap: { text: Extract text from journal images }
   - await: { visible: { id: "com.google.android.providers.media.module:id/picker_tab_recyclerview" }, timeout: 10000 }
   - await: { idle: true }
-  - echo: Photo picker open; switch to Albums; expect the VoxOcrQA album
-  - tap: { text: Albums }
-  - await: { visible: { text: VoxOcrQA }, timeout: 8000 }
-  - await: { idle: true }
-  - echo: Albums open; open VoxOcrQA; expect its single VOX MARKDOWN sample
-  - tap: { text: VoxOcrQA }
-  - await: { visible: { text: Navigate up }, timeout: 8000 }
-  - await: { idle: true }
-  - echo: In VoxOcrQA; pick the sample and tap Add; expect its text (VOX MARKDOWN)
-      in the composer via on-device OCR
+  - echo: Photo picker open; pick the newest photo, the sample, and tap Add; expect its text (VOX MARKDOWN) in the composer via on-device OCR
+  - await: { visible: { id: "com.google.android.providers.media.module:id/icon_thumbnail" }, timeout: 10000 }
   - tap: { id: "com.google.android.providers.media.module:id/icon_thumbnail" }
   - await: { visible: { id: "com.google.android.providers.media.module:id/button_add" }, timeout: 5000 }
   - tap: { id: "com.google.android.providers.media.module:id/button_add" }
