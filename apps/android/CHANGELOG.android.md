@@ -23,6 +23,24 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
   (`play-console/listing/en-US/release-notes/en-US/default.txt`) of each tagged release
   (`android/v*`).
 
+## [3.0.16] - 2027-01-02
+
+### Added
+- On phones, the capture screen now keeps Format, Settings, Activity, Files and Attach in a rail beside your thumb, on the right or left side.
+- Touch and hold a button on the capture screen's side rail to remove it, bring it back or change the order.
+- Choose which buttons on the capture screen show captions.
+
+### Changed
+- The bottom bar with Speak and your pins now flips to match the hand you use.
+- The Activity button now shows a badge when items are waiting, with a count when there's more than one.
+- Shared Route links now open straight in Vox.md.
+- Importing a shared Route is safer: links that try to save into hidden folders in your vault are now refused.
+
+### Fixed
+- Words you dictate with the Vox.md keyboard no longer also land in your open capture when they can't be typed into the other app.
+- Images whose captions contain square brackets or backslashes are now recognized in the live preview.
+- The Attachments folder hint now correctly says that leaving it empty saves files in the top-level folder of your vault.
+
 ## [3.0.15] - 2026-12-30
 
 ### Changed
