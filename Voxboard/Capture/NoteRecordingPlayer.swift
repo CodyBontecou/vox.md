@@ -284,6 +284,16 @@ final class NoteRecordingPlayer {
     /// The current queue's token (tests: simulate an item's failure).
     var currentGeneration: Int { generation }
 
+    /// Moves within the current recording (tests: reach a position without
+    /// waiting for the host's audio output to start).
+    func seek(to seconds: TimeInterval) {
+        player?.seek(
+            to: CMTime(seconds: seconds, preferredTimescale: 600),
+            toleranceBefore: .zero,
+            toleranceAfter: .zero
+        )
+    }
+
     /// Keyboard Listening keeps a `.playAndRecord` session running, which
     /// plays fine; switching it to `.playback` would stop the microphone.
     private func activateSession() {

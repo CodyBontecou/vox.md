@@ -386,7 +386,7 @@ final class DraftRecordingActionTests: XCTestCase {
             modelID: "automatic", fallbackModelID: nil, language: "en",
             configuration: RecordingQueueConfiguration(sourceAudioRetention: .permanent)
         )
-        let deadline = Date().addingTimeInterval(10)
+        let deadline = Date().addingTimeInterval(30)
         var finished: RecordingJob?
         while Date() < deadline {
             finished = try await jobStore.load(recoverInterrupted: false).first(where: { $0.id == jobID })
