@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="sv" dir="ltr" data-search-section="Avsnitt" data-search-guide="Guide" data-search-empty="Inga träffar för ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown-checklista: gör vilken lista som helst till uppgifter, med förfallodatum | Vox.md</title>
+  <meta name="description" content="Gratis verktyg i webbläsaren som gör en inklistrad lista till en Markdown-uppgiftslista för Obsidian eller GitHub, med valfria förfallodatum i formaten Tasks, Dataview eller Reminder. Inget laddas upp.">
+  <link rel="canonical" href="https://vox.isolated.tech/sv/blog/markdown-checklist-maker/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation om språkmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Markdown-checklistverktyg: gör vilken lista som helst till uppgifter, med förfallodatum">
+  <meta property="og:description" content="Gratis verktyg i webbläsaren som gör en inklistrad lista till en Markdown-uppgiftslista för Obsidian eller GitHub, med valfria förfallodatum i formaten Tasks, Dataview eller Reminder. Inget laddas upp.">
+  <meta property="og:url" content="https://vox.isolated.tech/sv/blog/markdown-checklist-maker/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-11-24">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Markdown-checklistverktyg: gör vilken lista som helst till uppgifter, med förfallodatum">
+  <meta name="twitter:description" content="Gratis verktyg i webbläsaren som gör en inklistrad lista till en Markdown-uppgiftslista för Obsidian eller GitHub, med valfria förfallodatum i formaten Tasks, Dataview eller Reminder. Inget laddas upp.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Markdown-checklistverktyg: gör vilken lista som helst till uppgifter, med förfallodatum",
+  "description": "Gratis verktyg i webbläsaren som gör en inklistrad lista till en Markdown-uppgiftslista för Obsidian eller GitHub, med valfria förfallodatum i formaten Tasks, Dataview eller Reminder. Inget laddas upp.",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-11-24",
+  "dateModified": "2026-11-24",
+  "mainEntityOfPage": "https://vox.isolated.tech/sv/blog/markdown-checklist-maker/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "sv",
+  "name": "Markdown-checklista: gör vilken lista som helst till uppgifter, med förfallodatum | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/sv/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/sv/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Markdown-checklistverktyg: gör vilken lista som helst till uppgifter, med förfallodatum",
+      "item": "https://vox.isolated.tech/sv/blog/markdown-checklist-maker/"
+    }
+  ],
+  "inLanguage": "sv",
+  "name": "Markdown-checklista: gör vilken lista som helst till uppgifter, med förfallodatum | Vox.md",
+  "description": "Gratis verktyg i webbläsaren som gör en inklistrad lista till en Markdown-uppgiftslista för Obsidian eller GitHub, med valfria förfallodatum i formaten Tasks, Dataview eller Reminder. Inget laddas upp."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="nb" href="https://vox.isolated.tech/nb/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="sv" href="https://vox.isolated.tech/sv/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/markdown-checklist-maker/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/markdown-checklist-maker/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Hoppa till guiden</a>
+<nav aria-label="Huvudnavigering">
+  <div class="nav-inner">
+    <a href="/sv/" class="logo" aria-label="Vox.md startsida">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/sv/#how">Så fungerar det</a></li>
+      <li><a href="/sv/docs/">Dokumentation</a></li>
+      <li><a href="/sv/blog/">Guider</a></li>
+      <li><a href="/sv/compare/">Jämför</a></li>
+      <li><a href="/sv/privacy">Integritet</a></li>
+      <li><a href="/sv/terms">Villkor</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_sv_7d9ef8e50226">Ladda ned Vox.md</a>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/markdown-checklist-maker/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/markdown-checklist-maker/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/markdown-checklist-maker/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/markdown-checklist-maker/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/markdown-checklist-maker/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/markdown-checklist-maker/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/markdown-checklist-maker/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/markdown-checklist-maker/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/markdown-checklist-maker/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/markdown-checklist-maker/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/markdown-checklist-maker/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/markdown-checklist-maker/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/markdown-checklist-maker/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/markdown-checklist-maker/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/blog/markdown-checklist-maker/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/markdown-checklist-maker/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/markdown-checklist-maker/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/markdown-checklist-maker/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/markdown-checklist-maker/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/blog/markdown-checklist-maker/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/markdown-checklist-maker/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/markdown-checklist-maker/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/markdown-checklist-maker/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/markdown-checklist-maker/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/markdown-checklist-maker/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/markdown-checklist-maker/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/markdown-checklist-maker/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Gratisverktyg</div>
+        <h1 class="hero-title">Markdown-checklistverktyg: gör vilken lista som helst till uppgifter, med förfallodatum</h1>
+        <p class="hero-subtitle">Klistra in vanliga rader, punkter, numrerade objekt eller en befintlig uppgiftslista och kopiera giltiga - [ ] uppgifter, med bevarad nästling, valfritt förfallodatum och ett antal för vad som är klart.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om den här guiden">
+        <dl>
+          <div><dt>Av</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Uppdaterad</dt><dd><time datetime="2026-11-24">24 november 2026</time></dd></div>
+          <div><dt>Kräver</dt><dd>Valfri modern webbläsare, inklusive Safari på iPhone. Valfritt: Obsidian för checklistorna, och Vox.md för iPhone eller Mac för att fånga uppgifter med röst.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Markdown-checklistverktyg: gör vilken lista som helst till uppgifter, med förfallodatum">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Det korta svaret</div>
+        <p>En Markdown-uppgift består av ett bindestreck, ett mellanslag, hakparenteser, ett mellanslag och texten. Skriv <code>- [ ] task</code> för en öppen uppgift och <code>- [x] done</code> för en färdig. För att göra en hel lista till uppgifter, klistra in den i <a href="#tool">verktyg för checklistor</a> nedan.</p>
+      </div>
+      <pre class="guide-code" id="default-checklist"><code>- [ ] buy milk
+	- [ ] oat
+- [ ] call Sam
+- [x] send invoice
+</code></pre>
+      <p>Verktyget tar bort befintliga punkter, siffror och kryssrutor så att inget dubbleras, behåller indrag som nivåer och kan lägga till ett förfallodatum i det format ditt Obsidian-tillägg läser. Det körs helt på den här sidan: listan laddas aldrig upp, och sidan gör inga nätverksanrop.</p>
+      <nav class="toc" aria-label="I den här guiden"><div class="toc-title">I den här guiden</div><ol>
+        <li><a href="#tool">Gör din checklista</a></li>
+        <li><a href="#syntax">Syntax för Markdown-checklistor</a></li>
+        <li><a href="#obsidian">Checklistor i Obsidian</a></li>
+        <li><a href="#due-dates">Förfallodatum: Tasks, Dataview eller Reminder</a></li>
+        <li><a href="#github">Skillnader mellan GitHub och Obsidian</a></li>
+        <li><a href="#capture">Fånga uppgifter med röst eller text med Vox.md</a></li>
+        <li><a href="#faq">Frågor</a></li>
+      </ol></nav>
+
+      <h2 id="tool">1. Gör din checklista</h2>
+      <p class="mt-nojs" id="cl-nojs">Checklistverktyget kräver JavaScript. Utan det fungerar syntaxen nedan ändå som referens.</p>
+      <form class="cl-tool" id="cl-tool" aria-label="Skapare av Markdown-checklistor" hidden>
+        <fieldset class="mt-group">
+          <legend>Din lista</legend>
+          <label class="mt-field" for="cl-input">Klistra in rader, punkter, numrerade poster eller uppgifter <textarea id="cl-input" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></label>
+          <div class="mt-actions">
+            <button type="button" class="btn-secondary" id="cl-example">Läs in exempel</button>
+            <button type="button" class="btn-secondary" id="cl-clear">Rensa</button>
+          </div>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Vad du ska göra</legend>
+          <label class="mt-option"><input type="radio" name="mode" value="make" checked> <span>Skapa en checklista</span></label>
+          <label class="mt-option"><input type="radio" name="mode" value="strip"> <span>Ta bort kryssrutor</span></label>
+          <label class="mt-option" data-show="make"><input type="checkbox" name="resetall"> <span>Återställ varje uppgift till [ ]</span></label>
+          <label class="mt-field" data-show="strip" for="cl-strip-to">Gör uppgifter till <select id="cl-strip-to" name="stripto">
+            <option value="bullets" selected>Vanliga punkter (- text)</option>
+            <option value="plain">Vanliga rader (inga punkter, ingen nästling)</option>
+          </select></label>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Nästling</legend>
+          <label class="mt-field" for="cl-unit">Mellanslag per nivå i din lista <select id="cl-unit" name="unit">
+            <option value="auto" selected>Identifiera från min lista</option>
+            <option value="2">2 mellanslag</option>
+            <option value="4">4 mellanslag</option>
+          </select></label>
+          <label class="mt-field" for="cl-indent">Dra in resultatet med <select id="cl-indent" name="indent">
+            <option value="tab" selected>En flik per nivå</option>
+            <option value="2">2 mellanslag per nivå</option>
+            <option value="4">4 mellanslag per nivå</option>
+          </select></label>
+          <p class="mt-hint">En tabb i din lista räknas alltid som en nivå. Rubriker förblir rubriker.</p>
+        </fieldset>
+        <fieldset class="mt-group" data-show="make">
+          <legend>Förfallodatum för varje uppgift</legend>
+          <label class="mt-field" for="cl-due">Format <select id="cl-due" name="due">
+            <option value="none" selected>Ingen</option>
+            <option value="tasks-due">Tasks-plugin: förfaller (📅 2026-11-25)</option>
+            <option value="tasks-scheduled">Tasks-tillägget: schemalagd (⏳ 2026-11-25)</option>
+            <option value="tasks-start">Tasks plugin: start (🛫 2026-11-25)</option>
+            <option value="dataview">Dataview-inlinefält ([due:: 2026-11-25])</option>
+            <option value="reminder">Reminder-plugin / Vox.md ((@2026-11-25))</option>
+            <option value="reminder-time">Påminnelseinsticksmodul med en tid ((@2026-11-25 09:30))</option>
+          </select></label>
+          <label class="mt-field" for="cl-date">Datum <input type="date" id="cl-date" name="date"></label>
+          <label class="mt-field" id="cl-time-field" for="cl-time" hidden>Tid <input type="time" id="cl-time" name="time" value="09:00"></label>
+        </fieldset>
+      </form>
+      <p class="mt-status" id="cl-progress" role="status"></p>
+      <div class="mt-output-head" id="cl-output-head" hidden>
+        <h3 id="cl-output-title">Din checklista</h3>
+        <div class="mt-actions">
+          <button type="button" class="btn-primary" id="cl-copy">Kopiera</button>
+        </div>
+      </div>
+      <p class="mt-status" id="cl-status" role="status"></p>
+      <p class="mt-hint" id="cl-warning" role="status" hidden></p>
+      <pre class="guide-code cl-output" id="cl-output" aria-labelledby="cl-output-title" tabindex="0" hidden><code id="cl-output-code"></code></pre>
+      <h3 id="cl-preview-title" hidden>Förhandsvisning</h3>
+      <div class="cl-preview" id="cl-preview" role="group" aria-labelledby="cl-preview-title" hidden></div>
+      <div hidden id="cl-messages">
+        <span data-message="waiting">Klistra in en lista för att se resultatet.</span>
+        <span data-message="progress">{done} av {total} klara</span>
+        <span data-message="no-tasks">Inga uppgifter i den här listan.</span>
+        <span data-message="copied">Kopierat till urklipp.</span>
+        <span data-message="copy-failed">Kopieringen misslyckades. Markera texten och kopiera den själv.</span>
+        <span data-message="loaded">Exemplet är inläst.</span>
+        <span data-message="cleared">Rensat.</span>
+        <span data-message="title-make">Din checklista</span>
+        <span data-message="title-strip">Din lista utan kryssrutor</span>
+        <span data-message="bad-date">Välj ett giltigt datum för att lägga till förfallodatum. Inget datum lades till.</span>
+        <span data-message="bad-time">Ange en tid som 09:30. Datumet lades till utan tid.</span>
+        <span data-message="skipped">Uppgifter som redan har den här sortens datum lämnades som de var.</span>
+        <span data-message="paren">På GitHub behöver en uppgiftsbeskrivning som börjar med en parentes ett omvänt snedstreck framför.</span>
+      </div>
+
+      <h2 id="syntax">2. Syntax för Markdown-checklistor</h2>
+      <pre class="guide-code"><code>- [ ] unchecked task
+- [x] checked task
+- [ ] parent task
+	- [ ] nested task</code></pre>
+      <p>Varje uppgift är ett listobjekt: ett bindestreck och ett mellanslag, sedan <code>[ ]</code> med ett mellanslag mellan hakparenteserna, sedan texten. <a href="https://obsidian.md/help/syntax" target="_blank" rel="noopener">Obsidians hjälpsida</a> och <a href="https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#task-lists" target="_blank" rel="noopener">GitHub Docs-sida</a> båda beskriver det som ett bindestreck och ett mellanslag följt av <code>[ ]</code>. För att markera en uppgift som klar säger GitHub Docs att du ska använda <code>[x]</code>.</p>
+      <p>Mellanrummen spelar roll. Den <a href="https://github.github.com/gfm/#task-list-items-extension-" target="_blank" rel="noopener">Specifikation för GitHub Flavored Markdown</a> definierar kryssrutans markör som en vänster hakparentes, ett blanktecken eller bokstaven <code>x</code>, och en högerparentes, och den kräver blanksteg före texten efter den. Alltså <code>[]</code> utan något inuti, eller <code>- [ ]text</code> utan mellanslag efter hakparentesen matchar inte definitionen. Bindestrecket och mellanslaget efter det är det som över huvud taget gör raden till ett listobjekt.</p>
+      <p>Uppgiftslistor ingår inte i kärn-Markdown. Samma specifikation markerar dem som ett tillägg till CommonMark, och dess inledning säger att funktioner som inte finns i den ursprungliga CommonMark-specifikationen markeras som tillägg. En renderare som inte implementerar tillägget visar hakparenteserna som vanlig text, vilket är den vanliga orsaken till att en kryssruta visas som <code>[ ]</code> på sidan.</p>
+
+      <h2 id="obsidian">3. Checklistor i Obsidian</h2>
+      <p>Obsidian Helps <a href="https://obsidian.md/help/syntax" target="_blank" rel="noopener">grundläggande formateringssyntax</a> -sidan handlar om uppgiftslistor:</p>
+      <ul>
+        <li>En uppgift börjar med ett bindestreck och ett mellanslag följt av <code>[ ]</code>.</li>
+        <li>Du kan använda vilket tecken som helst inom hakparenteserna för att markera uppgiften som klar, så <code>[x]</code>, <code>[-]</code> och <code>[?]</code> räknas alla.</li>
+        <li>Du nästlar en uppgiftslista genom att dra in listobjekt. Använd <code>Tab</code> eller <code>Shift+Tab</code> för att öka eller minska indragningen på de markerade objekten.</li>
+        <li>Du kan växla en uppgift i läsvyn genom att markera dess kryssruta.</li>
+      </ul>
+      <p>Hjälpsidan dokumenterar att vilket tecken som helst slutför en uppgift. Den beskriver inget olika utseende för varje tecken. Om <code>[-]</code> eller <code>[?]</code> ser annorlunda ut än <code>[x]</code> i ditt valv, kommer det från ett tema eller ett CSS-utdrag du har installerat, inte från själva Markdown.</p>
+      <p>Förloppsraden i verktyget räknar på samma sätt: alla tecken inom hakparenteserna utom ett mellanslag räknas som klart, så <code>[x]</code>, <code>[X]</code>, <code>[-]</code> och <code>[?]</code> är klara och <code>[ ]</code> är öppen. Rader som börjar med ”done:” eller ”x ” är vanlig text; verktyget gissar inte att de betyder en slutförd uppgift.</p>
+
+      <h2 id="due-dates">4. Förfallodatum: Tasks, Dataview eller Reminder</h2>
+      <p>Obsidians syntax för uppgiftslistor har inget eget förfallodatum: hjälpsidan dokumenterar inget. Tre plugins läser ett datum som skrivs i uppgiftstexten, vart och ett i sitt eget format. Skaparen skriver datumet som ISO <code>YYYY-MM-DD</code> i alla. Utan pluginet är datumet bara text.</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>Format</th><th>Läses av</th><th>Exempelrad</th></tr></thead>
+          <tbody>
+            <tr><td>Förfaller: <code>📅 YYYY-MM-DD</code></td><td><a href="https://publish.obsidian.md/tasks/Getting+Started/Dates" target="_blank" rel="noopener">Tasks-plugin</a>, som säger att datumet måste vara i <code>YYYY-MM-DD</code> format</td><td><code>- [ ] send invoice 📅 2026-11-25</code></td></tr>
+            <tr><td>Schemalagd: <code>⏳ YYYY-MM-DD</code></td><td>Tasks-plugin</td><td><code>- [ ] send invoice ⏳ 2026-11-25</code></td></tr>
+            <tr><td>Start: <code>🛫 YYYY-MM-DD</code></td><td>Tasks-plugin</td><td><code>- [ ] send invoice 🛫 2026-11-25</code></td></tr>
+            <tr><td>Inbäddat fält: <code>[due:: YYYY-MM-DD]</code></td><td><a href="https://blacksmithgu.github.io/obsidian-dataview/annotation/metadata-tasks/" target="_blank" rel="noopener">Dataview-dokumentationen</a>, som läser fält skrivna på en uppgift, till exempel <code>[completion:: 2021-08-15]</code></td><td><code>- [ ] send invoice [due:: 2026-11-25]</code></td></tr>
+            <tr><td>Påminnelse: <code>(@YYYY-MM-DD)</code> eller <code>(@YYYY-MM-DD HH:mm)</code></td><td><a href="https://github.com/uphy/obsidian-reminder" target="_blank" rel="noopener">pluginet obsidian-reminder</a>, vars README visar <code>(@2021-08-14)</code> och <code>(@2021-08-14 09:37)</code> på ej bockade uppgifter</td><td><code>- [ ] send invoice (@2026-11-25 09:30)</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>När uppgifter har <code>📅</code> datum, den <a href="/sv/blog/obsidian-tasks-query-builder/">Frågebyggare för Obsidian Tasks</a> skriver <code>tasks</code> fråga som listar dem, till exempel <code>due today</code> eller <code>due before today</code>.</p>
+      <p>För att fråga uppgifter med Dataview, bygg frågan med <a href="/sv/blog/obsidian-dataview-query-builder/">Obsidian Dataview-frågebyggare</a>. Välj det enda plugin du använder. Dataviews sida listar också egna emoji-genvägar för datum och säger att det är de enda genvägar det stöder; skaparen skriver i stället Dataviews hakparentesform. Reminders README säger att du inte får notiser om påminnelser på uppgifter som du redan bockat av.</p>
+
+      <h2 id="github">5. Skillnader mellan GitHub och Obsidian</h2>
+      <p>GitHub Docs beskriver <code>[ ]</code> för en öppen uppgift och <code>[x]</code> för att markera en som klar. GFM-specifikationen definierar markören som blanksteg eller bokstaven <code>x</code> mellan hakparenteserna. Obsidian godtar vilket tecken som helst. Så en uppgift som <code>- [-] skipped</code> eller <code>- [?] unsure</code> är komplett i Obsidian, men ligger utanför specifikationens markördefinition, och en renderare som följer specifikationen kan visa det som bokstavlig text. Om filen även läses på GitHub, använd <code>[ ]</code> och <code>[x]</code> endast.</p>
+      <p>GitHub Docs lägger till en regel: om en uppgiftsbeskrivning börjar med en parentes, escapa den med ett omvänt snedstreck, som i <code>- [ ] \(Optional) Open a followup issue</code>. Verktyget lägger inte till omvänt snedstreck åt dig; det varnar när en uppgift börjar med en parentes.</p>
+      <p>Tabeller är den andra syntaxen där detaljer i Obsidian och GitHub spelar roll. För att göra kalkylbladsceller eller CSV till en tabell som fungerar i Obsidian och på GitHub, använd <a href="/sv/blog/markdown-table-maker/">Markdown-tabellverktyg</a>.</p>
+      <p>Framhäv en sammanfattning eller varning ovanför en uppgiftslista med en callout: <a href="/sv/blog/obsidian-callout-generator/">Obsidian-generator för callouts</a> bygger <code>&gt; [!type]</code> Markdown, inklusive hopfällbara.</p>
+
+      <p>Uppgiftslistor är ett av många format i <a href="/sv/blog/obsidian-markdown-cheat-sheet/">Fusklapp för Obsidian Markdown</a>, som markerar vad som bara gäller Obsidian.</p>
+
+      <h2 id="capture">6. Fånga uppgifter med röst eller text på iPhone och Mac med Vox.md</h2>
+      <p>Vox.md:s bearbetningsläge Att göra-checklista ger Markdown <code>- [ ]</code> uppgiftsposter från en capture, och dess reservlösning är en deterministisk checklistformaterare. Rösten transkriberas på din enhet. I Capture Bar, <strong>Checklista</strong> tillämpar <code>- [ ]</code> -prefixet och <strong>Ange förfallodatum</strong> infogar <code>(@yyyy-MM-dd)</code> eller en tidsbestämd form. Se <a href="/sv/docs/#quick-capture">Quick Capture</a> och <a href="/sv/docs/#presets">Routes och bearbetningslägen</a> dokumentation.</p>
+      <p>En Route kan lägga till objekten i din dagliga anteckning under en rubrik som <code>## Tasks</code>; <a href="/sv/blog/append-to-obsidian-daily-note-iphone/">Lägg till sist i en Obsidian-dagsanteckning</a> går igenom konfigurationen, och <a href="/sv/blog/obsidian-daily-note-template/">generator för mallar till dagliga anteckningar</a> skriver anteckningens struktur. För åtgärdspunkter från ett möte, se <a href="/sv/blog/obsidian-meeting-notes-template/">mötesanteckningsmall</a>; för ett recept med prefix för uppgiftslista, se <a href="/sv/blog/obsidian-capture-templates/">Capture-mallar</a>.</p>
+      <p>Vox.md skriver <code>(@yyyy-MM-dd)</code> formen som visas i dokumentationen. Den skriver inga emoji-datum för Tasks-pluginet och inga Dataview-fält. Om du använder något av dem, klistra in de fångade uppgifterna i verktyget ovan och välj det formatet, eller ändra datumet efteråt. För att bygga egenskaperna högst upp i en anteckning, använd <a href="/sv/blog/obsidian-properties-generator/">egenskapsgenerator</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Fånga uppgifter med rösten på iPhone, iPad eller Mac.</h2>
+        <p>Vox.md gör det du säger till en Markdown-checklista på enheten och lägger till den i din Obsidian-anteckning. På iPhone och iPad är dina första 3 anteckningar gratis. Därefter kräver inspelning, transkribering och Capture Vox.md Obegränsad: en prenumeration per vecka eller år med 7 dagars gratis provperiod för berättigade konton, eller ett engångsköp på livstid. App Store visar ditt lokala pris.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_sv_7d9ef8e50226">Fånga uppgifter med röst</a></p>
+        <p>Checklistverktyget ovan fungerar fullt ut utan appen.</p>
+      </section>
+
+      <h2 id="faq">7. Frågor</h2>
+      <h3>Varför visas min kryssruta som texten [ ]?</h3>
+      <p>Renderaren ritar inte uppgiftslistor. Uppgiftslistor är ett tillägg till CommonMark, så en renderare utan det visar hakparenteserna. Kontrollera att raden börjar med ett bindestreck och ett mellanslag, att det finns ett mellanslag eller <code>x</code> mellan hakparenteserna, och att ett mellanslag följer efter den avslutande hakparentesen. I Obsidian kanske en uppgift i ett kodblock eller en tabellcell inte ritas som en kryssruta på samma sätt som ett listobjekt.</p>
+      <h3>Hur kapslar jag uppgifter?</h3>
+      <p>Dra in underuppgiften. I Obsidian, tryck <code>Tab</code> för att öka indragningen på de markerade objekten och <code>Shift+Tab</code> för att minska indraget. Skaparen gör om 2 eller 4 mellanslag i din lista till en tabb per nivå, eller till 2 eller 4 mellanslag om du föredrar det.</p>
+      <h3>Hur kryssar jag i en ruta med ett annat tecken än x?</h3>
+      <p>Obsidian Help säger att vilket tecken som helst inom hakparenteserna markerar uppgiften som klar, så <code>- [-] task</code> och <code>- [?] task</code> är klara. Verktyget behåller tecknet du klistrade in om du inte återställer listan. För filer som också läses på GitHub, använd <code>[x]</code>.</p>
+      <h3>Hur lägger jag till ett förfallodatum som Tasks-pluginet läser?</h3>
+      <p>Sätt <code>📅</code> och en <code>YYYY-MM-DD</code> datum i slutet av uppgiften, till exempel <code>- [ ] send invoice 📅 2026-11-25</code>. Välj “Tasks plugin: due” ovan för att lägga till den på varje uppgift. Använd <code>⏳</code> för ett planerat datum och <code>🛫</code> för ett startdatum.</p>
+      <h3>Laddar byggaren upp min lista?</h3>
+      <p>Nej. Listan konverteras av ett skript på den här sidan, på din enhet, och sidan gör inga nätverksanrop. Den sparar inte din lista: om du stänger eller laddar om sidan rensas den.</p>
+
+      <nav class="toc" aria-label="Relaterade guider" id="related"><div class="toc-title">Fortsätt med din konfigurering</div><ul>
+        <li><a href="/sv/blog/append-to-obsidian-daily-note-iphone/">Lägg till sist i en Obsidian-dagsanteckning</a></li>
+        <li><a href="/sv/blog/obsidian-daily-note-template/">Generator för Obsidian-mallar för dagliga anteckningar</a></li>
+        <li><a href="/sv/blog/obsidian-meeting-notes-template/">Generator för mötesanteckningsmall i Obsidian</a></li>
+        <li><a href="/sv/blog/obsidian-capture-templates/">Recept för sökvägar och mallar</a></li>
+        <li><a href="/sv/blog/obsidian-properties-generator/">Generator och kontroll för Obsidian-egenskaper</a></li>
+        <li><a href="/sv/docs/#quick-capture">Referens för Quick Capture</a></li>
+        <li><a href="/sv/docs/#presets">Routes-referens</a></li>
+        <li><a href="/sv/blog/brain-dump-app-iphone/">Tömma huvudet med rösten till en uppgiftslista</a></li>
+      </ul></nav>
+<style>
+.cl-tool:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.cl-tool [hidden] { display: none; }
+.mt-output-head[hidden], .cl-output[hidden], #cl-preview-title[hidden] { display: none; }
+.cl-tool .mt-field input, .cl-tool .mt-field textarea, .cl-tool .mt-field select { font: inherit; font-family: var(--font-mono); font-size: 16px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; width: 100%; box-sizing: border-box; min-height: 44px; }
+.cl-tool .mt-field textarea { resize: vertical; min-height: 160px; }
+.cl-tool input:focus-visible, .cl-tool textarea:focus-visible, .cl-tool select:focus-visible, .cl-output:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cl-tool .mt-option { min-height: 44px; }
+.cl-tool .mt-option input { width: 22px; height: 22px; }
+.mt-actions button { font: inherit; font-size: 15px; min-height: 44px; padding: 0 18px; cursor: pointer; }
+.cl-output { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 28rem; overflow: auto; tab-size: 4; }
+.cl-preview { padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+.cl-preview[hidden] { display: none; }
+.cl-row { display: flex; align-items: flex-start; gap: 10px; }
+.cl-row input { width: 18px; height: 18px; margin: 3px 0 0; flex: none; accent-color: var(--accent); }
+.cl-row.is-heading { font-weight: 700; margin-top: 6px; }
+</style>
+<script>
+/* Markdown checklist maker. Runs locally: no network requests. */
+(function () {
+  var HEADING = /^#{1,6}(?:\s|$)/;
+  var RULE = /^(?:-{3,}|\*{3,}|_{3,})$/;
+  var DONE_ITEM = /^\s*(?:[-*+]|\d+[.)])\s+\[(.)\](?:\s|$)/;
+  var DUE = {
+    'tasks-due': { mark: '📅', has: /📅/ },
+    'tasks-scheduled': { mark: '⏳', has: /⏳/ },
+    'tasks-start': { mark: '🛫', has: /🛫/ },
+    'dataview': { has: /\[due::/ },
+    'reminder': { has: /\(@\d{4}-\d{2}-\d{2}/ },
+    'reminder-time': { has: /\(@\d{4}-\d{2}-\d{2}/ }
+  };
+
+  function pad(n, len) { var s = String(n); while (s.length < len) s = '0' + s; return s; }
+  function isoDate(d) { return pad(d.getFullYear(), 4) + '-' + pad(d.getMonth() + 1, 2) + '-' + pad(d.getDate(), 2); }
+  function validDate(value) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+    if (!m) return false;
+    var d = new Date(+m[1], +m[2] - 1, +m[3], 12);
+    return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3];
+  }
+  function validTime(value) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(value || ''); }
+  function isDone(mark) { return mark !== null && /\S/.test(mark); }
+
+  /* Remove bullets, numbers and checkboxes from the start of a line. */
+  function peel(s) {
+    var state = null, m;
+    for (;;) {
+      m = /^(?:[-*+]|\d+[.)])(?:\s+|$)/.exec(s);
+      if (m) { s = s.slice(m[0].length); continue; }
+      m = /^\[(.)\](?:\s+|$)/.exec(s);
+      if (m) { if (state === null) state = m[1]; s = s.slice(m[0].length); continue; }
+      break;
+    }
+    return { state: state, text: s.trim() };
+  }
+
+  function progress(text) {
+    var done = 0, total = 0;
+    String(text || '').replace(/\r\n?/g, '\n').split('\n').forEach(function (line) {
+      var m = DONE_ITEM.exec(line);
+      if (!m) return;
+      total++;
+      if (/\S/.test(m[1])) done++;
+    });
+    return { done: done, total: total };
+  }
+
+  function dateText(opts, warnings) {
+    var kind = opts.due || 'none';
+    if (kind === 'none' || !DUE[kind]) return null;
+    if (!validDate(opts.date)) { warnings.push('bad-date'); return null; }
+    if (kind === 'dataview') return '[due:: ' + opts.date + ']';
+    if (kind === 'reminder') return '(@' + opts.date + ')';
+    if (kind === 'reminder-time') {
+      if (validTime(opts.time)) return '(@' + opts.date + ' ' + opts.time + ')';
+      warnings.push('bad-time');
+      return '(@' + opts.date + ')';
+    }
+    return DUE[kind].mark + ' ' + opts.date;
+  }
+
+  /* Convert pasted text. Returns {output, items, progress, warnings}. */
+  function run(input, opts) {
+    opts = opts || {};
+    var strip = opts.mode === 'strip';
+    var lines = String(input || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
+    var parsed = [];
+    var minSpaces = 0;
+    lines.forEach(function (raw) {
+      if (!raw.trim()) return;
+      var lead = /^[ \t]*/.exec(raw)[0];
+      var rest = raw.slice(lead.length).replace(/\s+$/, '');
+      if (HEADING.test(rest)) { parsed.push({ heading: true, text: rest }); return; }
+      if (RULE.test(rest)) return;
+      var p = peel(rest);
+      if (!p.text) return;
+      var tabs = lead.replace(/ /g, '').length;
+      var spaces = lead.length - tabs;
+      if (spaces && (!minSpaces || spaces < minSpaces)) minSpaces = spaces;
+      parsed.push({ heading: false, tabs: tabs, spaces: spaces, state: p.state, text: p.text });
+    });
+    var unit = opts.unit === '2' ? 2 : opts.unit === '4' ? 4 : (minSpaces || 2);
+    var step = opts.indent === '2' ? '  ' : opts.indent === '4' ? '    ' : '\t';
+    var warnings = [];
+    var suffix = strip ? null : dateText(opts, warnings);
+    var dueKind = opts.due || 'none';
+    var prev = -1, skipped = false, paren = false;
+    var items = [];
+    parsed.forEach(function (p) {
+      if (p.heading) { items.push({ kind: 'heading', level: 0, mark: null, text: p.text }); prev = -1; return; }
+      var level = p.tabs + (p.spaces ? Math.max(1, Math.floor(p.spaces / unit)) : 0);
+      level = Math.min(level, prev + 1);
+      prev = level;
+      var text = p.text;
+      if (suffix) {
+        if (DUE[dueKind].has.test(text)) skipped = true; else text += ' ' + suffix;
+      }
+      var mark = null;
+      if (!strip) mark = opts.reset || p.state === null || !/\S/.test(p.state) ? ' ' : p.state;
+      if (!strip && /^\(/.test(p.text)) paren = true;
+      items.push({ kind: 'item', level: level, mark: mark, text: text, had: p.state });
+    });
+    if (skipped) warnings.push('skipped');
+    if (paren) warnings.push('paren');
+    var output = items.map(function (it) {
+      if (it.kind === 'heading') return it.text;
+      var indent = new Array(it.level + 1).join(step);
+      if (strip) return opts.stripto === 'plain' ? it.text : indent + '- ' + it.text;
+      return indent + '- [' + it.mark + '] ' + it.text;
+    }).join('\n');
+    var done = 0, total = 0;
+    items.forEach(function (it) {
+      if (it.kind !== 'item') return;
+      var mark = strip ? it.had : it.mark;
+      if (mark === null || mark === undefined) return;
+      total++;
+      if (isDone(mark)) done++;
+    });
+    return { output: output, items: items, progress: { done: done, total: total }, warnings: warnings };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.voxChecklist = { run: run, progress: progress, isoDate: isoDate };
+  }
+
+  var form = document.getElementById('cl-tool');
+  if (!form) return;
+  var input = document.getElementById('cl-input');
+  var code = document.getElementById('cl-output-code');
+  var pre = document.getElementById('cl-output');
+  var head = document.getElementById('cl-output-head');
+  var title = document.getElementById('cl-output-title');
+  var preview = document.getElementById('cl-preview');
+  var previewTitle = document.getElementById('cl-preview-title');
+  var progressEl = document.getElementById('cl-progress');
+  var status = document.getElementById('cl-status');
+  var warning = document.getElementById('cl-warning');
+  var dateInput = document.getElementById('cl-date');
+  var timeField = document.getElementById('cl-time-field');
+  var EXAMPLE = '- buy milk\n  - oat\n  - bread\n1. call Sam\n* [x] send invoice\n\n## Later\nbook flights\n- [ ] renew passport';
+
+  function message(name, fill) {
+    var el = document.querySelector('#cl-messages [data-message="' + name + '"]');
+    var text = el ? el.textContent : '';
+    if (fill) Object.keys(fill).forEach(function (key) { text = text.split('{' + key + '}').join(fill[key]); });
+    return text;
+  }
+  function say(text) {
+    status.textContent = '';
+    window.setTimeout(function () { status.textContent = text; }, 30);
+  }
+  function options() {
+    return {
+      mode: form.elements.mode.value, reset: form.elements.resetall.checked, stripto: form.elements.stripto.value,
+      unit: form.elements.unit.value, indent: form.elements.indent.value,
+      due: form.elements.due.value, date: dateInput.value, time: form.elements.time.value
+    };
+  }
+
+  function renderPreview(result, strip) {
+    preview.textContent = '';
+    result.items.forEach(function (it) {
+      var row = document.createElement('div');
+      row.className = 'cl-row' + (it.kind === 'heading' ? ' is-heading' : '');
+      if (!(strip && form.elements.stripto.value === 'plain')) row.style.paddingInlineStart = (it.level * 1.6) + 'em';
+      if (it.kind === 'item' && !strip) {
+        var box = document.createElement('input');
+        box.type = 'checkbox';
+        box.disabled = true;
+        box.checked = isDone(it.mark);
+        box.setAttribute('aria-label', isDone(it.mark) ? '[' + it.mark + ']' : '[ ]');
+        row.appendChild(box);
+      } else if (it.kind === 'item' && form.elements.stripto.value === 'bullets') {
+        var dot = document.createElement('span');
+        dot.setAttribute('aria-hidden', 'true');
+        dot.textContent = '•';
+        row.appendChild(dot);
+      }
+      var label = document.createElement('span');
+      label.textContent = it.kind === 'heading' ? it.text.replace(/^#{1,6}\s*/, '') : it.text;
+      row.appendChild(label);
+      preview.appendChild(row);
+    });
+  }
+
+  function update() {
+    var opts = options();
+    var strip = opts.mode === 'strip';
+    Array.prototype.forEach.call(form.querySelectorAll('[data-show]'), function (el) {
+      el.hidden = el.getAttribute('data-show') !== opts.mode;
+    });
+    timeField.hidden = strip || opts.due !== 'reminder-time';
+    var empty = !input.value.trim();
+    var result = run(input.value, opts);
+    code.textContent = result.output;
+    title.textContent = message(strip ? 'title-strip' : 'title-make');
+    var has = !empty && result.items.length > 0;
+    head.hidden = pre.hidden = preview.hidden = previewTitle.hidden = !has;
+    if (has) renderPreview(result, strip);
+    if (!has) progressEl.textContent = message('waiting');
+    else if (!result.progress.total) progressEl.textContent = message('no-tasks');
+    else progressEl.textContent = message('progress', { done: result.progress.done, total: result.progress.total });
+    warning.textContent = result.warnings.map(function (w) { return message(w); }).join(' ');
+    warning.hidden = !result.warnings.length;
+  }
+
+  dateInput.value = isoDate(new Date());
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+  document.getElementById('cl-example').addEventListener('click', function () {
+    input.value = EXAMPLE;
+    update();
+    say(message('loaded'));
+  });
+  document.getElementById('cl-clear').addEventListener('click', function () {
+    input.value = '';
+    update();
+    input.focus();
+    say(message('cleared'));
+  });
+  document.getElementById('cl-copy').addEventListener('click', function () {
+    var text = code.textContent;
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      say(message(ok ? 'copied' : 'copy-failed'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  document.getElementById('cl-nojs').hidden = true;
+  form.hidden = false;
+  update();
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/sv/">Hem</a></li>
+        <li><a href="/sv/docs/">Dokumentation</a></li>
+        <li><a href="/sv/blog/">Guider</a></li>
+        <li><a href="/sv/compare/">Jämför</a></li>
+        <li><a href="/sv/privacy">Integritet</a></li>
+        <li><a href="/sv/terms">Villkor</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_sv_7d9ef8e50226">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Snabbfångst för lokala anteckningar · Inga innehållsuppladdningar.</div>
+    </div>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/markdown-checklist-maker/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/markdown-checklist-maker/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/markdown-checklist-maker/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/markdown-checklist-maker/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/markdown-checklist-maker/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/markdown-checklist-maker/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/markdown-checklist-maker/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/markdown-checklist-maker/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/markdown-checklist-maker/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/markdown-checklist-maker/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/markdown-checklist-maker/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/markdown-checklist-maker/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/markdown-checklist-maker/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/markdown-checklist-maker/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/blog/markdown-checklist-maker/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/markdown-checklist-maker/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/markdown-checklist-maker/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/markdown-checklist-maker/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/markdown-checklist-maker/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/blog/markdown-checklist-maker/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/markdown-checklist-maker/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/markdown-checklist-maker/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/markdown-checklist-maker/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/markdown-checklist-maker/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/markdown-checklist-maker/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/markdown-checklist-maker/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/markdown-checklist-maker/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

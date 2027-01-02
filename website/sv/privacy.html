@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="sv" dir="ltr" data-search-section="Avsnitt" data-search-guide="Guide" data-search-empty="Inga träffar för ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Integritetspolicy — Vox.md</title>
+  <meta name="description" content="Hur Vox.md hanterar lokala capture-utkast, Markdown-mål, bilagor, engångsplats, tangentbordsinmatning och rösttranskribering på enheten.">
+  <link rel="canonical" href="https://vox.isolated.tech/sv/privacy">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation om språkmodeller">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Integritetspolicy — Vox.md">
+  <meta property="og:description" content="Sekretessuppgifter för snabbfångst, engångsplats, lokala Markdown-filer, bilagor, systemtillägg och rösttranskribering på enheten.">
+  <meta property="og:url" content="https://vox.isolated.tech/sv/privacy">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/geist.css">
+  <link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json" title="Vox.md Public Information API">
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/privacy">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/privacy">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/privacy">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/privacy">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/privacy">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/privacy">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/privacy">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/privacy">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/privacy">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/privacy">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/privacy">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/privacy">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/privacy">
+<link rel="alternate" hreflang="nb" href="https://vox.isolated.tech/nb/privacy">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/privacy">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/privacy">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/privacy">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/privacy">
+<link rel="alternate" hreflang="sv" href="https://vox.isolated.tech/sv/privacy">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/privacy">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/privacy">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/privacy">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/privacy">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/privacy">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/privacy">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/privacy">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/privacy">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/privacy">
+<meta name="twitter:title" content="Integritetspolicy — Vox.md">
+<meta name="twitter:description" content="Hur Vox.md hanterar lokala capture-utkast, Markdown-mål, bilagor, engångsplats, tangentbordsinmatning och rösttranskribering på enheten.">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Integritetspolicy — Vox.md",
+  "description": "Hur Vox.md hanterar lokala capture-utkast, Markdown-mål, bilagor, engångsplats, tangentbordsinmatning och rösttranskribering på enheten.",
+  "url": "https://vox.isolated.tech/sv/privacy",
+  "inLanguage": "sv"
+}
+</script>
+</head>
+<body>
+
+<nav aria-label="Huvudnavigering">
+  <div class="nav-inner">
+    <a href="/sv/" class="logo" aria-label="Vox.md startsida">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/sv/docs/">Dokumentation</a></li>
+      <li><a href="/sv/blog/">Blogg</a></li>
+    </ul>
+    <div class="legal-tabs" aria-label="Juridiska dokument">
+      <a href="/sv/privacy" aria-current="page">Integritet</a>
+      <a href="/sv/terms">Villkor</a>
+    </div>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/privacy" lang="en" hreflang="en">English</a></li><li><a href="/ar/privacy" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/privacy" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/privacy" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/privacy" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/privacy" lang="es" hreflang="es">Español</a></li><li><a href="/fi/privacy" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/privacy" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/privacy" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/privacy" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/privacy" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/privacy" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/privacy" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/privacy" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/privacy" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/privacy" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/privacy" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/privacy" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/privacy" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/privacy" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/privacy" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/privacy" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/privacy" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/privacy" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/privacy" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/privacy" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/privacy" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+<main><p class="translation-notice">Den här översättningen tillhandahålls för bekvämlighets skull. Den engelska versionen gäller vid eventuella avvikelser. <a href="/privacy" lang="en" hreflang="en">English</a></p>
+<div class="page-layout">
+  <nav class="side-nav" aria-label="Avsnitt">
+    <div class="side-nav-title">Avsnitt</div>
+    <ol>
+      <li><a href="#overview">Översikt</a></li>
+      <li><a href="#information-we-do-not-collect">Information vi inte samlar in</a></li>
+      <li><a href="#app-setup-counts">Anonyma installationsräknare</a></li>
+      <li><a href="#app-analytics">Appanalys och tidigare versioner</a></li>
+      <li><a href="#on-device-processing">Bearbetning på enheten</a></li>
+      <li><a href="#keyboard-extension">Tangentbordstillägg</a></li>
+      <li><a href="#microphone-usage">Mikrofonanvändning</a></li>
+      <li><a href="#location-usage">Platsanvändning</a></li>
+      <li><a href="#speech-models">Talmodeller</a></li>
+      <li><a href="#third-party-services">Tjänster från tredje part</a></li>
+      <li><a href="#data-storage-deletion">Datalagring och radering</a></li>
+      <li><a href="#url-delivery">Valfri URL-leverans</a></li>
+      <li><a href="#childrens-privacy">Barns integritet</a></li>
+      <li><a href="#changes-to-this-policy">Ändringar i den här policyn</a></li>
+      <li><a href="#contact">Kontakt</a></li>
+    </ol>
+  </nav>
+
+  <article class="legal-content">
+    <div class="page-eyebrow">Juridik · Integritet</div>
+    <h1 class="page-title">Integritetspolicy</h1>
+    <p class="page-meta">Gäller från: 9 februari 2026 · Senast uppdaterad: 30 december 2026</p>
+
+    <div class="callout" role="note" aria-label="Kort sagt">
+      <span class="callout-label">Kort sagt</span>
+      <p>Vox.md behåller fångstutkast, bilagor, transkriptioner och anteckningsroutes på din enhet. Den skickar färdiga filer bara till mål du väljer och skickar aldrig fångstinnehåll till Vox.md-servrar. Apparna för iPhone, iPad, Mac och Android skickar bara anonyma antal för konfigurering, som du kan slå av, och gör ingen annonsattribuering.</p>
+    </div>
+
+    <h2 id="overview">Översikt</h2>
+    <p>Den här integritetspolicyn beskriver hur Vox.md (“vi”, “vår” eller “appen”) hanterar information när du använder våra appar för iPhone, iPad, Mac och Apple Watch, våra appar för Android och Wear OS samt deras tangentbord, widgets, brickor och andra tillägg. Ljud, transkriptioner, tangenttryckningar, fångstutkast, bilagor, exporterat filinnehåll och text som användaren skriver hanteras lokalt. Filer skrivs bara till platser du väljer; din valda lagringsleverantör kan synka filerna enligt sina egna villkor.</p>
+
+    <h2 id="information-we-do-not-collect">Information vi inte samlar in</h2>
+    <p>Vox.md samlar inte in något av följande för utvecklaren, analys, reklam eller spårning. De enda användningsdata som apparna skickar är de anonyma installationsräknare som beskrivs nedan. Capture-innehåll lämnar enheten endast genom en funktion du väljer, till exempel att skriva till en synkad mapp eller öppna en länk till en kartleverantör, som beskrivs nedan.</p>
+    <ul>
+      <li>Ljudinspelningar eller röstdata</li>
+      <li>Transkriberad text eller transkriptionshistorik</li>
+      <li>Tangenttryckningar, skriven text eller tangentbordsinmatning</li>
+      <li>Personuppgifter som ditt namn, din e-postadress eller ditt telefonnummer</li>
+      <li>Platsdata till utvecklaren, analys, reklam eller spårning</li>
+      <li>Foton, skanningar, skisser, ljud och filer som du uttryckligen väljer för en lokal capture</li>
+      <li>Filnamn, mappsökvägar, malltext, exporterat anteckningsinnehåll eller sökvägar till modellfiler</li>
+      <li>Reklamidentifierare, lagring av rå IP-adress eller spårningsidentifierare från tredje part</li>
+    </ul>
+
+    <h2 id="app-setup-counts">Anonyma installationsräknare</h2>
+    <p>Apparna för iPhone, iPad, Mac och Android kan skicka anonyma installationsräknare till vox.isolated.tech, så att vi kan se vilka installationssteg folk når: introduktionssidorna, om en mapp valdes, visningar av betalväggen och tryck på planer, köp, återställningar och provperioder, förstagångsinstallationen på Mac, om mikrofonåtkomst beviljades och den första sparade capturen. Varje steg räknas högst en gång per installation.</p>
+    <p>En räkning innehåller bara steget, samtyckesgrunden, plattformen och appversionen. Den innehåller aldrig ljud, transkriptioner, inskriven text, anteckningsinnehåll, fil-, mapp-, valv- eller modellnamn, priser, konto-, enhets- eller installationsidentifierare eller tidsstämplar. Tjänsten lagrar dagliga summor per land, som Cloudflare härleder från anslutningen, utan IP-adresser eller user agents, i 400 dagar.</p>
+    <p>I Europeiska ekonomiska samarbetsområdet, Storbritannien och Schweiz, och överallt där regionen inte går att avgöra, skickas ingenting förrän du väljer Tillåt på den första välkomstskärmen eller slår på reglaget i Inställningar. På andra håll är räknarna på som standard, och den första välkomstskärmen säger det. Du kan stänga av dem när som helst med Dela anonyma installationsräknare i Inställningar; när du stänger av dem raderas räknare som ännu inte skickats. Tangentborden, delningstillägget, widgetarna, snabbinställningsrutan och apparna för Apple Watch och Wear OS skickar dem inte.</p>
+
+    <h2 id="app-analytics">Appanalys och tidigare versioner</h2>
+    <p><strong>Aktuella versioner</strong> (iOS och iPadOS 3.0 och senare, macOS 3.0.4 och senare samt den aktuella Android-appen) skapar ingen analysidentifierare för installationen, skickar inga installationsrelaterade händelser för introduktion eller köpflöde och gör ingen annonsattribuering för appen. Vid uppgradering tar de bort gamla lokala analysidentifierare och ej skickade händelseköer. Köp och nödvändiga tjänster fortsätter att fungera.</p>
+    <p><strong>Tidigare versioner</strong> kunde skicka installationskopplade händelser för introduktion och köpflöde, som introduktionssteg, status för behörigheter och modellkonfiguration, visningar av betalvägg samt resultat av köp eller återställning. Det var pseudonymiserade poster, inte anonyma räknare, och de innehöll aldrig ljud, transkriptioner, tangenttryckningar, filsökvägar eller annat innehåll du skrev in. Att uppdatera eller ta bort appen raderar inte poster som tjänsten redan har tagit emot. Kontakta oss om sparade poster.</p>
+
+    <h2 id="on-device-processing">Bearbetning på enheten</h2>
+    <p>All transkribering från röst till text utförs helt på din enhet. På iOS 26-enheter som stöds använder Automatic Apples systemhanterade Speech-ramverk. Du kan också välja att ladda ned lokala Whisper- eller Parakeet-modeller. På Android använder transkriberingen modellen Whisper Small som ingår i appen, eller en annan talmodell som du väljer att ladda ned. Ljud som fångas av mikrofonen bearbetas av det valda backend-systemet på enheten och skickas aldrig över en nätverksanslutning.</p>
+    <p>Om du uttryckligen slår på bearbetning av Capture-text för en Route kan lämplig skriven text, OCR på enheten och röstinspelningar rensas eller formateras lokalt med Apple Intelligence, eller på Android med en valfri språkmodell som laddats ner till enheten. Bearbetningen faller tillbaka på deterministisk formatering eller originaltexten när intelligens på enheten inte är tillgänglig. Vox.md skickar inte fångad text till sina servrar eller till AI-API:er från tredje part.</p>
+    <p>Transkriptionsresultat, capture-utkast och begäranden om omförsök lagras lokalt i appens isolerade behållare (sandbox) och delade App Group. Dessa data är bara åtkomliga för signerade Vox.md-komponenter som appen, tangentbordet, widgetarna och delningstillägget. Ingen Vox.md-tjänst eller server kan komma åt dem.</p>
+
+    <h2 id="keyboard-extension">Tangentbordstillägg</h2>
+    <p>Vox.md innehåller ett eget tangentbordstillägg som möjliggör röstinmatning i alla appar på din enhet. På Android är det en valfri inmatningsmetod som du slår på i systeminställningarna. Apple kräver att vi upplyser om följande om tangentbordstillägg:</p>
+    <ul>
+      <li><strong>Tillåt full åtkomst krävs för det nuvarande tangentbordsflödet.</strong> Den låter tangentbordet använda delat App Group-tillstånd och samordna inspelning med huvudappen Vox.md.</li>
+      <li>Vox.md använder inte full åtkomst för att ladda upp, sälja eller analysera tangenttryckningar, dikterad text, transkriptioner eller mikrofonljud. Tangentbordet skickar inte det innehållet till Vox.md eller till tredjepartsservrar.</li>
+      <li>Tangentbordstillägget kommunicerar med signerade Vox.md-appkomponenter via den delade App Group-behållaren på enheten.</li>
+    </ul>
+
+    <h2 id="microphone-usage">Mikrofonanvändning</h2>
+    <p>Vox.md begär mikrofonåtkomst för att fånga ljud till rösttranskribering. Mikrofonljud är:</p>
+    <ul>
+      <li>Bearbetas lokalt av Apple Speech, modellen Whisper Small som ingår i Android-appen, eller en valfri nedladdad talmodell</li>
+      <li>Skrivs tillfälligt endast när lokal transkribering kräver en fil</li>
+      <li>Skickas aldrig till någon server, något API eller någon tredjepartstjänst</li>
+      <li>Tas bort efter transkribering om du inte uttryckligen ställer in en Route att behålla ljud eller infoga en röstinspelning i ett fångstutkast</li>
+    </ul>
+
+    <h2 id="location-usage">Platsanvändning</h2>
+    <p>Vox.md har två uttryckliga platsfunktioner. Den fristående åtgärden Aktuell plats i Capture-fältet begär en plats och infogar en Google Maps-länk i ditt lokala utkast. Separat är Aktuell plats avstängd som standard och kan aktiveras per Route i iOS/iPadOS, delningsmenyn, Genvägar och intents, röst- och tangentbordsstyrd Route-inspelning, widgets och kontroller, Apple Watch-fångster som dirigeras till Markdown och Mac. En Route kan använda den ögonblicksbilden för en <code>{location}</code> länk till postmall utan att skriva ytterligare metadata; Write Location Metadata är ett separat val. Watch Recording Only förblir en rå ljudexport till Filer utan Markdown-platsyta och begär ingen plats.</p>
+    <p>En aktiverad Route begär en plats vid ursprungstillfället vid Skicka, anrop eller när inspelningen stoppas, beroende på capture-källan. Exakt är standard. Stadsprecision avrundar latitud och longitud till två decimaler och tar bort etiketter för sevärdheter innan resultatet behålls; varje härlett fält, mallänk och leverantörslänk använder samma integritetsjusterade koordinater. Vox.md övervakar inte plats kontinuerligt, kör ingen platsspårning i bakgrunden, tar inte med plats i analys eller loggar och skickar den inte till någon Vox.md-server.</p>
+    <p>Om aktiverad metadata behöver plats, ort, region eller land använder Vox.md systemets omvänd geokodare: Apples på Apple-enheter, och på Android den som din enhet tillhandahåller, ofta Google Play Services. Current Location med enbart token hoppar över den här uppslagningen. Tjänsten är gratis och kräver ingen API-nyckel, men kan göra en nätverksförfrågan till Apple eller Androids geokodarleverantör enligt deras villkor. Om omvänd geokodning misslyckas hindrar det inte Capture; metadata med enbart koordinater finns kvar. Vox.md kan formatera länkar till Apple Maps, Google Maps och OpenStreetMap utan att kontakta de leverantörerna. Först när en länk öppnas avslöjas dess exakta eller avrundade koordinater för den leverantören.</p>
+    <p>Om plats inte är tillgänglig kan interaktiva ytor försöka igen, avbryta, skicka en gång utan plats eller spara Skicka alltid utan plats för den Routen; det sparade beteendet kan återställas i Route-inställningarna. Obevakade Fråga-förfrågningar bevarar sitt otillgängliga resultat från ursprungstillfället för ett senare beslut och hämtar aldrig en nyare plats vid nytt försök. Väntande och misslyckade förfrågningar kan behålla det redan integritetsjusterade resultat som behövs för lokal återställning. Alla koordinater som skrivs i Markdown blir en del av anteckningen du valde, och din valda filsynkroniseringsleverantör kan behandla den filen enligt sina egna villkor.</p>
+    <p>Konfigurationsexempel och hur fångstkällor beter sig finns i <a href="/sv/docs/location/">Aktuell plats, <code>{location}</code>, och Metadata</a>.</p>
+
+    <h2 id="speech-models">Talmodeller</h2>
+    <p>Apple-apparna innehåller inga talmodellvikter. Android-appen innehåller modellen Whisper Small. Apples stödda språktillgångar hanteras av iOS. Valfria nedladdningar av tal-, röstpaus- och textrensningsmodeller startar först när du väljer dem och lagras lokalt på din enhet. Inget konto eller några personuppgifter krävs för att förbereda eller ladda ned en modell.</p>
+
+    <h2 id="third-party-services">Tjänster från tredje part</h2>
+    <p>Vox.md integreras inte med analys-SDK:er från tredje part, reklamnätverk, SDK:er för kraschrapportering eller spårningstjänster mellan appar. Nedladdningar av modeller som användaren själv startar ansluter till infrastruktur för modelldistribution hos Hugging Face, antingen direkt eller via FluidAudio, eller på Android till Alpha Cephei för Vosk-talmodeller. Modellförfrågningar innehåller aldrig capture-utkast, skriven text, ljud, transkriptioner, bilagor, filsökvägar eller plats, men leverantören kan ta emot vanliga HTTPS-anslutningsdata och den begärda modellens identifierare enligt sina egna villkor.</p>
+    <p>Capture-redigeraren hämtar omgångar av inspirerande citat från <a href="https://zenquotes.io/">ZenQuotes API</a> och roterar bland dem från en cache på enheten. De här förfrågningarna innehåller aldrig fångstutkast, skriven text, ljud, bilagor, filsökvägar, plats, installationsidentifierare eller analysdata. Liksom vilken HTTPS-tjänst som helst kan ZenQuotes ta emot tekniska anslutningsuppgifter som en IP-adress och user agent enligt sina egna villkor. Den avvecklade apptjänsten för analys är separat från dessa funktionella förfrågningar.</p>
+    <p>Den här webbplatsen, separat från apparna, använder Cloudflare Web Analytics för att räkna sidvisningar. Den sätter inga cookies för det och spårar dig inte mellan andra webbplatser; Cloudflare behandlar besöksdata enligt sina egna villkor.</p>
+
+    <h2 id="url-delivery">Valfri URL-leverans</h2>
+    <p>Om du slår på URL-leverans för en Route skickar Vox.md en JSON-nyttolast till den slutpunkt du väljer när du skickar en capture. Beroende på dina inställningar kan den innehålla fångad text, en transkription, rensad text, datum och konfigurerad metadata. Granska mottagaren innan du skickar känsligt innehåll; mottagarens villkor för sekretess, lagring och säkerhet gäller. URL-leverans är av som standard och skild från lokal transkribering.</p>
+    <p>Inloggningsuppgifter för endpoints lagras i enhetens Keychain på Apple-enheter och krypteras med Android Keystore på Android. Misslyckade leveranser stannar på enheten tills du försöker igen eller förkastar dem i URL-leveranser. Vanlig HTTP är bara för betrodda lokala endpoints som du uttryckligen tillåter; använd HTTPS för endpoints på distans.</p>
+
+    <h2 id="data-storage-deletion">Datalagring och radering</h2>
+    <p>Capture-innehåll och lokala appdata, inklusive transkriptionshistorik, capture-utkast, förberedda bilagor, nedladdade modeller, mallar, inställningar och poster om gratisanvändning, lagras lokalt på din enhet eller på ett filmål som du uttryckligen väljer. Den innehållsfria loggen över lyckade captures innehåller bara antalet och slumpmässiga identifierare för upp till tio lyckade begäranden, som hindrar att omförsök debiteras två gånger så länge de lokala appdata finns kvar. Den innehåller ingen fångad text, inga filnamn, mål eller bilagemetadata, lagras aldrig i systemets nyckelring och skickas aldrig till Vox.md.</p>
+    <p>Versioner som släppts före den här policyändringen kan ha lämnat kvar ett overksamt, innehållsfritt objekt för gratisanvändning i systemets nyckelring. Aktuella versioner använder inte det objektet; det kan tas bort med Nyckelhanterare utan att påverka captures, transkriptioner eller köp.</p>
+    <p>Den lokala listan Senaste captures innehåller bara leveransmetadata: utfall, källa, Route-identifierare och visningsnamn, målidentifierare och visningsnamn, relativ anteckningssökväg, antal bilagor, tidsstämplar och en grov felkategori. Den duplicerar aldrig anteckningstext, länkar, koordinater, platsetiketter eller mallar, bokmärken, absoluta sökvägar eller bilagors filnamn. Väntande och misslyckade captures behåller bara det innehåll som behövs för lokal återställning, vilket kan innefatta en redan integritetsjusterad platsögonblicksbild eller ett varaktigt otillgängligt utfall. Efter lyckad leverans ersätts en återställningsbar Capture-begäran omedelbart av en gravsten med bara identifierare och tidsstämpel; slutförda objekt i Watch-kön rensas på samma sätt, och uppgraderingar sanerar äldre slutförda begäranden.</p>
+    <p>Du kan ta bort lokalt lagrat användarinnehåll och inställningar genom att:</p>
+    <ul>
+      <li>Radera enskilda transkriptioner eller rensa metadata för senaste fångster i historikvyerna i appen</li>
+      <li>Ta bort nedladdade modeller från Inställningar</li>
+      <li>Att ta bort Vox.md och dess lokala appdata. Det raderar den lokala kopian; att återställa ett köp återskapar inte raderat innehåll. Det säger inte upp en prenumeration och nollställer inte behörigheten till introduktionserbjudanden, vilket Apple och Google Play avgör. På Android nollställs även den gratis användningskvoten. Berättigade köp kan återställas från Apple eller Google Play.</li>
+    </ul>
+
+    <h2 id="childrens-privacy">Barns integritet</h2>
+    <p>Vox.md samlar medvetet inte in personuppgifter från någon, inklusive barn under 13 år. Apparna skickar ingen användningsdata förutom anonyma konfigurationsräknare. Kontakta oss om du tror att ett barn har lämnat personuppgifter till en tjänst som vi kontrollerar.</p>
+
+    <h2 id="changes-to-this-policy">Ändringar av denna policy</h2>
+    <p>Vi kan uppdatera den här integritetspolicyn då och då. Ändringar visas på den här sidan med ett uppdaterat datum för &quot;Senast uppdaterad&quot;.</p>
+
+    <h2 id="contact">Kontakt</h2>
+    <p>Om du har frågor eller funderingar kring denna integritetspolicy, kontakta oss på:</p>
+    <p><strong>E-post:</strong> <a href="mailto:codybontecou@gmail.com">codybontecou@gmail.com</a></p>
+
+  </article>
+</div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/sv/developers">Utvecklare</a></li>
+        <li><a href="/sv/about">Om</a></li>
+        <li><a href="/sv/contact">Kontakt</a></li>
+        <li><a href="/sv/">Hem</a></li>
+        <li><a href="/sv/docs/">Dokumentation</a></li>
+        <li><a href="/sv/blog/">Blogg</a></li>
+        <li><a href="/sv/privacy" aria-current="page">Integritet</a></li>
+        <li><a href="/sv/terms">Villkor</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · <a href="https://isolated.tech/">Isolated Tech</a></div>
+    </div>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/privacy" lang="en" hreflang="en">English</a></li><li><a href="/ar/privacy" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/privacy" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/privacy" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/privacy" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/privacy" lang="es" hreflang="es">Español</a></li><li><a href="/fi/privacy" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/privacy" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/privacy" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/privacy" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/privacy" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/privacy" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/privacy" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/privacy" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/privacy" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/privacy" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/privacy" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/privacy" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/privacy" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/privacy" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/privacy" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/privacy" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/privacy" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/privacy" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/privacy" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/privacy" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/privacy" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<script src="/site.js" defer></script>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  function checkAnalyticsGate() {
+    fetch('https://img-host.costream.workers.dev/analytics-gate', {
+      cache: 'no-store',
+      priority: 'low',
+      mode: 'cors',
+      credentials: 'omit'
+    })
+      .then(function (response) {
+        return response.ok ? response.json() : { track: false };
+      })
+      .then(function (gate) {
+        if (gate && gate.track) {
+          loadCloudflareBeacon();
+        }
+      })
+      .catch(function () {
+        // Fail closed so excluded IPs are not accidentally tracked.
+      });
+  }
+
+  // Analytics must not compete with the content visitors came to read.
+  function scheduleAnalytics() {
+    requestAnimationFrame(function () {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(checkAnalyticsGate, { timeout: 2000 });
+      } else {
+        setTimeout(checkAnalyticsGate, 0);
+      }
+    });
+  }
+
+  if (document.readyState === 'complete') {
+    scheduleAnalytics();
+  } else {
+    window.addEventListener('load', scheduleAnalytics, { once: true });
+  }
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

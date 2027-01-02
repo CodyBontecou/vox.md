@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="sv" dir="ltr" data-search-section="Avsnitt" data-search-guide="Guide" data-search-empty="Inga träffar för ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Current Location, {location} och metadata — Vox.md Docs</title>
+  <meta name="description" content="Konfigurera engångsposition för nuvarande plats, Markdown-token {location}, valfri frontmatter eller platsmetadata i texten, precision, integritet och återställning i Vox.md Routes.">
+  <link rel="canonical" href="https://vox.isolated.tech/sv/docs/location/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation om språkmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Current Location, {location} och metadata — Vox.md Docs">
+  <meta property="og:description" content="Använd en engångsplats i Markdown-mallar utan att automatiskt lägga till platsmetadata i dina anteckningar.">
+  <meta property="og:url" content="https://vox.isolated.tech/sv/docs/location/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Vox.md-guide för Current Location">
+  <meta name="twitter:description" content="En komplett guide till engångsplats, {location}, metadatautdata, noggrannhet, sekretess och migrering.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Aktuell plats, {location} och platsmetadata i Vox.md",
+  "description": "En fullständig guide till hämtning av aktuell plats per förinställning, Markdown-token {location}, valfria metadata som utdata, integritet, migrering och felsökning.",
+  "dateModified": "2026-08-21",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Cody Bontecou"
+  },
+  "mainEntityOfPage": "https://vox.isolated.tech/sv/docs/location/",
+  "inLanguage": "sv",
+  "name": "Current Location, {location} och metadata — Vox.md Docs"
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/sv/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Dokumentation",
+      "item": "https://vox.isolated.tech/sv/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Aktuell plats",
+      "item": "https://vox.isolated.tech/sv/docs/location/"
+    }
+  ],
+  "inLanguage": "sv",
+  "name": "Current Location, {location} och metadata — Vox.md Docs",
+  "description": "Konfigurera engångsposition för nuvarande plats, Markdown-token {location}, valfri frontmatter eller platsmetadata i texten, precision, integritet och återställning i Vox.md Routes."
+}
+</script>
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/geist.css">
+  <link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json" title="Vox.md Public Information API">
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/docs/location/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/docs/location/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/docs/location/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/docs/location/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/docs/location/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/docs/location/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/docs/location/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/docs/location/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/docs/location/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/docs/location/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/docs/location/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/docs/location/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/docs/location/">
+<link rel="alternate" hreflang="nb" href="https://vox.isolated.tech/nb/docs/location/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/docs/location/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/docs/location/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/docs/location/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/docs/location/">
+<link rel="alternate" hreflang="sv" href="https://vox.isolated.tech/sv/docs/location/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/docs/location/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/docs/location/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/docs/location/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/docs/location/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/docs/location/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/docs/location/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/docs/location/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/docs/location/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/docs/location/">
+</head>
+<body>
+
+<header class="docs-header">
+<nav aria-label="Huvudnavigering">
+  <div class="nav-inner docs-header-inner">
+    <a href="/sv/" class="logo" aria-label="Vox.md startsida">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md <span class="logo-sub">/ dokumentation</span></span>
+    </a>
+    <form class="docs-search" role="search" action="../" onsubmit="return false">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="docs-search-input" type="search" placeholder="Sök i dokumentationen" aria-label="Sök i dokumentationen" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="docs-search-results" aria-keyshortcuts="/">
+      <kbd aria-hidden="true">/</kbd>
+      <ul class="docs-search-results" id="docs-search-results" role="listbox" aria-label="Sökresultat" hidden></ul>
+    </form>
+    <ul class="docs-header-links">
+      <li><a href="/sv/blog/">Blogg</a></li>
+      <li><a href="/sv/privacy">Integritet</a></li>
+      <li><a class="mono" href="/llms.txt">llms.txt</a></li>
+    </ul>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/docs/location/" lang="en" hreflang="en">English</a></li><li><a href="/ar/docs/location/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/docs/location/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/docs/location/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/docs/location/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/docs/location/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/docs/location/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/docs/location/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/docs/location/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/docs/location/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/docs/location/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/docs/location/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/docs/location/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/docs/location/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/docs/location/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/docs/location/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/docs/location/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/location/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/docs/location/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/docs/location/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/docs/location/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/docs/location/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/docs/location/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/docs/location/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/docs/location/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/docs/location/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/docs/location/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+</header>
+
+<main>
+
+  <div class="docs-shell">
+    <aside class="docs-sidebar" aria-label="På den här sidan">
+      <div class="docs-sidebar-title">På den här sidan</div>
+      <ol>
+        <li><a href="#overview">Två oberoende val</a></li>
+        <li><a href="#setup">Konfigurera en Route</a></li>
+        <li><a href="#configurations">Vanliga konfigurationer</a></li>
+        <li><a href="#location-token"><code>{location}</code> Token</a></li>
+        <li><a href="#metadata-output">Metadatautdata</a></li>
+        <li><a href="#precision">Precision och etiketter</a></li>
+        <li><a href="#capture-sources">Fångstkällor</a></li>
+        <li><a href="#unavailable">Otillgänglig och återställning</a></li>
+        <li><a href="#migration">Befintliga Routes</a></li>
+        <li><a href="#privacy">Integritet och lagring</a></li>
+        <li><a href="#troubleshooting">Felsökning</a></li>
+      </ol>
+    </aside>
+
+    <div class="docs-main">
+      <header class="docs-intro" aria-labelledby="location-guide-title">
+      <div class="page-eyebrow">Dokumentation · Routes</div>
+      <h1 class="page-title" id="location-guide-title">Aktuell plats, <code>{location}</code>, och Metadata</h1>
+      <p class="docs-hero-copy">Använd en plats från ursprungstillfället i postformateringen utan att automatiskt lägga till YAML eller inlinefält. Hämtning av plats och metadatautdata är separata, uttryckliga val på varje Route.</p>
+      <div class="docs-meta-row" aria-label="Fakta om guiden">
+        <span>Uppdaterad 21 augusti 2026</span>
+        <span>Engångsinhämtning</span>
+        <span>Ingen spårning i bakgrunden</span>
+        <a href="/sv/docs/">Komplett funktionsguide</a>
+      </div>
+      </header>
+
+
+    <article class="docs-content">
+      <section class="docs-section" id="overview">
+        <div class="docs-section-label">01 / Översikt</div>
+        <h2>Att hämta plats innebär inte att metadata skrivs ut</h2>
+        <p>Varje Route har två separata platskontroller. <strong>Använd nuvarande plats</strong> avgör om routen begär en plats vid ursprungstidpunkten. <strong>Skriv platsmetadata</strong> avgör om den inhämtade ögonblicksbilden också skrivs som frontmatter eller inbäddade fält.</p>
+
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Kontroll</th><th>Vad det innebär</th><th>Vad det inte betyder</th></tr></thead>
+            <tbody>
+              <tr><td>Systembehörighet för plats</td><td>Låter Vox.md begära plats medan appen eller en stödd capture-yta används.</td><td>Den aktiverar inte plats för någon Route.</td></tr>
+              <tr><td>Använd nuvarande plats</td><td>Begär en plats för den här routen och gör den tillgänglig för <code>{location}</code>.</td><td>Den skriver inte automatiskt YAML eller infogad metadata.</td></tr>
+              <tr><td>Skriv platsmetadata</td><td>Skriver valda strukturerade fält eller validerad avancerad YAML från den hämtade ögonblicksbilden.</td><td>Den styr inte om <code>{location}</code> kan återge.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="docs-callout">
+          <strong>Avsiktssignalen är routen, inte behörigheten</strong>
+          <p>Att ge behörigheten När appen används öppnar bara operativsystemets grind. Vox.md begär fortfarande plats bara för den fristående Capture Bar-åtgärden Aktuell plats eller för en Route där du har aktiverat Använd aktuell plats.</p>
+        </div>
+      </section>
+
+      <section class="docs-section" id="setup">
+        <div class="docs-section-label">02 / Konfiguration</div>
+        <h2>Ställ in aktuell plats för en Route</h2>
+        <ol class="docs-steps">
+          <li><strong>Öppna Routes.</strong><span>På iPhone eller iPad, öppna Inställningar → Routes. På Mac, öppna Inställningar och välj Routes.</span></li>
+          <li><strong>Redigera routen.</strong><span>Välj den Route som ska använda sin ursprungsplats. Inställningen hör till den Routen och påverkar inte de andra.</span></li>
+          <li><strong>Öppna Plats.</strong><span>Slå på <em>Använd nuvarande plats</em>. Behåll <em>Skriv platsmetadata</em> av för rent tokenbaserat beteende.</span></li>
+          <li><strong>Välj precision.</strong><span>Använd Exact för exakt ursprungsposition eller City för koordinater avrundade till två decimaler utan etikett för intressepunkt.</span></li>
+          <li><strong>Välj beteende vid otillgänglighet.</strong><span>Fråga, Skicka utan plats eller Avbryt fångst avgör vad som händer när utgångspositionen inte kan hämtas.</span></li>
+          <li><strong>Lägg till <code>{location}</code> om så önskas.</strong><span>Placera token i en postmall, ett eget postprefix eller suffix, eller en Markdown-mall i valvet.</span></li>
+        </ol>
+        <p>Första användningen kan visa operativsystemets fråga om platsbehörighet. Om behörigheten tidigare nekats, aktivera platsåtkomst för Vox.md i systeminställningarna för iOS, iPadOS eller macOS.</p>
+      </section>
+
+      <section class="docs-section" id="configurations">
+        <div class="docs-section-label">03 / Vanliga konfigurationer</div>
+        <h2>Välj den minsta platsyta du behöver</h2>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Önskat resultat</th><th>Använd nuvarande plats</th><th>Skriv platsmetadata</th><th>Mall</th></tr></thead>
+            <tbody>
+              <tr><td>Ingen Route-plats</td><td>Av</td><td>Av</td><td>Använd inte <code>{location}</code>, eller så visas den tom.</td></tr>
+              <tr><td>Endast klickbar länk</td><td>På</td><td>Av</td><td>Lägg till <code>{location}</code>. Inga platsfält skrivs.</td></tr>
+              <tr><td>Endast metadata</td><td>På</td><td>På</td><td>Utelämna <code>{location}</code>. Bara de konfigurerade fälten skrivs.</td></tr>
+              <tr><td>Länk och metadata</td><td>På</td><td>På</td><td>Lägg till <code>{location}</code> och konfigurera metadatafälten.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Om du stänger av Använd aktuell plats förhindras både rendering av tokens och metadata för den routen, även om tidigare val av metadataformat finns kvar för senare användning.</p>
+      </section>
+
+      <section class="docs-section" id="location-token">
+        <div class="docs-section-label">04 / Malltoken</div>
+        <h2>Använd <code>{location}</code> Utan att ändra anteckningens metadata</h2>
+        <p>När Använd aktuell plats är på och ursprungsögonblicket finns tillgängligt, <code>{location}</code> ger en validerad Google Maps-länk i Markdown:</p>
+        <pre class="docs-code-block"><code>[Location](https://www.google.com/maps/search/?api=1&amp;query=45.501235%2C-73.567890)</code></pre>
+        <p>Token fungerar i återanvändbara Entry Templates, egna postprefix och postsuffix samt Markdown-mallar i valvet. Den använder samma Exakt- eller Stad-koordinater som valts för routen.</p>
+
+        <h3 id="token-example">Exempel med enbart token</h3>
+        <p>För ett suffix som:</p>
+        <pre class="docs-code-block"><code>Captured from {location}</code></pre>
+        <p>Vox.md kan skapa:</p>
+        <pre class="docs-code-block"><code>Captured from [Location](https://www.google.com/maps/search/?api=1&amp;query=45.501235%2C-73.567890)</code></pre>
+        <p>Med Write Location Metadata avstängt är den här länken det enda platsinnehåll som routen lägger till. Ingen <code>locations:</code> samling och ingen <code>location.*::</code> fält skrivs.</p>
+
+        <h3 id="composer-fix">Snabbfix med ett tryck i inmatningen</h3>
+        <p>Om ett gällande postprefix, postsuffix eller en återanvändbar postmall använder <code>{location}</code> medan den valda routen har Aktuell plats avstängd förklarar skrivfältet att token renderas tom och erbjuder <strong>Använd aktuell plats för [Route]</strong>. Den åtgärden slår på Current Location för routen men lämnar avsiktligt Write Location Metadata avstängd, så att nästa Send kan lösa upp token utan att ändra anteckningens metadata. Mallfiler i valvet läses först vid leverans, så deras innehåll kan inte utlösa den här tipsrutan i skrivfältet; slå på Current Location manuellt när en valvmall använder token.</p>
+
+        <div class="docs-callout docs-callout-neutral">
+          <strong>När token är tom</strong>
+          <p><code>{location}</code> blir en tom sträng när Aktuell plats är av, plats saknas eller capturen fortsätter utan plats. Tänk på omgivande skiljetecken och etiketter när du utformar valfria mallrader.</p>
+        </div>
+
+        <h3 id="capture-bar-location">Oberoende åtgärd i Capture Bar</h3>
+        <p>Quick Capture <strong>Aktuell plats</strong> åtgärden infogar direkt en engångslänk till Google Maps i det aktuella utkastet. Den är oberoende av Routes och ändrar varken Använd aktuell plats eller Skriv platsmetadata.</p>
+      </section>
+
+      <section class="docs-section" id="metadata-output">
+        <div class="docs-section-label">05 / Metadata-utdata</div>
+        <h2>Skriv strukturerade fält bara när du väljer det</h2>
+        <p>Slå på Write Location Metadata när anteckningen ska få maskinläsbara platsfält utöver, eller i stället för, <code>{location}</code> länk.</p>
+
+        <div class="docs-feature-grid">
+          <div><strong>Anteckningens frontmatter</strong><p>Lägger till varje plats i en samling, med namnet <code>locations</code> som standard, nyckeln är Capture ID. Befintlig orelaterad frontmatter bevaras.</p></div>
+          <div><strong>Fält för inlägg i löpande text</strong><p>Skriver Dataview-liknande <code>location.key:: value</code> rader bredvid den fångade posten. Ingen frontmatter-samling läggs till.</p></div>
+          <div><strong>Strukturerade fält</strong><p>Välj och byt namn på koordinater, latitud, longitud, plats, stad, region, land, leverantörslänkar, geo-URI, noggrannhet, tidsstämpel, källa och ID.</p></div>
+          <div><strong>Avancerad YAML</strong><p>Använder en validerad, begränsad YAML-mall för anteckningens frontmatter. Avancerad YAML finns inte för inbäddade postfält.</p></div>
+        </div>
+
+        <h3 id="frontmatter-example">Exempel på strukturerad frontmatter</h3>
+        <pre class="docs-code-block"><code>---
+title: Field Notes
+locations:
+  - id: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+    coordinates: [45.501235, -73.567890]
+    place: "Café &amp; Main"
+    appleMapsURL: "https://maps.apple.com/?ll=45.501235%2C-73.567890&amp;q=Caf%C3%A9%20%26%20Main"
+    timestamp: "2023-11-14T22:13:20.000Z"
+    source: "app"
+---</code></pre>
+        <p>Löpande anteckningar kan behålla flera fångster i samlingen. Skydd mot omförsök är inbyggt i platssammanslagningen: ett omförsök med samma Capture ID kan inte lägga till samma plats två gånger. Om den valda samlingsnyckeln redan innehåller ett inkompatibelt värde skrivet av användaren stoppar Vox.md i stället för att skriva över det.</p>
+
+        <h3 id="inline-example">Exempel på infogad post</h3>
+        <pre class="docs-code-block"><code>location.id:: aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
+location.coordinates:: [45.501235, -73.567890]
+location.place:: "Café &amp; Main"
+
+Captured text</code></pre>
+
+        <h3 id="advanced-yaml">Avancerade YAML-platshållare</h3>
+        <p>Avancerade mallar kan använda platshållare som <code>{{coordinates}}</code>, <code>{{latitude}}</code>, <code>{{longitude}}</code>, <code>{{place}}</code>, <code>{{city}}</code>, <code>{{region}}</code>, <code>{{country}}</code>, <code>{{appleMapsURL}}</code>, <code>{{googleMapsURL}}</code>, <code>{{openStreetMapURL}}</code>, <code>{{geoURI}}</code>, <code>{{accuracy}}</code>, <code>{{timestamp}}</code>, <code>{{source}}</code>och <code>{{id}}</code>. Förhandsgranska konfigurationen i Route-inställningarna innan du sparar.</p>
+      </section>
+
+      <section class="docs-section" id="precision">
+        <div class="docs-section-label">06 / Precision och etiketter</div>
+        <h2>Exakt och Stad använder samma ögonblicksbild</h2>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Precision</th><th>Koordinater</th><th>Etiketter</th><th>Länkar och fält</th></tr></thead>
+            <tbody>
+              <tr><td>Exakt</td><td>Behåller ursprungspositionen med sex visade decimaler.</td><td>Kan innehålla en etikett för intressepunkt när ett valt metadatafält behöver det.</td><td>Varje härlett värde använder de exakta koordinaterna.</td></tr>
+              <tr><td>Stad</td><td>Avrundar latitud och longitud till två decimaler innan ögonblicksbilden sparas.</td><td>Tar bort etiketter för intressepunkter, men stad, region och land kan finnas kvar.</td><td>Varje leverantörs-URL, geo-URI, token och fält använder de avrundade koordinaterna.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Apples omvända geokodare i systemet används bara när Write Location Metadata är på och ett valt strukturerat fält eller en avancerad platshållare behöver plats, stad, region eller land. En Route med enbart token hoppar över omvänd geokodning. Om etikettuppslagningen misslyckas finns koordinatbaserad utdata kvar.</p>
+      </section>
+
+      <section class="docs-section" id="capture-sources">
+        <div class="docs-section-label">07 / Capture-källor</div>
+        <h2>Ögonblicksbilden tillhör Capture-ursprunget</h2>
+        <p>Current Location utvärderas vid den gräns där fångsten uppstår. Nytt försök och återställning återanvänder det beständiga resultatet i stället för att i tysthet hämta en nyare plats.</p>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Capture-källa</th><th>Inhämtningsgräns</th></tr></thead>
+            <tbody>
+              <tr><td>Quick Capture för iPhone och iPad</td><td>Skicka</td></tr>
+              <tr><td>Delningsmeny</td><td>Skicka i delningstillägget</td></tr>
+              <tr><td>Intents för text, länk och fil som köas direkt</td><td>Intent-anrop</td></tr>
+              <tr><td>Genvägar, widgets, kontroller och djuplänkar som öppnar Quick Capture</td><td>Skicka i komponisten</td></tr>
+              <tr><td>Inspelning via genväg, widget, kontroll, omedelbar röst och tangentbordsstyrd route</td><td>Stopp av inspelning</td></tr>
+              <tr><td>Normal Capture-leverans från Apple Watch</td><td>Inspelningsstopp på Watch; iPhone ersätter inte med sin egen plats</td></tr>
+              <tr><td>Mac Capture</td><td>Skicka, eller att inspelningen stoppas för omedelbar röstleverans</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Endast klockinspelning</strong> exporterar rått M4A-ljud till Filer utan någon Markdown-yta, så den begär ingen plats även om Routen annars använder Aktuell plats.</p>
+      </section>
+
+      <section class="docs-section" id="unavailable">
+        <div class="docs-section-label">08 / Otillgängligt och återställning</div>
+        <h2>Välj hur varje Route hanterar en otillgänglig åtgärd</h2>
+        <ul>
+          <li><strong>Fråga:</strong> interaktiva captures kan försöka igen, avbrytas, skickas en gång utan plats eller välja Skicka alltid utan plats för den Route.</li>
+          <li><strong>Skicka utan plats:</strong> fortsätter leveransen utan tokenvärde eller metadata i utdata.</li>
+          <li><strong>Avbryt Capture:</strong> stoppar leveransen i stället för att skapa en anteckning utan den begärda ursprungsplatsen.</li>
+          <li><strong>Återställ ett sparat val:</strong> använd Återställ val för otillgänglig plats i Route:ns platsinställningar.</li>
+        </ul>
+        <p>En obevakad Ask-begäran lagrar sitt resultat om att platsen var otillgänglig vid ursprungstillfället för granskning senare. Att försöka igen med en köad eller misslyckad capture ersätter aldrig platsen med en senare. Väntande arbete behåller bara den integritetsjusterade ögonblicksbilden eller det otillgängliga utfallet som behövs för lokal återställning.</p>
+      </section>
+
+      <section class="docs-section" id="migration">
+        <div class="docs-section-label">09 / Befintliga Routes</div>
+        <h2>Uppgraderingar behåller tidigare metadatabeteende</h2>
+        <p>Uppdelningen mellan inhämtning och utdata är migreringssäker:</p>
+        <ul>
+          <li><strong>Nya Routes:</strong> Use Current Location och Write Location Metadata är båda avstängda från början.</li>
+          <li><strong>Tidigare aktiverade platsroutes:</strong> båda kontrollerna förblir på efter uppgraderingen, så att metadatan dessa routes redan skrev bevaras.</li>
+          <li><strong>Tidigare inaktiverade platsroutes:</strong> båda kontrollerna förblir avstängda; uppgradering inför ingen ny metadatautmatning.</li>
+        </ul>
+        <p>För att omvandla en befintlig route som skriver metadata till att bara använda token, låt Använd aktuell plats vara på och stäng av Skriv platsmetadata. Befintlig Markdown skrivs inte om eller tas bort.</p>
+      </section>
+
+      <section class="docs-section" id="privacy">
+        <div class="docs-section-label">10 / Integritet och lagring</div>
+        <h2>En explicit ögonblicksbild, aldrig bakgrundsspårning</h2>
+        <ul>
+          <li>Vox.md övervakar inte platsen kontinuerligt och kör ingen platsspårning i bakgrunden.</li>
+          <li>Platsen skickas inte till Vox.md:s servrar, analys, annonssystem eller AI-tjänster från tredje part.</li>
+          <li>Token- och leverantörs-URL:er formateras lokalt. Apple Maps, Google Maps eller OpenStreetMap får koordinaterna först när du öppnar dess länk.</li>
+          <li>Apples omvända geokodare i systemet kan göra ett nätverksanrop bara när vald metadata behöver en platsetikett. Plats enbart som token hoppar över den här uppslagningen.</li>
+          <li>Efter lyckad leverans reduceras återställningsbara förfrågningar till innehållsfria kvitton, och slutförd Capture-historik behåller inga koordinater, etiketter, leverantörs-URL:er eller platsmallar.</li>
+          <li>Om platsmetadata eller en tokenlänk skrivs in i Markdown blir den en del av filen du valde. Din filsynkleverantör kan bearbeta den filen enligt sina egna villkor.</li>
+        </ul>
+        <div class="docs-callout">
+          <strong>Behörigheten kan vara kvar på medan Routes förblir privata</strong>
+          <p>Du kan låta systembehörigheten vara tillgänglig för den fristående åtgärden Aktuell plats och ändå ha inställningen Använd aktuell plats avstängd för varje Route.</p>
+        </div>
+        <p>Se <a href="/sv/privacy">Integritetspolicy</a> för fullständiga uppgifter om datahantering och lagring.</p>
+      </section>
+
+      <section class="docs-section" id="troubleshooting">
+        <div class="docs-section-label">11 / Felsökning</div>
+        <h2>Åtgärda vanliga problem med plats och mallar</h2>
+        <div class="docs-troubleshooting">
+          <details>
+            <summary><code>{location}</code> visas tomt</summary>
+            <p>Bekräfta att den gällande inmatningsmallen, prefixet, suffixet eller valvmallen använder exakt den gemena token <code>{location}</code>. Slå sedan på Use Current Location för den levererande routen. Åtgärden med ett tryck i skrivrutan kan göra detta för upptäckt infogad postformatering utan att aktivera metadata; live-mallfiler i valvet kräver manuell routeinställning. Om behörighet nekas eller åtgärden inte är tillgänglig, granska routens beteende vid otillgänglighet och systemets platsinställningar.</p>
+          </details>
+          <details>
+            <summary>En länk fungerar, men ingen metadata visas</summary>
+            <p>Det här är väntat vid konfiguration med enbart token. Öppna Routens platsinställningar och slå på Write Location Metadata, välj sedan Note Frontmatter eller Inline Entry Fields och markera de fält du vill ha.</p>
+          </details>
+          <details>
+            <summary>Metadata visas, men ingen länk visas i posten</summary>
+            <p>Metadatautdata infogar ingen länk automatiskt. Lägg till <code>{location}</code> till den gällande inläggsformateringen eller valvets Markdown-mall.</p>
+          </details>
+          <details>
+            <summary>Plats eller stad saknas</summary>
+            <p>Kontrollera att etikettfältet är markerat. Apples omvända geokodare kan misslyckas medan koordinaterna fortfarande finns kvar. Stadsnoggrannhet tar med avsikt bort etiketter för intressepunkter.</p>
+          </details>
+          <details>
+            <summary>Frontmatter-leverans rapporterar en krock</summary>
+            <p>Den konfigurerade samlingsnyckeln, <code>locations</code> som standard, måste vara en kompatibel platslista. Byt namn på samlingen i routeinställningarna eller justera den befintliga frontmatter som användaren skrivit. Vox.md skriver inte över ett inkompatibelt värde.</p>
+          </details>
+          <details>
+            <summary>Ett nytt försök har en äldre eller otillgänglig plats</summary>
+            <p>Det här är avsiktligt. Begäran bevarar resultatet från ursprungstillfället så att ett senare nytt försök inte i tysthet kan göra anspråk på en annan capture-plats. Starta en ny capture när du behöver en ny ögonblicksbild.</p>
+          </details>
+          <details>
+            <summary>Platstillstånd är tillåtet, men Routen begär det inte</summary>
+            <p>Systemtillståndet är bara en grind. Redigera den Routen och slå på Använd aktuell plats. Enbart tillstånd aktiverar aldrig funktionen för en Route.</p>
+          </details>
+        </div>
+      </section>
+    </article>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/sv/developers">Utvecklare</a></li>
+        <li><a href="/sv/about">Om</a></li>
+        <li><a href="/sv/contact">Kontakt</a></li>
+        <li><a href="/sv/">Hem</a></li>
+        <li><a href="/sv/docs/">Dokumentation</a></li>
+        <li><a href="/sv/blog/">Blogg</a></li>
+        <li><a href="/sv/privacy">Integritet</a></li>
+        <li><a href="/sv/terms">Villkor</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Lokal fångst · Användarstyrda filer.</div>
+    </div>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/docs/location/" lang="en" hreflang="en">English</a></li><li><a href="/ar/docs/location/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/docs/location/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/docs/location/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/docs/location/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/docs/location/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/docs/location/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/docs/location/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/docs/location/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/docs/location/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/docs/location/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/docs/location/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/docs/location/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/docs/location/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/docs/location/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/docs/location/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/docs/location/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/docs/location/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/docs/location/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/docs/location/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/docs/location/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/docs/location/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/docs/location/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/docs/location/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/docs/location/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/docs/location/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/docs/location/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<script src="/site.js" defer></script>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  function checkAnalyticsGate() {
+    fetch('https://img-host.costream.workers.dev/analytics-gate', {
+      cache: 'no-store',
+      priority: 'low',
+      mode: 'cors',
+      credentials: 'omit'
+    })
+      .then(function (response) {
+        return response.ok ? response.json() : { track: false };
+      })
+      .then(function (gate) {
+        if (gate && gate.track) {
+          loadCloudflareBeacon();
+        }
+      })
+      .catch(function () {
+        // Fail closed so excluded IPs are not accidentally tracked.
+      });
+  }
+
+  // Analytics must not compete with the content visitors came to read.
+  function scheduleAnalytics() {
+    requestAnimationFrame(function () {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(checkAnalyticsGate, { timeout: 2000 });
+      } else {
+        setTimeout(checkAnalyticsGate, 0);
+      }
+    });
+  }
+
+  if (document.readyState === 'complete') {
+    scheduleAnalytics();
+  } else {
+    window.addEventListener('load', scheduleAnalytics, { once: true });
+  }
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

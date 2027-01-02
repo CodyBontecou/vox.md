@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="sv" dir="ltr" data-search-section="Avsnitt" data-search-guide="Guide" data-search-empty="Inga träffar för ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Så sparar du röstanteckningar från iPhone i Obsidian | Vox.md</title>
+  <meta name="description" content="Spela in en röstanteckning på iPhone, transkribera den på enheten och spara Markdown i ditt Obsidian-valv. Ställ in nya anteckningar eller dirigering till dagliga anteckningar med Vox.md.">
+  <link rel="canonical" href="https://vox.isolated.tech/sv/blog/voice-notes-to-obsidian-iphone/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation om språkmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Så sparar du röstanteckningar från iPhone i Obsidian">
+  <meta property="og:description" content="Spela in en röstanteckning på iPhone, transkribera den på enheten och spara Markdown i ditt Obsidian-valv. Ställ in nya anteckningar eller dirigering till dagliga anteckningar med Vox.md.">
+  <meta property="og:url" content="https://vox.isolated.tech/sv/blog/voice-notes-to-obsidian-iphone/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-10-26">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Så sparar du röstanteckningar från iPhone i Obsidian">
+  <meta name="twitter:description" content="Spela in en röstanteckning på iPhone, transkribera den på enheten och spara Markdown i ditt Obsidian-valv. Ställ in nya anteckningar eller dirigering till dagliga anteckningar med Vox.md.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Så sparar du röstanteckningar från iPhone i Obsidian",
+  "description": "Spela in en röstanteckning på iPhone, transkribera den på enheten och spara Markdown i ditt Obsidian-valv. Ställ in nya anteckningar eller dirigering till dagliga anteckningar med Vox.md.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-10-26",
+  "dateModified": "2026-10-26",
+  "mainEntityOfPage": "https://vox.isolated.tech/sv/blog/voice-notes-to-obsidian-iphone/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "sv",
+  "name": "Så sparar du röstanteckningar från iPhone i Obsidian | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/sv/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/sv/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Så sparar du röstanteckningar från iPhone i Obsidian",
+      "item": "https://vox.isolated.tech/sv/blog/voice-notes-to-obsidian-iphone/"
+    }
+  ],
+  "inLanguage": "sv",
+  "name": "Så sparar du röstanteckningar från iPhone i Obsidian | Vox.md",
+  "description": "Spela in en röstanteckning på iPhone, transkribera den på enheten och spara Markdown i ditt Obsidian-valv. Ställ in nya anteckningar eller dirigering till dagliga anteckningar med Vox.md."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="nb" href="https://vox.isolated.tech/nb/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="sv" href="https://vox.isolated.tech/sv/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/voice-notes-to-obsidian-iphone/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/voice-notes-to-obsidian-iphone/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Hoppa till guiden</a>
+<nav aria-label="Huvudnavigering">
+  <div class="nav-inner">
+    <a href="/sv/" class="logo" aria-label="Vox.md startsida">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/sv/#how">Så fungerar det</a></li>
+      <li><a href="/sv/docs/">Dokumentation</a></li>
+      <li><a href="/sv/blog/">Guider</a></li>
+      <li><a href="/sv/compare/">Jämför</a></li>
+      <li><a href="/sv/privacy">Integritet</a></li>
+      <li><a href="/sv/terms">Villkor</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_sv_45e81e2e5027">Ladda ned Vox.md</a>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/voice-notes-to-obsidian-iphone/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/voice-notes-to-obsidian-iphone/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/voice-notes-to-obsidian-iphone/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/voice-notes-to-obsidian-iphone/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/voice-notes-to-obsidian-iphone/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/voice-notes-to-obsidian-iphone/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/voice-notes-to-obsidian-iphone/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/voice-notes-to-obsidian-iphone/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/voice-notes-to-obsidian-iphone/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/voice-notes-to-obsidian-iphone/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/voice-notes-to-obsidian-iphone/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/voice-notes-to-obsidian-iphone/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/voice-notes-to-obsidian-iphone/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/voice-notes-to-obsidian-iphone/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/blog/voice-notes-to-obsidian-iphone/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/voice-notes-to-obsidian-iphone/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/voice-notes-to-obsidian-iphone/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/voice-notes-to-obsidian-iphone/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/voice-notes-to-obsidian-iphone/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/blog/voice-notes-to-obsidian-iphone/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/voice-notes-to-obsidian-iphone/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/voice-notes-to-obsidian-iphone/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/voice-notes-to-obsidian-iphone/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/voice-notes-to-obsidian-iphone/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/voice-notes-to-obsidian-iphone/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/voice-notes-to-obsidian-iphone/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/voice-notes-to-obsidian-iphone/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Röstanteckningar på iPhone · Obsidian · Lokal Markdown</div>
+        <h1 class="hero-title">Så sparar du röstanteckningar från iPhone i Obsidian</h1>
+        <p class="hero-subtitle">Säg en tanke, transkribera den på din iPhone och lägg texten i det valv, den anteckning eller den rubrik du väljer.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om den här guiden">
+        <dl>
+          <div><dt>Av</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Uppdaterad</dt><dd><time datetime="2026-10-26">26 oktober 2026</time></dd></div>
+          <div><dt>Kräver</dt><dd>iPhone · iOS 17.6+</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Så sparar du röstanteckningar från iPhone i Obsidian">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer">
+        <div class="label">Det korta svaret</div>
+        <p>Anslut en Capture Preset till en Obsidian-valvmapp i Vox.md, förbered ett lokalt transkriberingsbackend och spela in i Quick Capture. Skicka transkriptionen till en ny Markdown-anteckning eller lägg till den sist i en befintlig eller daglig anteckning. Inget Obsidian-plugin eller Vox.md-konto krävs.</p>
+      </div>
+      <p>Obsidian har också egna verktyg för fångst. <a href="#native-obsidian">Titta på det inbyggda alternativet nedan</a> innan du installerar ännu en app. Vox.md är användbart när du vill ha dess Capture-förinställningar, valmöjligheter för lokala talmodeller, samt text, media och röst i samma arbetsflöde.</p>
+      <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_sv_45e81e2e5027">Ladda ner Vox.md gratis</a></p>
+      <p>På iPhone och iPad är dina första 3 anteckningar gratis. Efter det kräver inspelning, transkribering och Capture Vox.md Obegränsad: en veckoprenumeration eller årsprenumeration med 7 dagars gratis provperiod för berättigade konton, eller ett engångsköp på livstid. App Store visar ditt lokala pris.</p>
+      <nav class="toc" aria-label="I den här guiden">
+        <div class="toc-title">I den här guiden</div>
+        <ol>
+          <li><a href="#before-you-start">Innan du börjar</a></li>
+          <li><a href="#connect-vault">Anslut ditt Obsidian-valv</a></li>
+          <li><a href="#transcription">Förbered lokal transkribering</a></li>
+          <li><a href="#record">Spela in och spara en röstanteckning</a></li>
+          <li><a href="#daily-note">Skicka röst till en daglig anteckning eller rubrik</a></li>
+          <li><a href="#native-obsidian">När enbart Obsidian räcker</a></li>
+          <li><a href="#troubleshooting">Felsökning och offline-användning</a></li>
+        </ol>
+      </nav>
+
+      <p>Har du redan spelat in ett memo i Apples Röstmemon? Se <a href="/sv/blog/transcribe-voice-memos-iphone/">hur du transkriberar iPhones Röstmemon till text</a>.</p>
+      <p>Osäker på vilken app du ska använda? Se <a href="/sv/compare/voice-notes-to-markdown-apps/">appar som gör röstanteckningar till Markdown, jämförda</a>.</p>
+
+      <h2 id="before-you-start">Innan du börjar</h2>
+      <ul>
+        <li><strong>En iPhone med iOS 17.6 eller senare.</strong> Tillgängliga talbackends beror på din enhet, ditt OS och ditt språk. Live Apple Speech kräver en enhet med iOS 26 som stöds och ett språk som stöds.</li>
+        <li><strong>En valvmapp som du kan välja via Filer.</strong> Vox.md behöver behörighet att skriva till den mappen. Ett valv som syns i Obsidian är inte nödvändigtvis tillgängligt för andra appar via Filer.</li>
+        <li><strong>En förberedd transkriberingsbackend.</strong> Automatiskt kan kräva språkförberedelse; valfria Whisper- eller Parakeet-modeller kräver en första nedladdning. Förbered detta medan du är uppkopplad innan du förlitar dig på transkribering offline.</li>
+        <li><strong>Mikrofontillstånd.</strong> Tangentbordet är valfritt för den här guiden. Du kan spela in i huvudappen utan att aktivera ett eget tangentbord eller full åtkomst.</li>
+      </ul>
+      <p>Om du använder Obsidian Sync, kontrollera om din valvmapp är tillgänglig i filväljaren. Vox.md skriver filer; den ansluter inte till Obsidian Sync som tjänst. Ändra inte en befintlig synkinställning och kombinera inte synkleverantörer bara för att följa den här guiden. Osäker på vilken synkmetod som håller ditt valv i en mapp som väljaren kan se? Se <a href="/sv/blog/obsidian-sync-iphone/">hur du synkar Obsidian på iPhone</a>.</p>
+
+      <h2 id="connect-vault">1. Anslut ditt Obsidian-valv</h2>
+      <ol>
+        <li>Öppna Vox.md. Välj en Capture Preset i Quick Capture. Du kan använda en befintlig preset eller skapa en under <strong>Inställningar → Capture-förinställningar</strong>.</li>
+        <li>Välj <strong>Ställ in mål</strong> om förinställningen saknar mål. Använd filväljaren för att välja mappen som innehåller valvets Markdown-filer.</li>
+        <li>Börja med en <strong>Ny anteckning</strong> mål så att varje capture får sin egen fil. Välj en undermapp i inkorgen om du vill ha anteckningarna samlade.</li>
+        <li>Kontrollera målförhandsvisningen innan du sparar. För din första capture, använd <strong>Behåll original</strong> bearbetning så att transkriptionen inte skrivs om av ett valfritt bearbetningssteg.</li>
+      </ol>
+      <p>Förinställningen kommer ihåg målet. Senare fångster kan använda samma Route. Se <a href="/sv/docs/#presets">referens för förinställningar och mål</a> för mallar, bilagemappar och infogningsregler.</p>
+      <figure class="guide-figure">
+        <img src="/screenshots/optimized/00-capture-light-640.webp" alt="Vox.md Quick Capture-skrivyta med röst- och målkontroller" width="1206" height="2622" loading="lazy" decoding="async">
+        <figcaption>Skrivytan i Quick Capture. Välj förinställning och mål innan du spelar in. Etiketter kan variera mellan appversioner.</figcaption>
+      </figure>
+
+      <h2 id="transcription">2. Förbered lokal transkribering</h2>
+      <p>Öppna modellinställningarna och välj en backend som din telefon och ditt språk stöder. Vox.md stöder Apple Speech samt valfria Whisper- och Parakeet-modeller. Slutför all förberedelse eller modellnedladdning innan du gör din första inspelning. För att välja mellan dem, <a href="/sv/compare/whisper-vs-parakeet/">jämför Whisper och Parakeet</a>.</p>
+      <p>Med Automatisk på enheter med iOS 26 som stöds kan Apple Speech visa text medan du spelar in. Uttryckligt valda Whisper- och Parakeet-modeller transkriberar efter att inspelningen har stoppats. En liveförhandsvisning krävs inte för att spara en röstanteckning.</p>
+      <p>Transkribering på enheten kräver inget konto för molntranskribering. Modellernas tillgänglighet, igenkänningens kvalitet och bearbetningstiden varierar. Läs <a href="/sv/docs/#models">modellkrav och förberedelsesteg</a> om din föredragna backend inte är tillgänglig.</p>
+
+      <h2 id="record">3. Spela in och spara en röstanteckning</h2>
+      <ol>
+        <li>Välj din konfigurerade förinställning i Quick Capture. Välj före inspelningen <strong>Lägg till i utkast</strong> i röstkontrollerna så att du kan granska den första transkriptionen, och börja sedan spela in.</li>
+        <li>Säg en kort tanke, till exempel ”Kom ihåg att boka tandläkaren.” Stoppa inspelningen när du är klar.</li>
+        <li>Med Lägg till i utkast valt, vänta på transkriptionen, rätta igenkänningsfel i skrivfältet och tryck sedan på <strong>Skicka</strong>. Om du väljer <strong>Skicka direkt</strong> före inspelningen skickar förinställningen transkriptionen vidare när inspelningen är klar.</li>
+        <li>Bekräfta leveransen i Vox.md, öppna sedan målmappen i Obsidian och kontrollera den nya anteckningen.</li>
+      </ol>
+      <p>För en oformaterad transkription med bearbetningen Behåll original kan anteckningens brödtext se ut så här. Det här är ett illustrativt exempel, inte ett löfte om exakt igenkänning eller skiljetecken:</p>
+      <pre class="guide-code"><code>Remember to book the dentist.</code></pre>
+      <p>Ditt filnamn och all frontmatter kommer från förinställningen. Du kan behålla källjudet när du vill ha det som bilaga; en transkription behöver ingen ljudbilaga för att vara användbar i Obsidian.</p>
+      <p>Tangentbordet följer en separat väg: det infogar dikterad text i det aktiva textfältet. För att skicka röst via en Capture Preset till en Markdown-fil, använd arbetsflödet för Capture som beskrivs här. Se <a href="/sv/blog/best-voice-to-text-keyboard-iphone/">röst-till-text-appar för iPhone jämförda</a> för diktering i andra appar, eller <a href="/sv/blog/speech-to-text-iphone/">hur du slår på tal till text på iPhone</a>. iPad fungerar på samma sätt; se <a href="/sv/blog/speech-to-text-ipad/">tal till text på iPad</a>.</p>
+
+      <h2 id="daily-note">Skicka röst till en daglig anteckning eller rubrik</h2>
+      <p>När en fångst av en ny anteckning fungerar, redigera förinställningens mål så att det använder en <strong>Rullande anteckning</strong> med den dagliga perioden. Använd samma mapp och filnamnsformat som dina dagliga anteckningar i Obsidian redan använder. Vox.md hittar inte inställningarna för ditt plugin Dagliga anteckningar automatiskt.</p>
+      <p>För att hålla dikterade uppgifter samlade, välj infogning under en nivå-två <strong>Tasks</strong> rubrik. Välj om Vox.md ska skapa rubriken när den saknas och om poster hör hemma i början eller slutet av avsnittet. Ett uppgiftsinriktat förval kan använda bearbetningen Todo Checklist; använd Keep Original för löpande text.</p>
+      <p>Till exempel en preset för dagliga uppgifter med målet <code>Journal/2026-10-26.md</code> kan ge:</p>
+      <pre class="guide-code"><code>## Tasks
+- Remember to book the dentist.</code></pre>
+      <p>Det här exemplet visar en konfigurerad utdata, inte ett standardformat. Behåll din befintliga datumkonvention och granska målförhandsvisningen så att du inte av misstag skapar en andra daglig anteckning. För en enda löpande inkorg i stället, välj en <strong>Befintlig anteckning</strong> och lägg till där.</p>
+      <figure class="guide-figure">
+        <img src="/screenshots/optimized/01-route-heading-light-640.webp" alt="Vox.md-målinställningar för anteckningsmål och rubrikplacering" width="1206" height="2622" loading="lazy" decoding="async">
+        <figcaption>Använd målinställningarna för att välja en anteckning som mål och en infogningspunkt. Anpassa Route efter de konventioner som redan finns i ditt valv.</figcaption>
+      </figure>
+
+      <h2 id="native-obsidian">När enbart Obsidian räcker</h2>
+      <p>Obsidians <a href="https://obsidian.md/help/ios">officiell iOS-guide</a> dokumenterar inbyggd Quick Capture i version 1.14 eller senare på iOS 26 eller senare. Den kan skapa eller uppdatera anteckningar från widgets och Genvägar. Om du bara behöver grundläggande textfångst i ditt valv, börja där.</p>
+      <p>Obsidian Mobile 1.15 gjorde röstfångst allmänt tillgänglig på <a href="https://obsidian.md/changelog/2026-11-02-mobile-v1.15.0/">2 november 2026</a>: Quick Capture spelar in och transkriberar medan du pratar, även från låsskärmen, och kräver iOS 26. Se <a href="/sv/compare/obsidian-voice-notes-apps/">röstanteckningsappar och tillägg för Obsidian jämförda</a> för de andra alternativen.</p>
+      <p>Välj Vox.md när du vill ha dess kombination av val av lokal talbackend, konfigurerbar bearbetning och routing av capture samt blandad text, foton, skanningar, filer och röst. Du kan också använda den med en skrivbar Markdown-mapp som inte är ett Obsidian-valv. Ingen av apparna behöver ersätta den andra: Obsidian kan vara kvar där du organiserar och läser dina anteckningar.</p>
+
+      <p>Om du använder AudioPen och dess Obsidian-plugin, se <a href="/sv/compare/audiopen-alternative/">AudioPen-alternativ</a> jämförelse för hur dess enkelriktade synkning skiljer sig från att skriva Markdown direkt i ditt valv.</p>
+
+      <h2 id="troubleshooting">Felsökning och offline-användning</h2>
+      <h3>Valvet visas inte i Filer</h3>
+      <p>Kontrollera att mappen exponeras via en tillgänglig filleverantör och kan väljas av en annan app. Om den inte är åtkomlig, använd en skrivbar mapp och flytta en Markdown-exempelanteckning till Obsidian manuellt för att utvärdera arbetsflödet. Anta inte att ett Obsidian Sync-valv är tillgängligt för Vox.md.</p>
+      <h3>Transkriptionen saknas eller är felaktig</h3>
+      <p>Kontrollera mikrofonåtkomst, förberedelse av backend och språkstöd. Livetext i Apple Speech beror på kombinationer av operativsystem och enhet som stöds; nedladdade modeller kan fungera annorlunda. Granska viktig text innan du skickar. Se <a href="/sv/docs/#models">Modeller och transkribering</a> för tillgängliga alternativ.</p>
+      <h3>En fångst väntar eller kunde inte sparas</h3>
+      <p>Kontrollera målets behörigheter och om filleverantören är tillgänglig. Granska det väntande eller misslyckade objektet och försök igen efter att du har åtgärdat målet, i stället för att göra en ny capture av samma tanke. Vox.md behåller väntande leveransdata för återställning. Se <a href="/sv/docs/#troubleshooting">felsökning av leverans</a>.</p>
+      <h3>Kan jag göra det offline?</h3>
+      <p>Rösttranskribering körs på din enhet efter att backend har förberetts. Att skriva anteckningen beror också på att den valda mappen är lokalt tillgänglig och skrivbar. En molnbaserad mapp kan kräva anslutning för filåtkomst eller senare synkronisering. Lokal transkribering betyder inte att din valda synkleverantör aldrig får den färdiga anteckningen.</p>
+      <h3>Vad kostar Vox.md?</h3>
+      <p>På iPhone och iPad är dina första 3 anteckningar gratis. Efter det kräver inspelning, transkribering och Capture Vox.md Obegränsad: en veckoprenumeration eller årsprenumeration med 7 dagars gratis provperiod för berättigade konton, eller ett engångsköp på livstid. App Store visar ditt lokala pris.</p>
+
+      <p>Spelar du redan in i Obsidian? Se <a href="/sv/blog/obsidian-transcribe-audio/">hur du transkriberar ljud i Obsidian privat</a> för vad kärnfunktionen Ljudinspelare gör och tilläggets alternativ.</p>
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Din nästa tanke kan hamna i rätt anteckning.</h2>
+        <p>Anslut en mapp, förbered lokal transkribering och prova en kort röstfångst innan du bygger ett mer detaljerat förval.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_sv_45e81e2e5027">Ladda ner Vox.md gratis</a></p>
+        <p>7 dagars gratis provperiod · inget konto krävs</p>
+      </section>
+      <p><a href="/sv/blog/obsidian-quick-capture-iphone/">Välj mellan metoder för fångst på iPhone</a>, eller <a href="/sv/compare/vox-md-vs-obsidian-quick-capture/">jämför inbyggda Obsidian med Vox.md</a>.</p>
+      <nav class="toc" aria-label="Relaterade guider">
+        <div class="toc-title">Fortsätt med din konfigurering</div>
+        <ul>
+          <li><a href="/sv/blog/private-voice-journal-iphone/">Nästa steg: för en privat röstdagbok</a></li>
+          <li><a href="/sv/blog/offline-transcription-iphone-markdown/">Förbered transkribering och ett Markdown-mål för offlineanvändning</a></li>
+          <li><a href="/sv/blog/append-to-obsidian-daily-note-iphone/">Lägg till text och röst under en rubrik i den dagliga anteckningen</a></li>
+          <li><a href="/sv/blog/apple-watch-obsidian-voice-notes/">Skicka Apple Watch-inspelningar till Obsidian</a></li>
+          <li><a href="/sv/blog/transcribe-meetings-mac-obsidian/">Transkribera Mac-möten till Obsidian</a></li>
+          <li><a href="/sv/docs/#presets">Capture Presets och Markdown-mål</a></li>
+          <li><a href="/sv/docs/#models">Lokala talmodeller och språk</a></li>
+          <li><a href="/sv/blog/best-voice-to-text-keyboard-iphone/">Appar för röst till text för iPhone jämförda</a></li>
+        </ul>
+      </nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/sv/">Hem</a></li>
+        <li><a href="/sv/docs/">Dokumentation</a></li>
+        <li><a href="/sv/blog/">Guider</a></li>
+        <li><a href="/sv/compare/">Jämför</a></li>
+        <li><a href="/sv/privacy">Integritet</a></li>
+        <li><a href="/sv/terms">Villkor</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_sv_45e81e2e5027">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Snabbfångst för lokala anteckningar · Inga innehållsuppladdningar.</div>
+    </div>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/voice-notes-to-obsidian-iphone/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/voice-notes-to-obsidian-iphone/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/voice-notes-to-obsidian-iphone/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/voice-notes-to-obsidian-iphone/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/voice-notes-to-obsidian-iphone/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/voice-notes-to-obsidian-iphone/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/voice-notes-to-obsidian-iphone/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/voice-notes-to-obsidian-iphone/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/voice-notes-to-obsidian-iphone/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/voice-notes-to-obsidian-iphone/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/voice-notes-to-obsidian-iphone/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/voice-notes-to-obsidian-iphone/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/voice-notes-to-obsidian-iphone/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/voice-notes-to-obsidian-iphone/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/blog/voice-notes-to-obsidian-iphone/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/voice-notes-to-obsidian-iphone/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/voice-notes-to-obsidian-iphone/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/voice-notes-to-obsidian-iphone/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/voice-notes-to-obsidian-iphone/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/blog/voice-notes-to-obsidian-iphone/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/voice-notes-to-obsidian-iphone/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/voice-notes-to-obsidian-iphone/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/voice-notes-to-obsidian-iphone/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/voice-notes-to-obsidian-iphone/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/voice-notes-to-obsidian-iphone/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/voice-notes-to-obsidian-iphone/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/voice-notes-to-obsidian-iphone/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="sv" dir="ltr" data-search-section="Avsnitt" data-search-guide="Guide" data-search-empty="Inga träffar för ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown-tabellverktyg för Obsidian: klistra in från Excel, Sheets eller CSV | Vox.md</title>
+  <meta name="description" content="Gratis verktyg i webbläsaren som gör inklistrade kalkylarksceller, CSV eller TSV till en Markdown-tabell, skyddar pipe-tecken i alias för Obsidian-wikilänkar och bildstorlekar, hanterar radbrytningar i celler och justerar om en befintlig tabell. Inget laddas upp.">
+  <link rel="canonical" href="https://vox.isolated.tech/sv/blog/markdown-table-maker/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation om språkmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Markdown-tabellverktyg för Obsidian: klistra in från Excel, Sheets eller CSV">
+  <meta property="og:description" content="Gratis verktyg i webbläsaren som gör inklistrade kalkylarksceller, CSV eller TSV till en Markdown-tabell, skyddar pipe-tecken i alias för Obsidian-wikilänkar och bildstorlekar, hanterar radbrytningar i celler och justerar om en befintlig tabell. Inget laddas upp.">
+  <meta property="og:url" content="https://vox.isolated.tech/sv/blog/markdown-table-maker/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-11-26">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Markdown-tabellverktyg för Obsidian: klistra in från Excel, Sheets eller CSV">
+  <meta name="twitter:description" content="Gratis verktyg i webbläsaren som gör inklistrade kalkylarksceller, CSV eller TSV till en Markdown-tabell, skyddar pipe-tecken i alias för Obsidian-wikilänkar och bildstorlekar, hanterar radbrytningar i celler och justerar om en befintlig tabell. Inget laddas upp.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Markdown-tabellverktyg för Obsidian: klistra in från Excel, Sheets eller CSV",
+  "description": "Gratis verktyg i webbläsaren som gör inklistrade kalkylarksceller, CSV eller TSV till en Markdown-tabell, skyddar pipe-tecken i alias för Obsidian-wikilänkar och bildstorlekar, hanterar radbrytningar i celler och justerar om en befintlig tabell. Inget laddas upp.",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-11-26",
+  "dateModified": "2026-11-26",
+  "mainEntityOfPage": "https://vox.isolated.tech/sv/blog/markdown-table-maker/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "sv",
+  "name": "Markdown-tabellverktyg för Obsidian: klistra in från Excel, Sheets eller CSV | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/sv/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/sv/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Markdown-tabellverktyg för Obsidian: klistra in från Excel, Sheets eller CSV",
+      "item": "https://vox.isolated.tech/sv/blog/markdown-table-maker/"
+    }
+  ],
+  "inLanguage": "sv",
+  "name": "Markdown-tabellverktyg för Obsidian: klistra in från Excel, Sheets eller CSV | Vox.md",
+  "description": "Gratis verktyg i webbläsaren som gör inklistrade kalkylarksceller, CSV eller TSV till en Markdown-tabell, skyddar pipe-tecken i alias för Obsidian-wikilänkar och bildstorlekar, hanterar radbrytningar i celler och justerar om en befintlig tabell. Inget laddas upp."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="nb" href="https://vox.isolated.tech/nb/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="sv" href="https://vox.isolated.tech/sv/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/markdown-table-maker/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/markdown-table-maker/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Hoppa till guiden</a>
+<nav aria-label="Huvudnavigering">
+  <div class="nav-inner">
+    <a href="/sv/" class="logo" aria-label="Vox.md startsida">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/sv/#how">Så fungerar det</a></li>
+      <li><a href="/sv/docs/">Dokumentation</a></li>
+      <li><a href="/sv/blog/">Guider</a></li>
+      <li><a href="/sv/compare/">Jämför</a></li>
+      <li><a href="/sv/privacy">Integritet</a></li>
+      <li><a href="/sv/terms">Villkor</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_sv_7732b417b3db">Ladda ned Vox.md</a>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/markdown-table-maker/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/markdown-table-maker/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/markdown-table-maker/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/markdown-table-maker/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/markdown-table-maker/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/markdown-table-maker/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/markdown-table-maker/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/markdown-table-maker/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/markdown-table-maker/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/markdown-table-maker/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/markdown-table-maker/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/markdown-table-maker/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/markdown-table-maker/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/markdown-table-maker/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/blog/markdown-table-maker/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/markdown-table-maker/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/markdown-table-maker/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/markdown-table-maker/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/markdown-table-maker/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/blog/markdown-table-maker/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/markdown-table-maker/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/markdown-table-maker/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/markdown-table-maker/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/markdown-table-maker/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/markdown-table-maker/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/markdown-table-maker/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/markdown-table-maker/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Gratisverktyg</div>
+        <h1 class="hero-title">Markdown-tabellverktyg för Obsidian: klistra in från Excel, Sheets eller CSV</h1>
+        <p class="hero-subtitle">Klistra in rader från Excel, Google Sheets, Numbers, CSV eller TSV och kopiera en giltig pipe-tabell, med lodstrecket i [[Note|Alias]] och ![[image.png|300]] escapat, radbrytningar hanterade och justering per kolumn.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om den här guiden">
+        <dl>
+          <div><dt>Av</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Uppdaterad</dt><dd><time datetime="2026-11-26">26 november 2026</time></dd></div>
+          <div><dt>Kräver</dt><dd>Valfri modern webbläsare, även Safari på iPhone. Valfritt: Obsidian för tabellerna och Vox.md för iPhone eller Mac för att fånga texten i en anteckning.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Markdown-tabellverktyg för Obsidian: klistra in från Excel, Sheets eller CSV">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Det korta svaret</div>
+        <p>En Markdown-tabell är en rubrikrad, en avgränsarrad med bindestreck och sedan en rad per post, med celler åtskilda av <code>|</code>. Klistra in dina celler i <a href="#tool">tabellbyggare</a> nedan för att få en, eller utgå från det här exemplet.</p>
+      </div>
+      <pre class="guide-code" id="default-table"><code>| Name | Owner | Status |
+| --- | --- | --- |
+| Draft | Ana | Done |
+| Review | Lee | Open |
+</code></pre>
+      <p>Verktyget rättar också det som generiska generatorer missar i Obsidian: det escapar strecket i <code>[[Note|Alias]]</code> och <code>![[image.png|300]]</code> som <code>\|</code>, och gör om ett radbrott i en cell till <code>&lt;br&gt;</code> eller ett mellanslag. Det körs helt på den här sidan: dina data laddas aldrig upp, och sidan gör inga nätverksanrop.</p>
+      <nav class="toc" aria-label="I den här guiden"><div class="toc-title">I den här guiden</div><ol>
+        <li><a href="#tool">Gör din tabell</a></li>
+        <li><a href="#syntax">Syntax för Markdown-tabeller</a></li>
+        <li><a href="#obsidian">Tabeller i Obsidian</a></li>
+        <li><a href="#spreadsheet">Från Excel, Google Sheets eller CSV</a></li>
+        <li><a href="#github">Skillnader mellan GitHub och Obsidian</a></li>
+        <li><a href="#capture">Få in tabeller och anteckningar i ditt valv med Vox.md</a></li>
+        <li><a href="#faq">Frågor</a></li>
+      </ol></nav>
+
+      <h2 id="tool">1. Gör din tabell</h2>
+      <p class="mt-nojs" id="tb-nojs">Tabellbyggaren kräver JavaScript. Utan det fungerar syntaxen nedan fortfarande som referens.</p>
+      <form class="tb-tool" id="tb-tool" aria-label="Markdown-tabellverktyg" hidden>
+        <fieldset class="mt-group">
+          <legend>Dina data</legend>
+          <label class="mt-field" for="tb-input">Klistra in celler från ett kalkylblad, CSV, TSV eller en befintlig Markdown-tabell <textarea id="tb-input" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></label>
+          <div class="mt-actions">
+            <button type="button" class="btn-secondary" id="tb-example">Läs in exempel</button>
+            <button type="button" class="btn-secondary" id="tb-clear">Rensa</button>
+          </div>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Indata</legend>
+          <label class="mt-field" for="tb-delimiter">Avgränsare <select id="tb-delimiter" name="delimiter">
+            <option value="auto" selected>Identifiera från min inklistring</option>
+            <option value="markdown">Markdown-tabell</option>
+            <option value="tab">Tabb (kalkylbladskopia, TSV)</option>
+            <option value="comma">Kommaseparerat (CSV)</option>
+            <option value="semicolon">Semikolon</option>
+            <option value="pipe">Lodrätt streck</option>
+          </select></label>
+          <label class="mt-option"><input type="checkbox" name="header" checked> <span>Första raden är rubrikraden</span></label>
+          <p class="mt-hint" id="tb-detected" role="status"></p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Utdata</legend>
+          <label class="mt-field" for="tb-out">Utdata som <select id="tb-out" name="out">
+            <option value="md" selected>Markdown-tabell</option>
+            <option value="csv">CSV</option>
+            <option value="tsv">TSV</option>
+          </select></label>
+          <label class="mt-field" data-show="md" for="tb-pad">Layout <select id="tb-pad" name="pad">
+            <option value="pad" selected>Fyll ut kolumner så att källan linjerar</option>
+            <option value="compact">Kompakt</option>
+          </select></label>
+          <label class="mt-field" data-show="md" for="tb-breaks">Radbrytning i en cell <select id="tb-breaks" name="breaks">
+            <option value="br" selected>Skriv &lt;br&gt;</option>
+            <option value="space">Foga ihop raderna med ett mellanslag</option>
+          </select></label>
+        </fieldset>
+        <fieldset class="mt-group" id="tb-aligns-group" data-show="md" hidden>
+          <legend>Kolumnjustering</legend>
+          <div class="tb-aligns" id="tb-aligns"></div>
+        </fieldset>
+      </form>
+      <div class="mt-output-head" id="tb-output-head" hidden>
+        <h3 id="tb-output-title">Din tabell</h3>
+        <div class="mt-actions">
+          <button type="button" class="btn-primary" id="tb-copy">Kopiera</button>
+          <button type="button" class="btn-secondary" id="tb-download">Ladda ned</button>
+        </div>
+      </div>
+      <p class="mt-status" id="tb-status" role="status"></p>
+      <p class="mt-hint" id="tb-info" role="status" hidden></p>
+      <ul class="mt-hint tb-warnings" id="tb-warnings" role="status" hidden></ul>
+      <pre class="guide-code tb-output" id="tb-output" aria-labelledby="tb-output-title" tabindex="0" hidden><code id="tb-output-code"></code></pre>
+      <h3 id="tb-preview-title" hidden>Förhandsvisning</h3>
+      <div class="tb-preview" id="tb-preview" role="group" aria-labelledby="tb-preview-title" tabindex="0" hidden></div>
+      <p class="mt-hint" id="tb-waiting" role="status">Klistra in dina data för att se tabellen.</p>
+      <div hidden id="tb-messages">
+        <span data-message="copied">Kopierat till urklipp.</span>
+        <span data-message="copy-failed">Kopieringen misslyckades. Markera texten och kopiera den själv.</span>
+        <span data-message="loaded">Exemplet är inläst.</span>
+        <span data-message="cleared">Rensat.</span>
+        <span data-message="downloaded">Nedladdningen har startat.</span>
+        <span data-message="title-md">Din Markdown-tabell</span>
+        <span data-message="title-csv">Din CSV</span>
+        <span data-message="title-tsv">Din TSV</span>
+        <span data-message="detected">Identifierat: {format}. {rows} rader, {cols} kolumner.</span>
+        <span data-message="fmt-markdown">Markdown-tabell</span>
+        <span data-message="fmt-tab">tabbavgränsad</span>
+        <span data-message="fmt-comma">kommaseparerade</span>
+        <span data-message="fmt-semicolon">semikolonavgränsad</span>
+        <span data-message="fmt-pipe">pipe-avgränsad</span>
+        <span data-message="fmt-single">en kolumn</span>
+        <span data-message="escaped">Pipe-tecken escapade som \|: {n}, varav {m} inuti wikilänkar eller bildlänkar.</span>
+        <span data-message="no-delimiter">Rad {line}: avgränsarraden saknas, så en avgränsarrad lades till efter rubrikraden.</span>
+        <span data-message="delim-count">Rad {line}: avgränsarraden har {found} celler men rubrikraden har {expected}. GFM-specifikationen behandlar inte det som en tabell. Utdata använder {expected}.</span>
+        <span data-message="short">Rad {line}: {found} celler, rubrikraden har {expected}. Tomma celler lades till.</span>
+        <span data-message="long">Rad {line}: {found} celler, rubrikraden har {expected}. Tabellen utökades till {max} kolumner.</span>
+        <span data-message="blank">Rad {line} är tom. En tabell slutar vid den första tomma raden, så raderna efter den skulle inte ingå i tabellen.</span>
+        <span data-message="more">Och {n} rader till med ett annat antal celler.</span>
+        <span data-message="align-label">Kolumn {n}: {name}</span>
+        <span data-message="align-none">Ingen</span>
+        <span data-message="align-left">Vänster</span>
+        <span data-message="align-center">Centrerad</span>
+        <span data-message="align-right">Höger</span>
+        <span data-message="empty-header">(ingen rubrikrad)</span>
+      </div>
+
+      <h2 id="syntax">2. Syntax för Markdown-tabeller</h2>
+      <pre class="guide-code"><code>| Name   | Qty | Price |
+| :----- | :-: | ----: |
+| Apple  |   3 |  1.20 |
+| Pear   |  12 |  0.80 |</code></pre>
+      <p>Den <a href="https://github.github.com/gfm/#tables-extension-" target="_blank" rel="noopener">Specifikation för GitHub Flavored Markdown</a> definierar en tabell som en rubrikrad, en avgränsarrad som skiljer rubriken från data och noll eller fler datarader. Cellerna separeras med lodräta streck.</p>
+      <ul>
+        <li><strong>Avgränsarrad.</strong> Cellerna innehåller bara bindestreck, med ett valfritt kolon till vänster, till höger eller i båda ändar för att ange vänster-, höger- eller centrerad justering. <a href="https://obsidian.md/help/advanced-syntax" target="_blank" rel="noopener">Obsidian Hjälp</a> säger att du lägger till kolon i rubrikraden för att justera text, och att rubrikraden måste innehålla minst två bindestreck.</li>
+        <li><strong>Yttre pipe-tecken.</strong> Pipe-tecknen på vardera sidan är valfria enligt specifikationen. Obsidian Help säger att det rekommenderas att ha med dem för läsbarhetens skull, och tabellverktyget skriver alltid ut dem.</li>
+        <li><strong>Utfyllnad.</strong> Cellerna behöver inte vara perfekt justerade, enligt Obsidian Hjälp. Verktygets layout ”Pad columns” rättar bara upp källtexten för att göra den lättare att läsa; ”Compact” hoppar över det.</li>
+        <li><strong>Matchande antal.</strong> Specifikationen säger att rubrikraden måste ha lika många celler som avgränsarraden. Om den inte har det är raderna ingen tabell och renderas som ett stycke. En datarad med färre celler får tomma celler tillagda, och extra celler ignoreras.</li>
+        <li><strong>Inuti en cell.</strong> Specifikationen tillåter inline-formatering men inte innehåll på blocknivå, så en lista eller rubrik kan inte finnas i en cell. Obsidians hjälp säger att du kan använda dess grundläggande formateringssyntax för att formatera innehåll i en tabell.</li>
+        <li><strong>Slutet på en tabell.</strong> Specifikationen säger att tabellen avbryts vid den första tomma raden, eller i början av en annan struktur på blocknivå.</li>
+      </ul>
+      <p>Verktyget skriver minst tre bindestreck i varje avgränsarcell. Det uppfyller Obsidians minimum på två och de tre som <a href="https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-tables" target="_blank" rel="noopener">GitHub Docs</a> ber om.</p>
+
+      <h2 id="obsidian">3. Tabeller i Obsidian</h2>
+      <ul>
+        <li><strong>Infoga tabell.</strong> Obsidian Help säger att du kan infoga en tabell med kommandot Insert Table från kommandopaletten. För att bygga en av data du redan har, klistra in dem i verktyget ovan.</li>
+        <li><strong>Alias och bildstorlekar.</strong> Ett wikilänk-alias som <code>[[Note|Alias]]</code> och en bildstorlek som <code>![[image.png|300]]</code> innehåller båda ett lodrätt streck. Obsidian Help säger att du inuti en tabell måste lägga till ett <code>\</code> före fältet, så skriv <code>[[Note\|Alias]]</code> och <code>![[image.png\|300]]</code>. Verktyget gör detta åt dig; ett escape-tecken som du redan skrivit dubbleras inte.</li>
+        <li><strong>Vilket annat lodrätt streck som helst.</strong> GFM-specifikationen säger att ett lodrätt streck i en cell måste skyddas med omvänt snedstreck, även i en kodsnutt. Verktyget skyddar varje oskyddat lodrätt streck som <code>\|</code>.</li>
+        <li><strong>Radbrytningar.</strong> En rad skrivs på en enda rad, så ett radbrott inuti en cell måste bli något annat. Verktyget skriver ett HTML <code>&lt;br&gt;</code> -tagg, eller sätter ihop raderna med ett mellanslag om du väljer det. Varken avsnittet om tabeller i Obsidian Help eller GitHub Docs beskriver radbrytningar i celler, så kontrollera att <code>&lt;br&gt;</code> visas i ditt eget valv, och välj alternativet med mellanslag om du inte vill ha taggar i källtexten.</li>
+        <li><strong>Plugin.</strong> Det finns community-plugin som hjälper till att redigera tabeller. Den här sidan utvärderar eller rekommenderar inget av dem.</li>
+      </ul>
+      <p>För checklistor, se <a href="/sv/blog/markdown-checklist-maker/">Skapare av Markdown-checklistor</a>; för egenskaperna överst i en anteckning, <a href="/sv/blog/obsidian-properties-generator/">egenskapsgenerator</a>. En tabell fungerar bra för en lista över beslut och ansvariga i en anteckning från <a href="/sv/blog/obsidian-meeting-notes-template/">mötesanteckningsmall</a>.</p>
+
+      <h2 id="spreadsheet">4. Från Excel, Google Sheets eller CSV</h2>
+      <p>Markera cellerna i ditt kalkylblad, kopiera och klistra in dem i rutan ovan. Om cellerna klistras in med tabbar emellan upptäcker verktyget det. Det upptäcker också kommatecken, semikolon och lodräta streck, och det läser citerade CSV-fält, så <code>"Lee, Sam"</code> förblir en cell och <code>""</code> inom citattecken blir ett citattecken. Använd menyn Avgränsare om gissningen är fel. Bocka i eller ur “Första raden är rubrikraden” för att avgöra om första raden blir rubrikraden; utan den läggs en tom rubrikrad till, eftersom en Markdown-tabell behöver en.</p>
+      <ul>
+        <li><strong>Sammanslagna celler.</strong> Specifikationen och båda hjälpsidorna beskriver en rad som en lista med celler åtskilda av lodstreck, och ingen av dem beskriver något sätt att slå ihop celler. Skriv värdet i varje cell som sammanslagningen täckte innan du kopierar.</li>
+        <li><strong>Formler.</strong> Byggaren läser bara texten du klistrar in. Om de inklistrade cellerna visar formler i stället för resultaten, kopiera värdena i ditt kalkylprogram och klistra in igen.</li>
+        <li><strong>Ojämna rader.</strong> Om en rad har ett annat antal celler än rubrikraden varnar verktyget med radnumret och fyller ut tabellen med tomma celler. En rad med fler celler än rubrikraden gör tabellen bredare i stället för att data tappas.</li>
+        <li><strong>Vänd och reparera.</strong> Klistra in en befintlig Markdown-tabell för att justera om den, eller ange Utdata som till CSV eller TSV för att exportera den. Verktyget varnar, med radnummer, när avgränsarraden saknas, när dess antal celler inte stämmer med rubriken, eller när en tom rad skulle avsluta tabellen.</li>
+      </ul>
+      <p>Justeringskolon från en inklistrad Markdown-tabell behålls, och du kan ändra varje kolumn med menyerna för kolumnjustering.</p>
+
+      <h2 id="github">5. Skillnader mellan GitHub och Obsidian</h2>
+      <p>Obsidian Help och GitHub Docs beskriver båda pipe-tabeller med en rubrikrad, bindestreck och valfria justeringskolon. Skillnaderna som sidorna anger är små:</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>Ämne</th><th>Obsidian Hjälp</th><th>GitHub Docs och GFM-specifikationen</th></tr></thead>
+          <tbody>
+            <tr><td>Bindestreck</td><td>Rubrikraden måste innehålla minst två bindestreck</td><td>GitHub Docs: minst tre bindestreck i varje rubrikkolumn</td></tr>
+            <tr><td>Tom rad före tabellen</td><td>Avsnittet Tabeller nämner inte någon</td><td>GitHub Docs: du måste ha en tom rad före din tabell</td></tr>
+            <tr><td>Bokstavligt lodrätt streck i en cell</td><td>Lägg till en <code>\</code> före strecket i alias och bildstorlekar</td><td>Skriv det med escape som <code>\|</code>, även inuti en kodsekvens</td></tr>
+            <tr><td>Yttre lodstreck</td><td>Valfritt, rekommenderas för läsbarhet</td><td>Valfritt</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>För att vara på den säkra sidan på båda ställen, skriv tre eller fler bindestreck, lämna en tom rad ovanför tabellen och escapa varje pipe-tecken. Det är vad verktyget gör. Ett wikilink-alias är Obsidian-syntax; på GitHub är det bara text med ett pipe-tecken i. Guiden till checklistverktyget går igenom <a href="/sv/blog/markdown-checklist-maker/#github">skillnader mellan uppgiftslistor</a> på samma sätt.</p>
+
+      <p>För att markera en tabell eller en anmärkning om den, lägg den i en callout: <a href="/sv/blog/obsidian-callout-generator/">Obsidian-generator för callouts</a> lägger till <code>&gt; </code> prefix åt dig.</p>
+
+      <p>Tabellsyntax står bredvid alla andra Obsidian-format i <a href="/sv/blog/obsidian-markdown-cheat-sheet/">Fusklapp för Obsidian Markdown</a>, med kopieringsknappar.</p>
+
+      <h2 id="capture">6. Få in tabeller och anteckningar i ditt valv med Vox.md</h2>
+      <p>Vox.md bygger inga tabeller själv, och skaparen ovan fungerar utan appen. Vad Vox.md gör är att fånga in text i Obsidian: i Quick Capture kan du klistra in befintlig text, och en Route levererar den till ett Markdown-mål. Se <a href="/sv/docs/#quick-capture">Quick Capture</a> och <a href="/sv/docs/#presets">Routes</a> dokumentation.</p>
+      <ol>
+        <li>Gör din tabell ovan och tryck på Kopiera.</li>
+        <li>I Vox.md på iPhone, iPad eller Mac, öppna Quick Capture och klistra in tabellen i textredigeraren.</li>
+        <li>Skicka den med en Route som behåller originaltexten. Dokumentationen listar <strong>Behåll original</strong> som bearbetningsläget som bevarar fångad text utan AI-omskrivning, och säg att fångad text levereras oförändrad när <strong>Använd Apple Intelligence</strong> är av, vilket är standard. Att bearbeta skriven text är en valfri inställning för varje Route.</li>
+        <li>Routens mål avgör var den hamnar: en ny anteckning, en rullande anteckning som din dagliga anteckning eller en befintlig anteckning, längst ned, högst upp eller under en vald rubrik.</li>
+      </ol>
+      <p>Lämna en tom rad ovanför den inklistrade tabellen om målet redan har text ovanför. För ett routerecept, se <a href="/sv/blog/obsidian-capture-templates/">Capture-mallar</a>, och för att först göra en Zoom-, Teams- eller YouTube-undertextfil till en transkriptionsanteckning, se <a href="/sv/blog/srt-vtt-to-text-markdown/">SRT och VTT till Markdown</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Fånga in i Obsidian från iPhone, iPad eller Mac med Vox.md</h2>
+        <p>Vox.md fångar röst och text till dina Obsidian-anteckningar. På iPhone och iPad är dina första 3 anteckningar gratis. Därefter kräver inspelning, transkribering och Capture Vox.md Obegränsad: en prenumeration per vecka eller år med 7 dagars gratis provperiod för berättigade konton, eller ett engångsköp på livstid. App Store visar ditt lokala pris.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_sv_7732b417b3db">Fånga till Obsidian</a></p>
+        <p>Tabellverktyget ovan fungerar helt utan appen.</p>
+      </section>
+
+      <h2 id="faq">7. Frågor</h2>
+      <h3>Varför visas inte min tabell i Obsidian?</h3>
+      <p>Kontrollera tre saker. Det måste finnas en avgränsarrad av bindestreck direkt under rubrikraden, och rubrik- och avgränsarraderna måste ha samma antal celler, annars återger specifikationen raderna som ett stycke. Obsidian Help säger att rubrikraden måste innehålla minst två bindestreck. Och lämna en tom rad före tabellen, vilket GitHub Docs kräver och vilket inte kostar något i Obsidian. Klistra in tabellen i verktyget: det varnar, med radnummer, när avgränsarraden saknas eller antalet inte stämmer.</p>
+      <h3>Hur lägger jag till en radbrytning i en cell?</h3>
+      <p>Håll raden på en rad och använd en HTML <code>&lt;br&gt;</code> inne i cellen, vilket är vad byggaren skriver för en cell med flera rader. De citerade sidorna beskriver inte radbrytningar i celler, så testa det i ditt valv. Det andra valet är att foga ihop raderna med ett mellanslag.</p>
+      <h3>Hur sätter jag ett lodstreck eller ett wikilänk-alias i en cell?</h3>
+      <p>Sätt ett omvänt snedstreck före det lodräta strecket: <code>[[Note\|Alias]]</code>, <code>![[image.png\|300]]</code> eller <code>a \| b</code>. Obsidian Hjälp kräver detta för alias och bildstorlek i tabeller, och GFM-specifikationen kräver det för varje lodrätt streck i en cell.</p>
+      <h3>Kan jag slå ihop celler?</h3>
+      <p>Ingen syntax för det finns i specifikationen eller i Obsidians hjälp. Upprepa värdet i varje cell i stället.</p>
+      <h3>Hur bred kan en tabell vara?</h3>
+      <p>Ingen av de citerade sidorna anger ett maximalt antal kolumner eller rader, och verktyget sätter ingen gräns. En mycket bred tabell är svår att läsa i källan, så använd layouten Kompakt eller dela upp den i två tabeller.</p>
+      <h3>Laddar verktyget upp mina data?</h3>
+      <p>Nej. Tabellen byggs av ett skript på den här sidan, på din enhet, och sidan gör inga nätverksanrop. Den sparar inte dina data: när du stänger eller laddar om sidan rensas de. Knappen Ladda ned sparar en fil från sidan på din enhet.</p>
+
+      <nav class="toc" aria-label="Relaterade guider" id="related"><div class="toc-title">Fortsätt med din konfigurering</div><ul>
+        <li><a href="/sv/blog/markdown-checklist-maker/">Skapare av Markdown-checklistor</a></li>
+        <li><a href="/sv/blog/obsidian-properties-generator/">Generator och kontroll för Obsidian-egenskaper</a></li>
+        <li><a href="/sv/blog/srt-vtt-to-text-markdown/">SRT och VTT till text och Markdown</a></li>
+        <li><a href="/sv/blog/obsidian-meeting-notes-template/">Generator för mötesanteckningsmall i Obsidian</a></li>
+        <li><a href="/sv/blog/obsidian-capture-templates/">Recept för sökvägar och mallar</a></li>
+        <li><a href="/sv/docs/#quick-capture">Referens för Quick Capture</a></li>
+      </ul></nav>
+<style>
+.tb-tool:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.tb-tool [hidden] { display: none; }
+.mt-output-head[hidden], .tb-output[hidden], #tb-preview-title[hidden], .tb-preview[hidden], .tb-warnings[hidden] { display: none; }
+.tb-tool .mt-field input, .tb-tool .mt-field textarea, .tb-tool .mt-field select { font: inherit; font-family: var(--font-mono); font-size: 16px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; width: 100%; box-sizing: border-box; min-height: 44px; }
+.tb-tool .mt-field textarea { resize: vertical; min-height: 160px; white-space: pre; overflow: auto; }
+.tb-tool input:focus-visible, .tb-tool textarea:focus-visible, .tb-tool select:focus-visible, .tb-output:focus-visible, .tb-preview:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tb-tool .mt-option { min-height: 44px; }
+.tb-tool .mt-option input { width: 22px; height: 22px; }
+.tb-aligns { display: flex; flex-direction: column; gap: 8px; }
+.tb-aligns .mt-field { margin-top: 0; overflow-wrap: anywhere; }
+.tb-warnings { margin: 0; padding-inline-start: 1.2em; }
+.tb-output { white-space: pre; overflow: auto; max-height: 28rem; tab-size: 4; }
+.tb-preview { overflow: auto; max-width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.tb-preview table { border-collapse: collapse; min-width: 100%; font-size: 14.5px; line-height: 1.5; }
+.tb-preview th, .tb-preview td { padding: 8px 12px; border: 1px solid var(--line); vertical-align: top; min-width: 5em; overflow-wrap: break-word; }
+.tb-preview th { font-weight: 700; background: var(--paper); }
+</style>
+<script>
+/* Markdown table maker. Runs locally: no network requests. */
+(function () {
+  var CANDIDATES = [['tab', '\t'], ['comma', ','], ['semicolon', ';'], ['pipe', '|']];
+  var DELIM_ROW = /^\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?$/;
+
+  function chars(s) { return Array.from(s).length; }
+  function normalise(text) { return String(text || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n'); }
+  function isDelimiterRow(line) {
+    var t = line.trim();
+    return t.indexOf('|') !== -1 && t.indexOf('-') !== -1 && DELIM_ROW.test(t);
+  }
+
+  /* Split one Markdown row on unescaped pipes. Cells keep their backslashes. */
+  function splitRow(line) {
+    var t = line.trim();
+    if (t.charAt(0) === '|') t = t.slice(1);
+    var cells = [], cur = '';
+    for (var i = 0; i < t.length; i++) {
+      var c = t.charAt(i);
+      if (c === '\\' && t.charAt(i + 1) === '|') { cur += '\\|'; i++; continue; }
+      if (c === '|') { cells.push(cur); cur = ''; continue; }
+      cur += c;
+    }
+    cells.push(cur);
+    /* A real trailing pipe leaves one empty last cell that is not a cell. */
+    if (cells.length > 1 && !cells[cells.length - 1].trim() && /\|\s*$/.test(t)) cells.pop();
+    return cells;
+  }
+  function mdCellToPlain(s) {
+    return s.replace(/\\\|/g, '|').replace(/<br\s*\/?>/gi, '\n').trim();
+  }
+  function alignOf(cell) {
+    var t = cell.trim(), l = t.charAt(0) === ':', r = t.charAt(t.length - 1) === ':';
+    return l && r ? 'center' : l ? 'left' : r ? 'right' : 'none';
+  }
+
+  /* Parse delimiter-separated text with quoted fields. Returns [{cells, line}]. */
+  function parseDelimited(text, delim) {
+    var rows = [], cells = [], field = '', quoted = false, atStart = true;
+    var line = 1, rowLine = 1;
+    var hadQuote = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (quoted) {
+        if (c === '"') {
+          if (text.charAt(i + 1) === '"') { field += '"'; i++; } else { quoted = false; }
+        } else { field += c; if (c === '\n') line++; }
+        continue;
+      }
+      if (c === '"' && atStart && field === '') { quoted = true; hadQuote = true; atStart = false; continue; }
+      if (delim && c === delim) { cells.push(field); field = ''; atStart = true; continue; }
+      if (c === '\n') {
+        var blank = cells.length === 0 && field === '' && !hadQuote;
+        if (blank) { rowLine = line + 1; line++; continue; }
+        cells.push(field); field = ''; atStart = true;
+        rows.push({ cells: cells, line: rowLine });
+        cells = []; hadQuote = false; line++; rowLine = line;
+        continue;
+      }
+      atStart = false;
+      field += c;
+    }
+    if (field !== '' || cells.length || hadQuote) { cells.push(field); rows.push({ cells: cells, line: rowLine }); }
+    return rows;
+  }
+
+  function detect(text) {
+    var lines = text.split('\n').filter(function (l) { return l.trim(); });
+    if (!lines.length) return 'single';
+    if (lines.length > 1 && isDelimiterRow(lines[1]) && lines[0].indexOf('|') !== -1) return 'markdown';
+    if (lines.length > 1 && lines.every(function (l) { var t = l.trim(); return t.charAt(0) === '|' && t.charAt(t.length - 1) === '|'; })) return 'markdown';
+    var best = null;
+    CANDIDATES.forEach(function (cand) {
+      var rows = parseDelimited(text, cand[1]).slice(0, 5);
+      if (!rows.length || rows[0].cells.length < 2) return;
+      var n = rows[0].cells.length;
+      var same = rows.filter(function (r) { return r.cells.length === n; }).length;
+      if (!best || same > best.same) best = { name: cand[0], same: same };
+    });
+    return best ? best.name : 'single';
+  }
+
+  function plainFromText(s) { return s.replace(/^\n+|\n+$/g, '').split('\n').map(function (l) { return l.replace(/\s+$/, ''); }).join('\n').replace(/^\s+/, ''); }
+
+  /* Escape unescaped pipes. Returns {text, n}. */
+  function escapePipes(s) {
+    var out = '', n = 0, slashes = 0;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      if (c === '|' && slashes % 2 === 0) { out += '\\|'; n++; } else out += c;
+      slashes = c === '\\' ? slashes + 1 : 0;
+    }
+    return { text: out, n: n };
+  }
+  function wikiPipes(s) {
+    var m = s.match(/\[\[[^\[\]\n]*\]\]/g) || [], n = 0;
+    m.forEach(function (w) { n += escapePipes(w).n; });
+    return n;
+  }
+  function mdCell(s, breaks) {
+    var lines = s.split('\n').map(function (l) { return l.trim(); });
+    var joined;
+    if (breaks === 'space') joined = lines.filter(Boolean).join(' ');
+    else joined = lines.join('<br>');
+    return escapePipes(joined);
+  }
+  function quote(s, delim) {
+    if (/["\n]/.test(s) || s.indexOf(delim) !== -1 || /^\s|\s$/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function padCell(s, width, align) {
+    var gap = width - chars(s);
+    if (gap <= 0) return s;
+    if (align === 'right') return new Array(gap + 1).join(' ') + s;
+    if (align === 'center') { var l = Math.floor(gap / 2); return new Array(l + 1).join(' ') + s + new Array(gap - l + 1).join(' '); }
+    return s + new Array(gap + 1).join(' ');
+  }
+  function delimCell(width, align) {
+    var colons = align === 'center' ? 2 : align === 'none' ? 0 : 1;
+    var dashes = new Array(Math.max(3, width - colons) + 1).join('-');
+    return align === 'center' ? ':' + dashes + ':' : align === 'left' ? ':' + dashes : align === 'right' ? dashes + ':' : dashes;
+  }
+
+  /* Convert pasted text. Returns {output, format, rows, cols, aligns, warnings, escaped, wiki}. */
+  function run(input, opts) {
+    opts = opts || {};
+    var text = normalise(input);
+    var empty = { output: '', format: 'single', rows: [], cols: 0, aligns: [], warnings: [], escaped: 0, wiki: 0, header: [] };
+    if (!text.trim()) return empty;
+    var format = !opts.delimiter || opts.delimiter === 'auto' ? detect(text) : opts.delimiter;
+    var hasHeader = opts.header !== false;
+    var warnings = [];
+    var raw = [], found = null, i;
+
+    if (format === 'markdown') {
+      var physical = text.split('\n');
+      var entries = [];
+      physical.forEach(function (l, idx) { if (l.trim()) entries.push({ text: l, line: idx + 1 }); });
+      var lastLine = 0, firstBlank = null;
+      entries.forEach(function (e) {
+        if (lastLine && e.line > lastLine + 1 && firstBlank === null) firstBlank = lastLine + 1;
+        lastLine = e.line;
+      });
+      var body = entries.slice();
+      var headerCells = null;
+      if (body.length) {
+        headerCells = splitRow(body[0].text);
+        if (body.length > 1 && isDelimiterRow(body[1].text)) {
+          var dcells = splitRow(body[1].text);
+          found = dcells.map(alignOf);
+          if (dcells.length !== headerCells.length) warnings.push({ type: 'delim-count', line: body[1].line, found: dcells.length, expected: headerCells.length });
+          body.splice(1, 1);
+        } else {
+          warnings.push({ type: 'no-delimiter', line: body.length > 1 ? body[1].line : body[0].line });
+        }
+      }
+      if (firstBlank !== null) warnings.push({ type: 'blank', line: firstBlank });
+      body.forEach(function (e) { raw.push({ cells: splitRow(e.text).map(mdCellToPlain), line: e.line }); });
+    } else {
+      var delim = { tab: '\t', comma: ',', semicolon: ';', pipe: '|' }[format] || null;
+      parseDelimited(text, delim).forEach(function (r) {
+        if (r.cells.length === 1 && !r.cells[0].trim()) return;
+        raw.push({ cells: r.cells.map(plainFromText), line: r.line });
+      });
+    }
+    if (!raw.length) return empty;
+
+    var expected = raw[0].cells.length, max = expected;
+    raw.forEach(function (r) { if (r.cells.length > max) max = r.cells.length; });
+    var uneven = [];
+    raw.forEach(function (r, idx) {
+      if (idx === 0 || r.cells.length === expected) return;
+      uneven.push({ type: r.cells.length < expected ? 'short' : 'long', line: r.line, found: r.cells.length, expected: expected, max: max });
+    });
+    uneven.slice(0, 5).forEach(function (w) { warnings.push(w); });
+    if (uneven.length > 5) warnings.push({ type: 'more', n: uneven.length - 5 });
+
+    var cols = max;
+    /* The delimiter row's cell count wins when it disagrees with the header. */
+    var rows = raw.map(function (r) {
+      var cells = r.cells.slice();
+      while (cells.length < cols) cells.push('');
+      return cells;
+    });
+    var blankHeader = !hasHeader;
+    if (blankHeader) { var blankRow = []; for (i = 0; i < cols; i++) blankRow.push(''); rows.unshift(blankRow); }
+    var aligns = [];
+    var given = opts.aligns || found || [];
+    for (i = 0; i < cols; i++) aligns.push(given[i] || 'none');
+
+    var escaped = 0, wiki = 0, output;
+    if (opts.out === 'csv' || opts.out === 'tsv') {
+      var d = opts.out === 'csv' ? ',' : '\t';
+      output = rows.slice(blankHeader ? 1 : 0).map(function (r) {
+        return r.map(function (c) { return quote(c, d); }).join(d);
+      }).join('\n');
+    } else {
+      var md = rows.map(function (r) {
+        return r.map(function (c) {
+          if (format !== 'markdown') wiki += wikiPipes(c);
+          var e = mdCell(c, opts.breaks);
+          if (format !== 'markdown') escaped += e.n;
+          return e.text;
+        });
+      });
+      var widths = [];
+      for (i = 0; i < cols; i++) {
+        var w = 3 + (aligns[i] === 'none' ? 0 : aligns[i] === 'center' ? 2 : 1);
+        if (opts.pad !== 'compact') md.forEach(function (r) { w = Math.max(w, chars(r[i])); });
+        widths.push(w);
+      }
+      var compact = opts.pad === 'compact';
+      var fmtRow = function (r) {
+        return '| ' + r.map(function (c, k) { return compact ? c : padCell(c, widths[k], aligns[k]); }).join(' | ') + ' |';
+      };
+      var lines = [fmtRow(md[0])];
+      lines.push('| ' + aligns.map(function (a, k) { return delimCell(compact ? 3 + (a === 'none' ? 0 : a === 'center' ? 2 : 1) : widths[k], a); }).join(' | ') + ' |');
+      md.slice(1).forEach(function (r) { lines.push(fmtRow(r)); });
+      output = lines.join('\n');
+    }
+    return { output: output, format: format, rows: rows, cols: cols, aligns: aligns, warnings: warnings, escaped: escaped, wiki: wiki, header: blankHeader ? null : rows[0] };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.voxTable = { run: run, detect: detect, parseDelimited: parseDelimited, splitRow: splitRow, isDelimiterRow: isDelimiterRow };
+  }
+
+  var form = document.getElementById('tb-tool');
+  if (!form) return;
+  var input = document.getElementById('tb-input');
+  var code = document.getElementById('tb-output-code');
+  var pre = document.getElementById('tb-output');
+  var head = document.getElementById('tb-output-head');
+  var title = document.getElementById('tb-output-title');
+  var preview = document.getElementById('tb-preview');
+  var previewTitle = document.getElementById('tb-preview-title');
+  var status = document.getElementById('tb-status');
+  var info = document.getElementById('tb-info');
+  var warn = document.getElementById('tb-warnings');
+  var detected = document.getElementById('tb-detected');
+  var waiting = document.getElementById('tb-waiting');
+  var alignBox = document.getElementById('tb-aligns');
+  var alignGroup = document.getElementById('tb-aligns-group');
+  var EXAMPLE = 'Page,Owner,Preview,Notes\n[[Project plan|Plan]],"Lee, Sam",![[img.png|200]],"Draft done\nReview on Friday"\n"Say ""hello""",Ana,,Ready to ship';
+  var userAligns = null;
+  var builtFor = '';
+
+  function message(name, fill) {
+    var el = document.querySelector('#tb-messages [data-message="' + name + '"]');
+    var text = el ? el.textContent : '';
+    if (fill) Object.keys(fill).forEach(function (key) { text = text.split('{' + key + '}').join(fill[key]); });
+    return text;
+  }
+  function say(text) {
+    status.textContent = '';
+    window.setTimeout(function () { status.textContent = text; }, 30);
+  }
+  function options() {
+    return {
+      delimiter: form.elements.delimiter.value, header: form.elements.header.checked,
+      out: form.elements.out.value, pad: form.elements.pad.value, breaks: form.elements.breaks.value,
+      aligns: userAligns
+    };
+  }
+
+  function buildAligns(result, force) {
+    var key = result.cols + '|' + (result.header || []).join('\u0001');
+    if (!force && key === builtFor) return;
+    builtFor = key;
+    alignBox.textContent = '';
+    var names = ['none', 'left', 'center', 'right'];
+    for (var i = 0; i < result.cols; i++) {
+      var label = document.createElement('label');
+      label.className = 'mt-field';
+      var name = result.header && result.header[i] ? result.header[i].split('\n')[0] : message('empty-header');
+      label.appendChild(document.createTextNode(message('align-label', { n: i + 1, name: name }) + ' '));
+      var select = document.createElement('select');
+      select.setAttribute('data-col', String(i));
+      names.forEach(function (n) {
+        var o = document.createElement('option');
+        o.value = n;
+        o.textContent = message('align-' + n);
+        if (n === result.aligns[i]) o.selected = true;
+        select.appendChild(o);
+      });
+      label.appendChild(select);
+      alignBox.appendChild(label);
+    }
+  }
+
+  function renderPreview(result) {
+    preview.textContent = '';
+    var table = document.createElement('table');
+    var breaks = form.elements.breaks.value;
+    function fill(cell, text, i) {
+      cell.style.textAlign = result.aligns[i] === 'none' ? '' : result.aligns[i];
+      var lines = text.split('\n').map(function (l) { return l.trim(); });
+      if (breaks === 'space') lines = [lines.filter(Boolean).join(' ')];
+      lines.forEach(function (l, k) {
+        if (k) cell.appendChild(document.createElement('br'));
+        cell.appendChild(document.createTextNode(l));
+      });
+    }
+    var thead = document.createElement('thead'), tr = document.createElement('tr');
+    result.rows[0].forEach(function (c, i) { var th = document.createElement('th'); th.scope = 'col'; fill(th, c, i); tr.appendChild(th); });
+    thead.appendChild(tr);
+    table.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    result.rows.slice(1).forEach(function (r) {
+      var row = document.createElement('tr');
+      r.forEach(function (c, i) { var td = document.createElement('td'); fill(td, c, i); row.appendChild(td); });
+      tbody.appendChild(row);
+    });
+    table.appendChild(tbody);
+    preview.appendChild(table);
+  }
+
+  function update(force) {
+    var opts = options();
+    Array.prototype.forEach.call(form.querySelectorAll('[data-show]'), function (el) {
+      el.hidden = el.getAttribute('data-show') !== opts.out;
+    });
+    var result = run(input.value, opts);
+    var has = result.rows.length > 0;
+    head.hidden = pre.hidden = preview.hidden = previewTitle.hidden = !has;
+    alignGroup.hidden = !has || opts.out !== 'md';
+    waiting.hidden = has;
+    warn.textContent = '';
+    info.hidden = true;
+    if (!has) {
+      code.textContent = '';
+      detected.textContent = '';
+      warn.hidden = true;
+      alignBox.textContent = '';
+      builtFor = '';
+      return;
+    }
+    code.textContent = result.output;
+    title.textContent = message('title-' + opts.out);
+    renderPreview(result);
+    buildAligns(result, force);
+    detected.textContent = message('detected', { format: message('fmt-' + result.format), rows: result.rows.length - (opts.header ? 0 : 1), cols: result.cols });
+    result.warnings.forEach(function (w) {
+      var li = document.createElement('li');
+      li.textContent = message(w.type, w);
+      warn.appendChild(li);
+    });
+    warn.hidden = !result.warnings.length;
+    if (opts.out === 'md' && result.escaped) {
+      info.textContent = message('escaped', { n: result.escaped, m: result.wiki });
+      info.hidden = false;
+    }
+  }
+
+  input.addEventListener('input', function () { userAligns = null; update(true); });
+  form.addEventListener('change', function (event) {
+    var t = event.target;
+    if (t && t.getAttribute && t.getAttribute('data-col') !== null) {
+      userAligns = Array.prototype.map.call(alignBox.querySelectorAll('select'), function (s) { return s.value; });
+      update(false);
+    } else if (t === input) {
+      return;
+    } else {
+      update(!!t && (t.name === 'delimiter' || t.name === 'header'));
+    }
+  });
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+  document.getElementById('tb-example').addEventListener('click', function () {
+    input.value = EXAMPLE;
+    userAligns = null;
+    update(true);
+    say(message('loaded'));
+  });
+  document.getElementById('tb-clear').addEventListener('click', function () {
+    input.value = '';
+    userAligns = null;
+    update(true);
+    input.focus();
+    say(message('cleared'));
+  });
+  document.getElementById('tb-copy').addEventListener('click', function () {
+    var text = code.textContent;
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      say(message(ok ? 'copied' : 'copy-failed'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+  document.getElementById('tb-download').addEventListener('click', function () {
+    var out = form.elements.out.value;
+    var types = { md: 'text/markdown', csv: 'text/csv', tsv: 'text/tab-separated-values' };
+    var blob = new Blob([code.textContent + '\n'], { type: types[out] + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'table.' + out;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say(message('downloaded'));
+  });
+
+  document.getElementById('tb-nojs').hidden = true;
+  form.hidden = false;
+  update(true);
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/sv/">Hem</a></li>
+        <li><a href="/sv/docs/">Dokumentation</a></li>
+        <li><a href="/sv/blog/">Guider</a></li>
+        <li><a href="/sv/compare/">Jämför</a></li>
+        <li><a href="/sv/privacy">Integritet</a></li>
+        <li><a href="/sv/terms">Villkor</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_sv_7732b417b3db">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Snabbfångst för lokala anteckningar · Inga innehållsuppladdningar.</div>
+    </div>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/markdown-table-maker/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/markdown-table-maker/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/markdown-table-maker/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/markdown-table-maker/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/markdown-table-maker/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/markdown-table-maker/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/markdown-table-maker/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/markdown-table-maker/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/markdown-table-maker/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/markdown-table-maker/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/markdown-table-maker/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/markdown-table-maker/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/markdown-table-maker/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/markdown-table-maker/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/blog/markdown-table-maker/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/markdown-table-maker/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/markdown-table-maker/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/markdown-table-maker/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/markdown-table-maker/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/blog/markdown-table-maker/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/markdown-table-maker/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/markdown-table-maker/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/markdown-table-maker/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/markdown-table-maker/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/markdown-table-maker/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/markdown-table-maker/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/markdown-table-maker/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

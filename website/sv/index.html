@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="sv" dir="ltr" data-search-section="Avsnitt" data-search-guide="Guide" data-search-empty="Inga träffar för ”{query}”">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snabbfångst för Obsidian på iPhone och Apple Watch | Vox.md</title>
+  <meta name="description" content="Fånga text, länkar, foton, filer, skanningar, skisser och privata röstanteckningar till Obsidian-valv eller lokala Markdown-filer på iPhone.">
+  <link rel="canonical" href="https://vox.isolated.tech/sv/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentation om språkmodeller">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Snabbfångst för Obsidian på iPhone och Apple Watch | Vox.md">
+  <meta property="og:description" content="Skicka varje idé till rätt valv, anteckning eller rubrik utan att öppna Obsidian. Rösttranskribering stannar på din enhet.">
+  <meta property="og:url" content="https://vox.isolated.tech/sv/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Snabbfångst för Obsidian på iPhone och Apple Watch | Vox.md">
+  <meta name="twitter:description" content="Fånga först, och låt sedan precisa Markdown-Routes lägga allt i rätt anteckning.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Vox.md",
+  "applicationCategory": "ProductivityApplication",
+  "operatingSystem": "iOS 17.6+, iPadOS 17.6+, macOS 14+, watchOS 10+, Android 9+",
+  "description": "Snabb capture för Obsidian-valv och lokala Markdown-anteckningar, med text, länkar, media, dokumentskanningar, skisser och privat rösttranskribering på enheten.",
+  "url": "https://vox.isolated.tech/sv/",
+  "downloadUrl": [
+    "https://apps.apple.com/us/app/voxboard/id6758967337",
+    "https://play.google.com/store/apps/details?id=md.vox.android"
+  ],
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/",
+    "sameAs": [
+      "https://github.com/CodyBontecou"
+    ]
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/InStock"
+  },
+  "featureList": [
+    "Fånga text, länkar, foton, filer, dokumentskanningar, skisser och röst",
+    "Skriv standard-Markdown till Obsidian-valv eller mappar i Filer",
+    "Skapa nya anteckningar, uppdatera rullande anteckningar eller rikta in dig på befintliga anteckningar",
+    "Infoga överst, nederst eller under en vald rubrik",
+    "Använd engångsplats (Current Location) i mallar med valfri metadata i utdata",
+    "Använd widgetar, Genvägar, delningstillägget eller tangentbordet",
+    "Transkribera röst på enheten utan att ladda upp ljud"
+  ],
+  "inLanguage": "sv"
+}
+</script>
+
+  <link rel="stylesheet" href="/geist.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://isolated.tech/#organization",
+  "name": "Isolated Tech",
+  "url": "https://isolated.tech/",
+  "sameAs": [
+    "https://github.com/CodyBontecou"
+  ],
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "kundsupport",
+    "email": "codybontecou@gmail.com",
+    "url": "https://vox.isolated.tech/sv/contact",
+    "availableLanguage": "Engelska"
+  },
+  "inLanguage": "sv",
+  "description": "Fånga text, länkar, foton, filer, skanningar, skisser och privata röstanteckningar till Obsidian-valv eller lokala Markdown-filer på iPhone."
+}
+</script>
+  <link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json" title="Vox.md Public Information API">
+<meta name="naver-site-verification" content="cae11a861102ae94853f1f7e773318e17525df3a">
+  <meta name="color-scheme" content="light">
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/InstrumentSerif-Italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/">
+<link rel="alternate" hreflang="nb" href="https://vox.isolated.tech/nb/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/">
+<link rel="alternate" hreflang="sv" href="https://vox.isolated.tech/sv/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/">
+</head>
+<body class="raw">
+<a class="skip-link" href="#main">Hoppa till innehållet</a>
+
+<nav aria-label="Huvudnavigering">
+  <div class="r-wrap r-nav">
+    <a href="/sv/" class="r-logo" aria-label="Vox.md startsida">
+      <span class="r-logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <span class="r-tab-current" aria-hidden="true">index.md</span>
+    <ul class="r-nav-links">
+      <li><a href="#how">how.md</a></li>
+      <li><a href="#capture">files.md</a></li>
+      <li><a href="#presets">routes.md</a></li>
+      <li><a href="#privacy">privacy.md</a></li>
+      <li><a href="/sv/docs/">docs/</a></li>
+      <li><a href="/sv/blog/">guides/</a></li>
+      <li><a href="/sv/compare/">compare/</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="r-nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_sv_8a5edab28263">Ladda ned gratis</a>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/" lang="en" hreflang="en">English</a></li><li><a href="/ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+<main id="main">
+<section aria-labelledby="hero-title">
+  <div class="r-wrap r-hero">
+    <p class="r-gutter" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</p>
+    <div class="r-hero-body">
+      <div class="r-hero-copy">
+        <pre class="r-front" aria-label="Vox.md i korthet">---
+app: Vox.md
+for: Obsidian &amp; any Markdown folder
+runs_on: [iPhone, iPad, Mac, Apple Watch, Android]
+transcribes_on: <b>this device</b>
+writes_to: <b>a folder you pick</b>
+copies_on_our_servers: <b class="r-hl">0</b>
+---</pre>
+        <h1 class="r-h1" id="hero-title" aria-label="Dina tankar, i en lokal fil."><span class="r-mark" aria-hidden="true">#</span>Dina tankar, i en <span aria-hidden="true"><del>moln</del> </span><span class="visually-hidden">lokalt </span><span class="r-voice r-hl">fil.</span><span class="r-caret" aria-hidden="true"></span></h1>
+        <p class="r-hero-lead">Fånga idéer till Obsidian från iPhone, Mac, Apple Watch och Android: skriv dem, fotografera dem, skanna dem, skissa dem eller säg dem högt. Vox.md transkriberar på din enhet och skriver ren Markdown direkt i valvet eller Filer-mappen du väljer, under anteckningen och rubriken du valt.</p>
+        <div class="r-actions">
+          <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="r-btn r-btn-ink" target="_blank" rel="noopener" data-download-campaign="seo_sv_8a5edab28263">Ladda ner Vox.md gratis</a>
+          <a href="https://play.google.com/store/apps/details?id=md.vox.android" class="r-btn r-btn-line" target="_blank" rel="noopener">Hämta den på Google Play</a>
+          <a href="/sv/blog/obsidian-quick-capture-iphone/" class="r-btn r-btn-line">Välj en capture-metod</a>
+        </div>
+        <p class="r-note">7 dagars gratis provperiod · iOS 17.6+ · Android 9+ · inget konto</p>
+        <details class="desktop-download-qr">
+          <summary>Skanna för att ladda ned på din iPhone</summary>
+          <div class="download-qr-panel">
+            <a href="https://apps.apple.com/us/app/voxboard/id6758967337" data-download-kind="qr" aria-label="Öppna Vox.md i App Store" data-download-campaign="seo_home_qr">
+              <img src="/assets/download-qr.svg" alt="QR-kod för att öppna Vox.md i App Store" width="176" height="176" decoding="async">
+            </a>
+            <p>Skanna med iPhones kamera för att öppna Vox.md i App Store.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="r-demo" aria-labelledby="demo-title">
+        <h2 class="visually-hidden" id="demo-title">Vad en capture blir</h2>
+        <div class="r-demo-tabs" role="tablist" aria-label="Välj en fångst" hidden>
+          <button type="button" role="tab" id="demo-tab-voice" aria-controls="demo-voice" aria-selected="true">röstmemo</button>
+          <button type="button" role="tab" id="demo-tab-link" aria-controls="demo-link" aria-selected="false" tabindex="-1">delad länk</button>
+          <button type="button" role="tab" id="demo-tab-scan" aria-controls="demo-scan" aria-selected="false" tabindex="-1">skannad sida</button>
+        </div>
+
+        <div class="r-demo-panel" id="demo-voice" role="tabpanel" aria-labelledby="demo-tab-voice">
+          <div class="r-said">
+            <p class="r-said-meta"><span>Vad du gav den</span><span>Röst · 0:03</span></p>
+            <div class="r-wave" aria-hidden="true"><span style="height:8px"></span><span style="height:14px"></span><span style="height:22px"></span><span style="height:30px"></span><span style="height:18px"></span><span style="height:10px"></span><span style="height:26px"></span><span style="height:34px"></span><span style="height:20px"></span><span style="height:12px"></span><span style="height:6px"></span><span style="height:16px"></span><span style="height:28px"></span><span style="height:24px"></span><span style="height:14px"></span><span style="height:8px"></span><span style="height:20px"></span><span style="height:32px"></span><span style="height:26px"></span><span style="height:12px"></span><span style="height:18px"></span><span style="height:30px"></span><span style="height:22px"></span><span style="height:10px"></span><span style="height:6px"></span><span style="height:14px"></span><span style="height:24px"></span><span style="height:34px"></span><span style="height:28px"></span><span style="height:16px"></span><span style="height:10px"></span><span style="height:20px"></span><span style="height:26px"></span><span style="height:14px"></span><span style="height:8px"></span><span style="height:18px"></span></div>
+            <p class="r-voice">”Kom ihåg att boka tandläkaren.”</p>
+          </div>
+          <div class="r-pipe"><ul><li>transkriberad på den här enheten</li><li>route: <strong>Daglig anteckning · Uppgifter</strong></li><li>nätverk som används: <span class="r-hl">ingen</span></li></ul></div>
+          <div class="r-out">
+            <p class="r-out-head"><span>Journal/2026-11-06.md</span><span>+ 1 rad</span></p>
+            <pre>## Tasks
+- Remember to book the dentist</pre>
+          </div>
+        </div>
+
+        <div class="r-demo-panel" id="demo-link" role="tabpanel" aria-labelledby="demo-tab-link" hidden>
+          <div class="r-said">
+            <p class="r-said-meta"><span>Vad du gav den</span><span>Delningsmeny · Safari</span></p>
+            <p class="r-voice">En länk du tänkte läsa för tre veckor sedan, delad direkt från Safari.</p>
+          </div>
+          <div class="r-pipe"><ul><li>sparas som de är</li><li>route: <strong>Läslista</strong></li><li>nätverk som används: <span class="r-hl">ingen</span></li></ul></div>
+          <div class="r-out">
+            <p class="r-out-head"><span>Inbox/Reading.md</span><span>+ 2 rader</span></p>
+            <pre>### 14:07
+- https://www.inkandswitch.com/local-first/</pre>
+          </div>
+        </div>
+
+        <div class="r-demo-panel" id="demo-scan" role="tabpanel" aria-labelledby="demo-tab-scan" hidden>
+          <div class="r-said">
+            <p class="r-said-meta"><span>Vad du gav den</span><span>Skanna · 1 sida</span></p>
+            <p class="r-voice">Morgonens anteckningsbokssida, skannad med kameran.</p>
+          </div>
+          <div class="r-pipe"><ul><li>text utläst på den här enheten</li><li>route: <strong>Journalsidor</strong></li><li>nätverk som används: <span class="r-hl">ingen</span></li></ul></div>
+          <div class="r-out">
+            <p class="r-out-head"><span>Journal/Pages/2026-11-06 0912.md</span><span>+ 4 rader</span></p>
+            <pre>![[scan-2026-11-06-0912.jpg]]
+
+&gt; ship routing first.
+&gt; ask about the watch build</pre>
+          </div>
+        </div>
+        <p class="r-demo-foot">Exempel. Utdata beror på din Route och transkribering.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="r-zero" id="privacy" aria-labelledby="privacy-title">
+  <div class="r-wrap r-zero-inner">
+    <div class="r-zero-copy">
+      <p class="r-file">## privacy.md</p>
+      <h2 id="privacy-title">0<small>byte</small></h2>
+      <p>av dina utkast, bilagor, anteckningssökvägar, mallar, skriven text, transkriptioner eller aktiverad plats når Vox.md-servrar eller analys. Filer går bara till mappen du väljer. Plats spåras aldrig kontinuerligt eller i bakgrunden.</p>
+    </div>
+    <dl class="r-ledger" aria-label="Vad Vox.md tar emot">
+      <div><dt>ljud uppladdat</dt><span aria-hidden="true"></span><dd>0 B</dd></div>
+      <div><dt>transkriptioner uppladdade</dt><span aria-hidden="true"></span><dd>0 B</dd></div>
+      <div><dt>utkast och bilagor</dt><span aria-hidden="true"></span><dd>0 B</dd></div>
+      <div><dt>anteckningssökvägar och mallar</dt><span aria-hidden="true"></span><dd>0 B</dd></div>
+      <div><dt>konto krävs</dt><span aria-hidden="true"></span><dd>nej</dd></div>
+      <div><dt>platsbestämning i bakgrunden</dt><span aria-hidden="true"></span><dd>aldrig</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="r-section" id="how" aria-labelledby="how-title">
+  <div class="r-wrap r-stack">
+    <div class="r-head">
+      <p class="r-file">L041 · how.md</p>
+      <h2 class="r-h2" id="how-title"><span class="r-mark" aria-hidden="true">##</span>Tre stopp. <span class="r-voice">Inga av dem är våra.</span></h2>
+      <p class="r-lead">Att öppna ett valv, hitta en anteckning och välja rätt plats är för mycket jobb för en flyktig tanke. Ställ in Route en gång och fånga sedan.</p>
+    </div>
+    <ol class="r-stops">
+      <li class="r-stop"><p class="r-stop-meta"><span>01</span><span>din mapp</span></p><h3>Anslut ett valv</h3><p>Välj ett Obsidian-valv eller valfri skrivbar mapp i Filer. Vox.md arbetar med de Markdown-filer du redan äger.</p></li>
+      <li class="r-stop"><p class="r-stop-meta"><span>02</span><span>din ficka</span></p><h3>Fånga vad som helst</h3><p>Skriv, klistra in en länk, lägg till media eller en fil, skanna ett dokument, skissa eller spela in en privat röstanteckning. Rösten transkriberas direkt där.</p></li>
+      <li class="r-stop"><p class="r-stop-meta"><span>03</span><span>din fil</span></p><h3>Routen arkiverar den</h3><p>Skapa en anteckning, uppdatera en rullande anteckning eller rikta dig mot en befintlig. Placera den överst, nederst eller under en rubrik.</p></li>
+    </ol>
+    <p class="r-skip"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9A9A93" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/><path d="M3 3l18 18"/></svg><span><del>Stopp 2,5: någon annans moln</del>. Hoppas över. Synkronisering är det som din mapp redan gör, enligt den leverantörens villkor.</span></p>
+  </div>
+</section>
+
+<section class="r-section" id="capture" aria-labelledby="capture-title">
+  <span class="anchor" id="features" aria-hidden="true"></span>
+  <div class="r-wrap r-split">
+    <div class="r-stack" style="gap: 20px">
+      <p class="r-file">L077 · files.md</p>
+      <h2 class="r-h2" id="capture-title"><span class="r-mark" aria-hidden="true">##</span>Det är <span class="r-voice r-hl">bara</span> filer.</h2>
+      <p class="r-lead">Inget plugin, inget Vox.md-molnkonto, inget proprietärt format. Vox.md skriver läsbar Markdown och länkar i Obsidian-stil till mappar du själv styr, så dina anteckningar är aldrig låsta till appen.</p>
+      <ul class="r-inputs">
+        <li><code>.md</code><span>Skrivna anteckningar och rösttranskriptioner, som vanlig Markdown</span></li>
+        <li><code>[[ ]]</code><span>Wikilänkar och inbäddade bilagor som Obsidian förstår</span></li>
+        <li><code>img</code><span>Foton, filer och dokumentskanningar med extraherad text. <a href="/sv/blog/save-links-photos-obsidian-iphone/">Guide för mediefångst</a></span></li>
+        <li><code>url</code><span>Länkar från allt du kan dela från</span></li>
+        <li><code>draw</code><span>Redigerbara skisser</span></li>
+        <li><code>voice</code><span>Privat röst från skrivytan eller tangentbordet; ljud laddas aldrig upp. <a href="/sv/blog/voice-notes-to-obsidian-iphone/">Guide till röstanteckningar på iPhone</a></span></li>
+        <li><code>---</code><span>Återanvändbar Markdown eller YAML med tokens för datum, tid, källa och identifierare</span></li>
+      </ul>
+    </div>
+    <div class="r-tree" role="img" aria-label="Ett mappträd i valvet med tre nya captures markerade">
+      <p class="r-tree-head"><span>~/Obsidian/Second Brain</span><span>ls -R</span></p>
+      <ul aria-hidden="true">
+        <li>├── Inbox/</li>
+        <li>│   └── Reading.md <mark>just now</mark></li>
+        <li>├── Journal/</li>
+        <li class="old">│   ├── 2026-11-05.md</li>
+        <li>│   ├── 2026-11-06.md <mark>+ ## Tasks</mark></li>
+        <li>│   └── Pages/</li>
+        <li>│       └── 2026-11-06 0912.md <mark>scan</mark></li>
+        <li>├── Meetings/</li>
+        <li class="old">│   └── 2026-11-01.md</li>
+        <li>├── Projects/</li>
+        <li class="old">│   └── Ideas.md</li>
+        <li class="old">└── attachments/</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="r-section" id="presets" aria-labelledby="presets-title">
+  <span class="anchor" id="destinations" aria-hidden="true"></span>
+  <div class="r-wrap r-stack">
+    <div class="r-head">
+      <p class="r-file">L112 · routes.md</p>
+      <h2 class="r-h2" id="presets-title"><span class="r-mark" aria-hidden="true">##</span>Ställ in Routen en gång. <span class="r-voice">Sedan är det bara att prata.</span></h2>
+      <p class="r-lead">En Route kommer ihåg hur en fångst ska bearbetas och formateras, plus valv, målanteckning, placering, bilagor, omförsöksbeteende och valfri engångsplats.</p>
+    </div>
+    <div class="r-table-box">
+      <table class="r-table">
+        <caption class="visually-hidden">Exempel på Routes</caption>
+        <thead><tr><th scope="col">Route</th><th scope="col">Fil</th><th scope="col">Var i den</th><th scope="col">Omsluten som</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Daglig anteckning · Uppgifter</th><td>Journal/{date}.md</td><td>längst ned under ## Tasks</td><td>- {text}</td></tr>
+          <tr><th scope="row">Mötesanteckningar</th><td>Meetings/{date}.md</td><td>under ## Notes</td><td>### {time} · {title}</td></tr>
+          <tr><th scope="row">Läslista</th><td>Inbox/Reading.md</td><td>början av filen</td><td>### {time}</td></tr>
+          <tr><th scope="row">Idéer</th><td>Projects/Ideas.md</td><td>längst ned i filen</td><td>&gt; {text}</td></tr>
+          <tr><th scope="row">Ny anteckning</th><td>Inbox/{timestamp}.md</td><td>ny fil</td><td>YAML-frontmatter + brödtext</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <dl class="r-targets">
+      <div><dt>Befintlig anteckning <code>Projects/Ideas.md</code></dt><dd>Fortsätt lägga till i ett dokument som redan finns i ditt valv.</dd></div>
+      <div><dt>Löpande anteckning <code>Journal/&#123;period&#125;.md</code></dt><dd>Dagliga, veckovisa, månatliga, kvartalsvisa eller årliga anteckningar. <a href="/sv/blog/append-to-obsidian-daily-note-iphone/">Ställ in dagliga anteckningar och rubrikplacering.</a></dd></div>
+      <div><dt>Ny anteckning <code>Inbox/&#123;timestamp&#125;.md</code></dt><dd>Skapa en ren fil för varje ny fångst.</dd></div>
+      <div><dt>Exakt placering <code>Top · Bottom · Heading</code></dt><dd>Under valfri rubriknivå, som skapas åt dig om den saknas.</dd></div>
+      <div><dt>Postmall <code>Markdown · YAML · Tokens</code></dt><dd>Håll upprepade fångster enhetliga utan att formatera om dem.</dd></div>
+      <div><dt>Aktuell plats <code>&#123;location&#125;</code></dt><dd>En kartlänk med ursprungstid utan metadata, eller välj frontmatter och inbäddade fält. <a href="/sv/docs/location/">Läs guiden.</a></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="r-section" id="everywhere" aria-labelledby="everywhere-title">
+  <div class="r-wrap r-stack" style="gap: 28px">
+    <p class="r-file">L140 · anywhere.md</p>
+    <h2 class="r-h2" id="everywhere-title"><span class="r-mark" aria-hidden="true">##</span>Varhelst tanken <span class="r-voice">syns</span></h2>
+    <ul class="r-pills" aria-label="Ingångar för fångst">
+      <li>Tangentbord <small>valfri app</small></li>
+      <li>Apple Watch <small>handleden</small></li>
+      <li>Mac <small>snabbfångst</small></li>
+      <li>Delningsmeny <small>vad som helst</small></li>
+      <li>Widgets <small>hem- och låsskärm</small></li>
+      <li>Kontrollcenter <small>ett tryck</small></li>
+      <li>Genvägar <small>automatisera</small></li>
+    </ul>
+    <p class="r-lead"><a href="/sv/blog/apple-watch-obsidian-voice-notes/">Ställ in Apple Watch-röstanteckningar till Obsidian</a>. Spela in på klockan, och transkribera och leverera sedan via din ihopparade iPhone.</p>
+  </div>
+</section>
+
+<section class="r-section" id="specs" aria-labelledby="specs-title">
+  <div class="r-wrap r-stack" style="gap: 28px">
+    <p class="r-file">L158 · specs.yml</p>
+    <h2 class="r-h2" id="specs-title"><span class="r-mark" aria-hidden="true">##</span>Byggt kring filer <span class="r-voice">kan du behålla</span></h2>
+    <dl class="r-yaml">
+      <div><dt>capture_types</dt><dd>Text, länkar, foton, filer, skanningar, skisser och röst</dd></div>
+      <div><dt>note_format</dt><dd>Standard-Markdown</dd></div>
+      <div><dt>destinations</dt><dd>Obsidian-valv och skrivbara mappar i Filer</dd></div>
+      <div><dt>note_targets</dt><dd>Nya, löpande eller befintliga anteckningar</dd></div>
+      <div><dt>placement</dt><dd>Överst, underst eller under en rubrik</dd></div>
+      <div><dt>rolling_periods</dt><dd>Dagligen, veckovis, månadsvis, kvartalsvis och årligen</dd></div>
+      <div><dt>obsidian_syntax</dt><dd>Wikilänkar och inbäddade bilagor</dd></div>
+      <div><dt>entry_formats</dt><dd>Återanvändbara Markdown- och YAML-mallar</dd></div>
+      <div><dt>entry_points</dt><dd>Appen, widgets, Genvägar, delningstillägg, tangentbord, Apple Watch, Mac och Kontrollcenter</dd></div>
+      <div><dt>voice_processing</dt><dd>Apple Speech, Whisper eller Parakeet på enheten</dd></div>
+      <div><dt>audio_uploads</dt><dd>Ingen för transkribering</dd></div>
+      <div><dt>account</dt><dd>Krävs inte</dd></div>
+      <div><dt>platforms</dt><dd>iOS/iPadOS 17.6+, macOS 14+, watchOS 10+, Android 9+</dd></div>
+      <div><dt>location</dt><dd>Valfri ögonblicksbild; {location} fungerar utan metadata; ingen bakgrundsspårning</dd></div>
+      <div><dt>location_metadata</dt><dd>Separat val för frontmatter eller inbäddade fält; Exact som standard eller City-avrundning</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="r-dark" id="reviews" aria-labelledby="reviews-title">
+  <div class="r-wrap r-dark-inner">
+    <p class="r-file">L190 · reviews.md · from the App Store</p>
+    <h2 class="r-h2" id="reviews-title"><span class="r-mark" aria-hidden="true">##</span>Sagt <span class="r-voice">om</span> den</h2>
+    <div class="r-quotes">
+      <figure class="r-quote" data-review-id="00000192-dda8-2903-5b29-4b3500000000">
+        <div>
+          <h3>Precis vad jag behövde · <span role="img" aria-label="5 av 5 stjärnor">★★★★★</span></h3>
+          <blockquote><p>”Jag har länge försökt hitta ett sätt att snabbt ta anteckningar med rösten, lägga till bilagor, transkribera lokalt och synka till en Obsidian-mapp. Den här appen gör det perfekt.”</p></blockquote>
+          <figcaption><span class="review-author">SteamingCoax</span> · App Store-recension · <time datetime="2026-08-11">11 aug 2026</time></figcaption>
+        </div>
+      </figure>
+      <figure class="r-quote" data-review-id="00000192-dda8-2903-5bf7-fadc00000000">
+        <div>
+          <h3>Det tysta kraftpaketet för snabb inspelning · <span role="img" aria-label="5 av 5 stjärnor">★★★★★</span></h3>
+          <blockquote>
+            <p>”Vox.md har blivit ett av mina mest använda verktyg. Jag började med det för röstmemon till Obsidian, och det har i tysthet förvandlat mitt dagliga fångstflöde.</p>
+            <p>Systemet med Capture-förinställningar är briljant — varje förinställning äger sitt mål, sin mall och sin placering. Mina röstmemon hamnar direkt i rätt dagliga anteckning, formaterade precis som jag vill, helt friktionsfritt.”</p>
+          </blockquote>
+          <figcaption><span class="review-author">Eric Know</span> · App Store-recension · <time datetime="2026-08-14">14 aug 2026</time></figcaption>
+        </div>
+      </figure>
+      <figure class="r-quote" data-review-id="00000192-dda8-2903-5a77-5cb500000000">
+        <div>
+          <h3>Underskattad, förbisedd, inte bortglömd · <span role="img" aria-label="5 av 5 stjärnor">★★★★★</span></h3>
+          <blockquote><p>“Blir snabbt en av mina favoriter och mest använda appar 2026!”</p></blockquote>
+          <figcaption><span class="review-author">PromisedOne</span> · App Store-recension · <time datetime="2026-08-08">8 aug 2026</time></figcaption>
+        </div>
+      </figure>
+    </div>
+    <p class="r-fine">Utvalda recensioner från App Store. Erics citat är ett utdrag; formuleringen är oförändrad. <a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_sv_8a5edab28263">Läs recensioner i App Store <span aria-hidden="true">→</span></a></p>
+  </div>
+</section>
+
+<section class="r-section" id="faq" aria-labelledby="faq-title">
+  <div class="r-wrap r-faq">
+    <div class="r-head">
+      <p class="r-file">L214 · faq.md</p>
+      <h2 class="r-h2" id="faq-title" style="font-size: clamp(36px, 4.4vw, 60px)"><span class="r-mark" aria-hidden="true">##</span>Öppna <span class="r-voice">frågor</span></h2>
+      <p class="r-lead">Vox.md arbetar direkt med Markdown-mappar som du väljer. Obsidian är ett naturligt val, men det krävs inte. Bocka för ett alternativ för att läsa svaret.</p>
+    </div>
+    <div class="r-faq-list">
+      <details>
+        <summary>Fungerar Vox.md med Obsidian?</summary>
+        <p>Ja. Skapa en Route och välj ditt Obsidian-valv som mål. Vox.md skriver standard-Markdown, wikilänkar och inbäddade bilagor direkt i valvet. Inget Obsidian-tillägg krävs. <a href="/sv/compare/vox-md-vs-obsidian-quick-capture/">Jämför Vox.md med Obsidians inbyggda fångst.</a> <a href="/sv/blog/obsidian-daily-note-iphone/">Ställ in ett arbetsflöde för fångst till dagliga anteckningar.</a></p>
+      </details>
+      <details>
+        <summary>Vad kan jag fånga?</summary>
+        <p>Redigeraren accepterar text, webblänkar, foton, filer, dokumentskanningar, skisser och röst. Skanningar kan innehålla extraherad text, och röst kan transkriberas lokalt.</p>
+      </details>
+      <details>
+        <summary>Vart kan en capture ta vägen?</summary>
+        <p>Varje Route äger ett mål som kan skapa en ny anteckning, uppdatera en löpande dags- eller periodisk anteckning eller skriva till en befintlig Markdown-fil. En enskild capture kan tillfälligt välja en annan anteckning utan att routen ändras.</p>
+      </details>
+      <details>
+        <summary>Kan Vox.md infoga under en rubrik?</summary>
+        <p>Ja. En Route kan lägga till först, lägga till sist eller infoga under en rubrik från nivå ett till sex. Du kan välja om en saknad rubrik ska stoppa leveransen eller skapas automatiskt, och om nya poster ska hamna direkt under rubriken eller i slutet av rubrikens avsnitt.</p>
+      </details>
+      <details>
+        <summary>Kan jag använda den utan Obsidian?</summary>
+        <p>Ja. En Route kan använda vilken mapp med skrivrättigheter som helst som exponeras via Filer. Utdata är ren Markdown med vanliga bilagor, så anteckningarna är inte låsta till Vox.md.</p>
+      </details>
+      <details>
+        <summary>Laddar Vox.md upp mina anteckningar eller mitt ljud?</summary>
+        <p>Inget fångstinnehåll skickas till Vox.md:s servrar. Utkast och röstbearbetning stannar på enheten, medan färdiga filer skrivs till mappen du valde. Om den mappen tillhör en synkleverantör hanterar leverantören den enligt sina egna villkor. <a href="/sv/blog/offline-transcription-iphone-markdown/">Kontrollera kraven för offline-installation.</a></p>
+      </details>
+      <details>
+        <summary>Kan jag använda plats i en mall utan att lägga till metadata?</summary>
+        <p>Ja. Slå på Använd aktuell plats för den Routen, låt Skriv platsmetadata vara avstängd och lägg till <code>{location}</code> till dess postformatering. Vox.md infogar en engångslänk till kartan utan att lägga till frontmatter eller inbäddade platsfält. <a href="/sv/docs/location/">Läs hela platsguiden.</a></p>
+      </details>
+      <details>
+        <summary>Kan jag fånga utanför appen?</summary>
+        <p>Ja. Vox.md innehåller widgets, Genvägar-åtgärder, ett delningstillägg och ett röstangentbord. De här ingångarna matar samma lokala capture-system.</p>
+      </details>
+      <details>
+        <summary>Vad kostar Vox.md?</summary>
+        <p>På iPhone och iPad är dina första 3 anteckningar gratis innan en plan behövs. Därefter kräver inspelning, transkribering och Capture Vox.md Obegränsad: en veckovis eller årlig prenumeration med 7 dagars gratis provperiod för berättigade konton, eller ett engångsköp på livstid. På Android är dina första 3 Vox.md-anteckningar gratis innan en plan behövs. App Store och Google Play visar ditt lokala pris. Det finns inga annonser.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="r-cta" id="download" aria-labelledby="download-title">
+  <div class="r-wrap">
+    <div class="r-cta-card">
+      <h2 id="download-title">Lägg nästa tanke <span class="r-voice">i en fil.</span></h2>
+      <p>Anslut ett valv eller en lokal mapp en gång. Nästa idé kan gå direkt till den anteckning, rubrik och det format du valt.</p>
+      <div class="r-actions">
+        <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="r-btn r-btn-ink" target="_blank" rel="noopener" data-download-campaign="seo_sv_8a5edab28263">Ladda ner Vox.md gratis</a>
+        <a href="https://play.google.com/store/apps/details?id=md.vox.android" class="r-btn r-btn-line" target="_blank" rel="noopener">Hämta den på Google Play</a>
+        <span class="r-note">7 dagars gratis provperiod · inget konto krävs</span>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="r-wrap r-foot">
+    <span class="r-eof" aria-hidden="true">EOF</span>
+    <ul>
+      <li><a href="/sv/developers">Utvecklare</a></li>
+      <li><a href="/sv/about">Om</a></li>
+      <li><a href="/sv/contact">Kontakt</a></li>
+      <li><a href="/sv/docs/">Dokumentation</a></li>
+      <li><a href="/sv/blog/">Guider</a></li>
+      <li><a href="/sv/compare/">Jämför</a></li>
+      <li><a href="/sv/privacy">Integritet</a></li>
+      <li><a href="/sv/terms">Villkor</a></li>
+      <li><a href="/llms.txt">llms.txt</a></li>
+      <li><a href="mailto:codybontecou@gmail.com">Support</a></li>
+      <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_sv_8a5edab28263">App Store</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+    </ul>
+    <p class="r-foot-copy">© 2026 Vox.md · Byggd av <a href="https://codybontecou.com/">Cody Bontecou</a> vid <a href="https://isolated.tech/">Isolated Tech</a> · Inga innehållsuppladdningar.</p>
+
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/" lang="en" hreflang="en">English</a></li><li><a href="/ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/" lang="nb" hreflang="nb">Norsk bokmål</a></li><li><a href="/nl/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/" lang="sv" hreflang="sv" aria-current="page">Svenska</a></li><li><a href="/ta/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+
+<script>
+/* Hero demo tabs. Without JavaScript the first example shows on its own. */
+(function () {
+  var list = document.querySelector('.r-demo-tabs');
+  if (!list) return;
+  var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+  function select(tab, focus) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { select(tab, false); });
+    tab.addEventListener('keydown', function (ev) {
+      var next = ev.key === 'ArrowRight' ? i + 1 : ev.key === 'ArrowLeft' ? i - 1 : ev.key === 'Home' ? 0 : ev.key === 'End' ? tabs.length - 1 : null;
+      if (next === null) return;
+      ev.preventDefault();
+      select(tabs[(next + tabs.length) % tabs.length], true);
+    });
+  });
+  list.hidden = false;
+})();
+</script>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  function checkAnalyticsGate() {
+    fetch('https://img-host.costream.workers.dev/analytics-gate', {
+      cache: 'no-store',
+      priority: 'low',
+      mode: 'cors',
+      credentials: 'omit'
+    })
+      .then(function (response) {
+        return response.ok ? response.json() : { track: false };
+      })
+      .then(function (gate) {
+        if (gate && gate.track) {
+          loadCloudflareBeacon();
+        }
+      })
+      .catch(function () {
+        // Fail closed so excluded IPs are not accidentally tracked.
+      });
+  }
+
+  // Analytics must not compete with the content visitors came to read.
+  function scheduleAnalytics() {
+    requestAnimationFrame(function () {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(checkAnalyticsGate, { timeout: 2000 });
+      } else {
+        setTimeout(checkAnalyticsGate, 0);
+      }
+    });
+  }
+
+  if (document.readyState === 'complete') {
+    scheduleAnalytics();
+  } else {
+    window.addEventListener('load', scheduleAnalytics, { once: true });
+  }
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

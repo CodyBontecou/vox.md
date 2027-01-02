@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="nb" dir="ltr" data-search-section="Del" data-search-guide="Guide" data-search-empty="Ingen treff for «{query}»">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slik transkriberer du et intervju privat, med talermerking | Vox.md</title>
+  <meta name="description" content="En praktisk metode for å gjøre et innspilt intervju om til en transkripsjon som kan gjennomgås: samtykke, opptak, ordrett eller renskrevet, gjennomgang og valgfrie anonyme taleretiketter. Vox.md transkriberer på enheten din og lagrer et Markdown-notat du eier.">
+  <link rel="canonical" href="https://vox.isolated.tech/nb/blog/transcribe-interview/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentasjon om språkmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Slik transkriberer du et intervju privat, med taleretiketter">
+  <meta property="og:description" content="En praktisk metode for å gjøre et innspilt intervju om til en transkripsjon som kan gjennomgås: samtykke, opptak, ordrett eller renskrevet, gjennomgang og valgfrie anonyme taleretiketter. Vox.md transkriberer på enheten din og lagrer et Markdown-notat du eier.">
+  <meta property="og:url" content="https://vox.isolated.tech/nb/blog/transcribe-interview/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+  <meta property="article:published_time" content="2026-11-24">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Slik transkriberer du et intervju privat, med taleretiketter">
+  <meta name="twitter:description" content="En praktisk metode for å gjøre et innspilt intervju om til en transkripsjon som kan gjennomgås: samtykke, opptak, ordrett eller renskrevet, gjennomgang og valgfrie anonyme taleretiketter. Vox.md transkriberer på enheten din og lagrer et Markdown-notat du eier.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/00-capture-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Slik transkriberer du et intervju privat, med taleretiketter",
+  "description": "En praktisk metode for å gjøre et innspilt intervju om til en transkripsjon som kan gjennomgås: samtykke, opptak, ordrett eller renskrevet, gjennomgang og valgfrie anonyme taleretiketter. Vox.md transkriberer på enheten din og lagrer et Markdown-notat du eier.",
+  "image": "https://vox.isolated.tech/screenshots/00-capture-light.png",
+  "datePublished": "2026-11-24",
+  "dateModified": "2026-11-24",
+  "mainEntityOfPage": "https://vox.isolated.tech/nb/blog/transcribe-interview/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "nb",
+  "name": "Slik transkriberer du et intervju privat, med talermerking | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/nb/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/nb/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Slik transkriberer du et intervju privat, med taleretiketter",
+      "item": "https://vox.isolated.tech/nb/blog/transcribe-interview/"
+    }
+  ],
+  "inLanguage": "nb",
+  "name": "Slik transkriberer du et intervju privat, med talermerking | Vox.md",
+  "description": "En praktisk metode for å gjøre et innspilt intervju om til en transkripsjon som kan gjennomgås: samtykke, opptak, ordrett eller renskrevet, gjennomgang og valgfrie anonyme taleretiketter. Vox.md transkriberer på enheten din og lagrer et Markdown-notat du eier."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/transcribe-interview/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/transcribe-interview/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/transcribe-interview/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/transcribe-interview/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/transcribe-interview/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/transcribe-interview/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/transcribe-interview/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/transcribe-interview/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/transcribe-interview/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/transcribe-interview/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/transcribe-interview/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/transcribe-interview/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/transcribe-interview/">
+<link rel="alternate" hreflang="nb" href="https://vox.isolated.tech/nb/blog/transcribe-interview/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/transcribe-interview/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/transcribe-interview/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/transcribe-interview/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/transcribe-interview/">
+<link rel="alternate" hreflang="sv" href="https://vox.isolated.tech/sv/blog/transcribe-interview/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/transcribe-interview/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/transcribe-interview/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/transcribe-interview/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/transcribe-interview/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/transcribe-interview/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/transcribe-interview/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/transcribe-interview/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/transcribe-interview/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/transcribe-interview/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Hopp til veiledningen</a>
+<nav aria-label="Hovednavigasjon">
+  <div class="nav-inner">
+    <a href="/nb/" class="logo" aria-label="Vox.md forside">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/nb/#how">Slik fungerer det</a></li>
+      <li><a href="/nb/docs/">Dokumentasjon</a></li>
+      <li><a href="/nb/blog/">Guider</a></li>
+      <li><a href="/nb/compare/">Sammenlign</a></li>
+      <li><a href="/nb/privacy">Personvern</a></li>
+      <li><a href="/nb/terms">Vilkår</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_nb_4113af33d28a">Last ned Vox.md</a>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/transcribe-interview/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/transcribe-interview/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/transcribe-interview/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/transcribe-interview/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/transcribe-interview/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/transcribe-interview/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/transcribe-interview/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/transcribe-interview/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/transcribe-interview/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/transcribe-interview/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/transcribe-interview/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/transcribe-interview/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/transcribe-interview/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/transcribe-interview/" lang="nb" hreflang="nb" aria-current="page">Norsk bokmål</a></li><li><a href="/nl/blog/transcribe-interview/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/transcribe-interview/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/transcribe-interview/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/transcribe-interview/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/transcribe-interview/" lang="sv" hreflang="sv">Svenska</a></li><li><a href="/ta/blog/transcribe-interview/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/transcribe-interview/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/transcribe-interview/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/transcribe-interview/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/transcribe-interview/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/transcribe-interview/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/transcribe-interview/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/transcribe-interview/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Intervjuer · På enheten · Taleretiketter</div>
+        <h1 class="hero-title">Slik transkriberer du et intervju privat, med taleretiketter</h1>
+        <p class="hero-subtitle">Samtykke, opptak, transkribering og en gjennomgang, pluss en vei på enheten slik at deltakernes lyd ikke lastes opp til en transkriberingstjeneste.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om denne guiden">
+        <dl>
+          <div><dt>Av</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Oppdatert</dt><dd><time datetime="2026-11-24">24. november 2026</time></dd></div>
+          <div><dt>Krever</dt><dd>Vox.md: iOS eller iPadOS 17.6+ eller macOS 14+ · nedlastet talemodell for Whisper eller Parakeet · skrivbar målmappe</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Slik transkriberer du et intervju privat, med taleretiketter">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Det korte svaret</div>
+        <p>Fem trinn: <strong>1) få samtykke</strong> og si hvordan lyden vil bli behandlet og lagret; <strong>2) ta opp tydelig</strong> med en test først; <strong>3) transkriber</strong>; <strong>4) gå gjennom teksten mot lyden</strong>; <strong>5) gi talerne navn og lagre</strong>. Du kan gjøre hele greia på din egen enhet med Vox.md på iPhone, iPad eller Mac, så opptaket lastes ikke opp til en transkriberingstjeneste. Taleretiketter er valgfrie, anonyme og gjøres etter beste evne (“Taler 1”, “Taler 2”); du gir dem nytt navn for hånd. Forlater du en skybasert notatassistent som Otter? Se <a href="/nb/compare/otter-ai-alternative/">Otter.ai-alternativ</a> sammenligning.</p>
+      </div>
+      <p>Metoden fungerer med alle verktøy. Trinnene for Vox.md følger <a href="/nb/docs/#models">modeller</a> og <a href="/nb/docs/#mac">Mac</a> dokumentasjonen og appens leverte oppførsel. Eksterne kilder er lenket der de brukes, og eksempelnotatet er illustrerende, ikke et ekte intervju.</p>
+      <nav class="toc" aria-label="I denne veiledningen"><div class="toc-title">I denne veiledningen</div><ol>
+        <li><a href="#before-you-record">Før du tar opp</a></li>
+        <li><a href="#verbatim-or-clean">Ordrett eller renskrevet?</a></li>
+        <li><a href="#options">Måter å transkribere på</a></li>
+        <li><a href="#iphone">Ansikt til ansikt på iPhone eller iPad</a></li>
+        <li><a href="#mac">På en Mac</a></li>
+        <li><a href="#review">Gjennomgangen</a></li>
+        <li><a href="#troubleshooting">Feilsøking</a></li>
+        <li><a href="#faq">Vanlige spørsmål</a></li>
+      </ol></nav>
+
+      <h2 id="before-you-record">Før du tar opp</h2>
+      <p><strong>Samtykke og datahåndtering.</strong> Fortell deltakeren hvordan lyden vil bli behandlet og lagret, og få samtykket deres før du tar opp. Centre College <a href="https://library.centre.edu/oralhistories/standards">Guide til muntlig historie</a> sier at intervjuere bør sørge for at informantene samtykker frivillig, forklare formålet med intervjuet og gjøre valgmulighetene tydelige, blant annet å begrense tilgang eller velge anonymitet. Sjekk også etikkutvalget eller databehandlingspolicyen din: mange spør hvor deltakernes lyd behandles og lagres, så bestem svaret ditt før det første intervjuet.</p>
+      <p><strong>Opptaksoppsett.</strong> Harvard Librarys <a href="https://guides.library.harvard.edu/c.php?g=796889&amp;p=10476360">Opptak og transkribering</a> -veiledningen anbefaler å bruke tid på god lydopptaking først fordi det gjør transkriberingen enklere. I praksis:</p>
+      <ul>
+        <li>Bruk én mikrofon per taler hvis du kan, og sitt nær hver av dem.</li>
+        <li>Velg et stille rom og slå av alt som ringer eller durer.</li>
+        <li>Ta opp en kort test og spill den av før det ekte intervjuet.</li>
+      </ul>
+
+      <h2 id="verbatim-or-clean">Ordrett eller renskrevet?</h2>
+      <p>Bestem stilen før du transkriberer, og hold den lik gjennom hele prosjektet. Guiden fra Centre College <a href="https://library.centre.edu/oralhistories/transcribing">Transkriberer</a> siden beskriver verbatim som ord for ord, inkludert fyllord, pauser, avbrytelser og latter, og sier at historikere foretrekker det fordi det fanger flest nyanser. «Clean verbatim» og «edited» er vanlige navn på lettere stiler; tabellen viser hvordan de vanligvis skiller seg. Hvilken du trenger, bestemmes av prosjektet, utgiveren eller etikkomiteen din.</p>
+      <p class="guide-table-hint">På en liten skjerm sveiper du tabellen sideveis.</p>
+      <div class="guide-comparison" role="region" aria-label="Sammenligning av transkripsjonsstiler; rull sideveis på små skjermer" tabindex="0">
+        <table class="comparison">
+          <caption>Vanlige transkripsjonsstiler</caption>
+          <thead><tr><th scope="col">Stil</th><th scope="col">Hva den beholder</th><th scope="col">Typisk bruk</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Ordrett</th><td>Alt som sies: fyllord, falske starter, pauser, lyder som ikke er tale</td><td>Muntlig historie og forskning der ordvalg og talemåte er data</td></tr>
+            <tr><th scope="row">Renset ordrett</th><td>Ordene som ble sagt, uten fyllord og falske starter</td><td>De fleste intervjuanalyser og sitater der meningen er viktigere enn framføringen</td></tr>
+            <tr><th scope="row">Redigert</th><td>Omformulert for lesing: grammatikken ryddet, avsnitt fjernet</td><td>Utkast til publisering, bare med talerens godkjenning der prosjektet ditt krever det</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Automatisk transkribering tar ikke et stilvalg for deg. Du bruker det fortsatt i gjennomgangen.</p>
+
+      <h2 id="options">Måter å transkribere på</h2>
+      <p>Tabellen sammenligner kategorier, ikke bestemte produkter, og oppgir bare det som er dokumentert. Opplysningene om Apples Talememoer kommer fra Apple Supports <a href="https://support.apple.com/guide/voice-memos/vm4a03609f0d/mac">Se en transkripsjon i Talememoer på Mac</a> og dens <a href="https://support.apple.com/guide/iphone/view-a-transcription-iph00953a982/ios">iPhone-siden</a>; sjekk dem for enheten, språket og regionen din.</p>
+      <p class="guide-table-hint">På en liten skjerm sveiper du tabellen sideveis.</p>
+      <div class="guide-comparison" role="region" aria-label="Sammenligning av alternativer for intervjutranskribering; rull vannrett på små skjermer" tabindex="0">
+        <table class="comparison">
+          <caption>Alternativer for transkribering av intervjuer</caption>
+          <thead><tr><th scope="col">&nbsp;</th><th scope="col">Hvor lyden behandles</th><th scope="col">Talermerker</th><th scope="col">Utdata</th><th scope="col">Kostnadsmodell</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">For hånd</th><td>Din egen datamaskin</td><td>Du skriver dem selv</td><td>Enhver tekstfil</td><td>Din tid: den <a href="https://www.nps.gov/articles/000/oral-history-resources-interview-transcribing.htm">National Park Service</a> sier omtrent 6–8 timer per time med opptak</td></tr>
+            <tr><th scope="row">Skybaserte transkripsjonstjenester</th><td>Leverandørens servere; sjekk hver leverandørs vilkår</td><td>Varierer fra tjeneste til tjeneste</td><td>Varierer fra tjeneste til tjeneste</td><td>Varierer fra tjeneste til tjeneste</td></tr>
+            <tr><th scope="row">Transkripsjoner fra Apples Talememoer</th><td>Ikke dokumentert på de siterte sidene</td><td>Ikke dokumentert på de siterte sidene</td><td>Tekst i Talememoer, som du kopierer ut</td><td>Del av operativsystemet</td></tr>
+            <tr><th scope="row">Vox.md</th><td>På iPhone, iPad eller Mac</td><td>Frivillig, anonymt, etter beste evne</td><td>Et Markdown-notat i en mappe du velger</td><td>Ukentlig eller årlig abonnement med 7 dagers gratis prøveperiode, eller et engangskjøp av livstid</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Hvis du bare trenger rask tekst i Talememoer, bruk det; se <a href="/nb/blog/transcribe-voice-memos-iphone/">transkriber Taleopptak til Markdown</a> for å flytte et opptak inn i et notat. Vox.md er for når du vil ha transkripsjonen som en vanlig fil du eier, en lokal modell du har valgt og valgfrie taleretiketter.</p>
+
+      <h2 id="iphone">Ansikt til ansikt på iPhone eller iPad</h2>
+      <ol>
+        <li><strong>Velg en transkriberingsmodell.</strong> Automatisk foretrekker Apple Speech på en iOS 26-enhet og et språk som støttes. Du kan i stedet laste ned Whisper (Tiny til Large v3 Turbo), Parakeet v2 (engelsk) eller Parakeet v3 (25 språk). Å laste ned en modell er ditt valg og det eneste trinnet som bruker nettverket. <a href="/nb/compare/whisper-vs-parakeet/">Whisper eller Parakeet</a> hjelper deg å velge, og <a href="/nb/blog/offline-transcription-iphone-markdown/">frakoblet transkribering på iPhone</a> forklarer hvordan du gjør den klar.</li>
+        <li><strong>Lag en Route som heter “Intervjuer”.</strong> Opprett en Route som heter Interviews i Innstillinger → Routes. Velg en målmappe (et Obsidian-hvelv eller en mappe i Filer) og <strong>Nytt notat</strong>, slik at hver fangst blir sin egen fil. Legg eventuelt til statisk frontmatter, én <code>key: value</code> per linje, for eksempel <code>project: housing-study</code>. Den <a href="/nb/blog/obsidian-properties-generator/">egenskapsgenerator</a> lager gyldig frontmatter. Hold deltakerkoder utenfor statisk metadata, siden den gjelder hvert notat fra Route.</li>
+        <li><strong>Slå på Identifiser talere.</strong> Det er en innstilling du selv slår på for hver Route. Første gang den brukes, klargjøres en egen talermodell, så gjør det i forveien og ikke foran deltakeren. Etter det kjører den lokalt. Åpen kildekode <a href="https://github.com/FluidInference/FluidAudio">FluidAudio</a> biblioteket brukes til lokal talerbehandling.</li>
+        <li><strong>Gjør en test på 30 sekunder med to stemmer.</strong> Ta opp en kort samtale med noen, og sjekk at notatet havner i målmappen og viser to etiketter.</li>
+        <li><strong>Ta opp, eller importer.</strong> Ta opp fra Vox.md-komponisten, eller bruk importkontrollen for en eksisterende lyd- eller videofil (<a href="/nb/blog/transcribe-video-to-text/">hvordan du importerer en video</a>). Velg <strong>Legg til i utkast</strong> hvis du vil lese teksten før den leveres, eller <strong>Send umiddelbart</strong> for å levere når transkriberingen er ferdig.</li>
+        <li><strong>Gå gjennom i Bibliotek.</strong> Bibliotek viser hver capture og, hvis talergjenkjenning ikke kunne kjøres, årsaken.</li>
+      </ol>
+      <p>Med Identifiser talere på får hver tale i den lagrede teksten sin egen etikettlinje, etterfulgt av talens tekst på neste linje, og talene skilles med en tom linje:</p>
+<pre class="guide-code"><code>Speaker 1:
+Thanks for agreeing to talk with me today.
+
+Speaker 2:
+Happy to. Where would you like me to start?</code></pre>
+      <p>Merkene er anonyme og gjøres etter beste evne. Vox.md kjenner ikke igjen personer ved navn. Det finnes også for levering av transkripsjoner fra Apple Watch og i Mac-appen.</p>
+      <section class="cta" aria-labelledby="guide-cta-mid">
+        <h2 id="guide-cta-mid">Prøv det på ett kort opptak.</h2>
+        <p>Den gratis prøveperioden på 7 dager er nok til å prøve et opptak.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_nb_4113af33d28a">Skaff deg Vox.md</a></p>
+      </section>
+
+      <h2 id="mac">På en Mac</h2>
+      <ul>
+        <li><strong>Opptak på en Mac.</strong> For de innebygde opptakerne og for å fange lyden fra én app, se <a href="/nb/blog/record-audio-on-mac/">hvordan du tar opp lyd på en Mac</a>.</li>
+        <li><strong>En eksisterende fil.</strong> Bruk <strong>Importer lyd…</strong> i Vox.md for Mac, som tar imot lyd- og filmfiler. Trinnene står i <a href="/nb/blog/transcribe-audio-file-mac/">transkribere en lydfil på Mac</a>. Slå på Identifiser talere på Route for anonyme etiketter.</li>
+        <li><strong>Et intervju på nett.</strong> Møtefangst tar opp lyden fra én app og mikrofonen din som separate spor. Du vises som “You” og den andre siden merkes som en ekstern taler; talergjenkjenning kan dele flere eksterne stemmer videre opp. Oppsett står i <a href="/nb/blog/transcribe-meetings-mac-obsidian/">transkribere Mac-møter inn i Obsidian</a>. Si fra til deltakere på nett at du tar opp, som i samtykketrinnet ovenfor.</li>
+        <li><strong>En tekstingsfil.</strong> Hvis Zoom eller Teams allerede ga deg en .srt- eller .vtt-fil, <a href="/nb/blog/srt-vtt-to-text-markdown/">SRT- og VTT-konverter</a> gjør det om til tekst eller Markdown i nettleseren din.</li>
+      </ul>
+      <p>Behandlingsmodusen Møtenotater finnes, men den omstrukturerer tekst til notater. For ordrette forskningstranskripsjoner lar du Route stå på Behold original.</p>
+
+      <h2 id="review">Gjennomgangen</h2>
+      <p>Automatiske transkripsjoner må kontrolleres. Harvards veiledning sier at man, som med enhver automatisk generert transkripsjon, må revidere den manuelt, og veiledningen fra Centre College sier at automatiske transkripsjoner ikke erstatter arbeidet til et menneske.</p>
+      <ol>
+        <li><strong>Lytt igjen</strong> i normal eller lavere hastighet mens du leser, og rett navn, termer, tall og datoer.</li>
+        <li><strong>Bruk din egen stil</strong> fra valget ordrett eller ryddet over.</li>
+        <li><strong>Gi talerne nytt navn.</strong> Bruk søk og erstatt for å gjøre om <code>Speaker 1</code> inn i intervjukoden din og <code>Speaker 2</code> inn i deltakerkoden, for eksempel P03.</li>
+        <li><strong>Anonymiser</strong> navn, steder og andre identifiserende detaljer slik samtykket ditt og dataplanen din krever.</li>
+        <li><strong>Behold originallyden</strong> i henhold til dataabonnementet ditt.</li>
+      </ol>
+      <p>Et ferdig notat kan se slik ut (oppdiktet eksempeltekst):</p>
+<pre class="guide-code"><code>---
+participant: P03
+date: 2026-11-24
+consent: recorded
+---
+
+Interviewer:
+Thanks for agreeing to talk with me today.
+
+P03:
+Happy to. Where would you like me to start?</code></pre>
+
+      <h2 id="troubleshooting">Feilsøking</h2>
+      <ul>
+        <li><strong>Ingen taleretiketter.</strong> Den vanlige transkripsjonen beholdes alltid, og Bibliotek viser hvorfor identifiseringen ble hoppet over. Årsaker er blant annet: ingen tidsinformasjon i transkripsjonen; tidsinformasjon som ikke dekker hele transkripsjonen; ingen tydelig forskjellige talere oppdaget; modelllagring utilgjengelig; modellen kunne ikke klargjøres; eller behandlingen feilet. Sjekk at Identifiser talere er på for Routen og at talermodellen er klargjort.</li>
+        <li><strong>Talere slått sammen eller delt feil.</strong> Ta opp nærmere hver stemme, bruk separate mikrofoner hvis du kan, og rett etikettene for hånd.</li>
+        <li><strong>Et langt opptak.</strong> Større modeller tar lengre tid. Prøv en mindre modell først, og hold enheten ladet.</li>
+        <li><strong>Et språk Parakeet v2 ikke dekker.</strong> Parakeet v2 er bare for engelsk. Bruk Parakeet v3 (25 språk) eller Whisper; se <a href="/nb/docs/#models">Modeller</a>.</li>
+        <li><strong>Ingen aktiv plan.</strong> På iPhone og iPad er de første 3 notatene dine gratis. Etter det krever opptak, transkribering og Capture Vox.md Ubegrenset. Prisen i App Store er den gjeldende.</li>
+      </ul>
+
+      <h2 id="faq">Vanlige spørsmål</h2>
+      <h3>Kan jeg transkribere et intervju uten nett?</h3>
+      <p>Ja, når en modell er klargjort. Nedlasting av modeller og klargjøring av talermodeller krever tilkobling én gang; transkriberingen kjører deretter på enheten. Se <a href="/nb/blog/offline-transcription-iphone-markdown/">frakoblet transkribering på iPhone</a>.</p>
+      <h3>Laster Vox.md opp opptaket mitt?</h3>
+      <p>Nei. Transkribering og talermerking kjører på enheten din, og filen skrives bare til mappen du velger. Hvis mappen synkroniseres (for eksempel iCloud Drive), har synkroniseringstjenesten filen under sine egne vilkår. Se <a href="/nb/privacy">personvernerklæring</a>.</p>
+      <h3>Kan den si hvem som snakker, med navn?</h3>
+      <p>Nei. Etikettene er anonyme (“Taler 1”, “Taler 2”) og gjøres etter beste evne. Du gir dem nytt navn selv.</p>
+      <h3>Hvor lang tid tar det å transkribere et intervju for hånd?</h3>
+      <p>National Park Services <a href="https://www.nps.gov/articles/000/oral-history-resources-interview-transcribing.htm">Intervjutranskribering</a> siden sier i gjennomsnitt 6–8 timer per time med opptatt intervju.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Transkriber det neste intervjuet ditt på din egen enhet.</h2>
+        <p>Test med ett kort intervju i den gratis prøveperioden, og åpne deretter Markdown-filen.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_nb_4113af33d28a">Skaff deg Vox.md</a></p>
+      </section>
+      <p>Intervjuer du på telefon? Se hvordan du <a href="/nb/blog/record-phone-call-iphone/">ta opp en telefonsamtale på iPhone</a> med Apples innebygde Samtaleopptak, og transkriber det deretter på enheten din.</p>
+      <p>Tar du opp en forelesning i stedet for et intervju? Se hvordan du <a href="/nb/blog/record-and-transcribe-lectures/">ta opp og transkribere forelesninger</a> for tillatelser, oppsett og studienotater.</p>
+      <nav class="toc" aria-label="Relaterte veiledninger" id="related"><div class="toc-title">Fortsett</div><ul>
+        <li><a href="/nb/blog/transcribe-audio-file-mac/">Transkriber en lydfil på Mac</a></li>
+        <li><a href="/nb/blog/transcribe-meetings-mac-obsidian/">Transkriber Mac-møter til Obsidian</a></li>
+        <li><a href="/nb/blog/transcribe-voice-memos-iphone/">Transkriber talememoer på iPhone til Markdown</a></li>
+        <li><a href="/nb/blog/offline-transcription-iphone-markdown/">Offline transkribering på iPhone</a></li>
+        <li><a href="/nb/compare/whisper-vs-parakeet/">Whisper eller Parakeet</a></li>
+        <li><a href="/nb/blog/obsidian-properties-generator/">Obsidian-egenskapsgenerator</a></li>
+        <li><a href="/nb/blog/srt-vtt-to-text-markdown/">SRT og VTT til tekst eller Markdown</a></li>
+        <li><a href="/nb/docs/">Dokumentasjon</a></li>
+      </ul></nav>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/nb/">Hjem</a></li>
+        <li><a href="/nb/docs/">Dokumentasjon</a></li>
+        <li><a href="/nb/blog/">Guider</a></li>
+        <li><a href="/nb/compare/">Sammenlign</a></li>
+        <li><a href="/nb/privacy">Personvern</a></li>
+        <li><a href="/nb/terms">Vilkår</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Støtte</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_nb_4113af33d28a">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Hurtigfangst for lokale notater · Ingen opplasting av innhold.</div>
+    </div>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/transcribe-interview/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/transcribe-interview/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/transcribe-interview/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/transcribe-interview/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/transcribe-interview/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/transcribe-interview/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/transcribe-interview/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/transcribe-interview/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/transcribe-interview/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/transcribe-interview/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/transcribe-interview/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/transcribe-interview/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/transcribe-interview/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/transcribe-interview/" lang="nb" hreflang="nb" aria-current="page">Norsk bokmål</a></li><li><a href="/nl/blog/transcribe-interview/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/transcribe-interview/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/transcribe-interview/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/transcribe-interview/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/transcribe-interview/" lang="sv" hreflang="sv">Svenska</a></li><li><a href="/ta/blog/transcribe-interview/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/transcribe-interview/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/transcribe-interview/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/transcribe-interview/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/transcribe-interview/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/transcribe-interview/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/transcribe-interview/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/transcribe-interview/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

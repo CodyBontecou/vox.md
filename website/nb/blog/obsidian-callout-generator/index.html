@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="nb" dir="ltr" data-search-section="Del" data-search-guide="Guide" data-search-empty="Ingen treff for «{query}»">
+<head>
+  <meta charset="UTF-8">
+  <meta name="is-agentic-site-type" content="business">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obsidian callout-generator: alle typer, aliaser og valg for sammenfolding | Vox.md</title>
+  <meta name="description" content="Gratis verktøy i nettleseren som bygger Markdown for Obsidian-callouts: velg type, tittel og innhold, velg folding med + eller - og nesting, og kopier. Viser alle innebygde typer og aliaser. Ingenting lastes opp.">
+  <link rel="canonical" href="https://vox.isolated.tech/nb/blog/obsidian-callout-generator/">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Vox.md-dokumentasjon om språkmodeller">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Vox.md">
+  <meta property="og:title" content="Generator for Obsidian-callouts: alle typer, aliaser og foldealternativer">
+  <meta property="og:description" content="Gratis verktøy i nettleseren som bygger Markdown for Obsidian-callouts: velg type, tittel og innhold, velg folding med + eller - og nesting, og kopier. Viser alle innebygde typer og aliaser. Ingenting lastes opp.">
+  <meta property="og:url" content="https://vox.isolated.tech/nb/blog/obsidian-callout-generator/">
+  <meta property="og:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+  <meta property="article:published_time" content="2026-11-27">
+  <meta property="article:author" content="Cody Bontecou">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Generator for Obsidian-callouts: alle typer, aliaser og foldealternativer">
+  <meta name="twitter:description" content="Gratis verktøy i nettleseren som bygger Markdown for Obsidian-callouts: velg type, tittel og innhold, velg folding med + eller - og nesting, og kopier. Viser alle innebygde typer og aliaser. Ingenting lastes opp.">
+  <meta name="twitter:image" content="https://vox.isolated.tech/screenshots/01-route-heading-light.png">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/BricolageGrotesque-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/geist.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Generator for Obsidian-callouts: alle typer, aliaser og foldealternativer",
+  "description": "Gratis verktøy i nettleseren som bygger Markdown for Obsidian-callouts: velg type, tittel og innhold, velg folding med + eller - og nesting, og kopier. Viser alle innebygde typer og aliaser. Ingenting lastes opp.",
+  "image": "https://vox.isolated.tech/screenshots/01-route-heading-light.png",
+  "datePublished": "2026-11-27",
+  "dateModified": "2026-11-27",
+  "mainEntityOfPage": "https://vox.isolated.tech/nb/blog/obsidian-callout-generator/",
+  "author": {
+    "@type": "Person",
+    "name": "Cody Bontecou",
+    "url": "https://codybontecou.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Isolated Tech",
+    "url": "https://isolated.tech/"
+  },
+  "inLanguage": "nb",
+  "name": "Obsidian callout-generator: alle typer, aliaser og valg for sammenfolding | Vox.md"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Vox.md",
+      "item": "https://vox.isolated.tech/nb/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guider",
+      "item": "https://vox.isolated.tech/nb/blog/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Generator for Obsidian-callouts: alle typer, aliaser og foldealternativer",
+      "item": "https://vox.isolated.tech/nb/blog/obsidian-callout-generator/"
+    }
+  ],
+  "inLanguage": "nb",
+  "name": "Obsidian callout-generator: alle typer, aliaser og valg for sammenfolding | Vox.md",
+  "description": "Gratis verktøy i nettleseren som bygger Markdown for Obsidian-callouts: velg type, tittel og innhold, velg folding med + eller - og nesting, og kopier. Viser alle innebygde typer og aliaser. Ingenting lastes opp."
+}
+</script>
+
+<link rel="alternate" hreflang="en" href="https://vox.isolated.tech/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="ar" href="https://vox.isolated.tech/ar/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="bn" href="https://vox.isolated.tech/bn/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="da" href="https://vox.isolated.tech/da/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="de" href="https://vox.isolated.tech/de/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="es" href="https://vox.isolated.tech/es/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="fi" href="https://vox.isolated.tech/fi/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="fr" href="https://vox.isolated.tech/fr/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="hi" href="https://vox.isolated.tech/hi/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="id" href="https://vox.isolated.tech/id/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="it" href="https://vox.isolated.tech/it/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="ja" href="https://vox.isolated.tech/ja/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="ko" href="https://vox.isolated.tech/ko/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="nb" href="https://vox.isolated.tech/nb/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="nl" href="https://vox.isolated.tech/nl/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="pl" href="https://vox.isolated.tech/pl/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="pt-BR" href="https://vox.isolated.tech/pt-br/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="ru" href="https://vox.isolated.tech/ru/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="sv" href="https://vox.isolated.tech/sv/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="ta" href="https://vox.isolated.tech/ta/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="th" href="https://vox.isolated.tech/th/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="tr" href="https://vox.isolated.tech/tr/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="uk" href="https://vox.isolated.tech/uk/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="ur" href="https://vox.isolated.tech/ur/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="vi" href="https://vox.isolated.tech/vi/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="zh-Hans" href="https://vox.isolated.tech/zh-hans/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="zh-Hant" href="https://vox.isolated.tech/zh-hant/blog/obsidian-callout-generator/">
+<link rel="alternate" hreflang="x-default" href="https://vox.isolated.tech/blog/obsidian-callout-generator/">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Hopp til veiledningen</a>
+<nav aria-label="Hovednavigasjon">
+  <div class="nav-inner">
+    <a href="/nb/" class="logo" aria-label="Vox.md forside">
+      <span class="logo-mark" aria-hidden="true">md</span>
+      <span>Vox.md</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/nb/#how">Slik fungerer det</a></li>
+      <li><a href="/nb/docs/">Dokumentasjon</a></li>
+      <li><a href="/nb/blog/">Guider</a></li>
+      <li><a href="/nb/compare/">Sammenlign</a></li>
+      <li><a href="/nb/privacy">Personvern</a></li>
+      <li><a href="/nb/terms">Vilkår</a></li>
+    </ul>
+    <a href="https://apps.apple.com/us/app/voxboard/id6758967337" class="nav-cta" target="_blank" rel="noopener" data-download-campaign="seo_nb_c7cb329bf8d9">Last ned Vox.md</a>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/obsidian-callout-generator/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-callout-generator/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-callout-generator/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-callout-generator/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-callout-generator/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-callout-generator/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-callout-generator/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/obsidian-callout-generator/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-callout-generator/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-callout-generator/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-callout-generator/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-callout-generator/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-callout-generator/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/obsidian-callout-generator/" lang="nb" hreflang="nb" aria-current="page">Norsk bokmål</a></li><li><a href="/nl/blog/obsidian-callout-generator/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-callout-generator/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-callout-generator/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-callout-generator/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/obsidian-callout-generator/" lang="sv" hreflang="sv">Svenska</a></li><li><a href="/ta/blog/obsidian-callout-generator/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-callout-generator/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-callout-generator/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-callout-generator/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-callout-generator/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-callout-generator/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-callout-generator/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-callout-generator/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</nav>
+
+
+<main id="main-content" class="voice-guide">
+  <header class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="container"><div class="hero-inner">
+      <div>
+        <div class="eyebrow">Gratisverktøy</div>
+        <h1 class="hero-title">Generator for Obsidian-callouts: alle typer, aliaser og foldealternativer</h1>
+        <p class="hero-subtitle">Velg en type, legg til en tittel og brødtekst, velg sammenfolding og nesting, og kopier en gyldig &gt; [!type] callout, med hele listen over typer og aliaser og hvordan sammenfoldbare callouts fungerer.</p>
+      </div>
+      <aside class="meta-card" aria-label="Om denne guiden">
+        <dl>
+          <div><dt>Av</dt><dd><a href="https://codybontecou.com/">Cody Bontecou</a></dd></div>
+          <div><dt>Oppdatert</dt><dd><time datetime="2026-11-27">27. november 2026</time></dd></div>
+          <div><dt>Krever</dt><dd>En hvilken som helst moderne nettleser, inkludert Safari på iPhone. Valgfritt: Obsidian for callouts, og Vox.md for iPhone eller Mac for å fange notater med tale eller tekst.</dd></div>
+        </dl>
+      </aside>
+    </div></div>
+  </header>
+  <article aria-label="Generator for Obsidian-callouts: alle typer, aliaser og foldealternativer">
+    <div class="article-container article-body">
+<div class="answer-box" id="short-answer"><div class="label">Det korte svaret</div>
+        <p>En callout er et blokksitat der første linje er <code>&gt; [!type] Optional title</code>. Hver påfølgende linje starter med <code>&gt; </code>. Legg til <code>+</code> eller <code>-</code> rett etter hakeparentesene for å gjøre den sammenleggbar. For å bygge en uten å skrive prefiksene, bruk <a href="#tool">callout-generator</a> nedenfor.</p>
+      </div>
+      <pre class="guide-code" id="default-callout"><code>&gt; [!warning]- Back up first
+&gt; Copy the vault before you change the plugin settings.
+&gt;
+&gt; Then restart Obsidian.
+</code></pre>
+      <p>Generatoren legger til <code>&gt; </code> -prefiks til hver linje (gjentatt for nesting), beholder tomme linjer inni calloutet, og dobler ikke en <code>&gt;</code> du limte inn. Det kjører helt på denne siden: teksten din lastes aldri opp, og siden gjør ingen nettverksforespørsler.</p>
+      <nav class="toc" aria-label="I denne veiledningen"><div class="toc-title">I denne veiledningen</div><ol>
+        <li><a href="#tool">Lag din callout</a></li>
+        <li><a href="#syntax">Callout-syntaks</a></li>
+        <li><a href="#types">Alle callout-typer og aliaser</a></li>
+        <li><a href="#folding">Sammenleggbare callouts: + mot -</a></li>
+        <li><a href="#nesting">Nestede callouts, lister, kode og innbygginger</a></li>
+        <li><a href="#custom">Egne callout-typer med et CSS-snippet</a></li>
+        <li><a href="#github">GitHub-varsler mot Obsidian-callouts</a></li>
+        <li><a href="#capture">Fang inn i Obsidian med tale eller tekst med Vox.md</a></li>
+        <li><a href="#faq">Spørsmål</a></li>
+      </ol></nav>
+
+      <h2 id="tool">1. Lag callouten din</h2>
+      <p class="mt-nojs" id="co-nojs">Callout-generatoren krever JavaScript. Uten det fungerer syntaksen og typetabellen nedenfor fortsatt som oppslagsverk.</p>
+      <form class="co-tool" id="co-tool" aria-label="Obsidian-generator for callouts" hidden>
+        <fieldset class="mt-group">
+          <legend>Type</legend>
+          <label class="mt-field" for="co-type">Innebygd type eller alias <select id="co-type" name="type"></select></label>
+          <label class="mt-field" for="co-custom">Egendefinert type (valgfritt, erstatter valget ovenfor) <input type="text" id="co-custom" name="custom" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+          <p class="mt-hint" id="co-custom-warning" role="status" hidden></p>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Innhold</legend>
+          <label class="mt-field" for="co-title">Tittel (valgfritt) <input type="text" id="co-title" name="title" autocomplete="off" placeholder="La stå tomt for standardtittelen"></label>
+          <p class="mt-hint" id="co-default-title" role="status"></p>
+          <label class="mt-field" for="co-body">Innhold <textarea id="co-body" name="body" rows="7" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></label>
+          <div class="mt-actions">
+            <button type="button" class="btn-secondary" id="co-example">Last inn eksempel</button>
+            <button type="button" class="btn-secondary" id="co-clear">Tøm</button>
+          </div>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Sammenfolding</legend>
+          <label class="mt-option"><input type="radio" name="fold" value="" checked> <span>Ingen (alltid åpen)</span></label>
+          <label class="mt-option"><input type="radio" name="fold" value="+"> <span>+ sammenleggbar, utvidet</span></label>
+          <label class="mt-option"><input type="radio" name="fold" value="-"> <span>- sammenleggbar, lukket</span></label>
+        </fieldset>
+        <fieldset class="mt-group">
+          <legend>Oppsett</legend>
+          <label class="mt-field" for="co-depth">Nest inni en annen callout <select id="co-depth" name="depth">
+            <option value="0" selected>0: ikke nøstet</option>
+            <option value="1">1 nivå</option>
+            <option value="2">2 nivåer</option>
+            <option value="3">3 nivåer</option>
+          </select></label>
+          <label class="mt-option"><input type="checkbox" name="blank" checked> <span>Behold tomme linjer inni callouten</span></label>
+          <p class="mt-hint">En helt tom linje avslutter en callout, så bevarte tomme linjer skrives som &gt;. Slå dette av for å fjerne tomme linjer i stedet.</p>
+        </fieldset>
+      </form>
+      <div class="mt-output-head" id="co-output-head" hidden>
+        <h3 id="co-output-title">Din callout</h3>
+        <div class="mt-actions">
+          <button type="button" class="btn-primary" id="co-copy">Kopier</button>
+        </div>
+      </div>
+      <p class="mt-status" id="co-status" role="status"></p>
+      <pre class="guide-code co-output" id="co-output" aria-labelledby="co-output-title" tabindex="0" hidden><code id="co-output-code"></code></pre>
+      <p class="mt-hint" id="co-nest-hint" hidden>Lim dette inn i brødteksten til den ytre callouten du nøster det i.</p>
+      <h3 id="co-preview-title" hidden>Forhåndsvisning (omtrentlig)</h3>
+      <div class="co-preview" id="co-preview" role="group" aria-labelledby="co-preview-title" hidden></div>
+      <p class="mt-hint" id="co-preview-note" hidden>Forhåndsvisningen er omtrentlig. Temaet ditt bestemmer de virkelige fargene, ikonene og avstandene.</p>
+      <div class="co-gallery-wrap">
+        <h3 id="co-gallery-title">Typegalleri</h3>
+        <p class="mt-hint">Velg en type for å laste den inn ovenfor.</p>
+        <div class="co-gallery" id="co-gallery" role="group" aria-labelledby="co-gallery-title"></div>
+      </div>
+      <div hidden id="co-messages">
+        <span data-message="copied">Kopiert til utklippstavlen.</span>
+        <span data-message="copy-failed">Kopieringen mislyktes. Marker teksten og kopier den selv.</span>
+        <span data-message="loaded">Eksempelet er lastet inn.</span>
+        <span data-message="cleared">Tømt.</span>
+        <span data-message="default-title">Standardtittel når tom: {title}</span>
+        <span data-message="custom-warning">Dette er ikke en innebygd type. Obsidian viser den med notatstilen med mindre et CSS-snutt definerer den.</span>
+        <span data-message="type-loaded">Type lastet inn.</span>
+      </div>
+
+      <h2 id="syntax">2. Callout-syntaks</h2>
+      <pre class="guide-code"><code>&gt; [!type] Title
+&gt; Body line one.
+&gt; Body line two.</code></pre>
+      <ul>
+        <li><strong>Type.</strong> Den første linjen i en sitatblokk begynner med typen i hakeparenteser etter et utropstegn: <code>&gt; [!info]</code>. <a href="https://obsidian.md/help/callouts" target="_blank" rel="noopener">Obsidian Hjelp</a> sier at typeidentifikatoren ikke skiller mellom store og små bokstaver, og at en type som ikke støttes, faller tilbake til <code>note</code>.</li>
+        <li><strong>Tittel.</strong> Tekst etter hakeparentesene erstatter tittelen. Uten den viser Obsidian typeidentifikatoren med stor forbokstav, så <code>&gt; [!tip]</code> viser «Tip».</li>
+        <li><strong>Brødtekst.</strong> Hver påfølgende linje begynner med <code>&gt; </code>. Innholdet kan inneholde Markdown, wikilenker og innbygginger.</li>
+        <li><strong>Bare tittel.</strong> Du kan utelate innholdet: <code>&gt; [!tip] Remember to save</code> er en komplett callout.</li>
+      </ul>
+
+      <h2 id="types">3. Alle callout-typer og aliaser</h2>
+      <p>Obsidian Hjelp lister disse innebygde typene. Hvert alias er oppført sammen med typen det hører til, for eksempel <code>tldr</code> med <code>abstract</code>.</p>
+      <div class="docs-table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>Type</th><th>Aliaser</th><th>Typisk bruk</th></tr></thead>
+          <tbody>
+            <tr><td><code>note</code></td><td>ingen</td><td>En generell merknad. Også stilen en ukjent type faller tilbake på.</td></tr>
+            <tr><td><code>abstract</code></td><td><code>summary</code>, <code>tldr</code></td><td>Et sammendrag øverst i et notat.</td></tr>
+            <tr><td><code>info</code></td><td>ingen</td><td>Bakgrunnsinformasjon.</td></tr>
+            <tr><td><code>todo</code></td><td>ingen</td><td>Noe som gjenstår.</td></tr>
+            <tr><td><code>tip</code></td><td><code>hint</code>, <code>important</code></td><td>Et råd eller et hovedpoeng.</td></tr>
+            <tr><td><code>success</code></td><td><code>check</code>, <code>done</code></td><td>Et fullført trinn eller et godt resultat.</td></tr>
+            <tr><td><code>question</code></td><td><code>help</code>, <code>faq</code></td><td>Et åpent spørsmål eller et ofte stilt spørsmål.</td></tr>
+            <tr><td><code>warning</code></td><td><code>caution</code>, <code>attention</code></td><td>Noe du bør være forsiktig med.</td></tr>
+            <tr><td><code>failure</code></td><td><code>fail</code>, <code>missing</code></td><td>Hva som gikk galt eller mangler.</td></tr>
+            <tr><td><code>danger</code></td><td><code>error</code></td><td>En alvorlig risiko eller en feilmelding.</td></tr>
+            <tr><td><code>bug</code></td><td>ingen</td><td>En kjent feil.</td></tr>
+            <tr><td><code>example</code></td><td>ingen</td><td>Et gjennomgått eksempel.</td></tr>
+            <tr><td><code>quote</code></td><td><code>cite</code></td><td>Et sitat med kilden sin.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Typer og aliaser kommer fra Obsidian Help. Kolonnen “typisk bruk” er et forslag, ikke noe Obsidian definerer. Hver type har sin egen farge og ikon i standardutseendet; temaer kan endre begge deler.</p>
+
+      <h2 id="folding">4. Sammenleggbare callouts: + mot -</h2>
+      <p>Legg til et pluss eller et minus rett etter den avsluttende hakeparentesen:</p>
+      <pre class="guide-code"><code>&gt; [!faq]+ Open by default
+&gt; This callout is foldable and starts expanded.
+
+&gt; [!faq]- Closed by default
+&gt; This callout is foldable and starts collapsed.</code></pre>
+      <p>Obsidian Help beskriver <code>+</code> som foldbar og utvidet som standard, og <code>-</code> som foldbar og sammenfoldet som standard. Uten noen av dem kan ikke calloutet foldes. Den <code>+</code> eller <code>-</code> er en del av Markdown, så den blir værende i filen.</p>
+
+      <h2 id="nesting">5. Nestede callouts, lister, kode og innbygginger</h2>
+      <p>For en nøstet callout, legg til enda en <code>&gt;</code> for hvert nivå:</p>
+      <pre class="guide-code"><code>&gt; [!question] Can callouts be nested?
+&gt; &gt; [!example] Yes
+&gt; &gt; Add one more &gt; for each level.</code></pre>
+      <p>Generatorens innstilling «Nest inside another callout» skriver de ekstra <code>&gt; </code> på hver linje, opptil tre nivåer. Lim inn resultatet i teksten til den ytre calloutens innhold.</p>
+      <p>Lister, kode og annen Markdown hører hjemme i innholdet, med <code>&gt; </code> prefiks på hver linje. Obsidian Help sier at innholdet kan inneholde Markdown, wikilenker og innbygginger, og at du kan omslutte eksisterende innhold, inkludert lister og kodeblokker, ved å markere det og kjøre <strong>Sett inn callout</strong> kommandoen. Lim inn en liste eller en kodeblokk i generatorens innholdsfelt, så legger den til prefiksene for deg:</p>
+      <pre class="guide-code"><code>&gt; [!info] Checklist
+&gt; - [ ] first
+&gt; - [ ] second
+&gt;
+&gt; ```
+&gt; code line
+&gt; ```</code></pre>
+
+      <h2 id="custom">6. Egne callout-typer med et CSS-snutt</h2>
+      <p>En type du finner på, vises med note-stilen. Obsidian Help sier at egne callouts defineres i et CSS-utdrag eller en community-plugin. Eksemplet deres:</p>
+      <pre class="guide-code"><code>.callout[data-callout="custom-question-type"] {
+  --callout-color: #000000;
+  --callout-icon: lucide-alert-circle;
+}</code></pre>
+      <p>Ifølge hjelpesiden, <code>--callout-color</code> godtar en hvilken som helst gyldig CSS-farge, og <code>--callout-icon</code> tar en ikon-ID fra lucide.dev eller et SVG-element. Skriv deretter <code>&gt; [!custom-question-type]</code> i et notat. Skriv det samme navnet i generatorens felt for egendefinert type.</p>
+
+      <h2 id="github">7. GitHub-varsler mot Obsidian-callouts</h2>
+      <p>GitHub har en lignende funksjon som kalles alerts. <a href="https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts" target="_blank" rel="noopener">GitHub Docs</a> lister fem: <code>NOTE</code>, <code>TIP</code>, <code>IMPORTANT</code>, <code>WARNING</code> og <code>CAUTION</code>.</p>
+      <pre class="guide-code"><code>&gt; [!NOTE]
+&gt; Useful information that users should know, even when skimming content.</code></pre>
+      <p>Den siden dokumenterer ingen folding, ingen egen tittel og ingen egne typer; Obsidian-callouts har alle tre. Første linje ser lik ut, så en vanlig <code>&gt; [!note]</code> eller <code>&gt; [!warning]</code> fungerer ofte i begge, men en type som bare finnes i Obsidian, som <code>[!bug]</code>, en <code>+</code>/<code>-</code> fold eller en tittel er utenfor det GitHub dokumenterer. Hvis en fil leses i begge, hold deg til de fem GitHub-typene og ingen ekstra.</p>
+
+      <p>For resten av Obsidians syntaks, som lenker, innbygginger og fotnoter, se <a href="/nb/blog/obsidian-markdown-cheat-sheet/">Jukselapp for Obsidian Markdown</a>.</p>
+
+      <h2 id="capture">8. Fang inn i Obsidian med stemme eller tekst med Vox.md</h2>
+      <p>Vox.md lagrer det du fanger som et Markdown-notat i Obsidian-hvelvmappen din. Det er en fangstapp, og denne siden hevder ikke at den skriver callouts for deg: legg til en etterpå, ved å generere den her og lime den inn, eller ved å skrive syntaksen ovenfor. For innhold fra en transkripsjon, lim inn teksten i generatoren, så legger den til prefiksene.</p>
+      <p>Relaterte verktøy og guider: <a href="/nb/blog/markdown-checklist-maker/">Lager for Markdown-sjekklister</a> og <a href="/nb/blog/markdown-table-maker/">Markdown-tabellverktøy</a> for innhold som skal inn i en callout, <a href="/nb/blog/obsidian-properties-generator/">egenskapsgenerator</a>, den <a href="/nb/blog/obsidian-daily-note-template/">mal for daglig notat</a> og <a href="/nb/blog/obsidian-meeting-notes-template/">mal for møtenotater</a> for notatstruktur, <a href="/nb/blog/obsidian-capture-templates/">Capture-maler</a> for prefikser og baner, og <a href="/nb/blog/voice-notes-to-obsidian-iphone/">talenotater til Obsidian på iPhone</a>.</p>
+
+      <section class="cta" aria-labelledby="guide-cta">
+        <h2 id="guide-cta">Fang notater inn i hvelvet ditt med tale eller tekst med Vox.md</h2>
+        <p>Vox.md transkriberer på enheten din og lagrer Markdown i Obsidian-hvelvet ditt. På iPhone og iPad er de første 3 notatene dine gratis. Etter det krever opptak, transkripsjon og Capture Vox.md Ubegrenset: et ukes- eller årsabonnement med 7 dagers gratis prøveperiode for kvalifiserte kontoer, eller et engangskjøp på livstid. App Store viser din lokale pris.</p>
+        <p><a class="btn-primary" href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_nb_c7cb329bf8d9">Fang notater med stemmen</a></p>
+        <p>Callout-generatoren ovenfor fungerer fullt ut uten appen.</p>
+      </section>
+
+      <h2 id="faq">9. Spørsmål</h2>
+      <h3>Hvorfor vises ikke callouten min?</h3>
+      <p>Sjekk tre ting. Første linje må starte med <code>&gt; </code> og deretter <code>[!type]</code>, med utropstegnet og uten mellomrom inne i hakeparentesene. Hver brødtekstlinje trenger sin egen <code>&gt;</code>. En tom linje uten <code>&gt;</code> avslutter blokksitatet, så linjene etter er vanlig tekst; skriv det som <code>&gt;</code>. Hvis det fortsatt vises som et vanlig blokksitat, se etter et mellomrom eller en skrivefeil mellom <code>&gt;</code> og <code>[!</code>.</p>
+      <h3>Kan en callout mangle tittel?</h3>
+      <p>Ikke helt: utelat tittelen, så viser Obsidian typeidentifikatoren med stor forbokstav i stedet. For å skjule tittelen trenger du CSS; Obsidian Help sier at videre styling, som å skjule tittelen, kan bruke vanlige CSS-selektorer. Generatoren lar tittelen stå tom når du gjør det, så du får standarden.</p>
+      <h3>Admonition-plugin eller innebygde callouts?</h3>
+      <p>Innebygde callouts trenger ingen utvidelse og bruker <code>&gt; [!type]</code> -syntaksen på denne siden. Pluginen Admonition er en egen fellesskapsplugin med sin egen syntaks, som denne siden ikke dekker. Obsidian Help sier at egendefinerte callout-typer også kan komme fra en fellesskapsplugin.</p>
+      <h3>Fungerer callouts i Obsidian Mobile og i Publish?</h3>
+      <p>Obsidian Help sier at callouts støttes direkte i Obsidian Publish. Siden om callouts nevner ikke mobil i noen retning, så denne siden gjør ingen påstand om det.</p>
+      <h3>Laster generatoren opp teksten min?</h3>
+      <p>Nei. Et skript på denne siden bygger calloutet på enheten din, og siden gjør ingen nettverksforespørsler. Den lagrer ingenting: hvis du laster siden på nytt, blir alt tømt.</p>
+
+      <nav class="toc" aria-label="Relaterte veiledninger" id="related"><div class="toc-title">Fortsett oppsettet</div><ul>
+        <li><a href="/nb/blog/markdown-checklist-maker/">Lager for Markdown-sjekklister</a></li>
+        <li><a href="/nb/blog/markdown-table-maker/">Markdown-tabellverktøy</a></li>
+        <li><a href="/nb/blog/obsidian-properties-generator/">Generator og kontroll for Obsidian-egenskaper</a></li>
+        <li><a href="/nb/blog/obsidian-daily-note-template/">Generator for Obsidian-maler for daglige notater</a></li>
+        <li><a href="/nb/blog/obsidian-meeting-notes-template/">Generator for mal til møtenotater i Obsidian</a></li>
+        <li><a href="/nb/blog/obsidian-capture-templates/">Oppskrifter for stier og maler</a></li>
+        <li><a href="/nb/blog/voice-notes-to-obsidian-iphone/">Stemmenotater til Obsidian på iPhone</a></li>
+      </ul></nav>
+<style>
+.co-tool:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.co-tool [hidden] { display: none; }
+.mt-output-head[hidden], .co-output[hidden], #co-preview-title[hidden] { display: none; }
+.co-tool .mt-field input[type="text"], .co-tool .mt-field textarea, .co-tool .mt-field select { font: inherit; font-family: var(--font-mono); font-size: 16px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px; padding: 8px 10px; width: 100%; box-sizing: border-box; min-height: 44px; }
+.co-tool .mt-field textarea { resize: vertical; min-height: 140px; }
+.co-tool input:focus-visible, .co-tool textarea:focus-visible, .co-tool select:focus-visible, .co-output:focus-visible, .co-gallery button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.co-tool .mt-option { min-height: 44px; }
+.co-tool .mt-option input { width: 22px; height: 22px; }
+.mt-actions button { font: inherit; font-size: 15px; min-height: 44px; padding: 0 18px; cursor: pointer; }
+.co-output { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 28rem; overflow: auto; }
+.co-preview { padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow-wrap: anywhere; }
+.co-preview[hidden] { display: none; }
+.co-callout { --c: 8, 109, 221; background: rgba(var(--c), 0.1); border-inline-start: 4px solid rgb(var(--c)); border-radius: 8px; padding: 10px 14px; margin: 4px 0; }
+.co-callout .co-head { display: flex; align-items: center; gap: 8px; font-weight: 700; color: rgb(var(--c)); }
+.co-callout .co-icon { width: 14px; height: 14px; border-radius: 50%; background: rgb(var(--c)); flex: none; }
+.co-callout .co-chev { margin-inline-start: auto; font-weight: 400; }
+.co-callout .co-body { white-space: pre-wrap; margin-top: 6px; }
+.co-callout.is-collapsed .co-body { display: none; }
+.co-gallery { display: flex; flex-wrap: wrap; gap: 8px; }
+.co-gallery button { font: inherit; font-family: var(--font-mono); font-size: 14px; min-height: 44px; padding: 0 14px; cursor: pointer; color: var(--ink); background: rgba(var(--c), 0.12); border: 1.5px solid rgb(var(--c)); border-radius: 10px; }
+</style>
+<script>
+/* Obsidian callout generator. Runs locally: no network requests. */
+(function () {
+  var TYPES = [
+    { id: 'note', aliases: [], title: 'Note', color: '8, 109, 221' },
+    { id: 'abstract', aliases: ['summary', 'tldr'], title: 'Abstract', color: '0, 176, 255' },
+    { id: 'info', aliases: [], title: 'Info', color: '8, 109, 221' },
+    { id: 'todo', aliases: [], title: 'Todo', color: '8, 109, 221' },
+    { id: 'tip', aliases: ['hint', 'important'], title: 'Tip', color: '0, 191, 188' },
+    { id: 'success', aliases: ['check', 'done'], title: 'Success', color: '8, 185, 78' },
+    { id: 'question', aliases: ['help', 'faq'], title: 'Question', color: '224, 172, 0' },
+    { id: 'warning', aliases: ['caution', 'attention'], title: 'Warning', color: '236, 117, 0' },
+    { id: 'failure', aliases: ['fail', 'missing'], title: 'Failure', color: '233, 49, 71' },
+    { id: 'danger', aliases: ['error'], title: 'Danger', color: '233, 49, 71' },
+    { id: 'bug', aliases: [], title: 'Bug', color: '233, 49, 71' },
+    { id: 'example', aliases: [], title: 'Example', color: '120, 82, 238' },
+    { id: 'quote', aliases: ['cite'], title: 'Quote', color: '158, 158, 158' }
+  ];
+
+  function lookup(name) {
+    var n = String(name || '').toLowerCase();
+    for (var i = 0; i < TYPES.length; i++) {
+      if (TYPES[i].id === n || TYPES[i].aliases.indexOf(n) !== -1) return TYPES[i];
+    }
+    return null;
+  }
+
+  function titleCase(name) {
+    return String(name || '').replace(/[-_]+/g, ' ').replace(/\S+/g, function (w) {
+      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    });
+  }
+
+  /* Remove any leading blockquote markers so pasted text is not doubled. */
+  function unquote(line) { return line.replace(/^[ \t]{0,3}(?:>[ \t]?)+/, ''); }
+
+  function cleanType(value) {
+    return String(value || '').trim().replace(/[\[\]!\s]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
+  /* Build a callout. Returns {output, type, builtin, defaultTitle, warnings, body}. */
+  function run(opts) {
+    opts = opts || {};
+    var custom = cleanType(opts.custom);
+    var type = custom || cleanType(opts.type) || 'note';
+    var known = lookup(type);
+    var warnings = [];
+    if (!known) warnings.push('custom-warning');
+    var fold = opts.fold === '+' || opts.fold === '-' ? opts.fold : '';
+    var depth = Math.max(0, Math.min(3, parseInt(opts.depth, 10) || 0));
+    var title = String(opts.title || '').replace(/\s+/g, ' ').trim();
+    var keep = opts.blank !== false;
+    var lines = String(opts.body || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n').split('\n')
+      .map(function (l) { return unquote(l).replace(/[ \t]+$/, ''); });
+    while (lines.length && !lines[0].trim()) lines.shift();
+    while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+    if (!keep) lines = lines.filter(function (l) { return l.trim(); });
+    var mark = new Array(depth + 2).join('> ');
+    var bare = mark.replace(/ $/, '');
+    var out = [mark + '[!' + type + ']' + fold + (title ? ' ' + title : '')];
+    lines.forEach(function (l) { out.push(l.trim() ? mark + l : bare); });
+    return {
+      output: out.join('\n'),
+      type: type,
+      builtin: known,
+      defaultTitle: titleCase(type),
+      warnings: warnings,
+      body: lines.join('\n'),
+      title: title,
+      fold: fold,
+      depth: depth
+    };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.voxCallout = { run: run, types: TYPES, lookup: lookup, titleCase: titleCase };
+  }
+
+  var form = document.getElementById('co-tool');
+  if (!form) return;
+  var select = document.getElementById('co-type');
+  var custom = document.getElementById('co-custom');
+  var titleInput = document.getElementById('co-title');
+  var body = document.getElementById('co-body');
+  var code = document.getElementById('co-output-code');
+  var pre = document.getElementById('co-output');
+  var head = document.getElementById('co-output-head');
+  var preview = document.getElementById('co-preview');
+  var previewTitle = document.getElementById('co-preview-title');
+  var previewNote = document.getElementById('co-preview-note');
+  var nestHint = document.getElementById('co-nest-hint');
+  var status = document.getElementById('co-status');
+  var customWarning = document.getElementById('co-custom-warning');
+  var defaultTitle = document.getElementById('co-default-title');
+  var gallery = document.getElementById('co-gallery');
+  custom.placeholder = 'my-type';
+  var EXAMPLE = {
+    type: 'warning', title: 'Back up first', fold: '-', depth: '0',
+    body: 'Copy the vault before you change the plugin settings.\n\nThen restart Obsidian.'
+  };
+
+  function message(name, fill) {
+    var el = document.querySelector('#co-messages [data-message="' + name + '"]');
+    var text = el ? el.textContent : '';
+    if (fill) Object.keys(fill).forEach(function (key) { text = text.split('{' + key + '}').join(fill[key]); });
+    return text;
+  }
+  function say(text) {
+    status.textContent = '';
+    window.setTimeout(function () { status.textContent = text; }, 30);
+  }
+
+  TYPES.forEach(function (t) {
+    var group = document.createElement('optgroup');
+    group.label = t.id;
+    [t.id].concat(t.aliases).forEach(function (name) {
+      var o = document.createElement('option');
+      o.value = name;
+      o.textContent = name;
+      group.appendChild(o);
+    });
+    select.appendChild(group);
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = t.id;
+    b.style.setProperty('--c', t.color);
+    b.addEventListener('click', function () {
+      select.value = t.id;
+      custom.value = '';
+      update();
+      say(message('type-loaded'));
+    });
+    gallery.appendChild(b);
+  });
+
+  function options() {
+    return {
+      type: select.value, custom: custom.value, title: titleInput.value, body: body.value,
+      fold: form.elements.fold.value, depth: form.elements.depth.value, blank: form.elements.blank.checked
+    };
+  }
+
+  function renderPreview(r) {
+    preview.textContent = '';
+    var color = r.builtin ? r.builtin.color : lookup('note').color;
+    var parent = preview;
+    for (var i = 0; i < r.depth; i++) {
+      var outer = document.createElement('div');
+      outer.className = 'co-callout';
+      outer.style.setProperty('--c', '158, 158, 158');
+      parent.appendChild(outer);
+      parent = outer;
+    }
+    var box = document.createElement('div');
+    box.className = 'co-callout' + (r.fold === '-' ? ' is-collapsed' : '');
+    box.style.setProperty('--c', color);
+    var h = document.createElement('div');
+    h.className = 'co-head';
+    var icon = document.createElement('span');
+    icon.className = 'co-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    var t = document.createElement('span');
+    t.textContent = r.title || r.defaultTitle;
+    h.appendChild(icon);
+    h.appendChild(t);
+    if (r.fold) {
+      var chev = document.createElement('span');
+      chev.className = 'co-chev';
+      chev.setAttribute('aria-hidden', 'true');
+      chev.textContent = r.fold === '-' ? '▸' : '▾';
+      h.appendChild(chev);
+    }
+    box.appendChild(h);
+    if (r.body) {
+      var b = document.createElement('div');
+      b.className = 'co-body';
+      b.textContent = r.body;
+      box.appendChild(b);
+    }
+    parent.appendChild(box);
+  }
+
+  function update() {
+    var r = run(options());
+    code.textContent = r.output;
+    pre.hidden = head.hidden = preview.hidden = previewTitle.hidden = previewNote.hidden = false;
+    nestHint.hidden = !r.depth;
+    renderPreview(r);
+    defaultTitle.textContent = message('default-title', { title: r.defaultTitle });
+    customWarning.textContent = r.warnings.map(message).join(' ');
+    customWarning.hidden = !r.warnings.length;
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+  document.getElementById('co-example').addEventListener('click', function () {
+    select.value = EXAMPLE.type;
+    custom.value = '';
+    titleInput.value = EXAMPLE.title;
+    body.value = EXAMPLE.body;
+    form.elements.fold.value = EXAMPLE.fold;
+    form.elements.depth.value = EXAMPLE.depth;
+    form.elements.blank.checked = true;
+    update();
+    say(message('loaded'));
+  });
+  document.getElementById('co-clear').addEventListener('click', function () {
+    select.value = 'note';
+    custom.value = '';
+    titleInput.value = '';
+    body.value = '';
+    form.elements.fold.value = '';
+    form.elements.depth.value = '0';
+    form.elements.blank.checked = true;
+    update();
+    body.focus();
+    say(message('cleared'));
+  });
+  document.getElementById('co-copy').addEventListener('click', function () {
+    var text = code.textContent;
+    function fallback() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      say(message(ok ? 'copied' : 'copy-failed'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { say(message('copied')); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  document.getElementById('co-nojs').hidden = true;
+  form.hidden = false;
+  update();
+})();
+</script>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/nb/">Hjem</a></li>
+        <li><a href="/nb/docs/">Dokumentasjon</a></li>
+        <li><a href="/nb/blog/">Guider</a></li>
+        <li><a href="/nb/compare/">Sammenlign</a></li>
+        <li><a href="/nb/privacy">Personvern</a></li>
+        <li><a href="/nb/terms">Vilkår</a></li>
+        <li><a href="mailto:codybontecou@gmail.com">Støtte</a></li>
+        <li><a href="https://apps.apple.com/us/app/voxboard/id6758967337" target="_blank" rel="noopener" data-download-campaign="seo_nb_c7cb329bf8d9">App Store</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=md.vox.android" target="_blank" rel="noopener">Google Play</a></li>
+      </ul>
+      <div class="footer-copy">© 2026 Vox.md · Hurtigfangst for lokale notater · Ingen opplasting av innhold.</div>
+    </div>
+  <details class="language-switcher"><summary>Språk</summary><ul><li><a href="/blog/obsidian-callout-generator/" lang="en" hreflang="en">English</a></li><li><a href="/ar/blog/obsidian-callout-generator/" lang="ar" hreflang="ar">العربية</a></li><li><a href="/bn/blog/obsidian-callout-generator/" lang="bn" hreflang="bn">বাংলা</a></li><li><a href="/da/blog/obsidian-callout-generator/" lang="da" hreflang="da">Dansk</a></li><li><a href="/de/blog/obsidian-callout-generator/" lang="de" hreflang="de">Deutsch</a></li><li><a href="/es/blog/obsidian-callout-generator/" lang="es" hreflang="es">Español</a></li><li><a href="/fi/blog/obsidian-callout-generator/" lang="fi" hreflang="fi">Suomi</a></li><li><a href="/fr/blog/obsidian-callout-generator/" lang="fr" hreflang="fr">Français</a></li><li><a href="/hi/blog/obsidian-callout-generator/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="/id/blog/obsidian-callout-generator/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="/it/blog/obsidian-callout-generator/" lang="it" hreflang="it">Italiano</a></li><li><a href="/ja/blog/obsidian-callout-generator/" lang="ja" hreflang="ja">日本語</a></li><li><a href="/ko/blog/obsidian-callout-generator/" lang="ko" hreflang="ko">한국어</a></li><li><a href="/nb/blog/obsidian-callout-generator/" lang="nb" hreflang="nb" aria-current="page">Norsk bokmål</a></li><li><a href="/nl/blog/obsidian-callout-generator/" lang="nl" hreflang="nl">Nederlands</a></li><li><a href="/pl/blog/obsidian-callout-generator/" lang="pl" hreflang="pl">Polski</a></li><li><a href="/pt-br/blog/obsidian-callout-generator/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="/ru/blog/obsidian-callout-generator/" lang="ru" hreflang="ru">Русский</a></li><li><a href="/sv/blog/obsidian-callout-generator/" lang="sv" hreflang="sv">Svenska</a></li><li><a href="/ta/blog/obsidian-callout-generator/" lang="ta" hreflang="ta">தமிழ்</a></li><li><a href="/th/blog/obsidian-callout-generator/" lang="th" hreflang="th">ไทย</a></li><li><a href="/tr/blog/obsidian-callout-generator/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="/uk/blog/obsidian-callout-generator/" lang="uk" hreflang="uk">Українська</a></li><li><a href="/ur/blog/obsidian-callout-generator/" lang="ur" hreflang="ur">اردو</a></li><li><a href="/vi/blog/obsidian-callout-generator/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="/zh-hans/blog/obsidian-callout-generator/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li><li><a href="/zh-hant/blog/obsidian-callout-generator/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></li></ul></details></div>
+</footer>
+<!-- Cloudflare Web Analytics -->
+<script>
+(function () {
+  var productionHosts = {
+    'instareply.isolated.tech': true,
+    'vox.isolated.tech': true,
+    'healthmd.isolated.tech': true,
+    'isome.isolated.tech': true,
+    'gitsyncmd.isolated.tech': true,
+    'timemd.isolated.tech': true,
+    'imghost.isolated.tech': true
+  };
+
+  if (!productionHosts[window.location.hostname]) {
+    return;
+  }
+
+  function loadCloudflareBeacon() {
+    if (document.querySelector('script[src="https://static.cloudflareinsights.com/beacon.min.js"]')) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', '{"token":"090f363070334cddad5c5cc1509b8807"}');
+    document.head.appendChild(script);
+  }
+
+  fetch('https://img-host.costream.workers.dev/analytics-gate', {
+    cache: 'no-store',
+    mode: 'cors',
+    credentials: 'omit'
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : { track: false };
+    })
+    .then(function (gate) {
+      if (gate && gate.track) {
+        loadCloudflareBeacon();
+      }
+    })
+    .catch(function () {
+      // Fail closed so excluded IPs are not accidentally tracked.
+    });
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

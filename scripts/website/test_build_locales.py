@@ -58,7 +58,7 @@ class ExtractionTests(unittest.TestCase):
         ios = json.loads((locales.ROOT/'Voxboard/Localizable.xcstrings').read_text())
         ios_languages = {language for unit in ios['strings'].values() for language in unit.get('localizations',{})}
         # The site may offer languages the apps do not ship yet; it must never offer fewer.
-        site_only = {'da','fi'}
+        site_only = {'da','fi','nb','sv'}
         self.assertEqual(set(locales.LANGUAGES)-site_only,ios_languages)
         resource_names = {'ar':'ar','bn':'bn','de':'de','es':'es','fr':'fr','hi':'hi','id':'b+id','it':'it','ja':'ja','ko':'ko','nl':'nl','pl':'pl','pt-BR':'pt-rBR','ru':'ru','ta':'ta','th':'th','tr':'tr','uk':'uk','ur':'ur','vi':'vi','zh-Hans':'b+zh+Hans','zh-Hant':'b+zh+Hant'}
         resources = locales.ROOT/'apps/android/app/src/main/res'
@@ -222,6 +222,22 @@ class RenderingTests(unittest.TestCase):
         self.assertIn('<html lang="da" dir="ltr"',home)
         self.assertIn('hreflang="da" href="https://vox.isolated.tech/da/"',home)
 
+    def test_swedish_and_norwegian_bokmal_are_offered_ltr_everywhere(self):
+        names = {'sv':'Svenska','nb':'Norsk bokmål'}
+        for code,name in names.items():
+            self.assertEqual(locales.LANGUAGES[code],name)
+            self.assertNotIn(code,locales.RTL)
+            self.assertEqual(locales.localized(locales.route('docs/index.html'),code),f'/{code}/docs/')
+            self.assertEqual(locales.validate(code)['metadata']['locale'],code)
+            home = (locales.ROOT/f'website/{code}/index.html').read_text()
+            self.assertIn(f'<html lang="{code}" dir="ltr"',home)
+            self.assertIn(f'<link rel="canonical" href="https://vox.isolated.tech/{code}/">',home)
+            self.assertIn(f'<a href="/{code}/" lang="{code}" hreflang="{code}" aria-current="page">{name}</a>',home)
+            english = (locales.ROOT/'website/index.html').read_text()
+            self.assertIn(f'hreflang="{code}" href="https://vox.isolated.tech/{code}/"',english)
+            self.assertIn(f'### {name} ({code})',(locales.ROOT/'website/llms.txt').read_text())
+            self.assertNotIn(f'/{code}/',(locales.ROOT/'website/sitemap.xml').read_text())
+
     def test_finnish_is_offered_ltr(self):
         self.assertEqual(locales.LANGUAGES['fi'],'Suomi')
         self.assertEqual(locales.localized(locales.route('docs/index.html'),'fi'),'/fi/docs/')
@@ -287,7 +303,7 @@ class RenderingTests(unittest.TestCase):
             site = root/'website'
             with patch.object(locales,'CATALOGS',root), patch.object(locales,'SITE',site), patch.object(locales,'sources',return_value=originals), patch.object(locales,'_PATHS',list(originals)), patch.object(locales,'active_locales',return_value=languages), patch('download_links.load_config',return_value=config):
                 outputs = locales.output_files()
-            self.assertEqual(len(outputs),1652)
+            self.assertEqual(len(outputs),1784)
             self.assertFalse(site.exists())
             from check_site import Page
             canonical_pages = {}
@@ -335,7 +351,7 @@ class RenderingTests(unittest.TestCase):
                 self.assertEqual(page.languages,['en'])
             # Translations are left out of the sitemap but stay discoverable in llms.txt.
             indexable = {url: page for url,(target,page) in canonical_pages.items() if target.name != '404.html'}
-            self.assertEqual(len(indexable),1625)
+            self.assertEqual(len(indexable),1755)
             for url in indexable:
                 self.assertIn(f']({url})',outputs[site/'llms.txt'])
             self.assertEqual(len(submitted),65)
@@ -359,7 +375,7 @@ class RenderingTests(unittest.TestCase):
 
     def test_production_language_set_never_depends_on_catalog_presence(self):
         with patch.dict('os.environ',{},clear=True):
-            self.assertEqual(len(locales.active_locales()),25)
+            self.assertEqual(len(locales.active_locales()),27)
         with patch.dict('os.environ',{'VOX_WEBSITE_PILOT':'ja'}):
             self.assertEqual(locales.active_locales(),['en','ja'])
 
