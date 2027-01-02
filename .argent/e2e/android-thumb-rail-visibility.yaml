@@ -1,6 +1,7 @@
 # Android thumb rail visibility on a phone with default settings: at rest the rail shows
-# Settings, Activity and Files; while typing only Format and Attach, with Hide keyboard at its
-# foot; while recording only Attach.
+# Format, Settings, Activity, Files and Attach; while typing only Format and Attach, with Hide
+# keyboard at its foot; while recording only Attach. After a discard the typing rail returns, and
+# hiding the keyboard restores the resting rail.
 #
 # Prerequisites: Android phone-size emulator (width < 600dp) with a debug build of
 #   md.vox.android installed (a fresh install is fine, with microphone permission granted),
@@ -52,6 +53,8 @@ steps:
   - tap: { id: capture-hide-keyboard }
   - await: { visible: { id: capture-settings } }
   - await: { hidden: { id: capture-hide-keyboard } }
+  - assert: { visible: { id: markdown-mode-toggle } }
+  - assert: { visible: { id: capture-add-media } }
   - assert: { visible: { id: capture-activity } }
   - assert: { visible: { id: capture-files } }
 
@@ -81,11 +84,14 @@ steps:
   - assert: { visible: { id: markdown-mode-toggle } }
   - assert: { visible: { id: capture-add-media } }
   - assert: { hidden: { id: capture-settings } }
+  - assert: { hidden: { id: capture-activity } }
   - assert: { hidden: { id: capture-files } }
 
   - echo: Hide the keyboard; expect the resting rail back
   - tap: { id: capture-hide-keyboard }
   - await: { visible: { id: capture-settings } }
   - await: { hidden: { id: capture-hide-keyboard } }
+  - assert: { visible: { id: markdown-mode-toggle } }
+  - assert: { visible: { id: capture-add-media } }
   - assert: { visible: { id: capture-activity } }
   - assert: { visible: { id: capture-files } }
