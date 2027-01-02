@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.KeyboardHide
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -94,6 +95,16 @@ internal fun CaptureLiveRecordingDock(
     markMoment: () -> Unit,
     addTask: () -> Unit,
     modifier: Modifier = Modifier,
+    /**
+     * Thumb layout: Stop sits in Speak's corner, on the rail's physical edge (true = left),
+     * whatever the layout direction. Null keeps Stop at the trailing end.
+     */
+    stopOnLeft: Boolean? = null,
+    /**
+     * Keyboard up while recording: a Hide keyboard button ends the status row, or starts
+     * it when Stop is on the left (iOS `CaptureLiveRecordingDock.hideKeyboardButton`).
+     */
+    hideKeyboard: (() -> Unit)? = null,
 ) {
     val c = Signal.colors
     val paused = status.phase == RecordingPhase.PAUSED
@@ -137,7 +148,15 @@ internal fun CaptureLiveRecordingDock(
                     color = DockMuted,
                 )
             }
+            val hideKeyboardButton: @Composable () -> Unit = {
+                if (hideKeyboard != null) {
+                    DockCircleButton(voxString("Hide keyboard"), onClick = hideKeyboard, testTag = "capture-recording-hide-keyboard") {
+                        Icon(Icons.Outlined.KeyboardHide, contentDescription = null, tint = DockInk, modifier = Modifier.size(20.dp))
+                    }
+                }
+            }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (stopOnLeft == true) hideKeyboardButton()
                 val timerDescription = if (paused) voxFormat("Paused, %@", duration) else voxFormat("Recording, %@", duration)
                 // The dot carries the recording state for TalkBack, announced politely only when
                 // it changes (pause/resume), never on every timer tick.
@@ -166,12 +185,28 @@ internal fun CaptureLiveRecordingDock(
                     )
                 }
                 DockRecordingResultSegment(recordingResult, setRecordingResult, Modifier.weight(1f))
+                if (stopOnLeft != true) hideKeyboardButton()
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Stop ends the row: a right-to-left row puts it on the physical left.
+            val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
+            val flipped = when (stopOnLeft) {
+                null -> direction
+                true -> androidx.compose.ui.unit.LayoutDirection.Rtl
+                false -> androidx.compose.ui.unit.LayoutDirection.Ltr
+            }
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides flipped) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.testTag(if (stopOnLeft == true) "capture-recording-controls-stop-left" else "capture-recording-controls"),
+            ) {
                 DockCircleButton(voxString("Discard recording"), onClick = { confirmsDiscard = true }, testTag = "capture-recording-discard") {
                     Icon(Icons.Outlined.Close, contentDescription = null, tint = DockInk, modifier = Modifier.size(20.dp))
                 }
-                DockWaveform(levels, paused, Modifier.weight(1f))
+                // The waveform keeps reading in the layout direction; only the row order flips.
+                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides direction) {
+                    DockWaveform(levels, paused, Modifier.weight(1f))
+                }
                 Box {
                     DockCircleButton(voxString("More actions"), onClick = { showsActions = true }, testTag = "capture-recording-actions") {
                         Icon(Icons.Outlined.MoreHoriz, contentDescription = null, tint = DockInk, modifier = Modifier.size(20.dp))
@@ -226,6 +261,7 @@ internal fun CaptureLiveRecordingDock(
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)).background(c.recording))
+                }
                 }
             }
         }

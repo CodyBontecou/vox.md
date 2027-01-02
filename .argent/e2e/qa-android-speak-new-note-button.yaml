@@ -4,26 +4,59 @@
 # Android NoteAdd) that closes the note, starts a blank note and records into
 # it. There is no menu. The rest of Speak still records into the open note.
 #
-# Contract (nothing is tapped, so nothing is recorded):
-#  - The Vox QA note is open (path shown).
+# Contract (Speak is never tapped, so nothing is recorded):
+#  - After a relaunch the sample note is open again (path shown).
 #  - Speak is idle and shows the Record into a new note segment.
 #  - The header keeps its selected route pill (route rail off, the default).
 # The tap itself is covered by qa-android-speak-record-new-note (records audio).
 #
-# Prerequisites: the owner's Pixel 7 (debug md.vox.android) with the Vox QA
-#   vault, whose composer reopens Inbox/capture-c2d2e1cc-a45e-4818-80df-
-#   2a9d3d3581ed.md on launch; English UI.
-# Side effects: none (launch only; nothing typed, tapped or recorded).
-version: 1
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI. Setup uses the
+#   debug-only link md.vox.android://debug-e2e-seed?scenario=route-links (DebugE2ESeedActivity): it
+#   finishes onboarding and opens a blank Inbox note in a folder inside the app's container. The test
+#   then writes the sample note it needs open.
+# Keyboard: on an emulator Gboard can cover Capture with its own "Try out your stylus" sheet. Capture
+#   always shows Hide keyboard or Settings; when neither is visible the sheet is up, and Cancel closes it.
+# Side effects: replaces the debug app's Routes, draft and notes with sample data; leaves the sample note.
+version: 3
 requires:
   platform: android
 steps:
-  - echo: Restart Vox.md on the open Vox QA note; expect Speak with its Record into
-      a new note segment and the header route pill
   - launch: md.vox.android
-  - await: { visible: { id: capture-speak }, timeout: 15000 }
-  - await: { idle: true }
-  - await: { text: { in: { id: live-note-path }, contains: capture-c2d2e1cc-a45e-4818-80df-2a9d3d3581ed.md } }
+  - echo: Grant the microphone permission up front so no system dialog covers the app
+  - tool: settings-permissions
+    args: { action: grant, permission: microphone, bundleId: md.vox.android }
+  - echo: Setup, not navigation; expect the button that says the sample data is ready
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=route-links
+  - await: { visible: { text: Route links sample ready }, timeout: 45000 }
+  - tap: { text: Route links sample ready }
+  - await: { exists: { id: live-note-new }, timeout: 45000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - echo: Write a note, then relaunch; expect Capture to reopen that note
+  - type: { into: { id: capture-editor }, text: Vox QA note, submit: false }
+  - await: { text: { in: { id: live-note-status }, matches: "^Saved$" }, timeout: 20000 }
+  - launch: md.vox.android
+  - await: { exists: { id: live-note-new }, timeout: 45000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
+  - await: { text: { in: { id: capture-editor }, contains: Vox QA note } }
+  - assert: { visible: { id: live-note-path } }
   - await: { visible: { id: capture-speak-record-new-note } }
   - await: { text: { in: { id: capture-speak }, contains: Start voice capture } }
   - await: { visible: { id: capture-preset-selector } }

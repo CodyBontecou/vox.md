@@ -55,6 +55,18 @@ class CaptureRotationInstrumentationTest {
     }
 
     @Test fun undoSurvivesRestorationAndRestoresThePreviousText() {
+        // Undo is a pinned quick action. The thumb layout shows pins only while typing, and the
+        // restored composer has no keyboard, so read it from the classic bar.
+        val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        compose.runOnUiThread { CaptureThumbLayout.set(context, false) }
+        try {
+            undoRoundTrip()
+        } finally {
+            compose.runOnUiThread { CaptureThumbLayout.set(context, CaptureThumbLayout.DEFAULT_VALUE) }
+        }
+    }
+
+    private fun undoRoundTrip() {
         val restoration = StateRestorationTester(compose)
         restoration.setContent { VoxTheme { capture() } }
         compose.onNodeWithTag("capture-editor").performTextInput(" after")

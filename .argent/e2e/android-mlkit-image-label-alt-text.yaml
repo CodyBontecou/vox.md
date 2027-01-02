@@ -4,32 +4,47 @@
 # OCR and the document scanner are covered by android-mlkit-ocr-scanner.
 #
 # Contract:
-#  - Blank Inbox note -> Add media -> All photos -> Albums -> VoxLabelQA -> the sunflower photo is
+#  - Blank Inbox note -> Add media -> All photos -> the newest photo, the sunflower, is
 #    staged as an attachment.
 #  - Typing a line live-saves the note; the image embed's alias becomes ML Kit's labels
 #    ("Image may contain: ..."), not the filename. Inbox writes a new note per capture, so the
 #    check only sees this run's note.
 #  - New closes the note and returns to a blank Inbox note.
 #
-# Prerequisites: debug md.vox.android with onboarding finished (any folder); Inbox is the
-#   selected route and has Process > "Generate image alt text" turned on (Routes > Inbox >
-#   PROCESS; that editor isn't driven here because its accessibility tree doesn't settle);
-#   the composer on a blank note; English UI. The fixture alone in its own album:
-#     adb shell mkdir -p /sdcard/Pictures/VoxLabelQA
-#     adb push .argent/e2e/fixtures/vox-label-sunflower.jpg /sdcard/Pictures/VoxLabelQA/
-#     adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
-#       -d file:///sdcard/Pictures/VoxLabelQA/vox-label-sunflower.jpg
+# Prerequisites: a debug build of md.vox.android, installed fresh or not; English UI. Setup uses the
+#   debug-only link md.vox.android://debug-e2e-seed?scenario=sample-photo&photo=label (DebugE2ESeedActivity): it
+#   finishes onboarding, uses a folder inside the app's container, selects Inbox with Image Alt Text
+#   on, and makes the bundled sample the newest photo on the device. Use an emulator without newer photos.
 #   (vox-label-sunflower.jpg is sunflower.jpg from googlesamples/mlkit, Apache-2.0.)
-# Side effects: writes a new Inbox/<timestamp>.md note with the line "Sunflower label check" and
+# Keyboard: on an emulator Gboard can cover Capture with its own "Try out your stylus" sheet. Capture
+#   always shows Hide keyboard or Settings; when neither is visible the sheet is up, and Cancel closes it.
+# Side effects: replaces the debug app's Routes, draft and notes with sample data, leaves one sample
+#   photo in the device's Pictures, writes a new Inbox/<timestamp>.md note with the line "Sunflower label check" and
 #   copies the photo into the chosen folder's Attachments/.
 version: 2
 requires:
   platform: android
 steps:
-  - echo: Restart Vox.md; expect the capture composer on a blank Inbox note
   - launch: md.vox.android
-  - await: { visible: { id: capture-editor }, timeout: 15000 }
-  - await: { idle: true }
+  - echo: Setup, not navigation; expect the button that says the sample data is ready
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-e2e-seed?scenario=sample-photo&photo=label
+  - await: { visible: { text: Route links sample ready }, timeout: 45000 }
+  - tap: { text: Route links sample ready }
+  - echo: Expect the capture composer on a blank Inbox note; hide the keyboard
+  - await: { exists: { id: live-note-new }, timeout: 45000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { visible: { id: capture-hide-keyboard } }
+    steps:
+      - tap: { id: capture-hide-keyboard }
+  - await: { visible: { id: capture-settings }, timeout: 10000 }
   - await: { text: { in: { id: capture-preset-selector }, contains: Inbox } }
   - await: { text: { in: { id: live-note-path }, contains: "{timestamp}.md" } }
   - echo: Blank Inbox note; tap Add media; expect the Add to note sheet
@@ -40,16 +55,8 @@ steps:
   - tap: { text: All photos }
   - await: { visible: { id: "com.google.android.providers.media.module:id/picker_tab_recyclerview" }, timeout: 10000 }
   - await: { idle: true }
-  - echo: Photo picker open; switch to Albums; expect the VoxLabelQA album
-  - tap: { text: Albums }
-  - await: { visible: { text: VoxLabelQA }, timeout: 8000 }
-  - await: { idle: true }
-  - echo: Albums open; open VoxLabelQA; expect its single sunflower photo
-  - tap: { text: VoxLabelQA }
-  - await: { visible: { text: Navigate up }, timeout: 8000 }
-  - await: { idle: true }
-  - echo: In VoxLabelQA; select the sunflower photo and tap Add; expect it staged as an
-      attachment
+  - echo: Photo picker open; pick the newest photo, the sample, and tap Add; expect staged as an attachment
+  - await: { visible: { id: "com.google.android.providers.media.module:id/icon_thumbnail" }, timeout: 10000 }
   - tap: { id: "com.google.android.providers.media.module:id/icon_thumbnail" }
   - await: { visible: { id: "com.google.android.providers.media.module:id/button_add" }, timeout: 5000 }
   - tap: { id: "com.google.android.providers.media.module:id/button_add" }

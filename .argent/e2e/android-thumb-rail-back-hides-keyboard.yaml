@@ -1,0 +1,42 @@
+# Android thumb rail: Back with the keyboard open dismisses it and restores the resting rail (Settings, Activity, Files).
+#
+# Prerequisites: Android phone-size emulator (width < 600dp) with a debug build of
+#   md.vox.android installed (a fresh install is fine), English UI. Nothing else: the test seeds
+#   itself through the debug-only link md.vox.android://debug-changelog?seed=e2e (DebugE2eSeed:
+#   skips first-run setup, uses the debug test-documents folder inside the app container, default
+#   composer settings). Sample data only.
+# Side effects: none beyond the seeded test state.
+# Coordinate exceptions: none.
+# Gboard: an emulator reports injected taps as a stylus, so a fresh Gboard covers the app once with
+#   its own "Try out your stylus" sheet, on any later keyboard open. The composer always shows Hide
+#   keyboard or Settings; when neither is visible the sheet is up, and its Cancel button closes it.
+version: 2
+requires:
+  platform: android
+steps:
+  - launch: md.vox.android
+  - echo: "Setup, not navigation (START SEQUENCE, kept identical in every android-thumb-rail*.yaml by scripts/check-thumb-rail-e2e-start.py): wait for the app's first screen (its root marker, whichever screen that is: onboarding on a fresh install, the composer otherwise), then seed a fresh install (skip onboarding, test vault, default composer settings). The seed restarts the content on fresh ViewModels, so the composer loads the seeded state"
+  - await: { exists: { id: vox-app-root }, timeout: 60000 }
+  - tool: open-url
+    args:
+      url: md.vox.android://debug-changelog?seed=e2e
+  - await: { exists: { id: capture-editor }, timeout: 60000 }
+  - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - when: { hidden: { id: capture-hide-keyboard } }
+    steps:
+      - when: { hidden: { id: capture-settings } }
+        steps:
+          - tap: { id: "android:id/closeButton" }
+          - await: { idle: true, stableFor: 1500, timeout: 20000 }
+  - await: { visible: { id: capture-editor } }
+  - echo: End of START SEQUENCE
+  - tap: { id: capture-editor }
+  - await: { visible: { id: capture-hide-keyboard }, timeout: 15000 }
+  - assert: { hidden: { id: capture-settings } }
+  - tool: button
+    args:
+      button: back
+  - await: { visible: { id: capture-settings }, timeout: 15000 }
+  - await: { hidden: { id: capture-hide-keyboard } }
+  - assert: { visible: { id: capture-activity } }
+  - assert: { visible: { id: capture-files } }

@@ -11,6 +11,7 @@ python3 -m unittest discover -s "$ROOT/scripts/tests"
 # Each bundled What's New changelog has notes for its app's current version and no
 # `## [Unreleased]` section (scripts/check-changelog-versions.py).
 python3 "$ROOT/scripts/check-changelog-versions.py"
+python3 "$ROOT/scripts/check-thumb-rail-e2e-start.py"
 
 "$ROOT/scripts/validate-android-wear-m0.py"
 python3 "$ROOT/Packages/contracts/scripts/convert_capabilities.py" --check
