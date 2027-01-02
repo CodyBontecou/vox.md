@@ -26,17 +26,23 @@ Format ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)):
 - On Android, you can now choose Speech, High or Lossless recording quality, in mono or in stereo on phones that support it, and set a different choice for each Route.
 - On Android, you can now share a Route as a link, and preview a Route someone sends you before importing it.
 - Describe a Route in your own words and Apple Intelligence sets it up for you to review, with Siri and Shortcuts support.
+- On Android phones, Format, Settings, Activity, Files and Attach now sit in a rail beside your thumb, on the left or right.
+- On Android, long-press a button in the thumb rail to move it, remove it or bring it back.
+- On Android, a badge on the Activity button shows how many items are waiting there.
 
 ### Changed
 - Vox.md on Wear OS now opens with the app icon on a clean black screen.
 - When you import a Route from a link, you now see any text it will add before or after each entry.
 - Routes can no longer save into hidden folders, and imported Routes can only write to regular notes, so a shared link can't touch your vault's settings.
+- On Android, the bottom bar with Speak and Record now flips to match the hand you use.
+- Shared Route links now open straight in Vox.md on Android.
 
 ### Fixed
 - On iPhone, the "This file was moved or deleted" banner no longer covers the Settings and raw Markdown buttons in the thumb-rail layout.
 - On Android, the Attachments folder hint now correctly says that leaving it empty saves files in your vault's top-level folder.
 - Image descriptions that end in a backslash no longer break the image embed in your note.
 - On Android, images whose descriptions contain square brackets or backslashes are now recognized in the live preview.
+- On Android, words you dictate with the keyboard's Type here option no longer slip into your Capture draft when they can't be inserted right away.
 
 ## [3.0.9] - 2026-12-25
 
